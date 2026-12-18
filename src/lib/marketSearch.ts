@@ -82,22 +82,41 @@ export async function readMarketSuggestions(marketId:string,query:string,signal:
 /** Shop previews are scoped to the same authorized storefront API as opening the shop.
  * Keep the matching representative, then add only genuine matching products. A failed
  * enrichment never removes a valid shop or supplies fake thumbnails. */
-export async function readMarketShopExamples(marketId:string,query:string,representatives:readonly GeneralProduct[],signal:AbortSignal,filters:MarketSearchFilters){
- const rows:Record<string,GeneralProduct[]>={};
+export type ShopSearchPreview={products:GeneralProduct[];listingCount?:number;sellerRating?:number;sellerRatingCount?:number};
+export type ShopSearchPreviews=Record<string,ShopSearchPreview>;
+export async function readMarketShopExamples(marketId:string,query:string,representatives:readonly GeneralProduct[],signal:AbortSignal,filters:MarketSearchFilters,onPartial?:(rows:ShopSearchPreviews)=>void){
+ const rows:ShopSearchPreviews={};
+ const publish=(id:string,preview:ShopSearchPreview)=>{if(signal.aborted)return;rows[id]=preview;onPartial?.({...rows});};
+ // Bounded storefront and verified seller-rating enrichment. A shop remains
+ // usable even if either optional request fails; no fake counters or photos.
  for(let i=0;i<representatives.length&&!signal.aborted;i+=4){
   await Promise.all(representatives.slice(i,i+4).map(async representative=>{
-   const {data,error}=await supabase.rpc('wantiss_general_shop_discover',{p_market_id:marketId,p_business_id:representative.business_id,p_query:query,p_sort:filters.sort==='newest'?'newest':'recommended',p_filter:filters.recent?'new':'all',p_day:null,p_offset:0}).abortSignal(signal);
-   if(signal.aborted||error||!Array.isArray(data?.products))return;
-   const unique=new Set([representative.id]);
-   rows[representative.business_id]=[representative,...data.products.filter((p:GeneralProduct)=>{
-    if(!p?.id||p.business_id!==representative.business_id||unique.has(p.id)||!Array.isArray(p.skus)||!Number.isFinite(p.price_minor)||filters.category&&p.category!==filters.category)return false;
-    if(filters.deals&&!p.skus.some(s=>s.available&&(p.compare_at_minor??0)>s.price_minor||s.available&&typeof s.regular_price_minor==='number'&&s.regular_price_minor>s.price_minor))return false;
-    if(filters.stock||filters.color){
-     if(!p.skus.some(s=>(!filters.stock||s.available)&&(!filters.color||Object.entries(s.option_values??{}).some(([k,v])=>['color','colour','couleur','koulè','颜色','色','cor'].includes(k.toLowerCase())&&v===filters.color))))return false;
-    }
-    unique.add(p.id);return true;
-   }).slice(0,2)];
-  }).map(request=>request.catch(()=>{})));
+   const id=representative.business_id;
+   let preview:ShopSearchPreview={products:[representative]};
+   const storefront=async()=>{
+    const {data,error}=await supabase.rpc('wantiss_general_shop_discover',{p_market_id:marketId,p_business_id:id,p_query:query,p_sort:filters.sort==='newest'?'newest':'recommended',p_filter:filters.recent?'new':'all',p_day:null,p_offset:0}).abortSignal(signal);
+    if(signal.aborted||error||!Array.isArray(data?.products))return;
+    const unique=new Set([representative.id]);
+    const products=[representative,...data.products.filter((p:GeneralProduct)=>{
+     if(!p?.id||p.business_id!==id||unique.has(p.id)||!Array.isArray(p.skus)||!Number.isFinite(p.price_minor)||filters.category&&p.category!==filters.category)return false;
+     if(filters.deals&&!p.skus.some(s=>s.available&&((p.compare_at_minor??0)>s.price_minor||typeof s.regular_price_minor==='number'&&s.regular_price_minor>s.price_minor)))return false;
+     if(filters.stock||filters.color){
+      if(!p.skus.some(s=>(!filters.stock||s.available)&&(!filters.color||Object.entries(s.option_values??{}).some(([k,v])=>['color','colour','couleur','koulè','颜色','色','cor'].includes(k.toLowerCase())&&v===filters.color))))return false;
+     }
+     unique.add(p.id);return true;
+    }).slice(0,2)];
+    preview={...preview,products,...(Number.isSafeInteger(data.shop_count)&&data.shop_count>=products.length?{listingCount:data.shop_count}:{})};
+    publish(id,preview);
+   };
+   const reputation=async()=>{
+    const {data,error}=await supabase.rpc('wantiss_general_community',{p_market_id:marketId,p_product_id:representative.id,p_offset:0}).abortSignal(signal);
+    if(signal.aborted||error||!data||!Number.isSafeInteger(data.seller_rating_count)||data.seller_rating_count<=0||!Number.isFinite(data.seller_rating)||data.seller_rating<1||data.seller_rating>5)return;
+    preview={...preview,sellerRating:data.seller_rating,sellerRatingCount:data.seller_rating_count};
+    publish(id,preview);
+   };
+   await Promise.all([storefront().catch(()=>{}),reputation().catch(()=>{})]);
+   publish(id,preview);
+  }));
  }
  return rows;
 }

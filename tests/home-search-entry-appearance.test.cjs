@@ -168,3 +168,24 @@ test('category tabs are available from discovery before ranked and recent rows f
  f.props.marketId='different-market';
  assert.equal(f.tree().some(n=>n.type==='Text'&&n.props.children==='Shoes'),false,'market-specific tabs cannot leak');
 });
+
+test('shop summaries use authorized listings and approved seller-rating aggregates without invented rows',async()=>{
+ const code=ts.transpileModule(fs.readFileSync('src/lib/marketSearch.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ const representative={...product,skus:[{id:'sku',available:true,price_minor:1800}],compare_at_minor:2000};
+ const second={...representative,id:'second'},different={...representative,id:'different',business_id:'other-shop'};
+ const calls=[],updates=[],signal=new AbortController().signal;
+ let valid=true;
+ const modules={'./supabase':{supabase:{rpc:(name,p)=>({abortSignal:async s=>{calls.push([name,p,s]);return name==='wantiss_general_shop_discover'?{data:{products:[representative,second,second,different],shop_count:20}}:{data:{seller_rating:valid?4.25:99,seller_rating_count:valid?3:0}};}})}},'./homeSearch':{validHomeSearchQuery:q=>!!q.trim()},'./homeSearchEntry':{searchTerms:terms=>terms}};
+ const mod={exports:{}};new Function('require','module','exports',code)(name=>modules[name],mod,mod.exports);
+ const rows=await mod.exports.readMarketShopExamples('market','tote',[representative],signal,mod.exports.DEFAULT_MARKET_FILTERS,partial=>updates.push(partial));
+ assert.deepEqual(rows[representative.business_id],{products:[representative,second],listingCount:20,sellerRating:4.25,sellerRatingCount:3});
+ assert.ok(updates.length>=2);assert.ok(calls.every(call=>call[1].p_market_id==='market'&&call[2]===signal));
+ valid=false;const noRating=await mod.exports.readMarketShopExamples('market','tote',[representative],signal,mod.exports.DEFAULT_MARKET_FILTERS);
+ assert.equal(noRating[representative.business_id].sellerRating,undefined);
+});
+test('tab layouts and the recent empty state are intentionally separate',()=>{
+ const cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
+ assert.match(cards,/all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86/);
+ for(const part of ['CommerceResultCard','BrowseResultCard','ContentResultCard','search-shop-preview-strip','search-shop-metadata','SearchEmptyState'])assert.ok(cards.includes(part));
+ assert.match(results,/recent,sort:'relevance'/);assert.match(results,/setList\(false\);savePreferences\(/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+});

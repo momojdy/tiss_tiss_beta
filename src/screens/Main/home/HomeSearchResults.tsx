@@ -13,9 +13,9 @@ import { MAGENTA } from './homeConstants';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 import {readGeneralPreferences,readGeneralProductCards,type GeneralProduct} from '../../../lib/generalCommerce';
-import {DEFAULT_MARKET_FILTERS,MARKET_SEARCH_PAGE,readMarketSearch,readMarketSuggestions,readMarketShopExamples,modeForTab,type MarketSearchFilters,type MarketSearchTab,type ShoppingContent,type SearchMetadata} from '../../../lib/marketSearch';
+import {DEFAULT_MARKET_FILTERS,MARKET_SEARCH_PAGE,readMarketSearch,readMarketSuggestions,readMarketShopExamples,modeForTab,type MarketSearchFilters,type MarketSearchTab,type ShoppingContent,type SearchMetadata,type ShopSearchPreviews} from '../../../lib/marketSearch';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
-import {marketSearchCopy,SearchFilterBar,SearchFilterPanel,SearchProductResults,SearchResultsLoading} from './MarketSearchPresentation';
+import {marketSearchCopy,SearchFilterBar,SearchFilterPanel,SearchProductResults,SearchResultsLoading,SearchEmptyState} from './MarketSearchPresentation';
 import {GeneralCoverMedia} from './GeneralCoverMedia';
 import {ShoppingGuide,GuideFeedback,GuideShare,SearchSupportForm,useShoppingGuideCopy} from './HomeShoppingGuide';
 import {F_INTER} from './homeConstants';
@@ -83,11 +83,11 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   },[generalEnabled,key,marketId,effectiveQuery,rpcMode,filters]);
   const generalResult=generalEnabled&&general?.key===key?general:undefined;
   const showGeneral=!!generalResult?.rows.length;
-  const [shopExamples,setShopExamples]=useState<{key:string;rows:Record<string,GeneralProduct[]>}>();
+  const [shopExamples,setShopExamples]=useState<{key:string;rows:ShopSearchPreviews}>();
   useEffect(()=>{
    if(kind!=='merchant'||!marketId||!generalResult?.rows.length||offline)return;
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
-   void readMarketShopExamples(marketId,effectiveQuery,generalResult.rows,controller.signal,filters).then(rows=>{
+   void readMarketShopExamples(marketId,effectiveQuery,generalResult.rows,controller.signal,filters,rows=>{if(!controller.signal.aborted)setShopExamples({key,rows});}).then(rows=>{
     if(!controller.signal.aborted)setShopExamples({key,rows});
    }).finally(()=>clearTimeout(timer));
    return()=>{controller.abort();clearTimeout(timer);};
@@ -175,6 +175,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   const generalLoading=generalEnabled&&!generalResult;
   const serviceLoading=serviceEnabled&&state==='loading';
   const noMatches=!generalLoading&&!serviceLoading&&!showGeneral&&!showServices&&!showStays;
+  const emptyCatalogue=noMatches&&!!generalResult&&!generalResult.error&&!offline&&!!marketId;
   const message=offline?g.offline:!marketId?g.market:noMatches?(generalResult?.error?words.unavailable:generalEnabled?g.noResults:state==='error'||state==='unavailable'?g.unavailable:g.noResults):'';
   const savePreferences=(next:Partial<SearchResultsPreferences>)=>onPreferencesChange?.({kind,tab,filters,list,guideMode,refinement,guideJourney,savedOpen:panel==='saved',...next});
   const changeGuide=(mode:GuideMode)=>{
@@ -187,13 +188,18 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   };
   const updateFilters=(value:MarketSearchFilters)=>{const next=tab==='recent'?{...value,recent:true}:value;setFilters(next);savePreferences({filters:next});scroll.current?.scrollTo({y:guideHeight.current,animated:false});};
   const chooseMode=(nextTab:MarketSearchTab)=>{
+    if(nextTab===tab)return;
     const value=nextTab==='all'?undefined:nextTab==='shops'?'merchant':'product';
     const recent=nextTab==='recent';
-    const next={...DEFAULT_MARKET_FILTERS,recent,sort:recent?'newest' as const:'relevance' as const};
-    setTab(nextTab);setKind(value);setFilters(next);savePreferences({kind:value,tab:nextTab,filters:next});
+    const next={...DEFAULT_MARKET_FILTERS,recent,sort:'relevance' as const};
+    setTab(nextTab);setKind(value);setFilters(next);setList(false);savePreferences({kind:value,tab:nextTab,filters:next,list:false});
     scroll.current?.scrollTo({y:0,animated:false});
   };
+  // Only advertise the New Arrivals route when the current real catalogue page
+  // contains new inventory; no fictional weekly counts or marketing promises.
+  const hasNewArrivals=tab==='all'&&!guideJourney&&!refinement&&generalResult?.rows.some(row=>generalResult.metadata?.[row.id]?.recent===true||row.is_new===true);
   const resultsControls=<View style={{backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
+      {hasNewArrivals?<Pressable testID="search-new-arrival-shortcut" accessibilityRole="button" accessibilityLabel={words.newArrival+' · '+words.results} onPress={()=>chooseMode('recent')} style={{flexDirection:'row',alignItems:'center',gap:5,marginHorizontal:8,marginTop:4,paddingHorizontal:9,paddingVertical:5,borderRadius:6,backgroundColor:dark?MAIN_DARK.raised:'#F5F0F4'}}><MaterialCommunityIcons name="clock-outline" size={14} color={tint}/><Text style={{fontFamily:F_INTER,fontSize:11.5,color:dark?MAIN_DARK.ink:'#29232A',flex:1}}>{words.newArrival}</Text><MaterialCommunityIcons name="chevron-right" size={15} color={tint}/></Pressable>:null}
       {guideJourney||refinement||guideVisible?<ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{alignItems:'center',paddingHorizontal:9,gap:5}} style={{flexGrow:0}}>
        {[undefined,...related].map(term=><Pressable key={term??'all'} accessibilityRole="button" accessibilityLabel={term??g.all} accessibilityState={{selected:refinement===term}} onPress={()=>refine(term)} style={{paddingVertical:8,paddingHorizontal:6}}><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400',color:refinement===term?tint:dark?MAIN_DARK.muted:'#645D68'}}>{term??g.all}</Text></Pressable>)}
 
@@ -234,8 +240,8 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
         {resultsControls}
         <View style={{paddingHorizontal:7,paddingTop:6}}>
         {refinement?<View style={{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:5,paddingBottom:6}}><MaterialCommunityIcons name="magnify" size={14} color={tint}/><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:11.5,color:dark?MAIN_DARK.muted:'#645D68',flex:1}}>{refinement}</Text><Pressable accessibilityRole="button" accessibilityLabel={words.clear} onPress={()=>refine(undefined)} hitSlop={5}><MaterialCommunityIcons name="close" size={15} color={dark?MAIN_DARK.muted:'#645D68'}/></Pressable></View>:null}
-        {generalLoading&&marketId&&!offline?<SearchResultsLoading dark={dark} label={g.loading} shops={tab==='shops'}/>:!showGeneral&&serviceLoading&&marketId&&!offline?<ActivityIndicator color={tint} size="small" style={{padding:12}}/>:null}
-        {message?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}
+        {generalLoading&&marketId&&!offline?<SearchResultsLoading dark={dark} label={g.loading} tab={tab}/>:!showGeneral&&serviceLoading&&marketId&&!offline?<ActivityIndicator color={tint} size="small" style={{padding:12}}/>:null}
+        {emptyCatalogue?<SearchEmptyState {...{dark,words,tab,height}} onRetry={retry}/>:message?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}
         {marketId&&showGeneral?<SearchProductResults products={generalResult.rows} marketId={marketId} dark={dark} words={words} list={list} tab={tab} content={generalResult.content} metadata={generalResult.metadata} shops={kind==='merchant'} shopExamples={shopExamples?.key===key?shopExamples.rows:undefined} onProduct={openProduct} onShop={onOpenGeneralShop}/>:null}
         {generalPaging===key?<ActivityIndicator color={tint}/>:null}
         {generalResult?.nextOffset!==undefined&&generalPaging!==key?<Pressable accessibilityRole="button"
