@@ -57,3 +57,9 @@ Report source/product and draft IDs (and published product ID only if published)
 - [Merchant Manager connector and tool contract](MERCHANT_MANAGER.md)
 - [Provider adapter input/output contract](../../supabase/functions/wantiss-import-worker/contract.ts)
 - [Size guide parser](../../src/lib/generalSizeGuide.ts)
+
+## Repairing existing drafts
+
+Read the saved draft and original supplier references before any retry. Preserve the primary market, stock, prices and confirmed rights. With explicit market instructions, supply `additional_market_ids` on create or update, excluding the primary ID. Omit it to preserve current extras. Verify the resulting market list. Pending verification alone does not block General membership. Respect market grants, review and publication controls.
+
+Resume missing photos using the recorded group and index. The media service can convert supported static WebP from a recorded source even if its URL ends in .jpg. Use one image per request when recovering large images. Recheck stored references, outstanding uploads, visual matches, sizing evidence and cover order. A stored reference alone cannot confirm a visual match. Do not rerun paid extraction to retry a photo or publish during repair.

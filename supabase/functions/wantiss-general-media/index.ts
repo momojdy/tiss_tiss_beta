@@ -1,5 +1,5 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.117.2';
-import {cleanJpeg,MAX_BYTES,readLimited,supplierImageUrl} from './image.ts';
+import {cleanSupplierPhoto,cleanJpeg,MAX_BYTES,readLimited,supplierImageUrl} from './image.ts';
 const bucket='wantiss-general-draft-media';
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 // Browser clients send a bearer token and never use cookie credentials here.
@@ -83,9 +83,9 @@ Deno.serve(async req=>{
    if(typeof input.jpeg_base64!=='string'||input.jpeg_base64.length>Math.ceil(MAX_BYTES*4/3)+4)return reply({error:'SIZE'},413);
    raw=Uint8Array.from(atob(input.jpeg_base64),x=>x.charCodeAt(0));
   }
-  const image=await cleanJpeg(raw);
+  const image=source?await cleanSupplierPhoto(raw):await cleanJpeg(raw);
   const {data:m,error:me}=await db.rpc('wantiss_general_media_admit',{...context,p_operation_key:input.operation_key,p_source_url:source,p_bytes:image.clean.length,p_sha256:image.sha256,p_width:image.width,p_height:image.height});
-  if(me||!m)return reply({error:'UPLOAD_NOT_ADMITTED'},409);
+  if(me||!m)return reply({error:me?.message.match(/^GENERAL_[A-Z_]+$/)?.[0]??'UPLOAD_NOT_ADMITTED'},409);
   if(m.state==='ready')return reply({id:m.id,state:'ready'});
   const finish={...context,p_media_id:m.id};
   const uploaded=await db.storage.from(bucket).upload(m.object_path,image.clean,{contentType:'image/jpeg',upsert:false});

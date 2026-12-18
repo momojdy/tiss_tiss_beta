@@ -2,6 +2,7 @@
   "version": "5",
   "specifiers": {
     "npm:@modelcontextprotocol/sdk@1.32.2": "1.32.2_zod@4.3.6",
+    "npm:@stacksjs/ts-webp@0.1.7": "0.1.7",
     "npm:@supabase/supabase-js@2.117.2": "2.117.2",
     "npm:jose@6.3.1": "6.3.1",
     "npm:jpeg-js@0.4.4": "0.4.4",
@@ -35,6 +36,9 @@
         "zod",
         "zod-to-json-schema"
       ]
+    },
+    "@stacksjs/ts-webp@0.1.7": {
+      "integrity": "sha512-MKIO37g9Y1kIOCeAkrctT2yM5wFwKCL6IY+K7QeLifIq504S1n2bK20OR/AsUecQwmSuK4eXECXhcb7as8m5LA=="
     },
     "@supabase/auth-js@2.117.2": {
       "integrity": "sha512-Z3WnGwrphYZubrLbxp5Iv0tLA9A5GhvKzJ/ZXglxqwd2QEH2R4dXRltjVJ8sIn4xEW2BSFIGT0yALVJIgZeDYw==",

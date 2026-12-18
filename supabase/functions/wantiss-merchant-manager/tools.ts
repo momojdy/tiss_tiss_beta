@@ -30,8 +30,9 @@ const productFields = {
   source,
 };
 const fields = z.object(productFields).partial();
-const create = fields.extend({ title: productFields.title, operation_key: id }).strict();
-const update = fields.extend({ draft_id: id, revision: z.number().int().min(1), operation_key: id }).strict();
+const extras = z.array(id).max(250).optional().describe("Additional listed market IDs, excluding the primary. Omit to keep them, send [] to clear.");
+const create = fields.extend({ additional_market_ids: extras, title: productFields.title, operation_key: id }).strict();
+const update = fields.extend({ additional_market_ids: extras, draft_id: id, revision: z.number().int().min(1), operation_key: id }).strict();
 const business = { business_id: id };
 const operation = { ...business, operation_key: id };
 const apifyStage = z.object({

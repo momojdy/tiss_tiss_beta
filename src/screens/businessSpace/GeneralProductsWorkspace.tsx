@@ -13,11 +13,12 @@ import {moveGeneralPhoto} from './generalPhotoOrder';
 import {taxonomyToken,useGeneralCategories} from '../../lib/generalCategories';
 import {GeneralCategoryPicker} from './general-category-picker';
 import {downloadGeneralPhoto} from './generalPhotoDownload';
+import {addMarkets,extrasFor,listingIssues,photoPlan} from './generalDraftReadiness';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
 type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
-type Draft=Summary&{description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
+type Draft=Summary&{listing_markets?:ListingMarket[];stored_sources?:Record<string,string>;pending_photos?:number;requires_specific_category?:boolean;source_mode?:string;description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
 type ListingMarket={id:string;name:string;is_primary:boolean;selected:boolean;delivery_configured:boolean;publication_enabled:boolean};
 const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
@@ -36,7 +37,14 @@ function supplierPreviewUrl(value:unknown): value is string {
 }
 function minor(s:string){if(!s.trim())return null;if(!/^\d{1,10}(\.\d{1,2})?$/.test(s.trim()))throw new Error('Enter a price with up to two decimals.');const [w,f='']=s.trim().split('.');const n=Number(w)*100+Number(f.padEnd(2,'0'));if(n<1||n>100000000000)throw new Error('Price is outside the allowed range.');return n;}
 function count(s:string){if(!s.trim())return null;if(!/^\d{1,9}$/.test(s.trim())||Number(s)>100000000)throw new Error('Enter a valid whole quantity.');return Number(s);}
-function human(e:unknown){const m=e&&typeof e==='object'&&'message'in e?String(e.message):String(e);if(m.includes('GENERAL_CATEGORY_LEAF_REQUIRED'))return 'Choose an active, specific product type in Category.';if(m.includes('GENERAL_REVISION_CONFLICT'))return 'This draft changed. Refresh before editing again.';if(m.includes('GENERAL_PRODUCT_INCOMPLETE'))return 'Save the description, retail prices, stock, market, category, rights confirmation and at least one photo before publishing.';if(m.includes('GENERAL_REVIEW_REQUIRED'))return 'Submit this product for review before publishing.';if(m.includes('GENERAL_PUBLICATION_RESTRICTED'))return 'This listing is restricted and cannot be published.';if(m.includes('IMPORT_SOURCE_BUSY'))return 'This supplier product is already being fetched. Try again shortly.';if(m.includes('EXPAND_SHARE_LINK'))return 'Open the supplier link and copy the full product URL.';if(m.includes('IMPORT_QUOTA'))return 'Your allowance is exhausted.';if(m.includes('IMPORT_DISABLED')||m.includes('IMPORT_PAUSED'))return 'Importing is paused.';if(m.includes('GENERAL_PUBLICATION_DISABLED'))return 'Publication is not available yet.';if(m.includes('Enter a ')||m.includes('outside the allowed'))return m;return 'Could not confirm the operation. Refresh before retrying.';}
+function human(e:unknown){const m=e&&typeof e==='object'&&'message'in e?String(e.message):String(e);if(m.includes('GENERAL_INVALID_MARKET_SELECTION'))return 'Choose listed markets with publication access. Keep the primary market separate.';
+ if(m.includes('GENERAL_UPLOAD_IN_PROGRESS'))return 'Wait for the photo uploads to finish, then refresh.';
+ if(m.includes('GENERAL_PHOTO_RIGHTS_REQUIRED'))return 'Confirm and save permission to use the photos in Details.';
+ if(m.includes('GENERAL_PHOTO_REQUIRED'))return 'Save a photo in Photos before publishing.';
+ if(m.includes('GENERAL_NOT_AUTHORIZED'))return 'Check your owner or admin access and General workspace status.';
+ if(m.includes('GENERAL_INVALID_SOURCE_SKU'))return 'A supplier SKU does not match its saved source. Refresh the draft.';
+ if(m.includes('GENERAL_INVALID_SKU'))return 'Check variant names, prices and quantities.';
+ if(m.includes('GENERAL_CATEGORY_LEAF_REQUIRED'))return 'Choose an active, specific product type in Category.';if(m.includes('GENERAL_REVISION_CONFLICT'))return 'This draft changed. Refresh before editing again.';if(m.includes('GENERAL_PRODUCT_INCOMPLETE'))return 'Save the description, retail prices, stock, market, category, rights confirmation and at least one photo before publishing.';if(m.includes('GENERAL_REVIEW_REQUIRED'))return 'Submit this product for review before publishing.';if(m.includes('GENERAL_PUBLICATION_RESTRICTED'))return 'This listing is restricted and cannot be published.';if(m.includes('IMPORT_SOURCE_BUSY'))return 'This supplier product is already being fetched. Try again shortly.';if(m.includes('EXPAND_SHARE_LINK'))return 'Open the supplier link and copy the full product URL.';if(m.includes('IMPORT_QUOTA'))return 'Your allowance is exhausted.';if(m.includes('IMPORT_DISABLED')||m.includes('IMPORT_PAUSED'))return 'Importing is paused.';if(m.includes('GENERAL_PUBLICATION_DISABLED'))return 'Check publication access for the primary market.';if(m.includes('Enter a ')||m.includes('outside the allowed'))return m;return 'Could not confirm the operation. Refresh before retrying.';}
 async function invoke<T>(name:string,body:Record<string,unknown>):Promise<T>{const{data,error}=await supabase.functions.invoke(name,{body});if(error||!data)throw error??new Error('UNAVAILABLE');return data as T;}
 
 // The merchant-only media endpoint verifies business membership for every draft.
@@ -111,11 +119,65 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
   <View style={s.row}><Text style={[s.mut,s.g]}>{categoryWork?'Products needing a specific category':'All products'}</Text><Btn small kind="text" label={categoryWork?'Show all':'Needs category'} disabled={busy||drafts.l} onPress={()=>{setCategoryWork(v=>!v);setPage(0);setFilter('All');setQuery('');}}/></View>
   <Field value={query} onChangeText={setQuery} placeholder="Search this page of products" accessibilityLabel="Search this page of products" autoCorrect={false}/>
   <Chips value={filter} onChange={setFilter} items={['All',...Array.from(new Set(all.map(d=>d.status)))].map(k=>({k,l:k==='All'?k:k.replaceAll('_',' ')}))}/>
+  <BulkDraftCountries key={app.userId+b+page+filter+query+String(categoryWork)} rows={shown} refresh={drafts.reload}/>
   {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row left={<DraftCover url={covers[d.id]}/>} title={d.title||'Untitled product'} titleLines={2} sub={categoryWork?(d.category||'Unclassified')+' · '+(d.taxonomy_category_id?'Choose specific type':'No category assignment'):(d.platform??'Manual')} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
   <View style={[s.row,{justifyContent:'space-between'}]}><Btn small kind="text" label="Previous" disabled={busy||drafts.l||page===0} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p-1);}}/><Text style={s.mut}>Page {page+1}</Text><Btn small kind="text" label="Next" disabled={busy||drafts.l||all.length!==30} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p+1);}}/></View>
   {open?<DraftEditor key={b+open} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
  </>;
 }
+function BulkDraftCountries({rows,refresh}:{rows:Summary[];refresh:()=>Promise<void>}){
+ const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
+ const [open,setOpen]=useState(false),[busy,setBusy]=useState(false);
+ const [ids,setIds]=useState<string[]>([]),[picks,setPicks]=useState<string[]>([]),[result,setResult]=useState('');
+ const lock=useRef(false);
+ const choices=useQ(()=>open?rpc<{id:string;name:string}[]>('wantiss_general_markets',{}):Promise.resolve([]),[open,app.userId,b]);
+ const drafts=rows.filter(row=>row.status==='draft');
+ const selected=drafts.filter(row=>ids.includes(row.id));
+ const apply=async()=>{
+  if(lock.current||!selected.length||!picks.length)return;
+  lock.current=true;setBusy(true);
+  const failures:string[]=[],retry:string[]=[];
+  try{
+   for(const [i,item] of selected.entries()){
+    setResult('Checking draft '+(i+1)+' of '+selected.length);
+    try{
+     const context={p_business_id:b,p_draft_id:item.id};
+     const current=await rpc<Draft>('wantiss_general_get_draft',context);
+     if(current.status!=='draft'||current.revision!==item.revision)throw Error('GENERAL_REVISION_CONFLICT');
+     const markets=current.listing_markets??[];
+     const extra=addMarkets(markets,picks);
+     if(picks.some(id=>!markets.some(m=>m.id===id&&m.selected)))
+      await rpc('wantiss_general_set_listing_markets',{...context,p_revision:current.revision,p_market_ids:extra});
+    }catch(e){failures.push(item.title+' — '+human(e));retry.push(item.id);}
+   }
+   setIds(retry);
+   setResult(['Markets confirmed for '+(selected.length-retry.length)+' of '+selected.length+' drafts.',...failures].join('\n'));
+   await refresh();
+  }finally{lock.current=false;setBusy(false);}
+ };
+ const option=(id:string,name:string,list:string[],set:(next:string[])=>void)=>{
+  const checked=list.includes(id);
+  return <Pressable key={id} style={[s.row,{minHeight:44}]} disabled={busy} accessibilityRole="checkbox"
+    accessibilityState={{checked,disabled:busy}} onPress={()=>set(checked?list.filter(x=>x!==id):[...list,id])}>
+   <Icon name={checked?'checkbox-marked-outline':'checkbox-blank-outline'} color={checked?t.blue:t.mute}/>
+   <Text style={[s.g,s.rt]}>{name}</Text>
+  </Pressable>;
+ };
+ if(!drafts.length&&!open)return null;
+ return <>
+  <Row title="Add countries to drafts" sub="Keep existing markets and shared inventory" right={<Icon name={open?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>{if(!busy)setOpen(v=>!v);}}/>
+  {open?<View style={{gap:6}}>
+   <Text style={s.mut}>Choose countries to add. Each draft must already have a primary market. This does not publish products.</Text>
+   {choices.e?<ErrBox e={choices.e} retry={choices.reload}/>:choices.d?.map(m=>option(m.id,m.name,picks,setPicks))}
+   <Btn small kind="soft" label={selected.length===drafts.length?'Clear selection':'Select all drafts on this page'} disabled={busy}
+    onPress={()=>setIds(selected.length===drafts.length?[]:drafts.map(d=>d.id))}/>
+   {drafts.map(d=>option(d.id,d.title,ids,setIds))}
+   <Btn label={'Add countries to '+selected.length+' drafts'} disabled={busy||!selected.length||!picks.length||!!choices.e||choices.l} onPress={apply}/>
+   {result?<Text accessibilityLiveRegion="polite" style={s.mut}>{result}</Text>:null}
+  </View>:null}
+ </>;
+}
+
 function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClose:()=>void}){
  const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
  const [section,setSection]=useState('details');
@@ -136,9 +198,15 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
  const taxonomy=useGeneralCategories(null,app.userId);
- const categoryReady=!!d.taxonomy_category_id&&taxonomy.index.byId.get(d.taxonomy_category_id)?.is_leaf===true;
+ const categoryReady=(d.requires_specific_category===false&&!!d.category)||!!d.taxonomy_category_id&&taxonomy.index.byId.get(d.taxonomy_category_id)?.is_leaf===true;
  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
- const listingMarkets=useQ(()=>d.market_id?rpc<ListingMarket[]>('wantiss_general_listing_markets',ctx):Promise.resolve([]),[app.userId,b,d.id,d.revision,d.market_id]);
+ const listingMarkets=d.listing_markets??[];
+ const savedSelections=listingMarkets.filter(m=>m.selected).map(m=>m.id);
+ const [selections,setSelections]=useState<string[]>(savedSelections);
+ const selectedExtras=extrasFor(selections,market);
+ const marketsDirty=market!==d.market_id||JSON.stringify(selectedExtras)!==JSON.stringify(extrasFor(savedSelections,d.market_id));
+ const canEditMarkets=editable||d.status==='published';
+ const [progress,setProgress]=useState('');
  const assets=useQ(async()=>{const r=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:b,draft_id:d.id});return r.assets;},[b,d.id,d.revision]);
  const [photoOrder,setPhotoOrder]=useState<string[]|null>(null);
  const [moveTarget,setMoveTarget]=useState<{id:string;position:string}|null>(null);
@@ -148,15 +216,18 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const orderedAssets=order.flatMap(id=>{const asset=assets.d?.find(a=>a.id===id);return asset?[asset]:[];});
  const canReorder=editable||d.status==='published';
  const source=d.source_facts??{},latest=d.latest_refresh;
- const gallery=[...new Set([...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter(supplierPreviewUrl))];
- const dirty=title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||categoryId!==(d.taxonomy_category_id??null)||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
+ const variantUrls=Array.isArray(source.skus)?source.skus.map(x=>x?.image_url).filter(supplierPreviewUrl):[];
+ const plan=photoPlan((Array.isArray(source.gallery)?source.gallery:[]).filter(supplierPreviewUrl),
+  (Array.isArray(source.description_images)?source.description_images:[]).filter(supplierPreviewUrl),variantUrls,d.stored_sources??{});
+ const gallery=plan.all;
+ const issues=listingIssues(d,assets.d?.length??0,d.source_mode==='staged_apify'?plan.missing.length:0);
+ const checkingPhotos=assets.l||!!assets.e;
+ const dirty=marketsDirty||title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||categoryId!==(d.taxonomy_category_id??null)||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
- const save=async()=>{await rpc('wantiss_general_save_draft',{...ctx,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:categoryId&&(categoryId!==(d.taxonomy_category_id??null)||category!==(d.category??''))?taxonomyToken(categoryId):category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
- const toggleListingMarket=(selected:ListingMarket)=>run(async()=>{
-  const ids=(listingMarkets.d??[]).filter(m=>!m.is_primary&&m.selected&&m.id!==selected.id).map(m=>m.id);
-  if(!selected.selected)ids.push(selected.id);
-  await rpc('wantiss_general_set_listing_markets',{...ctx,p_revision:d.revision,p_market_ids:ids});
-  await refresh();
+ const save=async()=>{await rpc('wantiss_general_save_product',{...ctx,p_additional_market_ids:market&&marketsDirty?selectedExtras:null,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:categoryId&&(categoryId!==(d.taxonomy_category_id??null)||category!==(d.category??''))?taxonomyToken(categoryId):category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
+ const saveMarkets=()=>run(async()=>{
+  await rpc('wantiss_general_set_listing_markets',{...ctx,p_revision:d.revision,p_market_ids:selectedExtras});
+  await refresh();app.toast('Selling markets saved.');
  });
  const canUploadPhotos=d.photo_upload_enabled??d.publication_enabled;
  const upload=(url?:string)=>run(async()=>{
@@ -173,6 +244,29 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
    payload.jpeg_base64=result.base64;
   }
   await invoke('wantiss-general-media',payload);await refresh();
+ });
+ const recover=()=>run(async()=>{
+  if(!d.rights_confirmed||!editable||!canUploadPhotos||dirty||photoDirty||checkingPhotos)return;
+  const refs=plan.usable.slice(0,Math.max(0,48-savedPhotoIds.length));
+  const ids=new Set(savedPhotoIds);
+  let failed=0;
+  for(const [index,url] of refs.entries()){
+   setProgress('Saving supplier photo '+(index+1)+' of '+refs.length);
+   const payload={action:'upload',business_id:b,draft_id:d.id,operation_key:uuid(),source_url:url};
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     const saved=await invoke<{id:string;state:string}>('wantiss-general-media',payload);
+     if(saved.state!=='ready'||!saved.id)throw Error('UPLOAD_FAILED');
+     ids.add(saved.id);break;
+    }catch{
+     if(attempt===1)failed++;
+     else await new Promise(resolve=>setTimeout(resolve,800));
+    }
+   }
+  }
+  setProgress('');
+  app.toast('Saved '+(ids.size-savedPhotoIds.length)+' photos. '+failed+' failed. Check the updated gallery.');
+  await refresh();
  });
  const movePhoto=(from:number,to:number)=>{setPhotoOrder(moveGeneralPhoto(order,from,to));setMoveTarget(null);};
  const savePhotoOrder=()=>run(async()=>{
@@ -214,21 +308,26 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   <Field label="Product title" value={title} onChangeText={setTitle} editable={editable&&!busy} multiline maxLength={4096}/>
   <Field label="Description" value={description} onChangeText={setDescription} editable={editable&&!busy} multiline maxLength={30000} style={{height:100,textAlignVertical:'top'}}/>
   <GeneralCategoryPicker ownerId={app.userId} data={taxonomy} value={categoryId} legacyLabel={category} editable={editable&&!busy} onChange={node=>{setCategoryId(node.id);setCategory(node.name_en);}}/>
-  <Text style={s.label}>Primary selling market</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l&&!markets.d?<Loading n={1} h={36}/>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}}>{(markets.d??[]).map(m=>choose(m.id,m.name,()=>setMarket(m.id),market===m.id))}</ScrollView>}
-  {d.market_id?<><Text style={s.label}>Additional selling markets</Text>
-   <Text style={s.mut}>Set delivery rates in Fulfillment for each additional market in your retail currency.</Text>
-   {listingMarkets.e?<ErrBox e={listingMarkets.e} retry={listingMarkets.reload}/>:listingMarkets.l?<Loading n={1} h={36}/>:listingMarkets.d?.filter(m=>!m.is_primary).map(m=>{
-    const disabled=busy||dirty||(!editable&&d.status!=='published');
-    return <Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:m.selected,disabled}} disabled={disabled}
-     onPress={()=>toggleListingMarket(m)} style={[s.row,{minHeight:44,opacity:disabled?0.55:1}]}>
-     <Icon name={m.selected?'checkbox-marked-outline':'checkbox-blank-outline'} color={m.selected?t.blue:t.mute}/>
+  <Text style={s.label}>Selling markets</Text>
+  <Text style={s.mut}>Choose a primary country and tick additional countries. All selections share the same inventory. Save to apply.</Text>
+  {markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l?<Loading n={1} h={36}/>:markets.d?.map(m=>{
+   const info=listingMarkets.find(row=>row.id===m.id);
+   const primary=market===m.id,checked=primary||selections.includes(m.id);
+   const disabled=busy||!canEditMarkets||primary||(!editable&&!checked&&info?.publication_enabled===false);
+   return <View key={m.id} style={[s.row,{minHeight:48}]}>
+    <Pressable style={[s.g,s.row,{minHeight:44}]} accessibilityRole="checkbox" accessibilityState={{checked,disabled}} disabled={disabled}
+     onPress={()=>{if(!market)setMarket(m.id);setSelections(old=>checked?old.filter(id=>id!==m.id):[...old,m.id]);}}>
+     <Icon name={checked?'checkbox-marked-outline':'checkbox-blank-outline'} color={checked?t.blue:t.mute}/>
      <View style={s.g}><Text style={s.rt}>{m.name}</Text>
-      {m.selected&&!m.delivery_configured?<Text style={s.mut}>Delivery rate required</Text>:null}
-      {m.selected&&!m.publication_enabled?<Text style={s.mut}>Publication access required</Text>:null}
+      {info&&!info.publication_enabled?<Text style={s.mut}>Publication access required</Text>:null}
+      {checked&&info&&!info.delivery_configured?<Text style={s.mut}>Delivery not configured</Text>:null}
      </View>
-    </Pressable>;
-   })}
-  </>:null}
+    </Pressable>
+    {primary?<Text style={s.mut}>Primary</Text>:editable?
+     <Btn small kind="text" label="Make primary" disabled={busy} onPress={()=>{setSelections(old=>[...new Set([...old,...(market?[market]:[]),m.id])]);setMarket(m.id);}}/>:null}
+   </View>;
+  })}
+  {!editable&&marketsDirty?<Btn label="Save selling markets" disabled={busy} onPress={saveMarkets}/>:null}
   <Field label="Package weight (grams, optional)" value={weight} onChangeText={setWeight} keyboardType="number-pad" editable={editable&&!busy}/>
   <Pressable accessibilityRole="checkbox" accessibilityState={{checked:rights}} disabled={!editable||busy} onPress={()=>setRights(v=>!v)} style={[s.row,{minHeight:44}]}><Icon name={rights?'checkbox-marked-outline':'checkbox-blank-outline'} color={rights?t.blue:t.mute}/><Text style={[s.rt,s.g]}>I have permission to use these photos and descriptions.</Text></Pressable>
  </>:null}
@@ -284,13 +383,15 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   </View>)}
   {photoDirty?<Btn label="Save photo order" disabled={busy||dirty||assets.l||!!assets.e} onPress={savePhotoOrder}/>:null}
   {editable?<>{d.rights_confirmed&&!canUploadPhotos?<Text style={s.mut}>Photo uploads are unavailable for this workspace and market.</Text>:null}<Text style={s.mut}>{d.rights_confirmed?'Save any edits before adding, ordering, or removing photos.':'Save the selling market and rights confirmation before adding photos.'}</Text>
-   {gallery.length?<Text style={s.mut}>Supplier previews ({gallery.length}). Save authorized JPEGs individually or upload your own photos.</Text>:null}
+   {gallery.length?<Text style={s.mut}>Supplier previews ({gallery.length}). {plan.missing.length} variant images missing. {plan.skipped} unsupported images or short fragments skipped.</Text>:null}
+   {progress?<Text accessibilityRole="alert" style={s.mut}>{progress}</Text>:null}
+   {plan.usable.length?<Btn label={'Save missing supplier photos ('+plan.usable.length+')'} disabled={busy||dirty||photoDirty||checkingPhotos||!d.rights_confirmed||!canUploadPhotos||savedPhotoIds.length>=48} onPress={recover}/>:null}
    {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=>{
     const label='Supplier photo '+(imagePage*8+i+1);
-    const jpeg=/\.(?:jpe?g)(?:_[a-z0-9_.-]+)?$/i.test(new URL(url).pathname);
+    const jpeg=/\.(?:jpe?g|webp)(?:_[a-z0-9_.-]+)?$/i.test(new URL(url).pathname);
     return <View key={url} style={[s.row,s.div,{paddingVertical:8}]}>
      <Image accessibilityLabel={label} source={{uri:url}} style={{width:64,height:64,borderRadius:8}} resizeMode="contain"/>
-     {jpeg?<Btn small kind="text" label={'Save '+label.toLowerCase()} disabled={busy||dirty||photoDirty||!d.rights_confirmed||!canUploadPhotos||(assets.d?.length??0)>=48} onPress={()=>upload(url)}/>:<Text style={s.mut}>Upload this format from your device.</Text>}
+     {d.stored_sources?.[url]?<Text style={s.mut}>Saved</Text>:jpeg?<Btn small kind="text" label={'Save '+label.toLowerCase()} disabled={busy||dirty||photoDirty||!d.rights_confirmed||!canUploadPhotos||(assets.d?.length??0)>=48} onPress={()=>upload(url)}/>:<Text style={s.mut}>Upload this format from your device.</Text>}
     </View>;
    })}
    <View style={s.row}>{imagePage>0?<Btn small kind="soft" label="Previous" onPress={()=>setImagePage(p=>p-1)}/>:null}{(imagePage+1)*8<gallery.length?<Btn small kind="soft" label="Next" onPress={()=>setImagePage(p=>p+1)}/>:null}</View>
@@ -316,11 +417,14 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   <Row title="Retail pricing" sub={currency&&price?currency+' '+price:'Not entered'} onPress={()=>setSection('pricing')} right={<Icon name="chevron-right" color={t.mute}/>}/>
   <Row title="Variants" sub={String(skus.length)} onPress={()=>setSection('variants')} right={<Icon name="chevron-right" color={t.mute}/>}/>
   <Row title="Photos" sub={assets.e?'Unavailable':String(assets.d?.length??0)} onPress={()=>setSection('photos')} right={<Icon name="chevron-right" color={t.mute}/>}/>
+  <Row title="Selling markets" sub={listingMarkets.filter(m=>m.selected).map(m=>m.name).join(', ')||'Choose in Details'} onPress={()=>setSection('details')} right={<Icon name="chevron-right" color={t.mute}/>}/>
+  {d.status!=='published'&&!dirty?<>{checkingPhotos?<Text style={s.mut}>{assets.e?'Open Photos to retry loading the gallery.':'Checking stored photos…'}</Text>:issues.map(msg=><Text key={msg} style={{color:t.bad}}>{msg}</Text>)}</>:null}
+  {d.status==='rejected'?<Text style={s.mut}>Address the review feedback and save the draft before resubmitting.</Text>:null}
   {dirty?<Text style={s.mut}>Save your changes before submitting or publishing.</Text>:null}
  {editable&&!categoryReady?<Text style={s.mut}>Choose and save a specific category in Details before submitting or publishing.</Text>:null}
- {editable&&!d.merchant_direct_publication?<Btn label="Submit saved product for review" disabled={busy||dirty||!categoryReady} onPress={()=>run(async()=>{await rpc('wantiss_general_submit_product',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+ {editable&&!d.merchant_direct_publication?<Btn label="Submit saved product for review" disabled={busy||dirty||!categoryReady||checkingPhotos||issues.length>0} onPress={()=>run(async()=>{await rpc('wantiss_general_submit_product',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='approved'||(d.merchant_direct_publication&&['draft','submitted'].includes(d.status))?<View style={s.card}>
-  {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||(editable&&!categoryReady)} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
+  {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||checkingPhotos||issues.length>0||(editable&&!categoryReady)} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
   {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  </View>:null}
  {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}

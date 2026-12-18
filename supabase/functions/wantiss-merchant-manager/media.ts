@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.117.2";
 import type { McpServer } from "npm:@modelcontextprotocol/sdk@1.32.2/server/mcp.js";
 import { z } from "npm:zod@4.3.6";
-import { cleanJpeg, MAX_BYTES, readLimited, supplierImageUrl } from "../wantiss-general-media/image.ts";
+import { cleanSupplierPhoto, cleanJpeg, MAX_BYTES, readLimited, supplierImageUrl } from "../wantiss-general-media/image.ts";
 
 const MAX_BASE64 = Math.ceil(MAX_BYTES * 4 / 3) + 4;
 const bucket = "wantiss-general-draft-media";
@@ -39,7 +39,7 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
   });
 
   async function savePhoto(actor: { p_actor: string; p_business_id: string; p_draft_id: string }, key: string, raw: Uint8Array, sourceUrl: string | null = null) {
-    const image = await cleanJpeg(raw);
+    const image = sourceUrl ? await cleanSupplierPhoto(raw) : await cleanJpeg(raw);
     const { data: asset, error } = await db.rpc("wantiss_general_media_admit", {
       ...actor, p_operation_key: key, p_source_url: sourceUrl, p_bytes: image.clean.length,
       p_sha256: image.sha256, p_width: image.width, p_height: image.height,
@@ -111,6 +111,7 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
         photos.reduce((n, p) => n + (p.jpeg_base64?.length ?? 0), 0) > 6 * 1024 * 1024) {
       return output({ error: "INVALID_SOURCE_PHOTO_BATCH" }, true);
     }
+    const authorizedActor = actor;
     async function saveSourcePhoto(photo: SourcePhoto) {
       const urls = source.facts[photo.group];
       if (!Array.isArray(urls) || typeof urls[photo.index] !== "string") {
@@ -135,12 +136,12 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
             return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
           }
           raw = await readLimited(response.body, MAX_BYTES);
-          if (raw.length < 4 || raw[0] !== 255 || raw[1] !== 216 || raw[2] !== 255) {
+          if (raw.length < 4 || (raw[0] !== 82 && (raw[0] !== 255 || raw[1] !== 216 || raw[2] !== 255))) {
             return output({ error: "SOURCE_PHOTO_REQUIRES_JPEG_CONVERSION" }, true);
           }
         }
         try {
-          return await savePhoto(actor, photo.operation_key, raw, sourceUrl);
+          return await savePhoto(authorizedActor, photo.operation_key, raw, sourceUrl);
         } catch {
           return output({ error: "INVALID_JPEG" }, true);
         }
