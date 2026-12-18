@@ -63,11 +63,30 @@ export function webpDimensions(bytes:Uint8Array,largePortrait=false) {
  if(!width||!height||(canvasW&&(canvasW!==width||canvasH!==height)))invalid();
  return {width,height};
 }
+// For the isolated high-resolution path, average each 2x2 block in place
+// before JPEG encoding. Include odd final rows and columns without padding.
+export function halfSizeOpaqueRgba(data:Uint8Array,width:number,height:number){
+ const w=Math.ceil(width/2),h=Math.ceil(height/2);
+ let out=0;
+ for(let y=0;y<height;y+=2){
+  const nextRow=y+1<height?width*4:0;
+  for(let x=0;x<width;x+=2){
+   const p=(y*width+x)*4,q=x+1<width?p+4:p;
+   for(let c=0;c<3;c++){
+    data[out++]=(data[p+c]+data[q+c]+data[p+c+nextRow]+data[q+c+nextRow]+2)>>2;
+   }
+   data[out++]=255;
+  }
+ }
+ return {width:w,height:h,data:data.subarray(0,out)};
+}
 export async function cleanSupplierPhoto(bytes:Uint8Array,largePortrait=false) {
  if(bytes[0]===255)return cleanJpeg(bytes);
  const size=webpDimensions(bytes,largePortrait);
  const decoded=decodeWebP(bytes);
  if(decoded.width!==size.width||decoded.height!==size.height||decoded.data.length!==size.width*size.height*4)
   throw new Error('Invalid decoded dimensions');
+ if(largePortrait&&size.width*size.height>5000000)
+  return encodeClean(halfSizeOpaqueRgba(decoded.data,size.width,size.height));
  return encodeClean(decoded);
 }
