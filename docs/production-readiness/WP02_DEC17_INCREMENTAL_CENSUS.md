@@ -1,5 +1,7 @@
 # WP-02 · December 17 source reconciliation
 
+The incremental WP-02 census at Consumer `9491657c` and Admin `62c2a2d` records 631 dispatch declarations, 107 overlay sites, 7,104 interaction candidates and 190 partial runtime records. It groups 193 source candidates into 160 canonical surfaces. The new General Search and Favs routes, merchant panels, Wishlist Address and Admin Shopping Guide have stable source IDs. The source validator passed on the paired trees. The hosted full release and installed-device interaction counts remain open. [Canonical and runtime map](RUNTIME_RECONCILIATION.json)
+
 The audit pinned Consumer `d6c9e143` and Admin `d3a4adb`. The current paired census includes the Stayz listing and review changes from Consumer and Admin `cef8f23` and records 617 dispatch declarations, 100 overlay sites, 6,549 interaction candidates and 188 scoped runtime records. The reconciliation groups 179 sources into 146 canonical surfaces. The counts include shared renderers, role variants and conditional JSX. [Screen inventory](MASTER_SCREEN_INVENTORY.json) · [Interaction inventory](INTERACTION_INVENTORY.json) · [Canonical and runtime map](RUNTIME_RECONCILIATION.json)
 
 | Area | Current route and control scope | Verification |

@@ -69,6 +69,9 @@ The scanner checks 46 literal or two-way page calls, five panel calls and 22 she
 | --- | --- |
 | `BusinessSpaceStandaloneEntry.tsx`, `BusinessSpaceScreen.tsx` | Account-mode entry, membership gate and workspace dispatcher. |
 | `BusinessSpaceHomeScreen.tsx`, `BusinessSpaceApplication.tsx` | Workspace overview and first-workspace onboarding. The application panel is shared with the existing-workspace registration page. |
+| `GeneralCommerceWorkspace.tsx`, `GeneralGroupBuyDraft.tsx` | General order management and payout preferences share one panel. Published-product stock, discounts and group-buy drafts stay inside the selected product editor. |
+| `GeneralImportBilling.tsx`, `GeneralVoucherDrafts.tsx` | General import billing and product-level shop vouchers have separate panel IDs. The existing release and publication gates apply. |
+| `general-category-picker.tsx`, `generalDraftReadiness.ts`, `generalPhotoDownload.ts`, `generalPhotoOrder.ts` | The category picker belongs to the product editor. Validation, photo download and reordering modules provide controls and helpers within that editor. |
 | `BusinessSpaceAccountScreens.tsx`, `BusinessSpaceActivityScreens.tsx`, `BusinessSpaceCommunicationScreens.tsx` | Registered account, activity, inbox and search destinations and their local rendering states. |
 | `BusinessSpaceMarketplaceScreens.tsx`, `BusinessSpaceGoodies.tsx`, `BusinessSpaceGoodiesOrders.tsx` | Registered workspace panels and merchant destinations. Their repeated feature, product or order rows provide entry instances. |
 | `BusinessSpaceSheets.tsx`, `BusinessSpaceGoodiesSettlement.tsx` | Sheet dispatcher and financial panel or sheet variants. Goodies and legacy renderers retain their respective conditions. |
