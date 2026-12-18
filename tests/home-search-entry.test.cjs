@@ -127,3 +127,17 @@ test('selected native image is processed once without reopening the picker; visu
  assert.equal(calls.includes('unexpected library'),false);
  cleanups.filter(c=>typeof c==='function').forEach(c=>c());
 });
+
+test('ranked products and category tabs publish before the slower recent-catalogue fallback',async()=>{
+ let release;const fallback=new Promise(resolve=>release=resolve),updates=[];
+ const categories=[{id:'bags',name_en:'Bags'}];
+ const api=load({rpc:(_name,p)=>({abortSignal:async()=>{
+  if(p.p_metric==='newest')await fallback;
+  return {data:{basis:p.p_metric,entries:[{rank:1,product:{id:p.p_metric==='newest'?'recent':'ranked'}}],tabs:categories,suggestions:[],has_more:false,has_more_suggestions:false}};
+ }})});
+ const pending=api.readSearchBoardPage('market',null,'most_saved',null,new AbortController().signal,[],page=>updates.push(page));
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(updates.length,1);assert.deepEqual(updates[0].tabs,categories);assert.deepEqual(updates[0].entries.map(e=>e.rank),[1]);
+ release();
+ const final=await pending;assert.deepEqual(final.entries.map(e=>e.rank),[1,null]);assert.equal(updates[0].entries.length,1,'partial snapshot is immutable');
+});

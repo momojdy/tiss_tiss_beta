@@ -38,3 +38,13 @@ test('authored shopping advice varies by the actual category and is available in
   assert.deepEqual(mod.exports.guideAdvice(copy,'desk',[])[0],[copy.findTitle,copy.findBody]);
  }
 });
+
+test('guide is initiated in search entry; ordinary results keep the Wantiss signature menu and distinct filter route',()=>{
+ const entry=read('src/screens/Main/home/HomeSearchEntry.tsx'),results=read('src/screens/Main/home/HomeSearchResults.tsx'),presentation=read('src/screens/Main/home/MarketSearchPresentation.tsx');
+ assert.match(entry,/index===0\?<Pressable testID="home-search-entry-guide"/);
+ assert.doesNotMatch(results,/shopping-guide-toggle/);
+ assert.match(results,/QUICK_MENU_DOT_SIZES.map/);
+ assert.match(results,/guide=\{guideJourney\}/);
+ assert.match(presentation,/guide\?'guide-filter-bar':'market-filter-bar'/);
+ assert.match(presentation,/shop-deals-filter/);
+});

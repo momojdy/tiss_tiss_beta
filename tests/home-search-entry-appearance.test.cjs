@@ -17,7 +17,7 @@ function fixture(dark=false,locale='en'){
  tree();
  const scope=JSON.stringify(['owner','market']);
  function seedBoard(metric='popular',basis=page.basis,department=null){state[9]={key:JSON.stringify(['owner','market',department,metric]),scope,page:{...page,basis},rows:page.entries};state[10]='ready';}
- seedBoard();state[11]={terms:page.suggestions,more:false};state[12]='ready';
+ seedBoard();state[11]={terms:page.suggestions,more:false,tabs:page.tabs,scope:JSON.stringify(['owner','market'])};state[12]='ready';
  return {tree,props,state,writes,calls,seedBoard};
 }
 const style=x=>Object.assign({},...[x].flat(Infinity).filter(Boolean));
@@ -46,7 +46,7 @@ test('existing photo, history, suggestion, guide and product actions remain reac
  assert.equal(byId(nodes,'home-search-entry-add-photo'),undefined);byLabel(nodes,'Search with a photo').props.onPress(); // image button
  nodes.filter(n=>n.type==='Pressable'&&n.props.accessibilityLabel==='Search with a photo').at(-1).props.onPress();
  byLabel(nodes,'bag').props.onPress();byLabel(nodes,'bag').props.onLongPress();byLabel(nodes,'Show more').props.onPress();nodes=f.tree();assert.ok(byLabel(nodes,'sandals'));
- byLabel(nodes,'Shopping guide '+page.suggestions[0]).props.onPress();byLabel(nodes,page.suggestions[0]).props.onPress();byId(nodes,'home-search-rank-tile').props.onPress();
+ assert.equal(nodes.filter(n=>n.props?.testID==='home-search-entry-guide').length,1);assert.equal(byId(nodes,'home-search-entry-guide').props.accessibilityLabel,'Shopping guide '+page.suggestions[0]);byLabel(nodes,'Shopping guide '+page.suggestions[0]).props.onPress();byLabel(nodes,page.suggestions[0]).props.onPress();byId(nodes,'home-search-rank-tile').props.onPress();
  assert.deepEqual(f.calls,[['capture','library'],['photo','history-photo'],['search','bag'],['delete','bag'],['guide',page.suggestions[0]],['search',page.suggestions[0]],['product',product.id]]);
  byLabel(nodes,'Clear history').props.onPress();assert.equal(f.calls.at(-1),'clear');
 });
@@ -158,4 +158,13 @@ test('v4 metadata and deals stay market-scoped and the guide scrolls with result
  const sql=fs.readFileSync('supabase/migrations/20261218184457_wantiss_market_search_v4.sql','utf8');
  assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);assert.match(sql,/not coalesce\(p_deals,false\)/);assert.match(sql,/o.market_id=p_market_id and o.payment_state='paid' and o.state='delivered'/);assert.match(sql,/r.state='approved'/);assert.match(sql,/revoke all on function public.wantiss_market_search_v4.*from public,anon,authenticated,service_role/);
  const result=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');assert.match(result,/stickyHeaderIndices=\{\[1\]\}/);assert.match(result,/y:guideHeight.current/);
+});
+
+test('category tabs are available from discovery before ranked and recent rows finish loading',()=>{
+ const f=fixture();f.state[9]=undefined;f.state[10]='loading';
+ const nodes=f.tree();
+ assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children==='Shoes'));
+ assert.equal(list(nodes).props.data.length,0);
+ f.props.marketId='different-market';
+ assert.equal(f.tree().some(n=>n.type==='Text'&&n.props.children==='Shoes'),false,'market-specific tabs cannot leak');
 });

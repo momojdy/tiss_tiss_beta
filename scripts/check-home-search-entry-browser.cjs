@@ -25,7 +25,7 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
    await button('Show more').tap();await text('Everyday clothes');await button('Show less').tap();
    await p.getByRole('button',{name:'Search with a photo',exact:true}).last().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='photo:photo-fixture');
    assert.equal(await p.getByTestId('home-search-entry-add-photo').count(),0);await button('Search with a photo').first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='capture:library');
-   await button('Shopping guide Canvas shoes').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='guide:Canvas shoes');
+   assert.equal(await p.getByTestId('home-search-entry-guide').count(),1);await button('Shopping guide Canvas shoes').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='guide:Canvas shoes');
    await button('Refresh suggestions').tap();await text('Lightweight trainers');
    await button('Hide suggestions').tap();assert.equal(await p.getByText('Lightweight trainers',{exact:true}).count(),0);
    await button('Show suggestions').tap();await text('Lightweight trainers');
@@ -44,9 +44,9 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
    await p.screenshot({path:path.join(out,'search-'+width+'.png')});
    // Mount the real guide and results component, rather than recording onGuide only.
    await p.goto(base+'/?results=1',{waitUntil:'domcontentloaded'});await input.waitFor();
-   await button('Shopping guide Canvas shoes').tap();
+   assert.equal(await p.getByTestId('home-search-entry-guide').count(),1);await button('Shopping guide Canvas shoes').tap();
    const guide=p.getByTestId('wantiss-shopping-guide'),results=p.getByTestId('market-search-grid');
-   await guide.waitFor();await guide.getByText('Find the right size',{exact:true}).waitFor();await p.getByTestId('shopping-guide-example').first().waitFor();await results.waitFor({state:'attached'});
+   await guide.waitFor();assert.equal(await p.getByTestId('shopping-guide-toggle').count(),0);await guide.getByText('Find the right size',{exact:true}).waitFor();await p.getByTestId('shopping-guide-example').first().waitFor();await results.waitFor({state:'attached'});
    await button('Read guide').waitFor();const previewBox=await guide.boundingBox();assert.ok(previewBox&&previewBox.height<350,'compact preview');
    await p.screenshot({path:path.join(out,'guide-preview-'+width+'.png')});
    await button('Read guide').tap();await button('Show less').waitFor();await guide.waitFor();
@@ -68,12 +68,12 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
    await p.screenshot({path:path.join(out,'results-'+width+'.png')});
    await button('List view').tap();await p.getByTestId('market-search-list').waitFor();await button('Grid view').tap();await results.waitFor();
    await button('Shops').tap();const shops=p.getByTestId('market-search-list');await shops.waitFor();await shops.getByRole('button',{name:'Canvas shoes 3',exact:true}).waitFor();await button('Visit shop Fixture').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='shop:fixture-shop');
-   await p.screenshot({path:path.join(out,'shops-'+width+'.png')});
+   await p.screenshot({path:path.join(out,'shops-'+width+'.png')});await button('Shops with deals').tap();await shops.getByRole('button',{name:'Canvas shoes 1',exact:true}).first().waitFor();assert.equal(await shops.getByRole('button',{name:'Canvas shoes 3',exact:true}).count(),0);
    await button('Products').tap();await results.waitFor();await button('Relevance').tap();await button('Newest').tap();await button('Apply').tap();await button('Newest').waitFor();
    await button('Deals').tap();await results.getByRole('button',{name:'Canvas shoes 1',exact:true}).first().waitFor();assert.equal(await results.getByRole('button',{name:'Canvas shoes 3',exact:true}).count(),0,'deals returns only discounted products');
    await button('Browse').tap();const browse=p.getByTestId('market-search-browse');await browse.waitFor();await browse.getByRole('button',{name:'Next photo',exact:true}).first().tap();await browse.getByText('2/2',{exact:true}).waitFor();await browse.getByRole('button',{name:'Canvas shoes 1',exact:true}).first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='product:fixture-product-1');
    await button('Content').tap();const content=p.getByTestId('market-search-content');await content.waitFor();await content.getByText('Approved fixture review',{exact:true}).waitFor();const contentPhotos=content.getByRole('button',{name:/^Canvas shoes [0-9]+$/});const a=await contentPhotos.nth(0).boundingBox(),b=await contentPhotos.nth(6).boundingBox();assert.ok(a&&b&&a.width<width*.65,'content uses compact product columns');await p.screenshot({path:path.join(out,'content-'+width+'.png')});
-   await button('More actions').tap();await button('Messages').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='messages');await button('More actions').tap();await button('Saved products').tap();await p.getByTestId('market-search-grid').getByRole('button',{name:'Canvas shoes 1',exact:true}).first().waitFor();await button('Back').tap();await button('More actions').tap();await button('Search history').tap();await input.waitFor();
+   await button('More actions').tap();await button('Messages').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='messages');await button('More actions').tap();await button('Saved products').tap();await p.getByTestId('market-search-grid').getByRole('button',{name:'Canvas shoes 1',exact:true}).first().waitFor();await button('Back').tap();await button('Back').tap();await input.waitFor();
    report.viewports.push({width,status:'PASS',scenarios:['entry header','photo history','single photo-search icon','shopping guide','refresh/hide suggestions','ranking category and metric','sparse rankings and category-scoped discoveries','product navigation','hide/show board','autocomplete submit','floating-only ranking toggle','clear history','guide preview, expand, collapse, close','real example and related refinement','edit query','compact result photo','grid/list and shop tabs','deals filtered by actual comparison price','browse and content','more actions']});
   }catch(e){report.errors.push(String(e));await p.screenshot({path:path.join(out,'failed-'+width+'.png')}).catch(()=>{});throw e;}
   finally{await p.close();}

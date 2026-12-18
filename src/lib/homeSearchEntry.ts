@@ -32,7 +32,7 @@ export async function readSearchDiscovery(marketId:string,department:string|null
 // presenting those products as sellers, saved products, rated items or shops.
 export type SearchBoardCursor={rankOffset:number|null;recentOffset:number|null;basis:SearchDiscovery['basis']|null};
 export type SearchBoardPage=SearchDiscovery&{next:SearchBoardCursor|null};
-export async function readSearchBoardPage(marketId:string,department:string|null,metric:SearchMetric,cursor:SearchBoardCursor|null,signal:AbortSignal,seen:readonly string[]=[]):Promise<SearchBoardPage>{
+export async function readSearchBoardPage(marketId:string,department:string|null,metric:SearchMetric,cursor:SearchBoardCursor|null,signal:AbortSignal,seen:readonly string[]=[],onPartial?:(page:SearchBoardPage)=>void):Promise<SearchBoardPage>{
  const start=cursor??{rankOffset:0,recentOffset:0,basis:null};
  let rankOffset=start.rankOffset,recentOffset=start.recentOffset,basis=start.basis;
  let page:SearchDiscovery|undefined;
@@ -47,6 +47,7 @@ export async function readSearchBoardPage(marketId:string,department:string|null
   add(page.entries,true);
   rankOffset=page.has_more?rankOffset+SEARCH_BOARD_LIMIT:null;
   if(basis==='newest')recentOffset=null;
+  if(onPartial){const next=rankOffset!==null||recentOffset!==null?{rankOffset,recentOffset,basis}:null;onPartial({...page,basis,entries:[...entries],has_more:next!==null,next});}
  }
  // Fetch the next recent page only after the evidence-based ranking is exhausted.
  // The independent cursor preserves all recent products across pages.

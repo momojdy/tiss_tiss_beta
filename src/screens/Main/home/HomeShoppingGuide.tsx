@@ -48,7 +48,6 @@ export function ShoppingGuide({copy,query,dark,marketId,products,onProduct,onSea
   </View>;
  if(!expanded)return <View testID="wantiss-shopping-guide" accessibilityLabel={copy.title+" · "+query} style={{backgroundColor:c.card,borderRadius:9,paddingHorizontal:12,paddingTop:9,gap:7}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:5}}><Feather name="book-open" size={14} color={c.accent}/><Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted}}>{copy.title}</Text></View>
-  <Text numberOfLines={2} style={[bodyStyle,{color:c.ink}]}>{query} · {copy.intro}</Text>
   <Text style={{fontFamily:F_INTER,fontSize:12,fontWeight:'500',color:c.ink}}>{advice[0][0]}</Text>
   <Text numberOfLines={3} style={[bodyStyle,{color:c.ink}]}>{advice[0][1]}</Text>
   {marketId&&onProduct&&groups[0].length>0?<View style={{flexDirection:'row',gap:6}}>{groups[0].map(product=><MiniProduct key={product.id} product={product} marketId={marketId} c={c} copy={copy} onPress={()=>onProduct(product)}/>)}</View>:null}

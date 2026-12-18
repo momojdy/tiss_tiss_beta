@@ -11,7 +11,7 @@ import {validHomeSearchQuery,readHomeSearch,HOME_QUERY_LIMIT} from '../../../lib
 import {goodiesDiscoveryRpc} from '../../../lib/goodiesDiscoveryRpc';
 import {readMarketSuggestions,highlightedSearchParts} from '../../../lib/marketSearch';
 import type {GeneralProduct} from '../../../lib/generalCommerce';
-import {readSearchDiscovery,readSearchBoardPage,searchTerms,SEARCH_METRICS,type SearchBoardCursor,type SearchBoardPage,type SearchMetric,type SearchPhoto,type SearchRank} from '../../../lib/homeSearchEntry';
+import {readSearchDiscovery,readSearchBoardPage,searchTerms,SEARCH_METRICS,type SearchDepartment,type SearchBoardCursor,type SearchBoardPage,type SearchMetric,type SearchPhoto,type SearchRank} from '../../../lib/homeSearchEntry';
 import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
 import {MAGENTA,F_INTER} from './homeConstants';
 import {GUIDE_DEFAULTS} from '../../../lib/shoppingGuideContent';
@@ -57,8 +57,8 @@ export function HomeSearchEntry(props:Props){
  const [department,setDepartment]=useState<string|null>(null),[metric,setMetric]=useState<SearchMetric>('popular');
  const [offset,setOffset]=useState<SearchBoardCursor|null>(null),[rankAttempt,setRankAttempt]=useState(0),[suggestionOffset,setSuggestionOffset]=useState(0),[suggestionAttempt,setSuggestionAttempt]=useState(0);
  const [board,setBoard]=useState<{key:string;scope:string;page:SearchBoardPage;rows:SearchRank[]}>();
- const [rankStatus,setRankStatus]=useState<'loading'|'ready'|'error'>('loading'),[suggestions,setSuggestions]=useState<{terms:string[];more:boolean}>(),[suggestionStatus,setSuggestionStatus]=useState<'loading'|'ready'|'error'>('loading');
- const [trending,setTrending]=useState<string[]>([]);
+ const [rankStatus,setRankStatus]=useState<'loading'|'ready'|'error'>('loading'),[suggestions,setSuggestions]=useState<{terms:string[];more:boolean;tabs:SearchDepartment[];scope:string}>(),[suggestionStatus,setSuggestionStatus]=useState<'loading'|'ready'|'error'>('loading');
+ const [trendingPage,setTrending]=useState<{scope:string;terms:string[]}>();
  const [matches,setMatches]=useState<{key:string;terms:string[];pending:number;success:boolean}>(),[matchAttempt,setMatchAttempt]=useState(0);
  const [notice,setNotice]=useState('');
  const input=useRef<TextInput>(null),paging=useRef(false);
@@ -83,12 +83,14 @@ export function HomeSearchEntry(props:Props){
   let alive=true;const controller=new AbortController();setRankStatus('loading');
   const timer=setTimeout(()=>{controller.abort();if(alive){setRankStatus('error');paging.current=false;}},20000);
   const previous=offset&&boardRef.current?.key===key?boardRef.current.rows:[];
-  readSearchBoardPage(marketId,department,metric,offset,controller.signal,previous.map(row=>row.product.id)).then(page=>{
+  const publish=(page:SearchBoardPage)=>{
    if(!alive||controller.signal.aborted)return;
    const old=boardRef.current;
    const nextBoard={key,scope:boardScope,page,rows:offset&&old?.key===key?[...old.rows,...page.entries.filter(x=>!old.rows.some(row=>row.product.id===x.product.id))]:page.entries};
    boardRef.current=nextBoard;setBoard(nextBoard);
-   setRankStatus('ready');
+  };
+  readSearchBoardPage(marketId,department,metric,offset,controller.signal,previous.map(row=>row.product.id),offset?undefined:publish).then(page=>{
+   if(!alive||controller.signal.aborted)return;publish(page);setRankStatus('ready');
   }).catch(()=>{if(alive&&!controller.signal.aborted)setRankStatus('error');}).finally(()=>{clearTimeout(timer);if(alive)paging.current=false;});
   return()=>{alive=false;controller.abort();clearTimeout(timer);paging.current=false;};
  },[enabled,marketId,department,metric,offset,rankAttempt,preferences.board,key,boardScope,!!trimmed]);
@@ -98,18 +100,18 @@ export function HomeSearchEntry(props:Props){
   const timer=setTimeout(()=>{controller.abort();if(alive)setSuggestionStatus('error');},8000);
   readSearchDiscovery(marketId,null,'newest',0,suggestionOffset,controller.signal,1).then(page=>{
    if(!alive||controller.signal.aborted)return;
-   setSuggestions({terms:page.suggestions,more:page.has_more_suggestions});setSuggestionStatus('ready');
+   setSuggestions({terms:page.suggestions,more:page.has_more_suggestions,tabs:page.tabs,scope:boardScope});setSuggestionStatus('ready');
   }).catch(()=>{if(alive&&!controller.signal.aborted)setSuggestionStatus('error');}).finally(()=>clearTimeout(timer));
   return()=>{alive=false;controller.abort();clearTimeout(timer);};
- },[enabled,marketId,suggestionOffset,suggestionAttempt,preferences.suggestions,!!trimmed]);
+ },[enabled,marketId,suggestionOffset,suggestionAttempt,preferences.suggestions,boardScope,!!trimmed]);
  useEffect(()=>{
   if(!enabled||!marketId||trimmed)return;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
   void goodiesDiscoveryRpc('wantiss_search_trending_v1',{p_market:marketId},controller.signal).then(({data})=>{
-   if(!controller.signal.aborted&&Array.isArray(data))setTrending(searchTerms(data).slice(0,5));
+   if(!controller.signal.aborted&&Array.isArray(data))setTrending({scope:boardScope,terms:searchTerms(data).slice(0,5)});
   }).catch(()=>{}).finally(()=>clearTimeout(timer));
   return()=>{controller.abort();clearTimeout(timer);};
- },[enabled,marketId,suggestionAttempt,!!trimmed]);
+ },[enabled,marketId,suggestionAttempt,boardScope,!!trimmed]);
  useEffect(()=>{
   if(!enabled||!marketId||!validHomeSearchQuery(trimmed))return;
   const controller=new AbortController();let active=true;
@@ -129,8 +131,10 @@ export function HomeSearchEntry(props:Props){
   return()=>{active=false;controller.abort();clearTimeout(deadline);clearTimeout(timer);};
  },[enabled,marketId,trimmed,typedKey,props.history]);
  const current=board?.key===key?board:undefined;
- const tabs=board?.scope===boardScope?board.page.tabs:[];
- const suggestionsVisible=searchTerms([...(suggestionOffset===0?trending:[]),...(suggestions?.terms??[])]).slice(0,10);
+ const scopedSuggestions=suggestions?.scope===boardScope?suggestions:undefined;
+ const trending=trendingPage?.scope===boardScope?trendingPage.terms:[];
+ const tabs=board?.scope===boardScope?board.page.tabs:scopedSuggestions?.tabs??[];
+ const suggestionsVisible=searchTerms([...(suggestionOffset===0?trending:[]),...(scopedSuggestions?.terms??[])]).slice(0,10);
  const placeholder=historyPlaceholder(props.history,suggestionsVisible,t.placeholder);
  const submit=(value:string)=>{
   const next=value.trim();if(!validHomeSearchQuery(next)){setNotice(t.invalid);return;}
@@ -143,7 +147,7 @@ export function HomeSearchEntry(props:Props){
   if(!enabled||!preferences.board||rankStatus!=='ready'||paging.current||!current?.page.next)return;
   paging.current=true;setOffset(current.page.next);
  };
- const refreshSuggestions=()=>{setSuggestionOffset(v=>suggestions?.more?v+10:0);setSuggestionAttempt(v=>v+1);};
+ const refreshSuggestions=()=>{setSuggestionOffset(v=>scopedSuggestions?.more?v+10:0);setSuggestionAttempt(v=>v+1);};
  const clearHistory=()=>Alert.alert(t.clear,t.clearPrompt,[{text:t.cancel,style:'cancel'},{text:t.clear,style:'destructive',onPress:()=>{props.onClearHistory();setExpanded(false);}}]);
  const deleteText=(text:string)=>Alert.alert(t.remove,text,[{text:t.cancel,style:'cancel'},{text:t.remove,style:'destructive',onPress:()=>props.onRemoveText(text)}]);
  const deletePhoto=(photo:SearchPhoto)=>Alert.alert(t.remove,t.photo,[{text:t.cancel,style:'cancel'},{text:t.remove,style:'destructive',onPress:()=>props.onRemovePhoto(photo.id)}]);
@@ -172,10 +176,10 @@ export function HomeSearchEntry(props:Props){
    </View>
    <View style={s.suggestionsSection}>
     <View style={s.sectionHead}><Text style={[s.heading,{color:c.ink}]}>{t.suggested}</Text>{preferences.suggestions?<ButtonIcon name="refresh-cw" label={t.refresh} color={c.muted} disabled={!enabled||suggestionStatus==='loading'} onPress={refreshSuggestions} size={15}/>:null}<ButtonIcon name={preferences.suggestions?'eye':'eye-off'} label={preferences.suggestions?t.hide:t.show} color={c.muted} onPress={()=>toggle('suggestions')} size={17}/></View>
-    {preferences.suggestions?enabled?<>{suggestionStatus==='loading'&&!suggestions?<ActivityIndicator color={c.accent} size="small"/>:null}
+    {preferences.suggestions?enabled?<>{suggestionStatus==='loading'&&!scopedSuggestions?<ActivityIndicator color={c.accent} size="small"/>:null}
      {suggestionsVisible.length?<View style={s.suggestionGrid}>{suggestionsVisible.map((term,index)=><View key={term} style={s.suggestionCell}>
       <Pressable accessibilityRole="button" accessibilityLabel={term} onPress={()=>submit(term)} style={s.termRow}><Text style={[s.termText,{color:c.ink}]} numberOfLines={1} ellipsizeMode="tail">{term}</Text>{trending.includes(term)?<Icon name="trending-up" size={12} color={c.accent}/>:null}</Pressable>
-      {index<2?<Pressable accessibilityRole="button" accessibilityLabel={t.guide+' '+term} onPress={()=>{Keyboard.dismiss();props.onGuide(term);}} style={s.guideRow}><Icon name="book-open" size={12} color={c.rank}/><Text style={[s.guideText,{color:c.muted}]}>{t.guide}</Text></Pressable>:null}
+      {index===0?<Pressable testID="home-search-entry-guide" accessibilityRole="button" accessibilityLabel={t.guide+' '+term} onPress={()=>{if(!enabled)return;Keyboard.dismiss();props.onGuide(term);}} style={s.guideRow}><Icon name="book-open" size={12} color={c.rank}/><Text style={[s.guideText,{color:c.muted}]}>{t.guide}</Text></Pressable>:null}
      </View>)}</View>:suggestionStatus==='ready'?<Text style={[s.secondary,{color:c.muted}]}>{t.noSuggestions}</Text>:null}
      {suggestionStatus==='error'?<Pressable accessibilityRole="button" onPress={()=>setSuggestionAttempt(v=>v+1)}><Text style={[s.secondary,{color:c.accent}]}>{t.failed} {t.retry}</Text></Pressable>:null}
     </>:<Text style={[s.secondary,{color:c.muted}]}>{offline?t.offline:t.market}</Text>:null}

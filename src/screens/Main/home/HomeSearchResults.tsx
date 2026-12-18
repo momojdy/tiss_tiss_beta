@@ -15,11 +15,12 @@ import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 import {readGeneralPreferences,readGeneralProductCards,type GeneralProduct} from '../../../lib/generalCommerce';
 import {DEFAULT_MARKET_FILTERS,MARKET_SEARCH_PAGE,readMarketSearch,readMarketSuggestions,readMarketShopExamples,modeForTab,type MarketSearchFilters,type MarketSearchTab,type ShoppingContent,type SearchMetadata} from '../../../lib/marketSearch';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
-import {marketSearchCopy,SearchFilterBar,SearchFilterPanel,SearchProductResults} from './MarketSearchPresentation';
+import {marketSearchCopy,SearchFilterBar,SearchFilterPanel,SearchProductResults,SearchResultsLoading} from './MarketSearchPresentation';
 import {GeneralCoverMedia} from './GeneralCoverMedia';
 import {ShoppingGuide,GuideFeedback,GuideShare,SearchSupportForm,useShoppingGuideCopy} from './HomeShoppingGuide';
 import {F_INTER} from './homeConstants';
 import {readSearchFootprint,rememberSearchProduct,clearSearchFootprint} from '../../../lib/searchFootprint';
+import {QUICK_MENU_DOT_SIZES} from '../../../shared/quickMenu/FloatingQuickMenuButton';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 
 export type GuideMode='closed'|'preview'|'expanded';
@@ -36,7 +37,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   const {height}=useWindowDimensions();
   const [refinement,setRefinement]=useState<string|undefined>(preferences?.refinement);
   const effectiveQuery=refinement??query;
-  const [guideJourney,setGuideJourney]=useState(preferences?.guideJourney??(guide||!!preferences?.refinement));
+  const guideJourney=preferences?.guideJourney??(guide||!!preferences?.refinement);
   const scroll=useRef<ScrollView>(null);
   const guideHeight=useRef(0);
   const [panel,setPanel]=useState<'results'|'feedback'|'share'|'menu'|'saved'|'support'|'report'|'footprint'>(preferences?.savedOpen?'saved':'results');
@@ -177,8 +178,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   const message=offline?g.offline:!marketId?g.market:noMatches?(generalResult?.error?words.unavailable:generalEnabled?g.noResults:state==='error'||state==='unavailable'?g.unavailable:g.noResults):'';
   const savePreferences=(next:Partial<SearchResultsPreferences>)=>onPreferencesChange?.({kind,tab,filters,list,guideMode,refinement,guideJourney,savedOpen:panel==='saved',...next});
   const changeGuide=(mode:GuideMode)=>{
-    setGuideMode(mode);scroll.current?.scrollTo({y:0,animated:false});if(mode!=='closed')setGuideJourney(true);onGuideChange?.(mode!=='closed');savePreferences({guideMode:mode,guideJourney:guideJourney||mode!=='closed'});
-    if(mode!=='closed'&&tab!=='products'&&tab!=='all'){setKind('product');setTab('products');setFilters(DEFAULT_MARKET_FILTERS);savePreferences({kind:'product',tab:'products',filters:DEFAULT_MARKET_FILTERS,guideMode:mode,guideJourney:true});}
+    setGuideMode(mode);scroll.current?.scrollTo({y:0,animated:false});onGuideChange?.(mode!=='closed');savePreferences({guideMode:mode,guideJourney});
   };
   const refine=(value:string|undefined)=>{
     setRefinement(value);setKind('product');setTab('products');setFilters(DEFAULT_MARKET_FILTERS);
@@ -196,14 +196,14 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   const resultsControls=<View style={{backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
       {guideJourney||refinement||guideVisible?<ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{alignItems:'center',paddingHorizontal:9,gap:5}} style={{flexGrow:0}}>
        {[undefined,...related].map(term=><Pressable key={term??'all'} accessibilityRole="button" accessibilityLabel={term??g.all} accessibilityState={{selected:refinement===term}} onPress={()=>refine(term)} style={{paddingVertical:8,paddingHorizontal:6}}><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400',color:refinement===term?tint:dark?MAIN_DARK.muted:'#645D68'}}>{term??g.all}</Text></Pressable>)}
-       <Pressable accessibilityRole="button" accessibilityLabel={g.products+' · '+g.all} onPress={()=>{setGuideJourney(false);setRefinement(undefined);setGuideMode('closed');setKind(undefined);setTab('all');setFilters(DEFAULT_MARKET_FILTERS);savePreferences({guideJourney:false,refinement:undefined,guideMode:'closed',kind:undefined,tab:'all',filters:DEFAULT_MARKET_FILTERS});scroll.current?.scrollTo({y:0,animated:false});}} style={{padding:8}}><MaterialCommunityIcons name="view-grid-outline" size={17} color={tint}/></Pressable>
+
       </ScrollView>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{flexGrow:1,justifyContent:'space-around',paddingHorizontal:7}}>
        {modes.map(label=>{const selected=tab===label;return <Pressable key={label} accessibilityRole="button" accessibilityState={{selected}} onPress={()=>chooseMode(label)} style={{alignItems:'center',paddingHorizontal:10,paddingTop:8,paddingBottom:6,gap:4}}>
         <Text style={{fontFamily:F_INTER,fontSize:12.5,fontWeight:'400',color:selected?tint:dark?MAIN_DARK.ink:'#281A22'}}>{label==='products'?g.products:label==='recent'?g.recent:words[label]}</Text>
         <View style={{height:1.5,width:16,borderRadius:2,backgroundColor:selected?tint:'transparent'}}/>
        </Pressable>})}
       </ScrollView>}
-      {generalEnabled?<SearchFilterBar {...{filters,dark,words,list}} allowLayout={tab!=='shops'} tab={tab} guide={guideJourney} setFilters={updateFilters} onLayout={()=>{setList(!list);savePreferences({list:!list});}} onSort={()=>setFilterPanel('sort')} onFilter={()=>setFilterPanel('all')} onColor={()=>setFilterPanel('color')} onCategory={()=>setFilterPanel('category')}/>:null}
+      {generalEnabled?<SearchFilterBar {...{filters,dark,words,list}} allowLayout={!guideJourney&&tab!=='shops'&&tab!=='browse'} tab={tab} guide={guideJourney} setFilters={updateFilters} onLayout={()=>{setList(!list);savePreferences({list:!list});}} onSort={()=>setFilterPanel('sort')} onFilter={()=>setFilterPanel('all')} onColor={()=>setFilterPanel('color')} onCategory={()=>setFilterPanel('category')}/>:null}
   </View>;
   const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
       {panel==='feedback'?<GuideFeedback copy={g} dark={dark} owner={owner} helpful={helpful} onBack={()=>setPanel('results')}/>:(panel==='support'||panel==='report')&&owner?<SearchSupportForm copy={g} dark={dark} owner={owner} query={effectiveQuery} kind={panel} title={words[panel]} onBack={()=>setPanel('results')}/>:(panel==='saved'||panel==='footprint')?<>
@@ -220,8 +220,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
          {onEditSearch?<Pressable accessibilityRole="button" accessibilityLabel={g.edit} onPress={onEditSearch} style={{flex:1,minWidth:0,paddingHorizontal:9,paddingVertical:8}}><Text numberOfLines={1} style={{fontFamily:F_INTER,color:dark?MAIN_DARK.ink:'#29232A',fontSize:12.5,fontWeight:'400'}}>{query}</Text></Pressable>:<Text accessibilityRole="header" numberOfLines={1} style={{flex:1,paddingHorizontal:9,fontFamily:F_INTER,color:dark?MAIN_DARK.ink:'#29232A',fontSize:12.5,fontWeight:'400'}}>{query}</Text>}
          {onPhoto?<Pressable accessibilityRole="button" accessibilityLabel={g.photo} onPress={onPhoto} hitSlop={5} style={{padding:3}}><MaterialCommunityIcons name="image-outline" size={19} color={dark?MAIN_DARK.ink:'#29232A'}/></Pressable>:null}
         </View>
-        <Pressable testID="shopping-guide-toggle" accessibilityRole="button" accessibilityLabel={g.title} accessibilityState={{expanded:guideVisible}} onPress={()=>changeGuide(guideVisible?'closed':'preview')} style={{alignItems:'center',justifyContent:'center',gap:1,minHeight:39,maxWidth:75,paddingHorizontal:3}}><MaterialCommunityIcons name="book-open-outline" size={20} color={tint}/><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:9.5,fontWeight:'400',color:guideVisible?tint:dark?MAIN_DARK.muted:'#645D68'}}>{g.title}</Text></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={words.menu} onPress={()=>setPanel('menu')} hitSlop={5} style={{width:28,height:36,justifyContent:'center',alignItems:'center'}}><MaterialCommunityIcons name="dots-horizontal" size={23} color={dark?MAIN_DARK.ink:'#29232A'}/></Pressable>
+        <Pressable testID="wantiss-search-quick-menu" accessibilityRole="button" accessibilityLabel={words.menu} onPress={()=>setPanel('menu')} hitSlop={5} style={{width:42,height:36,flexDirection:'row',gap:3,justifyContent:'center',alignItems:'center'}}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:dark?MAIN_DARK.ink:'#29232A'}}/>)}</Pressable>
       </View>
       <ScrollView ref={scroll} testID="home-search-results-scroll" contentContainerStyle={{paddingBottom:55}} stickyHeaderIndices={[1]} scrollEventThrottle={16} onScroll={event=>{if(!generalResult?.error&&nearShoppingEnd(event.nativeEvent))loadMoreGeneral();}}>
         <View onLayout={event=>{guideHeight.current=event.nativeEvent.layout.height;}}>
@@ -234,7 +233,8 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
         </View>
         {resultsControls}
         <View style={{paddingHorizontal:7,paddingTop:6}}>
-        {(generalLoading||(!showGeneral&&serviceLoading))&&marketId&&!offline?<ActivityIndicator color={tint} size="small" style={{padding:12}}/>:null}
+        {refinement?<View style={{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:5,paddingBottom:6}}><MaterialCommunityIcons name="magnify" size={14} color={tint}/><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:11.5,color:dark?MAIN_DARK.muted:'#645D68',flex:1}}>{refinement}</Text><Pressable accessibilityRole="button" accessibilityLabel={words.clear} onPress={()=>refine(undefined)} hitSlop={5}><MaterialCommunityIcons name="close" size={15} color={dark?MAIN_DARK.muted:'#645D68'}/></Pressable></View>:null}
+        {generalLoading&&marketId&&!offline?<SearchResultsLoading dark={dark} label={g.loading} shops={tab==='shops'}/>:!showGeneral&&serviceLoading&&marketId&&!offline?<ActivityIndicator color={tint} size="small" style={{padding:12}}/>:null}
         {message?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}
         {marketId&&showGeneral?<SearchProductResults products={generalResult.rows} marketId={marketId} dark={dark} words={words} list={list} tab={tab} content={generalResult.content} metadata={generalResult.metadata} shops={kind==='merchant'} shopExamples={shopExamples?.key===key?shopExamples.rows:undefined} onProduct={openProduct} onShop={onOpenGeneralShop}/>:null}
         {generalPaging===key?<ActivityIndicator color={tint}/>:null}
@@ -261,7 +261,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
        <Pressable accessibilityRole="button" accessibilityLabel={g.close} onPress={()=>setPanel('results')} style={{flex:1}}/>
        <View style={{backgroundColor:dark?MAIN_DARK.surface:'#F6F3F5',borderTopLeftRadius:18,borderTopRightRadius:18,paddingHorizontal:12,paddingTop:14,paddingBottom:20,gap:12}}>
         <View style={{width:30,height:4,backgroundColor:dark?MAIN_DARK.muted:'#C9C2C9',borderRadius:3,alignSelf:'center'}}/>
-        {([[[words.menuMessages,'message-outline',onMenuMessages],[words.menuHome,'home-outline',onMenuHome],[g.share,'share-variant-outline',()=>setPanel('share')],[words.menuMe,'account-outline',onMenuMe],[words.menuCart,'cart-outline',onMenuCart],[words.orders,'receipt-text-outline',onMenuOrders]],[[words.footprint,'eye-outline',owner&&marketId&&!offline?()=>{setSavedRevision(v=>v+1);setPanel('footprint');}:undefined],[words.history,'history',onClose],[words.saved,'heart-outline',owner&&marketId&&!offline&&onOpenGeneral?()=>{setSavedRevision(v=>v+1);setPanel('saved');savePreferences({savedOpen:true});}:undefined],[words.support,'headset',owner&&!offline?()=>setPanel('support'):undefined],[g.feedback,'message-text-outline',owner&&!offline?()=>openFeedback():undefined],[words.report,'flag-outline',owner&&!offline?()=>setPanel('report'):undefined]]] as const).map((row,i)=><ScrollView key={i} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:5}}>{row.filter(item=>!!item[2]).map(([label,icon,action])=><Pressable key={icon} accessibilityRole="button" accessibilityLabel={label} onPress={()=>{setPanel('results');action?.();}} style={{width:66,alignItems:'center',gap:5,paddingVertical:5}}><View style={{height:40,width:40,borderRadius:20,backgroundColor:dark?MAIN_DARK.raised:'#FFF',justifyContent:'center',alignItems:'center'}}><MaterialCommunityIcons name={icon} size={21} color={dark?MAIN_DARK.ink:'#29232A'}/></View><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:10.5,color:dark?MAIN_DARK.muted:'#645D68',textAlign:'center'}}>{label}</Text></Pressable>)}
+        {([[[words.menuMessages,'message-outline',onMenuMessages],[words.menuHome,'home-outline',onMenuHome],[g.share,'share-variant-outline',()=>setPanel('share')],[words.menuMe,'account-outline',onMenuMe],[words.menuCart,'cart-outline',onMenuCart],[words.orders,'receipt-text-outline',onMenuOrders]],[[words.footprint,'eye-outline',owner&&marketId&&!offline?()=>{setSavedRevision(v=>v+1);setPanel('footprint');}:undefined],[words.saved,'heart-outline',owner&&marketId&&!offline&&onOpenGeneral?()=>{setSavedRevision(v=>v+1);setPanel('saved');savePreferences({savedOpen:true});}:undefined],[words.support,'headset',owner&&!offline?()=>setPanel('support'):undefined],[g.feedback,'message-text-outline',owner&&!offline?()=>openFeedback():undefined],[words.report,'flag-outline',owner&&!offline?()=>setPanel('report'):undefined]]] as const).map((row,i)=><ScrollView key={i} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:5}}>{row.filter(item=>!!item[2]).map(([label,icon,action])=><Pressable key={icon} accessibilityRole="button" accessibilityLabel={label} onPress={()=>{setPanel('results');action?.();}} style={{width:66,alignItems:'center',gap:5,paddingVertical:5}}><View style={{height:40,width:40,borderRadius:20,backgroundColor:dark?MAIN_DARK.raised:'#FFF',justifyContent:'center',alignItems:'center'}}><MaterialCommunityIcons name={icon} size={21} color={dark?MAIN_DARK.ink:'#29232A'}/></View><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:10.5,color:dark?MAIN_DARK.muted:'#645D68',textAlign:'center'}}>{label}</Text></Pressable>)}
         </ScrollView>)}
         <Pressable accessibilityRole="button" onPress={()=>setPanel('results')} style={{backgroundColor:dark?MAIN_DARK.raised:'#FFF',alignItems:'center',padding:10,borderRadius:16}}><Text style={{fontFamily:F_INTER,fontSize:12,color:dark?MAIN_DARK.ink:'#29232A'}}>{g.close}</Text></Pressable>
        </View></View>:null}
