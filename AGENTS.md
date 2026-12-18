@@ -45,3 +45,7 @@ Docs: https://docs.expo.dev/eas/index.md
 The user requires work directly on `main`. Do not create or use development branches or open new pull requests. Commit verified changes to `main` and synchronize with the remote without force-pushing or bypassing repository protections. Merge existing task-related pull requests when their work is complete and verified.
 
 Update the root README.md with every change. Describe what changed and record any verification limitations in the same commit.
+
+## General supplier imports
+
+Before sourcing or importing any product into Wantiss General/Highshop, read [the canonical Apify import agent runbook](docs/general-import/APIFY_IMPORT_AGENT_PROMPT.md). It supersedes historical pilot assumptions. Require genuine source data, exact SKU and verified color-photo mappings, source-supported sizing, confirmed rights/prices/stock/markets, 48-photo/plan limits, private drafts by default, verified readback and explicit publication permission. Do not enable order/payment gates as part of catalogue import.

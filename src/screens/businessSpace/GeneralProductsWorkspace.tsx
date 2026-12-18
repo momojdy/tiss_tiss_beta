@@ -9,6 +9,8 @@ import {readGeneralVariantPhotos,setGeneralVariantPhoto} from '../../lib/general
 import {GeneralVoucherDrafts} from './GeneralVoucherDrafts';
 import {GeneralProductControls} from './GeneralCommerceWorkspace';
 import {parseSupplierLink,type Source} from './generalImportLinks';
+import {moveGeneralPhoto} from './generalPhotoOrder';
+import {downloadGeneralPhoto} from './generalPhotoDownload';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null};
@@ -133,6 +135,13 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
  const listingMarkets=useQ(()=>d.market_id?rpc<ListingMarket[]>('wantiss_general_listing_markets',ctx):Promise.resolve([]),[app.userId,b,d.id,d.revision,d.market_id]);
  const assets=useQ(async()=>{const r=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:b,draft_id:d.id});return r.assets;},[b,d.id,d.revision]);
+ const [photoOrder,setPhotoOrder]=useState<string[]|null>(null);
+ const [moveTarget,setMoveTarget]=useState<{id:string;position:string}|null>(null);
+ const savedPhotoIds=(assets.d??[]).map(a=>a.id);
+ const order=photoOrder??savedPhotoIds;
+ const photoDirty=photoOrder!==null&&JSON.stringify(photoOrder)!==JSON.stringify(savedPhotoIds);
+ const orderedAssets=order.flatMap(id=>{const asset=assets.d?.find(a=>a.id===id);return asset?[asset]:[];});
+ const canReorder=editable||d.status==='published';
  const source=d.source_facts??{},latest=d.latest_refresh;
  const gallery=[...new Set([...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter(supplierPreviewUrl))];
  const dirty=title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
@@ -160,11 +169,21 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   }
   await invoke('wantiss-general-media',payload);await refresh();
  });
- const movePhoto=(from:number,to:number)=>run(async()=>{
-  const ids=(assets.d??[]).map(asset=>asset.id);
-  [ids[from],ids[to]]=[ids[to],ids[from]];
-  await rpc('wantiss_general_order_media',{...ctx,p_revision:d.revision,p_media_ids:ids});
-  await refresh();
+ const movePhoto=(from:number,to:number)=>{setPhotoOrder(moveGeneralPhoto(order,from,to));setMoveTarget(null);};
+ const savePhotoOrder=()=>run(async()=>{
+  await rpc('wantiss_general_order_media',{...ctx,p_revision:d.revision,p_media_ids:order});
+  setPhotoOrder(null);setMoveTarget(null);await refresh();app.toast('Photo order saved.');
+ });
+ const downloadPhoto=(asset:Asset)=>run(async()=>{
+  try{
+   const saved=await downloadGeneralPhoto(async()=>{
+    const {assets:fresh}=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:b,draft_id:d.id});
+    const url=fresh.find(a=>a.id===asset.id)?.url;
+    if(!url)throw new Error('PHOTO_DOWNLOAD_UNAVAILABLE');
+    return url;
+   },asset.id);
+   if(saved)app.toast(Platform.OS==='web'?'Photo download started.':'Photo downloaded.');
+  }catch{setError('Could not download this photo. Choose a writable folder or try again.');}
  });
  const removePhoto=(asset:Asset)=>run(async()=>{
   await rpc('wantiss_general_remove_media',{...ctx,p_media_id:asset.id,p_revision:d.revision});
@@ -175,16 +194,16 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const matchingSkus=skus.map((sku,i)=>({sku,i})).filter(({sku})=>!variantSearch.trim()||sku.name.toLowerCase().includes(variantSearch.trim().toLowerCase()));
  const bodyRef=useRef<ScrollView>(null);
  useEffect(()=>{bodyRef.current?.scrollTo({y:0,animated:false});},[section]);
- const close=useCallback(()=>{if(lock.current)return;if(!dirty){onClose();return;}Alert.alert('Unsaved changes','Leave without saving your changes?',[{text:'Keep editing',style:'cancel'},{text:'Discard',style:'destructive',onPress:onClose}]);},[dirty,onClose]);
+ const close=useCallback(()=>{if(lock.current)return;if(!dirty&&!photoDirty){onClose();return;}Alert.alert('Unsaved changes','Leave without saving your changes?',[{text:'Keep editing',style:'cancel'},{text:'Discard',style:'destructive',onPress:onClose}]);},[dirty,photoDirty,onClose]);
  useEffect(()=>{closeRef.current=close;return()=>{closeRef.current=onClose;};},[close,onClose,closeRef]);
  const sections=[{k:'details',l:'Details'},{k:'pricing',l:'Pricing & stock'},{k:'variants',l:`Variants (${skus.length})`},{k:'photos',l:'Photos'},...(d.platform?[{k:'supplier',l:'Supplier'}]:[]),{k:'review',l:'Review'}];
  const activeSection=sections.some(x=>x.k===section)?section:'details';
  return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
  <View style={[s.row,{paddingHorizontal:12,minHeight:48}]}>
   <Pressable accessibilityRole="button" accessibilityLabel="Back to products" disabled={busy} onPress={close} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="chevron-left" size={24} color={t.blue}/></Pressable>
-  <View style={s.g}><Text style={s.title} numberOfLines={1}>{d.title||'New product'}</Text><Text style={s.sub}>{dirty?'Unsaved changes':d.status.replaceAll('_',' ')}</Text></View>
+  <View style={s.g}><Text style={s.title} numberOfLines={1}>{d.title||'New product'}</Text><Text style={s.sub}>{dirty||photoDirty?'Unsaved changes':d.status.replaceAll('_',' ')}</Text></View>
  </View>
- <MerchantTabs items={sections} value={activeSection} onChange={setSection} disabled={busy}/>
+ <MerchantTabs items={sections} value={activeSection} onChange={setSection} disabled={busy||photoDirty}/>
  <ScrollView ref={bodyRef} style={{flex:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,paddingTop:12,gap:10,paddingBottom:24}}>
  {activeSection==='details'?<>
   <Field label="Product title" value={title} onChangeText={setTitle} editable={editable&&!busy} multiline maxLength={4096}/>
@@ -232,15 +251,33 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   {visibleCount>8&&matchingSkus.length>8?<Btn small kind="text" label="Show fewer" disabled={busy} onPress={()=>setVisibleCount(8)}/>:null}
  </>:null}
  {activeSection==='photos'?<>
-  <View style={s.row}><Text style={[s.title,s.g]}>Photos ({assets.d?.length??0})</Text>{editable?<Btn small kind="text" label="Upload photo" disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload()}/>:null}</View>
-  {assets.e?<><Text style={s.mut}>Private photo service unavailable. Your saved listing is unchanged.</Text><Btn small kind="soft" label="Refresh photos" onPress={assets.reload}/></>:null}
+  <View style={s.row}><Text style={[s.title,s.g]}>Photos ({assets.d?.length??0}/48)</Text>{editable?<Btn small kind="text" label="Upload photo" disabled={busy||dirty||photoDirty||!d.rights_confirmed||!canUploadPhotos||(assets.d?.length??0)>=48} onPress={()=>upload()}/>:null}</View>
+  {assets.e?<><Text style={s.mut}>Private photo service unavailable. Your saved listing is unchanged.</Text><Btn small kind="soft" label="Refresh photos" disabled={busy||photoDirty} onPress={assets.reload}/></>:null}
+  {assets.l&&!assets.d?<Loading n={3} h={72}/>:null}
   {assets.d?.length===0?<Text style={s.mut}>No photos are attached to this listing yet.</Text>:null}
-  {(assets.d??[]).map((a,i)=><View key={a.id} style={[s.row,s.div,{paddingVertical:8}]}>
-   {a.url?<Image source={{uri:a.url}} style={{width:64,height:64,borderRadius:8}} resizeMode="cover"/>:<View style={{width:64,height:64,backgroundColor:t.chip,borderRadius:8,justifyContent:'center',alignItems:'center'}}><Icon name="image-off-outline" color={t.mute}/></View>}
-   {editable?<View style={[s.row,s.g,{justifyContent:'flex-end',flexWrap:'wrap',gap:2}]}><Btn small kind="text" label="Up" disabled={busy||dirty||i===0} onPress={()=>movePhoto(i,i-1)}/>
-    <Btn small kind="text" label="Down" disabled={busy||dirty||i===(assets.d?.length??0)-1} onPress={()=>movePhoto(i,i+1)}/>
-    <Btn small kind="text" label="Remove" disabled={busy||dirty} onPress={()=>removePhoto(a)}/></View>:null}
+  {orderedAssets.length>0?<Text style={s.mut}>The first photo is the customer-facing cover. Download saved photos or change their display order.</Text>:null}
+  {photoDirty?<View style={[s.row,{flexWrap:'wrap'}]}><Btn small kind="soft" label="Discard order" disabled={busy} onPress={()=>{setPhotoOrder(null);setMoveTarget(null);}}/><Btn small label="Save photo order" disabled={busy||dirty||assets.l||!!assets.e} onPress={savePhotoOrder}/></View>:null}
+  {orderedAssets.map((a,i)=><View key={a.id} style={[s.div,{paddingVertical:8,gap:5}]}>
+   <View style={[s.row,{gap:10}]}>
+    {a.url?<Image accessibilityLabel={i===0?'Cover photo':'Photo '+(i+1)} source={{uri:a.url}} style={{width:76,height:76,borderRadius:8}} resizeMode="cover"/>:<View style={{width:76,height:76,backgroundColor:t.chip,borderRadius:8,justifyContent:'center',alignItems:'center'}}><Icon name="image-off-outline" color={t.mute}/></View>}
+    <View style={[s.g,{gap:3}]}><Text style={s.rt}>{i===0?'Cover photo':'Photo '+(i+1)}</Text><Text style={s.sub}>{a.width} × {a.height}</Text>
+     <View style={[s.row,{flexWrap:'wrap',gap:2}]}><Btn small kind="text" label="Download" disabled={busy||!d.rights_confirmed} onPress={()=>downloadPhoto(a)}/>
+      {editable?<Btn small kind="text" label="Remove" disabled={busy||dirty||photoDirty||assets.l||!!assets.e} onPress={()=>removePhoto(a)}/>:null}</View>
+    </View>
+   </View>
+   {canReorder&&order.length>1?<View style={[s.row,{flexWrap:'wrap',gap:3}]}>
+    <Btn small kind="soft" label="↑ Up" disabled={busy||dirty||assets.l||!!assets.e||i===0} onPress={()=>movePhoto(i,i-1)}/>
+    <Btn small kind="soft" label="↓ Down" disabled={busy||dirty||assets.l||!!assets.e||i===order.length-1} onPress={()=>movePhoto(i,i+1)}/>
+    <Btn small kind="text" label="Make cover" disabled={busy||dirty||assets.l||!!assets.e||i===0} onPress={()=>movePhoto(i,0)}/>
+    <Btn small kind="text" label="Move to…" disabled={busy||dirty||assets.l||!!assets.e} onPress={()=>setMoveTarget({id:a.id,position:String(i+1)})}/>
+   </View>:null}
+   {moveTarget?.id===a.id?<View style={[s.row,{gap:5}]}>
+    <TextInput accessibilityLabel={'New position for photo '+(i+1)} keyboardType="number-pad" style={[s.fld,{flex:1}]} value={moveTarget.position} maxLength={2} onChangeText={position=>setMoveTarget({id:a.id,position})}/>
+    <Btn small kind="text" label="Cancel" onPress={()=>setMoveTarget(null)}/>
+    <Btn small label="Move" disabled={busy||!/^\d+$/.test(moveTarget.position)||Number(moveTarget.position)<1||Number(moveTarget.position)>order.length} onPress={()=>movePhoto(i,Number(moveTarget.position)-1)}/>
+   </View>:null}
   </View>)}
+  {photoDirty?<Btn label="Save photo order" disabled={busy||dirty||assets.l||!!assets.e} onPress={savePhotoOrder}/>:null}
   {editable?<>{d.rights_confirmed&&!canUploadPhotos?<Text style={s.mut}>Photo uploads are unavailable for this workspace and market.</Text>:null}<Text style={s.mut}>{d.rights_confirmed?'Save any edits before adding, ordering, or removing photos.':'Save the selling market and rights confirmation before adding photos.'}</Text>
    {gallery.length?<Text style={s.mut}>Supplier previews ({gallery.length}). Save authorized JPEGs individually or upload your own photos.</Text>:null}
    {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=>{
@@ -248,7 +285,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
     const jpeg=/\.(?:jpe?g)(?:_[a-z0-9_.-]+)?$/i.test(new URL(url).pathname);
     return <View key={url} style={[s.row,s.div,{paddingVertical:8}]}>
      <Image accessibilityLabel={label} source={{uri:url}} style={{width:64,height:64,borderRadius:8}} resizeMode="contain"/>
-     {jpeg?<Btn small kind="text" label={'Save '+label.toLowerCase()} disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload(url)}/>:<Text style={s.mut}>Upload this format from your device.</Text>}
+     {jpeg?<Btn small kind="text" label={'Save '+label.toLowerCase()} disabled={busy||dirty||photoDirty||!d.rights_confirmed||!canUploadPhotos||(assets.d?.length??0)>=48} onPress={()=>upload(url)}/>:<Text style={s.mut}>Upload this format from your device.</Text>}
     </View>;
    })}
    <View style={s.row}>{imagePage>0?<Btn small kind="soft" label="Previous" onPress={()=>setImagePage(p=>p-1)}/>:null}{(imagePage+1)*8<gallery.length?<Btn small kind="soft" label="Next" onPress={()=>setImagePage(p=>p+1)}/>:null}</View>
@@ -288,8 +325,8 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  </ScrollView>
  <View style={{paddingHorizontal:16,paddingTop:10,paddingBottom:Math.max(ins.bottom,12),borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line,gap:6}}>
   {error?<Text accessibilityRole="alert" style={{color:t.bad,fontSize:12}}>{error}</Text>:null}
-  <View style={s.row}>{editable?<Btn label="Save draft" kind={activeSection==='review'?'primary':'soft'} disabled={busy||!title.trim()} busy={busy} onPress={()=>run(save)} style={{flex:1}}/>:null}
-  {activeSection!=='review'?<Btn label="Review listing" disabled={busy} onPress={()=>setSection('review')} style={{flex:1}}/>:activeSection==='review'&&!editable?<Btn label="Back to products" kind="soft" disabled={busy} onPress={close} style={{flex:1}}/>:null}</View>
+  <View style={s.row}>{editable?<Btn label="Save draft" kind={activeSection==='review'?'primary':'soft'} disabled={busy||photoDirty||!title.trim()} busy={busy} onPress={()=>run(save)} style={{flex:1}}/>:null}
+  {activeSection!=='review'?<Btn label="Review listing" disabled={busy||photoDirty} onPress={()=>setSection('review')} style={{flex:1}}/>:activeSection==='review'&&!editable?<Btn label="Back to products" kind="soft" disabled={busy} onPress={close} style={{flex:1}}/>:null}</View>
  </View>
  </KeyboardAvoidingView>;
 }
