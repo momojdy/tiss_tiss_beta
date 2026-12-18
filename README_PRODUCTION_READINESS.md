@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+The merchant editor regression fixture now uses the product editor’s scoped save contract and real draft helpers. All seven checks passed, including exact taxonomy, revision and SKU values, inline variant editing, and supplier photo rights gating for both JPEG and WebP. [Regression](tests/merchant-product-editor.test.cjs)
+
 The General purchase and Home guards passed locally with 21 and 293 checks. The protected baselines still compare byte for byte after reversing the reviewed catalogue, search and managed copy changes. Grouped purchase review now uses each selected SKU’s own unit price and quantity. Tests also verify that live catalogue review disables sample payment actions and that live Favs keeps its existing header spacing. [Protected source replay](tests/restore-main-appearance.cjs)
 
 The incremental WP-02 census at Consumer `9491657c` and Admin `62c2a2d` records 631 dispatch declarations, 107 overlay sites, 7,104 interaction candidates and 190 partial runtime records. It groups 193 source candidates into 160 canonical surfaces. The new General Search and Favs routes, merchant panels, Wishlist Address and Admin Shopping Guide have stable source IDs. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)

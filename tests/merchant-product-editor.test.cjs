@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const ts=require('typescript');
 const React=require('react');
+const path=require('node:path');
 
 const source=fs.readFileSync('src/screens/businessSpace/GeneralProductsWorkspace.tsx','utf8');
 const ast=ts.createSourceFile('GeneralProductsWorkspace.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
@@ -12,6 +13,14 @@ const tags=new Set();
 (function walk(n){if(ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n))tags.add(n.tagName.getText(ast));ts.forEachChild(n,walk);})(form);
 const localCode=ast.statements.filter(n=>(ts.isFunctionDeclaration(n)&&['minor','count','supplierPreviewUrl'].includes(n.name?.text))||(ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>['amount','currencies'].includes(d.name.getText(ast))))).map(n=>n.getText(ast)).join('\n');
 const js=ts.transpileModule(localCode+'\nmodule.exports='+form.getText(ast),{compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2022}}).outputText;
+function loadHelpers(file){
+ const module={exports:{}};
+ const code=ts.transpileModule(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ vm.runInNewContext(code,{module,exports:module.exports,URL});
+ return module.exports;
+}
+const readiness=loadHelpers('src/screens/businessSpace/generalDraftReadiness.ts');
+const {taxonomyToken}=loadHelpers('src/lib/generalCategoryModel.ts');
 const elements=node=>Array.isArray(node)?node.flatMap(elements):node&&typeof node==='object'&&node.props?[node,...elements(node.props.children)]:[];
 function mount(draft={}){
  const module={exports:{}},slots=[],refs=[],calls=[];
@@ -20,6 +29,7 @@ function mount(draft={}){
  const props={initial:d,refresh:async()=>{},canRefresh:false,onClose(){},closeRef:{current:()=>{}},setSection:next=>{section=next;}};
  vm.runInNewContext(js,{
   ...Object.fromEntries([...tags].map(k=>[k,k])),module,React,URL,
+  ...readiness,taxonomyToken,useGeneralCategories:()=>({index:{byId:new Map()}}),
   useApp:()=>({biz:{id:'business'},userId:'vendor',toast(){}}),useS:()=>({}),useTheme:()=>({}),useSafeAreaInsets:()=>({bottom:0}),
   Platform:{OS:'ios'},StyleSheet:{hairlineWidth:0.5},Alert:{alert(){}},
   useState(initial){const i=stateIndex++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];},
@@ -29,10 +39,11 @@ function mount(draft={}){
  const render=()=>{stateIndex=0;refIndex=0;return elements(module.exports({...props,section}));};
  return {render,calls,go(next){const tabs=render().find(n=>n.type==='MerchantTabs');tabs.props.onChange(next);return render();}};
 }
-test('a product keeps details and all variants in the same editor; inline inputs save to the original scoped draft RPC',async()=>{
+test('a product keeps details and variants in one editor and saves the chosen taxonomy with the scoped product RPC',async()=>{
  const editor=mount();
  const title=editor.render().find(n=>n.type==='Field'&&n.props.label==='Product title');
  title.props.onChangeText('Edited bag');
+ editor.render().find(n=>n.type==='GeneralCategoryPicker').props.onChange({id:'leaf-bag',name_en:'Travel bags'});
  let view=editor.go('variants');
  assert.equal(view.filter(n=>n.type==='TextInput').length,6);
  assert.equal(view.some(n=>n.type==='Modal'||n.type==='Pg'),false);
@@ -47,7 +58,9 @@ test('a product keeps details and all variants in the same editor; inline inputs
  view=editor.go('review');
  await view.find(n=>n.type==='Btn'&&n.props.label==='Save draft').props.onPress();
  const call=editor.calls[0];
- assert.equal(call.name,'wantiss_general_save_draft');
+ assert.equal(call.name,'wantiss_general_save_product');
+ assert.equal(call.args.p_category,'@taxonomy:leaf-bag');
+ assert.equal(call.args.p_additional_market_ids,null);
  assert.equal(call.args.p_business_id,'business');assert.equal(call.args.p_draft_id,'draft');assert.equal(call.args.p_revision,4);assert.equal(call.args.p_title,'Edited bag');
  assert.deepEqual(JSON.parse(JSON.stringify(call.args.p_skus.map(({id,name,price_minor,stock})=>({id,name,price_minor,stock})))),[
   {id:'red',name:'Red',price_minor:2600,stock:3},{id:'blue',name:'Blue',price_minor:2900,stock:12},{id:'new-1',name:'Green / M',price_minor:3125,stock:6}
@@ -75,7 +88,8 @@ test('staged supplier photos render privately and require rights confirmation be
  const photos=editor.go('photos');
  assert.deepEqual(photos.filter(n=>n.type==='Image').map(n=>n.props.source.uri),[jpeg,webp]);
  assert.equal(photos.find(n=>n.type==='Btn'&&n.props.label==='Save supplier photo 1').props.disabled,true);
- assert.equal(photos.some(n=>n.type==='Btn'&&n.props.label==='Save supplier photo 2'),false);
+ assert.equal(photos.find(n=>n.type==='Btn'&&n.props.label==='Save supplier photo 2').props.disabled,true);
+ assert.equal(photos.find(n=>n.type==='Btn'&&n.props.label==='Save missing supplier photos (2)').props.disabled,true);
  assert.equal(editor.go('supplier').some(n=>n.type==='Btn'&&n.props.label==='Refresh supplier facts'),false);
 });
 
