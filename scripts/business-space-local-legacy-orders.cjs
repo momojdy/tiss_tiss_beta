@@ -8,16 +8,24 @@ const otherOrder = '80000000-0000-4000-8000-000000000002';
 const ownerLabel = 'Synthetic Workspace Order';
 const foreignLabel = 'Synthetic Foreign Order';
 
-module.exports = async ({ actors, businesses, pg, scenario, signIn, withPage, evidence }) => {
-  const { owner, foreignOwner } = actors;
-  const { ownerBusiness, foreignBusiness } = businesses;
-  for (const id of [ownerBusiness, foreignBusiness]) assert.match(id, /^[0-9a-f-]{36}$/i);
+function installLegacyOrderReads(pg) {
   const sql = readFileSync(join(__dirname, '../supabase/migrations/202610100001_business_space_compatibility.sql'), 'utf8');
   const table = sql.match(/create table if not exists public\.feature_orders \([\s\S]*?\n\);/)?.[0];
   const policy = sql.match(/drop policy if exists feature_orders_member_read[\s\S]*?using \(public\.is_business_member\(business_id\)\);/)?.[0];
   const activation = readFileSync(join(__dirname, '../supabase/migrations/20261102120000_business_feature_activation_rpcs.sql'), 'utf8');
   const member = activation.match(/create or replace function public\.is_business_member[\s\S]*?grant execute on function public\.is_business_member\(uuid\) to authenticated;/)?.[0];
   assert.ok(table && policy && member);
+  pg(`${member}
+    ${table}
+    alter table public.feature_orders enable row level security;
+    ${policy}
+    grant select on public.feature_orders to authenticated;`);
+}
+
+module.exports = async ({ actors, businesses, pg, scenario, signIn, withPage, evidence }) => {
+  const { owner, foreignOwner } = actors;
+  const { ownerBusiness, foreignBusiness } = businesses;
+  for (const id of [ownerBusiness, foreignBusiness]) assert.match(id, /^[0-9a-f-]{36}$/i);
   const read = actor => actor.sdk.from('feature_orders').select('id,business_id,title').order('id');
   const openOrders = async (ui, actor, workspaceName) => {
     await signIn(ui, actor);
@@ -36,12 +44,8 @@ module.exports = async ({ actors, businesses, pg, scenario, signIn, withPage, ev
       assert.equal(await ui.text('No orders yet').count(), 0);
       assert.ok(ui.requests.some(row => row.path === orderPath && row.status === 404));
       await ui.screenshot('business-legacy-orders-unavailable');
-      pg(`${member}
-        ${table}
-        alter table public.feature_orders enable row level security;
-        ${policy}
-        grant select on public.feature_orders to authenticated;
-        insert into public.feature_orders(id,business_id,title,feature,status,amount) values
+      installLegacyOrderReads(pg);
+      pg(`insert into public.feature_orders(id,business_id,title,feature,status,amount) values
         ('${ownOrder}','${ownerBusiness}','${ownerLabel}','flyz','Completed',12.50),
         ('${otherOrder}','${foreignBusiness}','${foreignLabel}','flyz','Completed',14.50);
         notify pgrst,'reload schema';`);
@@ -75,3 +79,4 @@ module.exports = async ({ actors, businesses, pg, scenario, signIn, withPage, ev
         filteredEmpty: true, foreignDenied: true, orderMutations: 0 });
     }));
 };
+module.exports.installLegacyOrderReads = installLegacyOrderReads;

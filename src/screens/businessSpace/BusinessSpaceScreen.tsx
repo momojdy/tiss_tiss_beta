@@ -155,7 +155,8 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     // data available, without inventing listing counts or payout eligibility.
     if(un.error)throw un.error;
     for(const response of [lc,pm,rules])if(response.error&&(goodiesScope||!isMissingLegacyRelation(response.error)))throw response.error;
-    const legacyListingsAvailable=goodiesScope||!lc.error;
+    // PostgREST can return an empty HEAD response for a missing relation.
+    const legacyListingsAvailable=goodiesScope||(!lc.error&&lc.count!==null&&Number.isSafeInteger(lc.count)&&lc.count>=0);
     const legacyPayoutsAvailable=goodiesScope||(!pm.error&&!rules.error);
     const rr: any[] = rules.data ?? [];
     return {

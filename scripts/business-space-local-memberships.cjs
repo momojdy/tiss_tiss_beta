@@ -61,6 +61,10 @@ function buildSchema({ browser = false, storage = false } = {}) {
   const createBusiness = compatibilitySection('create or replace function public.create_business', 'create or replace function public.dashboard_summary');
   const storeLink = readMigration(storeLinkMigration).match(/alter table public\.businesses\s+add column if not exists goodies_store_id text;/);
   assert.ok(storeLink, 'Reconcile the membership projection with the tracked store link migration');
+  const catalogueOnboardingMigration = '20261217203133_wantiss_general_goodies_catalogue_onboarding.sql';
+  const catalogueOnboardingColumn = readMigration(catalogueOnboardingMigration)
+    .match(/alter table public\.businesses\s+add column catalogue_onboarding boolean not null default false;/);
+  assert.ok(catalogueOnboardingColumn, 'Use the tracked catalogue onboarding column in the Business Space projection');
 
   // GoTrue owns auth.users. Supply only the shared profile prerequisites and
   // the legacy vendor_id column recorded by the repository's captured schema.
@@ -174,10 +178,10 @@ function buildSchema({ browser = false, storage = false } = {}) {
     `),
   ] : [];
   return {
-    bootstrap: [storage ? '' : storagePrerequisites, prerequisites, membershipTables, businessActivity, ...migrations.map(readMigration), createBusiness, storeLink[0], bindings, ...applicationPrerequisites, ...applicationMigrations.map(readMigration), ...browserReads].join('\n'),
+    bootstrap: [storage ? '' : storagePrerequisites, prerequisites, membershipTables, businessActivity, ...migrations.map(readMigration), createBusiness, storeLink[0], catalogueOnboardingColumn[0], bindings, ...applicationPrerequisites, ...applicationMigrations.map(readMigration), ...browserReads].join('\n'),
     storagePrerequisites,
     migrations: [...migrations, ...applicationMigrations],
-    excerpts: [compatibilityMigration, storeLinkMigration, staffFoundation, invitePermission,
+    excerpts: [compatibilityMigration, storeLinkMigration, catalogueOnboardingMigration, staffFoundation, invitePermission,
       ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration, accountRestrictions, merchantRestrictions, goodiesStaff, ingredientWorkflow, vendorRequestContracts, ...storeProjectionMigrations] : [])],
   };
 }

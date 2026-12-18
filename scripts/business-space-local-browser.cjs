@@ -167,6 +167,10 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       await require('./business-space-local-legacy-orders.cjs')({ actors, businesses, pg, scenario, signIn, withPage, evidence });
       return;
     }
+    if (process.env.WANTISS_BROWSER_CENSUS === 'business-overview-counts') {
+      await require('./business-space-local-overview-counts.cjs')({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+      return;
+    }
 
     if (process.env.WANTISS_BROWSER_CENSUS === 'buyer-addresses') {
       await require('./buyer-local-addresses.cjs')({ actors, pg, scenario, withPage, evidence });

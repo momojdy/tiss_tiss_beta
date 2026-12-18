@@ -1,0 +1,150 @@
+{
+  "observedAt": "2026-12-18T20:22:11.629Z",
+  "scope": "Business Space access and first-workspace approval via local GoTrue, PostgREST, PostgreSQL with synthetic accounts.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "A transactional upgrade removes the superseded membership policy and preserves client read-only grants",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies counts remain valid while legacy Business Tools counts recover independently",
+      "classification": "PASS"
+    },
+    {
+      "name": "A Goodies-only workspace reads Goodies counts without opening legacy tools",
+      "classification": "PASS"
+    },
+    {
+      "name": "Mixed-workspace Goodies counts stay visible when known-missing legacy reporting is skipped",
+      "classification": "PASS"
+    }
+  ],
+  "migrations": [
+    "20261010101709_business_access_and_auth_hardening.sql",
+    "20261010104513_separate_account_modes.sql",
+    "20261023164527_goodies_scheduled_orders.sql",
+    "20261023171154_scheduled_order_start_minutes.sql",
+    "202610240002_business_info_fields.sql",
+    "20261025114226_persist_final_business_application_rejection.sql",
+    "20261025124925_require_verified_business_application_documents.sql",
+    "20261101073830_business_application_business_link_and_verification_state.sql",
+    "20261101074344_business_application_active_scope_per_business.sql",
+    "20261101075109_business_application_review_states.sql",
+    "20261101075247_business_application_document_state_consistency.sql",
+    "20261101160000_allow_business_application_resubmission.sql",
+    "20261101162000_prevent_final_rejection_application_bypass.sql",
+    "20261209113000_require_approval_for_first_business_workspace.sql"
+  ],
+  "migrationExcerpts": [
+    "202610100001_business_space_compatibility.sql",
+    "20261029140929_goodies_store_chat_and_schedule_canonical.sql",
+    "20261217203133_wantiss_general_goodies_catalogue_onboarding.sql",
+    "20261024000600_wantiss_admin_cms_security_foundation.sql",
+    "20261117155800_goodies_admin_invitation_accepted_server_side.sql",
+    "20261101065111_goodies_self_service_restaurant_publication.sql",
+    "20261102210000_goodies_store_public_name_and_thumbnail.sql",
+    "20261106081225_goodies_reviews_preferences_and_store_link.sql",
+    "20261024112351_server_account_restrictions.sql",
+    "20261101111833_goodies_merchant_restrictions.sql",
+    "20261118033451_goodies_scoped_staff_permissions.sql",
+    "20261031120000_goodies_ingredient_request_workflow.sql",
+    "20261118033204_goodies_vendor_builder_and_request_contracts.sql",
+    "20261024140000_goodies_catalog.sql",
+    "20261031190000_goodies_geoapify_delivery_pricing_foundation.sql",
+    "20261031200000_goodies_courier_dispatch_live_tracking_and_cod_policy.sql",
+    "20261102100000_goodies_merchant_self_service_and_ingredient_notifications.sql",
+    "20261102180000_goodies_schedule_minimum_clock_time.sql",
+    "20261102195000_goodies_schedule_timezone_and_server_minimum_time.sql",
+    "20261103130947_goodies_stable_public_assets_and_store_geocoding.sql"
+  ],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "owner",
+    "foreignOwner",
+    "eligibleEmpty",
+    "businessSignup",
+    "reviewer"
+  ],
+  "businessBrowser": {
+    "viewport": "390×852",
+    "cases": [
+      {
+        "name": "business-overview-independent-counts",
+        "goodiesUnchanged": true,
+        "legacyRetry": true,
+        "foreignOrdersExcluded": true,
+        "generalCopyPreserved": true,
+        "orderMutations": 0
+      },
+      {
+        "name": "business-overview-goodies-only",
+        "legacyReads": 0,
+        "actualGoodiesCount": true
+      },
+      {
+        "name": "business-overview-combined-reporting-unavailable",
+        "actualGoodiesCount": true,
+        "generalTileVisible": true,
+        "legacyOrderReads": 0
+      }
+    ],
+    "screenshots": {
+      "business-overview-independent-counts.png": "9aa13e7d5c8e3450786ec1291459120e151d0163e375332795fc19c7e7a41419",
+      "business-overview-legacy-counts-recovered.png": "c977caadd0f265f9b346531881c6d4e0704bca609458b152c63b13607e77013f"
+    },
+    "externalRequestsBlocked": 17
+  },
+  "classification": "PASS",
+  "consumerBase": "02496541",
+  "sourceSha256": {
+    "src/screens/businessSpace/BusinessSpaceHomeScreen.tsx": "ddae81195d9d1e6ee394e50f33b45ebc1532f31e5bc74dd649c0474d1bc9adac",
+    "src/screens/businessSpace/BusinessSpaceScreen.tsx": "5f151bb0af8a6a07ceb00391e9c108bd934aff34de4b20aa4326fe3f2bcc7a1b",
+    "scripts/business-space-local-overview-counts.cjs": "369264e0d1532c97e1f6729c157917064e7d3b5c81857d67aed3b3b08faf5fc6"
+  },
+  "replay": "WANTISS_BROWSER_CENSUS=business-overview-counts node scripts/test-goodies-local-api.cjs --native-bin <postgres-bin> --business-space-only --browser-root <isolated-expo-export> --report <file>",
+  "candidateReview": {
+    "checkedArchives": [
+      "0033",
+      "0041"
+    ],
+    "scopedSourceTestsPassed": 5,
+    "case05": "The synthetic dedicated flag on a mixed workspace differs from the current host. Two mounted cases exercise the true Goodies-only branch and the mixed-workspace reporting gate separately."
+  },
+  "configuredLint": "PASS",
+  "typeScript": "PASS"
+}

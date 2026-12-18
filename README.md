@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+Business Tools now keeps confirmed Goodies totals visible when the legacy order source is unavailable. A missing exact listings count disables the legacy read for that workspace. Three mounted Chromium cases and eight isolated membership and approval checks passed. The mixed-workspace Retry recovered the scoped legacy count, with the approved grid and General tile retained. [Evidence](handover/agent-2/evidence/dec18-business-overview-counts.json)
+
 The paired Goodies review and isolation audit now renders the current OrdersPanel theme dependencies while preserving the canonical quantity and name checks. All 47 cross-role checks passed locally. Admin `1fa776d` also restored Home scroll and search parity with the Consumer reference. [Cross-role replay](scripts/audit-goodies-reproductions.cjs) · [Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50379646078)
 
 The Goodies secondary-order test fixture now supplies the theme and hairline style used by the mounted component. The four existing checks for duplicate actions, staff access, workspace changes and order filters passed. Goodies CMS source coverage and all 338 Goodies tests also passed locally at Consumer `a70e9fb4`. [Test fixture](tests/goodies-secondary-orders.test.cjs)
