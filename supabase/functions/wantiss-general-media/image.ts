@@ -31,7 +31,7 @@ async function encodeClean(decoded:{width:number;height:number;data:Uint8Array})
 
 // Limit allocations before decoding an untrusted static WebP. Do not flatten
 // animations, accept partial containers or silently discard alpha channels.
-export function webpDimensions(bytes:Uint8Array) {
+export function webpDimensions(bytes:Uint8Array,largePortrait=false) {
  const invalid=()=>{throw new Error('Unsupported WebP');};
  if(bytes.length<25||bytes.length>MAX_BYTES)throw new Error('Invalid size');
  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -58,14 +58,14 @@ export function webpDimensions(bytes:Uint8Array) {
    width=1+(bits&16383);
    height=1+((bits>>>14)&16383);
   }else if(!['ICCP','EXIF','XMP '].includes(type))invalid();
-  if(width&&(width<64||height<64||width>4096||height>4096||width*height>5000000))invalid();
+  if(width&&(width<64||height<64||width>4096||height>4096||width*height>(largePortrait?6000000:5000000)))invalid();
  }
  if(!width||!height||(canvasW&&(canvasW!==width||canvasH!==height)))invalid();
  return {width,height};
 }
-export async function cleanSupplierPhoto(bytes:Uint8Array) {
+export async function cleanSupplierPhoto(bytes:Uint8Array,largePortrait=false) {
  if(bytes[0]===255)return cleanJpeg(bytes);
- const size=webpDimensions(bytes);
+ const size=webpDimensions(bytes,largePortrait);
  const decoded=decodeWebP(bytes);
  if(decoded.width!==size.width||decoded.height!==size.height||decoded.data.length!==size.width*size.height*4)
   throw new Error('Invalid decoded dimensions');

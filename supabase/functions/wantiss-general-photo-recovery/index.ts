@@ -16,7 +16,8 @@ Deno.serve(async req=>{
   const url=supplierImageUrl(source);
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(9000),headers:{Accept:'image/jpeg'}});
   if(!response.ok||Number(response.headers.get('content-length')||0)>MAX_BYTES)return Response.json({error:'FETCH'},{status:422});
-  image=await cleanSupplierPhoto(await readLimited(response.body,MAX_BYTES));
+  // Only the single-photo worker gets the larger pixel budget.
+  image=await cleanSupplierPhoto(await readLimited(response.body,MAX_BYTES),true);
  }catch{return Response.json({error:'DECODE'},{status:422});}
  const {data:m,error:err}=await db.rpc('wantiss_general_media_admit',{...context,p_source_url:source,
   p_operation_key:crypto.randomUUID(),p_bytes:image.clean.length,p_width:image.width,p_height:image.height,p_sha256:image.sha256});
