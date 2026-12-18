@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+The Goodies secondary-order test fixture now supplies the theme and hairline style used by the mounted component. The four existing checks for duplicate actions, staff access, workspace changes and order filters passed. Goodies CMS source coverage and all 338 Goodies tests also passed locally at Consumer `a70e9fb4`. [Test fixture](tests/goodies-secondary-orders.test.cjs)
+
 The Main dock, inbox tab and thread list now use the account-bound unread contract. Mounted Chromium verified a group badge outside the newest 1,000 preview messages, cleared it after the owner’s saved cursor and excluded the group for an unrelated Buyer. Ten isolated scenarios and 169 focused and protected-source checks passed. [Mounted Main Inbox evidence](handover/agent-2/evidence/dec17-main-inbox-unread.json)
 
 Agent 5 patch 0032 scopes legacy order reads to the account, workspace and current page. Mounted Business Space showed an unavailable source, recovered the exact tenant order after Retry, and supported status filtering. The other workspace saw only its own record. Ten isolated scenarios, 63 focused checks, and 202 Admin parity and regression checks passed. Generic order production and mutation authority remain open. [Mounted merchant orders](handover/agent-2/evidence/dec17-business-legacy-orders.json)
