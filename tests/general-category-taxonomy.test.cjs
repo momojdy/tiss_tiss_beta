@@ -49,3 +49,71 @@ test('migration contains exactly the approved four-level seed, scoped visibility
  assert.match(sql,/general_catalogue_taxonomy_before/);
  assert.doesNotMatch(sql,/update wantiss_import_private.settings/i);
 });
+
+test('all approved seed categories are reachable, correctly typed, and inherit an actual curated image',()=>{
+ const sql=read('supabase/migrations/20261218123416_wantiss_general_shared_category_taxonomy.sql');
+ const seed=sql.split('insert into wantiss_import_private.general_categories(id,parent_id,name_en,sort_order) values\n')[1].split(';')[0].split('\n');
+ const parsed=seed.map(line=>{
+  const match=line.match(/^\('([^']+)',(null|'[^']+'),'((?:[^']|'')*)',(\d+)\)[,;]?$/);
+  assert.ok(match,'Invalid category row');
+  return row(match[1],match[2]==='null'?null:match[2].slice(1,-1),match[3].replaceAll("''","'"),Number(match[4]),true);
+ });
+ const parents=new Set(parsed.map(n=>n.parent_id));
+ const media=read('supabase/migrations/20261218130523_wantiss_general_category_thumbnail_and_health.sql');
+ const assets=[...media.matchAll(/^\('([^']+)',decode\('([A-Za-z0-9+/=]+)','base64'\)\)[,;]?$/gm)];
+ assert.equal(assets.length,50);
+ const curated=new Set(assets.map(x=>x[1]));
+ assert.equal(curated.size,50);
+ const jpeg=require('jpeg-js');
+ for(const [,id,base64] of assets){
+  const bytes=Buffer.from(base64,'base64');
+  assert.ok(bytes.length<=65536&&bytes.length>=64,id);
+  const decoded=jpeg.decode(bytes,{useTArray:true});
+  assert.equal(decoded.width,192,id);assert.equal(decoded.height,192,id);
+ }
+ for(const node of parsed){node.is_leaf=!parents.has(node.id);node.thumbnail_revision=curated.has(node.id)?1:null;}
+ const index=taxonomyIndex(parsed);
+ const levels={};let leaves=0;
+ for(const node of parsed){
+  const path=index.path(node.id);
+  assert.equal(path.at(-1).id,node.id);
+  assert.equal(path[0].parent_id,null);
+  assert.equal(path.length,new Set(path.map(n=>n.id)).size);
+  assert.ok(path.length>=1&&path.length<=4);
+  levels[path.length]=(levels[path.length]??0)+1;
+  if(node.is_leaf)leaves++;
+  const art=m.exports.nearestCategoryArt(node,index);assert.ok(art,'Missing inherited art: '+node.id);
+  assert.ok(curated.has(art.id));
+ }
+ assert.equal(index.byId.size,3360);assert.deepEqual(levels,{1:25,2:157,3:531,4:2647});assert.equal(leaves,2647);
+ const allFashion=searchGeneralCategories(parsed,'fashion','en',true);
+ assert.ok(allFashion.length>60);
+ assert.equal(new Set(allFashion.map(n=>n.id)).size,allFashion.length);
+ const browser=read('src/screens/Main/home/general-category-browser.tsx'),picker=read('src/screens/businessSpace/general-category-picker.tsx');
+ assert.match(browser,/results\.slice\(page\*80,\(page\+1\)\*80\)/);
+ assert.match(picker,/choices\.slice\(actualPage\*60,\(actualPage\+1\)\*60\)/);
+ assert.match(browser,/onPress=\{\(\)=>choose\(group\)\}/);
+ assert.match(browser,/thumbnail_revision!=null/);
+});
+test('thumbnail selection uses exact nearest ancestor and revision, with accent-insensitive multilingual search',()=>{
+ const artRows=rows.map(x=>({...x,thumbnail_revision:x.id==='department'?1:x.id==='family'?7:null}));
+ const index=taxonomyIndex(artRows);
+ assert.deepEqual(m.exports.nearestCategoryArt(index.byId.get('crossbody'),index),{id:'family',revision:7});
+ assert.equal(m.exports.artKey({id:'family',revision:7}),'family:7');
+ assert.equal(m.exports.nearestCategoryArt(index.byId.get('shoe'),index),undefined);
+ const multilingual=[{...rows[0],name_fr:'Sacs à main'}];
+ assert.equal(searchGeneralCategories(multilingual,'sacs a main','en')[0].id,'department');
+});
+test('category media is bounded and staff protected; results narrow branch before visibility; work queue stays tenant scoped',()=>{
+ const media=read('supabase/migrations/20261218130523_wantiss_general_category_thumbnail_and_health.sql');
+ const perf=read('supabase/migrations/20261218131011_wantiss_general_category_filter_performance.sql');
+ const work=read('supabase/migrations/20261218131408_wantiss_general_category_classification_queue.sql');
+ assert.match(media,/general_category_thumbnails enable row level security/);
+ assert.match(media,/octet_length\(custom_jpeg\) between 64 and 65536/);
+ assert.match(media,/require_admin\('importer.moderation.review','manage'\)/);
+ assert.match(media,/p_expected_revision/);assert.match(media,/general_category_events/);
+ assert.match(perf,/candidates as materialized/);assert.match(perf,/catalogue_visible\(c.id,p_market_id,auth.uid\(\)\)/);
+ assert.match(work,/general_member\(p_business_id,auth.uid\(\)\)/);
+ assert.match(work,/d.business_id=p_business_id/);
+ assert.match(read('src/screens/businessSpace/GeneralProductsWorkspace.tsx'),/wantiss_general_list_category_work/);
+});

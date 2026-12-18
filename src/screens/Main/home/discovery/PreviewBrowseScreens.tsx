@@ -184,6 +184,7 @@ type PreviewCatalogScreenProps = {
     error:boolean;
     more:boolean;
     canSave?:boolean;
+    fixedCategory?:boolean;
   };
 };
 
@@ -197,7 +198,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
   const [gridWidth, setGridWidth] = useState(0);
   const products = useMemo(() => {
     if(!catalogue)return selectPreviewProducts({query,category:selectedCategory,sellerId,sort});
-    const rows=catalogue.products.filter(product=>selectedCategory==='All'||product.category===selectedCategory);
+    const rows=catalogue.products.filter(product=>catalogue.fixedCategory||selectedCategory==='All'||product.category===selectedCategory);
     if(sort==='priceLow'||sort==='priceHigh')rows.sort((a,b)=>a.currency.localeCompare(b.currency)||(sort==='priceLow'?a.price-b.price:b.price-a.price));
     return rows;
   },[catalogue,query,selectedCategory,sellerId,sort]);
@@ -229,7 +230,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
           <Feather name="shopping-bag" size={21} color={colors.accent} />
         </View>
       )}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.categoryStrip} contentContainerStyle={s.categoryStripContent}>
+      {!catalogue?.fixedCategory?<ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.categoryStrip} contentContainerStyle={s.categoryStripContent}>
         {categories.map(value => (
           <Pressable
             key={value}
@@ -242,7 +243,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
             <Text style={[s.categoryChipText, selectedCategory === value && s.categoryChipTextActive]}>{value}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </ScrollView>:null}
       <View style={s.catalogToolbar}>
         <Text style={s.resultCount}>{products.length}{catalogue?.more?'+':''} {products.length === 1&&!catalogue?.more ? 'find' : 'finds'}</Text>
         <Pressable

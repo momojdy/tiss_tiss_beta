@@ -15,7 +15,7 @@ import {GeneralCategoryPicker} from './general-category-picker';
 import {downloadGeneralPhoto} from './generalPhotoDownload';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
-type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null};
+type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
 type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
 type Draft=Summary&{description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
@@ -73,9 +73,9 @@ function DraftCover({url}:{url?:string}){
 export function GeneralProductsWorkspace({access,verified}:{access:Access|null;verified:boolean}){
  const app=useApp(),s=useS(),t=useTheme();
  const b=app.biz.id,[link,setLink]=useState(''),[open,setOpen]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0);
- const [query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[showImports,setShowImports]=useState(false);
+ const [query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[showImports,setShowImports]=useState(false),[categoryWork,setCategoryWork]=useState(false);
  const lock=useRef(false),operation=useRef<{source:string;key:string}|null>(null),manualOp=useRef<string|null>(null);
- const drafts=useQ(()=>rpc<Summary[]>('wantiss_general_list_drafts',{p_business_id:b,p_offset:page*30,p_limit:30}),[b,app.userId,app.tick,page]);
+ const drafts=useQ(()=>rpc<Summary[]>(categoryWork?'wantiss_general_list_category_work':'wantiss_general_list_drafts',{p_business_id:b,p_offset:page*30,p_limit:30}),[b,app.userId,app.tick,page,categoryWork]);
  const jobs=useQ(()=>verified?rpc<Job[]>('wantiss_import_list_jobs',{p_business_id:b,p_offset:0,p_limit:25}):Promise.resolve([]),[b,app.userId,app.tick,verified]);
  const running=(jobs.d??[]).some(j=>activeStates.has(j.state));
  const reloadJobs=jobs.reload,reloadDrafts=drafts.reload;
@@ -108,9 +108,10 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
       {activeStates.has(j.state)?<Btn small kind="text" label="Cancel" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_import_cancel_job',{p_business_id:b,p_job_id:j.id});await jobs.reload();})}/>:null}
     </View>)}
   </View>:null}
+  <View style={s.row}><Text style={[s.mut,s.g]}>{categoryWork?'Products needing a specific category':'All products'}</Text><Btn small kind="text" label={categoryWork?'Show all':'Needs category'} disabled={busy||drafts.l} onPress={()=>{setCategoryWork(v=>!v);setPage(0);setFilter('All');setQuery('');}}/></View>
   <Field value={query} onChangeText={setQuery} placeholder="Search this page of products" accessibilityLabel="Search this page of products" autoCorrect={false}/>
   <Chips value={filter} onChange={setFilter} items={['All',...Array.from(new Set(all.map(d=>d.status)))].map(k=>({k,l:k==='All'?k:k.replaceAll('_',' ')}))}/>
-  {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row left={<DraftCover url={covers[d.id]}/>} title={d.title||'Untitled product'} titleLines={2} sub={d.platform??'Manual'} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
+  {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row left={<DraftCover url={covers[d.id]}/>} title={d.title||'Untitled product'} titleLines={2} sub={categoryWork?(d.category||'Unclassified')+' · '+(d.taxonomy_category_id?'Choose specific type':'No category assignment'):(d.platform??'Manual')} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
   <View style={[s.row,{justifyContent:'space-between'}]}><Btn small kind="text" label="Previous" disabled={busy||drafts.l||page===0} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p-1);}}/><Text style={s.mut}>Page {page+1}</Text><Btn small kind="text" label="Next" disabled={busy||drafts.l||all.length!==30} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p+1);}}/></View>
   {open?<DraftEditor key={b+open} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
  </>;
@@ -212,7 +213,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  {activeSection==='details'?<>
   <Field label="Product title" value={title} onChangeText={setTitle} editable={editable&&!busy} multiline maxLength={4096}/>
   <Field label="Description" value={description} onChangeText={setDescription} editable={editable&&!busy} multiline maxLength={30000} style={{height:100,textAlignVertical:'top'}}/>
-  <GeneralCategoryPicker data={taxonomy} value={categoryId} legacyLabel={category} editable={editable&&!busy} onChange={node=>{setCategoryId(node.id);setCategory(node.name_en);}}/>
+  <GeneralCategoryPicker ownerId={app.userId} data={taxonomy} value={categoryId} legacyLabel={category} editable={editable&&!busy} onChange={node=>{setCategoryId(node.id);setCategory(node.name_en);}}/>
   <Text style={s.label}>Primary selling market</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l&&!markets.d?<Loading n={1} h={36}/>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}}>{(markets.d??[]).map(m=>choose(m.id,m.name,()=>setMarket(m.id),market===m.id))}</ScrollView>}
   {d.market_id?<><Text style={s.label}>Additional selling markets</Text>
    <Text style={s.mut}>Set delivery rates in Fulfillment for each additional market in your retail currency.</Text>

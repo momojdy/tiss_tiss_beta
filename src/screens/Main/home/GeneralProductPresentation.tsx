@@ -254,7 +254,7 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
  const cards=useMemo(()=>products.map(row=>asShoppingProduct(row)),[products]);
  return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(indexPending?'Similar photos · indexing':'Similar photos'):excludeId?'Related products by text':'Results for “'+query+'”')} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
   onProduct={id=>{const row=products.find(item=>item.id===id);if(row)onProduct(row);}}
-  catalogue={{products:cards,cover,pending,more,error,canSave:!!onToggleSave,onMore:()=>{if(active&&(more||error))load();}}}/>;
+  catalogue={{products:cards,cover,pending,more,error,fixedCategory:!!categoryId,canSave:!!onToggleSave,onMore:()=>{if(active&&(more||error))load();}}}/>;
 }
 
 export function GeneralQuickCartOptions({product,marketId,selection,onBack,onSave}:{
