@@ -11,14 +11,14 @@ import {validHomeSearchQuery,readHomeSearch,HOME_QUERY_LIMIT} from '../../../lib
 import {goodiesDiscoveryRpc} from '../../../lib/goodiesDiscoveryRpc';
 import {supabase} from '../../../lib/supabase';
 import type {GeneralProduct} from '../../../lib/generalCommerce';
-import {readSearchDiscovery,searchTerms,SEARCH_BOARD_LIMIT,SEARCH_METRICS,type SearchDiscovery,type SearchMetric,type SearchPhoto,type SearchRank} from '../../../lib/homeSearchEntry';
+import {readSearchDiscovery,readSearchBoardPage,searchTerms,SEARCH_METRICS,type SearchBoardCursor,type SearchBoardPage,type SearchMetric,type SearchPhoto,type SearchRank} from '../../../lib/homeSearchEntry';
 import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
 import {MAGENTA,F_INTER} from './homeConstants';
 
 const words={
- en:{placeholder:'Search products and more',search:'Search',photo:'Search with a photo',add:'Add photo',history:'Search history',clear:'Clear history',clearPrompt:'Remove text and photo search history from this device?',cancel:'Cancel',remove:'Remove',expand:'Show more',collapse:'Show less',suggested:'You might search',refresh:'Refresh suggestions',hide:'Hide suggestions',show:'Show suggestions',trending:'Trending searches',board:'Wantiss rankings',all:'All',hideBoard:'Hide rankings',showBoard:'Show rankings',failed:'Could not load. Try again.',retry:'Retry',empty:'No ranked products yet.',noSuggestions:'No suggestions available yet.',offline:'Connect to the internet to search.',market:'Choose a shopping country.',typed:'Search suggestions',for:'Search for',more:'Load more',invalid:'Enter a search of up to 96 characters and eight distinct words.',close:'Back',noMatch:'No matching suggestions.',rank:'Rank',guide:'Shopping guide'},
- fr:{placeholder:'Rechercher des produits',search:'Rechercher',photo:'Rechercher par photo',add:'Ajouter une photo',history:'Historique de recherche',clear:'Effacer l’historique',clearPrompt:'Supprimer les recherches texte et photo de cet appareil ?',cancel:'Annuler',remove:'Supprimer',expand:'Voir plus',collapse:'Voir moins',suggested:'Idées de recherche',refresh:'Actualiser les suggestions',hide:'Masquer les suggestions',show:'Afficher les suggestions',trending:'Recherches populaires',board:'Classements Wantiss',all:'Tout',hideBoard:'Masquer les classements',showBoard:'Afficher les classements',failed:'Chargement impossible. Réessayez.',retry:'Réessayer',empty:'Aucun produit classé.',noSuggestions:'Aucune suggestion pour le moment.',offline:'Connectez-vous à Internet pour rechercher.',market:'Choisissez un pays d’achat.',typed:'Suggestions',for:'Rechercher',more:'Voir plus',invalid:'Saisissez au plus 96 caractères et huit mots distincts.',close:'Retour',noMatch:'Aucune suggestion correspondante.',rank:'Rang',guide:'Guide d’achat'},
- ht:{placeholder:'Chèche pwodwi ak plis',search:'Chèche',photo:'Chèche ak yon foto',add:'Ajoute foto',history:'Istorik rechèch',clear:'Efase istorik',clearPrompt:'Efase rechèch tèks ak foto sou aparèy sa a?',cancel:'Anile',remove:'Retire',expand:'Wè plis',collapse:'Wè mwens',suggested:'Ide rechèch',refresh:'Rafrechi sijesyon',hide:'Kache sijesyon',show:'Montre sijesyon',trending:'Rechèch popilè',board:'Klasman Wantiss',all:'Tout',hideBoard:'Kache klasman',showBoard:'Montre klasman',failed:'Li pa t chaje. Eseye ankò.',retry:'Eseye ankò',empty:'Pa gen pwodwi nan klasman an.',noSuggestions:'Pa gen sijesyon kounye a.',offline:'Konekte sou entènèt pou chèche.',market:'Chwazi yon peyi pou achte.',typed:'Sijesyon rechèch',for:'Chèche',more:'Chaje plis',invalid:'Antre jiska 96 karaktè ak uit mo diferan.',close:'Retounen',noMatch:'Pa gen sijesyon ki koresponn.',rank:'Klas',guide:'Gid acha'},
+ en:{placeholder:'Search products and more',search:'Search',photo:'Search with a photo',history:'Search history',emptyHistory:'Your recent searches will appear here.',recent:'Discover',noRanks:'No verified ranks yet. Explore recent listings below.',moreListings:'Also explore recent listings',clear:'Clear history',clearPrompt:'Remove text and photo search history from this device?',cancel:'Cancel',remove:'Remove',expand:'Show more',collapse:'Show less',suggested:'You might search',refresh:'Refresh suggestions',hide:'Hide suggestions',show:'Show suggestions',trending:'Trending searches',board:'Wantiss rankings',all:'All',hideBoard:'Hide rankings',showBoard:'Show rankings',failed:'Could not load. Try again.',retry:'Retry',empty:'No ranked products yet.',noSuggestions:'No suggestions available yet.',offline:'Connect to the internet to search.',market:'Choose a shopping country.',typed:'Search suggestions',for:'Search for',more:'Load more',invalid:'Enter a search of up to 96 characters and eight distinct words.',close:'Back',noMatch:'No matching suggestions.',rank:'Rank',guide:'Shopping guide'},
+ fr:{placeholder:'Rechercher des produits',search:'Rechercher',photo:'Rechercher par photo',history:'Historique de recherche',emptyHistory:'Vos recherches récentes apparaîtront ici.',recent:'À découvrir',noRanks:'Aucun classement vérifié. Découvrez les produits récents.',moreListings:'Découvrez aussi les produits récents',clear:'Effacer l’historique',clearPrompt:'Supprimer les recherches texte et photo de cet appareil ?',cancel:'Annuler',remove:'Supprimer',expand:'Voir plus',collapse:'Voir moins',suggested:'Idées de recherche',refresh:'Actualiser les suggestions',hide:'Masquer les suggestions',show:'Afficher les suggestions',trending:'Recherches populaires',board:'Classements Wantiss',all:'Tout',hideBoard:'Masquer les classements',showBoard:'Afficher les classements',failed:'Chargement impossible. Réessayez.',retry:'Réessayer',empty:'Aucun produit classé.',noSuggestions:'Aucune suggestion pour le moment.',offline:'Connectez-vous à Internet pour rechercher.',market:'Choisissez un pays d’achat.',typed:'Suggestions',for:'Rechercher',more:'Voir plus',invalid:'Saisissez au plus 96 caractères et huit mots distincts.',close:'Retour',noMatch:'Aucune suggestion correspondante.',rank:'Rang',guide:'Guide d’achat'},
+ ht:{placeholder:'Chèche pwodwi ak plis',search:'Chèche',photo:'Chèche ak yon foto',history:'Istorik rechèch',emptyHistory:'Dènye rechèch ou yo ap parèt isit la.',recent:'Dekouvri',noRanks:'Pa gen klasman verifye. Dekouvri pwodwi resan yo.',moreListings:'Dekouvri lòt pwodwi resan yo',clear:'Efase istorik',clearPrompt:'Efase rechèch tèks ak foto sou aparèy sa a?',cancel:'Anile',remove:'Retire',expand:'Wè plis',collapse:'Wè mwens',suggested:'Ide rechèch',refresh:'Rafrechi sijesyon',hide:'Kache sijesyon',show:'Montre sijesyon',trending:'Rechèch popilè',board:'Klasman Wantiss',all:'Tout',hideBoard:'Kache klasman',showBoard:'Montre klasman',failed:'Li pa t chaje. Eseye ankò.',retry:'Eseye ankò',empty:'Pa gen pwodwi nan klasman an.',noSuggestions:'Pa gen sijesyon kounye a.',offline:'Konekte sou entènèt pou chèche.',market:'Chwazi yon peyi pou achte.',typed:'Sijesyon rechèch',for:'Chèche',more:'Chaje plis',invalid:'Antre jiska 96 karaktè ak uit mo diferan.',close:'Retounen',noMatch:'Pa gen sijesyon ki koresponn.',rank:'Klas',guide:'Gid acha'},
 };
 const metricNames={
  en:{popular:'Popular',best_selling:'Best sellers',most_saved:'Most saved',top_rated:'Top rated',repeat_purchases:'Repeat buys',newest:'Newest listings',top_shops:'Top shops'},
@@ -34,12 +34,12 @@ type IconName=React.ComponentProps<typeof Icon>['name'];
 function ButtonIcon({name,label,color,onPress,disabled=false,size=18}:{name:IconName;label:string;color:string;onPress:()=>void;disabled?:boolean;size?:number}){
  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} hitSlop={5} style={[s.iconButton,{opacity:disabled?0.4:1}]}><Icon name={name} color={color} size={size}/></Pressable>;
 }
-function RankTile({entry,marketId,onPress,c,rankLabel,shop}:{entry:SearchRank;marketId:string;onPress:()=>void;c:Palette;rankLabel:string;shop:boolean}){
+function RankTile({entry,marketId,onPress,c,rankLabel,recentLabel,shop}:{entry:SearchRank;marketId:string;onPress:()=>void;c:Palette;rankLabel:string;recentLabel:string;shop:boolean}){
  const cover=useGeneralCover(marketId,entry.product.id)?.url;
- const title=shop?entry.product.merchant_name:entry.product.title;
- return <Pressable testID="home-search-rank-tile" accessibilityRole="button" accessibilityLabel={rankLabel+' '+entry.rank+' · '+title} onPress={onPress} style={s.tile}>
+ const title=shop?entry.product.merchant_name:entry.product.title,ranked=entry.rank!==null;
+ return <Pressable testID="home-search-rank-tile" accessibilityRole="button" accessibilityLabel={(ranked?rankLabel+' '+entry.rank:recentLabel)+' · '+title} onPress={onPress} style={[s.tile,{backgroundColor:c.surface}]}>
   <View style={[s.tilePhoto,{backgroundColor:c.soft}]}>{cover?<Image source={{uri:cover}} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={entry.product.id}/>:<Icon name="image" color={c.muted} size={20}/>}
-   <View style={[s.rankChip,{backgroundColor:c.rankWash}]}><Text style={[s.rankText,{color:c.rank}]}>{'#'+entry.rank}</Text></View>
+   <View style={[s.rankChip,{backgroundColor:ranked?c.rankWash:c.surface}]}><Text numberOfLines={1} style={[s.rankText,{color:ranked?c.rank:c.muted}]}>{ranked?'#'+entry.rank:recentLabel}</Text></View>
   </View>
   <Text numberOfLines={1} ellipsizeMode="tail" style={[s.productTitle,{color:c.ink}]}>{title}</Text>
  </Pressable>;
@@ -49,13 +49,14 @@ export function HomeSearchEntry(props:Props){
  const t=words[lang],metrics=metricNames[lang],c=palette(dark);
  const [query,setQuery]=useState(props.initialQuery),[expanded,setExpanded]=useState(false),[preferences,setPreferences]=useState({suggestions:true,board:true});
  const [department,setDepartment]=useState<string|null>(null),[metric,setMetric]=useState<SearchMetric>('popular');
- const [offset,setOffset]=useState(0),[rankAttempt,setRankAttempt]=useState(0),[suggestionOffset,setSuggestionOffset]=useState(0),[suggestionAttempt,setSuggestionAttempt]=useState(0);
- const [board,setBoard]=useState<{key:string;scope:string;page:SearchDiscovery;rows:SearchRank[]}>();
+ const [offset,setOffset]=useState<SearchBoardCursor|null>(null),[rankAttempt,setRankAttempt]=useState(0),[suggestionOffset,setSuggestionOffset]=useState(0),[suggestionAttempt,setSuggestionAttempt]=useState(0);
+ const [board,setBoard]=useState<{key:string;scope:string;page:SearchBoardPage;rows:SearchRank[]}>();
  const [rankStatus,setRankStatus]=useState<'loading'|'ready'|'error'>('loading'),[suggestions,setSuggestions]=useState<{terms:string[];more:boolean}>(),[suggestionStatus,setSuggestionStatus]=useState<'loading'|'ready'|'error'>('loading');
  const [trending,setTrending]=useState<string[]>([]);
  const [matches,setMatches]=useState<{key:string;terms:string[];failed:boolean}>(),[matchAttempt,setMatchAttempt]=useState(0);
  const [notice,setNotice]=useState('');
  const input=useRef<TextInput>(null),paging=useRef(false);
+ const boardRef=useRef(board);
  const prefsKey=owner?'@wantiss/search-entry-visibility/v1/'+owner:null;
  const enabled=!!owner&&!!marketId&&!offline;
  const boardScope=JSON.stringify([owner,marketId]),key=JSON.stringify([owner,marketId,department,metric]),trimmed=query.trim();
@@ -68,15 +69,19 @@ export function HomeSearchEntry(props:Props){
  },[prefsKey]);
  const toggle=(part:'suggestions'|'board')=>{
   const next={...preferences,[part]:!preferences[part]};setPreferences(next);
+  if(part==='board'&&next.board){setOffset(null);setRankAttempt(v=>v+1);}
   if(prefsKey)void AsyncStorage.setItem(prefsKey,JSON.stringify(next)).catch(()=>{});
  };
  useEffect(()=>{
   if(!enabled||!marketId||!preferences.board)return;
   let alive=true;const controller=new AbortController();setRankStatus('loading');
-  const timer=setTimeout(()=>{controller.abort();if(alive){setRankStatus('error');paging.current=false;}},8000);
-  readSearchDiscovery(marketId,department,metric,offset,0,controller.signal).then(page=>{
+  const timer=setTimeout(()=>{controller.abort();if(alive){setRankStatus('error');paging.current=false;}},20000);
+  const previous=offset&&boardRef.current?.key===key?boardRef.current.rows:[];
+  readSearchBoardPage(marketId,department,metric,offset,controller.signal,previous.map(row=>row.product.id)).then(page=>{
    if(!alive||controller.signal.aborted)return;
-   setBoard(old=>({key,scope:boardScope,page,rows:offset&&old?.key===key?[...old.rows,...page.entries.filter(x=>!old.rows.some(row=>row.product.id===x.product.id))]:page.entries}));
+   const old=boardRef.current;
+   const nextBoard={key,scope:boardScope,page,rows:offset&&old?.key===key?[...old.rows,...page.entries.filter(x=>!old.rows.some(row=>row.product.id===x.product.id))]:page.entries};
+   boardRef.current=nextBoard;setBoard(nextBoard);
    setRankStatus('ready');
   }).catch(()=>{if(alive&&!controller.signal.aborted)setRankStatus('error');}).finally(()=>{clearTimeout(timer);if(alive)paging.current=false;});
   return()=>{alive=false;controller.abort();clearTimeout(timer);paging.current=false;};
@@ -124,10 +129,10 @@ export function HomeSearchEntry(props:Props){
   Keyboard.dismiss();setNotice('');props.onSearch(next);
  };
  const submitInput=()=>trimmed?submit(trimmed):placeholder!==t.placeholder?submit(placeholder):input.current?.focus();
- const resetBoard=(newDepartment:string|null,newMetric:SearchMetric)=>{paging.current=false;setDepartment(newDepartment);setMetric(newMetric);setOffset(0);setRankAttempt(v=>v+1);};
+ const resetBoard=(newDepartment:string|null,newMetric:SearchMetric)=>{paging.current=false;setDepartment(newDepartment);setMetric(newMetric);setOffset(null);setRankAttempt(v=>v+1);};
  const loadMore=()=>{
-  if(!enabled||!preferences.board||rankStatus!=='ready'||paging.current||!current?.page.has_more)return;
-  paging.current=true;setOffset(v=>v+SEARCH_BOARD_LIMIT);
+  if(!enabled||!preferences.board||rankStatus!=='ready'||paging.current||!current?.page.next)return;
+  paging.current=true;setOffset(current.page.next);
  };
  const refreshSuggestions=()=>{setSuggestionOffset(v=>suggestions?.more?v+10:0);setSuggestionAttempt(v=>v+1);};
  const clearHistory=()=>Alert.alert(t.clear,t.clearPrompt,[{text:t.cancel,style:'cancel'},{text:t.clear,style:'destructive',onPress:()=>{props.onClearHistory();setExpanded(false);}}]);
@@ -139,27 +144,24 @@ export function HomeSearchEntry(props:Props){
    <View style={[s.field,{backgroundColor:c.soft}]}>
     <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" maxLength={HOME_QUERY_LIMIT} onSubmitEditing={submitInput} style={[s.input,{color:c.ink}]}/>
     {!!query?<ButtonIcon name="x" label={t.remove} color={c.muted} size={16} onPress={()=>{setQuery('');input.current?.focus();}}/>:null}
-    <ButtonIcon name="camera" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture('options');}}/>
+    <ButtonIcon name="image" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture('options');}}/>
     <View style={[s.searchDivider,{backgroundColor:c.line}]}/>
     <Pressable accessibilityRole="button" testID="home-search-entry-submit" onPress={submitInput} style={s.submit}><Text style={[s.submitText,{color:c.accent}]}>{t.search}</Text></Pressable>
    </View>
   </View>
-  <Pressable accessibilityRole="button" testID="home-search-entry-add-photo" disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture('library');}} style={[s.addPhoto,{opacity:enabled?1:0.45}]}>
-   <Icon name="image" size={15} color={c.ink}/><Text style={[s.actionText,{color:c.ink}]}>{t.add}</Text>
-  </Pressable>
   {notice?<Text accessibilityRole="alert" style={[s.notice,{color:c.accent}]}>{notice}</Text>:null}
  </View>;
  const hasHistory=props.history.length>0||props.photos.length>0;
  const sections=<View>
   <View style={s.discovery}>
-   {hasHistory?<View style={s.historySection}>
-    <View style={s.sectionHead}><Text style={[s.heading,{color:c.ink}]}>{t.history}</Text><ButtonIcon name="trash-2" label={t.clear} onPress={clearHistory} color={c.muted} size={17}/></View>
-    <View style={s.chips}>
+   <View style={s.historySection}>
+    <View style={s.sectionHead}><Text style={[s.heading,{color:c.ink}]}>{t.history}</Text><ButtonIcon name="trash-2" label={t.clear} onPress={clearHistory} color={c.muted} disabled={!hasHistory} size={17}/></View>
+    {hasHistory?<View style={s.chips}>
      {props.history.slice(0,expanded?10:5).map(term=><Pressable key={term} accessibilityRole="button" accessibilityLabel={term} onPress={()=>submit(term)} onLongPress={()=>deleteText(term)} style={[s.chip,{backgroundColor:c.soft}]}><Text numberOfLines={1} ellipsizeMode="tail" style={[s.chipText,{color:c.ink}]}>{term}</Text></Pressable>)}
      {props.photos.slice(0,expanded?5:4).map(photo=><Pressable key={photo.id} accessibilityRole="button" accessibilityLabel={t.photo} onPress={()=>{if(enabled){Keyboard.dismiss();props.onPhoto(photo);}else setNotice(offline?t.offline:t.market);}} onLongPress={()=>deletePhoto(photo)} style={[s.historyPhoto,{backgroundColor:c.soft}]}><Image source={{uri:'data:image/jpeg;base64,'+photo.jpeg}} contentFit="cover" style={StyleSheet.absoluteFill}/></Pressable>)}
      {props.history.length>5||props.photos.length>4?<Pressable accessibilityRole="button" accessibilityLabel={expanded?t.collapse:t.expand} onPress={()=>setExpanded(v=>!v)} style={[s.expandChip,{backgroundColor:c.soft}]}><Icon name={expanded?'chevron-up':'chevron-down'} size={16} color={c.muted}/></Pressable>:null}
-    </View>
-   </View>:null}
+    </View>:<Text style={[s.secondary,{color:c.muted}]}>{t.emptyHistory}</Text>}
+   </View>
    <View style={s.suggestionsSection}>
     <View style={s.sectionHead}><Text style={[s.heading,{color:c.ink}]}>{t.suggested}</Text>{preferences.suggestions?<ButtonIcon name="refresh-cw" label={t.refresh} color={c.muted} disabled={!enabled||suggestionStatus==='loading'} onPress={refreshSuggestions} size={15}/>:null}<ButtonIcon name={preferences.suggestions?'eye':'eye-off'} label={preferences.suggestions?t.hide:t.show} color={c.muted} onPress={()=>toggle('suggestions')} size={17}/></View>
     {preferences.suggestions?enabled?<>{suggestionStatus==='loading'&&!suggestions?<ActivityIndicator color={c.accent} size="small"/>:null}
@@ -172,19 +174,19 @@ export function HomeSearchEntry(props:Props){
    </View>
   </View>
   {preferences.board?<View style={[s.boardHeader,{backgroundColor:c.board}]}>
-   <Text accessibilityRole="header" style={[s.boardHeading,{color:c.ink}]}>{t.board}</Text>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.departmentRow}>
+   <View style={s.boardTitleRow}><Text accessibilityRole="header" style={[s.boardHeading,{color:c.ink}]}>{t.board}</Text>
+   <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.departmentScroll} contentContainerStyle={s.departmentRow}>
     {[{id:null,name_en:t.all,name_fr:null,name_ht:null},...tabs].map(tab=><Pressable key={tab.id??'all'} accessibilityRole="button" accessibilityState={{selected:department===tab.id}} onPress={()=>resetBoard(tab.id,metric)} style={s.departmentTab}>
      <Text numberOfLines={1} style={[s.departmentText,{color:department===tab.id?c.accent:c.muted}]}>{(lang==='fr'?tab.name_fr:lang==='ht'?tab.name_ht:null)||tab.name_en}</Text>
      {department===tab.id?<View style={[s.tabIndicator,{backgroundColor:c.accent}]}/>:null}
     </Pressable>)}
-   </ScrollView>
+   </ScrollView></View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.metricRow}>
     {SEARCH_METRICS.map(m=><Pressable key={m} accessibilityRole="button" accessibilityState={{selected:metric===m}} onPress={()=>resetBoard(department,m)} style={[s.metricTab,metric===m&&{backgroundColor:c.surface}]}>
      <Text numberOfLines={1} style={[s.metricText,{color:metric===m?c.ink:c.muted}]}>{metrics[m]}</Text>
     </Pressable>)}
    </ScrollView>
-   {metric==='popular'&&current?<Text style={[s.basisText,{color:c.muted}]}>{metrics[current.page.basis]}</Text>:null}
+   {current?.rows.length&&(metric==='popular'||current.rows.some(row=>row.rank===null))?<Text style={[s.basisText,{color:c.muted}]}>{current.rows.some(row=>row.rank!==null)?(metric==='popular'?metrics[current.page.basis]:'')+(current.rows.some(row=>row.rank===null)?(metric==='popular'?' · ':'')+t.moreListings:''):t.noRanks}</Text>:null}
   </View>:null}
  </View>;
  const footer=preferences.board&&enabled?<View style={[s.boardFooter,{backgroundColor:c.board}]}>
@@ -195,14 +197,14 @@ export function HomeSearchEntry(props:Props){
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    {header}
    {typed?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{paddingHorizontal:14}}>
-    <Pressable accessibilityRole="button" style={[s.match,{borderColor:c.line}]} onPress={()=>submit(trimmed)}><Icon name="search" size={17} color={c.muted}/><Text style={{flex:1,color:c.ink,fontSize:13,fontFamily:F_INTER}}>{t.for} “{trimmed}”</Text><Icon name="arrow-right" size={16} color={c.muted}/></Pressable>
+    <Pressable accessibilityRole="button" style={[s.match,{borderColor:c.line}]} onPress={()=>submit(trimmed)}><Icon name="search" size={17} color={c.muted}/><Text style={{flex:1,color:c.ink,fontSize:11.5,fontFamily:F_INTER}}>{t.for} “{trimmed}”</Text><Icon name="arrow-right" size={16} color={c.muted}/></Pressable>
     {enabled&&trimmed.length>=2&&validHomeSearchQuery(trimmed)?matches?.key!==typedKey?<ActivityIndicator color={c.accent} style={{margin:16}}/>:matches.failed?<Pressable accessibilityRole="button" onPress={()=>setMatchAttempt(v=>v+1)}><Text style={{color:c.accent,paddingVertical:12}}>{t.failed} {t.retry}</Text></Pressable>:matches.terms.length?matches.terms.map(term=><View key={term} style={[s.match,{borderColor:c.line}]}>
-     <Pressable accessibilityRole="button" onPress={()=>submit(term)} style={[s.row,{flex:1}]}><Icon name="search" color={c.muted} size={16}/><Text numberOfLines={2} style={{flex:1,fontSize:13,fontFamily:F_INTER,color:c.ink}}>{term}</Text></Pressable><ButtonIcon name="arrow-up-left" label={term} color={c.muted} onPress={()=>{setQuery(term);input.current?.focus();}}/>
-    </View>):<Text style={{color:c.muted,padding:12,fontSize:13}}>{t.noMatch}</Text>:null}
+     <Pressable accessibilityRole="button" onPress={()=>submit(term)} style={[s.row,{flex:1}]}><Icon name="search" color={c.muted} size={16}/><Text numberOfLines={2} style={{flex:1,fontSize:11.5,fontFamily:F_INTER,color:c.ink}}>{term}</Text></Pressable><ButtonIcon name="arrow-up-left" label={term} color={c.muted} onPress={()=>{setQuery(term);input.current?.focus();}}/>
+    </View>):<Text style={{color:c.muted,padding:12,fontSize:11.5}}>{t.noMatch}</Text>:null}
    </ScrollView>:<GeneralCoverMedia marketId={marketId??''} ownerId={owner??''}>
     <FlatList data={enabled&&preferences.board?(current?.rows??[]):[]} numColumns={3} keyExtractor={x=>x.product.id} ListHeaderComponent={sections} ListFooterComponent={footer} onEndReached={loadMore} onEndReachedThreshold={0.35}
       keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={s.scrollContent} columnWrapperStyle={[s.columns,{backgroundColor:c.board}]}
-      renderItem={({item})=><RankTile entry={item} marketId={marketId!} c={c} rankLabel={t.rank} shop={current?.page.basis==='top_shops'} onPress={()=>current?.page.basis==='top_shops'?props.onShop(item.product):props.onProduct(item.product)}/>}/>
+      renderItem={({item})=><RankTile entry={item} marketId={marketId!} c={c} rankLabel={t.rank} recentLabel={t.recent} shop={item.rank!==null&&current?.page.basis==='top_shops'} onPress={()=>item.rank!==null&&current?.page.basis==='top_shops'?props.onShop(item.product):props.onProduct(item.product)}/>}/>
    </GeneralCoverMedia>}
    {!typed?<Pressable testID="home-search-floating-rankings" accessibilityRole="button" accessibilityLabel={preferences.board?t.hideBoard:t.showBoard} accessibilityState={{expanded:preferences.board}} onPress={()=>toggle('board')} style={[s.floatingRankings,{backgroundColor:c.surface,borderColor:c.line}]}>
     <Icon name={preferences.board?'eye-off':'eye'} size={15} color={c.muted}/><Text style={[s.floatingText,{color:c.ink}]}>{preferences.board?t.hideBoard:t.showBoard}</Text>
@@ -217,47 +219,47 @@ const s=StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center',gap:8},
  iconButton:{width:32,minHeight:32,justifyContent:'center',alignItems:'center'},
  field:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',borderRadius:10,minHeight:38,paddingLeft:11,paddingRight:3},
- input:{flex:1,minWidth:0,fontFamily:F_INTER,fontWeight:'400',fontSize:14,paddingVertical:7},
+ input:{flex:1,minWidth:0,fontFamily:F_INTER,fontWeight:'400',fontSize:12.5,paddingVertical:7},
  searchDivider:{height:16,width:StyleSheet.hairlineWidth,marginHorizontal:2},
  submit:{minHeight:34,paddingHorizontal:9,alignItems:'center',justifyContent:'center'},
- submitText:{fontFamily:F_INTER,fontSize:13,fontWeight:'500'},
- addPhoto:{flexDirection:'row',alignItems:'center',gap:6,alignSelf:'flex-start',marginLeft:37,paddingHorizontal:4,minHeight:30},
- actionText:{fontFamily:F_INTER,fontSize:12,fontWeight:'400'},
+ submitText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'500'},
  notice:{fontFamily:F_INTER,fontSize:11,paddingHorizontal:4},
- discovery:{paddingHorizontal:13,paddingTop:7,paddingBottom:11,gap:15},
+ discovery:{paddingHorizontal:13,paddingTop:8,paddingBottom:11,gap:12},
  sectionHead:{flexDirection:'row',alignItems:'center',gap:5,minHeight:31},
- heading:{fontFamily:F_INTER,fontSize:14,fontWeight:'500',flex:1},
+ heading:{fontFamily:F_INTER,fontSize:12.5,fontWeight:'500',flex:1},
  historySection:{gap:3},suggestionsSection:{gap:4},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:5,alignItems:'center'},
- chip:{paddingHorizontal:10,minHeight:30,borderRadius:6,maxWidth:'55%',justifyContent:'center'},
+ chip:{paddingHorizontal:9,minHeight:32,borderRadius:8,maxWidth:'52%',justifyContent:'center'},
  chipText:{fontFamily:F_INTER,fontSize:12,fontWeight:'400'},
- historyPhoto:{width:30,height:30,borderRadius:6,overflow:'hidden'},
+ historyPhoto:{width:32,height:32,borderRadius:8,overflow:'hidden'},
  expandChip:{width:32,height:30,borderRadius:6,alignItems:'center',justifyContent:'center'},
  suggestionGrid:{flexDirection:'row',flexWrap:'wrap',rowGap:3},
  suggestionCell:{width:'50%',paddingRight:10,minWidth:0,minHeight:29,paddingBottom:2},
  termRow:{flexDirection:'row',minHeight:25,alignItems:'center',gap:4},
- termText:{fontFamily:F_INTER,fontWeight:'400',fontSize:13,lineHeight:19,flex:1,minWidth:0},
+ termText:{fontFamily:F_INTER,fontWeight:'400',fontSize:11.5,lineHeight:19,flex:1,minWidth:0},
  guideRow:{flexDirection:'row',gap:4,alignItems:'center',minHeight:19},
  guideText:{fontFamily:F_INTER,fontSize:11,fontWeight:'400'},
  secondary:{fontFamily:F_INTER,fontSize:12,fontWeight:'400'},
- boardHeader:{paddingTop:10,paddingBottom:7},
- boardHeading:{fontFamily:F_INTER,fontSize:14,fontWeight:'500',paddingHorizontal:13,marginBottom:3},
- departmentRow:{paddingHorizontal:13,gap:17,alignItems:'center'},
+ boardHeader:{paddingTop:7,paddingBottom:5,marginHorizontal:9,borderTopLeftRadius:12,borderTopRightRadius:12},
+ boardTitleRow:{flexDirection:'row',alignItems:'center',gap:8,paddingLeft:9},
+ boardHeading:{fontFamily:F_INTER,fontSize:12.5,fontWeight:'500'},
+ departmentScroll:{flex:1,minWidth:0},
+ departmentRow:{paddingRight:9,gap:13,alignItems:'center'},
  departmentTab:{minHeight:29,justifyContent:'center',position:'relative',paddingBottom:3},
- departmentText:{fontFamily:F_INTER,fontSize:13,fontWeight:'400'},
+ departmentText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
  tabIndicator:{height:1.5,width:15,borderRadius:2,position:'absolute',bottom:1,left:0},
  metricRow:{paddingHorizontal:10,gap:4,paddingTop:3,alignItems:'center'},
  metricTab:{paddingHorizontal:8,minHeight:26,borderRadius:6,justifyContent:'center'},
  metricText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
  basisText:{fontFamily:F_INTER,fontSize:11,fontWeight:'400',paddingHorizontal:13,paddingTop:5},
  scrollContent:{paddingBottom:56},
- columns:{paddingHorizontal:11,gap:9},
- tile:{flex:1,maxWidth:'32%',minWidth:0,gap:5,marginBottom:11},
- tilePhoto:{width:'100%',aspectRatio:1,borderRadius:6,overflow:'hidden',alignItems:'center',justifyContent:'center'},
- rankChip:{position:'absolute',left:5,bottom:5,borderRadius:4,paddingVertical:2,paddingHorizontal:6},
- rankText:{fontSize:11,fontFamily:F_INTER,fontWeight:'400'},
- productTitle:{fontSize:12,lineHeight:16,fontFamily:F_INTER,fontWeight:'400',paddingHorizontal:1},
- boardFooter:{paddingVertical:9,alignItems:'center'},
+ columns:{marginHorizontal:9,paddingHorizontal:7,gap:6},
+ tile:{flex:1,maxWidth:'32%',minWidth:0,gap:5,marginBottom:7,borderRadius:9,overflow:'hidden',padding:4},
+ tilePhoto:{width:'100%',aspectRatio:1,borderRadius:7,overflow:'hidden',alignItems:'center',justifyContent:'center'},
+ rankChip:{position:'absolute',alignSelf:'center',bottom:4,maxWidth:'94%',borderRadius:5,paddingVertical:3,paddingHorizontal:6},
+ rankText:{fontSize:10.5,fontFamily:F_INTER,fontWeight:'500'},
+ productTitle:{fontSize:11,lineHeight:15,fontFamily:F_INTER,fontWeight:'400',paddingHorizontal:2,paddingBottom:3},
+ boardFooter:{marginHorizontal:9,paddingVertical:9,alignItems:'center',borderBottomLeftRadius:12,borderBottomRightRadius:12},
  match:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:7,borderBottomWidth:StyleSheet.hairlineWidth},
  floatingRankings:{position:'absolute',bottom:7,left:12,flexDirection:'row',alignItems:'center',gap:6,borderWidth:StyleSheet.hairlineWidth,borderRadius:20,paddingHorizontal:10,minHeight:34,shadowColor:'#000',shadowOpacity:0.06,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
  floatingText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},

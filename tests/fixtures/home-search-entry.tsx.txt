@@ -15,8 +15,10 @@ const photo='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhE
 const fixtureCall=(name:string,p:any)=>{
  if(name==='wantiss_general_search_entry_discovery'){
   const all=p.p_department_id?products.filter(x=>p.p_department_id==='fashion'?x.category==='Fashion':x.category==='Footwear'):products;
-  const page=all.slice(p.p_offset,p.p_offset+p.p_limit);
-  return {data:{basis:p.p_metric==='popular'?'newest':p.p_metric,tabs:[{id:'fashion',name_en:'Fashion',name_fr:null,name_ht:null},{id:'footwear',name_en:'Footwear',name_fr:null,name_ht:null}],suggestions:p.p_suggestion_offset?['Lightweight trainers','Casual outerwear']:['Canvas shoes','Cotton shirt','Everyday sneakers','Casual tops','Slip-on shoes','Graphic shirts','Summer outfits','Comfortable shoes','Basic tops','Weekend clothing'],entries:page.map((product,i)=>({rank:p.p_offset+i+1,product})),has_more:all.length>p.p_offset+p.p_limit,has_more_suggestions:!p.p_suggestion_offset},error:null};
+  // Sparse evidence mirrors the production scenario without touching real records.
+  const ranked=p.p_metric==='newest'?all:p.p_metric==='popular'||p.p_metric==='most_saved'?all.slice(0,1):[];
+  const page=ranked.slice(p.p_offset,p.p_offset+p.p_limit);
+  return {data:{basis:p.p_metric==='popular'?'most_saved':p.p_metric,tabs:[{id:'fashion',name_en:'Fashion',name_fr:null,name_ht:null},{id:'footwear',name_en:'Footwear',name_fr:null,name_ht:null}],suggestions:p.p_suggestion_offset?['Lightweight trainers','Casual outerwear']:['Canvas shoes','Cotton shirt','Everyday sneakers','Casual tops','Slip-on shoes','Graphic shirts','Summer outfits','Comfortable shoes','Basic tops','Weekend clothing'],entries:page.map((product,i)=>({rank:p.p_offset+i+1,product})),has_more:ranked.length>p.p_offset+p.p_limit,has_more_suggestions:!p.p_suggestion_offset},error:null};
  }
  if(name==='wantiss_general_discover')return {data:products.filter(x=>x.title.toLowerCase().includes(String(p.p_query).toLowerCase())).slice(0,8),error:null};
  if(name==='wantiss_search_trending_v1')return {data:['Canvas shoes'],error:null};

@@ -7,7 +7,7 @@ import type {GeneralProduct} from './generalCommerce';
 export const SEARCH_METRICS=['popular','best_selling','most_saved','top_rated','repeat_purchases','newest','top_shops'] as const;
 export type SearchMetric=typeof SEARCH_METRICS[number];
 export type SearchDepartment={id:string;name_en:string;name_fr:string|null;name_ht:string|null};
-export type SearchRank={rank:number;product:GeneralProduct};
+export type SearchRank={rank:number|null;product:GeneralProduct};
 export type SearchDiscovery={basis:Exclude<SearchMetric,'popular'>;tabs:SearchDepartment[];suggestions:string[];entries:SearchRank[];has_more:boolean;has_more_suggestions:boolean};
 export const SEARCH_BOARD_LIMIT=18;
 export function searchTerms(values:readonly unknown[]){
@@ -23,7 +23,43 @@ export function searchTerms(values:readonly unknown[]){
 export async function readSearchDiscovery(marketId:string,department:string|null,metric:SearchMetric,offset:number,suggestionOffset:number,signal:AbortSignal,limit=SEARCH_BOARD_LIMIT){
  const {data,error}=await supabase.rpc('wantiss_general_search_entry_discovery',{p_market_id:marketId,p_department_id:department,p_metric:metric,p_offset:offset,p_limit:limit,p_suggestion_offset:suggestionOffset}).abortSignal(signal);
  if(error||!data||!Array.isArray(data.entries)||!Array.isArray(data.tabs)||!Array.isArray(data.suggestions)||!SEARCH_METRICS.slice(1).some(m=>m===data.basis))throw error??Error('SEARCH_DISCOVERY_UNAVAILABLE');
+ if(data.entries.some((entry:SearchRank)=>!entry||typeof entry.rank!=='number'||!Number.isSafeInteger(entry.rank)||entry.rank<1||!entry.product?.id))throw Error('SEARCH_DISCOVERY_INVALID_ENTRY');
  return {...data,suggestions:searchTerms(data.suggestions)} as SearchDiscovery;
+}
+
+// Keep real ordinal ranks from the server. If a metric has too little evidence,
+// supplement it with market/category-scoped recent catalogue cards, without
+// presenting those products as sellers, saved products, rated items or shops.
+export type SearchBoardCursor={rankOffset:number|null;recentOffset:number|null;basis:SearchDiscovery['basis']|null};
+export type SearchBoardPage=SearchDiscovery&{next:SearchBoardCursor|null};
+export async function readSearchBoardPage(marketId:string,department:string|null,metric:SearchMetric,cursor:SearchBoardCursor|null,signal:AbortSignal,seen:readonly string[]=[]):Promise<SearchBoardPage>{
+ const start=cursor??{rankOffset:0,recentOffset:0,basis:null};
+ let rankOffset=start.rankOffset,recentOffset=start.recentOffset,basis=start.basis;
+ let page:SearchDiscovery|undefined;
+ const entries:SearchRank[]=[];
+ const ids=new Set(seen);
+ const add=(rows:SearchRank[],ranked:boolean)=>{
+  for(const row of rows){if(!ids.has(row.product.id)){ids.add(row.product.id);entries.push(ranked?row:{rank:null,product:row.product});}}
+ };
+ if(rankOffset!==null){
+  page=await readSearchDiscovery(marketId,department,metric,rankOffset,0,signal);
+  basis=page.basis;
+  add(page.entries,true);
+  rankOffset=page.has_more?rankOffset+SEARCH_BOARD_LIMIT:null;
+  if(basis==='newest')recentOffset=null;
+ }
+ // Fetch the next recent page only after the evidence-based ranking is exhausted.
+ // The independent cursor preserves all recent products across pages.
+ for(let pass=0;pass<2&&rankOffset===null&&recentOffset!==null&&entries.length<SEARCH_BOARD_LIMIT;pass++){
+  const limit=SEARCH_BOARD_LIMIT-entries.length;
+  const recent=await readSearchDiscovery(marketId,department,'newest',recentOffset,0,signal,limit);
+  add(recent.entries,false);
+  page=page??recent;
+  recentOffset=recent.has_more?recentOffset+limit:null;
+ }
+ if(!page||!basis)throw Error('SEARCH_BOARD_UNAVAILABLE');
+ const next=rankOffset!==null||recentOffset!==null?{rankOffset,recentOffset,basis}:null;
+ return {...page,basis,entries,has_more:next!==null,next};
 }
 
 export type SearchPhoto={id:string;jpeg:string;at:number};
