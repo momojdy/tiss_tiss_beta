@@ -1,0 +1,86 @@
+/** Build buyer option groups from the catalogue's structured SKU metadata.
+ * The resolved SKU ID is the sole identifier sent to cart/checkout.
+ */
+export type GeneralOptionSku={id:string;name:string;available:boolean;stock:number;priceMinor:number;optionValues?:Record<string,string>|null;photoIndex?:number};
+export type VariantChoice={id:string;label:string;skuIds:string[]};
+export type VariantGroup={id:string;label:string;visual:boolean;choices:VariantChoice[]};
+export type VariantDraft=Record<string,string>;
+const isColor=(key:string)=>/^(colou?r|colourway)$/i.test(key);
+const isDesign=(key:string)=>/^(design|style|pattern|finish)$/i.test(key);
+const isSize=(key:string)=>/^size$/i.test(key);
+const sizeOrder=['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL'];
+const available=(sku:GeneralOptionSku)=>sku.available&&sku.stock>0;
+const labelKey=(key:string)=>key.replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase());
+const validValues=(value:unknown):value is Record<string,string>=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>0&&Object.values(value).every(v=>typeof v==='string'&&v.trim().length>0);
+export function buildGeneralVariantGroups(skus:readonly GeneralOptionSku[]):VariantGroup[]{
+ if(!skus.length)return [];
+ const sample=skus[0].optionValues;
+ const keys=validValues(sample)?Object.keys(sample).sort():[];
+ const combinations=new Set<string>();
+ const structured=keys.length>0&&skus.every(sku=>{
+  const values=sku.optionValues;
+  if(!validValues(values)||Object.keys(values).sort().join('\u0000')!==keys.join('\u0000'))return false;
+  const id=JSON.stringify(keys.map(k=>values[k]));
+  if(combinations.has(id))return false;
+  combinations.add(id);return true;
+ });
+ if(!structured)return [{id:'variant',label:'Variant',visual:skus.some(s=>s.photoIndex!==undefined),choices:skus.map(s=>({id:s.id,label:s.name,skuIds:[s.id]}))}];
+ const visualKeys=[...keys.filter(isDesign),...keys.filter(isColor)];
+ const parts=[...(visualKeys.length?[{id:'appearance',keys:visualKeys,visual:true,label:visualKeys.some(isColor)&&visualKeys.some(isDesign)?'Design / Color':labelKey(visualKeys[0])}]:[]),
+  ...keys.filter(k=>!visualKeys.includes(k)&&!isSize(k)).map(key=>({id:key,keys:[key],visual:false,label:labelKey(key)})),
+  ...keys.filter(isSize).map(key=>({id:key,keys:[key],visual:false,label:labelKey(key)}))];
+ return parts.map(part=>{
+  const choices=new Map<string,VariantChoice>();
+  for(const sku of skus){
+   const values=part.keys.map(key=>sku.optionValues![key]),id=JSON.stringify(values);
+   const existing=choices.get(id);
+   if(existing)existing.skuIds.push(sku.id);
+   else choices.set(id,{id,label:values.join(' – '),skuIds:[sku.id]});
+  }
+  const sorted=[...choices.values()].sort((a,b)=>{
+   if(part.keys.length===1&&isSize(part.keys[0])){
+    const x=sizeOrder.indexOf(a.label.toUpperCase().replace(/^XXL$/,'2XL')),y=sizeOrder.indexOf(b.label.toUpperCase().replace(/^XXL$/,'2XL'));
+    if(x>=0&&y>=0)return x-y;
+   }
+   return a.label.localeCompare(b.label,undefined,{numeric:true});
+  });
+  return {id:part.id,label:part.label,visual:part.visual,choices:sorted};
+ });
+}
+const draftKey=(id:string)=>'variant:'+id;
+export function readVariantDraft(groups:readonly VariantGroup[],options:Record<string,string>):VariantDraft{
+ const result:VariantDraft={};
+ for(const group of groups){
+  const explicit=options[draftKey(group.id)];
+  const choice=explicit?group.choices.find(c=>c.id===explicit):group.choices.find(c=>c.skuIds.includes(options.sku));
+  if(choice)result[group.id]=choice.id;
+ }
+ return result;
+}
+export function candidateVariants(skus:readonly GeneralOptionSku[],groups:readonly VariantGroup[],draft:VariantDraft):GeneralOptionSku[]{
+ return skus.filter(sku=>groups.every(group=>!draft[group.id]||group.choices.some(choice=>choice.id===draft[group.id]&&choice.skuIds.includes(sku.id))));
+}
+export function availableVariantChoices(skus:readonly GeneralOptionSku[],groups:readonly VariantGroup[],draft:VariantDraft,groupIndex:number,choice:VariantChoice){
+ const prior=Object.fromEntries(groups.slice(0,groupIndex).filter(g=>draft[g.id]).map(g=>[g.id,draft[g.id]]));
+ const candidates=candidateVariants(skus,groups.slice(0,groupIndex+1),{...prior,[groups[groupIndex].id]:choice.id});
+ return candidates;
+}
+export function chooseGeneralVariant(skus:readonly GeneralOptionSku[],groups:readonly VariantGroup[],draft:VariantDraft,index:number,choiceId:string){
+ const group=groups[index],choice=group?.choices.find(c=>c.id===choiceId);
+ if(!choice||!availableVariantChoices(skus,groups,draft,index,choice).some(available))return null;
+ const next:VariantDraft={...draft,[group.id]:choiceId};
+ // Preserve later choices only if they still lead to an available combination.
+ // Clearing an incompatible size is intentional; never silently choose another.
+ for(let j=index+1;j<groups.length;j++){
+  const later=groups[j];
+  if(!next[later.id]||!candidateVariants(skus,groups.slice(0,j+1),next).some(available)){
+   for(const g of groups.slice(j))delete next[g.id];break;
+  }
+ }
+ const complete=groups.every(g=>!!next[g.id]);
+ const match=complete?candidateVariants(skus,groups,next).filter(available):[];
+ const sku=match.length===1?match[0]:undefined;
+ const options:Record<string,string>={sku:sku?.id??''};
+ for(const [key,value] of Object.entries(next))options[draftKey(key)]=value;
+ return {options,sku,draft:next};
+}

@@ -131,7 +131,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase
       <View style={styles.columns}>
         {columns.map((column, columnIndex) => <View key={columnIndex} style={styles.column}>
           {column.map((product, rowIndex) => <View key={product.id}>
-            <PreviewProductTile product={product} onPress={() => onDiscover(product.id)} onDiscover={() => onDiscover(product.id)}
+            <PreviewProductTile product={product} onPress={() => onDiscover(product.id)}
               saved={favorites.includes(product.id)} sampleMediaIndex={spotlight?.id===product.id ? spotlightMedia : 0}
                cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>
           </View>)}

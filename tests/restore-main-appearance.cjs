@@ -44,7 +44,9 @@ function restoreRecentAccountAndWishlist(file,source){
  return reverseEdits(file,source,reviewedDecember17.wishlist[file],'Reviewed Wishlist and Wanted presentation');
 }
 const generalCommerceHost=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_GENERAL_COMMERCE_HOST.json'),'utf8'));
+const generalShoppingPolish=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_GENERAL_SHOPPING_POLISH.json'),'utf8'));
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,generalShoppingPolish.files[file],'Founder-requested grouped General variations');
  source=reverseEdits(file,source,generalCommerceHost.files[file],'Founder-authorized gated General catalogue host');
  source=reverseEdits(file,source,reviewedDecember17.mainInboxUnread[file],'Verified account-bound Main inbox and dock counts');
  source=reverseEdits(file,source,reviewedDecember17.creatorDraftEntry[file],'Verified Creator Drafts entry stays available during navigation');

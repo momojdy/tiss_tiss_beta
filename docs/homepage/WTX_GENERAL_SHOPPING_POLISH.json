@@ -1,0 +1,133 @@
+{
+  "decision": "2026-12-18: founder-requested General grouped variation selection. Live-only render bindings preserve the shopping design preview, SKU and payment safeguards.",
+  "files": {
+    "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
+      "before": "28e1502fb28de07425f64b9ee91c69b0b90da4a3",
+      "after": "b11df46fbc52d5c8ff76d241a49b96327e3712ef",
+      "reverseEdits": [
+        [
+          3474,
+          197,
+          "  variants: readonly {id:string;name:string;price:number;available:boolean}[];\n"
+        ],
+        [
+          16924,
+          190,
+          ""
+        ],
+        [
+          25865,
+          36,
+          ""
+        ],
+        [
+          71345,
+          436,
+          "        footer={sheet === 'options' ? <Pressable testID=\"preview-product-confirm-selection\" accessibilityRole=\"button\" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>\n"
+        ],
+        [
+          71815,
+          698,
+          "          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit=\"cover\" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?formatShoppingPrice(product,variant?.price??product.price):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>\n          {catalogue?.variants.length?<View style={styles.optionGroup}>\n"
+        ],
+        [
+          74269,
+          1170,
+          "          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99</Copy></View><View style={styles.stepper}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Decrease quantity\" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name=\"remove\" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion=\"polite\" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Increase quantity\" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name=\"add\" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": {
+      "before": "4bf79b15379a292e0c35cdf20ab3917ad7067c18",
+      "after": "db5f8e6d908ee96bd71eeeb8fa888dce7b93d0a5",
+      "reverseEdits": [
+        [
+          5325,
+          103,
+          ""
+        ],
+        [
+          6770,
+          191,
+          "  return catalogue?{...result,mediaIndex:Math.max(0,Math.trunc(value.mediaIndex||0)),quantity:Math.max(1,Math.min(10000,Math.trunc(Number.isFinite(value.quantity)?value.quantity:1)))}:result;\n"
+        ],
+        [
+          10946,
+          95,
+          "  const canSave=!!liveVariant?.available&&selected.quantity<=maxQuantity;\n"
+        ],
+        [
+          23841,
+          315,
+          "       <View style={s.quoteRow}><Copy style={s.price}>{money(totalCents)}</Copy>{quoting?<ActivityIndicator size=\"small\" color={colors.accent}/>:null}<Copy style={s.hint}>{money(Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy></View>\n"
+        ],
+        [
+          24312,
+          637,
+          "       <View style={s.stepRow}><View style={s.stepper}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Decrease quantity\" disabled={selected.quantity<=1} onPress={()=>step(-1)} style={s.step}><Icon name=\"minus\" size={15}/></Pressable><Copy style={s.quantity}>{selected.quantity}</Copy><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Increase quantity\" disabled={selected.quantity>=maxQuantity} onPress={()=>step(1)} style={s.step}><Icon name=\"plus\" size={15}/></Pressable></View><Copy style={s.hint}>{catalogue&&!liveVariant?.available?'Unavailable':'In stock'}</Copy></View>\n"
+        ],
+        [
+          25428,
+          85,
+          "      {optionGrid}\n"
+        ],
+        [
+          26743,
+          149,
+          "      {catalogue?<><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View>\n"
+        ],
+        [
+          27061,
+          147,
+          "       <View style={s.sectionRow}><Copy style={s.hint}>Items after discounts</Copy><Copy>{money(itemsCents)}</Copy></View></>:<>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewStorefrontOverlays.tsx": {
+      "before": "4389fe6cc19ffca991cd920cadf0f4465d97e0b8",
+      "after": "a77fe228147377d50519e9527017ce93ec37ded2",
+      "reverseEdits": [
+        [
+          2560,
+          105,
+          "export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd,variants}:{\n"
+        ],
+        [
+          2898,
+          103,
+          ""
+        ],
+        [
+          3042,
+          150,
+          " const [selection,setSelection]=useState(()=>normalizePreviewSelection(product,initial??initialPreviewSelection(product)));\n"
+        ],
+        [
+          3435,
+          164,
+          " const price=(count:number)=>variants?formatShoppingPrice(product,(variant?.priceMinor??0)*count/100):formatPreviewPrice(product.price*count);\n"
+        ],
+        [
+          3624,
+          107,
+          "  if(committed.current)return;\n"
+        ],
+        [
+          3806,
+          85,
+          "  try{await onAdd(normalizePreviewSelection(product,selection));}\n"
+        ],
+        [
+          4320,
+          217,
+          "  {product.options.map(option=><View key={option.id} style={s.group}><Text style={s.title}>{option.label}</Text><View style={s.choices}>\n"
+        ],
+        [
+          6184,
+          216,
+          "  <Action testID=\"preview-store-quick-add\" label={saving?'Adding…':'Add to cart'} primary disabled={saving||!!variants&&(!variant?.available||selection.quantity>max)} onPress={()=>void submit()}/>\n"
+        ]
+      ]
+    }
+  }
+}

@@ -217,7 +217,8 @@ test('browse-channel search opens an empty draft and Home product colors alterna
       const tile = tiles[tileIndex++];
       assert.equal(tile.props.product.id, product.id);
       assert.equal(tile.props.cardBackgroundColor, (row + column) % 2 === 0 ? '#FBEAF0' : '#FCEFD9');
-      assert.equal(typeof tile.props.onDiscover, 'function', 'Each Home product keeps its seller-comparison entry');
+      assert.equal(tile.props.onDiscover, undefined, 'Home product images omit the separate expand action');
+      assert.equal(typeof tile.props.onPress, 'function', 'The full tile still opens seller offers');
     }
   }
 });
@@ -237,10 +238,10 @@ test('Home card photo and text insets reveal original colors without affecting p
   assert.doesNotMatch(feedSource, /Take a closer look/);
   assert.match(source, /cardBackgroundColor && styles\.insetMediaBadge/);
   assert.match(source, /cardBackgroundColor && styles\.insetSavedIndicator/);
-  assert.match(source, /cardBackgroundColor \? styles\.backedTileImage : \{width: '100%', aspectRatio: product\.imageRatio\}/);
+  assert.match(source, /cardBackgroundColor \? \(Platform\.OS==='web'\?styles\.backedTileImage:styles\.nativeBackedTileImage\) : \{width:'100%' as const,aspectRatio:product\.imageRatio\}/);
 });
 
-test('Home tile supports both a primary tap and a separately accessible seller comparison action', () => {
+test('Home tile opens seller offers without a separate expand icon; the opt-in action remains usable', () => {
   const h = (type, props, ...children) => ({type, props: {...props, children}});
   const react = {createElement: h, default: {createElement: h}, useState: value => [value, () => {}]};
   const module = {exports: {}};
@@ -250,7 +251,7 @@ test('Home tile supports both a primary tap and a separately accessible seller c
   const deps = {
     '../../../../shared/appearance/commerceStyles': {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})},
     react,
-    'react-native': {Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
+    'react-native': {Platform:{OS:'web'},Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
     '@expo/vector-icons': {MaterialCommunityIcons: 'Icon'},
     'react-native-safe-area-context': {useSafeAreaInsets: () => ({top: 0})},
     './previewTypes': types,
@@ -265,7 +266,7 @@ test('Home tile supports both a primary tap and a separately accessible seller c
   const events = [];
   const tree = module.exports.PreviewProductTile({
     product: item, cardBackgroundColor: '#FBEAF0',
-    onPress: () => events.push('product'), onDiscover: () => events.push('showcase'),
+    onPress: () => events.push('product'),
   });
   const nodes = [];
   function visit(n) {
@@ -277,17 +278,17 @@ test('Home tile supports both a primary tap and a separately accessible seller c
   visit(tree);
   const fullCard = nodes.find(n => n.props.testID === `preview-product-${item.id}`);
   const showcase = nodes.find(n => n.props.accessibilityLabel === `Compare sellers for ${item.title}`);
-  assert.ok(fullCard && showcase);
-  assert.equal(showcase.props.style.some(style => style?.position === 'absolute'), true);
+  assert.ok(fullCard);
+  assert.equal(showcase, undefined);
+  assert.equal(nodes.some(node=>node.props.name==='arrow-expand'),false);
   fullCard.props.onPress();
-  showcase.props.onPress();
-  assert.deepEqual(events, ['product', 'showcase']);
+  assert.deepEqual(events, ['product']);
   const textValues = nodes.filter(n => n.type === 'Text').flatMap(n => n.props.children).filter(v => typeof v === 'string');
   assert.ok(!textValues.includes(item.sourceLabel), 'Source/category label removed from compact Home cards');
   assert.ok(!textValues.includes(item.sellerName), 'Seller stays on the product detail surface');
   assert.ok(!textValues.includes(item.tags[0]), 'Tagline stays on detail instead of consuming another Home row');
   assert.ok(textValues.includes(types.getPreviewHomeOffer(item).label), 'Home card has its own offer or voucher line');
-  assert.ok(textValues.some(value => value.includes('picks')), 'Sales context remains on the price row');
+  assert.ok(textValues.some(value => value.includes('sold')), 'Sales context remains on the price row');
 });
 
 test('all 48 Home promo labels omit fixture wording and never change the sample catalog price', () => {
@@ -397,7 +398,8 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   assert.doesNotMatch(home, /onDiscover=\{preview\.compareOffers\}/);
   assert.match(source('src/screens/Main/home/discovery/useHomeDesignPreview.ts'), /mode: productId \? 'offers' : 'showcase'/);
   assert.match(home, /onShowcasePress=\{preview\.enabled\?\(\)=>preview\.discover\(\)/);
-  assert.match(feed, /onPress=\{\(\) => onDiscover\(product\.id\)\} onDiscover=\{\(\) => onDiscover\(product\.id\)\}/);
+  assert.match(feed, /onPress=\{\(\) => onDiscover\(product\.id\)\}/);
+  assert.doesNotMatch(feed, /onDiscover=\{\(\) => onDiscover\(product\.id\)\}/);
   assert.match(journey, /mode=\{route\.mode \?\? 'showcase'\}/);
   assert.match(journey, /<PreviewStorefrontScreen[\s\S]*?onProduct=\{model\.openProduct\}/);
   assert.match(journey, /<PreviewCatalogScreen[\s\S]*?onProduct=\{model\.compareOffers\}/);

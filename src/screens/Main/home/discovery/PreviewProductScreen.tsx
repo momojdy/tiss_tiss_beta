@@ -55,7 +55,8 @@ export type CatalogueProductBindings = {
   shop: readonly PreviewProduct[];
   related: readonly PreviewProduct[];
   cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
-  variants: readonly {id:string;name:string;price:number;available:boolean}[];
+  variants: readonly {id:string;name:string;price:number;available:boolean;stock?:number}[];
+  renderOptions?:(selection:PreviewSelection,onChange:(value:PreviewSelection)=>void)=>React.ReactNode;
   delivery: string;
   returns: string;
   photosLoading: boolean;
@@ -267,6 +268,8 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const variant=catalogue?.variants.find(option=>option.id===selection.options.sku);
   const hasAvailableVariant=catalogue?.variants.some(option=>option.available);
+  const optionMax=catalogue?Math.max(1,Math.min(99,variant?.stock??0)):99;
+  const canConfirmCatalogue=!catalogue||!!variant?.available&&(variant.stock??0)>0&&selection.quantity<=optionMax;
   const optionSummary = variant?.name ?? product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = catalogue?undefined:getPreviewGarmentSizeOption(product);
   const groupOffer = catalogue?null:getPreviewGroupOffer(product);
@@ -415,6 +418,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
     setOptionsVouchers(false); setSelectionIntent(intent); setSheet('options');
   };
   const confirmSelection = () => {
+    if(!canConfirmCatalogue)return;
     setSheet(null);
     if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current);
     else if (selectionIntent === 'add') {
@@ -869,10 +873,10 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
       </ProductSheetLayer>:null}
       {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : sheet === 'attributes' ? 'Product information' : sheet === 'motion' ? 'Product preview' : sheet === 'tryOn' ? 'Try-on preview' : 'Ask the shop'}
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
-        footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
+        footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" disabled={!canConfirmCatalogue} onPress={confirmSelection} style={[styles.sheetPrimary,!canConfirmCatalogue&&{opacity:.45}]}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
         {sheet === 'options' ? <>
-          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit="cover" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?formatShoppingPrice(product,variant?.price??product.price):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>
-          {catalogue?.variants.length?<View style={styles.optionGroup}>
+          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[catalogue?selection.mediaIndex:mediaIndex] || product.images[0]} contentFit="cover" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?(variant?formatShoppingPrice(product,variant.price):'Choose options'):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>
+          {catalogue?.renderOptions?catalogue.renderOptions(selection,updateSelection):catalogue?.variants.length?<View style={styles.optionGroup}>
             <Copy style={styles.optionLabel}>Variant</Copy>
             <View role="radiogroup" accessibilityLabel="Variant" style={styles.optionChoices}>{catalogue.variants.map(option=><Pressable key={option.id}
               accessibilityRole="radio" accessibilityState={{checked:variant?.id===option.id}} onPress={()=>updateSelection({options:{sku:option.id}})}
@@ -884,7 +888,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             const selected = (selection.options[option.id] || option.values[0]) === value;
             return <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${option.label}: ${value}`} aria-checked={selected} accessibilityState={{ checked: selected }} onPress={() => { updateSelection({ options: { ...selectionRef.current.options, [option.id]: value } }); if (option.id === primaryVariant?.id) setRailChoice(value); }} style={[styles.optionChoice, selected && styles.optionChoiceSelected]}><Copy style={[styles.optionChoiceText, selected && styles.accent]}>{value}</Copy>{selected ? <Ionicons name="checkmark" size={14} color={colors.accent} /> : null}</Pressable>;
           })}</View></View>)}
-          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>
+          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>{catalogue?'1–'+optionMax:'1–99'}</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= optionMax }} disabled={selection.quantity >= optionMax} onPress={() => updateSelection({ quantity: Math.min(optionMax, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= optionMax ? colors.line : colors.ink} /></Pressable></View></View>
           {!catalogue?<>
           <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>setOptionsVouchers(value=>!value)} testID="preview-variant-vouchers"/>
            {optionsVouchers?<VoucherChoices groups={voucherGroups} value={voucherChoice} onChange={onVoucherChoice}/>:null}

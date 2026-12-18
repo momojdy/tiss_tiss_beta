@@ -653,10 +653,15 @@
     },
     "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx": {
       "before": "088cf910ac6453ce5220e116559625b3e80600d9",
-      "after": "8cf4b750376477b373d0aa29e8cfcffbc504473e",
+      "after": "bb975bfad6d724f8c60cc2b9e6c095a5fe4565c9",
       "reverseEdits": [
         [
-          15001,
+          8749,
+          0,
+          " onDiscover={() => onDiscover(product.id)}"
+        ],
+        [
+          14959,
           44,
           ""
         ]

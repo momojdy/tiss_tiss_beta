@@ -49,7 +49,7 @@ test('Published General products replace the neutral For you mosaic with the two
  assert.match(shop,/useGeneralCover\(marketId,product\.id\)/);
  assert.match(read('supabase/functions/wantiss-general-media/index.ts'),/!isReview&&input.cover_only===true\?data.slice\(0,1\):data/);
  assert.doesNotMatch(shop,/<Text style=\{heading\}>General<\/Text>|previewCatalog|PREVIEW_PRODUCTS/);
- assert.match(shop,/<PreviewProductTile[\s\S]+?isNew:product.is_new/);
+ assert.match(shop,/<PreviewProductTile[\s\S]+?isNew:isGeneralJustIn\(product,/);
  assert.doesNotMatch(shop,/label=\{?'Cart \('/);
  const detail=read('src/screens/Main/home/GeneralProductPresentation.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
  assert.match(detail,/<PreviewProductScreen/);
@@ -152,7 +152,7 @@ test('General buyer actions reuse the preview shell while checkout stays paused'
  assert.match(store,/const SHOP_HOME_SIZE = 52/);
  assert.match(store,/dockSurface: \{height: SHOP_HOME_SIZE, borderRadius: SHOP_HOME_SIZE \/ 2/);
  const tile=host.slice(host.indexOf('function CatalogueProductTile'),host.indexOf('export function GeneralProductGrid'));
- assert.doesNotMatch(tile,/onSave=|saved=/);
+ assert.doesNotMatch(tile,/onSave=|saved=|onDiscover=/);
 });
 
 test('General cover batches and shop messages reuse scoped live contracts',()=>{
@@ -179,8 +179,8 @@ test('General merchant thumbnails and live related search use authenticated cata
  assert.match(workspace,/Math.min\(3,ids.length\)/);
  assert.match(screen,/onClose=\{\(\) => setGallerySearch\(null\)\}[^\n]+catalogue=\{catalogue\?\.similar\}/);
  assert.match(screen,/testID="preview-gallery-find-similar"[\s\S]*?disabled=\{!!gallerySearch \|\| imageCount === 0\}/);
- assert.match(adapter,/discoverGeneralProducts\(marketId,\{query\}\)/);
- assert.match(adapter,/rows.filter\(row=>row.id!==product.id\)/);
+ assert.match(adapter,/findGeneralSimilar\(marketId,product.id,media.id\)/);
+ assert.match(read('supabase/migrations/20261218064134_wantiss_general_image_similarity.sql'),/a.product_id<>p_product_id/);
  assert.match(search,/catalogue\?\[\]:PREVIEW_PRODUCTS.filter/);
  assert.match(search,/catalogue.cover\(item.id,s.photo\)/);
  assert.match(search,/formatShoppingPrice\(item\)/);

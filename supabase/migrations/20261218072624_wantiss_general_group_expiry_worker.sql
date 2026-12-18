@@ -1,0 +1,2 @@
+-- Expire or cancel forming groups and release reservations transactionally. No provider calls.
+select cron.schedule('wantiss-general-group-expiry','* * * * *','select public.wantiss_general_expire_groups(30);');

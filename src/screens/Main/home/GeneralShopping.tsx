@@ -17,6 +17,7 @@ import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
 import {ShoppingFavoriteChooser} from './discovery/HomePreviewJourney';
 import {CartHeader} from './discovery/PreviewCartControls';
 import {useGeneralShoppingPreferences} from '../../../lib/generalShoppingPreferences';
+import {generalJustInUntil,isGeneralJustIn} from '../../../lib/generalJustIn';
 import {PreviewEmpty,PreviewProductTile} from './discovery/PreviewPrimitives';
 import type {HostNavigation} from './discovery/PreviewCartWorkspaceScreen';
 import type {PreviewSelection} from './discovery/previewTypes';
@@ -42,14 +43,22 @@ const msg=(e:unknown)=>{const m=e&&typeof e==='object'&&'message'in e?String(e.m
 function Action({label,onPress,c,disabled=false,primary=false}:{label:string;onPress:()=>void;c:Palette;disabled?:boolean;primary?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{opacity:disabled ? 0.5 : 1,borderWidth:1,borderColor:primary?c.accent:c.line,borderRadius:9,paddingHorizontal:12,paddingVertical:8,backgroundColor:primary?c.accent:c.bg}}><Text style={{color:primary?'#fff':c.ink,fontSize:13,textAlign:'center'}}>{label}</Text></Pressable>;}
 function CatalogueProductTile({product,marketId,pink,onOpen}:{product:GeneralProduct;marketId:string;pink:boolean;onOpen:()=>void}){
  const url=useGeneralCover(marketId,product.id)?.url;
+ const [clock,setClock]=useState(()=>Date.now());
+ const until=generalJustInUntil(product);
+ useEffect(()=>{
+  setClock(Date.now());
+  if(until===null||until<=Date.now())return;
+  const timer=setTimeout(()=>setClock(Date.now()),Math.max(0,until-Date.now())+1);
+  return()=>clearTimeout(timer);
+ },[until]);
  const previous=product.compare_at_minor??0;
  const saving=Math.max(0,previous-product.price_minor);
  return <PreviewProductTile cardBackgroundColor={pink?'#FBEAF0':'#FCEFD9'} showSkeleton
   product={{id:product.id,title:product.title,sellerName:product.merchant_name,images:url?[{uri:url}]:[],
-   isNew:product.is_new,imageRatio:pink?0.86:1.14,priceLabel:generalMoney(product.price_minor,product.currency),
+   isNew:isGeneralJustIn(product,clock),imageRatio:pink?0.86:1.14,priceLabel:generalMoney(product.price_minor,product.currency),
    previousPriceLabel:saving?generalMoney(previous,product.currency):undefined,
    savingsLabel:saving?'Save '+generalMoney(saving,product.currency):undefined}}
-  onPress={onOpen} onDiscover={onOpen}/>;
+  onPress={onOpen}/>;
 }
 
 export function GeneralProductGrid({products,marketId,onProduct}:{products:GeneralProduct[];marketId:string;onProduct:(product:GeneralProduct)=>void}){
@@ -344,7 +353,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
       onSave={()=>toggleListingSave(route.product)} onBuy={selection=>reviewPurchase(route.product,selection)} onMessage={()=>messageShop(route.product)}
       onProduct={openDetails} onSearch={query=>push({kind:'search',query})} onHome={goHome}/>:
      route.kind==='shop'?<GeneralStorefront product={route.product} marketId={marketId} pane={route.pane} active={visible} cartCount={cartCount}
-      onBack={close} onProduct={openDetails} onMessage={()=>messageShop(route.product)} onPrepare={quickAdd} onCart={showCart} onHome={goHome} preferences={preferences} onSaved={showSaved} onPreferenceError={preferenceError}/>:
+      onBack={close} onProduct={openDetails} onSave={toggleListingSave} onMessage={()=>messageShop(route.product)} onPrepare={quickAdd} onCart={showCart} onHome={goHome} preferences={preferences} onSaved={showSaved} onPreferenceError={preferenceError}/>:
      route.kind==='message'?<GeneralShopConversation product={route.product} marketId={marketId} onBack={close}/>:
      route.kind==='search'?(route.fromCart?<PreviewCartSearchScreen history={searchHistory} onBack={close}
       catalogue={{products:products.slice(0,16).map(product=>asShoppingProduct(product)),cover}}
@@ -352,7 +361,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
       <PreviewSearchScreen catalogue initialQuery={route.query} history={searchHistory} onBack={close}
        onSearch={query=>{onSearch(query);push({kind:'results',query});}}/>):
      route.kind==='results'?<GeneralSearchCatalogue query={route.query} marketId={marketId} active={visible} onBack={close} onProduct={openProduct} excludeId={route.excludeId}
-      saved={preferences.saved} onToggleSave={preferences.ready?toggleSave:undefined}/>:
+      saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
      route.kind==='saved'?<GeneralSavedCatalogue marketId={marketId} saved={saved} collections={preferences.collections} onBack={close} onProduct={openDetails} onToggleSave={toggleSave}/>:
      route.kind==='prepare'?(route.quick?<GeneralQuickCartOptions product={route.product} marketId={marketId} selection={route.selection}
       onBack={close} onSave={savePrepared}/>:<GeneralPurchasePreparation product={route.product} marketId={marketId} selection={route.selection} editing={!!route.editing} purchaseReview={route.buy}

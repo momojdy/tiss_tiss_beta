@@ -3,6 +3,9 @@ import {Alert,Modal,Pressable,ScrollView,Share,Text,View,type ImageStyle,type St
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
 import {findGeneralSimilar,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
+import {isGeneralJustIn} from '../../../lib/generalJustIn';
+import {GeneralVariantSelector} from './GeneralVariantSelector';
+import type {GeneralOptionSku} from '../../../lib/generalVariantOptions';
 import {GeneralCommunitySheet} from './GeneralCommunitySheet';
 import {PreviewProductScreen} from './discovery/PreviewProductScreen';
 import {PreviewPurchasePreparation} from './discovery/PreviewPurchasePreparation';
@@ -36,6 +39,18 @@ function useProductGallery(marketId:string,productId:string,coverOnly=false){
  return photos;
 }
 
+function useGeneralVariantRows(product:GeneralProduct,marketId:string,photos:readonly StoredPhoto[]|undefined){
+ const [links,setLinks]=useState<{sku_id:string;media_id:string}[]>([]);
+ useEffect(()=>{let current=true;readGeneralVariantPhotos(marketId,product.id).then(rows=>{if(current)setLinks(rows);}).catch(()=>{});return()=>{current=false;};},[marketId,product.id]);
+ return useMemo(()=>product.skus.map(sku=>{
+  const index=photos?.findIndex(photo=>photo.id===links.find(row=>row.sku_id===sku.id)?.media_id)??-1;
+  return {id:sku.id,name:sku.name,priceMinor:sku.price_minor,regularMinor:sku.regular_price_minor??sku.price_minor,
+   stock:sku.stock??0,available:sku.available,optionValues:sku.option_values,photoIndex:index>=0?index:undefined};
+ }),[product.skus,links,photos]);
+}
+const variantPicker=(product:PreviewProduct,variants:readonly GeneralOptionSku[],disabled=false)=>
+ (selection:PreviewSelection,onChange:(value:PreviewSelection)=>void)=><GeneralVariantSelector product={product} variants={variants} selection={selection} onChange={onChange} disabled={disabled}/>;
+
 export function asShoppingProduct(product:GeneralProduct,photos:readonly StoredPhoto[]=[]):PreviewProduct{
  const specs=[{label:'Collection',value:product.category}];
  const weight=product.weight_grams;
@@ -45,7 +60,7 @@ export function asShoppingProduct(product:GeneralProduct,photos:readonly StoredP
  const images=photos.flatMap(photo=>photo.url?[{uri:photo.url,width:photo.width,height:photo.height}]:[]);
  return {id:product.id,catalogue:true,currency:product.currency,title:product.title,description:product.description,
   subtitle:product.description.split('\n')[0]??'',category:product.category,tags:[],specs,
-  isNew:product.is_new,price:product.price_minor/100,originalPrice:product.compare_at_minor!=null?product.compare_at_minor/100:undefined,
+  isNew:isGeneralJustIn(product),price:product.price_minor/100,originalPrice:product.compare_at_minor!=null?product.compare_at_minor/100:undefined,
   color:colors.cream,images,imageRatio:images[0]?.height?images[0].width/images[0].height:1,
   sellerId:product.business_id,sellerName:product.merchant_name,sourceLabel:product.category,
   delivery:'',rating:0,reviewCount:0,soldLabel:'',options:[]};
@@ -73,6 +88,7 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
  onProduct:(product:GeneralProduct)=>void;onSearch:(query:string)=>void;onHome:()=>void;onSaved:()=>void;onOffers:()=>void;onPreferenceError:()=>void;
 }){
  const photos=useProductGallery(marketId,product.id);
+ const variants=useGeneralVariantRows(product,marketId,photos);
  const cover=useCover(marketId);
  const [community,setCommunity]=useState<GeneralCommunity>();
  const [communityMode,setCommunityMode]=useState<'reviews'|'questions'>();
@@ -108,7 +124,7 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
   onPreviewJoinGroup={none} delivery={accountDelivery} deliveryConfirmed={!!accountDelivery.selectedId} onDeliveryChange={onDelivery}
   voucherChoice={voucherChoice} onVoucherChoice={none}
   catalogue={{community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
-   variants:product.skus.map(sku=>({...sku,price:sku.price_minor/100})),
+   variants:variants.map(sku=>({...sku,price:sku.priceMinor/100})),renderOptions:variantPicker(listing,variants,busy),
    menu:close=><ShoppingActionMenu onClose={close} actions={[
     {label:'Shop',icon:'storefront-outline',onPress:()=>onStore('home')},
     {label:'Cart',icon:'cart-outline',onPress:onCart},
@@ -150,9 +166,9 @@ export function GeneralShowcase({products,initialProduct,marketId,active,onBack,
    ]}/>}}/>;
 }
 
-export function GeneralStorefront({product,marketId,pane,cartCount,active,preferences,onBack,onProduct,onPrepare,onCart,onHome,onSaved,onMessage,onPreferenceError}:{
+export function GeneralStorefront({product,marketId,pane,cartCount,active,preferences,onBack,onProduct,onPrepare,onCart,onHome,onSaved,onMessage,onPreferenceError,onSave}:{
  product:GeneralProduct;marketId:string;pane:'home'|'catalog';cartCount:number;active:boolean;
- preferences:GeneralShoppingPreferences;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onPrepare:(product:GeneralProduct)=>void;onMessage:()=>void;onCart:()=>void;onHome:()=>void;onSaved:()=>void;onPreferenceError:()=>void;
+ preferences:GeneralShoppingPreferences;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onPrepare:(product:GeneralProduct)=>void;onMessage:()=>void;onCart:()=>void;onHome:()=>void;onSaved:()=>void;onPreferenceError:()=>void;onSave:(product:GeneralProduct)=>void;
 }){
  const cover=useCover(marketId);
  const loaded=useRef(new Map<string,GeneralProduct>());
@@ -165,13 +181,13 @@ export function GeneralStorefront({product,marketId,pane,cartCount,active,prefer
  },[marketId,product.business_id]);
  return <PreviewStorefrontScreen sellerId={product.business_id} initialPane={pane} initialQuery={product.title} active={active}
   favorites={preferences.saved} following={preferences.followed.includes(product.business_id)} cartCount={cartCount} onBack={onBack} onCart={onCart} onExitHome={onHome}
-  onProduct={id=>{const row=loaded.current.get(id);if(row)onProduct(row);}} onToggleFavorite={id=>void preferences.toggleSave(id).catch(onPreferenceError)} onToggleFollow={()=>void preferences.toggleFollow(product.business_id).catch(onPreferenceError)} onMessage={onMessage} onAddToCart={none}
+  onProduct={id=>{const row=loaded.current.get(id);if(row)onProduct(row);}} onToggleFavorite={id=>{const row=loaded.current.get(id);if(row&&preferences.ready)onSave(row);}} onToggleFollow={()=>void preferences.toggleFollow(product.business_id).catch(onPreferenceError)} onMessage={onMessage} onAddToCart={none}
   catalogue={{onSaved,onPrepare:id=>{const row=loaded.current.get(id);if(row)onPrepare(row);},preferencesReady:preferences.ready,seller:product.merchant_name,cover,load,share:()=>{void Share.share({message:product.merchant_name+' · Wantiss'}).catch(()=>{});}}}/>;
 }
 
 export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,saved,onToggleSave,excludeId}:{
  query:string;marketId:string;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;
- saved:readonly string[];onToggleSave?:(id:string)=>void;excludeId?:string;
+ saved:readonly string[];onToggleSave?:(product:GeneralProduct)=>void;excludeId?:string;
 }){
  const cover=useCover(marketId);
  const [products,setProducts]=useState<GeneralProduct[]>([]);
@@ -193,7 +209,7 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
  },[marketId,query,excludeId]);
  useEffect(()=>{load();return()=>{version.current++;running.current=false;};},[load]);
  const cards=useMemo(()=>products.map(row=>asShoppingProduct(row)),[products]);
- return <PreviewCatalogScreen title={excludeId?'Find similar':'Results for “'+query+'”'} query={query} favorites={saved} onBack={onBack} onToggleFavorite={onToggleSave??none}
+ return <PreviewCatalogScreen title={excludeId?'Find similar':'Results for “'+query+'”'} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
   onProduct={id=>{const row=products.find(item=>item.id===id);if(row)onProduct(row);}}
   catalogue={{products:cards,cover,pending,more,error,canSave:!!onToggleSave,onMore:()=>{if(active&&more)load();}}}/>;
 }
@@ -201,13 +217,14 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
 export function GeneralQuickCartOptions({product,marketId,selection,onBack,onSave}:{
  product:GeneralProduct;marketId:string;selection:PreviewSelection;onBack:()=>void;onSave:(selection:PreviewSelection)=>Promise<void>;
 }){
- const photos=useProductGallery(marketId,product.id,true);
+ const photos=useProductGallery(marketId,product.id);
+ const variants=useGeneralVariantRows(product,marketId,photos);
+ const listing={...asShoppingProduct(product,photos),options:[{id:'sku',label:'Variant',values:product.skus.map(sku=>sku.id)}]};
  const {bottom}=useSafeAreaInsets();
  const close=()=>{onBack();return true;};
  usePreviewOverlayBack(close);
- return <PreviewStoreQuickOptions product={{...asShoppingProduct(product,photos),options:[{id:'sku',label:'Variant',values:product.skus.map(sku=>sku.id)}]}}
-  initial={selection} bottom={bottom} onClose={onBack} onAdd={onSave}
-  variants={product.skus.map(sku=>({id:sku.id,name:sku.name,priceMinor:sku.price_minor,stock:sku.stock??(sku.available?99:0),available:sku.available}))}/>;
+ return <PreviewStoreQuickOptions product={listing} initial={selection} bottom={bottom} onClose={onBack} onAdd={onSave}
+  variants={variants} renderOptions={variantPicker(listing,variants)}/>;
 }
 
 export function GeneralPurchasePreparation({product,marketId,selection,editing,purchaseReview,checkoutAvailable,delivery:accountDelivery,onDelivery,onBack,onSave}:{
@@ -221,16 +238,13 @@ export function GeneralPurchasePreparation({product,marketId,selection,editing,p
   readGeneralProductService(marketId,product.id).then(value=>{if(current)setService(value);}).catch(()=>{if(current)setService(null);});
   return()=>{current=false;};
  },[marketId,product.id]);
- const [variantPhotos,setVariantPhotos]=useState<{sku_id:string;media_id:string}[]>([]);
- useEffect(()=>{let active=true;readGeneralVariantPhotos(marketId,product.id).then(rows=>{if(active)setVariantPhotos(rows);}).catch(()=>{});return()=>{active=false;};},[marketId,product.id]);
- const photoIndex=(skuId:string)=>{const index=photos?.findIndex(photo=>photo.id===variantPhotos.find(row=>row.sku_id===skuId)?.media_id)??-1;return index>=0?index:undefined;};
+ const variants=useGeneralVariantRows(product,marketId,photos);
  const listing={...asShoppingProduct(product,photos),options:[{id:'sku',label:'Variant',values:product.skus.map(sku=>sku.id)}]};
  const delivery=service===undefined?'Checking delivery options…':service?.delivery_available?'Delivery areas available':
   service?.pickup_available?'Store pickup available':'Delivery is currently unavailable';
  return <PreviewPurchasePreparation product={listing} selection={selection} delivery={accountDelivery} onDelivery={onDelivery}
   onBack={onBack} onContinue={none} intent={purchaseReview?'buy':'cart'} voucherChoice={voucherChoice} onVoucherChoice={none}
-  catalogue={{variants:product.skus.map(sku=>({id:sku.id,name:sku.name,priceMinor:sku.price_minor,
-   regularMinor:sku.regular_price_minor??sku.price_minor,photoIndex:photoIndex(sku.id),stock:sku.stock??(sku.available?99:0),available:sku.available})),delivery,editing,purchaseReview,checkoutAvailable,save:onSave}}/>;
+  catalogue={{variants,renderOptions:variantPicker(listing,variants),delivery,editing,purchaseReview,checkoutAvailable,save:onSave}}/>;
 }
 
 export function useGeneralSavedProducts(marketId:string,ids:readonly string[]){

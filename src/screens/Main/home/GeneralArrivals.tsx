@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,View} from 'react-native';
 import {generalMoney,readGeneralArrivals,type GeneralProduct,type GeneralArrivalsPage} from '../../../lib/generalCommerce';
+import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {PreviewEmpty,PreviewImage} from './discovery/PreviewPrimitives';
 import {ShoppingArrivalCard,ShoppingArrivalsLayout,useShoppingStorefrontTheme} from './discovery/PreviewStorefrontScreen';
@@ -59,7 +60,7 @@ export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick
   content={<>
    {rows.length?<View style={styles.grid}>{rows.map(product=><ShoppingArrivalCard key={product.id} id={product.id}
     title={product.title} price={generalMoney(product.price_minor,product.currency)} merch="New arrival"
-    isNew={!!product.is_new} photo={<ArrivalPhoto id={product.id} market={marketId}/>}
+    isNew={isGeneralJustIn(product)} photo={<ArrivalPhoto id={product.id} market={marketId}/>}
     onOpen={()=>onProduct(product,rows)} onQuick={()=>onQuick(product)} quickUnavailable={!product.skus.some(sku=>sku.available)}/>)}</View>:null}
    {loading?<ActivityIndicator color={colors.accent}/>:failure?
     <PreviewEmpty title="Couldn't load arrivals" message="Try loading this date again." actionLabel="Retry" onAction={()=>void load(selected,rows.length>0)}/>:
