@@ -3,7 +3,7 @@
 import {supabase} from './supabase';
 export type GeneralCurrency='USD'|'HTG'|'DOP'|'PHP'|'CAD';
 export type GeneralSku={id:string;name:string;price_minor:number;available:boolean};
-export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;is_new?:boolean;skus:GeneralSku[]};
+export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;skus:GeneralSku[]};
 export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:number}[];fulfillment_method:'delivery'|'store_pickup';address_id?:string};
 export type GeneralCartQuote={market_id:string;currency:GeneralCurrency;subtotal_minor:number;shipping_minor:number;tax_minor:number;total_minor:number;merchants:{business_id:string;total_minor:number;fulfillment_method:'delivery'|'store_pickup'}[];payment_methods:('wallet'|'card')[]};
 async function call<T>(name:string,args:Record<string,unknown>):Promise<T>{const{data,error}=await supabase.rpc(name,args);if(error)throw error;return data as T;}
@@ -38,6 +38,12 @@ export const listGeneralPromotions=(id:string)=>call<GeneralPromotion[]>('wantis
 export type GeneralArrivalsPage={day:string;days:{day:string;count:number}[]|null;products:GeneralProduct[]};
 export const readGeneralArrivals=(marketId:string,day?:string,offset=0)=>
  call<GeneralArrivalsPage>('wantiss_general_arrivals',{p_market_id:marketId,p_day:day??null,p_offset:offset});
-export type GeneralProductService={delivery_available:boolean;pickup_available:boolean;return_window_days:number|null};
+export type GeneralProductService={delivery_available:boolean;pickup_available:boolean;return_window_days:number|null;weight_grams?:number|null};
 export const readGeneralProductService=(marketId:string,productId:string)=>
  call<GeneralProductService|null>('wantiss_general_product_service',{p_market_id:marketId,p_product_id:productId});
+
+export type GeneralShopQuery={query?:string;sort?:'recommended'|'newest'|'priceLow'|'priceHigh';filter?:'all'|'deals'|'new';day?:string};
+export type GeneralShopPage={products:GeneralProduct[];days:GeneralArrivalsPage['days'];shop_count:number};
+export const discoverGeneralShop=(marketId:string,businessId:string,options:GeneralShopQuery,offset:number)=>
+ call<GeneralShopPage>('wantiss_general_shop_discover',{p_market_id:marketId,p_business_id:businessId,p_query:options.query??null,
+  p_sort:options.sort??'recommended',p_filter:options.filter??'all',p_day:options.day??null,p_offset:offset});

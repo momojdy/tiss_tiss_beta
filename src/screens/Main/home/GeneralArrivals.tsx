@@ -5,6 +5,7 @@ import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {PreviewEmpty,PreviewImage} from './discovery/PreviewPrimitives';
 import {ShoppingArrivalCard,ShoppingArrivalsLayout,useShoppingStorefrontTheme} from './discovery/PreviewStorefrontScreen';
 import {ShoppingActionMenu} from './ShoppingActionMenu';
+import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 
 function ArrivalPhoto({market,id}:{market:string;id:string}){
  const [url,setUrl]=useState<string>();
@@ -51,11 +52,14 @@ export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick
  const count=days.find(day=>day.day===selected)?.count??0;
  const rows=page?.products??[];
  const more=!!page&&offset.current<count;
- if(!active)return null;
+ usePreviewOverlayBack(useCallback(()=>{
+  if(!active||!menu)return false;
+  setMenu(false);return true;
+ },[active,menu]));
  return <ShoppingArrivalsLayout live days={days.map(day=>day.day)} selectedDay={selected??''}
   count={day=>days.find(row=>row.day===day)?.count??0} selectDay={day=>{if(day!==selected)void load(day);}}
   onBack={()=>menu?setMenu(false):onBack()} onCart={onCart} onMenu={()=>setMenu(true)}
-  onScroll={event=>{if(more&&!failure&&nearShoppingEnd(event.nativeEvent))void load(selected,true);}}
+  onScroll={event=>{if(active&&more&&!failure&&nearShoppingEnd(event.nativeEvent))void load(selected,true);}}
   content={<>
    {rows.length?<View style={styles.grid}>{rows.map(product=><ShoppingArrivalCard key={product.id} id={product.id}
     title={product.title} price={generalMoney(product.price_minor,product.currency)} merch="New arrival"

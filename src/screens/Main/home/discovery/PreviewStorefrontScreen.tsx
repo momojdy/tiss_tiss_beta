@@ -4,7 +4,7 @@ import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMen
 import type {PreviewChatSession} from './previewSellerChatModel';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
+import { AccessibilityInfo, ActivityIndicator, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
@@ -14,13 +14,66 @@ import {PreviewReturnTopButton} from './PreviewReturnTopButton';
 import { PREVIEW_PRODUCTS, selectPreviewProducts, selectPreviewStoreProducts } from './previewCatalog';
 import {previewShopCredibility} from './previewProductEnrichment';
 import {PreviewStoreQuickOptions,PreviewStoreUtilitySheet,PreviewStoreState,type StoreUtility,type StoreViewState} from './PreviewStorefrontOverlays';
-import { formatPreviewPrice, type PreviewSelection } from './previewTypes';
+import { formatShoppingPrice, type PreviewSelection } from './previewTypes';
+import {nearShoppingEnd} from '../../../../lib/shoppingScroll';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { arrivalsOn, buildStoreItems, categoryAtScrollPosition, createCategoryRailController, groupStoreItems, selectArrivalDay, selectStoreItems, storeDays,
   storeMerchandising, storeSearchHints, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
+export type CatalogueStoreQuery={query?:string;sort?:'recommended'|'newest'|'priceLow'|'priceHigh';filter?:'all'|'deals'|'new';day?:string};
+export type CatalogueStorePage={items:StoreItem[];days:{day:string;count:number}[]|null;count:number};
+type CatalogueStore={
+  seller:string;
+  cover:(id:string,style:React.ComponentProps<typeof PreviewImage>['style'])=>React.ReactNode;
+  load:(query:CatalogueStoreQuery,offset:number)=>Promise<CatalogueStorePage>;
+  share:()=>void;
+};
+type StorePageState={items:StoreItem[];offset:number;more:boolean;pending:boolean;error:boolean};
+const EMPTY_STORE_PAGE:StorePageState={items:[],offset:0,more:true,pending:false,error:false};
+const HOME_QUERY:CatalogueStoreQuery={};
+
+function useCatalogueStorePages(load:CatalogueStore['load']|undefined,query:CatalogueStoreQuery){
+ const [pages,setPages]=useState<Record<string,StorePageState>>({});
+ const [days,setDays]=useState<NonNullable<CatalogueStorePage['days']>>([]);
+ const [count,setCount]=useState(0);
+ const requests=useRef(new Set<string>());
+ const generation=useRef(0);
+ const key=JSON.stringify(query);
+ const homeKey=JSON.stringify(HOME_QUERY);
+ const read=useCallback((args:CatalogueStoreQuery,page:StorePageState)=>{
+  if(!load||!page.more)return;
+  const id=JSON.stringify(args);
+  if(requests.current.has(id))return;
+  requests.current.add(id);
+  const version=generation.current;
+  setPages(previous=>({...previous,[id]:{...page,pending:true,error:false}}));
+  load(args,page.offset).then(result=>{
+   if(generation.current!==version)return;
+   if(result.days)setDays(result.days);
+   setCount(result.count);
+   setPages(previous=>({...previous,[id]:{
+    items:[...page.items,...result.items.filter(item=>!page.items.some(old=>old.product.id===item.product.id))],
+    offset:page.offset+result.items.length,more:result.items.length===30,pending:false,error:false,
+   }}));
+  }).catch(()=>{if(generation.current===version)setPages(previous=>({...previous,[id]:{...page,pending:false,error:true}}));})
+   .finally(()=>{if(generation.current===version)requests.current.delete(id);});
+ },[load]);
+ useEffect(()=>{
+  if(!load)return;
+  return()=>{generation.current++;requests.current.clear();};
+ },[load]);
+ useEffect(()=>{if(load&&!pages[homeKey])read(HOME_QUERY,EMPTY_STORE_PAGE);},[homeKey,load,pages,read]);
+ useEffect(()=>{if(load&&!pages[key])read(query,EMPTY_STORE_PAGE);},[key,load,pages,query,read]);
+ const home=pages[homeKey]??EMPTY_STORE_PAGE;
+ const selected=pages[key]??EMPTY_STORE_PAGE;
+ return {home,selected,days,count,next:(homePane=false,retry=false)=>{
+  const page=homePane?home:selected;
+  if(!page.pending&&(!page.error||retry))read(homePane?HOME_QUERY:query,page);
+ }};
+}
+
 type Props = {
-  sellerId: string; initialPane?: 'home' | 'catalog'; favorites: readonly string[]; following: boolean; cartCount: number;
+  sellerId: string; catalogue?:CatalogueStore; initialQuery?:string; initialPane?: 'home' | 'catalog'; favorites: readonly string[]; following: boolean; cartCount: number;
   active?: boolean;
   onBack: () => void; onProduct: (id: string) => void; onToggleFavorite: (id: string) => void;
   onToggleFollow: () => void; onCart: () => void; onMessage: (sellerId: string) => void; onExitHome: () => void;
@@ -94,21 +147,23 @@ export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQ
   </Pressable>
  </View>;
 }
-function ShopProduct({item, grid = false, arrivals = false, category = false, saved, onOpen, onSave, onQuick, onMeasure}: {
+function ShopProduct({item, grid = false, arrivals = false, category = false, saved, onOpen, onSave, onQuick, onMeasure, cover}: {
+  cover?:CatalogueStore['cover'];
   item: StoreItem; grid?: boolean; arrivals?: boolean; category?: boolean; saved: boolean; onOpen: () => void; onSave: () => void; onQuick?: () => void; onMeasure?: (id:string,y:number)=>void;
 }) {
  const {styles:s,colors}=useTheme();
   const p = item.product;
-  if(arrivals&&grid)return <ShoppingArrivalCard id={p.id} title={p.title} price={formatPreviewPrice(p.price)}
+  const photo=cover?cover(p.id,{width:'100%',height:'100%'}):<PreviewImage source={p.images[0]} style={{width:'100%',height:'100%'}} showSkeleton/>;
+  if(arrivals&&grid)return <ShoppingArrivalCard id={p.id} title={p.title} price={formatShoppingPrice(p)}
     merch={storeMerchandising(item).slice(0,2).join(' · ')}
-    photo={<PreviewImage source={p.images[0]} style={{width:'100%',height:'100%'}} showSkeleton/>}
+    photo={photo}
     isNew={!!p.isNew} onOpen={onOpen} onQuick={onQuick??onOpen}/>;
 
   return <View style={[s.product, grid && s.gridProduct, category && s.categoryProduct]} onLayout={onMeasure?event=>onMeasure(p.id,event.nativeEvent.layout.y):undefined}>
-    <Pressable accessibilityRole="button" accessibilityLabel={p.title + ', ' + formatPreviewPrice(p.price)}
+    <Pressable accessibilityRole="button" accessibilityLabel={p.title + ', ' + formatShoppingPrice(p)}
       testID={'preview-store-product-' + p.id} onPress={onOpen} style={({pressed}) => [s.productMain, grid && s.gridMain, arrivals && s.arrivalProductMain, pressed && {opacity: .74}]}>
       <View style={[s.photo, grid && s.gridPhoto, category && s.categoryPhoto]}>
-        <PreviewImage source={p.images[0]} style={{width: '100%', height: '100%'}} showSkeleton/>
+        {photo}
         {p.isNew ? <View style={s.photoLabel}><Text style={s.photoLabelText}>NEW</Text></View> : null}
       </View>
       <View style={[s.productCopy, grid && s.gridCopy, arrivals && s.arrivalProductCopy]}>
@@ -116,14 +171,14 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
         {!arrivals ? <Text numberOfLines={1} style={s.productSub}>{p.subtitle}</Text> : null}
         <Text numberOfLines={1} style={s.merch}>{storeMerchandising(item).slice(0,2).join(' · ')}</Text>
         <View style={[s.priceArea, arrivals && s.arrivalPriceArea]}>
-          <View style={s.priceLine}><Text style={s.price}>{formatPreviewPrice(p.price)}</Text>
-            {!arrivals && p.originalPrice ? <Text numberOfLines={1} style={s.strike}>{formatPreviewPrice(p.originalPrice)}</Text> : null}
+          <View style={s.priceLine}><Text style={s.price}>{formatShoppingPrice(p)}</Text>
+            {!arrivals && p.originalPrice ? <Text numberOfLines={1} style={s.strike}>{formatShoppingPrice(p,p.originalPrice)}</Text> : null}
           </View>
-          {!arrivals ? <Text numberOfLines={1} style={s.meta}>{item.sold.toLocaleString('en')} products · {p.rating.toFixed(1)}</Text> : null}
+          {!arrivals && !cover ? <Text numberOfLines={1} style={s.meta}>{item.sold.toLocaleString('en')} products · {p.rating.toFixed(1)}</Text> : null}
         </View>
       </View>
     </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={arrivals ? 'Choose options for ' + p.title : (saved ? 'Unsave ' : 'Save ') + p.title}
+    <Pressable disabled={!!cover&&!arrivals} accessibilityRole="button" accessibilityLabel={arrivals ? 'Choose options for ' + p.title : (saved ? 'Unsave ' : 'Save ') + p.title}
       accessibilityState={arrivals ? undefined : {selected: saved}} hitSlop={5} testID={'preview-store-action-'+p.id} onPress={arrivals ? (onQuick ?? onOpen) : onSave} style={s.productAction}>
       {arrivals ? <Feather name="shopping-cart" size={16} color={colors.accent}/> :
         <Svg width={16} height={16} viewBox="0 0 24 24" fill={saved ? colors.accent : 'none'}
@@ -134,18 +189,19 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
     </Pressable>
   </View>;
 }
-function ProductGrid({items, arrivals = false, favorites, onOpen, onSave, onQuick, onMeasure}: {
+function ProductGrid({items, arrivals = false, favorites, onOpen, onSave, onQuick, onMeasure, cover}: {
+  cover?:CatalogueStore['cover'];
   items: readonly StoreItem[]; arrivals?: boolean; favorites: readonly string[];
   onOpen: (id: string) => void; onSave: (id: string) => void; onQuick?: (id:string)=>void; onMeasure?: (id:string,y:number)=>void;
 }) {
  const {styles:s,colors}=useTheme();
   return <View style={s.grid}>{items.map(item =>
-    <ShopProduct key={item.product.id} item={item} grid arrivals={arrivals} saved={favorites.includes(item.product.id)}
+    <ShopProduct key={item.product.id} item={item} cover={cover} grid arrivals={arrivals} saved={favorites.includes(item.product.id)}
       onOpen={() => onOpen(item.product.id)} onSave={() => onSave(item.product.id)} onQuick={onQuick?()=>onQuick(item.product.id):undefined} onMeasure={onMeasure}/>)}</View>;
 }
 
 /** Seller-scoped design scene. No source, network, persistence or production commerce calls. */
-export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', active = true, favorites, following, cartCount, onBack, onProduct,
+export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', initialPane = 'catalog', active = true, favorites, following, cartCount, onBack, onProduct,
   onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome, onAddToCart, selectionFor}: Props) {
  const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
@@ -153,11 +209,10 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const calendarStripHeight = CALENDAR_STRIP_HEIGHT + Math.ceil(Math.max(0, fontScale - 1) * 42);
   const dockClearance = BOTTOM_NAV_CLEARANCE + 8;
   const [anchor] = useState(() => new Date());
-  const items = useMemo(() => buildStoreItems(selectPreviewStoreProducts(sellerId), sellerId, anchor), [sellerId, anchor]);
-  const seller = items[0]?.product.sellerName ?? 'Shop';
+  const sampleItems = useMemo(() => catalogue?[]:buildStoreItems(selectPreviewStoreProducts(sellerId), sellerId, anchor), [catalogue,sellerId,anchor]);
+  const [selectedDay,setSelectedDay]=useState(()=>catalogue?'':storeDays(anchor)[0]);
   const originalListings=useMemo(()=>selectPreviewProducts({sellerId}),[sellerId]);
   const credibility=useMemo(()=>previewShopCredibility(sellerId,originalListings,following),[sellerId,originalListings,following]);
-  const hints=useMemo(()=>storeSearchHints(items,seller),[items,seller]);
   const [pane, setPane] = useState<Pane>(initialPane);
   const activePane = useRef<Pane>(initialPane);
   const [visited, setVisited] = useState<Pane[]>([initialPane]);
@@ -170,7 +225,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const [utility,setUtility]=useState<StoreUtility|null>(null);
   const [quickId,setQuickId]=useState<string|null>(null);
   const [viewState,setViewState]=useState<StoreViewState>('ready');
-  const [unread,setUnread]=useState(1);
+  const [unread,setUnread]=useState(catalogue?0:1);
   const [collection,setCollection]=useState('');
   const [hintIndex,setHintIndex]=useState(0);
   const [searchFocused,setSearchFocused]=useState(false);
@@ -182,19 +237,36 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   // half-collapsed identity or let its scrolling products resize the chrome.
   const categoryPane = pane === 'categories';
   const showCompact = categoryPane || compact;
-  const [selectedDay, setSelectedDay] = useState(() => storeDays(anchor)[0]);
   const [category, setCategory] = useState('');
-  const days = useMemo(() => storeDays(anchor), [anchor]);
-  const catalog = useMemo(() => selectStoreItems(items, query, sort, filter, favorites, recent).filter(item=>!collection||item.section===collection), [items, query, sort, filter, favorites, recent, collection]);
+  const storeQuery=useMemo<CatalogueStoreQuery>(()=>pane==='home'?HOME_QUERY:pane==='arrivals'?
+    (selectedDay?{day:selectedDay}:HOME_QUERY):{
+      ...(query?{query}:{}),
+      ...(sort!=='recommended'&&sort!=='sales'?{sort}:{}),
+      ...(filter==='deals'||filter==='new'?{filter}:{}),
+    },[pane,selectedDay,query,sort,filter]);
+  const live=useCatalogueStorePages(catalogue?.load,storeQuery);
+  const items=catalogue?live.home.items:sampleItems;
+  const seller=catalogue?.seller??items[0]?.product.sellerName??'Shop';
+  const hints=useMemo(()=>{
+    const titles=storeSearchHints(items,seller);
+    return initialQuery?[...new Set([initialQuery,...titles])]:titles;
+  },[initialQuery,items,seller]);
+  const days = useMemo(() => catalogue?live.days.map(day=>day.day):storeDays(anchor), [anchor,catalogue,live.days]);
+  useEffect(()=>{
+    if(catalogue&&!selectedDay&&live.days.length)setSelectedDay(live.days.find(day=>day.count>0)?.day??live.days[0].day);
+  },[catalogue,selectedDay,live.days]);
+  const countDay=(day:string)=>catalogue?live.days.find(row=>row.day===day)?.count??0:arrivalsOn(items,day).length;
+  const catalog = useMemo(() => catalogue?selectStoreItems(live.selected.items,'','recommended',filter==='recent'?'recent':'all',favorites,recent):
+   selectStoreItems(items, query, sort, filter, favorites, recent).filter(item=>!collection||item.section===collection), [catalogue,live.selected.items,items, query, sort, filter, favorites, recent, collection]);
   const catalogIds=catalog.map(item=>item.product.id);
-  const catalogKey=(grid?'grid:':'list:')+catalogIds.join('|');
+  const catalogKey=(grid?'grid:':'list:')+(catalogue?JSON.stringify(storeQuery):catalogIds.join('|'));
   useEffect(()=>{
     if(!active||blocked||searchFocused||draft||hints.length<2)return;
     const timer=setInterval(()=>setHintIndex(index=>(index+1)%hints.length),3500);
     return ()=>clearInterval(timer);
   },[active,blocked,searchFocused,draft,hints]);
-  const sections = useMemo(() => groupStoreItems(selectStoreItems(items, query, 'recommended', 'all')), [items, query]);
-  const dayProducts = useMemo(() => arrivalsOn(items, selectedDay), [items, selectedDay]);
+  const sections = useMemo(() => groupStoreItems(catalogue?live.selected.items:selectStoreItems(items, query, 'recommended', 'all')), [catalogue,live.selected.items,items, query]);
+  const dayProducts = useMemo(() => catalogue?selectedDay?live.selected.items:[]:arrivalsOn(items, selectedDay), [catalogue,live.selected.items,items, selectedDay]);
   const catalogRef = useRef<ScrollView>(null);
   const categoryRef = useRef<ScrollView>(null);
   const homeRef = useRef<ScrollView>(null);
@@ -260,6 +332,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   };
   const move = (key: ScrollingPane, event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!active) return;
+    if(catalogue&&activePane.current===key&&nearShoppingEnd(event.nativeEvent))live.next(key==='home');
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     if (key !== 'categories') {
       positions.current[key] = y;
@@ -302,7 +375,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     choosePane('catalog'); resetCatalog();
   };
   const openProduct = (id: string) => {
-    if (!active || !items.some(item => item.product.id === id)) return;
+    if (!active || ![...items,...(catalogue?live.selected.items:[])].some(item => item.product.id === id)) return;
     if (activePane.current === 'categories' && categoryRail.hasTarget()) releaseCategoryTarget(positions.current.categories, true);
     setRecent(previous => [id, ...previous.filter(value => value !== id)]); onProduct(id);
   };
@@ -327,13 +400,24 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     setNotice('');setUnread(0);setUtility(null);
     onMessage(sellerId);
   };
-  const follow = <Pressable accessibilityRole="button" accessibilityState={{selected: following}} accessibilityLabel={following ? 'Unfollow shop' : 'Follow shop'}
+  const follow = <Pressable disabled={!!catalogue} accessibilityRole="button" accessibilityState={{selected: following}} accessibilityLabel={following ? 'Unfollow shop' : 'Follow shop'}
     onPress={onToggleFollow} testID="preview-store-follow" style={[s.follow, following && s.following]}><Text style={[s.followText, following && {color: colors.accent}]}>{following ? 'Following' : '+ Follow'}</Text></Pressable>;
   const empty = (title: string, message: string) => <PreviewEmpty title={title} message={message} actionLabel="View all products"
     onAction={() => {search(''); chooseFilter('all');}}/>;
-  const tile = (item: StoreItem, inCategory = false) => <ShopProduct key={item.product.id} item={item} category={inCategory}
+  const tile = (item: StoreItem, inCategory = false) => <ShopProduct key={item.product.id} item={item} cover={catalogue?.cover} category={inCategory}
     saved={favorites.includes(item.product.id)} onOpen={() => openProduct(item.product.id)} onSave={() => onToggleFavorite(item.product.id)}/>;
-  const menuItems: {name: IconName; label: string; action: () => void}[] = [
+  const liveStatus=(homePane=false)=>{
+    const page=homePane?live.home:live.selected;
+    if(!catalogue)return null;
+    if(page.error)return <PreviewEmpty title="Could not load products" message="Try loading this shop again." actionLabel="Retry" onAction={()=>live.next(homePane,true)}/>;
+    return page.pending?<ActivityIndicator color={colors.accent}/>:null;
+  };
+  const menuItems: {name: IconName; label: string; action: () => void}[] = catalogue?[
+    {name:'home',label:'Wantiss Home',action:onExitHome},
+    {name:'share-2',label:'Share',action:catalogue.share},
+    {name:'shopping-cart',label:'Cart',action:onCart},
+    {name:'clock',label:'Recent',action:()=>chooseFilter('recent')},
+  ]:[
     {name: 'message-circle', label: 'Messages', action: openMessage},
     {name: 'home', label: 'Wantiss Home', action: onExitHome},
     {name: 'share-2', label: 'Share', action: () => setUtility('share')},
@@ -369,11 +453,11 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       <View style={s.identity}>
         <ShopMark name={seller}/>
         <View style={s.flex}><View style={s.nameLine}><Text numberOfLines={1} style={s.sellerName}>{seller}</Text><Text style={s.shopBadge}>SHOP</Text></View>
-          <View style={s.ratingLine}><Feather name="star" size={11} color={colors.accent}/><Text style={s.rating}>{items.length ? (items.reduce((sum, item) => sum + item.product.rating, 0) / items.length).toFixed(1) : '—'}</Text><Text numberOfLines={1} style={s.meta}>· {credibility.followers.toLocaleString('en-PH')} followers</Text></View>
+          {catalogue?<Text style={s.meta}>No shop ratings yet</Text>:<View style={s.ratingLine}><Feather name="star" size={11} color={colors.accent}/><Text style={s.rating}>{items.length ? (items.reduce((sum, item) => sum + item.product.rating, 0) / items.length).toFixed(1) : '—'}</Text><Text numberOfLines={1} style={s.meta}>· {credibility.followers.toLocaleString('en-PH')} followers</Text></View>}
         </View>{!compact ? follow : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.trust} contentContainerStyle={s.trustContent}>
-        {[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' reviews', items.length+' products'].map((label, i) =>
+        {(catalogue?[...(live.days.some(day=>day.count>0)?['New arrivals']:[]),live.count+' products']:[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' reviews', items.length+' products']).map((label, i) =>
           <View key={label} style={s.trustLabel}><Feather name={i === 0 ? 'shield' : i === 1 ? 'shopping-bag' : i === 2 ? 'star' : 'truck'} size={11} color={i === 0 ? colors.gold : colors.accent}/><Text style={s.trustText}>{label}</Text></View>)}
       </ScrollView>
     </Animated.View> : null}
@@ -385,7 +469,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     {pane === 'catalog' ? <>
       <View style={s.sortBar}>
         {([{key: 'recommended', label: 'Recommended'}, {key: 'sales', label: 'Sales'}, {key: 'newest', label: 'Newest'}] as const).map(option =>
-          <Pressable key={option.key} testID={'preview-store-sort-' + option.key} accessibilityRole="button" accessibilityState={{selected: sort === option.key}}
+          <Pressable key={option.key} testID={'preview-store-sort-' + option.key} accessibilityRole="button" disabled={!!catalogue&&option.key==='sales'} accessibilityState={{selected: sort === option.key}}
             onPress={() => chooseSort(option.key)} style={s.sortButton}><Text style={[s.sortText, sort === option.key && s.selectedText]}>{option.label}</Text></Pressable>)}
         <Pressable testID="preview-store-sort-price" accessibilityRole="button" accessibilityLabel={'Price sort, ' + (sort === 'priceLow' ? 'low to high' : sort === 'priceHigh' ? 'high to low' : 'not selected')}
           onPress={() => chooseSort(sort === 'priceLow' ? 'priceHigh' : 'priceLow')} style={s.sortButton}>
@@ -395,7 +479,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       </View>
       {!compact || filter !== 'all' || !!collection ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.filters} contentContainerStyle={s.filtersContent}>
         {collection?<Pressable accessibilityRole="button" accessibilityLabel="Clear collection" onPress={()=>chooseFilter('all')} style={[s.filter,s.filterActive]}><Text style={[s.filterText,s.selectedText]}>{collection} ×</Text></Pressable>:null}
-        {FILTERS.map(option => <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected: filter === option.key}}
+        {FILTERS.filter(option=>!catalogue||['all','deals','new','recent'].includes(option.key)).map(option => <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected: filter === option.key}}
           onPress={() => chooseFilter(option.key)} style={[s.filter, filter === option.key && s.filterActive]}><Text style={[s.filterText, filter === option.key && s.selectedText]}>{option.label}</Text></Pressable>)}
       </ScrollView> : null}
     </> : null}
@@ -403,8 +487,9 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     <View style={s.body}>
       {renderPane('catalog', <ScrollView ref={catalogRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         testID="preview-store-catalog" onScroll={event => move('catalog', event)} scrollEventThrottle={16} contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
-        {catalog.length ? <View key={catalogKey}>{grid ? <ProductGrid items={catalog} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> : catalog.map(item => tile(item))}</View> :
-          empty('No matching finds', 'Try another search or clear the shop filter.')}
+        {catalog.length ? <View key={catalogKey}>{grid ? <ProductGrid items={catalog} cover={catalogue?.cover} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> : catalog.map(item => tile(item))}</View> :
+          !catalogue||(!live.selected.pending&&!live.selected.error)?empty('No matching finds', 'Try another search or clear the shop filter.'):null}
+        {liveStatus()}
       </ScrollView>)}
       {renderPane('categories', <View style={s.categoryBody} testID="preview-store-categories">
         <ScrollView style={s.rail} showsVerticalScrollIndicator={false} contentContainerStyle={[s.railContent, {paddingBottom: dockClearance}]}>
@@ -412,7 +497,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
             testID={'preview-store-category-' + section.title} accessibilityRole="button" aria-pressed={selected} accessibilityState={{selected}}
             onPress={() => scrollToCategory(section.title)}
             style={[s.railItem, selected && s.railActive]}><Text style={[s.railText, selected && s.selectedText]}>{section.title}</Text></Pressable>;})}
-          {([{key:'new',label:'New arrivals'},{key:'popular',label:'Bestsellers'},{key:'deals',label:'Special offers'}] as const).map(option=><Pressable key={option.key} testID={'preview-store-collection-'+option.key} accessibilityRole="button" onPress={()=>chooseFilter(option.key)} style={s.railItem}><Text style={s.railText}>{option.label} ↗</Text></Pressable>)}
+          {([{key:'new',label:'New arrivals'},{key:'popular',label:'Bestsellers'},{key:'deals',label:'Special offers'}] as const).filter(option=>!catalogue||option.key!=='popular').map(option=><Pressable key={option.key} testID={'preview-store-collection-'+option.key} accessibilityRole="button" onPress={()=>chooseFilter(option.key)} style={s.railItem}><Text style={s.railText}>{option.label} ↗</Text></Pressable>)}
         </ScrollView>
         <ScrollView key={'store-category-list-' + query} ref={categoryRef} style={s.flex}
           testID="preview-store-category-products"
@@ -452,28 +537,30 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
             contentContainerStyle={s.days}>
             {days.map(day => <Pressable key={day} testID={'preview-store-date-' + day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected: selectedDay === day}}
               onPress={() => selectDay(day)} style={[s.day, selectedDay === day && s.dayActive]}>
-              <Text style={[s.daySmall, selectedDay === day && s.selectedText]}>{arrivalsOn(items, day).length ? arrivalsOn(items,day).length+' new' : '—'}</Text><Text style={[s.dayText, selectedDay === day && s.selectedText]}>{dayLabel(day)}</Text>
+              <Text style={[s.daySmall, selectedDay === day && s.selectedText]}>{countDay(day)?countDay(day)+' new':'—'}</Text><Text style={[s.dayText, selectedDay === day && s.selectedText]}>{dayLabel(day)}</Text>
             </Pressable>)}
           </ScrollView>
         </View>
-        <ScrollView key={'store-arrivals-' + selectedDay} style={s.flex} testID="preview-store-arrivals"
+        <ScrollView key={'store-arrivals-' + selectedDay} style={s.flex} testID="preview-store-arrivals" onScroll={catalogue?event=>{if(active&&pane==='arrivals'&&nearShoppingEnd(event.nativeEvent))live.next();}:undefined} scrollEventThrottle={16}
           showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
           contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
           alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false}
           contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
-          <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
-          {dayProducts.length ? <ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite} onQuick={setQuickId}/> :
-            <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this shop’s releases." actionLabel="See latest arrivals" onAction={() => selectDay(days[0])}/>}
+          <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay):null}</Text>
+          {dayProducts.length ? <ProductGrid items={dayProducts} cover={catalogue?.cover} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite} onQuick={catalogue?openProduct:setQuickId}/> :
+            <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this shop’s releases." actionLabel="See latest arrivals" onAction={days[0]?() => selectDay(days.find(day=>countDay(day)>0)??days[0]):undefined}/>}
+          {liveStatus()}
         </ScrollView>
       </View>)}
       {renderPane('home', <ScrollView ref={homeRef} showsVerticalScrollIndicator={false} onScroll={event => move('home', event)} scrollEventThrottle={16}
         contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]} testID="preview-store-home">
         {items[0] ? <Pressable accessibilityRole="button" onPress={() => choosePane('catalog')} style={s.homeHero}>
-          <PreviewImage source={items[0].product.images[0]} style={s.homeHeroImage}/><View style={s.homeHeroCopy}>
+          {catalogue?catalogue.cover(items[0].product.id,s.homeHeroImage):<PreviewImage source={items[0].product.images[0]} style={s.homeHeroImage}/>}<View style={s.homeHeroCopy}>
             <Text style={s.homeTitle}>{seller}</Text><Text style={s.meta}>Explore our collection</Text><Text style={s.selectedText}>Shop all →</Text></View>
         </Pressable> : null}
         <View style={s.sectionTitle}><Text style={s.calendarTitle}>Shop picks</Text><Pressable onPress={() => choosePane('catalog')} accessibilityRole="button"><Text style={s.selectedText}>View all</Text></Pressable></View>
-        <ProductGrid items={items} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/>
+        <ProductGrid items={items} cover={catalogue?.cover} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/>
+        {liveStatus(true)}
       </ScrollView>)}
       {active && pane==='catalog' && showCompact && catalog.length>0 && viewState==='ready' && !blocked?<PreviewReturnTopButton testID="preview-store-return-top" bottom={dockClearance+49} right={9} onPress={resetCatalog}/>:null}
       {viewState!=='ready'?<PreviewStoreState state={viewState} grid={pane==='arrivals'||grid} onRetry={()=>setViewState('ready')}/>:null}

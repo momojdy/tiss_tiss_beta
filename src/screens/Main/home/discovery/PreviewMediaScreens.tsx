@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, AppState, ActivityIndicator, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import * as ScreenCapture from 'expo-screen-capture';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,10 +14,22 @@ import Svg, {Circle, Path} from 'react-native-svg';
 import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import { PreviewImage, PreviewHeader } from './PreviewPrimitives';
-import { formatPreviewPrice, type PreviewProduct } from './previewTypes';
+import { formatShoppingPrice, formatPreviewPrice, type PreviewProduct } from './previewTypes';
+
+type CatalogueDiscovery = {
+  products: readonly PreviewProduct[];
+  loadPhotos: (id:string)=>Promise<PreviewProduct['images']>;
+  canAdd: (id:string)=>boolean;
+  onMore?: ()=>void;
+  onPhoto: (id:string,index:number)=>void;
+  initialPhoto: (id:string)=>number;
+  onShop: (id:string)=>void;
+  menu: (product:PreviewProduct,onClose:()=>void)=>React.ReactNode;
+};
 
 type DiscoveryProps = {
   initialProductId: string;
+  catalogue?: CatalogueDiscovery;
   mode?: 'showcase' | 'offers';
   screenActive?: boolean;
   favorites: readonly string[];
@@ -40,9 +52,10 @@ type DiscoveryProps = {
 
 function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved, kind,
   onProduct, onGroupBuy, onMessage, onQuickAdd, onQuickBuy, onToggleFavorite, onLive,
-  active, reducedMotion, appActive,
+  active, reducedMotion, appActive, catalogue,
 }: {
   product: PreviewProduct;
+  catalogue?: CatalogueDiscovery;
   width: number;
   height: number;
   mediaHeight: number;
@@ -53,32 +66,42 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   reducedMotion: boolean;
   appActive: boolean;
 } & Pick<DiscoveryProps, 'onProduct' | 'onGroupBuy' | 'onMessage' | 'onQuickAdd' | 'onQuickBuy' | 'onToggleFavorite' | 'onLive'>) {
-  const [media, setMedia] = useState(0);
+  const [media, setMedia] = useState(()=>catalogue?.initialPhoto(product.id)??0);
+  const [loaded,setLoaded]=useState<PreviewProduct['images']>();
+  const loadPhotos=catalogue?.loadPhotos;
+  const photos=catalogue?loaded??[]:product.images;
+  useEffect(()=>{
+    if(!loadPhotos)return;
+    let current=true;
+    loadPhotos(product.id).then(images=>{if(current)setLoaded(images);}).catch(()=>{if(current)setLoaded([]);});
+    return()=>{current=false;};
+  },[loadPhotos,product.id]);
   const galleryRef = useRef<ScrollView>(null);
-  const currentMediaRef = useRef(0);
+  const currentMediaRef = useRef(media);
   const resumeAtRef = useRef(0);
   // Taobao reference: product media and details occupy the full viewport width.
   const mediaWidth = Math.max(1, width);
   const context = kind === 'explore' ? 'More to discover' : '';
-  const groupOffer = getPreviewGroupOffer(product);
+  const groupOffer = catalogue?null:getPreviewGroupOffer(product);
 
   // With local fixture photos we can auto-advance the panorama gallery, not
   // manufacture a true 360-degree turntable. Only the visible item rotates;
   // gesture interaction pauses it for eight seconds, as do overlays/back routes.
   useEffect(() => {
-    if (!active || !appActive || reducedMotion || product.images.length < 2) return;
+    if (!active || !appActive || reducedMotion || photos.length < 2) return;
     const interval = setInterval(() => {
       if (Date.now() < resumeAtRef.current) return;
-      const next = (currentMediaRef.current + 1) % product.images.length;
+      const next = (currentMediaRef.current + 1) % photos.length;
       currentMediaRef.current = next;
       galleryRef.current?.scrollTo({x: next * mediaWidth, animated: true});
       setMedia(next);
     }, 3600);
     return () => clearInterval(interval);
-  }, [active, appActive, reducedMotion, product.id, product.images.length, mediaWidth]);
+  }, [active, appActive, reducedMotion, product.id, photos.length, mediaWidth]);
   const updatePhoto = (offset: number) => {
-    const next = Math.max(0, Math.min(product.images.length - 1, Math.round(offset / mediaWidth)));
+    const next = Math.max(0, Math.min(photos.length - 1, Math.round(offset / mediaWidth)));
     if (next !== currentMediaRef.current) currentMediaRef.current = next;
+    catalogue?.onPhoto(product.id,next);
     setMedia(previous => previous === next ? previous : next);
   };
   return <View style={{width, height, paddingBottom: 8}}
@@ -86,13 +109,17 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
     <View testID="preview-immersive-card" style={{width: mediaWidth, height: height - 8,
       backgroundColor: '#FFF', borderRadius: 8, overflow: 'hidden'}}>
       <View style={{width: mediaWidth, height: mediaHeight, backgroundColor: product.color}}>
+        {catalogue&&!photos.length?<View style={{flex:1,alignItems:'center',justifyContent:'center'}}>
+          {loaded?<Text>Photos unavailable</Text>:<ActivityIndicator color="#BF008E"/>}
+        </View>:null}
         <ScrollView ref={galleryRef} horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled
           showsHorizontalScrollIndicator={false} scrollEventThrottle={64}
+          onContentSizeChange={catalogue?(contentWidth)=>{if(contentWidth>=mediaWidth*(currentMediaRef.current+1))galleryRef.current?.scrollTo({x:currentMediaRef.current*mediaWidth,animated:false});}:undefined}
           onScrollBeginDrag={() => {resumeAtRef.current = Date.now() + 8000;}}
           onScroll={event => updatePhoto(event.nativeEvent.contentOffset.x)}
           onMomentumScrollEnd={event => updatePhoto(event.nativeEvent.contentOffset.x)}
           accessibilityLabel={`${product.title} panoramic photos`}>
-          {product.images.map((source, photoIndex) => <Pressable key={photoIndex} testID={`preview-discovery-photo-${product.id}-${photoIndex}`}
+          {photos.map((source, photoIndex) => <Pressable key={photoIndex} testID={`preview-discovery-photo-${product.id}-${photoIndex}`}
             accessibilityRole="button" accessibilityLabel={`Open ${product.title} product page`}
             onPress={() => onProduct(product.id)} style={{width: mediaWidth, height: mediaHeight}}>
             <PreviewImage source={source} contentFit="cover" style={{width: mediaWidth, height: mediaHeight}}
@@ -105,18 +132,18 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
         <MaterialCommunityIcons name="broadcast" size={14} color="#fff"/><Text style={s.whiteSmall}>LIVE</Text>
       </Pressable> : null}
       <View pointerEvents="none" style={s.panoramaProgress}>
-        {product.images.map((_, photoIndex) => <View key={photoIndex}
+        {photos.map((_, photoIndex) => <View key={photoIndex}
           style={[s.panoramaProgressSegment, photoIndex === media && s.panoramaProgressSelected]}/>)}
       </View>
     </View>
     <View style={[s.panoramaInfo, {height: detailHeight}]}>
       <View style={s.panoramaSummary}>
-        <PreviewImage source={product.images[0]} style={s.panoramaThumb}/>
+        {photos[0]?<PreviewImage source={photos[0]} style={s.panoramaThumb}/>:<View style={s.panoramaThumb}/>}
         <View style={s.panoramaIdentity}>
           <View style={s.panoramaPriceRow}>
-            <Text style={s.panoramaPrice}>{formatPreviewPrice(product.price)}</Text>
+            <Text style={s.panoramaPrice}>{formatShoppingPrice(product)}</Text>
             {product.originalPrice && product.originalPrice > product.price ?
-              <Text numberOfLines={1} style={s.panoramaOldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
+              <Text numberOfLines={1} style={s.panoramaOldPrice}>{formatShoppingPrice(product,product.originalPrice)}</Text> : null}
             {groupOffer ? <Pressable testID="preview-discovery-group-buy" accessibilityRole="button"
               accessibilityLabel={`View group buying for ${product.title}`} hitSlop={6} onPress={() => onGroupBuy(product.id)} style={s.panoramaGroup}>
               <Svg width={21} height={19} viewBox="0 0 24 22" fill="none" stroke="#BF008E" strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden>
@@ -134,25 +161,25 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
           <MaterialCommunityIcons name="chevron-right" color="#BF008E" size={17}/></Pressable>
       </View>
       <View style={s.panoramaActions}>
-        <Pressable testID="preview-discovery-message" accessibilityRole="button"
+        <Pressable testID="preview-discovery-message" disabled={!!catalogue} accessibilityRole="button"
           accessibilityLabel={`Message ${product.sellerName} about ${product.title}`}
           onPress={() => onMessage(product.id)} style={s.panoramaActionIcon}>
           <ThinMenuIcon name="message-circle" color="#4A324B"/>
           <Text style={s.panoramaActionLabel}>Message</Text>
         </Pressable>
-        <Pressable testID="preview-discovery-save" accessibilityRole="button"
+        <Pressable testID="preview-discovery-save" disabled={!!catalogue} accessibilityRole="button"
           accessibilityLabel={saved ? `Unsave ${product.title}` : `Save ${product.title}`}
           aria-pressed={saved} accessibilityState={{selected: saved}}
           onPress={() => onToggleFavorite(product.id)} style={s.panoramaActionIcon}>
           <PreviewBookmarkIcon saved={saved} color={saved ? '#BF008E' : '#4A324B'}/>
           <Text style={s.panoramaActionLabel}>{saved ? 'Saved' : 'Save'}</Text>
         </Pressable>
-        <Pressable testID="preview-discovery-add" accessibilityRole="button"
-          accessibilityLabel={`Add ${product.title} to preview cart`}
+        <Pressable testID="preview-discovery-add" disabled={!!catalogue&&!catalogue.canAdd(product.id)} accessibilityRole="button"
+          accessibilityLabel={`Add ${product.title} to ${catalogue?'cart':'preview cart'}`}
           onPress={() => onQuickAdd(product.id)} style={s.panoramaAdd}>
           <Text style={s.panoramaButtonText}>Add to cart</Text>
         </Pressable>
-        <Pressable testID="preview-discovery-buy" accessibilityRole="button"
+        <Pressable testID="preview-discovery-buy" disabled={!!catalogue} accessibilityRole="button"
           accessibilityLabel={`Buy ${product.title} in checkout preview`}
           onPress={() => onQuickBuy(product.id)} style={s.panoramaBuy}>
           <Text style={s.panoramaButtonText}>Buy now</Text>
@@ -164,7 +191,7 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
 }
 
 export function PreviewDiscoveryScreen({
-  initialProductId, mode = 'showcase', screenActive = true, favorites, followedSellerIds, cartCount,
+  initialProductId, catalogue, mode = 'showcase', screenActive = true, favorites, followedSellerIds, cartCount,
   onBack, onProduct, onGroupBuy, onShop, onCart, onMessage, onExitHome, onQuickAdd, onQuickBuy,
   onToggleFavorite, onToggleFollow, onCompareOffers, onLive,
 }: DiscoveryProps) {
@@ -183,8 +210,8 @@ export function PreviewDiscoveryScreen({
   const [batches, setBatches] = useState(1);
   const [menuSection, setMenuSection] = useState<MerchantMenuSection>(null);
   const [screenshotProduct, setScreenshotProduct] = useState<PreviewProduct | null>(null);
-  const entries = useMemo(() => getPreviewImmersiveEntries(initialProductId, mode, batches),
-    [initialProductId, mode, batches]);
+  const entries = useMemo(() => catalogue?catalogue.products.map(product=>({key:product.id,kind:'showcase' as const,product})):getPreviewImmersiveEntries(initialProductId, mode, batches),
+    [catalogue?.products, initialProductId, mode, batches]);
   const initialIndex = Math.max(0, entries.findIndex(entry => entry.product.id === initialProductId));
   const [index, setIndex] = useState(initialIndex);
   const listRef = useRef<FlatList<PreviewImmersiveEntry>>(null);
@@ -196,7 +223,7 @@ export function PreviewDiscoveryScreen({
   // Screenshot callbacks do not carry image pixels. Suggest matches for the
   // currently visible product, never claim to have analyzed the screenshot.
   useEffect(() => {
-    if (!screenActive || !appActive || menuSection || screenshotProduct || Platform.OS === 'web') return;
+    if (catalogue || !screenActive || !appActive || menuSection || screenshotProduct || Platform.OS === 'web') return;
     // Android 13 and lower requires broad photo permissions; deliberately
     // do not request that access for this optional design-preview feature.
     if (Platform.OS === 'android' && Number(Platform.Version) < 34) return;
@@ -209,7 +236,7 @@ export function PreviewDiscoveryScreen({
       });
     }).catch(() => undefined);
     return () => {mounted = false; subscription?.remove();};
-  }, [screenActive, appActive, menuSection, screenshotProduct]);
+  }, [catalogue,screenActive, appActive, menuSection, screenshotProduct]);
   const followed = followedSellerIds.includes(activeProduct.sellerId);
   const panorama = useMemo(() => getPreviewPanoramaLayout(pageHeight), [pageHeight]);
   const closeOverlay = useCallback(() => {
@@ -224,10 +251,11 @@ export function PreviewDiscoveryScreen({
   usePreviewOverlayBack(closeTopOverlay);
   const back = () => {if (!closeTopOverlay()) onBack();};
   const extendFeed = useCallback(() => {
+    if(catalogue){catalogue.onMore?.();return;}
     if (lastEndLength.current === entries.length) return;
     lastEndLength.current = entries.length;
     setBatches(previous => previous + 1);
-  }, [entries.length]);
+  }, [catalogue,entries.length]);
   const context = active.kind === 'seller' || active.kind === 'similar' ? 'Product'
     : active.kind === 'explore' ? 'More to discover' : 'Showcase';
   return <View style={[s.screen, {backgroundColor: '#181818'}]} testID={mode === 'offers' ? 'preview-merchant-offers-screen' : 'preview-discovery-screen'}>
@@ -250,7 +278,7 @@ export function PreviewDiscoveryScreen({
         scrollEventThrottle={64}
         onScroll={event => setIndex(Math.max(0, Math.min(entries.length - 1,
           Math.round(event.nativeEvent.contentOffset.y / panorama.entryHeight))))}
-        renderItem={({item}) => <DiscoveryPage product={item.product} kind={item.kind}
+        renderItem={({item}) => <DiscoveryPage catalogue={catalogue} product={item.product} kind={item.kind}
           width={width} height={panorama.entryHeight} mediaHeight={panorama.mediaHeight}
           detailHeight={panorama.detailHeight} saved={favorites.includes(item.product.id)}
           active={screenActive && item.key === active.key && !menuSection && !screenshotProduct} reducedMotion={reducedMotion} appActive={appActive}
@@ -259,20 +287,21 @@ export function PreviewDiscoveryScreen({
     </View>
     <PreviewMerchantHeader product={activeProduct} context={context} following={followed} cartCount={cartCount}
       onBack={back} onCart={onCart}
-      onFollow={() => onToggleFollow(activeProduct.sellerId)}
-      onShop={() => onShop(activeProduct.sellerId)}/>
+      onFollow={catalogue?undefined:() => onToggleFollow(activeProduct.sellerId)}
+      onShop={() => catalogue?catalogue.onShop(activeProduct.id):onShop(activeProduct.sellerId)}/>
     {!menuSection ? <FloatingQuickMenuButton testID="preview-discovery-more"
       label="Open Wantiss quick menu" top={insets.top + 6} right={9}
       background="rgba(255,255,255,0.96)" color="#BF008E"
       onPress={() => setMenuSection('options')}/> : null}
-    <PreviewMerchantMenu section={menuSection} product={activeProduct} kind={active.kind}
+    {catalogue&&menuSection?catalogue.menu(activeProduct,()=>setMenuSection(null)):null}
+    {!catalogue?<PreviewMerchantMenu section={menuSection} product={activeProduct} kind={active.kind}
       following={followed} saved={favorites.includes(activeProduct.id)}
       onClose={() => setMenuSection(null)} onSection={setMenuSection}
       onShop={() => onShop(activeProduct.sellerId)}
       onFollow={() => onToggleFollow(activeProduct.sellerId)}
       onSave={() => onToggleFavorite(activeProduct.id)}
       onCompare={() => onCompareOffers(activeProduct.id)}
-      onMessage={() => onMessage(activeProduct.id)} onCart={onCart} onExitHome={onExitHome}/>
+      onMessage={() => onMessage(activeProduct.id)} onCart={onCart} onExitHome={onExitHome}/>:null}
     {screenshotProduct ? <PreviewScreenshotSearchSheet product={screenshotProduct}
       onClose={() => setScreenshotProduct(null)}
       onProduct={id => {setScreenshotProduct(null); onProduct(id);}}/> : null}

@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 import type { HomeChannelId } from '../../../../lib/homeChannelSelection';
 
-/** Local design fixtures only. These IDs must never enter source commerce APIs. */
+/** Shared shopping presentation data. Fixture IDs stay out of commerce APIs. */
 export type PreviewProduct = Readonly<{
   id: string;
   title: string;
@@ -10,7 +10,8 @@ export type PreviewProduct = Readonly<{
   description: string;
   price: number;
   originalPrice?: number;
-  currency: 'PHP';
+  currency: 'PHP' | 'USD' | 'HTG' | 'DOP' | 'CAD';
+  catalogue?: true;
   images: readonly ImageSourcePropType[];
   detailImages?: readonly ImageSourcePropType[];
   imageRatio: number;
@@ -86,6 +87,10 @@ export function getPreviewVisualRailOption(product: Pick<PreviewProduct, 'option
 
 export function formatPreviewPrice(value: number): string {
   return `₱${value.toLocaleString('en-PH', { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+}
+
+export function formatShoppingPrice(product:Pick<PreviewProduct,'catalogue'|'currency'|'price'>, value=product.price):string {
+  return product.catalogue ? product.currency+' '+value.toFixed(2) : formatPreviewPrice(value);
 }
 
 /**

@@ -3,7 +3,7 @@ import React, {useState, type ReactNode} from 'react';
 import {Image, Platform, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {formatPreviewPrice, getPreviewHomeOffer, type PreviewProduct} from './previewTypes';
+import {formatPreviewPrice, formatShoppingPrice, getPreviewHomeOffer, type PreviewProduct} from './previewTypes';
 import {BLACK87, GOLD, LAVENDER, MAGENTA, PINK_BG} from '../homeConstants';
 
 export const colors = {
@@ -52,7 +52,7 @@ type ShoppingTileProduct=Pick<PreviewProduct,'id'|'title'|'sellerName'|'images'|
   savingsLabel?:string;
 };
 
-export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false, sampleMediaIndex = 0}: {
+export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false, sampleMediaIndex = 0, cover}: {
   product: PreviewProduct|ShoppingTileProduct;
   onPress: () => void;
   onDiscover?: () => void;
@@ -62,17 +62,18 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
   cardBackgroundColor?: string;
   showSkeleton?: boolean;
   sampleMediaIndex?: number;
+  cover?: (id:string,style:StyleProp<ImageStyle>)=>ReactNode;
 }) {
   const {styles: styles,colors,dark}=useTheme();
   const listing='priceLabel' in product?product:null;
-  const label='priceLabel' in product?product.priceLabel:formatPreviewPrice(product.price);
+  const label='priceLabel' in product?product.priceLabel:formatShoppingPrice(product);
   const photo=product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0];
   const imageStyle=cardBackgroundColor ? (Platform.OS==='web'?styles.backedTileImage:styles.nativeBackedTileImage) : {width:'100%' as const,aspectRatio:product.imageRatio};
   return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: dark ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${label}, ${product.sellerName}`}
       testID={`${listing?'general':'preview'}-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
       <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? ('color' in product?product.color:colors.soft)}, cardBackgroundColor && {aspectRatio: product.imageRatio}, cardBackgroundColor && Platform.OS!=='web' && styles.nativeBackedTile]}>
-        {photo?<PreviewImage source={photo} style={imageStyle} showSkeleton={showSkeleton} />:<View style={[imageStyle,styles.imageSkeleton]}/>}
+        {cover?cover(product.id,imageStyle):photo?<PreviewImage source={photo} style={imageStyle} showSkeleton={showSkeleton} />:<View style={[imageStyle,styles.imageSkeleton]}/>}
         {'live' in product && product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
@@ -104,15 +105,15 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
           <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
           <Text numberOfLines={2} style={styles.title}>{product.title}</Text>
           <View style={styles.priceRow}>
-            <Text style={styles.price}>{formatPreviewPrice(product.price)}</Text>
-            {product.originalPrice ? <Text style={styles.originalPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
+            <Text style={styles.price}>{formatShoppingPrice(product)}</Text>
+            {product.originalPrice ? <Text style={styles.originalPrice}>{formatShoppingPrice(product,product.originalPrice)}</Text> : null}
           </View>
           <Text numberOfLines={1} style={styles.seller}>{product.sellerName}</Text>
-          <View style={styles.metaRow}>
+          {!product.catalogue?<View style={styles.metaRow}>
             <MaterialCommunityIcons name="star" color={colors.gold} size={12}/>
             <Text style={styles.meta}>{product.rating.toFixed(1)} <Text style={{color: colors.muted}}>· {product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>
-          </View>
-          <Text numberOfLines={1} style={styles.tag}>{product.tags[0]}</Text>
+          </View>:null}
+          {product.tags.length?<Text numberOfLines={1} style={styles.tag}>{product.tags[0]}</Text>:null}
         </>}
       </View>
     </Pressable>

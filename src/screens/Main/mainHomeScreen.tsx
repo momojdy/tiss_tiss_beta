@@ -153,7 +153,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:!offline&&marketId&&addressBookOwner?
     <GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
-      showFeed={channel==='forYou'} feedPager={generalFeedPager} onSearch={openSearch}
+      showFeed={channel==='forYou'} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       onRequestHandled={()=>setGeneralRequest(undefined)}
       onAvailability={enabled=>setGeneralStatus(previous=>previous?.scope===searchScope&&previous.enabled===enabled?previous:{scope:searchScope,enabled})}

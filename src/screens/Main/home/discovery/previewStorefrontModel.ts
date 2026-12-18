@@ -1,5 +1,5 @@
 import type { PreviewProduct } from './previewTypes';
-import {formatPreviewPrice} from './previewTypes';
+import {formatPreviewPrice,formatShoppingPrice} from './previewTypes';
 
 /** Storefront-only presentation metadata. All product IDs are existing preview IDs. */
 export type StoreSort = 'recommended' | 'sales' | 'newest' | 'priceLow' | 'priceHigh';
@@ -149,7 +149,8 @@ export function selectArrivalDay(current: string, requested: string, days: reado
 export function storeMerchandising(item: StoreItem): string[] {
   const product = item.product;
   const tags: string[] = [];
-  if ((product.originalPrice ?? 0) > product.price) tags.push('Save ' + formatPreviewPrice((product.originalPrice ?? product.price) - product.price));
+  if ((product.originalPrice ?? 0) > product.price) tags.push('Save ' + formatShoppingPrice(product,(product.originalPrice ?? product.price) - product.price));
+  if(product.catalogue){if(product.isNew)tags.push('New arrival');return tags;}
   if (item.sold >= 500) tags.push('Bestseller');
   if (product.isNew) tags.push('New arrival');
   if (product.isLocal) tags.push('Local delivery');

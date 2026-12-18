@@ -502,11 +502,11 @@ test('panorama gallery auto-advances only when visible, respects accessibility, 
   assert.match(media, /galleryRef = useRef<ScrollView>\(null\)/);
   assert.match(media, /const interval = setInterval\(\(\) =>/);
   assert.match(media, /\}, 3600\)/);
-  assert.match(media, /currentMediaRef\.current \+ 1\) % product\.images\.length/);
+  assert.match(media, /currentMediaRef\.current \+ 1\) % photos\.length/);
   assert.match(media, /galleryRef\.current\?\.scrollTo\(\{x: next \* mediaWidth, animated: true\}\)/);
   assert.match(media, /Date\.now\(\) \+ 8000/);
   assert.match(media, /onScrollBeginDrag=/);
-  assert.match(media, /if \(!active \|\| !appActive \|\| reducedMotion \|\| product\.images\.length < 2\) return;/);
+  assert.match(media, /if \(!active \|\| !appActive \|\| reducedMotion \|\| photos\.length < 2\) return;/);
   assert.match(media, /clearInterval\(interval\)/);
   assert.match(media, /AccessibilityInfo\.isReduceMotionEnabled/);
   assert.match(media, /AppState\.addEventListener\('change'/);
@@ -552,7 +552,7 @@ test('screenshot suggestions are local, opt-in to the active product and separat
   assert.equal(lock.packages['node_modules/expo-screen-capture'].version, '58.0.6');
   assert.match(media, /ScreenCapture\.addScreenshotListener/);
   assert.match(media, /setScreenshotProduct\(activeProductRef\.current\)/);
-  assert.match(media, /if \(!screenActive \|\| !appActive \|\| menuSection \|\| screenshotProduct \|\| Platform\.OS === 'web'\) return/);
+  assert.match(media, /if \(catalogue \|\| !screenActive \|\| !appActive \|\| menuSection \|\| screenshotProduct \|\| Platform\.OS === 'web'\) return/);
   assert.match(media, /Number\(Platform\.Version\) < 34/);
   assert.match(media, /subscription\?\.remove\(\)/);
   assert.match(media, /<PreviewScreenshotSearchSheet product=\{screenshotProduct\}/);
@@ -691,7 +691,7 @@ test('scrolled product tabs include size and recommendations, but only size-rele
   const deep = fs.readFileSync(path.join(directory, 'PreviewProductDeepSections.tsx'), 'utf8');
   assert.match(pdp, /\{ id: 'size', label: 'Size' \}/);
   assert.match(pdp, /\{ id: 'recommended', label: 'Picks' \}/);
-  assert.match(pdp, /const garmentSizeOption = getPreviewGarmentSizeOption\(product\)/);
+  assert.match(pdp, /const garmentSizeOption = catalogue\?undefined:getPreviewGarmentSizeOption\(product\)/);
   assert.match(pdp, /SECTIONS\.filter\(tab => tab\.id !== 'size'\)/);
   assert.match(pdp, /\{sectionTabs\.map\(section => <Pressable/);
   assert.match(pdp, /recordSection\('size', event\)/);
@@ -1004,7 +1004,7 @@ test('product details use full-bleed hero with fixed safe-area controls, reuse s
   const buttons = screen.indexOf('testID="preview-product-image-header"');
   assert.ok(gallery >= 0 && buttons > gallery, 'Overlay controls do not reserve space before the hero');
   assert.match(screen, /testID="preview-back"[\s\S]*?onPress=\{pageBack\}/);
-  assert.match(screen, /testID="preview-product-share"[\s\S]*?onPress=\{\(\) => setSheet\('share'\)\}/);
+  assert.match(screen, /testID="preview-product-share"[\s\S]*?onPress=\{\(\) => (?:catalogue\?shareCatalogue\(\):)?setSheet\('share'\)\}/);
   assert.match(screen, /testID="preview-product-cart"[\s\S]*?onPress=\{actions\.onCart\}/);
   assert.match(screen, /testID="preview-product-more"[\s\S]*?onPress=\{\(\) => setMenuSection\('options'\)\}/);
   assert.match(screen, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
@@ -1620,7 +1620,7 @@ test('immersive product preview removes prototype labels and uses a thin listing
   const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
   const group = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
   assert.doesNotMatch(media, /Same demo item|Sample showcase/);
-  assert.match(media, /const groupOffer = getPreviewGroupOffer\(product\)/);
+  assert.match(media, /const groupOffer = (?:catalogue\?null:)?getPreviewGroupOffer\(product\)/);
   const icon = media.slice(media.indexOf('{groupOffer ? <Pressable testID="preview-discovery-group-buy"'), media.indexOf('{context && !groupOffer'));
   assert.match(icon, /onPress=\{\(\) => onGroupBuy\(product\.id\)\}/);
   assert.equal((icon.match(/<Circle /g) || []).length, 3);
@@ -1854,7 +1854,8 @@ test('New calendar and grid have bounded independent layouts and no header scrol
   assert.match(arrivals, /<PreviewEmpty title="No new finds on this date"/);
   assert.match(screen, /arrivals && s\.arrivalProductCopy/);
   assert.match(screen, /arrivalProductCopy: \{flexGrow: 0, flexShrink: 0, flexBasis: 'auto'\}/);
-  assert.doesNotMatch(arrivals, /onScroll=|scrollTo\(|updateChrome\(/);
+  assert.doesNotMatch(arrivals, /scrollTo\(|updateChrome\(/);
+assert.match(arrivals, /onScroll=\{catalogue\?event=>\{if\(active&&pane==='arrivals'&&nearShoppingEnd\(event.nativeEvent\)\)live.next\(\);\}:undefined\}/);
   assert.doesNotMatch(screen, /arrivalRef|positions\.current\.arrivals|move\('arrivals'/);
 });
 
@@ -1865,10 +1866,10 @@ test('product and disclosure docks have only Shop Save Message with lightweight 
     const dock = pdp.split('testID="'+id+'"')[1].split('<View style={[styles.dockButtons')[0];
     const actions = [...dock.matchAll(/<SmallAction icon="([^"]+)"/g)].map(row=>row[1]);
     assert.deepEqual(actions, ['shop','save','support']);
-    assert.match(dock, /label="Message" onPress=\{\(\) => actions\.onMessage\(product\.id\)\}/);
+    assert.match(dock, /label="Message" onPress=\{(?:catalogue\?undefined:)?\(\) => actions\.onMessage\(product\.id\)\}/);
     assert.doesNotMatch(dock, /label="Support"/);
     assert.doesNotMatch(dock, /label="Cart"|badge=\{cartCount\}/);
-    assert.match(dock, /label=\{saved \? 'Saved' : 'Save'\} selected=\{saved\} onPress=\{\(\) => actions\.onToggleFavorite\(product\.id\)\}/);
+    assert.match(dock, /label=\{saved \? 'Saved' : 'Save'\} selected=\{saved\} onPress=\{(?:catalogue\?undefined:)?\(\) => actions\.onToggleFavorite\(product\.id\)\}/);
   }
   const icons = pdp.slice(pdp.indexOf('function ProductDockIcon'), pdp.indexOf('function SmallAction'));
   assert.match(icons, /width=\{21\} height=\{21\}/);

@@ -52,10 +52,10 @@ test('Published General products replace the neutral For you mosaic with the two
  assert.match(shop,/<PreviewProductTile[\s\S]+?isNew:product.is_new/);
  assert.doesNotMatch(shop,/label=\{?'Cart \('/);
  const detail=read('src/screens/Main/home/GeneralProductPresentation.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
- assert.match(detail,/useProductPresentation\(\)/);
+ assert.match(detail,/<PreviewProductScreen/);
  assert.match(detail,/getPublishedGeneralImages\(marketId,productId,coverOnly\)/);
- assert.match(detail,/snapToInterval=\{panorama.entryHeight\}/);
- assert.doesNotMatch(detail,/PREVIEW_PRODUCTS|rating|soldLabel|PreviewWalletGroup/);
+ assert.match(read('src/screens/Main/home/discovery/PreviewMediaScreens.tsx'),/snapToInterval=\{panorama.entryHeight\}/);
+ assert.doesNotMatch(detail,/PREVIEW_PRODUCTS|getPreviewReviews|PreviewWalletGroup/);
  assert.match(search,/discoverGeneralProducts\(marketId,\{query\}\)/);
 });
 test('physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets',()=>{
@@ -86,7 +86,7 @@ test('New Arrivals shares the preview calendar and automatically requests furthe
   assert.match(source,/<ShoppingArrivalCard/);
  }
  assert.match(arrivals,/readGeneralArrivals\(marketId,day,from\)/);
- for(const source of [arrivals,shop,search])assert.match(source,/nearShoppingEnd\(/);
+ for(const source of [arrivals,preview,search])assert.match(source,/nearShoppingEnd\(/);
  assert.doesNotMatch(shop+search,/See more products/);
 });
 
@@ -99,4 +99,23 @@ test('General Group Buy drafts use the approved price and timer presentation wit
  assert.match(editor,/p_expected_updated_at:variant.updated_at/);
  assert.match(visuals,/\{previewGroupClock\(seconds\)\}/);
  assert.doesNotMatch(editor,/wantiss_general_begin_checkout|PreviewWalletGroupJoinOverlay/);
+});
+
+test('live Showcase, details and shop mount the original screens and retain routes on Back',()=>{
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ const adapter=read('src/screens/Main/home/GeneralProductPresentation.tsx');
+ const showcase=read('src/screens/Main/home/discovery/PreviewMediaScreens.tsx');
+ const details=read('src/screens/Main/home/discovery/PreviewProductScreen.tsx');
+ for(const screen of ['PreviewProductScreen','PreviewDiscoveryScreen','PreviewStorefrontScreen']){
+  assert.ok(adapter.includes('<'+screen));
+ }
+ assert.match(host,/routes\.map\(route=>/);
+ assert.match(host,/StyleSheet.absoluteFill,\{opacity:visible\?1:0\}/);
+ assert.match(adapter,/positions.current.get\(id\)\?\?0/);
+ assert.match(showcase,/galleryRef.current\?\.scrollTo\(\{x: next \* mediaWidth, animated: true\}\)/);
+ assert.match(details,/catalogue\?\[\]:getPreviewReviews/);
+ assert.match(details,/<PreviewProductHighlights product=\{product\}/);
+ assert.match(details,/<PreviewProductDetailImages product=\{product\}/);
+ assert.match(details,/testID="preview-product-sticky-tabs"/);
+ assert.match(details,/testID="preview-product-buy" disabled=\{!!catalogue\}/);
 });

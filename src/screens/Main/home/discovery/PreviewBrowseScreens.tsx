@@ -3,6 +3,7 @@ import { Feather } from '@expo/vector-icons';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  ActivityIndicator,
   Keyboard,
   Pressable,
   ScrollView,
@@ -15,10 +16,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_CATEGORIES, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { colors, PreviewEmpty, PreviewHeader, PreviewProductTile } from './PreviewPrimitives';
-import type { PreviewSort } from './previewTypes';
+import type { PreviewProduct, PreviewSort } from './previewTypes';
 
 type PreviewSearchScreenProps = {
   initialQuery: string;
+  catalogue?: boolean;
   history: readonly string[];
   onSearch: (query: string) => void;
   onBack: () => void;
@@ -34,14 +36,14 @@ const SORT_OPTIONS: readonly { value: PreviewSort; label: string; shortLabel: st
 const browseCategories = () => ['All', ...PREVIEW_CATEGORIES.filter(category => !/^all(?: finds| categories)?$/i.test(category))];
 
 /** Search history belongs to the host's in-memory preview session. */
-export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }: PreviewSearchScreenProps) {
+export function PreviewSearchScreen({ initialQuery, catalogue=false, history, onSearch, onBack }: PreviewSearchScreenProps) {
  const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const input = useRef<TextInput>(null);
   const [query, setQuery] = useState(initialQuery);
   const trimmed = query.trim();
   const suggestions = useMemo(() => {
-    if (!trimmed) return [];
+    if (catalogue||!trimmed) return [];
     const candidates = [
       ...PREVIEW_CATEGORIES,
       ...PREVIEW_PRODUCTS.map(product => product.title),
@@ -51,8 +53,8 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
     return [...new Set(candidates)]
       .filter(value => value.toLocaleLowerCase().includes(needle) && value.toLocaleLowerCase() !== needle)
       .slice(0, 6);
-  }, [trimmed]);
-  const matchingCount = useMemo(() => trimmed ? selectPreviewProducts({ query: trimmed }).length : 0, [trimmed]);
+  }, [catalogue,trimmed]);
+  const matchingCount = useMemo(() => !catalogue&&trimmed ? selectPreviewProducts({ query: trimmed }).length : 0, [catalogue,trimmed]);
   const submit = (value: string) => {
     const nextQuery = value.trim().slice(0, 120);
     if (!nextQuery) {
@@ -113,7 +115,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
               <View style={s.resultIcon}><Feather name="search" size={19} color={colors.accent} /></View>
               <View style={s.flex}>
                 <Text style={s.resultTitle} numberOfLines={2}>Search for “{trimmed}”</Text>
-                <Text style={s.resultDetail}>{matchingCount} sample {matchingCount === 1 ? 'find' : 'finds'}</Text>
+                {!catalogue?<Text style={s.resultDetail}>{matchingCount} sample {matchingCount === 1 ? 'find' : 'finds'}</Text>:null}
               </View>
               <Feather name="arrow-up-right" size={18} color={colors.muted} />
             </Pressable>
@@ -125,7 +127,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
                 <Feather name="arrow-up-left" size={17} color={colors.muted} />
               </Pressable>
             ))}
-            {!suggestions.length && matchingCount === 0 && (
+            {!catalogue&&!suggestions.length && matchingCount === 0 && (
               <Text style={s.searchHelp}>Try a category such as {PREVIEW_CATEGORIES.find(category => !/^all/i.test(category)) ?? 'Home'}, or use a shorter search.</Text>
             )}
           </>
@@ -146,7 +148,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
                 </View>
               </View>
             )}
-            <View style={s.searchSection}>
+            {!catalogue?<View style={s.searchSection}>
               <Text style={s.sectionLabelInline}>A little inspiration</Text>
               <Text style={s.sectionDescription}>Everyday essentials. Unexpected favorites.</Text>
               {PREVIEW_CATEGORIES.filter(category => !/^all(?: finds| categories)?$/i.test(category)).map((category, index) => (
@@ -156,7 +158,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
                   <Feather name="arrow-up-right" size={18} color={colors.muted} />
                 </Pressable>
               ))}
-            </View>
+            </View>:null}
           </>
         )}
       </ScrollView>
@@ -174,9 +176,17 @@ type PreviewCatalogScreenProps = {
   onProduct: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onBack: () => void;
+  catalogue?:{
+    products:readonly PreviewProduct[];
+    cover:NonNullable<React.ComponentProps<typeof PreviewProductTile>['cover']>;
+    onMore:()=>void;
+    pending:boolean;
+    error:boolean;
+    more:boolean;
+  };
 };
 
-export function PreviewCatalogScreen({ title, category, query, sellerId, favorites, onProduct, onToggleFavorite, onBack, fromCart }: PreviewCatalogScreenProps) {
+export function PreviewCatalogScreen({ title, category, query, sellerId, favorites, onProduct, onToggleFavorite, onBack, fromCart, catalogue }: PreviewCatalogScreenProps) {
  const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const list = useRef<FlatList>(null);
@@ -184,7 +194,13 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
   const [sort, setSort] = useState<PreviewSort>('recommended');
   const [sortOpen, setSortOpen] = useState(false);
   const [gridWidth, setGridWidth] = useState(0);
-  const products = useMemo(() => selectPreviewProducts({ query, category: selectedCategory, sellerId, sort }), [query, selectedCategory, sellerId, sort]);
+  const products = useMemo(() => {
+    if(!catalogue)return selectPreviewProducts({query,category:selectedCategory,sellerId,sort});
+    const rows=catalogue.products.filter(product=>selectedCategory==='All'||product.category===selectedCategory);
+    if(sort==='priceLow'||sort==='priceHigh')rows.sort((a,b)=>a.currency.localeCompare(b.currency)||(sort==='priceLow'?a.price-b.price:b.price-a.price));
+    return rows;
+  },[catalogue,query,selectedCategory,sellerId,sort]);
+  const categories=catalogue?['All',...new Set(catalogue.products.map(product=>product.category))]:browseCategories();
   const sellerProducts = useMemo(() => sellerId ? selectPreviewProducts({ sellerId }) : [], [sellerId]);
   const selectedSort = SORT_OPTIONS.find(option => option.value === sort) ?? SORT_OPTIONS[0];
   const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
@@ -213,7 +229,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
         </View>
       )}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.categoryStrip} contentContainerStyle={s.categoryStripContent}>
-        {browseCategories().map(value => (
+        {categories.map(value => (
           <Pressable
             key={value}
             accessibilityRole="button"
@@ -227,10 +243,11 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
         ))}
       </ScrollView>
       <View style={s.catalogToolbar}>
-        <Text style={s.resultCount}>{products.length} {products.length === 1 ? 'find' : 'finds'}</Text>
+        <Text style={s.resultCount}>{products.length}{catalogue?.more?'+':''} {products.length === 1&&!catalogue?.more ? 'find' : 'finds'}</Text>
         <Pressable
           accessibilityRole="button"
           testID="preview-catalog-sort"
+          disabled={!!catalogue?.more}
           accessibilityLabel={`Sort products. ${selectedSort.label}`}
           aria-expanded={sortOpen}
           accessibilityState={{ expanded: sortOpen }}
@@ -243,7 +260,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
       </View>
       {sortOpen && (
         <View style={s.sortOptions} accessibilityRole="radiogroup">
-          {SORT_OPTIONS.map(option => (
+          {SORT_OPTIONS.filter(option=>!catalogue||option.value!=='rating').map(option => (
             <Pressable
               key={option.value}
               testID={`preview-sort-${option.value}`}
@@ -266,10 +283,14 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
         extraData={favorites}
         keyExtractor={product => product.id}
         numColumns={2}
+        onEndReached={catalogue&&!catalogue.error?catalogue.onMore:undefined}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={catalogue?.error?<PreviewEmpty title="Could not load results" message="Try searching again."
+          actionLabel="Retry" onAction={catalogue.onMore}/>:catalogue?.pending?<ActivityIndicator color={colors.accent}/>:null}
         columnWrapperStyle={s.gridRow}
         contentContainerStyle={[s.grid, { paddingBottom: Math.max(insets.bottom, 18) }]}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={(
+        ListEmptyComponent={catalogue&&(catalogue.pending||catalogue.error)?null:(
           <PreviewEmpty
             title="No finds here yet"
             message={query ? 'Try another category or go back to change your search.' : 'Try another category to keep exploring.'}
@@ -281,9 +302,10 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
           <View style={[s.gridCell, gridWidth > 0 && { flexGrow: 0, flexShrink: 0, flexBasis: (gridWidth - 34) / 2, width: (gridWidth - 34) / 2, maxWidth: (gridWidth - 34) / 2 }]}>
             <PreviewProductTile
               product={item}
+              cover={catalogue?.cover}
               onPress={() => onProduct(item.id)}
               saved={favoriteSet.has(item.id)}
-              onSave={() => onToggleFavorite(item.id)}
+              onSave={catalogue?undefined:() => onToggleFavorite(item.id)}
             />
           </View>
         )}
