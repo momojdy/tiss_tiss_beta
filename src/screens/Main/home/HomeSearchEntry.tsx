@@ -47,6 +47,7 @@ function RankTile({entry,marketId,onPress,c,rankLabel,recentLabel,shop}:{entry:S
 }
 export function HomeSearchEntry(props:Props){
  const {owner,marketId,offline}=props,{dark}=useMainAppearance(),{locale}=useWantissLanguage(),lang=locale==='fr'?'fr':locale==='ht'?'ht':'en';
+ const voiceCopy={en:['Voice search','Use the microphone on your keyboard to dictate a search.'],fr:['Recherche vocale','Utilisez le microphone de votre clavier pour dicter votre recherche.'],ht:['Rechèch vokal','Sèvi ak mikwofòn klavye a pou dikte rechèch ou.'],es:['Búsqueda por voz','Usa el micrófono del teclado para dictar tu búsqueda.'],'zh-Hans':['语音搜索','使用键盘上的麦克风输入搜索词。']}[locale];
  const t={...words[lang],guide:GUIDE_DEFAULTS[locale].title},metrics=metricNames[lang],c=palette(dark);
  const [query,setQuery]=useState(props.initialQuery),[expanded,setExpanded]=useState(false),[preferences,setPreferences]=useState({suggestions:true,board:true});
  const [department,setDepartment]=useState<string|null>(null),[metric,setMetric]=useState<SearchMetric>('popular');
@@ -146,7 +147,7 @@ export function HomeSearchEntry(props:Props){
   <View style={s.headerRow}>
    <ButtonIcon name="chevron-left" label={t.close} color={c.ink} size={24} onPress={()=>{Keyboard.dismiss();props.onBack();}}/>
    <View style={[s.field,{backgroundColor:c.soft}]}>
-    <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" autoFocus={!!props.initialQuery} maxLength={HOME_QUERY_LIMIT} onSubmitEditing={event=>event.nativeEvent.text.trim()?submit(event.nativeEvent.text):submitInput()} style={[s.input,{color:c.ink}]}/>
+    <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" autoFocus={Platform.OS!=='web'||!!props.initialQuery} maxLength={HOME_QUERY_LIMIT} onSubmitEditing={event=>event.nativeEvent.text.trim()?submit(event.nativeEvent.text):submitInput()} style={[s.input,{color:c.ink}]}/>
     {!!query?<ButtonIcon name="x" label={t.remove} color={c.muted} size={16} onPress={()=>{setQuery('');input.current?.focus();}}/>:null}
     {!trimmed?<ButtonIcon name="image" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture();}}/>:null}
     <Pressable accessibilityRole="button" testID="home-search-entry-submit" onPress={submitInput} style={[s.submit,!!trimmed&&{backgroundColor:c.accent,borderRadius:8}]}><Text style={[s.submitText,{color:trimmed?c.background:c.accent}]}>{t.search}</Text></Pressable>
@@ -210,7 +211,8 @@ export function HomeSearchEntry(props:Props){
       keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={s.scrollContent} columnWrapperStyle={[s.columns,{backgroundColor:c.board}]}
       renderItem={({item})=><RankTile entry={item} marketId={marketId!} c={c} rankLabel={t.rank} recentLabel={t.recent} shop={item.rank!==null&&current?.page.basis==='top_shops'} onPress={()=>item.rank!==null&&current?.page.basis==='top_shops'?props.onShop(item.product):props.onProduct(item.product)}/>}/>
    </GeneralCoverMedia>}
-   {!typed?<Pressable testID="home-search-floating-rankings" accessibilityRole="button" accessibilityLabel={preferences.board?t.hideBoard:t.showBoard} accessibilityState={{expanded:preferences.board}} onPress={()=>toggle('board')} style={[s.floatingRankings,{backgroundColor:c.surface,borderColor:c.line}]}>
+   {Platform.OS!=='web'?<Pressable accessibilityRole="button" accessibilityLabel={voiceCopy[0]} onPress={()=>{input.current?.focus();setNotice(voiceCopy[1]);}} style={{position:'absolute',bottom:8,alignSelf:'center',flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:17,paddingVertical:9,borderRadius:20,backgroundColor:c.accent}}><Icon name="mic" color="#FFF" size={17}/><Text style={{fontFamily:F_INTER,color:'#FFF',fontSize:12,fontWeight:'400'}}>{voiceCopy[0]}</Text></Pressable>:null}
+   {!typed?<Pressable testID="home-search-floating-rankings" accessibilityRole="button" accessibilityLabel={preferences.board?t.hideBoard:t.showBoard} accessibilityState={{expanded:preferences.board}} onPress={()=>toggle('board')} style={[s.floatingRankings,{backgroundColor:c.surface,borderColor:c.line},Platform.OS!=='web'&&{bottom:55}]}>
     <Icon name={preferences.board?'eye-off':'eye'} size={15} color={c.muted}/><Text style={[s.floatingText,{color:c.ink}]}>{preferences.board?t.hideBoard:t.showBoard}</Text>
    </Pressable>:null}
   </KeyboardAvoidingView>

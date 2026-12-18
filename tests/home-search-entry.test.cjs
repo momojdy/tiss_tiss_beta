@@ -28,9 +28,9 @@ test('private photo history accepts only bounded JPEG payloads, with no backend 
 test('rankings are authenticated and market-visible, based only on real evidence and genuine newest fallback',()=>{
  assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);assert.match(sql,/o.payment_state='paid' and o.state='delivered'/);assert.match(sql,/r.state='approved'/);assert.match(sql,/count\(\*\) filter\(where orders>=2\)/);assert.match(sql,/else 'newest' end metric/);assert.match(sql,/public.wantiss_general_product_cards/);assert.match(sql,/revoke all on function .* from public,anon,authenticated,service_role/);assert.doesNotMatch(sql,/insert into|update wantiss_import_private\.settings/i);
 });
-test('entry wires every requested action with no speech UI and preserves product return',()=>{
+test('entry wires requested actions and OS-keyboard dictation without a native speech engine',()=>{
  for(const name of ['onClearHistory','onRemoveText','onRemovePhoto','onGuide','onCapture','onPhoto','onProduct','onShop','onSearch','onBack'])assert.match(entry,new RegExp('props\\.'+name));
- assert.doesNotMatch(entry,/sendSearchFeedback|feedback/i);assert.match(entry,/onEndReached=\{loadMore\}/);assert.match(entry,/toggle\('board'\)/);assert.match(entry,/refreshSuggestions/);assert.doesNotMatch(entry,/microphone|voice search|speech recognition/i);
+ assert.doesNotMatch(entry,/sendSearchFeedback|feedback/i);assert.match(entry,/onEndReached=\{loadMore\}/);assert.match(entry,/toggle\('board'\)/);assert.match(entry,/refreshSuggestions/);assert.match(entry,/Use the microphone on your keyboard/);assert.doesNotMatch(entry,/SpeechRecognition|startRecording|expo-speech/);
  assert.match(home,/onOpen=\{preview.enabled\?undefined:\(\)=>openSearchEntry\(\)\}/);assert.match(home,/onRootClose=\{returnFromSearchProduct\}/);assert.match(home,/onEditSearch=\{/);
 });
 

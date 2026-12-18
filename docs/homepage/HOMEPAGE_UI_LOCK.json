@@ -1,0 +1,12 @@
+{
+  "src/screens/Main/home/HomeFeed.tsx": "a7e7890dc320e44a83c436865b66a4bd034dc10bbc040c90f857108cd0e625e0",
+  "src/screens/Main/home/MainPromoBanner.tsx": "8904b1e089207ed73b59c6f1f34099f7a7532a1943de46146d22326ae1d81002",
+  "src/screens/Main/home/MainPromoPopup.tsx": "22b3ce752acefe22a615069f7ba1c5d680718b01fe27cf48faeacc104ca5c1ac",
+  "src/screens/Main/home/MainTabSelector.tsx": "9dbf68d5179fd719c8dd376903fd9902aaf1b6aaf9d2cbbb1bcc76da78cd07f4",
+  "src/screens/Main/home/BottomNav.tsx": "7dc405ddae50cff0a54ad129947e2d61b5422fc8cac74b740560a3a3571c4220",
+  "src/screens/Main/home/SearchBar.tsx": "a702d2daacfb410bbce7dd5f1c6022d1aec63512b00cd0a52e499a3299830d8a",
+  "src/screens/Main/home/homeStyles.ts": "9960ef334cf0b6a673909658c4451c00558b3707065a2050c60b110c947925d1",
+  "src/screens/Main/home/homeConstants.ts": "c95b038e089689a1a118f35dcd505c4d7b23cfa6ba5ee2e0b7deca97ece273b5",
+  "src/screens/Main/home/TeaserRow.tsx": "e62393b05936268e5c83ba38d1bb60fe1851e798b19e90da1cd4545f658ce92e",
+  "src/screens/Main/home/MainDragCarousel.tsx": "70324dbb351f1bdfd7cce7d0920d41b53f71a8703430ccd4c9848346039e8ccf"
+}

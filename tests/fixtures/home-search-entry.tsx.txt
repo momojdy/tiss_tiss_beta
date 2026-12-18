@@ -27,6 +27,7 @@ const fixtureCall=(name:string,p:any)=>{
   const scoped=p.p_mode==='shops'?filtered.filter((x,i)=>filtered.findIndex(y=>y.business_id===x.business_id)===i):filtered;
   return {data:{suggestions:p.p_mode==='suggestions'?matches.slice(0,p.p_limit).map(x=>x.title):[],products:p.p_mode==='suggestions'?[]:scoped.slice(p.p_offset,p.p_offset+p.p_limit),categories:[...new Set(matches.map(x=>x.category))],colors:[],has_more:p.p_mode!=='suggestions'&&scoped.length>p.p_offset+p.p_limit},error:null};
  }
+ if(name==='wantiss_general_shop_discover')return {data:{products:products.filter(x=>x.business_id===p.p_business_id&&x.title.toLowerCase().includes(String(p.p_query).toLowerCase())),shop_count:products.length},error:null};
  if(name==='wantiss_general_discover')return {data:products.filter(x=>x.title.toLowerCase().includes(String(p.p_query).toLowerCase())).slice(0,8),error:null};
  if(name==='wantiss_search_trending_v1')return {data:['Canvas shoes'],error:null};
  return {data:null,error:{message:'Fixture contains only General search'}};
@@ -37,10 +38,11 @@ function Fixture(){
  const [history,setHistory]=useState(['Canvas shoes','Cotton shirt','Running shoes','Fashion','Sneakers','Everyday clothes']),[photos,setPhotos]=useState([{id:'photo-fixture',at:1,jpeg:photo}]);
  const [action,setAction]=useState('');
  const [results,setResults]=useState<{query:string;guide:boolean}|undefined>();
+ const [edit,setEdit]=useState('');
  const actualResults=typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('results');
  const go=(query:string,guide=false)=>{setAction((guide?'guide:':'search:')+query);if(actualResults)setResults({query,guide});};
  (Alert as any).alert=(title:string,message:string,buttons?:any[])=>{if(buttons?.length)buttons.at(-1)?.onPress?.();else setAction(title+':'+message);};
- return <View style={{flex:1}}>{results?<HomeSearchResults key={results.query} embedded guide={results.guide} owner="fixture-owner" marketId="fixture-market" scope="fixture" query={results.query} offline={false} onClose={()=>setResults(undefined)} onEditSearch={()=>setResults(undefined)} onPhoto={()=>setAction("capture:library")} onSearch={go} onOpenGeneral={p=>setAction("product:"+p.id)} onOpenGeneralShop={p=>setAction("shop:"+p.business_id)}/>:<HomeSearchEntry owner="fixture-owner" marketId="fixture-market" offline={false} initialQuery="" history={history} photos={photos}
+ return <View style={{flex:1}}>{results?<HomeSearchResults key={results.query} embedded guide={results.guide} owner="fixture-owner" marketId="fixture-market" scope="fixture" query={results.query} offline={false} onClose={()=>{setEdit('');setResults(undefined);}} onEditSearch={()=>{setEdit(results.query);setResults(undefined);}} onMenuHome={()=>setAction('home')} onMenuMessages={()=>setAction('messages')} onPhoto={()=>setAction("capture:library")} onSearch={go} onOpenGeneral={p=>setAction("product:"+p.id)} onOpenGeneralShop={p=>setAction("shop:"+p.business_id)}/>:<HomeSearchEntry owner="fixture-owner" marketId="fixture-market" offline={false} initialQuery={edit} history={history} photos={photos}
   onBack={()=>setAction('back')} onSearch={q=>go(q)} onGuide={q=>go(q,true)} onCapture={()=>setAction('capture:library')}
   onPhoto={p=>setAction('photo:'+p.id)} onShop={p=>setAction('shop:'+p.business_id)} onProduct={p=>setAction('product:'+p.id)}
   onClearHistory={()=>{setHistory([]);setPhotos([]);setAction('cleared');}}

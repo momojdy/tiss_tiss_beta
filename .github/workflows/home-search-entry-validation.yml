@@ -3,7 +3,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/screens/Main/home/HomeSearchEntry.tsx'
+      - 'src/screens/Main/home/**'
+      - 'src/screens/Main/mainHomeScreen.tsx'
+      - 'src/lib/marketSearch.ts'
+      - 'docs/homepage/HOMEPAGE_UI_LOCK.json'
       - 'src/lib/homeSearchEntry.ts'
       - 'tests/home-search-entry*.test.cjs'
       - 'tests/fixtures/home-search-entry.tsx.txt'

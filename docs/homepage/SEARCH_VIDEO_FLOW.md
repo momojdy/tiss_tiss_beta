@@ -1,0 +1,32 @@
+# Search journey reference and UI lock — 2026-12-19
+
+Use the owner's 77.5-second screen recording (ScreenRecording_12-19-2026 02-10-33_1.mp4) as the interaction reference, not as a source of proprietary artwork, copy, branding, or exact visual styling. The Wantiss theme, Inter typography, existing navigation routes and CMS copy remain authoritative.
+
+## Recording timeline and implementation
+
+| Recording | Observed flow | Wantiss behavior |
+|---|---|---|
+| 0–12s | Home search, native keyboard, text + image history, expandable history, suggestions, category rankings and scrolling | Existing real search entry and direct library picker retained. Native entry focuses input; native voice shortcut explicitly guides keyboard dictation instead of claiming a speech engine. |
+| 13–16s | Guide suggestion opens results, article begins as a compact preview | Guide opens in the same results surface, with live results and product examples under the unchanged query. |
+| 17–27s | Expand, scroll article, see examples, tips, feedback, sharing, related questions; collapse | Independently scrollable article; fixed collapse and close controls; real product taps, existing feedback and accepted-friend sharing; collapse returns to preview. |
+| 28–42s | Preview and refinement row, select related term and adjust result filters | Related terms query the market RPC, retain original header, and All returns to original results; category/color/sales/newest/stock filters remain server-driven. |
+| 43–51s | Tap result search header, edit and submit a new query | Edit preserves preceding result state on cancel; new search returns to normal results. |
+| 52–70s | Switch product/shop/newest/content destinations, result cards and shop product rows | All, Products, Shops, New arrivals; real scoped storefront previews (up to three products), shop link and individual product links. No fabricated platform-specific campaign, livestream/content/video inventory or sales/social counters. |
+| 71–77s | More actions sheet, dismiss without changing results | Scoped Wantiss actions for available Home/Messages/Me/Cart destinations, guide share and feedback; cancel restores results. |
+
+## Backend contract
+
+- Existing `wantiss_market_search_v2` and `wantiss_general_shop_discover` are authenticated, market-scoped and catalogue-gated. Shop enrichment only accepts same-merchant, genuine catalogue results, uses four concurrent reads at most and degrades to a real representative when a read fails. Product examples and search rows use existing authorized cover media.
+- No database, payment, seller, stock, visibility, checkout, RLS or publication gate changes. No product imports or manufactured rankings. Sparse verified rankings retain honest discovery labels for recent catalogue items.
+- Read-only production smoke test: CA market, search 'tote' returned 24 matching products, one category facet, one matching shop, 30 eligible matching shop-preview products and 24 recent matches (bounded response sizes). Anonymous EXECUTE not granted for the search/shop/card functions. These counts are a point-in-time test, not a claim about every market.
+- Guide CMS remains editable in all five supported locales under the existing key. Voice shortcut uses keyboard dictation; there is no dedicated speech recognizer. Campaign, marketplace-specific content/video tabs, shareable guide deep links, and native-device acceptance remain separate work. Do not add inactive/fake buttons.
+
+## Owner-approved homepage lock
+
+`HOMEPAGE_UI_LOCK.json` records SHA-256 hashes for the existing homepage-only presentation components: feed, banners/popups, tab selector, bottom dock, search bar, carousel, teaser row and shared home styles/constant files. The existing search CI validates these hashes on homepage/search changes; this is a regression guard, not filesystem or branch protection. Changing a locked component requires explicit owner approval before updating its hash. Root Home screen changes in this task are limited to search state handoff and existing-route callbacks. All unrelated assets and UI are out of scope. Do not change any other owner-completed screen without confirmation.
+
+## Validation
+
+- 58 targeted Node tests passed, including the homepage protection test.
+- Actual exported search components mounted with isolated RPC fixtures and external traffic blocked at 320, 390, 430 px widths. Tested entry actions, compact rankings, typed search, direct gallery callback, guide preview/expand/collapse/close, refinement, product and shop navigation, list/grid, filter, and menu actions. Inspected rendered screenshots; fixtures deliberately use repeated licensed project test assets, not production catalogue photos.
+- Targeted ESLint reported no errors (existing warnings); TypeScript check passed. Browser tests are not proof of native iOS or Android keyboard, library, sharing or device behavior. Native verification and the live deployed app's authentication/media/feedback write path must still be completed before declaring full production readiness.

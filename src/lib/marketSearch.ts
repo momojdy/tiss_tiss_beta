@@ -54,3 +54,25 @@ export async function readMarketSuggestions(marketId:string,query:string,signal:
  }
  return terms;
 }
+
+/** Shop previews are scoped to the same authorized storefront API as opening the shop.
+ * Keep the matching representative, then add only genuine matching products. A failed
+ * enrichment never removes a valid shop or supplies fake thumbnails. */
+export async function readMarketShopExamples(marketId:string,query:string,representatives:readonly GeneralProduct[],signal:AbortSignal,filters:MarketSearchFilters){
+ const rows:Record<string,GeneralProduct[]>={};
+ for(let i=0;i<representatives.length&&!signal.aborted;i+=4){
+  await Promise.all(representatives.slice(i,i+4).map(async representative=>{
+   const {data,error}=await supabase.rpc('wantiss_general_shop_discover',{p_market_id:marketId,p_business_id:representative.business_id,p_query:query,p_sort:filters.sort==='newest'?'newest':'recommended',p_filter:filters.recent?'new':'all',p_day:null,p_offset:0}).abortSignal(signal);
+   if(signal.aborted||error||!Array.isArray(data?.products))return;
+   const unique=new Set([representative.id]);
+   rows[representative.business_id]=[representative,...data.products.filter((p:GeneralProduct)=>{
+    if(!p?.id||p.business_id!==representative.business_id||unique.has(p.id)||!Array.isArray(p.skus)||!Number.isFinite(p.price_minor)||filters.category&&p.category!==filters.category)return false;
+    if(filters.stock||filters.color){
+     if(!p.skus.some(s=>(!filters.stock||s.available)&&(!filters.color||Object.entries(s.option_values??{}).some(([k,v])=>['color','colour','couleur','koulè','颜色','色','cor'].includes(k.toLowerCase())&&v===filters.color))))return false;
+    }
+    unique.add(p.id);return true;
+   }).slice(0,2)];
+  }).map(request=>request.catch(()=>{})));
+ }
+ return rows;
+}

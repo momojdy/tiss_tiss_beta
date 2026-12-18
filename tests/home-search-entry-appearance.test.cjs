@@ -32,7 +32,7 @@ test('compact search has a photo-first borderless chart, one-line terms and no h
  const suggested=nodes.find(n=>n.type==='Text'&&n.props.children===page.suggestions[0]);assert.equal(suggested.props.numberOfLines,1);assert.equal(suggested.props.ellipsizeMode,'tail');
  for(const text of nodes.filter(n=>n.type==='Text'))assert.ok(!['600','700','800','900','bold'].includes(style(text.props.style).fontWeight),'no bold search typography');
  const float=style(rankings.props.style);assert.equal(float.position,'absolute');assert.equal(float.left,12);assert.ok(float.minHeight<40);assert.equal(float.width,undefined);assert.ok(style(list(nodes).props.contentContainerStyle).paddingBottom>float.minHeight);
- assert.equal(nodes.some(x=>/feedback|microphone|voice search/i.test(String(x.props.accessibilityLabel??''))),false);
+ assert.ok(byLabel(nodes,'Voice search'));assert.equal(nodes.some(x=>/feedback/i.test(String(x.props.accessibilityLabel??''))),false);
  assert.ok(nodes.some(x=>x.type==='Image'&&x.props.source?.uri==='https://fixture.invalid/real-cover.jpg'));
 });
 test('floating ranking visibility hides and restores live board without disabling search and persists owner preference',()=>{
@@ -108,7 +108,7 @@ test('market search migration preserves scoped catalogue visibility and reads re
  assert.match(sql,/security invoker set search_path=''/);
  assert.match(sql,/revoke all on function public.wantiss_market_search_v2.*from public,anon,authenticated,service_role/);
  const results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
- assert.match(results,/onPreferencesChange/);assert.match(results,/readMarketSearch\(marketId,query,operation.signal/);
+ assert.match(results,/onPreferencesChange/);assert.match(results,/readMarketSearch\(marketId,effectiveQuery,operation.signal/);
 });
 
 test('exact repetitive catalogue titles are expanded only with genuine broader hits',async()=>{
@@ -122,10 +122,16 @@ test('exact repetitive catalogue titles are expanded only with genuine broader h
  assert.ok(terms.includes('Canvas tote bag'));assert.ok(terms.includes('Tote Bags'));assert.ok(terms.includes('Mini tote'));assert.ok(!terms.includes('Woven tote bag'));assert.ok(partial.length>=2);
  assert.deepEqual(await mod.exports.readMarketSuggestions('market','Nonexistent phrase',signal),[]);
 });
-test('editorial guide opens above the results controls and collapses completely; no heavy guide or search weights',()=>{
+test('editorial guide previews, expands, collapses back and closes; no heavy guide or search weights',()=>{
  const guide=fs.readFileSync('src/screens/Main/home/HomeShoppingGuide.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8'),cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8');
- assert.match(guide,/if\(!expanded\)return null/);assert.match(guide,/testID="shopping-guide-example"/);assert.match(results,/<ShoppingGuide[\s\S]*?expanded onToggle=\{\(\)=>changeGuide\(false\)\}[\s\S]*?\{resultsControls\}/);
+ assert.match(guide,/if\(!expanded\)return <View/);assert.match(guide,/testID="shopping-guide-example"/);assert.match(results,/<ShoppingGuide[\s\S]*?expanded=\{guideMode==='expanded'\}[\s\S]*?\{resultsControls\}/);
+ assert.match(results,/changeGuide\('preview'\)/);assert.match(results,/changeGuide\('closed'\)/);assert.match(results,/effectiveQuery=refinement\?\?query/);
  assert.doesNotMatch(guide+results+cards,/fontWeight:\s*['"](?:600|700|800|900|bold)['"]/);
  assert.match(cards,/aspectRatio:1,borderRadius:6/);
  assert.doesNotMatch(results,/row\.category,row\.merchant_name/);
+});
+
+test('owner-approved homepage presentation stays locked during search changes',()=>{
+ const crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('docs/homepage/HOMEPAGE_UI_LOCK.json','utf8'));
+ for(const [file,expected] of Object.entries(manifest))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),expected,'Protected homepage: '+file+' — explicit owner authorization is required before updating the lock');
 });

@@ -35,24 +35,32 @@ function MiniProduct({product,marketId,onPress,c,copy}:{product:GeneralProduct;m
   <Image source={{uri:cover}} contentFit="cover" recyclingKey={product.id} style={{width:'100%',aspectRatio:1,borderRadius:6,backgroundColor:c.soft}}/>
  </Pressable>;
 }
-export function ShoppingGuide({copy,query,dark,marketId,products,onProduct,onSearch,related,expanded,onToggle,onClose,onShare,onFeedback}:{copy:GuideCopy;query:string;dark:boolean;marketId?:string;products:GeneralProduct[];onProduct?:(p:GeneralProduct)=>void;onSearch?:(q:string)=>void;related:string[];expanded:boolean;onToggle:()=>void;onClose:()=>void;onShare:()=>void;onFeedback:(helpful?:boolean)=>void}){
+export function ShoppingGuide({copy,query,dark,marketId,products,onProduct,onSearch,related,expanded,hideFooter=false,onRefine,onToggle,onClose,onShare,onFeedback}:{copy:GuideCopy;query:string;dark:boolean;marketId?:string;products:GeneralProduct[];onProduct?:(p:GeneralProduct)=>void;onSearch?:(q:string)=>void;related:string[];expanded:boolean;hideFooter?:boolean;onRefine?:(q:string)=>void;onToggle:()=>void;onClose:()=>void;onShare:()=>void;onFeedback:(helpful?:boolean)=>void}){
  const c=palette(dark);
  const visible=products.filter(p=>p.skus.some(s=>s.available));
  const groups=[visible.slice(0,3),visible.slice(3,6)];
  const action=(label:string,icon:React.ComponentProps<typeof Feather>['name'],press:()=>void)=><Pressable accessibilityRole="button" accessibilityLabel={label} onPress={press} style={{flexDirection:'row',gap:5,alignItems:'center',minHeight:34,paddingHorizontal:8,borderWidth:.5,borderColor:c.line,borderRadius:7}}><Feather name={icon} color={c.muted} size={15}/><Text style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400',color:c.ink}}>{label}</Text></Pressable>;
- const term=(label:string)=><Text accessibilityRole="link" onPress={()=>onSearch?.(label)} style={{color:c.accent,fontWeight:'400'}}>{label}</Text>;
- if(!expanded)return null;
- return <View testID="wantiss-shopping-guide" style={{backgroundColor:c.card,borderRadius:9,paddingHorizontal:14,paddingTop:13,paddingBottom:5,gap:16}}>
+ const term=(label:string)=><Text accessibilityRole="link" onPress={()=>onRefine?.(label)} style={{color:c.accent,fontWeight:'400'}}>{label}</Text>;
+ const footer=<View style={{flexDirection:'row',alignItems:'center',minHeight:34}}>
+   <View style={{width:36}}/><Pressable testID="guide-expand-collapse" accessibilityRole="button" accessibilityLabel={expanded?copy.collapse:copy.expand} onPress={onToggle} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:4,minHeight:34}}><Text style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400',color:c.muted}}>{expanded?copy.collapse:copy.expand}</Text><Feather name={expanded?'chevron-up':'chevron-down'} color={c.muted} size={14}/></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={copy.close} onPress={onClose} style={{width:36,minHeight:34,alignItems:'center',justifyContent:'center'}}><Feather name="x" size={17} color={c.muted}/></Pressable>
+  </View>;
+ if(!expanded)return <View testID="wantiss-shopping-guide" accessibilityLabel={copy.title+" · "+query} style={{backgroundColor:c.card,borderRadius:9,paddingHorizontal:12,paddingTop:9,gap:7}}>
+  <View style={{flexDirection:'row',alignItems:'center',gap:5}}><Feather name="book-open" size={14} color={c.accent}/><Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted}}>{copy.title}</Text></View>
+  <Text numberOfLines={2} style={[bodyStyle,{color:c.ink}]}>{copy.intro}</Text>
+  {marketId&&onProduct&&groups[0].length>0?<View style={{flexDirection:'row',gap:6}}>{groups[0].map(product=><MiniProduct key={product.id} product={product} marketId={marketId} c={c} copy={copy} onPress={()=>onProduct(product)}/>)}</View>:null}
+  {footer}
+ </View>;
+ return <View testID="wantiss-shopping-guide" accessibilityLabel={copy.title+" · "+query} style={{backgroundColor:c.card,borderRadius:9,paddingHorizontal:14,paddingTop:13,paddingBottom:5,gap:16}}>
   <View style={{gap:7}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Feather name="book-open" size={14} color={c.accent}/><Text style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400',color:c.muted}}>{copy.title}</Text></View>
-   <Text accessibilityRole="header" style={{fontFamily:F_INTER,fontSize:15,fontWeight:'400',lineHeight:21,color:c.ink}}>{query}</Text>
    <Text style={[bodyStyle,{color:c.ink}]}>{copy.intro}</Text>
   </View>
   {([[copy.findTitle,copy.findBody,'search'],[copy.chooseTitle,copy.chooseBody,'check-circle'],[copy.orderTitle,copy.orderBody,'shopping-bag']] as const).map(([title,body,icon],index)=><View key={icon} style={{gap:8}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Feather name={icon} color={c.accent} size={15}/><Text style={{fontFamily:F_INTER,fontSize:13.5,fontWeight:'500',lineHeight:19,color:c.ink,flex:1}}>{title}</Text></View>
-    <View style={{borderLeftWidth:1,borderLeftColor:c.line,paddingLeft:10,marginLeft:7,gap:10}}>
+    <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Feather name={icon} color={c.accent} size={15}/><Text style={{fontFamily:F_INTER,fontSize:12.5,fontWeight:'500',lineHeight:19,color:c.ink,flex:1}}>{title}</Text></View>
+    <View style={{paddingLeft:10,marginLeft:7,gap:8}}>
      <Text style={[bodyStyle,{color:c.ink}]}>{body}</Text>
-     {index===0&&onSearch&&related.length>0?<Text style={[bodyStyle,{color:c.muted}]}>{related.slice(0,3).map((label,i)=><React.Fragment key={label}>{i?'  ·  ':''}{term(label)}</React.Fragment>)}</Text>:null}
+     {index===0&&onRefine&&related.length>0?<Text style={[bodyStyle,{color:c.muted}]}>{related.slice(0,3).map((label,i)=><React.Fragment key={label}>{i?'  ·  ':''}{term(label)}</React.Fragment>)}</Text>:null}
      {index<2&&marketId&&onProduct&&groups[index].length>0?<View style={{flexDirection:'row',gap:6}}>{groups[index].map(product=><MiniProduct key={product.id} product={product} marketId={marketId} c={c} copy={copy} onPress={()=>onProduct(product)}/>)}</View>:null}
     </View>
    </View>)}
@@ -62,10 +70,7 @@ export function ShoppingGuide({copy,query,dark,marketId,products,onProduct,onSea
   </View>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:6,justifyContent:'space-between'}}>{action(copy.share,'share-2',onShare)}{action(copy.helpful,'thumbs-up',()=>onFeedback(true))}{action(copy.notHelpful,'thumbs-down',()=>onFeedback(false))}</View>
   {related.length>0&&onSearch?<View style={{gap:8}}><Text style={{fontFamily:F_INTER,fontWeight:'400',fontSize:13,color:c.ink}}>{copy.more}</Text><View style={{alignItems:'flex-start',gap:6}}>{related.slice(0,5).map(label=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={()=>onSearch(label)} style={{backgroundColor:c.soft,borderRadius:6,paddingVertical:8,paddingHorizontal:10,maxWidth:'100%'}}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',color:c.ink}}>{label}</Text></Pressable>)}</View></View>:null}
-  <View style={{flexDirection:'row',alignItems:'center',minHeight:42,borderTopWidth:.5,borderTopColor:c.line}}>
-   <View style={{width:36}}/><Pressable accessibilityRole="button" accessibilityLabel={copy.collapse} onPress={onToggle} style={{flex:1,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:5,minHeight:42}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted}}>{copy.collapse}</Text><Feather name="chevron-up" color={c.muted} size={14}/></Pressable>
-   <Pressable accessibilityRole="button" accessibilityLabel={copy.close} onPress={onClose} style={{width:36,minHeight:42,alignItems:'center',justifyContent:'center'}}><Feather name="x" size={18} color={c.muted}/></Pressable>
-  </View>
+  {!hideFooter?footer:null}
  </View>;
 }
 
