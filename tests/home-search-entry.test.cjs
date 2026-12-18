@@ -64,3 +64,66 @@ test('empty departments stay empty rather than importing products from another c
  const page=await api.readSearchBoardPage('m','empty','best_selling',null,new AbortController().signal);
  assert.deepEqual(page.entries,[]);assert.equal(page.next,null);assert.ok(calls.every(p=>p.p_department_id==='empty'));
 });
+
+function loadPhotoPicker(launch){
+ const m={exports:{}};
+ new Function('require','module','exports',ts.transpileModule(read('src/lib/homeSearchPhotoPicker.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText)(id=>{
+  assert.equal(id,'expo-image-picker');return {launchImageLibraryAsync:launch};
+ },m,m.exports);
+ return m.exports.createHomeSearchPhotoPicker;
+}
+test('image action launches native library synchronously, only a selected photo opens results',async()=>{
+ const selected=[],errors=[],calls=[];let resolve;
+ const create=loadPhotoPicker(options=>{calls.push(options);return new Promise(r=>resolve=r);});
+ const picker=create(),asset={uri:'file:///chosen.jpg',width:400,height:400};
+ const done=picker.open(photo=>selected.push(photo),()=>errors.push('error'));
+ assert.deepEqual(calls,[{mediaTypes:['images'],allowsMultipleSelection:false}]);
+ assert.deepEqual(selected,[]);
+ await picker.open(photo=>selected.push(photo),()=>errors.push('error'));assert.equal(calls.length,1);
+ resolve({canceled:true,assets:null});await done;assert.deepEqual(selected,[]);assert.deepEqual(errors,[]);
+ const chosen=picker.open(photo=>selected.push(photo),()=>errors.push('error'));
+ resolve({canceled:false,assets:[asset]});await chosen;assert.deepEqual(selected,[asset]);
+});
+test('stale gallery selections do not navigate after scope changes; web can reopen after silent cancel',async()=>{
+ const callbacks=[],selected=[],errors=[];
+ const create=loadPhotoPicker(()=>new Promise(resolve=>callbacks.push(resolve)));
+ const picker=create(true),asset={uri:'file:///photo.jpg'};
+ const first=picker.open(a=>selected.push(a),()=>errors.push('error'));
+ const second=picker.open(a=>selected.push(a),()=>errors.push('error'));
+ callbacks[0]({canceled:false,assets:[asset]});await first;assert.equal(selected.length,0);
+ picker.invalidate();callbacks[1]({canceled:false,assets:[asset]});await second;assert.equal(selected.length,0);
+ const failing=loadPhotoPicker(()=>Promise.reject(Error('picker')) )();
+ await failing.open(a=>selected.push(a),()=>errors.push('error'));assert.deepEqual(errors,['error']);
+});
+test('home and entry gallery actions use direct picker and selected photo goes through existing visual search',()=>{
+ assert.match(entry,/props\.onCapture\(\)/);assert.match(home,/onCapture=\{openSearchLibrary\}/);assert.match(home,/onCamera=\{openSearchLibrary\}/);
+ assert.match(home,/asset=>setCapture\(\{scope:searchScope,mode:'photo',initialAsset:asset\}\)/);
+ assert.match(home,/initialAsset=\{capture.initialAsset\}/);assert.match(capture,/void run\(\(\)=>searchPhoto\(initialAsset\)\)/);
+ assert.match(capture,/listingPhotoSignature\(uri\)/);assert.match(capture,/findGeneralPhoto\(marketId,image.base64\)/);
+ assert.doesNotMatch(capture,/initialSource|setTimeout\(\(\)=>\{if\(alive.current&&!initialHandled.current\)/);
+});
+
+test('selected native image is processed once without reopening the picker; visual search and photo history still run',async()=>{
+ const React=require('react'),effects=[],calls=[];
+ const hooks={...React,useRef:current=>({current}),useState:initial=>[initial,()=>{}],useEffect:effect=>effects.push(effect)};
+ const modules={
+  react:hooks,'react-native':{ActivityIndicator:'ActivityIndicator',Modal:'Modal',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text'},
+  'expo-camera':{Camera:{},CameraView:'CameraView',useCameraPermissions:()=>[null,()=>{}]},
+  'expo-image-picker':{launchImageLibraryAsync:()=>{calls.push('unexpected library');throw Error('picker reopened');}},
+  'expo-image-manipulator':{SaveFormat:{JPEG:'jpeg'},manipulateAsync:async uri=>{calls.push(['resize',uri]);return {base64:'/9j/AA=='}}},
+  '../../../lib/generalCommerce':{findGeneralPhoto:async(market,jpeg)=>{calls.push(['visual',market,jpeg]);return {products:[],indexPending:false}}},
+  './GeneralShopping':{GeneralProductGrid:'Grid'},'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+  '../../../lib/GoodiesDiscoveryCards':{GoodiesDiscoveryCards:'Cards'},'../../../lib/homeGoodiesDiscovery':{},
+  '../../../lib/homeListingLookup':{listingPhotoSignature:async uri=>{calls.push(['signature',uri]);return 'verified-signature'},readHomeListingLookup:async(market,value)=>{calls.push(['lookup',market,value]);return {entries:[],serverTime:new Date().toISOString(),validUntil:new Date(Date.now()+60000).toISOString()}}},
+  './HomeContentContext':{useHome:()=>({copy:{}})},'./homeConstants':{MAGENTA:'pink'},
+  '../../../shared/appearance/useAppearance':{useMainAppearance:()=>({dark:false})},'../../../shared/appearance/mainStyles':{MAIN_DARK:{}}
+ };
+ const mod={exports:{}};new Function('require','module','exports',ts.transpileModule(capture,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText)(id=>{assert.ok(id in modules,id);return modules[id]},mod,mod.exports);
+ mod.exports.HomeSearchCapture({mode:'photo',marketId:'market',offline:false,embedded:true,initialAsset:{uri:'file:///chosen.jpg',width:400,height:400},onClose:()=>{},onOpenGeneral:()=>{},onRememberPhoto:jpeg=>calls.push(['remember',jpeg])});
+ const cleanups=effects.map(effect=>effect());await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls.filter(c=>c[0]==='visual'),[['visual','market','/9j/AA==']]);
+ assert.deepEqual(calls.filter(c=>c[0]==='remember'),[['remember','/9j/AA==']]);
+ assert.deepEqual(calls.filter(c=>c[0]==='lookup'),[['lookup','market',{mode:'image',value:'verified-signature'}]]);
+ assert.equal(calls.includes('unexpected library'),false);
+ cleanups.filter(c=>typeof c==='function').forEach(c=>c());
+});

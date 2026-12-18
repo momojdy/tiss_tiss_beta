@@ -15,9 +15,9 @@ import { MAGENTA } from './homeConstants';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
-type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;embedded?:boolean;initialSource?:'library';initialPhoto?:string;onRememberPhoto?:(jpeg:string)=>void;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
+type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;embedded?:boolean;initialAsset?:ImagePicker.ImagePickerAsset;initialPhoto?:string;onRememberPhoto?:(jpeg:string)=>void;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
 
-export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialSource,initialPhoto,onRememberPhoto,onClose,onOpen,onOpenGeneral}:Props){
+export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialAsset,initialPhoto,onRememberPhoto,onClose,onOpen,onOpenGeneral}:Props){
   const {copy}=useHome();
   const {dark}=useMainAppearance();
   const tint=dark?MAIN_DARK.accent:MAGENTA;
@@ -73,57 +73,61 @@ export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialS
     if(!value){setNotice('Use a verified Wantiss listing QR code or a supported barcode.');return;}
     void run(()=>lookup(value));
   };
+  const searchPhoto=async(asset:ImagePicker.ImagePickerAsset)=>{
+    const uri=asset.uri;
+    const original=async()=>{try{const signature=await listingPhotoSignature(uri);if(alive.current)await lookup({mode:'image',value:signature});}catch{if(alive.current&&!onOpenGeneral)setNotice('This photo could not be read. Try again.');}};
+    const general=async()=>{
+      if(!onOpenGeneral||!marketId)return;
+      try{
+        const resize=asset.width>=asset.height?{width:Math.min(768,asset.width)}:{height:Math.min(768,asset.height)};
+        const image=await ImageManipulator.manipulateAsync(uri,[{resize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.78,base64:true});
+        if(!image.base64||image.base64.length>690000)throw Error('IMAGE_SIZE');
+        const result=await findGeneralPhoto(marketId,image.base64);
+        if(alive.current){
+          setVisual(result);
+          if(onRememberPhoto){
+            if(image.base64.length<=340000)onRememberPhoto(image.base64);
+            else try{
+              const smallResize=asset.width>=asset.height?{width:Math.min(384,asset.width)}:{height:Math.min(384,asset.height)};
+              const small=await ImageManipulator.manipulateAsync(uri,[{resize:smallResize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.67,base64:true});
+              if(alive.current&&small.base64&&small.base64.length<=340000)onRememberPhoto(small.base64);
+            }catch{/* History retention must not turn successful visual search into an error. */}
+          }
+        }
+      }catch{if(alive.current)setVisualError(true);}
+    };
+    await Promise.allSettled([original(),general()]);
+  };
   const take=(camera:boolean)=>void run(async()=>{
-    const grant=camera?await ImagePicker.requestCameraPermissionsAsync():await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if(!grant.granted){setNotice(camera?'Camera permission is required.':'Photo library permission is required.');return;}
+    if(camera){
+      const grant=await ImagePicker.requestCameraPermissionsAsync();
+      if(!grant.granted){setNotice('Camera permission is required.');return;}
+    }
     const chosen=await (camera?ImagePicker.launchCameraAsync:ImagePicker.launchImageLibraryAsync)({mediaTypes:['images'],allowsMultipleSelection:false});
-    const uri=chosen.assets?.[0]?.uri;
-    if(chosen.canceled||!uri||!alive.current)return;
+    const asset=chosen.assets?.[0],uri=asset?.uri;
+    if(chosen.canceled||!asset||!uri||!alive.current)return;
     if(mode==='scan'){
       const codes=await Camera.scanFromURLAsync(uri,['qr','ean13','ean8','upc_a','upc_e','code128','code39']);
       const values=codes.map(code=>parseListingScan(code.type,code.data)).filter((value):value is ListingLookup=>!!value);
       if(values.length!==1){setNotice('Choose a photo with one supported listing code.');return;}
       await lookup(values[0]);
-    }else{
-      const original=async()=>{try{const signature=await listingPhotoSignature(uri);if(alive.current)await lookup({mode:'image',value:signature});}catch{if(alive.current&&!onOpenGeneral)setNotice('This photo could not be read. Try again.');}};
-      const general=async()=>{
-        if(!onOpenGeneral||!marketId)return;
-        try{
-          const asset=chosen.assets[0];
-          const resize=asset.width>=asset.height?{width:Math.min(768,asset.width)}:{height:Math.min(768,asset.height)};
-          const image=await ImageManipulator.manipulateAsync(uri,[{resize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.78,base64:true});
-          if(!image.base64||image.base64.length>690000)throw Error('IMAGE_SIZE');
-          const result=await findGeneralPhoto(marketId,image.base64);
-          if(alive.current){
-            setVisual(result);
-            if(onRememberPhoto){
-              if(image.base64.length<=340000)onRememberPhoto(image.base64);
-              else try{
-                const smallResize=asset.width>=asset.height?{width:Math.min(384,asset.width)}:{height:Math.min(384,asset.height)};
-                const small=await ImageManipulator.manipulateAsync(uri,[{resize:smallResize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.67,base64:true});
-                if(alive.current&&small.base64&&small.base64.length<=340000)onRememberPhoto(small.base64);
-              }catch{/* History retention must not turn successful visual search into an error. */}
-            }
-          }
-        }catch{if(alive.current)setVisualError(true);}
-      };
-      await Promise.allSettled([original(),general()]);
-    }
+    }else await searchPhoto(asset);
   });
 
   // A repeated photo search sends only the explicitly selected image, never
-  // the rest of the user's local history. Opening Add photo launches the picker.
+  // the rest of the user's local history. A fresh photo is already selected
+  // by the system picker before this results screen mounts.
   const initialHandled=useRef(false);
   useEffect(()=>{
     if(initialHandled.current||mode!=='photo'||!marketId||offline)return;
     if(initialPhoto){
       initialHandled.current=true;
       void run(async()=>{try{const result=await findGeneralPhoto(marketId,initialPhoto);if(alive.current){setVisual(result);onRememberPhoto?.(initialPhoto);}}catch{if(alive.current)setVisualError(true);}});
-    }else if(initialSource==='library'){
-      const timer=setTimeout(()=>{if(alive.current&&!initialHandled.current){initialHandled.current=true;take(false);}},350);
-      return()=>clearTimeout(timer);
+    }else if(initialAsset){
+      initialHandled.current=true;
+      void run(()=>searchPhoto(initialAsset));
     }
-  },[mode,marketId,offline,initialPhoto,initialSource]);
+  },[mode,marketId,offline,initialPhoto,initialAsset]);
   const button=(label:string,onPress:()=>void)=><Pressable accessibilityRole="button" disabled={busy||offline||!marketId}
     onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'600'}}>{label}</Text></Pressable>;
   const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>

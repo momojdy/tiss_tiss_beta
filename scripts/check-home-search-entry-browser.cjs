@@ -24,7 +24,7 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
    await p.screenshot({path:path.join(out,'search-initial-'+width+'.png')});
    await button('Show more').tap();await text('Everyday clothes');await button('Show less').tap();
    await p.getByRole('button',{name:'Search with a photo',exact:true}).last().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='photo:photo-fixture');
-   assert.equal(await p.getByTestId('home-search-entry-add-photo').count(),0);await button('Search with a photo').first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='capture:options');
+   assert.equal(await p.getByTestId('home-search-entry-add-photo').count(),0);await button('Search with a photo').first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='capture:library');
    await button('Shopping guide Canvas shoes').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='guide:Canvas shoes');
    await button('Refresh suggestions').tap();await text('Lightweight trainers');
    await button('Hide suggestions').tap();assert.equal(await p.getByText('Lightweight trainers',{exact:true}).count(),0);

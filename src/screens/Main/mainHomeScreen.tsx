@@ -26,6 +26,8 @@ import { ConnectedMarketEntry as MarketEntryNotice } from './home/ConnectedMarke
 import type { LoginMarketContext } from './home/MarketSelection';
 import { useHomeSearchHistory } from '../../lib/homeSearchHistory';
 import { HomeSearchCapture } from './home/HomeSearchCapture';
+import {createHomeSearchPhotoPicker} from '../../lib/homeSearchPhotoPicker';
+import type {ImagePickerAsset} from 'expo-image-picker';
 import { HomeSearchEntry } from './home/HomeSearchEntry';
 import type {GeneralProduct} from '../../lib/generalCommerce';
 import { useHomeSearchPhotos,type SearchPhoto } from '../../lib/homeSearchEntry';
@@ -81,7 +83,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const channelController=useChannelContent(channel,{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline,navigationRevision:order});
   const marketId=loginMarket?.status==='ready'?loginMarket.marketId:undefined;
   const searchScope=JSON.stringify([scope,marketId]);
-  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';source?:'library';initialPhoto?:string}>();
+  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';initialAsset?:ImagePickerAsset;initialPhoto?:string}>();
   const [searchEntry,setSearchEntry]=useState<{scope:string;query:string}>();
   const [search,setSearch]=useState<{scope:string;query:string;guide?:boolean}>();
   const generalFeedPager=useRef<(()=>void)|null>(null);
@@ -98,6 +100,16 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const openGeneralCart=generalReady?()=>openGeneral({kind:'cart'}):undefined;
   const openGeneralShowcase=generalReady?()=>openGeneral({kind:'showcase'}):undefined;
   const searchOwner=addressBookOwner??goodiesEntryOwner;
+  const [photoPicker]=useState(()=>createHomeSearchPhotoPicker(Platform.OS==='web'));
+  const showingMe=!!renderMe;
+  useLayoutEffect(()=>()=>photoPicker.invalidate(),[photoPicker,searchScope,searchOwner,searchEntry,search,capture,offline,preview.enabled,showingMe]);
+  const openSearchLibrary=()=>{
+    if(offline||!marketId){Alert.alert('Search with a photo',offline?'Reconnect to search.':'Choose a shopping country to search.');return;}
+    void photoPicker.open(
+      asset=>setCapture({scope:searchScope,mode:'photo',initialAsset:asset}),
+      ()=>Alert.alert('Search with a photo','Could not open your photo library. Try again.')
+    );
+  };
   const {history,record,clear,remove}=useHomeSearchHistory(searchOwner);
   const photoHistory=useHomeSearchPhotos(searchOwner);
   const openSearchEntry=(query='')=>{clearTimeout(searchTransition.current);searchReturn.current=undefined;setSearch(undefined);setCapture(undefined);setSearchEntry({scope:searchScope,query});};
@@ -171,7 +183,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <View pointerEvents="box-none" style={{marginHorizontal:12}}>
     <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])} onOpen={preview.enabled?undefined:()=>openSearchEntry()} onSearch={preview.enabled?preview.searchResults:openSearch} marketId={preview.enabled||offline?undefined:marketId}
       history={preview.enabled?undefined:history} onClearHistory={clear}
-      onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={()=>setCapture({scope:searchScope,mode:'photo'})}/>
+      onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={openSearchLibrary}/>
     </View>
     {homeDesignPreviewAvailable()&&!preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     </View>
@@ -216,15 +228,15 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
     {entryActive||resultsActive||captureActive?<Modal visible animationType="slide" onRequestClose={closeSearch}>
-     {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.source??'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}
-      initialSource={capture.source} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}
+     {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.initialAsset?'selected':'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}
+      initialAsset={capture.initialAsset} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}
       onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
       resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded guide={search.guide} query={search.query} marketId={marketId}
        offline={offline} scope={scope} onClose={closeSearch} onEditSearch={()=>openSearchEntry(search.query)} onOpen={searchGoodies} onOpenStayz={searchStayz}
        onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
       entryActive&&searchEntry?<HomeSearchEntry key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}
        initialQuery={searchEntry.query} history={history} photos={photoHistory.photos} onBack={closeSearch} onSearch={openSearch} onGuide={query=>openSearch(query,true)}
-       onCapture={source=>setCapture({scope:searchScope,mode:'photo',source:source==='library'?'library':undefined})}
+       onCapture={openSearchLibrary}
        onPhoto={replayPhoto} onProduct={searchProduct} onShop={product=>searchProduct(product,'shop')} onClearHistory={()=>{clear();photoHistory.clear();}} onRemoveText={remove} onRemovePhoto={photoHistory.remove}/>:null}
     </Modal>:null}
     </>}

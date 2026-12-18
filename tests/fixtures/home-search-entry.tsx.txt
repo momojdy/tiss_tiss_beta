@@ -31,7 +31,7 @@ function Fixture(){
  const [action,setAction]=useState('');
  (Alert as any).alert=(title:string,message:string,buttons?:any[])=>{if(buttons?.length)buttons.at(-1)?.onPress?.();else setAction(title+':'+message);};
  return <View style={{flex:1}}><HomeSearchEntry owner="fixture-owner" marketId="fixture-market" offline={false} initialQuery="" history={history} photos={photos}
-  onBack={()=>setAction('back')} onSearch={q=>setAction('search:'+q)} onGuide={q=>setAction('guide:'+q)} onCapture={source=>setAction('capture:'+source)}
+  onBack={()=>setAction('back')} onSearch={q=>setAction('search:'+q)} onGuide={q=>setAction('guide:'+q)} onCapture={()=>setAction('capture:library')}
   onPhoto={p=>setAction('photo:'+p.id)} onShop={p=>setAction('shop:'+p.business_id)} onProduct={p=>setAction('product:'+p.id)}
   onClearHistory={()=>{setHistory([]);setPhotos([]);setAction('cleared');}}
   onRemoveText={q=>setHistory(old=>old.filter(x=>x!==q))} onRemovePhoto={id=>setPhotos(old=>old.filter(x=>x.id!==id))}/>

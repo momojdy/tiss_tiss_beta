@@ -26,7 +26,7 @@ const metricNames={
  ht:{popular:'Popilè',best_selling:'Pi bon lavant',most_saved:'Pi plis anrejistre',top_rated:'Pi byen note',repeat_purchases:'Acha repete',newest:'Dènye pwodwi',top_shops:'Pi bon boutik'},
 };
 type Props={owner?:string;marketId?:string;offline:boolean;initialQuery:string;history:readonly string[];photos:readonly SearchPhoto[];
- onBack:()=>void;onSearch:(query:string)=>void;onGuide:(query:string)=>void;onCapture:(source:'options'|'library')=>void;onPhoto:(photo:SearchPhoto)=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;
+ onBack:()=>void;onSearch:(query:string)=>void;onGuide:(query:string)=>void;onCapture:()=>void;onPhoto:(photo:SearchPhoto)=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;
  onClearHistory:()=>void;onRemoveText:(query:string)=>void;onRemovePhoto:(id:string)=>void};
 type Palette={background:string;surface:string;soft:string;ink:string;muted:string;line:string;accent:string;rank:string;rankWash:string;board:string};
 const palette=(dark:boolean):Palette=>dark?{background:MAIN_DARK.background,surface:MAIN_DARK.surface,soft:MAIN_DARK.raised,ink:MAIN_DARK.ink,muted:MAIN_DARK.muted,line:MAIN_DARK.line,accent:MAIN_DARK.accent,rank:'#E9BF82',rankWash:'#403329',board:'#1D1821'}:{background:'#fff',surface:'#fff',soft:'#F2F1F3',ink:'#26212A',muted:'#76727B',line:'#E7E4E8',accent:MAGENTA,rank:'#79572D',rankWash:'#F5E9D6',board:'#F8F7F9'};
@@ -144,7 +144,7 @@ export function HomeSearchEntry(props:Props){
    <View style={[s.field,{backgroundColor:c.soft}]}>
     <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" maxLength={HOME_QUERY_LIMIT} onSubmitEditing={submitInput} style={[s.input,{color:c.ink}]}/>
     {!!query?<ButtonIcon name="x" label={t.remove} color={c.muted} size={16} onPress={()=>{setQuery('');input.current?.focus();}}/>:null}
-    <ButtonIcon name="image" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture('options');}}/>
+    <ButtonIcon name="image" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture();}}/>
     <View style={[s.searchDivider,{backgroundColor:c.line}]}/>
     <Pressable accessibilityRole="button" testID="home-search-entry-submit" onPress={submitInput} style={s.submit}><Text style={[s.submitText,{color:c.accent}]}>{t.search}</Text></Pressable>
    </View>
