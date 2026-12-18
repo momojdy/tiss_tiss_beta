@@ -1,6 +1,7 @@
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useState, type ReactNode} from 'react';
 import {Image, Platform, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
+import {Image as CachedImage} from 'expo-image';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {formatPreviewPrice, formatShoppingPrice, getPreviewHomeOffer, type PreviewProduct} from './previewTypes';
@@ -16,13 +17,14 @@ export const colors = {
 const fallbackImage: ImageSourcePropType = require('../../../../assets/icon.png');
 
 /** All catalog assets are bundled. A final branded fallback keeps failed images usable. */
-export function PreviewImage({source, style, contentFit = 'cover', testID, accessibilityLabel, showSkeleton = false}: {
+export function PreviewImage({source, style, contentFit = 'cover', testID, accessibilityLabel, showSkeleton = false, priority = 'normal'}: {
   source: ImageSourcePropType;
   style?: StyleProp<ImageStyle>;
   contentFit?: 'cover' | 'contain' | 'stretch' | 'center';
   testID?: string;
   accessibilityLabel?: string;
   showSkeleton?: boolean;
+  priority?: 'low'|'normal'|'high';
 }) {
   const {styles: styles}=useTheme();
   const key = typeof source === 'number' ? String(source) : JSON.stringify(source);
@@ -37,11 +39,17 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   // Bundled RN Web images inject their intrinsic dimensions. A View owns layout
   // so aspect-ratio, flex and absolute-fill callers cannot inherit that height.
   return <View testID={testID} style={[styles.image, style as StyleProp<ViewStyle>]} onLayout={Platform.OS==='web'?undefined:event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous?.width===width&&previous?.height===height?previous:{width,height});}}>
+    {!useFallback && typeof source==='object' && !Array.isArray(source) && source?.uri?.startsWith('https://') ?
+      <CachedImage source={source} contentFit={contentFit==='stretch'?'fill':contentFit==='center'?'none':contentFit}
+        cachePolicy="memory" priority={priority} transition={0} recyclingKey={key}
+        accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
+        onLoad={()=>setLoaded(key)} onError={()=>{setFailed(key);setLoaded(key);}}
+        style={StyleSheet.absoluteFill}/> :
     <Image key={key+(useFallback?':fallback':'')} source={useFallback ? fallbackImage : source}
       resizeMode={useFallback ? 'contain' : contentFit}
       accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
       accessibilityIgnoresInvertColors
-      onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={Platform.OS==='web'?[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]:{position:'absolute',top:0,left:0,width:nativeFrame?.width??'100%',height:nativeFrame?.height??'100%'}} />
+      onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={Platform.OS==='web'?[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]:{position:'absolute',top:0,left:0,width:nativeFrame?.width??'100%',height:nativeFrame?.height??'100%'}} />}
     {pending?<View testID="preview-image-skeleton" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill,styles.imageSkeleton]}/>:null}
   </View>;
 }

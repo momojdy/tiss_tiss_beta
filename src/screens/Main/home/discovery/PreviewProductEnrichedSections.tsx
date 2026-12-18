@@ -48,7 +48,7 @@ export function PreviewSuggestedQuestions({questions,onAsk}: {questions:readonly
   </ScrollView>;
 }
 /** Dedicated descriptions win; gallery images are only the offline fallback. Keep original aspect ratios. */
-export function PreviewProductDetailImages({product}: {product:PreviewProduct}) {
+export function PreviewProductDetailImages({product,defer=false}: {product:PreviewProduct;defer?:boolean}) {
  const {styles:s}=useTheme();
   const sources=product.detailImages?.length?product.detailImages:product.images;
   const images=Array.from(new Map(sources.map(source=>[JSON.stringify(source),source])).values());
@@ -58,6 +58,7 @@ export function PreviewProductDetailImages({product}: {product:PreviewProduct}) 
     const width=asset?.width??0;
     const height=asset?.height??0;
     const ratio=width>0&&height>0?width/height:product.imageRatio>0?product.imageRatio:1;
+    if(defer)return <View key={index} style={{width:'100%',aspectRatio:ratio}}/>;
     return <PreviewImage key={index} testID={'preview-product-detail-image-'+index} source={source} contentFit="contain" style={{width:'100%',aspectRatio:ratio}} showSkeleton/>;
   })}</View>;
 }

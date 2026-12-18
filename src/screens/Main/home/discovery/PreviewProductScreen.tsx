@@ -50,6 +50,7 @@ type SelectionIntent = 'choose' | 'add' | 'buy';
 
 export type CatalogueProductBindings = {
   similar: CatalogueSimilarBindings;
+  sizeGuide?: React.ReactNode;
   community?: {rating:number|null;review_count:number;seller_rating:number|null;seller_rating_count:number};
   onCommunity?: (mode:'reviews'|'questions')=>void;
   shop: readonly PreviewProduct[];
@@ -244,6 +245,8 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const showMultiOffer = quote.quantitySaving>0 && quote.merchant+quote.wantiss===0;
   const offerQuote = quote.applied>0 ? quote : productVoucherQuote(product,[selection],{...emptyVoucherChoice(),merchant:{[product.sellerId]:'shop'}});
   const soldLabel = product.soldLabel.replace(/\s+sample picks?$/i, ' sold');
+  const [detailsReady,setDetailsReady]=useState(false);
+  const [railStart,setRailStart]=useState(0),[thumbStart,setThumbStart]=useState(0);
   const [sharePrepared, setSharePrepared] = useState(false);
   const [supportTopic, setSupportTopic] = useState<string | null>(null);
   const scrollRef = useRef<ScrollView>(null);
@@ -286,7 +289,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
     });
     return () => cancelAnimationFrame(frame);
   }, [initialFocus, hasGroupOffer, active, groupOffset, stickyOcclusion, reducedMotion]);
-  const sectionTabs = garmentSizeOption ? SECTIONS : SECTIONS.filter(tab => tab.id !== 'size');
+  const sectionTabs = garmentSizeOption || catalogue?.sizeGuide ? SECTIONS : SECTIONS.filter(tab => tab.id !== 'size');
   const overlayOpen = galleryOpen || sheet !== null || selectedGroup !== null || menuSection !== null;
   const related = useMemo(() => {
     if(catalogue)return catalogue.related;
@@ -384,10 +387,12 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const jumpToSection = (id: Section) => {
     setActiveSection(id);
     const offset = sectionOffsets.current[id];
+    if(catalogue&&(id==='details'||id==='recommended'))setDetailsReady(true);
     scrollRef.current?.scrollTo({ y: Number.isFinite(offset) ? Math.max(0, offset - (id === 'product' ? 0 : stickyOcclusion)) : 0, animated: !reducedMotion });
   };
   const trackSection = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offset = Math.max(0, event.nativeEvent.contentOffset.y);
+    if(catalogue&&!detailsReady&&offset+window.height*2>=sectionOffsets.current.details)setDetailsReady(true);
     const far=offset>heroHeight+240;
     if(returnTopRef.current!==far){returnTopRef.current=far;setShowReturnTop(far);}
     // Taobao reference: navigation tabs only appear once the image has been
@@ -467,7 +472,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
               {product.images.map((source, index) => <Pressable key={`${product.id}-${index}`} accessibilityRole="button"
                 accessibilityLabel={`Open product photo ${index + 1} of ${imageCount}`} onPress={() => { updateSelection({ mediaIndex: index }); setGalleryOpen(true); }}
                 style={{ width, height: heroHeight }}>
-                <PreviewImage source={source} contentFit="cover" style={{ width, height: heroHeight }} accessibilityLabel={`${product.title}, photo ${index + 1}`} showSkeleton />
+                {!catalogue||Math.abs(index-mediaIndex)<=1?<PreviewImage source={source} contentFit="cover" style={{ width, height: heroHeight }} accessibilityLabel={`${product.title}, photo ${index + 1}`} priority={index===mediaIndex?'high':'low'} showSkeleton />:null}
               </Pressable>)}
             </ScrollView>
             <View pointerEvents="none" style={[styles.galleryBadge, {top: insets.top + 66}]}><Ionicons name="sparkles-outline" color={colors.ink} size={12} /><Copy style={styles.galleryBadgeText}>{product.isLocal ? 'Local finds' : product.sourceLabel}</Copy></View>
@@ -479,10 +484,10 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
               </Pressable>:null}
             </View>
             {catalogue&&imageCount>1?<View style={[styles.verticalVariantRail,{top:insets.top+66}]} accessibilityLabel="Product photos">
-              <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled bounces={false} contentContainerStyle={styles.variantRailContent}>
+              <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled bounces={false} contentContainerStyle={styles.variantRailContent} scrollEventThrottle={64} onScroll={event=>setRailStart(Math.max(0,Math.floor(event.nativeEvent.contentOffset.y/65)-2))}>
                 {product.images.map((source,index)=><Pressable key={index} accessibilityRole="button" accessibilityLabel={'Show photo '+(index+1)}
                   accessibilityState={{selected:index===mediaIndex}} onPress={()=>goToImage(index)} style={styles.variantRailItem}>
-                  <View style={[styles.variantImageFrame,index===mediaIndex&&styles.variantImageSelected]}><PreviewImage source={source} style={styles.variantThumb}/></View>
+                  <View style={[styles.variantImageFrame,index===mediaIndex&&styles.variantImageSelected]}>{(index>=railStart&&index<railStart+12)||Math.abs(index-mediaIndex)<=1?<PreviewImage source={source} style={styles.variantThumb} priority="low"/>:<View style={styles.variantThumb}/>}</View>
                   <Copy style={styles.variantRailLabel}>{index===0?'Photos':index+1}</Copy>
                 </Pressable>)}
               </ScrollView>
@@ -691,7 +696,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           </View>
           <PreviewShopRecommendations sellerName={product.sellerName} items={shopListings}
             width={width} cover={catalogue?.cover} onProduct={actions.onProduct} onShop={visitShopProducts} onGroupBuy={actions.onGroupProduct}/>
-          {garmentSizeOption ? <View onLayout={event => recordSection('size', event)}>
+          {catalogue?.sizeGuide ? <View onLayout={event => recordSection('size', event)}>{catalogue.sizeGuide}</View> : garmentSizeOption ? <View onLayout={event => recordSection('size', event)}>
             <PreviewSizeAssistant product={product} option={garmentSizeOption}
               selectedSize={selection.options[garmentSizeOption.id] || garmentSizeOption.values[0]}
               onChooseSize={value => {
@@ -705,7 +710,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             <View style={styles.specs}>{product.specs.map((spec, index) => <View key={`${spec.label}-${index}`} style={[styles.specRow, index === product.specs.length - 1 && styles.lastSpec]}>
               <Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy>
             </View>)}</View>
-            <PreviewProductDetailImages product={product}/>
+            <PreviewProductDetailImages product={product} defer={!!catalogue&&!detailsReady}/>
           </View>
 
           <View onLayout={event => recordSection('recommended', event)} style={styles.relatedSection}>
@@ -816,7 +821,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={event => { settleImage(event); galleryRef.current?.scrollTo({ x: Math.round(event.nativeEvent.contentOffset.x / width) * width, animated: false }); }}
             onScrollEndDrag={settleImage} onLayout={() => fullscreenRef.current?.scrollTo({ x: mediaIndex * width, animated: false })}>
             {product.images.map((source, index) => <View key={index} style={{ width, height: Math.max(1, fullscreenMediaHeight), justifyContent: 'center' }}>
-              <PreviewImage source={source} contentFit="contain" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(1, fullscreenMediaHeight), backgroundColor: 'transparent' }} showSkeleton />
+              {!catalogue||Math.abs(index-mediaIndex)<=1?<PreviewImage source={source} contentFit="contain" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(1, fullscreenMediaHeight), backgroundColor: 'transparent' }} priority={index===mediaIndex?'high':'low'} showSkeleton />:null}
             </View>)}
           </ScrollView>
           {gallerySearch?.stage === 'scanning' ? <View testID="preview-gallery-scan-overlay" pointerEvents="none" style={styles.fullscreenScanOverlay}>
@@ -825,11 +830,11 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           </View> : null}
         </View>
         <ScrollView horizontal scrollEnabled={!gallerySearch && !sheet} showsHorizontalScrollIndicator={false}
-          style={styles.fullscreenThumbScroll} contentContainerStyle={styles.fullscreenThumbs}>
+          style={styles.fullscreenThumbScroll} contentContainerStyle={styles.fullscreenThumbs} scrollEventThrottle={64} onScroll={catalogue?event=>setThumbStart(Math.max(0,Math.floor(event.nativeEvent.contentOffset.x/56)-2)):undefined}>
           {product.images.map((source, index) => <Pressable key={index} accessibilityRole="button" accessibilityLabel={`Show gallery photo ${index + 1}`}
             aria-pressed={mediaIndex === index} accessibilityState={{ selected: mediaIndex === index }} disabled={!!gallerySearch || !!sheet}
             onPress={() => goToImage(index)} style={[styles.fullscreenThumb, mediaIndex === index && styles.fullscreenThumbSelected]}>
-            <PreviewImage source={source} contentFit="cover" style={styles.fullscreenThumbImage} />
+            {!catalogue||index>=thumbStart&&index<thumbStart+14||Math.abs(index-mediaIndex)<=1?<PreviewImage source={source} contentFit="cover" style={styles.fullscreenThumbImage} priority="low"/>:<View style={styles.fullscreenThumbImage}/>}
           </Pressable>)}
         </ScrollView>
         {notice ? <View style={styles.fullscreenNotice}><Copy accessibilityLiveRegion="polite" style={styles.fullscreenNoticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss gallery cart message" onPress={() => setNotice('')} hitSlop={6}><Ionicons name="close" color="#fff" size={15}/></Pressable></View> : null}

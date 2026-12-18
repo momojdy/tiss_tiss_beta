@@ -44,10 +44,12 @@ Deno.serve(async req=>{
    const {data,error}=await db.rpc(isReview?'wantiss_general_review_media':'wantiss_general_buyer_media',isReview?{p_actor:user.id,p_review_id:input.review_id}:{p_actor:user.id,p_market_id:input.market_id,p_product_id:input.product_id});
    if(error||!Array.isArray(data))return reply({error:'NOT_AUTHORIZED'},403);
    const media=!isReview&&input.cover_only===true?data.slice(0,1):data;
-   const assets=await Promise.all(media.map(async(a:{id:string;path:string;width:number;height:number})=>{
-    const {data,error}=await db.storage.from(bucket).createSignedUrl(a.path,300);
-    return {id:a.id,width:a.width,height:a.height,url:error?null:data?.signedUrl};
-   }));
+   // Keep authorization and the five-minute expiry; sign an entire gallery in one Storage request.
+   if(!media.length)return reply({assets:[]});
+   const {data:signed,error:signError}=await db.storage.from(bucket).createSignedUrls([...new Set<string>(media.map(a=>a.path))],300);
+   if(signError||!signed)return reply({error:'MEDIA_UNAVAILABLE'},503);
+   const urls=new Map(signed.map(row=>[row.path,row.signedUrl]));
+   const assets=media.map((a:{id:string;path:string;width:number;height:number})=>({id:a.id,width:a.width,height:a.height,url:urls.get(a.path)??null}));
    return reply({assets});
   }
   if(!uuid(input.business_id)||!uuid(input.draft_id))return reply({error:'INPUT'},400);

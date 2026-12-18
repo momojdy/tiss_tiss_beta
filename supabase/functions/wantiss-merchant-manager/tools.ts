@@ -286,7 +286,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
   });
 
   tool("order_product_photos", "Order photos already present in the merchant's draft. Pass every photo ID exactly once.", {
-    ...revision, photo_ids: z.array(id).max(24),
+    ...revision, photo_ids: z.array(id).max(48),
   }, false);
   if (consentUrl?.startsWith("https://")) {
     server.registerTool("request_product_withdrawal", {

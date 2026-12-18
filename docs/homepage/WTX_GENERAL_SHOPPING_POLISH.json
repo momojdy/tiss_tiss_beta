@@ -3,50 +3,115 @@
   "files": {
     "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
       "before": "28e1502fb28de07425f64b9ee91c69b0b90da4a3",
-      "after": "8e073855242d21f7faa2ae6c84d81a1c7ec27f54",
+      "after": "f244977779904f8a3f585def2803cd907890b52b",
       "reverseEdits": [
         [
-          3474,
+          3173,
+          31,
+          ""
+        ],
+        [
+          3505,
           197,
           "  variants: readonly {id:string;name:string;price:number;available:boolean}[];\n"
         ],
         [
-          16924,
+          15279,
+          141,
+          ""
+        ],
+        [
+          17096,
           190,
           ""
         ],
         [
-          25865,
+          18353,
+          120,
+          "  const sectionTabs = garmentSizeOption ? SECTIONS : SECTIONS.filter(tab => tab.id !== 'size');\n"
+        ],
+        [
+          23970,
+          78,
+          ""
+        ],
+        [
+          24357,
+          111,
+          ""
+        ],
+        [
+          26250,
           36,
           ""
         ],
         [
-          59371,
+          30803,
+          271,
+          "                <PreviewImage source={source} contentFit=\"cover\" style={{ width, height: heroHeight }} accessibilityLabel={`${product.title}, photo ${index + 1}`} showSkeleton />\n"
+        ],
+        [
+          32680,
+          270,
+          "              <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled bounces={false} contentContainerStyle={styles.variantRailContent}>\n"
+        ],
+        [
+          33229,
+          297,
+          "                  <View style={[styles.variantImageFrame,index===mediaIndex&&styles.variantImageSelected]}><PreviewImage source={source} style={styles.variantThumb}/></View>\n"
+        ],
+        [
+          53324,
+          196,
+          "          {garmentSizeOption ? <View onLayout={event => recordSection('size', event)}>\n"
+        ],
+        [
+          54522,
+          95,
+          "            <PreviewProductDetailImages product={product}/>\n"
+        ],
+        [
+          60235,
           620,
           "            <Pressable testID=\"preview-product-add\" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole=\"button\" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>\n            <Pressable testID=\"preview-product-buy\" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole=\"button\" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>\n"
         ],
         [
-          67751,
+          65845,
+          327,
+          "              <PreviewImage source={source} contentFit=\"contain\" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(1, fullscreenMediaHeight), backgroundColor: 'transparent' }} showSkeleton />\n"
+        ],
+        [
+          66918,
+          237,
+          "          style={styles.fullscreenThumbScroll} contentContainerStyle={styles.fullscreenThumbs}>\n"
+        ],
+        [
+          67586,
+          242,
+          "            <PreviewImage source={source} contentFit=\"cover\" style={styles.fullscreenThumbImage} />\n"
+        ],
+        [
+          68990,
           181,
           "            <Pressable testID=\"preview-gallery-add\" accessibilityRole=\"button\" accessibilityLabel=\"Add to cart from gallery\" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}\n"
         ],
         [
-          68138,
+          69377,
           177,
           "            <Pressable testID=\"preview-gallery-buy\" accessibilityRole=\"button\" accessibilityLabel=\"Buy now from gallery\" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}\n"
         ],
         [
-          71249,
+          72488,
           436,
           "        footer={sheet === 'options' ? <Pressable testID=\"preview-product-confirm-selection\" accessibilityRole=\"button\" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>\n"
         ],
         [
-          71719,
+          72958,
           698,
           "          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit=\"cover\" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?formatShoppingPrice(product,variant?.price??product.price):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>\n          {catalogue?.variants.length?<View style={styles.optionGroup}>\n"
         ],
         [
-          74173,
+          75412,
           1170,
           "          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99</Copy></View><View style={styles.stepper}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Decrease quantity\" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name=\"remove\" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion=\"polite\" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Increase quantity\" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name=\"add\" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>\n"
         ]
@@ -324,6 +389,53 @@
           19543,
           179,
           "      onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewPrimitives.tsx": {
+      "before": "872cbfd23fd463df0a8a0e62db6c7be2fd2efd11",
+      "after": "5dfc326326c23d413b6d2feb2ce2a3769acbaba4",
+      "reverseEdits": [
+        [
+          290,
+          49,
+          ""
+        ],
+        [
+          1169,
+          141,
+          "export function PreviewImage({source, style, contentFit = 'cover', testID, accessibilityLabel, showSkeleton = false}: {\n"
+        ],
+        [
+          1509,
+          36,
+          ""
+        ],
+        [
+          2670,
+          523,
+          ""
+        ],
+        [
+          3464,
+          282,
+          "      onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={Platform.OS==='web'?[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]:{position:'absolute',top:0,left:0,width:nativeFrame?.width??'100%',height:nativeFrame?.height??'100%'}} />\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx": {
+      "before": "135bbfb3cafe8d49c5e6ef378a93a59103bfbda7",
+      "after": "a3b7aec04a0b6d4ed650af7bb2cb63059f6419ab",
+      "reverseEdits": [
+        [
+          4460,
+          109,
+          "export function PreviewProductDetailImages({product}: {product:PreviewProduct}) {\n"
+        ],
+        [
+          5218,
+          82,
+          ""
         ]
       ]
     }

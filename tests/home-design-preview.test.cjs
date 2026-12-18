@@ -252,6 +252,7 @@ test('Home tile opens seller offers without a separate expand icon; the opt-in a
     '../../../../shared/appearance/commerceStyles': {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})},
     react,
     'react-native': {Platform:{OS:'web'},Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
+    'expo-image': {Image: 'CachedImage'},
     '@expo/vector-icons': {MaterialCommunityIcons: 'Icon'},
     'react-native-safe-area-context': {useSafeAreaInsets: () => ({top: 0})},
     './previewTypes': types,
@@ -262,6 +263,13 @@ test('Home tile opens seller offers without a separate expand icon; the opt-in a
     assert.ok(name in deps, 'Known tile dependency: ' + name);
     return deps[name];
   }, module, module.exports);
+  // Remote catalogue covers use Expo's memory cache; bundled preview assets stay native.
+  const remoteImage=module.exports.PreviewImage({source:{uri:'https://example.test/cover.jpg'},priority:'high'});
+  assert.equal(remoteImage.props.children[0].type,'CachedImage');
+  assert.equal(remoteImage.props.children[0].props.cachePolicy,'memory');
+  assert.equal(remoteImage.props.children[0].props.priority,'high');
+  const bundledImage=module.exports.PreviewImage({source:1});
+  assert.equal(bundledImage.props.children[0].type,'Image');
   const item = products[0];
   const events = [];
   const tree = module.exports.PreviewProductTile({

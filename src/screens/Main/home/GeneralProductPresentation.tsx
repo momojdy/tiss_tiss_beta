@@ -5,7 +5,7 @@ import {browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,di
 import {findGeneralSimilar,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {GeneralVariantSelector} from './GeneralVariantSelector';
-import {buildGeneralVariantGroups,type GeneralOptionSku} from '../../../lib/generalVariantOptions';
+import {buildGeneralVariantGroups,readVariantDraft,chooseGeneralVariant,type GeneralOptionSku} from '../../../lib/generalVariantOptions';
 import {generalReviewRows,type GeneralPreparedReview,type GeneralReviewAddon} from '../../../lib/generalPurchaseReview';
 import {GeneralCommunitySheet} from './GeneralCommunitySheet';
 import {fulfillmentCopy,useGeneralFulfillmentPreview} from './GeneralFulfillmentPreview';
@@ -21,9 +21,11 @@ import {formatShoppingPrice,type PreviewProduct,type PreviewSelection} from './d
 import type {GeneralShoppingPreferences} from '../../../lib/generalShoppingPreferences';
 import {readConnections,type ConnectionPerson} from '../profilePreview/connections';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
-import {useGeneralCover} from './GeneralCoverMedia';
+import {useGeneralCover,useGeneralGalleryReader} from './GeneralCoverMedia';
 import {ShoppingActionMenu} from './ShoppingActionMenu';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
+import {readGeneralSizeGuide} from '../../../lib/generalSizeGuide';
+import {GeneralSizeAssistant} from './GeneralSizeAssistant';
 import type {DemoDelivery} from './discovery/previewProductDisclosureModel';
 
 type StoredPhoto=Awaited<ReturnType<typeof getPublishedGeneralImages>>[number];
@@ -31,14 +33,16 @@ const none=()=>{};
 const voucherChoice=emptyVoucherChoice();
 
 function useProductGallery(marketId:string,productId:string,coverOnly=false){
+ const cover=useGeneralCover(marketId,productId);
+ const gallery=useGeneralGalleryReader(marketId);
  const [photos,setPhotos]=useState<StoredPhoto[]>();
  useEffect(()=>{
   let active=true;
-  getPublishedGeneralImages(marketId,productId,coverOnly).then(assets=>{if(active)setPhotos(assets.filter(asset=>asset.url));})
+  (coverOnly?getPublishedGeneralImages(marketId,productId,true):gallery(productId)).then(assets=>{if(active)setPhotos(assets.filter(asset=>asset.url));})
    .catch(()=>{if(active)setPhotos([]);});
   return()=>{active=false;};
- },[marketId,productId,coverOnly]);
- return photos;
+ },[marketId,productId,coverOnly,gallery]);
+ return photos??(cover?[cover]:undefined);
 }
 
 function useGeneralVariantRows(product:GeneralProduct,marketId:string,photos:readonly StoredPhoto[]|undefined){
@@ -127,6 +131,18 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
   browseGeneralStorefront(marketId,product.business_id,0,7).then(data=>{if(current)setShop(data);}).catch(()=>{});
   return()=>{current=false;};
  },[marketId,product.id,product.business_id]);
+ const sizeGroups=useMemo(()=>buildGeneralVariantGroups(variants),[variants]);
+ const sizeIndex=sizeGroups.findIndex(group=>group.id.toLowerCase()==='size');
+ const sizeGroup=sizeGroups[sizeIndex];
+ const sizeGuide=useMemo(()=>readGeneralSizeGuide(product.description,sizeGroup?.choices.map(choice=>choice.label)??[]),[product.description,sizeGroup]);
+ const sizeChoices=sizeGroup?.choices.filter(choice=>!!chooseGeneralVariant(variants,sizeGroups,readVariantDraft(sizeGroups,selection.options),sizeIndex,choice.id)?.sku)??[];
+ const selectedSize=sizeGroup?.choices.find(choice=>choice.skuIds.includes(selection.options.sku))?.label;
+ const chooseSize=(label:string)=>{
+  const choice=sizeChoices.find(item=>item.label===label);
+  if(!choice)return;
+  const result=chooseGeneralVariant(variants,sizeGroups,readVariantDraft(sizeGroups,selection.options),sizeIndex,choice.id);
+  if(result?.sku)setSelection(previous=>({...previous,options:result.options,quantity:Math.min(previous.quantity,result.sku!.stock),mediaIndex:result.sku!.photoIndex??previous.mediaIndex}));
+ };
  const listing=useMemo(()=>asShoppingProduct({...product,weight_grams:service?.weight_grams??product.weight_grams},photos),
   [product,service?.weight_grams,photos]);
  const shopPicks=useMemo(()=>shop.slice(0,6).map(row=>asShoppingProduct(row)),[shop]);
@@ -147,7 +163,7 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
   onToggleFollow={()=>void preferences.toggleFollow(product.business_id).catch(onPreferenceError)} joinedGroupIds={[]} previewCommitmentsUsdCents={0}
   onPreviewJoinGroup={none} delivery={accountDelivery} deliveryConfirmed={!!accountDelivery.selectedId} onDeliveryChange={onDelivery}
   voucherChoice={voucherChoice} onVoucherChoice={none}
-  catalogue={{community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
+  catalogue={{sizeGuide:sizeGuide?<GeneralSizeAssistant guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
    variants:variants.map(sku=>({...sku,price:sku.priceMinor/100})),renderOptions:variantPicker(listing,variants,busy),
    menu:close=><ShoppingActionMenu onClose={close} actions={[
     {label:'Shop',icon:'storefront-outline',onPress:()=>onStore('home')},
@@ -172,7 +188,8 @@ export function GeneralShowcase({products,initialProduct,marketId,active,onBack,
  const entries=useMemo(()=>products.some(product=>product.id===initialProduct.id)?products:[initialProduct,...products],[products,initialProduct]);
  const cards=useMemo(()=>entries.map(product=>asShoppingProduct(product)),[entries]);
  const mode=offers?'offers':'showcase';
- const loadPhotos=useCallback(async(id:string)=>asShoppingProduct(initialProduct,await getPublishedGeneralImages(marketId,id)).images,[marketId,initialProduct]);
+ const gallery=useGeneralGalleryReader(marketId);
+ const loadPhotos=useCallback(async(id:string)=>asShoppingProduct(initialProduct,await gallery(id)).images,[gallery,initialProduct]);
  const open=(id:string,adding=false)=>{const product=entries.find(item=>item.id===id);if(product)onDetails(product,positions.current.get(id)??0,adding);};
  const withListing=(id:string,act:(product:GeneralProduct)=>void)=>{const product=entries.find(item=>item.id===id);if(product)act(product);};
  const shop=(sellerId:string)=>{const product=entries.find(item=>item.business_id===sellerId);if(product)onStore(product);};
