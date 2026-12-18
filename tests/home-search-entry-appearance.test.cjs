@@ -95,6 +95,14 @@ test('live autocomplete uses a bounded dedicated RPC, preserves matching text, a
  const page=await api.readMarketSearch('market','Tote',signal,'shops',{sort:'sales',category:'Bags',color:'Pink',stock:true,recent:true},24);
  assert.equal(page.products[0].id,product.id);assert.deepEqual(page.colors,['Pink']);assert.equal(page.has_more,true);
  assert.deepEqual(calls[1][1],{p_market_id:'market',p_query:'Tote',p_mode:'shops',p_sort:'sales',p_category:'Bags',p_color:'Pink',p_stock:true,p_recent:true,p_offset:24,p_limit:24});
+ for(const mode of ['deals','browse','content']){
+  payload={...payload,content:{[product.id]:{rating:5,body:'Approved review'},other:{rating:5,body:'Unscoped review'}}};
+  const page=await api.readMarketSearch('market','Tote',signal,mode);
+  assert.equal(calls.at(-1)[0],'wantiss_market_search_v3');assert.equal(calls.at(-1)[1].p_mode,mode);
+  assert.deepEqual(page.content,mode==='content'?{[product.id]:{rating:5,body:'Approved review'}}:{});
+ }
+ assert.equal(api.displayedComparison({...product,compare_at_minor:null,price_minor:100,skus:[{price_minor:100,regular_price_minor:160,available:true}]}),160);
+ assert.equal(api.displayedComparison({...product,compare_at_minor:null,price_minor:100,skus:[{price_minor:200,regular_price_minor:300,available:true}]}),0);
  payload={...payload,products:[{id:'invalid'}]};await assert.rejects(api.readMarketSearch('market','Tote',signal),/MARKET_SEARCH_INVALID/);
  await assert.rejects(api.readMarketSearch('market',' ',signal),/INVALID_SEARCH/);
 });
@@ -134,4 +142,14 @@ test('editorial guide previews, expands, collapses back and closes; no heavy gui
 test('owner-approved homepage presentation stays locked during search changes',()=>{
  const crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('docs/homepage/HOMEPAGE_UI_LOCK.json','utf8'));
  for(const [file,expected] of Object.entries(manifest))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),expected,'Protected homepage: '+file+' — explicit owner authorization is required before updating the lock');
+});
+
+test('new tabs use scoped publishable media and actual discount/review data before pagination',()=>{
+ const sql=fs.readFileSync('supabase/migrations/20261218183147_wantiss_market_search_v3.sql','utf8');
+ assert.match(sql,/account_allowed\(u\)/);assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);
+ assert.match(sql,/p_mode<>'deals' or exists/);assert.match(sql,/general_price\(c.id,k.price_minor,setting.general_commission_bps\)/);
+ assert.match(sql,/k.active and k.stock>0/);assert.match(sql,/general_catalogue_media a/);assert.match(sql,/m.state='ready'/);
+ assert.match(sql,/r.state='approved'/);assert.match(sql,/o.market_id=p_market_id and o.payment_state='paid' and o.state='delivered'/);
+ assert.match(sql,/revoke all on function public.wantiss_market_search_v3.*from public,anon,authenticated,service_role/);
+ assert.match(sql,/security invoker set search_path=''/);
 });

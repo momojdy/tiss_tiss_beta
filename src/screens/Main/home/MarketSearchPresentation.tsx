@@ -4,31 +4,31 @@ import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
 import {Image} from 'expo-image';
 import type {GeneralProduct} from '../../../lib/generalCommerce';
 import {generalMoney} from '../../../lib/generalCommerce';
-import type {MarketSearchFilters,MarketSearchSort} from '../../../lib/marketSearch';
-import {DEFAULT_MARKET_FILTERS} from '../../../lib/marketSearch';
+import type {MarketSearchFilters,MarketSearchSort,MarketSearchTab,ShoppingContent} from '../../../lib/marketSearch';
+import {DEFAULT_MARKET_FILTERS,displayedComparison} from '../../../lib/marketSearch';
 import type {WantissLocale} from '../../../lib/locales';
-import {useGeneralCover} from './GeneralCoverMedia';
+import {useGeneralCover,useGeneralGalleryReader} from './GeneralCoverMedia';
 import {MAGENTA,F_INTER} from './homeConstants';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
 const copy={
- en:{menu:'More actions',menuMessages:'Messages',menuHome:'Home',menuMe:'Me',menuCart:'Cart',relevance:'Relevance',sales:'Sales',newest:'Newest',color:'Color',category:'Category',stock:'In stock',filter:'Filters',reset:'Reset',apply:'Apply',all:'All',shops:'Shops',grid:'Grid view',list:'List view',shop:'Visit shop',noFacet:'No options for these results',results:'Products',more:'Load more',unavailable:'Product search could not load',retry:'Retry',imageUnavailable:'Image unavailable'},
- fr:{menu:'Plus d’actions',menuMessages:'Messages',menuHome:'Accueil',menuMe:'Moi',menuCart:'Panier',relevance:'Pertinence',sales:'Ventes',newest:'Nouveautés',color:'Couleur',category:'Catégorie',stock:'En stock',filter:'Filtres',reset:'Réinitialiser',apply:'Appliquer',all:'Tout',shops:'Boutiques',grid:'Grille',list:'Liste',shop:'Visiter la boutique',noFacet:'Aucune option pour ces résultats',results:'Produits',more:'Voir plus',unavailable:'Recherche de produits indisponible',retry:'Réessayer',imageUnavailable:'Image indisponible'},
- ht:{menu:'Plis aksyon',menuMessages:'Mesaj',menuHome:'Akèy',menuMe:'Mwen',menuCart:'Panyen',relevance:'Rezilta ki pi bon',sales:'Lavant',newest:'Pi resan',color:'Koulè',category:'Kategori',stock:'Disponib',filter:'Filtè',reset:'Reyajiste',apply:'Aplike',all:'Tout',shops:'Boutik',grid:'Griy',list:'Lis',shop:'Vizite boutik',noFacet:'Pa gen opsyon pou rezilta sa yo',results:'Pwodwi',more:'Chaje plis',unavailable:'Rechèch pwodwi pa disponib',retry:'Eseye ankò',imageUnavailable:'Foto pa disponib'},
- es:{menu:'Más acciones',menuMessages:'Mensajes',menuHome:'Inicio',menuMe:'Yo',menuCart:'Carrito',relevance:'Relevancia',sales:'Ventas',newest:'Novedades',color:'Color',category:'Categoría',stock:'En stock',filter:'Filtros',reset:'Restablecer',apply:'Aplicar',all:'Todo',shops:'Tiendas',grid:'Cuadrícula',list:'Lista',shop:'Visitar tienda',noFacet:'Sin opciones para estos resultados',results:'Productos',more:'Ver más',unavailable:'No se pudo cargar la búsqueda',retry:'Reintentar',imageUnavailable:'Imagen no disponible'},
- 'zh-Hans':{menu:'更多操作',menuMessages:'消息',menuHome:'首页',menuMe:'我的',menuCart:'购物车',relevance:'综合',sales:'销量',newest:'新品',color:'颜色',category:'分类',stock:'有货',filter:'筛选',reset:'重置',apply:'应用',all:'全部',shops:'店铺',grid:'双列',list:'列表',shop:'进入店铺',noFacet:'暂无可选条件',results:'商品',more:'加载更多',unavailable:'商品搜索暂时不可用',retry:'重试',imageUnavailable:'暂无图片'},
+ en:{saved:'Saved products',emptySaved:'No saved products in this market yet.',deals:'Deals',browse:'Browse',content:'Content',history:'Search history',photos:'Product photos',review:'Verified buyer review',nextPhoto:'Next photo',menu:'More actions',menuMessages:'Messages',menuHome:'Home',menuMe:'Me',menuCart:'Cart',relevance:'Relevance',sales:'Sales',newest:'Newest',color:'Color',category:'Category',stock:'In stock',filter:'Filters',reset:'Reset',apply:'Apply',all:'All',shops:'Shops',grid:'Grid view',list:'List view',shop:'Visit shop',noFacet:'No options for these results',results:'Products',more:'Load more',unavailable:'Product search could not load',retry:'Retry',imageUnavailable:'Image unavailable'},
+ fr:{saved:'Produits enregistrés',emptySaved:'Aucun produit enregistré dans ce marché.',deals:'Offres',browse:'Explorer',content:'Contenu',history:'Historique de recherche',photos:'Photos du produit',review:'Avis d’un acheteur vérifié',nextPhoto:'Photo suivante',menu:'Plus d’actions',menuMessages:'Messages',menuHome:'Accueil',menuMe:'Moi',menuCart:'Panier',relevance:'Pertinence',sales:'Ventes',newest:'Nouveautés',color:'Couleur',category:'Catégorie',stock:'En stock',filter:'Filtres',reset:'Réinitialiser',apply:'Appliquer',all:'Tout',shops:'Boutiques',grid:'Grille',list:'Liste',shop:'Visiter la boutique',noFacet:'Aucune option pour ces résultats',results:'Produits',more:'Voir plus',unavailable:'Recherche de produits indisponible',retry:'Réessayer',imageUnavailable:'Image indisponible'},
+ ht:{saved:'Pwodwi anrejistre',emptySaved:'Pa gen pwodwi anrejistre nan mache sa a.',deals:'Òf',browse:'Eksplore',content:'Kontni',history:'Istwa rechèch',photos:'Foto pwodwi',review:'Kòmantè achtè verifye',nextPhoto:'Pwochen foto',menu:'Plis aksyon',menuMessages:'Mesaj',menuHome:'Akèy',menuMe:'Mwen',menuCart:'Panyen',relevance:'Rezilta ki pi bon',sales:'Lavant',newest:'Pi resan',color:'Koulè',category:'Kategori',stock:'Disponib',filter:'Filtè',reset:'Reyajiste',apply:'Aplike',all:'Tout',shops:'Boutik',grid:'Griy',list:'Lis',shop:'Vizite boutik',noFacet:'Pa gen opsyon pou rezilta sa yo',results:'Pwodwi',more:'Chaje plis',unavailable:'Rechèch pwodwi pa disponib',retry:'Eseye ankò',imageUnavailable:'Foto pa disponib'},
+ es:{saved:'Productos guardados',emptySaved:'Aún no hay productos guardados en este mercado.',deals:'Ofertas',browse:'Explorar',content:'Contenido',history:'Historial de búsqueda',photos:'Fotos del producto',review:'Opinión de comprador verificado',nextPhoto:'Siguiente foto',menu:'Más acciones',menuMessages:'Mensajes',menuHome:'Inicio',menuMe:'Yo',menuCart:'Carrito',relevance:'Relevancia',sales:'Ventas',newest:'Novedades',color:'Color',category:'Categoría',stock:'En stock',filter:'Filtros',reset:'Restablecer',apply:'Aplicar',all:'Todo',shops:'Tiendas',grid:'Cuadrícula',list:'Lista',shop:'Visitar tienda',noFacet:'Sin opciones para estos resultados',results:'Productos',more:'Ver más',unavailable:'No se pudo cargar la búsqueda',retry:'Reintentar',imageUnavailable:'Imagen no disponible'},
+ 'zh-Hans':{saved:'收藏商品',emptySaved:'此购物市场暂无收藏商品。',deals:'优惠',browse:'浏览',content:'内容',history:'搜索记录',photos:'商品图片',review:'已验证买家评价',nextPhoto:'下一张图片',menu:'更多操作',menuMessages:'消息',menuHome:'首页',menuMe:'我的',menuCart:'购物车',relevance:'综合',sales:'销量',newest:'新品',color:'颜色',category:'分类',stock:'有货',filter:'筛选',reset:'重置',apply:'应用',all:'全部',shops:'店铺',grid:'双列',list:'列表',shop:'进入店铺',noFacet:'暂无可选条件',results:'商品',more:'加载更多',unavailable:'商品搜索暂时不可用',retry:'重试',imageUnavailable:'暂无图片'},
 };
 export const marketSearchCopy=(locale:WantissLocale)=>copy[locale]??copy.en;
 export type MarketSearchCopy=typeof copy.en;
 const palette=(dark:boolean)=>({ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',soft:dark?MAIN_DARK.raised:'#F5F0F4',bg:dark?MAIN_DARK.background:'#FFF',accent:dark?MAIN_DARK.accent:MAGENTA,line:dark?MAIN_DARK.line:'#EEE8ED'});
-export function SearchFilterBar({filters,setFilters,dark,words,list,onLayout,onFilter,onCategory,onColor,onSort}:{filters:MarketSearchFilters;setFilters:(f:MarketSearchFilters)=>void;dark:boolean;words:MarketSearchCopy;list:boolean;onLayout:()=>void;onFilter:()=>void;onCategory:()=>void;onColor:()=>void;onSort:()=>void}){
+export function SearchFilterBar({filters,setFilters,dark,words,list,allowLayout=true,onLayout,onFilter,onCategory,onColor,onSort}:{filters:MarketSearchFilters;setFilters:(f:MarketSearchFilters)=>void;dark:boolean;words:MarketSearchCopy;list:boolean;allowLayout?:boolean;onLayout:()=>void;onFilter:()=>void;onCategory:()=>void;onColor:()=>void;onSort:()=>void}){
  const c=palette(dark);
  const chip=(label:string,active:boolean,press:()=>void,icon?:React.ComponentProps<typeof Icon>['name'])=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} onPress={press} style={{flexDirection:'row',gap:3,alignItems:'center',paddingHorizontal:6,paddingVertical:7}}><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400',color:active?c.accent:c.muted,maxWidth:110}}>{label}</Text>{icon?<Icon name={icon} size={14} color={active?c.accent:c.muted}/>:null}</Pressable>;
  return <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:5,borderBottomWidth:0.5,borderBottomColor:c.line}}>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flex:1,flexGrow:1}}>{chip(filters.sort==='newest'?words.newest:words.relevance,filters.sort!=='sales',onSort,'chevron-down')}{chip(words.sales,filters.sort==='sales',()=>setFilters({...filters,sort:'sales'}))}
    {chip(filters.color??words.color,!!filters.color,onColor,'chevron-down')}{chip(filters.category??words.category,!!filters.category,onCategory,'chevron-down')}
   </ScrollView>
-  <Pressable accessibilityRole="button" accessibilityLabel={list?words.grid:words.list} onPress={onLayout} hitSlop={5} style={{padding:7}}><Icon name={list?'view-grid-outline':'view-list-outline'} size={20} color={c.muted}/></Pressable>
+  {allowLayout?<Pressable accessibilityRole="button" accessibilityLabel={list?words.grid:words.list} onPress={onLayout} hitSlop={5} style={{padding:7}}><Icon name={list?'view-grid-outline':'view-list-outline'} size={20} color={c.muted}/></Pressable>:null}
   <Pressable accessibilityRole="button" accessibilityLabel={words.filter} onPress={onFilter} hitSlop={5} style={{padding:7}}><Icon name="filter-variant" size={21} color={filters.color||filters.category||filters.stock||filters.recent?c.accent:c.muted}/></Pressable>
  </View>;
 }
@@ -45,7 +45,7 @@ export function SearchFilterPanel({initial,colors,categories,section,dark,words,
  </View>;
 }
 function SearchCard({product,marketId,dark,words,list,shopOnly,onProduct,onShop}:{product:GeneralProduct;marketId:string;dark:boolean;words:MarketSearchCopy;list:boolean;shopOnly:boolean;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
- const c=palette(dark),cover=useGeneralCover(marketId,product.id),wide=list||shopOnly;
+ const c=palette(dark),cover=useGeneralCover(marketId,product.id),wide=list||shopOnly,comparison=displayedComparison(product);
 
  return <View style={{flexDirection:wide?'row':'column',gap:5,marginBottom:9,minWidth:0}}>
   <Pressable accessibilityRole="button" accessibilityLabel={shopOnly?product.merchant_name:product.title} onPress={()=>shopOnly?onShop?.(product):onProduct(product)} style={{width:wide?shopOnly?78:112:'100%',aspectRatio:1,borderRadius:6,overflow:'hidden',backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
@@ -53,7 +53,7 @@ function SearchCard({product,marketId,dark,words,list,shopOnly,onProduct,onShop}
   </Pressable>
   <View style={{flex:wide?1:undefined,minWidth:0,gap:3,paddingHorizontal:2,paddingTop:wide?4:0}}>
    <Pressable accessibilityRole="button" onPress={()=>shopOnly?onShop?.(product):onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',lineHeight:16,color:c.ink}}>{shopOnly?product.merchant_name:product.title}</Text></Pressable>
-   {!shopOnly?<View style={{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',gap:5}}><Text style={{fontFamily:F_INTER,fontSize:14,fontWeight:'500',color:c.accent}}>{generalMoney(product.price_minor,product.currency)}</Text>{product.compare_at_minor!=null&&product.compare_at_minor>product.price_minor?<Text style={{fontFamily:F_INTER,fontSize:10.5,fontWeight:'400',textDecorationLine:'line-through',color:c.muted}}>{generalMoney(product.compare_at_minor,product.currency)}</Text>:null}</View>:null}
+   {!shopOnly?<View style={{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',gap:5}}><Text style={{fontFamily:F_INTER,fontSize:14,fontWeight:'500',color:c.accent}}>{generalMoney(product.price_minor,product.currency)}</Text>{comparison>product.price_minor?<Text style={{fontFamily:F_INTER,fontSize:10.5,fontWeight:'400',textDecorationLine:'line-through',color:c.muted}}>{generalMoney(comparison,product.currency)}</Text>:null}</View>:null}
    {onShop?<Pressable accessibilityRole="button" accessibilityLabel={words.shop+' '+product.merchant_name} onPress={()=>onShop(product)} style={{flexDirection:'row',alignItems:'center',gap:3,alignSelf:'flex-start',maxWidth:'100%',borderRadius:5,backgroundColor:c.soft,paddingVertical:3,paddingHorizontal:5}}><Text numberOfLines={1} style={{color:c.muted,fontSize:10.5,flexShrink:1}}>{shopOnly?words.shop:product.merchant_name}</Text><Icon name="chevron-right" size={13} color={c.muted}/></Pressable>:null}
   </View>
  </View>;
@@ -66,13 +66,49 @@ function ShopPreviewPhoto({product,marketId,dark,onProduct}:{product:GeneralProd
   <View style={{position:'absolute',bottom:0,right:0,backgroundColor:'#0008',paddingHorizontal:5,paddingVertical:3}}><Text style={{fontFamily:F_INTER,fontSize:10.5,color:'#FFF'}}>{generalMoney(product.price_minor,product.currency)}</Text></View>
  </Pressable>;
 }
-export function SearchProductResults({products,marketId,dark,words,list,shops,shopExamples,onProduct,onShop}:{products:GeneralProduct[];marketId:string;dark:boolean;words:MarketSearchCopy;list:boolean;shops:boolean;shopExamples?:Record<string,GeneralProduct[]>;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
+function ShoppingMediaCard({product,marketId,dark,words,review,editorial,onProduct,onShop}:{product:GeneralProduct;marketId:string;dark:boolean;words:MarketSearchCopy;review?:ShoppingContent[string];editorial:boolean;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
+ const c=palette(dark),cover=useGeneralCover(marketId,product.id),readGallery=useGeneralGalleryReader(marketId);
+ const [gallery,setGallery]=React.useState<Awaited<ReturnType<typeof readGallery>>>();
+ const [index,setIndex]=React.useState(0),[busy,setBusy]=React.useState(false);
+ const [failed,setFailed]=React.useState(false);
+ const photo=gallery?.[index]??cover;
+ const active=React.useRef(true);
+ React.useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
+ const advance=async()=>{
+  if(busy)return;
+  if(gallery){setIndex(i=>(i+1)%gallery.length);return;}
+  setBusy(true);setFailed(false);
+  try{
+   const rows=(await readGallery(product.id)).filter(row=>!!row.url);
+   if(!active.current)return;
+   if(rows.length){setGallery(rows);setIndex(rows.length>1?1:0);}else setFailed(true);
+  }catch{if(active.current)setFailed(true);}
+  finally{if(active.current)setBusy(false);}
+ };
+ return <View style={{gap:5,marginBottom:12,minWidth:0}}>
+  <View style={{position:'relative',aspectRatio:editorial?1.18:1,borderRadius:7,overflow:'hidden',backgroundColor:c.soft}}>
+   <Pressable accessibilityRole="button" accessibilityLabel={product.title} onPress={()=>onProduct(product)} style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+    {photo?.url?<Image source={{uri:photo.url}} contentFit="cover" recyclingKey={photo.id} style={{width:'100%',height:'100%'}}/>:<Icon name="image-outline" accessibilityLabel={words.imageUnavailable} size={23} color={c.muted}/>}
+   </Pressable>
+   {photo?.url&&(!gallery||gallery.length>1)?<Pressable accessibilityRole="button" accessibilityLabel={failed?words.retry:words.nextPhoto} accessibilityState={{busy}} onPress={()=>void advance()} style={{position:'absolute',bottom:7,right:7,backgroundColor:'#0009',padding:6,borderRadius:16,flexDirection:'row',gap:3,alignItems:'center'}}><Icon name={failed?'refresh':busy?'dots-horizontal':'image-multiple-outline'} color="#FFF" size={15}/>{gallery?<Text style={{color:'#FFF',fontSize:10}}>{index+1}/{gallery.length}</Text>:null}</Pressable>:null}
+  </View>
+  {editorial?<Text style={{fontFamily:F_INTER,fontSize:10.5,color:c.muted}}>{words.photos} · {product.merchant_name}</Text>:null}
+  <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:12,color:c.ink,fontWeight:'400'}}>{product.title}</Text></Pressable>
+  {editorial&&product.description?.trim()?<Text numberOfLines={3} style={{fontFamily:F_INTER,fontSize:11.5,lineHeight:16,color:c.ink}}>{product.description.trim()}</Text>:null}
+  {editorial&&review?<View style={{backgroundColor:c.soft,padding:8,borderRadius:6,gap:4}}><Text style={{fontFamily:F_INTER,fontSize:10.5,color:c.muted}}>{words.review} · {review.rating}/5</Text>{review.body?<Text numberOfLines={3} style={{fontFamily:F_INTER,fontSize:11.5,color:c.ink}}>{review.body}</Text>:null}</View>:null}
+  <View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}><Text style={{fontFamily:F_INTER,fontSize:14,color:c.accent,fontWeight:'500'}}>{generalMoney(product.price_minor,product.currency)}</Text>{onShop?<Pressable accessibilityRole="button" accessibilityLabel={words.shop+' '+product.merchant_name} onPress={()=>onShop(product)} style={{flexDirection:'row',alignItems:'center',gap:3,maxWidth:'100%'}}><Text numberOfLines={1} style={{fontSize:10.5,color:c.muted,flexShrink:1}}>{product.merchant_name}</Text><Icon name="chevron-right" size={13} color={c.muted}/></Pressable>:null}</View>
+ </View>;
+}
+export function SearchProductResults({products,marketId,dark,words,list,shops,tab,content,shopExamples,onProduct,onShop}:{products:GeneralProduct[];marketId:string;dark:boolean;words:MarketSearchCopy;list:boolean;shops:boolean;tab?:MarketSearchTab;content?:ShoppingContent;shopExamples?:Record<string,GeneralProduct[]>;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
  const c=palette(dark);
- const cards=(rows:GeneralProduct[])=>rows.map(product=><SearchCard key={product.id} {...{product,marketId,dark,words,list,shopOnly:false,onProduct,onShop}}/>);
+ const media=tab==='browse'||tab==='content';
+ const cards=(rows:GeneralProduct[])=>rows.map(product=>media?<ShoppingMediaCard key={product.id} {...{product,marketId,dark,words,onProduct,onShop}} editorial={tab==='content'} review={content?.[product.id]}/>:<SearchCard key={product.id} {...{product,marketId,dark,words,list,shopOnly:false,onProduct,onShop}}/>);
  if(shops)return <View testID="market-search-list">{products.map(product=><View key={product.business_id} style={{paddingVertical:10,paddingHorizontal:3,gap:7,borderBottomWidth:.5,borderBottomColor:c.line}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:7}}><Icon name="storefront-outline" size={20} color={c.muted}/><Text numberOfLines={1} style={{flex:1,fontFamily:F_INTER,fontSize:12.5,color:c.ink,fontWeight:'400'}}>{product.merchant_name}</Text>
    {onShop?<Pressable accessibilityRole="button" accessibilityLabel={words.shop+' '+product.merchant_name} onPress={()=>onShop(product)} style={{backgroundColor:c.accent,borderRadius:6,paddingHorizontal:9,paddingVertical:6}}><Text style={{fontFamily:F_INTER,fontSize:10.5,color:'#FFF'}}>{words.shop}</Text></Pressable>:null}</View>
   <View style={{flexDirection:'row',gap:5}}>{(shopExamples?.[product.business_id]??[product]).map(row=><ShopPreviewPhoto key={row.id} product={row} {...{marketId,dark,onProduct}}/>)}</View>
  </View>)}</View>;
+ if(tab==='content')return <View testID="market-search-content">{cards(products)}</View>;
+ if(tab==='browse')return <View testID="market-search-browse" style={{flexDirection:list?'column':'row',gap:6}}>{list?cards(products):[0,1].map(col=><View key={col} style={{flex:1,minWidth:0}}>{cards(products.filter((_,i)=>i%2===col))}</View>)}</View>;
  return list?<View testID="market-search-list">{cards(products)}</View>:<View testID="market-search-grid" style={{flexDirection:'row',gap:6}}>{[0,1].map(col=><View key={col} style={{flex:1,minWidth:0}}>{cards(products.filter((_,i)=>i%2===col))}</View>)}</View>;
 }

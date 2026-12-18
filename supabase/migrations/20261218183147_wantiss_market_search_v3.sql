@@ -1,0 +1,134 @@
+-- Additive tab search. Keep the original v2 RPC intact for installed clients.
+-- Browse and Content are published catalogue media, not an AI or video feed.
+create schema if not exists wantiss_search_private;
+revoke all on schema wantiss_search_private from public,anon,authenticated;
+grant usage on schema wantiss_search_private to authenticated;
+
+create function wantiss_search_private.market_search_v3(
+ p_market_id uuid,p_query text,p_mode text,p_sort text,p_category text,p_color text,p_stock boolean,p_recent boolean,p_offset integer,p_limit integer
+) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare
+ u uuid:=auth.uid();
+ tokens text[];
+ compact_query text;
+begin
+ if u is null or not coalesce(wantiss_import_private.account_allowed(u),false) then
+  raise exception 'GENERAL_NOT_AUTHORIZED' using errcode='42501';
+ end if;
+ if p_market_id is null or not exists(select 1 from public.wantiss_shopping_markets m where m.market_id=p_market_id and m.is_listed)
+ or p_query is null or length(btrim(p_query)) not between 1 and 96 or p_query ~ '[[:cntrl:]]'
+ or p_mode is null or p_mode not in ('suggestions','products','shops','deals','browse','content')
+ or p_sort is null or p_sort not in ('relevance','sales','newest')
+ or p_offset is null or p_offset not between 0 and 10000 or p_limit is null or p_limit not between 1 and 30
+ or (p_category is not null and length(p_category)>160) or (p_color is not null and length(p_color)>160)
+ then raise exception 'GENERAL_INVALID_MARKET_SEARCH' using errcode='22023'; end if;
+ tokens:=array(select distinct regexp_replace(lower(word),'[[:space:][:punct:]]','','g')
+  from regexp_split_to_table(btrim(p_query),'[[:space:]]+') word
+  where regexp_replace(lower(word),'[[:space:][:punct:]]','','g')<>'');
+ compact_query:=regexp_replace(lower(btrim(p_query)),'[[:space:][:punct:]]','','g');
+ if cardinality(tokens)>8 or cardinality(tokens)=0 then
+  return jsonb_build_object('suggestions','[]'::jsonb,'products','[]'::jsonb,'categories','[]'::jsonb,'colors','[]'::jsonb,'has_more',false);
+ end if;
+ -- Candidate selection precedes price/SKU hydration. All responses (including
+ -- autocomplete and facet names) are restricted by the existing visibility gate.
+ return (
+ with candidates as materialized (
+  select c.id,c.business_id,c.title,c.category,c.first_published_at,b.name merchant_name,
+   case when lower(c.title)=lower(btrim(p_query)) then 4
+        when position(compact_query in regexp_replace(lower(c.title),'[[:space:][:punct:]]','','g'))=1 then 3
+        when position(compact_query in regexp_replace(lower(c.title),'[[:space:][:punct:]]','','g'))>0 then 2
+        when position(compact_query in regexp_replace(lower(b.name),'[[:space:][:punct:]]','','g'))>0 then 1 else 0 end relevance
+  from wantiss_import_private.general_catalogue c join public.businesses b on b.id=c.business_id
+  join wantiss_import_private.settings setting on setting.singleton
+  where c.status='published'
+    and (c.market_id=p_market_id or exists(select 1 from wantiss_import_private.general_listing_markets m where m.draft_id=c.draft_id and m.market_id=p_market_id))
+    and not exists(select 1 from unnest(tokens) t where position(t in regexp_replace(lower(concat_ws(' ',c.title,c.category,b.name)),'[[:space:][:punct:]]','','g'))=0)
+    and wantiss_import_private.catalogue_visible(c.id,p_market_id,u)
+    -- Campaign-free deals: a current real promotion or catalogue comparison
+    -- price, and an active in-stock variant. Never synthesize discounts.
+    and (p_mode<>'deals' or exists (
+      select 1 from wantiss_import_private.general_buyer_skus k
+      where k.product_id=c.id and k.active and k.stock>0
+      and (p_color is null or exists(select 1 from jsonb_each_text(coalesce(k.option_values,'{}'::jsonb)) v where lower(v.key) in ('color','colour','couleur','koulè','颜色','色','cor') and v.value=p_color))
+      and (c.compare_at_minor>k.price_minor or coalesce((wantiss_import_private.general_price(c.id,k.price_minor,setting.general_commission_bps)->>'discount')::bigint,0)>0)
+    ))
+    and (p_mode not in ('browse','content') or exists (
+      select 1 from wantiss_import_private.general_catalogue_media a
+      join wantiss_import_private.general_media m on m.id=a.media_id and m.state='ready'
+      where a.product_id=c.id
+    ))
+ ), suggestions as (
+  select distinct on (lower(term)) term,relevance
+  from (
+   select left(array_to_string((regexp_split_to_array(btrim(regexp_replace(value,'[[:cntrl:]]',' ','g')),'[[:space:]]+'))[1:8],' '),96) term,v.relevance
+   from candidates v cross join lateral(values(v.title),(v.category),(v.merchant_name)) q(value)
+   where p_mode='suggestions' and value is not null
+  ) terms where btrim(term)<>'' and not exists(select 1 from unnest(tokens) t where position(t in regexp_replace(lower(term),'[[:space:][:punct:]]','','g'))=0)
+  order by lower(term),relevance desc,term
+ ), suggestion_page as (
+  select term from suggestions order by (lower(term) like lower(btrim(p_query))||'%') desc,relevance desc,length(term),term limit p_limit
+ ), colors as materialized (
+  select distinct x.id,v.value color
+  from candidates x join wantiss_import_private.general_buyer_skus k on k.product_id=x.id and k.active
+  cross join lateral jsonb_each_text(coalesce(k.option_values,'{}'::jsonb)) v
+  where p_mode<>'suggestions' and lower(v.key) in ('color','colour','couleur','koulè','颜色','色','cor') and btrim(v.value)<>'' and length(v.value)<=160
+ ), scoped as materialized (
+  select x.* from candidates x where p_mode<>'suggestions'
+   and (p_category is null or x.category=p_category)
+   and (p_color is null or exists(select 1 from colors co where co.id=x.id and co.color=p_color))
+   and (not coalesce(p_stock,false) or exists(select 1 from wantiss_import_private.general_buyer_skus k where k.product_id=x.id and k.active and k.stock>0
+    and (p_color is null or exists(select 1 from jsonb_each_text(coalesce(k.option_values,'{}'::jsonb)) v where lower(v.key) in ('color','colour','couleur','koulè','颜色','色','cor') and v.value=p_color))))
+   and (not coalesce(p_recent,false) or x.first_published_at>=now()-interval '30 days')
+ ), sales as (
+  select k.product_id,sum(l.quantity) units from scoped x
+   join wantiss_import_private.general_catalogue_skus k on k.product_id=x.id
+   join wantiss_import_private.general_order_lines l on l.sku_id=k.id
+   join wantiss_import_private.general_orders o on o.id=l.order_id
+  where p_sort='sales' and o.market_id=p_market_id and o.payment_state='paid' and o.state='delivered' and o.delivered_at>=now()-interval '30 days'
+  group by k.product_id
+ ), scored as (
+  select x.*,coalesce(s.units,0) units from scoped x left join sales s on s.product_id=x.id
+ ), ranked as (
+  select x.*,row_number() over(partition by business_id order by case when p_sort='sales' then units else 0 end desc,relevance desc,first_published_at desc,id) shop_rank
+  from scored x
+ ), page as materialized (
+  select id,row_number() over(order by case when p_sort='sales' then units else 0 end desc,
+   case when p_sort='newest' then first_published_at end desc,relevance desc,first_published_at desc,id) ordinal
+  from ranked where p_mode<>'shops' or shop_rank=1
+  order by ordinal offset p_offset limit p_limit+1
+ ), ids as (
+  select coalesce(array_agg(id order by ordinal),'{}'::uuid[]) product_ids from (select * from page order by ordinal limit p_limit) p
+ )
+ select jsonb_build_object(
+  'suggestions',coalesce((select jsonb_agg(term) from suggestion_page),'[]'::jsonb),
+  'products',case when p_mode='suggestions' then '[]'::jsonb else public.wantiss_general_product_cards(p_market_id,(select product_ids from ids)) end,
+  'categories',case when p_mode='suggestions' then '[]'::jsonb else coalesce((select jsonb_agg(category order by category) from (select distinct category from candidates where btrim(category)<>'' order by category limit 60) c),'[]'::jsonb) end,
+  'colors',coalesce((select jsonb_agg(color order by color) from (select distinct color from colors order by color limit 60) co),'[]'::jsonb),
+  'content',case when p_mode='content' then coalesce((
+    select jsonb_object_agg(t.product_id,jsonb_build_object('rating',t.rating,'body',t.body))
+    from (
+      select distinct on (r.product_id) r.product_id,r.rating,r.body
+      from wantiss_import_private.general_customer_reviews r
+      join wantiss_import_private.general_orders o on o.id=r.order_id
+      where r.product_id in (select unnest(product_ids) from ids) and r.state='approved'
+        and o.market_id=p_market_id and o.payment_state='paid' and o.state='delivered'
+      order by r.product_id,r.created_at desc,r.id
+    ) t
+   ),'{}'::jsonb) else '{}'::jsonb end,
+  'has_more',(select count(*)>p_limit from page)
+ ));
+end $$;
+revoke all on function wantiss_search_private.market_search_v3(uuid,text,text,text,text,text,boolean,boolean,integer,integer) from public,anon,authenticated,service_role;
+grant execute on function wantiss_search_private.market_search_v3(uuid,text,text,text,text,text,boolean,boolean,integer,integer) to authenticated;
+
+-- The exposed PostgREST endpoint is security invoker. Only the non-exposed
+-- helper has the privileges needed to read the private catalogue.
+create function public.wantiss_market_search_v3(
+ p_market_id uuid,p_query text,p_mode text default 'products',p_sort text default 'relevance',p_category text default null,p_color text default null,p_stock boolean default false,p_recent boolean default false,p_offset integer default 0,p_limit integer default 24
+) returns jsonb
+language sql stable security invoker set search_path='' as $$
+ select wantiss_search_private.market_search_v3(p_market_id,p_query,p_mode,p_sort,p_category,p_color,p_stock,p_recent,p_offset,p_limit)
+$$;
+revoke all on function public.wantiss_market_search_v3(uuid,text,text,text,text,text,boolean,boolean,integer,integer) from public,anon,authenticated,service_role;
+grant execute on function public.wantiss_market_search_v3(uuid,text,text,text,text,text,boolean,boolean,integer,integer) to authenticated;
