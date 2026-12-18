@@ -395,7 +395,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   };
   const openOptions = (intent: SelectionIntent) => {
     if(catalogue){
-      if(intent==='buy')return;
+      if(intent==='buy'){setSheet(null);actions.onBuy(product.id,selectionRef.current);return;}
       if(intent==='add'){setSheet(null);actions.onConfigureCart?.(product.id,selectionRef.current);return;}
       setSelectionIntent('choose');setSheet('options');return;
     }
@@ -431,7 +431,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={() => perform(visitShop)} />
             <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />
-            <SmallAction icon="support" label="Message" onPress={catalogue?undefined:() => actions.onMessage(product.id)} />
+            <SmallAction icon="support" label="Message" onPress={() => actions.onMessage(product.id)} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
             <Pressable testID="preview-disclosure-add" accessibilityRole="button" onPress={() => perform(() => openOptions('add'))} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
@@ -752,11 +752,11 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={visitShop} />
             <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />
-            <SmallAction icon="support" label="Message" onPress={catalogue?undefined:() => actions.onMessage(product.id)} />
+            <SmallAction icon="support" label="Message" onPress={() => actions.onMessage(product.id)} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
             <Pressable testID="preview-product-add" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-product-buy" disabled={!!catalogue} accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+            <Pressable testID="preview-product-buy" accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
           </View>
           </View>
         </View>

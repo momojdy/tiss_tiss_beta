@@ -4,28 +4,31 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {supabase} from '../../../lib/supabase';
 import {readSavedAddresses,savedAddressPresentation,type SavedAddress} from '../../../lib/savedAddresses';
-import {beginGeneralCheckout,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,getPublishedGeneralImages,listGeneralOrders,quoteGeneralCart,readGeneralCart,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
+import {beginGeneralCheckout,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,startGeneralShopConversation,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
 import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPending} from '../../../lib/generalPending';
 import type {CardPaymentProps} from './GeneralCardPayment';
 import {MAGENTA} from './homeConstants';
 import {asShoppingProduct,useCover,GeneralProductPresentation,GeneralPurchasePreparation,GeneralQuickCartOptions,GeneralSavedCatalogue,useGeneralSavedProducts,GeneralSearchCatalogue,GeneralShowcase,GeneralStorefront} from './GeneralProductPresentation';
 import {GeneralArrivals} from './GeneralArrivals';
 import {GeneralCartWorkspace} from './GeneralCartWorkspace';
+import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
+import {ShoppingFavoriteChooser} from './discovery/HomePreviewJourney';
 import {CartHeader} from './discovery/PreviewCartControls';
 import {useGeneralShoppingPreferences} from '../../../lib/generalShoppingPreferences';
 import {PreviewEmpty,PreviewProductTile} from './discovery/PreviewPrimitives';
 import type {HostNavigation} from './discovery/PreviewCartWorkspaceScreen';
 import type {PreviewSelection} from './discovery/previewTypes';
 import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
-import {PreviewBackProvider} from './discovery/PreviewNavigationContext';
+import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {PreviewSearchScreen} from './discovery/PreviewBrowseScreens';
 import {PreviewCartSearchScreen} from './discovery/PreviewCartSearchScreen';
 export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'}|{kind:'product';product:GeneralProduct};
 type RouteDestination=
  {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean} |
  {kind:'detail';product:GeneralProduct;photo:number} |
- {kind:'prepare';product:GeneralProduct;selection:PreviewSelection;editing?:GeneralCartItem;quick?:boolean} |
+ {kind:'prepare';product:GeneralProduct;selection:PreviewSelection;editing?:GeneralCartItem;quick?:boolean;buy?:boolean} |
  {kind:'cart'|'orders'|'checkout'|'saved'} |
+ {kind:'message';product:GeneralProduct} |
  {kind:'shop';product:GeneralProduct;pane:'home'|'catalog'} |
  {kind:'search'|'results';query:string;fromCart?:boolean};
 type ShoppingRoute=RouteDestination & {key:number};
@@ -34,14 +37,8 @@ type Palette={bg:string;ink:string;mut:string;line:string;accent:string};
 const colors=(dark:boolean):Palette=>({bg:dark?'#141414':'#fff',ink:dark?'#fff':'#242424',mut:dark?'#aaa':'#777',line:dark?'#383838':'#e4e4e4',accent:'#A74053'});
 const msg=(e:unknown)=>{const m=e&&typeof e==='object'&&'message'in e?String(e.message):'';if(m.includes('GENERAL_RESUME_PENDING_CARD'))return 'Open General Orders and resume or check your pending card payment before starting another checkout.';if(m.includes('GENERAL_DELIVERY_AREA_UNAVAILABLE'))return 'A merchant does not deliver to that area or accept the selected pickup method. Change the fulfillment method.';if(m.includes('GENERAL_MIXED_CURRENCY'))return 'These products cannot yet be combined across currencies.';if(m.includes('GENERAL_QUOTE_CHANGED')||m.includes('GENERAL_STOCK'))return 'Price or stock changed. Refresh your cart and request a new quote.';return 'Could not confirm. Refresh and retry the same operation before making a new payment.';};
 function Action({label,onPress,c,disabled=false,primary=false}:{label:string;onPress:()=>void;c:Palette;disabled?:boolean;primary?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{opacity:disabled ? 0.5 : 1,borderWidth:1,borderColor:primary?c.accent:c.line,borderRadius:9,paddingHorizontal:12,paddingVertical:8,backgroundColor:primary?c.accent:c.bg}}><Text style={{color:primary?'#fff':c.ink,fontSize:13,textAlign:'center'}}>{label}</Text></Pressable>;}
-function CatalogueProductTile({product,marketId,pink,onOpen,saved,onSave}:{product:GeneralProduct;marketId:string;pink:boolean;onOpen:()=>void;saved?:boolean;onSave?:()=>void}){
- const [url,setUrl]=useState<string>();
- useEffect(()=>{
-  let current=true;
-  setUrl(undefined);
-  getPublishedGeneralImages(marketId,product.id,true).then(([cover])=>{if(current)setUrl(cover?.url??undefined);}).catch(()=>{});
-  return()=>{current=false;};
- },[marketId,product.id]);
+function CatalogueProductTile({product,marketId,pink,onOpen}:{product:GeneralProduct;marketId:string;pink:boolean;onOpen:()=>void}){
+ const url=useGeneralCover(marketId,product.id)?.url;
  const previous=product.compare_at_minor??0;
  const saving=Math.max(0,previous-product.price_minor);
  return <PreviewProductTile cardBackgroundColor={pink?'#FBEAF0':'#FCEFD9'} showSkeleton
@@ -49,23 +46,62 @@ function CatalogueProductTile({product,marketId,pink,onOpen,saved,onSave}:{produ
    isNew:product.is_new,imageRatio:pink?0.86:1.14,priceLabel:generalMoney(product.price_minor,product.currency),
    previousPriceLabel:saving?generalMoney(previous,product.currency):undefined,
    savingsLabel:saving?'Save '+generalMoney(saving,product.currency):undefined}}
-  onPress={onOpen} onDiscover={onOpen} saved={saved} onSave={onSave}/>;
+  onPress={onOpen} onDiscover={onOpen}/>;
 }
 
-export function GeneralProductGrid({products,marketId,onProduct,saved,onSave}:{products:GeneralProduct[];marketId:string;onProduct:(product:GeneralProduct)=>void;saved?:readonly string[];onSave?:(id:string)=>void}){
+export function GeneralProductGrid({products,marketId,onProduct}:{products:GeneralProduct[];marketId:string;onProduct:(product:GeneralProduct)=>void}){
  const {styles}=useShoppingFeedTheme();
  const columns:[GeneralProduct[],GeneralProduct[]]=[[],[]];
  products.forEach((product,index)=>columns[index%2].push(product));
  return <View style={styles.columns} testID="general-shopping-grid">
   {columns.map((column,columnIndex)=><View key={columnIndex} style={styles.column}>
    {column.map((product,rowIndex)=><CatalogueProductTile product={product} marketId={marketId} key={product.id}
-    pink={(rowIndex+columnIndex)%2===0} onOpen={()=>onProduct(product)} saved={saved?.includes(product.id)} onSave={onSave?()=>onSave(product.id):undefined}/>)}
+    pink={(rowIndex+columnIndex)%2===0} onOpen={()=>onProduct(product)}/>)}
   </View>)}
  </View>;
 }
 
+function GeneralShopConversation({product,marketId,onBack}:{product:GeneralProduct;marketId:string;onBack:()=>void}){
+ const [conversation,setConversation]=useState<string>();
+ const [attempt,setAttempt]=useState(0);
+ const [failed,setFailed]=useState(false);
+ const {registerBack}=useShopThreadBack();
+ useEffect(()=>{
+  let current=true;
+  setFailed(false);
+  startGeneralShopConversation(marketId,product.id).then(id=>{if(current)setConversation(id);})
+   .catch(()=>{if(current)setFailed(true);});
+  return()=>{current=false;};
+ },[marketId,product.id,attempt]);
+ if(conversation){
+  const MessagesScreen=require('../mainMessagesScreen').default as typeof import('../mainMessagesScreen').default;
+  return <MessagesScreen initialConversationId={conversation} threadOnly onBack={onBack} registerConnectionBack={registerBack}/>;
+ }
+ return <SafeAreaView style={{flex:1}}>
+  <CartHeader title={product.merchant_name} onBack={onBack}/>
+  {failed?<PreviewEmpty title="Could not open this conversation" message="You can message a shop from a buyer account with access to its listing." actionLabel="Retry" onAction={()=>setAttempt(value=>value+1)}/>:
+   <ActivityIndicator color={MAGENTA}/>}
+ </SafeAreaView>;
+}
+
+function useShopThreadBack(){
+ const handler=useRef<(()=>boolean)|undefined>(undefined);
+ usePreviewOverlayBack(()=>handler.current?.()??false);
+ return {registerBack:(back:()=>boolean)=>{handler.current=back;return()=>{if(handler.current===back)handler.current=undefined;};}};
+}
+
+export function GeneralFeedLoading(){
+ return <View testID="general-feed-loading" accessibilityRole="progressbar" accessibilityLabel="Loading products"
+  style={{minHeight:220,justifyContent:'center',alignItems:'center'}}>
+  <ActivityIndicator color={MAGENTA}/>
+ </View>;
+}
+
 export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode}){
- const c=colors(dark),[state,setState]=useState<GeneralCatalogueState|null>(null),[products,setProducts]=useState<GeneralProduct[]>([]),[cart,setCart]=useState<GeneralCartItem[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0),[more,setMore]=useState(false);
+ const c=colors(dark),[flags,setFlags]=useState<GeneralCatalogueState|null>(null),[products,setProducts]=useState<GeneralProduct[]>([]),[cart,setCart]=useState<GeneralCartItem[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0),[more,setMore]=useState(false);
+ const [feedStatus,setFeedStatus]=useState<'loading'|'ready'|'error'>('loading');
+ const [attempt,setAttempt]=useState(0);
+ const state=flags??(products.length?{catalogue_enabled:true,checkout_enabled:false,wallet_enabled:false,card_enabled:false}:null);
  const [routes,setRoutes]=useState<ShoppingRoute[]>([]);
  const [arrivals,setArrivals]=useState(false);
  const cover=useCover(marketId);
@@ -74,7 +110,23 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const [cartNotice,setCartNotice]=useState('');
  const showSaved=()=>push({kind:'saved'});
  const preferenceError=()=>setCartNotice('Could not save that change. Try again.');
+ const [saveProduct,setSaveProduct]=useState<GeneralProduct>();
+ const [savePending,setSavePending]=useState(false);
  const toggleSave=(id:string)=>void preferences.toggleSave(id).catch(preferenceError);
+ const toggleListingSave=(product:GeneralProduct)=>{
+  if(savePending)return;
+  const wasSaved=preferences.saved.includes(product.id);
+  setSavePending(true);
+  void preferences.toggleSave(product.id).then(()=>{if(!wasSaved)setSaveProduct(product);})
+   .catch(preferenceError).finally(()=>setSavePending(false));
+ };
+ const closeSave=()=>setSaveProduct(undefined);
+ const assignSave=(name:string)=>{
+  if(!saveProduct||savePending)return;
+  setSavePending(true);
+  void preferences.assignCollection(saveProduct.id,name).then(()=>{closeSave();setCartNotice('Saved to '+name.trim());})
+   .catch(preferenceError).finally(()=>setSavePending(false));
+ };
  useEffect(()=>{if(!cartNotice)return;const timer=setTimeout(()=>setCartNotice(''),2600);return()=>clearTimeout(timer);},[cartNotice]);
  const sequence=useRef(0),backHandlers=useRef(new Map<number,()=>boolean>());
  const handled=useRef<GeneralRequest|undefined>(undefined);
@@ -90,18 +142,31 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  };
  const [selectedAddress,setSelectedAddress]=useState<string|null>(null),[addressesLoading,setAddressesLoading]=useState(false),[addressesFailed,setAddressesFailed]=useState(false);
  const [addresses,setAddresses]=useState<SavedAddress[]>([]),[methods,setMethods]=useState<Record<string,'delivery'|'store_pickup'>>({}),[addressIds,setAddressIds]=useState<Record<string,string>>({}),[quote,setQuote]=useState<GeneralCartQuote|null>(null),[orders,setOrders]=useState<GeneralOrder[]>([]),[orderPage,setOrderPage]=useState(0),[reasons,setReasons]=useState<Record<string,string>>({}),[cardKey,setCardKey]=useState<string|null>(null),[cardParent,setCardParent]=useState<string|null>(null);
+ const cartRevision=useRef(0);
  const lock=useRef(false),active=useRef(true),operation=useRef<PendingCheckout|null>(null),quotedGroups=useRef<GeneralCartGroup[]>([]);
  const storageKey=pendingGeneralKey('checkout',ownerId,marketId),[retryReady,setRetryReady]=useState(false);
- useEffect(()=>{active.current=true;let current=true;setState(null);setProducts([]);setCart([]);setRoutes([]);setArrivals(false);setCardParent(null);setCardKey(null);operation.current=null;setRetryReady(false);
+ useEffect(()=>{active.current=true;let current=true;setFlags(null);setFeedStatus('loading');setProducts([]);setPage(0);setMore(false);setCart([]);setRoutes([]);setArrivals(false);setCardParent(null);setCardKey(null);operation.current=null;setRetryReady(false);
   readGeneralPending<PendingCheckout>(storageKey).then(saved=>{if(current){operation.current=saved;setRetryReady(true);}}).catch(()=>{if(current)setError('Checkout retry storage is unavailable. Payment is disabled.');});
-  generalCatalogueState(marketId).then(async s=>{if(!current)return;setState(s);if(!s.catalogue_enabled)return;const [p,k]=await Promise.all([browseGeneralProducts(marketId),readGeneralCart(marketId)]);if(current){setProducts(p);setMore(p.length===30);setCart(k);}if(s.card_enabled&&Platform.OS!=='web'){const {data}=await supabase.functions.invoke('wantiss-general-payments',{body:{action:'availability'}});if(current&&data?.enabled&&typeof data.publishable_key==='string')setCardKey(data.publishable_key);}}).catch(()=>{if(current)setError('General products unavailable. Refresh later.');});
-  return()=>{current=false;active.current=false;};},[marketId,ownerId,storageKey]);
+  browseGeneralProducts(marketId).then(rows=>{
+   if(current){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}
+  }).catch(()=>{if(current)setFeedStatus('error');});
+  const initialCartRead=++cartRevision.current;
+  void readGeneralCart(marketId).then(rows=>{if(current&&initialCartRead===cartRevision.current)setCart(rows);}).catch(()=>{});
+  generalCatalogueState(marketId).then(async access=>{
+   if(!current)return;
+   setFlags(access);
+   if(access.checkout_enabled&&access.card_enabled&&Platform.OS!=='web'){
+    const {data}=await supabase.functions.invoke('wantiss-general-payments',{body:{action:'availability'}});
+    if(current&&data?.enabled&&typeof data.publishable_key==='string')setCardKey(data.publishable_key);
+   }
+  }).catch(()=>{});
+  return()=>{current=false;active.current=false;};},[marketId,ownerId,storageKey,attempt]);
  useEffect(()=>{onAvailability(state?.catalogue_enabled===true);},[state?.catalogue_enabled,onAvailability]);
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){if(active.current)setError(msg(e));}finally{lock.current=false;if(active.current)setBusy(false);}};
  const invalidate=()=>{setQuote(null);quotedGroups.current=[];};
  const update=async(changes:GeneralCartChange[])=>{
   if(lock.current||operation.current)throw Error('GENERAL_CART_BUSY');
-  lock.current=true;setBusy(true);
+  ++cartRevision.current;lock.current=true;setBusy(true);
   try{setCart(await changeGeneralCart(marketId,changes));invalidate();}
   catch(error){
    const message=error&&typeof error==='object'&&'message' in error?String(error.message):'';
@@ -128,7 +193,15 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const defaultAddress=addresses.find(address=>address.is_default)?.id??null;
  const delivery={addresses:addresses.map(address=>savedAddressPresentation(address)),selectedId:selectedAddress??defaultAddress,defaultId:defaultAddress,
   account:{ownerId,loading:addressesLoading,failed:addressesFailed,refresh:loadAddresses}};
- const showCart=()=>{if(currentRoute?.kind!=='cart')push({kind:'cart'});void run(async()=>{const [rows]=await Promise.all([readGeneralCart(marketId),loadAddresses()]);setCart(rows);});};
+ const showCart=()=>{
+  if(currentRoute?.kind!=='cart')push({kind:'cart'});
+  void loadAddresses();
+  void run(async()=>{
+   const revision=++cartRevision.current;
+   const rows=await readGeneralCart(marketId);
+   if(active.current&&revision===cartRevision.current)setCart(rows);
+  });
+ };
  const openProduct=(product:GeneralProduct,items?:GeneralProduct[],offers=true)=>push({kind:'showcase',product,items,offers});
  useEffect(()=>{
   if(!request||!state||(!state.catalogue_enabled&&request.kind!=='arrivals')||handled.current===request)return;
@@ -171,21 +244,23 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const confirmPayment=(pending:PendingCheckout)=>Alert.alert('Confirm checkout',generalMoney(pending.quote.total_minor,pending.quote.currency)+' · '+pending.rail,[{text:'Cancel',style:'cancel'},{text:'Confirm',onPress:()=>void run(()=>executePayment(pending))}]);
  const pay=(rail:'wallet'|'card')=>{if(!quote||!retryReady)return;const q=quote,groups=quotedGroups.current,hash=JSON.stringify([marketId,groups,rail,q.total_minor,q.currency]);if(operation.current&&operation.current.hash!==hash){setError('Resume the previously confirmed checkout first.');return;}confirmPayment(operation.current??{hash,key:generalOperationId(),rail,groups,quote:q});};
  const cardDone=()=>{setCardParent(null);void run(async()=>{await clearGeneralPending(storageKey);operation.current=null;invalidate();setCart(await readGeneralCart(marketId));setOrders(await listGeneralOrders());setRoutes(previous=>[...previous.slice(0,-1),{kind:'orders',key:++sequence.current}]);});};
- if(!state||(!state.catalogue_enabled&&!arrivals))return renderFeed();
+ const unavailableFeed=showFeed&&feedStatus==='loading'?<GeneralFeedLoading/>:
+  showFeed&&feedStatus==='error'?<PreviewEmpty title="Products could not load" message="Try again to load products in this market." actionLabel="Retry" onAction={()=>setAttempt(value=>value+1)}/>:undefined;
+ if(!state||(!state.catalogue_enabled&&!arrivals))return renderFeed(unavailableFeed);
  const close=()=>{
   if(busy)return;
   if(currentRoute)setRoutes(previous=>previous.slice(0,-1));
   else setArrivals(false);
   setError('');
  };
- const hardwareBack=()=>{if(backHandlers.current.get(currentRoute?.key??0)?.())return;close();};
+ const hardwareBack=()=>{if(saveProduct){closeSave();return;}if(backHandlers.current.get(currentRoute?.key??0)?.())return;close();};
  const line={color:c.mut,fontSize:12},heading={fontSize:17,fontWeight:'600' as const,color:c.ink};
  // Loaded only when the independently guarded provider is available.
  const CardPayment=cardKey&&cardParent?(require('./GeneralCardPayment').GeneralCardPayment as React.ComponentType<CardPaymentProps>):null;
  const openDetails=(product:GeneralProduct,photo=0)=>push({kind:'detail',product,photo});
- const prepare=(product:GeneralProduct,photo=0,selection?:PreviewSelection,editing?:GeneralCartItem,quick=false)=>{
+ const prepare=(product:GeneralProduct,photo=0,selection?:PreviewSelection,editing?:GeneralCartItem,quick=false,buy=false)=>{
   const sku=editing?.sku_id??product.skus.find(item=>item.available)?.id??product.skus[0]?.id??'';
-  push({kind:'prepare',product,selection:selection??{options:{sku},quantity:editing?.quantity??1,mediaIndex:photo},editing,quick});
+  push({kind:'prepare',product,selection:selection??{options:{sku},quantity:editing?.quantity??1,mediaIndex:photo},editing,quick,buy});
  };
  const quickAdd=(product:GeneralProduct)=>prepare(product,0,undefined,undefined,true);
  const savePrepared=async(selection:PreviewSelection,editing?:GeneralCartItem)=>{
@@ -198,6 +273,8 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   setRoutes(previous=>previous.at(-1)?.kind==='prepare'?previous.slice(0,-1):previous);
   setCartNotice(editing?'Cart updated':'Added to your cart');
  };
+ const reviewPurchase=(product:GeneralProduct,selection?:PreviewSelection,photo=0)=>prepare(product,photo,selection,undefined,false,true);
+ const messageShop=(product:GeneralProduct)=>push({kind:'message',product});
  const openShowcase=()=>{if(products[0])openProduct(products[0],undefined,false);};
  const showCheckout=()=>{if(state.checkout_enabled)push({kind:'checkout'});};
  const cards=showFavorites?saved.products:products;
@@ -219,12 +296,12 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  {CardPayment&&cardParent&&cardKey?<CardPayment parentId={cardParent} publishableKey={cardKey} onClose={cardDone}/>:null}
  {error?<Text accessibilityRole="alert" style={{color:c.accent}}>{error}</Text>:null}
  </ScrollView></SafeAreaView>;
- return <>
+ return <GeneralCoverMedia marketId={marketId} ownerId={ownerId}>
  {renderFeed(showFeed&&products.length>0?<>
-  <GeneralProductGrid products={products} marketId={marketId} onProduct={openProduct} saved={preferences.saved} onSave={preferences.ready?toggleSave:undefined}/>
+  <GeneralProductGrid products={products} marketId={marketId} onProduct={openProduct}/>
   {more&&busy?<ActivityIndicator color={MAGENTA}/>:null}
- </>:showFavorites&&state.catalogue_enabled?(cards.length?<GeneralProductGrid products={cards} marketId={marketId} onProduct={product=>openProduct(product,cards)} saved={preferences.saved} onSave={preferences.ready?toggleSave:undefined}/>:
-  saved.pending?<ActivityIndicator color={MAGENTA}/>:<PreviewEmpty title={saved.error?'Could not load saved products':'Your saved products'} message={saved.error?'Try loading your saved products again.':'Save a product to find it here.'} onAction={saved.error?saved.retry:undefined} actionLabel="Retry"/>):undefined)}
+ </>:showFavorites&&state.catalogue_enabled?(cards.length?<GeneralProductGrid products={cards} marketId={marketId} onProduct={product=>openProduct(product,cards)}/>:
+  saved.pending?<ActivityIndicator color={MAGENTA}/>:<PreviewEmpty title={saved.error?'Could not load saved products':'Your saved products'} message={saved.error?'Try loading your saved products again.':'Save a product to find it here.'} onAction={saved.error?saved.retry:undefined} actionLabel="Retry"/>):unavailableFeed)}
  {error&&!currentRoute?<Text accessibilityRole="alert" style={line}>{error}</Text>:null}
  <Modal visible={!!currentRoute||arrivals} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={hardwareBack}>
  <View style={{flex:1,backgroundColor:c.bg}}>
@@ -245,14 +322,16 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    importantForAccessibility={visible?'auto':'no-hide-descendants'}>
    <PreviewBackProvider register={registerBack(route.key,visible)}>
     {route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} products={route.offers?[route.product,...(route.items??products).filter(item=>item.id!==route.product.id)]:route.items??products}
-      marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onSaved={showSaved} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}
+      marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onSaved={showSaved} onSave={toggleListingSave} onBuy={reviewPurchase} onMessage={messageShop} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}
       onStore={toShop} onCart={showCart} onHome={goHome} onMore={!route.items&&more&&!busy&&!error?loadMoreProducts:undefined}/>:
      route.kind==='detail'?<GeneralProductPresentation product={route.product} marketId={marketId} active={visible} cartCount={cartCount}
       initialPhoto={route.photo} preferences={preferences} onSaved={showSaved} onOffers={()=>openProduct(route.product)} onPreferenceError={preferenceError} busy={busy||!!operation.current}
       onBack={close} onStore={pane=>toShop(route.product,pane)} onCart={showCart} onPrepare={selection=>prepare(route.product,selection.mediaIndex,selection)}
+      onSave={()=>toggleListingSave(route.product)} onBuy={selection=>reviewPurchase(route.product,selection)} onMessage={()=>messageShop(route.product)}
       onProduct={openDetails} onSearch={query=>push({kind:'search',query})} onHome={goHome}/>:
      route.kind==='shop'?<GeneralStorefront product={route.product} marketId={marketId} pane={route.pane} active={visible} cartCount={cartCount}
-      onBack={close} onProduct={openDetails} onPrepare={quickAdd} onCart={showCart} onHome={goHome} preferences={preferences} onSaved={showSaved} onPreferenceError={preferenceError}/>:
+      onBack={close} onProduct={openDetails} onMessage={()=>messageShop(route.product)} onPrepare={quickAdd} onCart={showCart} onHome={goHome} preferences={preferences} onSaved={showSaved} onPreferenceError={preferenceError}/>:
+     route.kind==='message'?<GeneralShopConversation product={route.product} marketId={marketId} onBack={close}/>:
      route.kind==='search'?(route.fromCart?<PreviewCartSearchScreen history={searchHistory} onBack={close}
       catalogue={{products:products.slice(0,16).map(product=>asShoppingProduct(product)),cover}}
       onSearch={query=>{onSearch(query);push({kind:'results',query,fromCart:true});}}/>:
@@ -260,10 +339,10 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
        onSearch={query=>{onSearch(query);push({kind:'results',query});}}/>):
      route.kind==='results'?<GeneralSearchCatalogue query={route.query} marketId={marketId} active={visible} onBack={close} onProduct={openProduct}
       saved={preferences.saved} onToggleSave={preferences.ready?toggleSave:undefined}/>:
-     route.kind==='saved'?<GeneralSavedCatalogue marketId={marketId} saved={saved} onBack={close} onProduct={openDetails} onToggleSave={toggleSave}/>:
+     route.kind==='saved'?<GeneralSavedCatalogue marketId={marketId} saved={saved} collections={preferences.collections} onBack={close} onProduct={openDetails} onToggleSave={toggleSave}/>:
      route.kind==='prepare'?(route.quick?<GeneralQuickCartOptions product={route.product} marketId={marketId} selection={route.selection}
-      onBack={close} onSave={savePrepared}/>:<GeneralPurchasePreparation product={route.product} marketId={marketId} selection={route.selection} editing={!!route.editing}
-      onBack={close} onSave={selection=>savePrepared(selection,route.editing)}/>):
+      onBack={close} onSave={savePrepared}/>:<GeneralPurchasePreparation product={route.product} marketId={marketId} selection={route.selection} editing={!!route.editing} purchaseReview={route.buy}
+      onBack={close} onSave={route.buy?undefined:selection=>savePrepared(selection,route.editing)}/>):
      route.kind==='cart'?<GeneralCartWorkspace marketId={marketId} items={cart} busy={busy} canEdit={(!state.checkout_enabled||retryReady)&&!operation.current} checkoutEnabled={state.checkout_enabled}
       error={error} onChange={update} onBack={close} onHome={goHome} onOrders={showOrders} onShowcase={openShowcase}
       onEdit={(product,row)=>prepare(product,0,undefined,row)} onShop={toShop} onProduct={openDetails}
@@ -276,7 +355,10 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    </PreviewBackProvider>
   </View>;
  })}
+ {saveProduct?<ShoppingFavoriteChooser key={saveProduct.id} title={saveProduct.title} productRoute={currentRoute?.kind==='detail'}
+  names={preferences.collectionNames} onDismiss={closeSave} onAssign={assignSave} manageLabel="View saved products"
+  onManage={()=>{closeSave();showSaved();}}/>:null}
  {cartNotice?<View pointerEvents="none" style={{position:'absolute',left:18,right:18,bottom:114,alignItems:'center'}}><Text accessibilityLiveRegion="polite" style={{color:'#fff',backgroundColor:'#382630',padding:9,borderRadius:6}}>{cartNotice}</Text></View>:null}
  </View></Modal>
- </>;
+ </GeneralCoverMedia>;
 }

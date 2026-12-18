@@ -3075,7 +3075,7 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
   assert.match(sheet,/key=\{key\} testID="preview-purchase-selected-variant"/);
   assert.match(sheet,/testID="preview-purchase-variant-quantity"[^>]*>× \{row\.quantity\}/);
   assert.match(sheet,/previous\.filter\(line=>previewCartKey\(product\.id,line\.options\)!==key\)/);
-  assert.match(sheet,/disabled=\{quoting\|\|quantity===0\|\|/);
+  assert.match(sheet,/disabled=\{!!catalogue\?\.purchaseReview\|\|quoting\|\|quantity===0\|\|/);
   assert.doesNotMatch(sheet,/const allSelections=\[selected,\.\.\.extraSelections\]/);
 });
 

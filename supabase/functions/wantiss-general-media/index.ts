@@ -24,6 +24,20 @@ Deno.serve(async req=>{
  try {
   const bytes=await readLimited(req.body,7*1024*1024);
   const input=JSON.parse(new TextDecoder().decode(bytes));
+  if(input.action==='buyer_covers'){
+   const ids:unknown=input.product_ids;
+   if(!uuid(input.market_id)||!Array.isArray(ids)||ids.length<1||ids.length>30||!ids.every(uuid))return reply({error:'INPUT'},400);
+   const {data:rows,error}=await db.rpc('wantiss_general_buyer_covers',{p_actor:user.id,p_market_id:input.market_id,p_product_ids:[...new Set(ids)]});
+   if(error||!Array.isArray(rows))return reply({error:'NOT_AUTHORIZED'},403);
+   if(!rows.length)return reply({covers:{}});
+   const {data:signed,error:storageError}=await db.storage.from(bucket).createSignedUrls([...new Set(rows.map(row=>row.path as string))],300);
+   if(storageError||!signed)return reply({error:'COVERS_UNAVAILABLE'},503);
+   const urls=new Map(signed.map(row=>[row.path,row.signedUrl]));
+   return reply({covers:Object.fromEntries(rows.flatMap(row=>{
+    const url=urls.get(row.path);
+    return url?[[row.product_id,{id:row.id,width:row.width,height:row.height,url}]]:[];
+   }))});
+  }
   if(input.action==='review'||input.action==='buyer'){
    const isReview=input.action==='review';
    if(isReview?!uuid(input.review_id):(!uuid(input.market_id)||!uuid(input.product_id)))return reply({error:'INPUT'},400);

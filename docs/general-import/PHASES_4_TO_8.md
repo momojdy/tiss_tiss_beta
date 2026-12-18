@@ -1,6 +1,6 @@
 # Wantiss General product import — phases 4–8 (17 December 2026)
 
-The current General shopping flow and remaining differences from the design preview are recorded separately. [Shopping parity audit](SHOPPING_PARITY_AUDIT.md)
+The current General shopping flow, buyer actions and CEEKAY public-browsing scope are recorded separately. [Shopping parity audit](SHOPPING_PARITY_AUDIT.md)
 
 ## Goal and boundaries
 Merchants self-activate General like other Business Space features. Importing from Taobao/1688 is separately reviewed by Wantiss and allowed only for approved, verified owner/admin, an active bounded allowance, pilot allowlist, configured provider cap and platform/global flags. Merchant can paste a supplier link and edit a private physical-product draft; retail pricing, discounts, inventory and responsibilities belong to the merchant, not the supplier. No Goodies/Globiz/Stayz/Wallet UI redesign, new wallet, or replacement of preview tables. Changes on main only; this is staged implementation, not approval to launch.

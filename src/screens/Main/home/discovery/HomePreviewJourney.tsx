@@ -119,29 +119,28 @@ function CollectionIcon({name,color,size=16}:{name:'close'|'folder'|'chevron';co
   </Svg>;
 }
 
-function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
+export function ShoppingFavoriteChooser({title,productRoute,names,onDismiss,onAssign,onManage,manageLabel='Manage wishlists'}:{
+  title?:string;productRoute:boolean;names:readonly string[];onDismiss:()=>void;onAssign:(name:string)=>void;onManage:()=>void;manageLabel?:string;
+}) {
   const {styles: s}=useTheme();
   const [draft, setDraft] = useState('');
   const insets=useSafeAreaInsets();
-  const productRoute=model.routes.at(-1)?.type==='product';
-  if (!model.pendingFavorite) return null;
-  const product = getPreviewProduct(model.pendingFavorite);
   return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} testID="preview-favorite-collection-chooser" style={s.collectionLayer}>
     <Pressable accessibilityRole="button" accessibilityLabel="Keep product saved without assigning a collection"
-      onPress={model.dismissFavoriteChooser} style={[s.collectionBackdrop,productRoute&&s.collectionBackdropLight]}/>
+      onPress={onDismiss} style={[s.collectionBackdrop,productRoute&&s.collectionBackdropLight]}/>
     <View style={[s.collectionSheet,productRoute&&s.collectionPopover,productRoute?{bottom:Math.max(insets.bottom,8)+75}:null]} accessibilityViewIsModal>
       <View style={s.collectionHeading}>
         <Text style={s.collectionTitle}>Saved to your finds</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close collections" onPress={model.dismissFavoriteChooser} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close collections" onPress={onDismiss} hitSlop={10}>
           <CollectionIcon name="close" size={16} color="#806A7A"/>
         </Pressable>
       </View>
-      {product ? <Text numberOfLines={1} style={s.collectionProduct}>{product.title}</Text> : null}
+      {title ? <Text numberOfLines={1} style={s.collectionProduct}>{title}</Text> : null}
       <Text style={s.collectionHint}>Add to a collection, or continue browsing.</Text>
       <ScrollView style={{maxHeight:168}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      {model.collectionNames.map(name => <Pressable key={name} testID={'preview-collection-' + name}
+      {names.map(name => <Pressable key={name} testID={'preview-collection-' + name}
         accessibilityRole="button" accessibilityLabel={'Save to collection ' + name}
-        onPress={() => model.assignFavoriteCollection(name)} style={s.collectionRow}>
+        onPress={() => onAssign(name)} style={s.collectionRow}>
         <CollectionIcon name="folder" size={16} color="#BF008E"/>
         <Text style={s.collectionName}>{name}</Text>
         <CollectionIcon name="chevron" size={14} color="#A98A9D"/>
@@ -150,17 +149,23 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
       <View style={s.collectionNew}>
         <TextInput testID="preview-collection-name" accessibilityLabel="New collection name"
           value={draft} onChangeText={setDraft} maxLength={40} placeholder="New collection" placeholderTextColor="#8A7080"
-          returnKeyType="done" onSubmitEditing={() => { if (draft.trim()) model.assignFavoriteCollection(draft); }}
+          returnKeyType="done" onSubmitEditing={() => { if (draft.trim()) onAssign(draft); }}
           style={s.collectionInput}/>
         <Pressable testID="preview-collection-create" accessibilityRole="button"
           accessibilityState={{disabled: !draft.trim()}} disabled={!draft.trim()}
-          onPress={() => model.assignFavoriteCollection(draft)} style={[s.collectionCreate,!draft.trim()&&s.collectionCreateDisabled]}>
+          onPress={() => onAssign(draft)} style={[s.collectionCreate,!draft.trim()&&s.collectionCreateDisabled]}>
           <Text style={[s.collectionCreateLabel,!draft.trim()&&s.collectionCreateLabelDisabled]}>Save</Text>
         </Pressable>
       </View>
-      <Pressable accessibilityRole="button" onPress={model.openWishlists} style={s.manageWishes}><Text style={s.collectionName}>Manage wishlists</Text><CollectionIcon name="chevron" size={14} color="#A98A9D"/></Pressable>
+      <Pressable accessibilityRole="button" onPress={onManage} style={s.manageWishes}><Text style={s.collectionName}>{manageLabel}</Text><CollectionIcon name="chevron" size={14} color="#A98A9D"/></Pressable>
     </View>
   </KeyboardAvoidingView>;
+}
+
+function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
+  if (!model.pendingFavorite) return null;
+  return <ShoppingFavoriteChooser title={getPreviewProduct(model.pendingFavorite)?.title} productRoute={model.routes.at(-1)?.type==='product'}
+    names={model.collectionNames} onDismiss={model.dismissFavoriteChooser} onAssign={model.assignFavoriteCollection} onManage={model.openWishlists}/>;
 }
 
 export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPreviewModel; cartHost?:CartHost }) {

@@ -1,19 +1,15 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,View} from 'react-native';
-import {generalMoney,getPublishedGeneralImages,readGeneralArrivals,type GeneralProduct,type GeneralArrivalsPage} from '../../../lib/generalCommerce';
+import {generalMoney,readGeneralArrivals,type GeneralProduct,type GeneralArrivalsPage} from '../../../lib/generalCommerce';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {PreviewEmpty,PreviewImage} from './discovery/PreviewPrimitives';
 import {ShoppingArrivalCard,ShoppingArrivalsLayout,useShoppingStorefrontTheme} from './discovery/PreviewStorefrontScreen';
 import {ShoppingActionMenu} from './ShoppingActionMenu';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
+import {useGeneralCover} from './GeneralCoverMedia';
 
 function ArrivalPhoto({market,id}:{market:string;id:string}){
- const [url,setUrl]=useState<string>();
- useEffect(()=>{
-  let active=true;
-  getPublishedGeneralImages(market,id,true).then(([cover])=>{if(active)setUrl(cover?.url??undefined);}).catch(()=>{});
-  return()=>{active=false;};
- },[market,id]);
+ const url=useGeneralCover(market,id)?.url;
  return url?<PreviewImage style={{width:'100%',height:'100%'}} contentFit="cover" source={{uri:url}} showSkeleton/>:null;
 }
 

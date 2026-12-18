@@ -162,7 +162,7 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
           <MaterialCommunityIcons name="chevron-right" color="#BF008E" size={17}/></Pressable>
       </View>
       <View style={s.panoramaActions}>
-        <Pressable testID="preview-discovery-message" disabled={!!catalogue} accessibilityRole="button"
+        <Pressable testID="preview-discovery-message" accessibilityRole="button"
           accessibilityLabel={`Message ${product.sellerName} about ${product.title}`}
           onPress={() => onMessage(product.id)} style={s.panoramaActionIcon}>
           <ThinMenuIcon name="message-circle" color="#4A324B"/>
@@ -180,8 +180,8 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
           onPress={() => onQuickAdd(product.id)} style={s.panoramaAdd}>
           <Text style={s.panoramaButtonText}>Add to cart</Text>
         </Pressable>
-        <Pressable testID="preview-discovery-buy" disabled={!!catalogue} accessibilityRole="button"
-          accessibilityLabel={`Buy ${product.title} in checkout preview`}
+        <Pressable testID="preview-discovery-buy" accessibilityRole="button"
+          accessibilityLabel={`Buy ${product.title} in ${catalogue?'purchase review':'checkout preview'}`}
           onPress={() => onQuickBuy(product.id)} style={s.panoramaBuy}>
           <Text style={s.panoramaButtonText}>Buy now</Text>
         </Pressable>

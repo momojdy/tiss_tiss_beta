@@ -19,6 +19,15 @@ export async function getPublishedGeneralImages(marketId:string,productId:string
  return data.assets as {id:string;url:string|null;width:number;height:number}[];
 }
 
+export async function getGeneralCoverBatch(marketId:string,ids:readonly string[]){
+ const {data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer_covers',market_id:marketId,product_ids:ids}});
+ if(error||!data?.covers||typeof data.covers!=='object'||Array.isArray(data.covers))throw error??new Error('GENERAL_COVERS_UNAVAILABLE');
+ return data.covers as Record<string,Awaited<ReturnType<typeof getPublishedGeneralImages>>[number]>;
+}
+
+export const startGeneralShopConversation=(marketId:string,productId:string)=>
+ call<string>('wantiss_general_start_shop_conversation',{p_market_id:marketId,p_product_id:productId});
+
 
 export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean;checkout_eligible?:boolean};
 export type GeneralOrder={id:string;parent_id:string;business_id:string;merchant_name:string;state:string;payment_state:string;payment_rail:string;currency:GeneralCurrency;total_minor:number;subtotal_minor:number;shipping_minor:number;tax_minor:number;merchant_net_minor?:number;fulfillment_method:string;address:Record<string,unknown>;acceptance_deadline:string|null;settle_after:string|null;settled_at:string|null;fulfillment_reference:string|null;return_reason:string|null;decision_reason:string|null;created_at:string;items:{sku_id:string;title:string;sku_name:string;quantity:number;unit_price_minor:number}[]};

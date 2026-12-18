@@ -36,7 +36,7 @@ import { HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface
 import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
 import { HomeCarouselStage } from '../../lib/HomeCarouselStage';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
-import {GeneralShopping,type GeneralRequest} from './home/GeneralShopping';
+import {GeneralFeedLoading,GeneralShopping,type GeneralRequest} from './home/GeneralShopping';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav,useHomeDockIndicators } from './home/BottomNav';
 import type {WantissDockActions,WantissDockIndicators} from '../../shared/ui/WantissBottomDock';
@@ -161,7 +161,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
       onRequestHandled={()=>setGeneralRequest(undefined)}
       onAvailability={enabled=>setGeneralStatus(previous=>previous?.scope===searchScope&&previous.enabled===enabled?previous:{scope:searchScope,enabled})}
-      renderFeed={renderHomeFeed}/>:renderHomeFeed()}
+      renderFeed={renderHomeFeed}/>:renderHomeFeed(channel==='forYou'&&!offline&&loginMarket?.status==='loading'?<GeneralFeedLoading/>:undefined)}
     </HomeChannelScrollView>
     </View>
     {followingMounted?<View key={followingScope} testID="following-body-slot" pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:followingActive?'flex':'none'}}>

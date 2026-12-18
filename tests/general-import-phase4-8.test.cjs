@@ -35,7 +35,7 @@ test('General production cart and merchant workspace are gated and use canonical
  assert.match(home,/!offline&&marketId&&addressBookOwner\?\s*<GeneralShopping/);
  assert.match(home,/showFeed=\{channel==='forYou'\}/);
  assert.match(home,/renderFeed=\{renderHomeFeed\}/);
- assert.match(shop,/if\(!state\|\|\(!state.catalogue_enabled&&!arrivals\)\)return renderFeed\(\)/);
+ assert.match(shop,/if\(!state\|\|\(!state.catalogue_enabled&&!arrivals\)\)return renderFeed\(unavailableFeed\)/);
  for(const n of ['cart_set','cart_quote','begin_checkout','order_action','orders'])assert.match(api,new RegExp('wantiss_general_'+n));
  assert.match(merchant,/wantiss_general_set_payout_preference/);assert.match(merchant,/External payment destinations remain unavailable/);
  assert.match(billing,/wantiss_import_buy_topup_wallet/);assert.match(billing,/wantiss_import_buy_plan_wallet/);
@@ -46,7 +46,7 @@ test('Published General products replace the neutral For you mosaic with the two
  assert.match(feed,/if \(catalogue\) \{\s*return <HomeStateSurface[^>]+state="ready"[^>]+>\{catalogue\}\{children\}\{additionalResults\}/);
  assert.match(shop,/renderFeed\(showFeed&&products.length>0\?<\>[\s\S]*?<GeneralProductGrid products=\{products\}/);
  assert.match(shop,/columns\[index%2\]/);
- assert.match(shop,/getPublishedGeneralImages\(marketId,product\.id,true\)/);
+ assert.match(shop,/useGeneralCover\(marketId,product\.id\)/);
  assert.match(read('supabase/functions/wantiss-general-media/index.ts'),/!isReview&&input.cover_only===true\?data.slice\(0,1\):data/);
  assert.doesNotMatch(shop,/<Text style=\{heading\}>General<\/Text>|previewCatalog|PREVIEW_PRODUCTS/);
  assert.match(shop,/<PreviewProductTile[\s\S]+?isNew:product.is_new/);
@@ -117,7 +117,7 @@ test('live Showcase, details and shop mount the original screens and retain rout
  assert.match(details,/<PreviewProductHighlights product=\{product\}/);
  assert.match(details,/<PreviewProductDetailImages product=\{product\}/);
  assert.match(details,/testID="preview-product-sticky-tabs"/);
- assert.match(details,/testID="preview-product-buy" disabled=\{!!catalogue\}/);
+ assert.match(details,/testID="preview-product-buy" accessibilityRole="button" onPress=\{\(\) => openOptions\('buy'\)\}/);
 });
 
 test('General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes',()=>{
@@ -132,5 +132,34 @@ test('General arrivals opens details and Add to cart uses the preview sheet with
  assert.match(cart,/disabled=\{!checkoutEnabled\|\|!hasCheckout/);
  assert.match(migration,/GENERAL_CART_CHANGED/);
  assert.match(migration,/GENERAL_ITEM_UNAVAILABLE/);
+ assert.doesNotMatch(migration,/wantiss_general_begin_checkout|wallet_debit/);
+});
+
+
+test('General buyer actions reuse the preview shell while checkout stays paused',()=>{
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ const sheet=read('src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx');
+ const store=read('src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx');
+ assert.match(host,/<ShoppingFavoriteChooser[\s\S]*onAssign=\{assignSave\}/);
+ assert.match(host,/onMessage=\{\(\)=>messageShop\(route.product\)\}/);
+ assert.match(host,/onSave=\{route.buy\?undefined:/);
+ assert.match(sheet,/purchaseReview\?'Checkout unavailable'/);
+ assert.match(sheet,/disabled=\{!!catalogue\?\.purchaseReview\|\|/);
+ assert.match(store,/dockGroup: \{flex: 1, minWidth: 0, borderRadius: 999/);
+ const tile=host.slice(host.indexOf('function CatalogueProductTile'),host.indexOf('export function GeneralProductGrid'));
+ assert.doesNotMatch(tile,/onSave=|saved=/);
+});
+
+test('General cover batches and shop messages reuse scoped live contracts',()=>{
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ const edge=read('supabase/functions/wantiss-general-media/index.ts');
+ assert.match(host,/browseGeneralProducts\(marketId\)\.then/);
+ assert.match(host,/feedStatus==='loading'\?<GeneralFeedLoading/);
+ assert.match(edge,/input.action==='buyer_covers'[\s\S]*?p_actor:user.id[\s\S]*?createSignedUrls/);
+ const file=require('node:fs').readdirSync(require('node:path').join(__dirname,'../supabase/migrations')).find(name=>name.endsWith('_wantiss_general_shop_conversations_and_covers.sql'));
+ const migration=read('supabase/migrations/'+file);
+ assert.match(migration,/catalogue_visible\(c.id,p_market_id,p_actor\)/);
+ assert.match(migration,/catalogue_visible\(c.id,p_market_id,actor\)/);
+ assert.match(migration,/as restrictive for insert to authenticated/);
  assert.doesNotMatch(migration,/wantiss_general_begin_checkout|wallet_debit/);
 });

@@ -61,7 +61,8 @@ type Page='main'|'addresses'|'editor'|'remarks'|'addons'|'image'|'methods'|'frie
 type Payment='wallet'|'other'|'friend';
 type CataloguePreparation={
  variants:readonly {id:string;name:string;priceMinor:number;regularMinor:number;stock:number;available:boolean}[];
- save:(selection:PreviewSelection)=>Promise<void>;
+ purchaseReview?:boolean;
+ save?:(selection:PreviewSelection)=>Promise<void>;
  delivery?:string;
  editing?:boolean;
 };
@@ -181,7 +182,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
    if(commitGuard.current||quoting||quantity===0||(!cartOnly&&(!validDelivery||!!draft.account)))return;
    commitGuard.current=true;
    if(catalogue){
-     if(!canSave||saving){commitGuard.current=false;return;}
+     if(!catalogue.save||!canSave||saving){commitGuard.current=false;return;}
      setSaving(true);setNotice('');
      void catalogue.save(selectedRef.current).catch(()=>setNotice('Could not save this selection. Check availability and try again.'))
        .finally(()=>{commitGuard.current=false;setSaving(false);});
@@ -295,7 +296,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
        <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{draft.account?'Unavailable':money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
       </>:null}
      </ScrollView>
-     <View style={s.footer}>{catalogue&&notice?<Copy style={s.notice}>{notice}</Copy>:null}<Button testID="preview-purchase-continue" label={saving?'Saving…':catalogue?.editing?'Save changes':cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={quoting||quantity===0||!!catalogue&&(!canSave||saving)||(!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>
+     <View style={s.footer}>{catalogue?.purchaseReview?<Copy style={s.footerNote}>Checkout is currently unavailable. No order has been placed.</Copy>:null}{catalogue&&notice?<Copy style={s.notice}>{notice}</Copy>:null}<Button testID="preview-purchase-continue" label={catalogue?.purchaseReview?'Checkout unavailable':saving?'Saving…':catalogue?.editing?'Save changes':cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={!!catalogue?.purchaseReview||quoting||quantity===0||!!catalogue&&(!canSave||saving)||(!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>
     </View>
    </KeyboardAvoidingView>
   </>}

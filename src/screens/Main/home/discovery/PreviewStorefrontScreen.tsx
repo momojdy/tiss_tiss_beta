@@ -399,7 +399,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
       importantForAccessibility={pane === key && !blocked && viewState==='ready' ? 'auto' : 'no-hide-descendants'}
       style={[StyleSheet.absoluteFill, {opacity: pane === key ? 1 : 0}]}>{child}</View> : null;
   const openMessage = () => {
-    if (!items.length) {setNotice('No conversation yet.'); return;}
+    if (!catalogue&&!items.length) {setNotice('No conversation yet.'); return;}
     setNotice('');setUnread(0);setUtility(null);
     onMessage(sellerId);
   };
@@ -758,7 +758,7 @@ const s = StyleSheet.create({
     shadowRadius: 5, shadowOffset: {width: 0, height: 2}},
   dockHome: {width: SHOP_HOME_SIZE, height: SHOP_HOME_SIZE, borderRadius: SHOP_HOME_SIZE / 2, alignItems: 'center', justifyContent: 'center'},
   dockHomeSelected: {borderColor: colors.accent, backgroundColor: bottomNavBackground('#FFF8FC')},
-  dockGroup: {flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5},
+  dockGroup: {flex: 1, minWidth: 0, borderRadius: 999, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5},
   dockItem: {flex: 1, minWidth: 0, height: SHOP_HOME_SIZE - 2, paddingHorizontal: 2, justifyContent: 'center', alignItems: 'center'},
   dockDivider: {width: .5, height: 19, backgroundColor: '#E8CFE0'},
   dockText: {fontSize: 13, color: colors.ink, fontWeight: '500'},
