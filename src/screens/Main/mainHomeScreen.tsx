@@ -3,7 +3,7 @@ import {bottomNavFullWidthAnchor} from '../../shared/ui/bottomNavigation';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../shared/appearance/mainStyles';
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Animated, Modal, View } from 'react-native';
+import { Alert, Animated, Modal, View } from 'react-native';
 import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
 import { useHomeFeatureEntry } from '../../lib/useHomeFeatureEntry';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
@@ -103,7 +103,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   });
   const stayzCards=channel==='forYou'&&!offline&&(stays.page?.entries.length||stays.page?.next||stays.hasPrevious||stays.routeError)
     ? <StayzDiscoveryCards dark={dark} results={stays} copy={home.copy}/> : undefined;
-  const onChannelPress=(id:HomeChannelId)=>{if(id==='newArrivals'&&preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){preview.openHomeArrivals();return;}if(id==='newArrivals'&&!preview.enabled&&!offline&&marketId&&addressBookOwner&&visibleHomeChannels(order).some(row=>row.id===id)){openGeneral({kind:'arrivals'});return;}setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));};
+  const onChannelPress=(id:HomeChannelId)=>{if(id==='categories'&&!preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){if(offline){Alert.alert('Categories','Connect to the internet to browse categories.');return;}if(!marketId||!addressBookOwner){setMarketEntryOpen(true);return;}openGeneral({kind:'categories'});return;}if(id==='newArrivals'&&preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){preview.openHomeArrivals();return;}if(id==='newArrivals'&&!preview.enabled&&!offline&&marketId&&addressBookOwner&&visibleHomeChannels(order).some(row=>row.id===id)){openGeneral({kind:'arrivals'});return;}setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));};
   const [homeTopRequest,setHomeTopRequest]=useState(0);
   const onHomePress=()=>{
     if(channel!==DEFAULT_HOME_CHANNEL&&visibleHomeChannels(order).some(row=>row.id===DEFAULT_HOME_CHANNEL)){onChannelPress(DEFAULT_HOME_CHANNEL);return;}

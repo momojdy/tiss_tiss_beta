@@ -10,12 +10,14 @@ import {GeneralVoucherDrafts} from './GeneralVoucherDrafts';
 import {GeneralProductControls} from './GeneralCommerceWorkspace';
 import {parseSupplierLink,type Source} from './generalImportLinks';
 import {moveGeneralPhoto} from './generalPhotoOrder';
+import {taxonomyToken,useGeneralCategories} from '../../lib/generalCategories';
+import {GeneralCategoryPicker} from './general-category-picker';
 import {downloadGeneralPhoto} from './generalPhotoDownload';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null};
 type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
-type Draft=Summary&{description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
+type Draft=Summary&{description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
 type ListingMarket={id:string;name:string;is_primary:boolean;selected:boolean;delivery_configured:boolean;publication_enabled:boolean};
 const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
@@ -34,7 +36,7 @@ function supplierPreviewUrl(value:unknown): value is string {
 }
 function minor(s:string){if(!s.trim())return null;if(!/^\d{1,10}(\.\d{1,2})?$/.test(s.trim()))throw new Error('Enter a price with up to two decimals.');const [w,f='']=s.trim().split('.');const n=Number(w)*100+Number(f.padEnd(2,'0'));if(n<1||n>100000000000)throw new Error('Price is outside the allowed range.');return n;}
 function count(s:string){if(!s.trim())return null;if(!/^\d{1,9}$/.test(s.trim())||Number(s)>100000000)throw new Error('Enter a valid whole quantity.');return Number(s);}
-function human(e:unknown){const m=e&&typeof e==='object'&&'message'in e?String(e.message):String(e);if(m.includes('GENERAL_REVISION_CONFLICT'))return 'This draft changed. Refresh before editing again.';if(m.includes('GENERAL_PRODUCT_INCOMPLETE'))return 'Save the description, retail prices, stock, market, category, rights confirmation and at least one photo before publishing.';if(m.includes('GENERAL_REVIEW_REQUIRED'))return 'Submit this product for review before publishing.';if(m.includes('GENERAL_PUBLICATION_RESTRICTED'))return 'This listing is restricted and cannot be published.';if(m.includes('IMPORT_SOURCE_BUSY'))return 'This supplier product is already being fetched. Try again shortly.';if(m.includes('EXPAND_SHARE_LINK'))return 'Open the supplier link and copy the full product URL.';if(m.includes('IMPORT_QUOTA'))return 'Your allowance is exhausted.';if(m.includes('IMPORT_DISABLED')||m.includes('IMPORT_PAUSED'))return 'Importing is paused.';if(m.includes('GENERAL_PUBLICATION_DISABLED'))return 'Publication is not available yet.';if(m.includes('Enter a ')||m.includes('outside the allowed'))return m;return 'Could not confirm the operation. Refresh before retrying.';}
+function human(e:unknown){const m=e&&typeof e==='object'&&'message'in e?String(e.message):String(e);if(m.includes('GENERAL_CATEGORY_LEAF_REQUIRED'))return 'Choose an active, specific product type in Category.';if(m.includes('GENERAL_REVISION_CONFLICT'))return 'This draft changed. Refresh before editing again.';if(m.includes('GENERAL_PRODUCT_INCOMPLETE'))return 'Save the description, retail prices, stock, market, category, rights confirmation and at least one photo before publishing.';if(m.includes('GENERAL_REVIEW_REQUIRED'))return 'Submit this product for review before publishing.';if(m.includes('GENERAL_PUBLICATION_RESTRICTED'))return 'This listing is restricted and cannot be published.';if(m.includes('IMPORT_SOURCE_BUSY'))return 'This supplier product is already being fetched. Try again shortly.';if(m.includes('EXPAND_SHARE_LINK'))return 'Open the supplier link and copy the full product URL.';if(m.includes('IMPORT_QUOTA'))return 'Your allowance is exhausted.';if(m.includes('IMPORT_DISABLED')||m.includes('IMPORT_PAUSED'))return 'Importing is paused.';if(m.includes('GENERAL_PUBLICATION_DISABLED'))return 'Publication is not available yet.';if(m.includes('Enter a ')||m.includes('outside the allowed'))return m;return 'Could not confirm the operation. Refresh before retrying.';}
 async function invoke<T>(name:string,body:Record<string,unknown>):Promise<T>{const{data,error}=await supabase.functions.invoke(name,{body});if(error||!data)throw error??new Error('UNAVAILABLE');return data as T;}
 
 // The merchant-only media endpoint verifies business membership for every draft.
@@ -128,10 +130,12 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
  const [title,setTitle]=useState(d.title),[description,setDescription]=useState(d.description),[currency,setCurrency]=useState(d.currency??''),
  [price,setPrice]=useState(amount(d.price_minor)),[compare,setCompare]=useState(amount(d.compare_at_minor)),[stock,setStock]=useState(d.stock===null?'':String(d.stock)),
- [category,setCategory]=useState(d.category??''),[market,setMarket]=useState(d.market_id),[weight,setWeight]=useState(d.weight_grams===null?'':String(d.weight_grams)),
+ [category,setCategory]=useState(d.category??''),[categoryId,setCategoryId]=useState<string|null>(d.taxonomy_category_id??null),[market,setMarket]=useState(d.market_id),[weight,setWeight]=useState(d.weight_grams===null?'':String(d.weight_grams)),
  [rights,setRights]=useState(d.rights_confirmed),[skus,setSkus]=useState(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)}))),[visibleCount,setVisibleCount]=useState(8),[variantSearch,setVariantSearch]=useState(''),
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
+ const taxonomy=useGeneralCategories(null,app.userId);
+ const categoryReady=!!d.taxonomy_category_id&&taxonomy.index.byId.get(d.taxonomy_category_id)?.is_leaf===true;
  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
  const listingMarkets=useQ(()=>d.market_id?rpc<ListingMarket[]>('wantiss_general_listing_markets',ctx):Promise.resolve([]),[app.userId,b,d.id,d.revision,d.market_id]);
  const assets=useQ(async()=>{const r=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:b,draft_id:d.id});return r.assets;},[b,d.id,d.revision]);
@@ -144,9 +148,9 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const canReorder=editable||d.status==='published';
  const source=d.source_facts??{},latest=d.latest_refresh;
  const gallery=[...new Set([...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter(supplierPreviewUrl))];
- const dirty=title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
+ const dirty=title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||categoryId!==(d.taxonomy_category_id??null)||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
- const save=async()=>{await rpc('wantiss_general_save_draft',{...ctx,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
+ const save=async()=>{await rpc('wantiss_general_save_draft',{...ctx,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:categoryId&&(categoryId!==(d.taxonomy_category_id??null)||category!==(d.category??''))?taxonomyToken(categoryId):category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
  const toggleListingMarket=(selected:ListingMarket)=>run(async()=>{
   const ids=(listingMarkets.d??[]).filter(m=>!m.is_primary&&m.selected&&m.id!==selected.id).map(m=>m.id);
   if(!selected.selected)ids.push(selected.id);
@@ -208,7 +212,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  {activeSection==='details'?<>
   <Field label="Product title" value={title} onChangeText={setTitle} editable={editable&&!busy} multiline maxLength={4096}/>
   <Field label="Description" value={description} onChangeText={setDescription} editable={editable&&!busy} multiline maxLength={30000} style={{height:100,textAlignVertical:'top'}}/>
-  <Field label="Category" value={category} onChangeText={setCategory} editable={editable&&!busy} maxLength={160}/>
+  <GeneralCategoryPicker data={taxonomy} value={categoryId} legacyLabel={category} editable={editable&&!busy} onChange={node=>{setCategoryId(node.id);setCategory(node.name_en);}}/>
   <Text style={s.label}>Primary selling market</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l&&!markets.d?<Loading n={1} h={36}/>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}}>{(markets.d??[]).map(m=>choose(m.id,m.name,()=>setMarket(m.id),market===m.id))}</ScrollView>}
   {d.market_id?<><Text style={s.label}>Additional selling markets</Text>
    <Text style={s.mut}>Set delivery rates in Fulfillment for each additional market in your retail currency.</Text>
@@ -312,9 +316,10 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   <Row title="Variants" sub={String(skus.length)} onPress={()=>setSection('variants')} right={<Icon name="chevron-right" color={t.mute}/>}/>
   <Row title="Photos" sub={assets.e?'Unavailable':String(assets.d?.length??0)} onPress={()=>setSection('photos')} right={<Icon name="chevron-right" color={t.mute}/>}/>
   {dirty?<Text style={s.mut}>Save your changes before submitting or publishing.</Text>:null}
- {editable&&!d.merchant_direct_publication?<Btn label="Submit saved product for review" disabled={busy||dirty} onPress={()=>run(async()=>{await rpc('wantiss_general_submit_product',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+ {editable&&!categoryReady?<Text style={s.mut}>Choose and save a specific category in Details before submitting or publishing.</Text>:null}
+ {editable&&!d.merchant_direct_publication?<Btn label="Submit saved product for review" disabled={busy||dirty||!categoryReady} onPress={()=>run(async()=>{await rpc('wantiss_general_submit_product',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='approved'||(d.merchant_direct_publication&&['draft','submitted'].includes(d.status))?<View style={s.card}>
-  {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
+  {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||(editable&&!categoryReady)} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
   {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  </View>:null}
  {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}

@@ -11,6 +11,9 @@ import {MAGENTA} from './homeConstants';
 import {asShoppingProduct,useCover,GeneralProductPresentation,GeneralPurchasePreparation,GeneralQuickCartOptions,GeneralSavedCatalogue,useGeneralSavedProducts,GeneralSearchCatalogue,GeneralShowcase,GeneralStorefront} from './GeneralProductPresentation';
 import {GeneralOrderDetailsPanel} from '../../../components/GeneralOrderDetailsPanel';
 import {GeneralArrivals} from './GeneralArrivals';
+import {GeneralCategoryBrowser} from './general-category-browser';
+import {categoryName} from '../../../lib/generalCategories';
+import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {GeneralCheckoutWorkspace} from './GeneralCheckoutWorkspace';
 import {GeneralCartWorkspace} from './GeneralCartWorkspace';
 import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
@@ -27,12 +30,13 @@ import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
 import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {PreviewSearchScreen} from './discovery/PreviewBrowseScreens';
 import {PreviewCartSearchScreen} from './discovery/PreviewCartSearchScreen';
-export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'}|{kind:'product';product:GeneralProduct};
+export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'}|{kind:'product';product:GeneralProduct};
 type RouteDestination=
  {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean} |
  {kind:'detail';product:GeneralProduct;photo:number} |
  {kind:'prepare';product:GeneralProduct;selection:PreviewSelection;editing?:GeneralCartItem;quick?:boolean;buy?:boolean} |
- {kind:'cart'|'orders'|'saved'} |
+ {kind:'cart'|'orders'|'saved'|'categories'} |
+ {kind:'categoryResults';categoryId:string;title:string} |
  {kind:'checkout';direct?:{product:GeneralProduct;selection:PreviewSelection;review?:GeneralPreparedReview}} |
  {kind:'message';product:GeneralProduct} |
  {kind:'shop';product:GeneralProduct;pane:'home'|'catalog'} |
@@ -119,6 +123,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const [routes,setRoutes]=useState<ShoppingRoute[]>([]);
  const [arrivals,setArrivals]=useState(false);
  const cover=useCover(marketId);
+ const {locale}=useWantissLanguage();
  const preferences=useGeneralShoppingPreferences(ownerId,marketId);
  const saved=useGeneralSavedProducts(marketId,preferences.saved);
  const [cartNotice,setCartNotice]=useState('');
@@ -218,9 +223,12 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  };
  const openProduct=(product:GeneralProduct,items?:GeneralProduct[],offers=true)=>push({kind:'showcase',product,items,offers});
  useEffect(()=>{
-  if(!request||!state||(!state.catalogue_enabled&&request.kind!=='arrivals')||handled.current===request)return;
+  if(!request||!state||handled.current===request)return;
+  if(!state.catalogue_enabled&&request.kind==='categories'){handled.current=request;onRequestHandled();Alert.alert('Categories','The General catalogue is unavailable in this market.');return;}
+  if(!state.catalogue_enabled&&request.kind!=='arrivals')return;
   handled.current=request;
   if(request.kind==='arrivals'){setArrivals(true);setRoutes([]);}
+  else if(request.kind==='categories')push({kind:'categories'});
   else if(request.kind==='cart')void showCart();
   else if(request.kind==='product')openProduct(request.product);
   else if(products.length)openProduct(products[0],undefined,false);
@@ -352,7 +360,9 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    style={[StyleSheet.absoluteFill,{opacity:visible||behindSheet?1:0}]} accessibilityElementsHidden={!visible}
    importantForAccessibility={visible?'auto':'no-hide-descendants'}>
    <PreviewBackProvider register={registerBack(route.key,visible)}>
-    {route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} products={route.offers?[route.product,...(route.items??products).filter(item=>item.id!==route.product.id)]:route.items??products}
+    {route.kind==='categories'?<GeneralCategoryBrowser marketId={marketId} ownerId={ownerId} dark={dark} onBack={close} onCart={state.catalogue_enabled?showCart:undefined} onResults={node=>push({kind:'categoryResults',categoryId:node.id,title:categoryName(node,locale)})}/>:
+     route.kind==='categoryResults'?<GeneralSearchCatalogue query="" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
+     route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} products={route.offers?[route.product,...(route.items??products).filter(item=>item.id!==route.product.id)]:route.items??products}
       marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onSaved={showSaved} onSave={toggleListingSave} onBuy={reviewPurchase} onMessage={messageShop} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}
       onStore={toShop} onCart={showCart} onHome={goHome} onMore={!route.items&&more&&!busy&&!error?loadMoreProducts:undefined}/>:
      route.kind==='detail'?<GeneralProductPresentation product={route.product} marketId={marketId} active={visible} cartCount={cartCount}

@@ -3,6 +3,7 @@ import {Alert,Modal,Pressable,ScrollView,Share,Text,View,type ImageStyle,type St
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
 import {findGeneralSimilar,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
+import {readGeneralCategoryProducts} from '../../../lib/generalCategories';
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {GeneralVariantSelector} from './GeneralVariantSelector';
 import {buildGeneralVariantGroups,readVariantDraft,chooseGeneralVariant,type GeneralOptionSku} from '../../../lib/generalVariantOptions';
@@ -226,9 +227,9 @@ export function GeneralStorefront({product,marketId,pane,cartCount,active,prefer
   catalogue={{onSaved,onPrepare:id=>{const row=loaded.current.get(id);if(row)onPrepare(row);},preferencesReady:preferences.ready,seller:product.merchant_name,cover,load,share:()=>{void Share.share({message:product.merchant_name+' · Wantiss'}).catch(()=>{});}}}/>;
 }
 
-export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,saved,onToggleSave,excludeId,visualProductId}:{
+export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,saved,onToggleSave,excludeId,visualProductId,categoryId,categoryTitle}:{
  query:string;marketId:string;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;
- saved:readonly string[];onToggleSave?:(product:GeneralProduct)=>void;excludeId?:string;visualProductId?:string;
+ saved:readonly string[];onToggleSave?:(product:GeneralProduct)=>void;excludeId?:string;visualProductId?:string;categoryId?:string;categoryTitle?:string;
 }){
  const cover=useCover(marketId);
  const [products,setProducts]=useState<GeneralProduct[]>([]);
@@ -240,7 +241,7 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
   running.current=true;
   const request=version.current;
   setPending(true);setError(false);
-  (visualProductId?findGeneralSimilar(marketId,visualProductId).then(result=>{if(version.current===request)setIndexPending(result.indexPending);return result.products;}):discoverGeneralProducts(marketId,{query,offset:offset.current})).then(rows=>{
+  (visualProductId?findGeneralSimilar(marketId,visualProductId).then(result=>{if(version.current===request)setIndexPending(result.indexPending);return result.products;}):categoryId?readGeneralCategoryProducts(marketId,categoryId,offset.current):discoverGeneralProducts(marketId,{query,offset:offset.current})).then(rows=>{
    if(version.current!==request)return;
    offset.current+=rows.length;
    setProducts(previous=>visualProductId?rows.filter(row=>row.id!==excludeId):[...previous,...rows.filter(row=>row.id!==excludeId&&!previous.some(item=>item.id===row.id))]);
@@ -248,10 +249,10 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
   }).catch(()=>{if(version.current===request)setError(true);}).finally(()=>{
    if(version.current===request){running.current=false;setPending(false);}
   });
- },[marketId,query,excludeId,visualProductId]);
+ },[marketId,query,excludeId,visualProductId,categoryId]);
  useEffect(()=>{load();return()=>{version.current++;running.current=false;};},[load]);
  const cards=useMemo(()=>products.map(row=>asShoppingProduct(row)),[products]);
- return <PreviewCatalogScreen title={visualProductId?(indexPending?'Similar photos · indexing':'Similar photos'):excludeId?'Related products by text':'Results for “'+query+'”'} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
+ return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(indexPending?'Similar photos · indexing':'Similar photos'):excludeId?'Related products by text':'Results for “'+query+'”')} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
   onProduct={id=>{const row=products.find(item=>item.id===id);if(row)onProduct(row);}}
   catalogue={{products:cards,cover,pending,more,error,canSave:!!onToggleSave,onMore:()=>{if(active&&(more||error))load();}}}/>;
 }
