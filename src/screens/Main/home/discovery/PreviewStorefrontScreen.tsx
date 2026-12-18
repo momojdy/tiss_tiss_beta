@@ -24,6 +24,9 @@ export type CatalogueStoreQuery={query?:string;sort?:'recommended'|'newest'|'pri
 export type CatalogueStorePage={items:StoreItem[];days:{day:string;count:number}[]|null;count:number};
 type CatalogueStore={
   seller:string;
+  preferencesReady:boolean;
+  onSaved:()=>void;
+  onPrepare:(id:string)=>void;
   cover:(id:string,style:React.ComponentProps<typeof PreviewImage>['style'])=>React.ReactNode;
   load:(query:CatalogueStoreQuery,offset:number)=>Promise<CatalogueStorePage>;
   share:()=>void;
@@ -178,7 +181,7 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
         </View>
       </View>
     </Pressable>
-    <Pressable disabled={!!cover&&!arrivals} accessibilityRole="button" accessibilityLabel={arrivals ? 'Choose options for ' + p.title : (saved ? 'Unsave ' : 'Save ') + p.title}
+    <Pressable accessibilityRole="button" accessibilityLabel={arrivals ? 'Choose options for ' + p.title : (saved ? 'Unsave ' : 'Save ') + p.title}
       accessibilityState={arrivals ? undefined : {selected: saved}} hitSlop={5} testID={'preview-store-action-'+p.id} onPress={arrivals ? (onQuick ?? onOpen) : onSave} style={s.productAction}>
       {arrivals ? <Feather name="shopping-cart" size={16} color={colors.accent}/> :
         <Svg width={16} height={16} viewBox="0 0 24 24" fill={saved ? colors.accent : 'none'}
@@ -400,7 +403,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
     setNotice('');setUnread(0);setUtility(null);
     onMessage(sellerId);
   };
-  const follow = <Pressable disabled={!!catalogue} accessibilityRole="button" accessibilityState={{selected: following}} accessibilityLabel={following ? 'Unfollow shop' : 'Follow shop'}
+  const follow = <Pressable disabled={!!catalogue&&!catalogue.preferencesReady} accessibilityRole="button" accessibilityState={{selected: following}} accessibilityLabel={following ? 'Unfollow shop' : 'Follow shop'}
     onPress={onToggleFollow} testID="preview-store-follow" style={[s.follow, following && s.following]}><Text style={[s.followText, following && {color: colors.accent}]}>{following ? 'Following' : '+ Follow'}</Text></Pressable>;
   const empty = (title: string, message: string) => <PreviewEmpty title={title} message={message} actionLabel="View all products"
     onAction={() => {search(''); chooseFilter('all');}}/>;
@@ -415,6 +418,8 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
   const menuItems: {name: IconName; label: string; action: () => void}[] = catalogue?[
     {name:'home',label:'Wantiss Home',action:onExitHome},
     {name:'share-2',label:'Share',action:catalogue.share},
+    {name:'heart',label:'Saved',action:catalogue.onSaved},
+    {name:'user-check',label:following?'Unfollow':'Follow',action:onToggleFollow},
     {name:'shopping-cart',label:'Cart',action:onCart},
     {name:'clock',label:'Recent',action:()=>chooseFilter('recent')},
   ]:[
@@ -547,7 +552,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
           alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false}
           contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
           <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay):null}</Text>
-          {dayProducts.length ? <ProductGrid items={dayProducts} cover={catalogue?.cover} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite} onQuick={catalogue?openProduct:setQuickId}/> :
+          {dayProducts.length ? <ProductGrid items={dayProducts} cover={catalogue?.cover} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite} onQuick={catalogue?catalogue.onPrepare:setQuickId}/> :
             <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this shop’s releases." actionLabel="See latest arrivals" onAction={days[0]?() => selectDay(days.find(day=>countDay(day)>0)??days[0]):undefined}/>}
           {liveStatus()}
         </ScrollView>

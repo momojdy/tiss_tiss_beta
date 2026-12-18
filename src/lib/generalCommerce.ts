@@ -2,7 +2,7 @@
 // payment intent, local price overrides or direct table writes.
 import {supabase} from './supabase';
 export type GeneralCurrency='USD'|'HTG'|'DOP'|'PHP'|'CAD';
-export type GeneralSku={id:string;name:string;price_minor:number;available:boolean};
+export type GeneralSku={id:string;name:string;price_minor:number;regular_price_minor?:number;stock?:number;available:boolean};
 export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;skus:GeneralSku[]};
 export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:number}[];fulfillment_method:'delivery'|'store_pickup';address_id?:string};
 export type GeneralCartQuote={market_id:string;currency:GeneralCurrency;subtotal_minor:number;shipping_minor:number;tax_minor:number;total_minor:number;merchants:{business_id:string;total_minor:number;fulfillment_method:'delivery'|'store_pickup'}[];payment_methods:('wallet'|'card')[]};
@@ -47,3 +47,9 @@ export type GeneralShopPage={products:GeneralProduct[];days:GeneralArrivalsPage[
 export const discoverGeneralShop=(marketId:string,businessId:string,options:GeneralShopQuery,offset:number)=>
  call<GeneralShopPage>('wantiss_general_shop_discover',{p_market_id:marketId,p_business_id:businessId,p_query:options.query??null,
   p_sort:options.sort??'recommended',p_filter:options.filter??'all',p_day:options.day??null,p_offset:offset});
+
+export const readGeneralProductCards=(marketId:string,ids:readonly string[])=>
+ ids.length?call<GeneralProduct[]>('wantiss_general_product_cards',{p_market_id:marketId,p_product_ids:ids}):Promise.resolve([]);
+export type GeneralCartChange={sku_id:string;quantity?:number;delta?:number;selected?:boolean;expected_quantity?:number};
+export const changeGeneralCart=(marketId:string,changes:GeneralCartChange[])=>
+ call<GeneralCartItem[]>('wantiss_general_cart_change',{p_market_id:marketId,p_changes:changes});

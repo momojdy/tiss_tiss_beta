@@ -4,7 +4,7 @@ import {KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextI
 import {Feather} from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import {colors,PreviewImage} from './PreviewPrimitives';
-import {formatPreviewPrice,initialPreviewSelection,type PreviewProduct,type PreviewSelection} from './previewTypes';
+import {formatPreviewPrice,formatShoppingPrice,initialPreviewSelection,type PreviewProduct,type PreviewSelection} from './previewTypes';
 import {normalizePreviewSelection} from './previewState';
 
 export type StoreUtility='account'|'orders'|'share'|'support'|'feedback'|'report'|'states';
@@ -28,22 +28,43 @@ function Layer({title,bottom,onClose,children}:{title:string;bottom:number;onClo
   </View>
  </KeyboardAvoidingView>;
 }
-export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd}:{product:PreviewProduct;initial?:PreviewSelection;bottom:number;onClose:()=>void;onAdd:(selection:PreviewSelection)=>void}){
+export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd,variants}:{
+ product:PreviewProduct;initial?:PreviewSelection;bottom:number;onClose:()=>void;onAdd:(selection:PreviewSelection)=>void|Promise<void>;
+ variants?:readonly {id:string;name:string;priceMinor:number;stock:number;available:boolean}[];
+}){
  const {styles:s,colors}=useTheme();
  const [selection,setSelection]=useState(()=>normalizePreviewSelection(product,initial??initialPreviewSelection(product)));
+ const [saving,setSaving]=useState(false),[error,setError]=useState(false);
  const committed=useRef(false);
+ const variant=variants?.find(row=>row.id===selection.options.sku);
+ const max=variants?Math.max(1,Math.min(99,variant?.stock??0)):99;
+ const price=(count:number)=>variants?formatShoppingPrice(product,(variant?.priceMinor??0)*count/100):formatPreviewPrice(product.price*count);
+ const submit=async()=>{
+  if(committed.current)return;
+  committed.current=true;
+  if(variants){setSaving(true);setError(false);}
+  try{await onAdd(normalizePreviewSelection(product,selection));}
+  catch{committed.current=false;setSaving(false);setError(true);}
+ };
  return <Layer title="Choose options" bottom={bottom} onClose={onClose}>
   <View style={s.item}><PreviewImage source={product.images[selection.mediaIndex]??product.images[0]} style={s.photo} showSkeleton/>
-   <View style={{flex:1,minWidth:0}}><Text style={s.title} numberOfLines={2}>{product.title}</Text><Text style={s.price}>{formatPreviewPrice(product.price)}</Text></View></View>
+   <View style={{flex:1,minWidth:0}}><Text style={s.title} numberOfLines={2}>{product.title}</Text><Text style={s.price}>{price(1)}</Text></View></View>
   {product.options.map(option=><View key={option.id} style={s.group}><Text style={s.title}>{option.label}</Text><View style={s.choices}>
-   {option.values.map(value=>{const selected=selection.options[option.id]===value;return <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:selected}} accessibilityLabel={option.label+': '+value} onPress={()=>setSelection(prev=>({...prev,options:{...prev.options,[option.id]:value}}))} style={[s.choice,selected&&s.choiceSelected]}><Text style={[s.copy,selected&&{color:colors.accent}]}>{value}</Text></Pressable>;})}
+   {option.values.map(value=>{
+    const choice=variants?.find(row=>row.id===value),selected=selection.options[option.id]===value;
+    const disabled=saving||!!variants&&!choice?.available,label=choice?.name??value;
+    return <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:selected,disabled}} accessibilityLabel={option.label+': '+label}
+     disabled={disabled} onPress={()=>setSelection(prev=>({...prev,options:{...prev.options,[option.id]:value}}))}
+     style={[s.choice,selected&&s.choiceSelected,disabled&&{opacity:.45}]}><Text style={[s.copy,selected&&{color:colors.accent}]}>{label}</Text></Pressable>;
+   })}
   </View></View>)}
   <View style={s.quantity}><Text style={s.title}>Quantity</Text><View style={s.stepper}>
-   <Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" disabled={selection.quantity<=1} onPress={()=>setSelection(p=>({...p,quantity:Math.max(1,p.quantity-1)}))} style={s.step}><Feather name="minus" size={19} color={colors.ink}/></Pressable>
-   <Text style={s.title}>{selection.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={selection.quantity>=99} onPress={()=>setSelection(p=>({...p,quantity:Math.min(99,p.quantity+1)}))} style={s.step}><Feather name="plus" size={19} color={colors.ink}/></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" disabled={saving||selection.quantity<=1} onPress={()=>setSelection(p=>({...p,quantity:Math.max(1,p.quantity-1)}))} style={s.step}><Feather name="minus" size={19} color={colors.ink}/></Pressable>
+   <Text style={s.title}>{selection.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={saving||selection.quantity>=max} onPress={()=>setSelection(p=>({...p,quantity:Math.min(max,p.quantity+1)}))} style={s.step}><Feather name="plus" size={19} color={colors.ink}/></Pressable>
   </View></View>
-  <View style={s.quantity}><Text style={s.copy}>Item total</Text><Text style={s.price}>{formatPreviewPrice(product.price*selection.quantity)}</Text></View>
-  <Action testID="preview-store-quick-add" label="Add to cart" primary onPress={()=>{if(committed.current)return;committed.current=true;onAdd(normalizePreviewSelection(product,selection));}}/>
+  <View style={s.quantity}><Text style={s.copy}>Item total</Text><Text style={s.price}>{price(selection.quantity)}</Text></View>
+  {error?<Text accessibilityRole="alert" style={s.note}>Could not add this variant. Check the available quantity and try again.</Text>:null}
+  <Action testID="preview-store-quick-add" label={saving?'Adding…':'Add to cart'} primary disabled={saving||!!variants&&(!variant?.available||selection.quantity>max)} onPress={()=>void submit()}/>
  </Layer>;
 }
 export function PreviewStoreUtilitySheet({utility,seller,bottom,following,cartCount,savedCount,recentCount,onClose,onUtility,onMessage,onSaved,onRecent,onCart,onFollow,onState}:{

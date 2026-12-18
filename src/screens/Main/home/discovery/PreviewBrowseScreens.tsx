@@ -183,6 +183,7 @@ type PreviewCatalogScreenProps = {
     pending:boolean;
     error:boolean;
     more:boolean;
+    canSave?:boolean;
   };
 };
 
@@ -305,7 +306,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
               cover={catalogue?.cover}
               onPress={() => onProduct(item.id)}
               saved={favoriteSet.has(item.id)}
-              onSave={catalogue?undefined:() => onToggleFavorite(item.id)}
+              onSave={catalogue&&!catalogue.canSave?undefined:() => onToggleFavorite(item.id)}
             />
           </View>
         )}

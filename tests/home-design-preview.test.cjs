@@ -401,7 +401,7 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   assert.match(journey, /mode=\{route\.mode \?\? 'showcase'\}/);
   assert.match(journey, /<PreviewStorefrontScreen[\s\S]*?onProduct=\{model\.openProduct\}/);
   assert.match(journey, /<PreviewCatalogScreen[\s\S]*?onProduct=\{model\.compareOffers\}/);
-  assert.match(media, /getPreviewImmersiveEntries\(initialProductId, mode, batches\)/);
+  assert.match(media, /if\(!catalogue\)return getPreviewImmersiveEntries\(initialProductId,\s*mode,\s*batches\)/);
   assert.match(media, /snapToInterval=\{panorama\.entryHeight\}/);
   assert.match(media, /onEndReached=\{extendFeed\}/);
   assert.doesNotMatch(media, /style=\{s\.offerRail\}|style=\{s\.hintRow\}/);
@@ -1869,7 +1869,7 @@ test('product and disclosure docks have only Shop Save Message with lightweight 
     assert.match(dock, /label="Message" onPress=\{(?:catalogue\?undefined:)?\(\) => actions\.onMessage\(product\.id\)\}/);
     assert.doesNotMatch(dock, /label="Support"/);
     assert.doesNotMatch(dock, /label="Cart"|badge=\{cartCount\}/);
-    assert.match(dock, /label=\{saved \? 'Saved' : 'Save'\} selected=\{saved\} onPress=\{(?:catalogue\?undefined:)?\(\) => actions\.onToggleFavorite\(product\.id\)\}/);
+    assert.match(dock, /label=\{saved \? 'Saved' : 'Save'\} selected=\{saved\} onPress=\{catalogue&&!catalogue\.preferencesReady\?undefined:\(\) => actions\.onToggleFavorite\(product\.id\)\}/);
   }
   const icons = pdp.slice(pdp.indexOf('function ProductDockIcon'), pdp.indexOf('function SmallAction'));
   assert.match(icons, /width=\{21\} height=\{21\}/);
@@ -3070,7 +3070,7 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
   const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
   assert.match(sheet,/activePreviewPurchaseSelections\(selected,extraSelections,multi\)/);
   assert.match(sheet,/quantity=allSelections\.reduce\(\(sum,row\)=>sum\+row\.quantity,0\)/);
-  assert.match(sheet,/before=voucherQuote\.before/);
+  assert.match(sheet,/before=catalogue\?\(liveVariant\?\.regularMinor\?\?0\)\*quantity:voucherQuote\.before/);
   assert.match(sheet,/setExtraSelections\(previous=>addPreviewPurchaseSelection\(previous,product,selectedRef\.current\)\)/);
   assert.match(sheet,/key=\{key\} testID="preview-purchase-selected-variant"/);
   assert.match(sheet,/testID="preview-purchase-variant-quantity"[^>]*>× \{row\.quantity\}/);

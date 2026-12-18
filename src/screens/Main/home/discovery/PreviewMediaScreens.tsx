@@ -18,6 +18,7 @@ import { formatShoppingPrice, formatPreviewPrice, type PreviewProduct } from './
 
 type CatalogueDiscovery = {
   products: readonly PreviewProduct[];
+  preferencesReady: boolean;
   loadPhotos: (id:string)=>Promise<PreviewProduct['images']>;
   canAdd: (id:string)=>boolean;
   onMore?: ()=>void;
@@ -167,7 +168,7 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
           <ThinMenuIcon name="message-circle" color="#4A324B"/>
           <Text style={s.panoramaActionLabel}>Message</Text>
         </Pressable>
-        <Pressable testID="preview-discovery-save" disabled={!!catalogue} accessibilityRole="button"
+        <Pressable testID="preview-discovery-save" disabled={!!catalogue&&!catalogue.preferencesReady} accessibilityRole="button"
           accessibilityLabel={saved ? `Unsave ${product.title}` : `Save ${product.title}`}
           aria-pressed={saved} accessibilityState={{selected: saved}}
           onPress={() => onToggleFavorite(product.id)} style={s.panoramaActionIcon}>
@@ -210,7 +211,12 @@ export function PreviewDiscoveryScreen({
   const [batches, setBatches] = useState(1);
   const [menuSection, setMenuSection] = useState<MerchantMenuSection>(null);
   const [screenshotProduct, setScreenshotProduct] = useState<PreviewProduct | null>(null);
-  const entries = useMemo(() => catalogue?catalogue.products.map(product=>({key:product.id,kind:'showcase' as const,product})):getPreviewImmersiveEntries(initialProductId, mode, batches),
+  const entries = useMemo(() => {
+    if(!catalogue)return getPreviewImmersiveEntries(initialProductId,mode,batches);
+    const origin=catalogue.products.find(product=>product.id===initialProductId);
+    return catalogue.products.map(product=>({key:product.id,product,kind:mode==='showcase'?'showcase':
+      product.id===initialProductId?'seller':product.category===origin?.category?'similar':'explore'} as PreviewImmersiveEntry));
+  },
     [catalogue?.products, initialProductId, mode, batches]);
   const initialIndex = Math.max(0, entries.findIndex(entry => entry.product.id === initialProductId));
   const [index, setIndex] = useState(initialIndex);
@@ -287,7 +293,7 @@ export function PreviewDiscoveryScreen({
     </View>
     <PreviewMerchantHeader product={activeProduct} context={context} following={followed} cartCount={cartCount}
       onBack={back} onCart={onCart}
-      onFollow={catalogue?undefined:() => onToggleFollow(activeProduct.sellerId)}
+      onFollow={catalogue&&!catalogue.preferencesReady?undefined:() => onToggleFollow(activeProduct.sellerId)}
       onShop={() => catalogue?catalogue.onShop(activeProduct.id):onShop(activeProduct.sellerId)}/>
     {!menuSection ? <FloatingQuickMenuButton testID="preview-discovery-more"
       label="Open Wantiss quick menu" top={insets.top + 6} right={9}

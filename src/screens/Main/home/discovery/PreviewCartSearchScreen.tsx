@@ -6,11 +6,13 @@ import {PREVIEW_CATEGORIES,PREVIEW_PRODUCTS,selectPreviewProducts} from './previ
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {CartAction,CartButton,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as lightCartUI} from './PreviewCartControls';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
+import type {PreviewProduct} from './previewTypes';
 
 /** Cart-origin search only. The Home search and its approved layout are unchanged.
  * Picture selection is a local catalogue reference, not image recognition.
  * Voice entry uses the device keyboard's own dictation, not a recording service. */
-export function PreviewCartSearchScreen({history,onSearch,onBack}:{history:readonly string[];onSearch:(query:string)=>void;onBack:()=>void}){
+export function PreviewCartSearchScreen({history,onSearch,onBack,catalogue}:{history:readonly string[];onSearch:(query:string)=>void;onBack:()=>void;
+ catalogue?:{products:readonly PreviewProduct[];cover:(id:string,style:React.ComponentProps<typeof PreviewImage>['style'])=>React.ReactNode}}){
  const {styles:s,colors}=useTheme();
  const {styles:u}=useCommerceTheme(lightCartUI,{});
  const insets=useSafeAreaInsets();
@@ -21,8 +23,12 @@ export function PreviewCartSearchScreen({history,onSearch,onBack}:{history:reado
  const [hidden,setHidden]=useState(false);
  const [voiceDraft,setVoiceDraft]=useState('');
  const trimmed=query.trim();
- const suggestions=trimmed?[...new Set([...PREVIEW_CATEGORIES,...PREVIEW_PRODUCTS.map(product=>product.title)])].filter(value=>value.toLowerCase().includes(trimmed.toLowerCase())).slice(0,8):[];
- const discovery=PREVIEW_PRODUCTS.slice(0,16);
+ const categories=catalogue?[...new Set(catalogue.products.map(product=>product.category))]:PREVIEW_CATEGORIES;
+ const products=catalogue?.products??PREVIEW_PRODUCTS;
+ const suggestions=trimmed?[...new Set([...categories,...products.map(product=>product.title)])].filter(value=>value.toLowerCase().includes(trimmed.toLowerCase())).slice(0,8):[];
+ const discovery=products.slice(0,16);
+ const photo=(product:PreviewProduct,style:React.ComponentProps<typeof PreviewImage>['style'])=>
+  catalogue?catalogue.cover(product.id,style):<PreviewImage source={product.images[0]} style={style}/>;
  useEffect(()=>{const timer=setTimeout(()=>setLoading(false),240);return()=>clearTimeout(timer);},[]);
  const dismiss=()=>{Keyboard.dismiss();setMode(null);};
  usePreviewOverlayBack(()=>{if(!mode)return false;dismiss();return true;});
@@ -33,21 +39,21 @@ export function PreviewCartSearchScreen({history,onSearch,onBack}:{history:reado
     <CartIconButton name="back" label="Back" onPress={()=>{Keyboard.dismiss();onBack();}} size={20}/>
     <View style={s.field}><TextInput ref={input} testID="preview-cart-search-input" value={query} onChangeText={setQuery} autoFocus returnKeyType="search" onSubmitEditing={()=>submit(query)} maxLength={120} placeholder="Search products" placeholderTextColor={colors.muted} accessibilityLabel="Search products" style={s.input}/>
      {query?<CartIconButton name="close" label="Clear search" size={14} onPress={()=>setQuery('')}/>:null}
-     <CartIconButton name="camera" label="Search by picture" size={17} testID="preview-cart-picture-search" onPress={()=>{Keyboard.dismiss();setMode('picture');}}/>
+     <CartIconButton name="camera" label="Search by picture" size={17} testID="preview-cart-picture-search" disabled={!discovery.length} onPress={()=>{Keyboard.dismiss();setMode('picture');}}/>
     </View>
     <CartButton label="Search" onPress={()=>submit(query)}/>
    </View>
    <ScrollView style={u.flex} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-    {trimmed?<><Pressable accessibilityRole="button" onPress={()=>submit(query)} style={s.suggestion}><CartIcon name="search" color={colors.muted} size={16}/><View style={u.flex}><CartText>Search for “{trimmed}”</CartText><CartText style={u.hint}>{selectPreviewProducts({query:trimmed}).length} results</CartText></View><CartIcon name="next" size={13}/></Pressable>{suggestions.map(value=><Pressable key={value} accessibilityRole="button" onPress={()=>submit(value)} style={s.suggestion}><CartIcon name="search" size={15} color={colors.muted}/><CartText style={{flex:1}} lines={2}>{value}</CartText><CartIcon name="next" size={13}/></Pressable>)}</>:<>
+    {trimmed?<><Pressable accessibilityRole="button" onPress={()=>submit(query)} style={s.suggestion}><CartIcon name="search" color={colors.muted} size={16}/><View style={u.flex}><CartText>Search for “{trimmed}”</CartText>{!catalogue?<CartText style={u.hint}>{selectPreviewProducts({query:trimmed}).length} results</CartText>:null}</View><CartIcon name="next" size={13}/></Pressable>{suggestions.map(value=><Pressable key={value} accessibilityRole="button" onPress={()=>submit(value)} style={s.suggestion}><CartIcon name="search" size={15} color={colors.muted}/><CartText style={{flex:1}} lines={2}>{value}</CartText><CartIcon name="next" size={13}/></Pressable>)}</>:<>
      {history.length>0?<><CartText>Recent searches</CartText><View style={s.chips}>{history.slice(0,8).map(value=><Pressable key={value} accessibilityRole="button" onPress={()=>submit(value)} style={s.chip}><CartText style={u.hint} lines={1}>{value}</CartText></Pressable>)}</View></>:null}
-     <CartText>Categories</CartText><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>{PREVIEW_CATEGORIES.filter(value=>!/^all/i.test(value)).map(value=><Pressable key={value} accessibilityRole="button" onPress={()=>submit(value)} style={s.chip}><CartText style={u.hint}>{value}</CartText></Pressable>)}</ScrollView>
+     <CartText>Categories</CartText><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>{categories.filter(value=>!/^all/i.test(value)).map(value=><Pressable key={value} accessibilityRole="button" onPress={()=>submit(value)} style={s.chip}><CartText style={u.hint}>{value}</CartText></Pressable>)}</ScrollView>
      <View style={u.between}><CartText>Discover</CartText><CartAction label={hidden?'Show':'Hide'} onPress={()=>setHidden(value=>!value)}/></View>
-     {!hidden?<View style={s.grid}>{loading?discovery.slice(0,8).map(product=><View key={product.id} style={[s.tile,{minHeight:64}]}><View style={s.placeholder}/><View style={[s.placeholder,{width:'48%',height:12}]}/></View>):discovery.map(product=><Pressable key={product.id} accessibilityRole="button" onPress={()=>submit(product.title)} style={s.tile}><PreviewImage source={product.images[0]} style={s.photo}/><CartText style={{flex:1,fontSize:11}} lines={2}>{product.title}</CartText></Pressable>)}</View>:null}
+     {!hidden?<View style={s.grid}>{loading&&!catalogue?discovery.slice(0,8).map(product=><View key={product.id} style={[s.tile,{minHeight:64}]}><View style={s.placeholder}/><View style={[s.placeholder,{width:'48%',height:12}]}/></View>):discovery.map(product=><Pressable key={product.id} accessibilityRole="button" onPress={()=>submit(product.title)} style={s.tile}>{photo(product,s.photo)}<CartText style={{flex:1,fontSize:11}} lines={2}>{product.title}</CartText></Pressable>)}</View>:null}
     </>}
    </ScrollView>
    <View style={[s.voiceBar,{paddingBottom:Math.max(insets.bottom,9)}]}><Pressable accessibilityRole="button" testID="preview-cart-voice-search" onPress={()=>{Keyboard.dismiss();setVoiceDraft(query);setMode('voice');}} style={s.voice}><CartIcon name="mic" size={17} color="#fff"/><CartText style={{color:'#fff',fontSize:12}}>Voice search</CartText></Pressable></View>
   </KeyboardAvoidingView>
-  {mode==='picture'?<CartSheet title="Search by picture" height="86%" onClose={dismiss}><CartText style={u.hint}>Choose a catalogue image to find related products.</CartText><View style={s.imageGrid}>{discovery.map(product=><Pressable key={product.id} accessibilityRole="button" accessibilityLabel={'Find products like '+product.title} onPress={()=>submit(product.category)} style={s.imageTile}><PreviewImage source={product.images[0]} style={{width:'100%',aspectRatio:1,borderRadius:5}}/><CartText lines={2} style={u.hint}>{product.title}</CartText></Pressable>)}</View></CartSheet>:null}
+  {mode==='picture'?<CartSheet title="Search by picture" height="86%" onClose={dismiss}><CartText style={u.hint}>{catalogue?'Choose a catalogue image to browse its category.':'Choose a catalogue image to find related products.'}</CartText><View style={s.imageGrid}>{discovery.map(product=><Pressable key={product.id} accessibilityRole="button" accessibilityLabel={'Find products like '+product.title} onPress={()=>submit(product.category)} style={s.imageTile}>{photo(product,{width:'100%',aspectRatio:1,borderRadius:5})}<CartText lines={2} style={u.hint}>{product.title}</CartText></Pressable>)}</View></CartSheet>:null}
   {mode==='voice'?<CartSheet title="Voice search" keyboard onClose={dismiss} footer={<CartButton label="Search" disabled={!voiceDraft.trim()} onPress={()=>submit(voiceDraft)}/>}><View style={u.row}><CartIcon name="mic" color={colors.accent} size={21}/><CartText style={[u.hint,{flex:1}]}>Use the microphone on your keyboard to dictate what you’re looking for, or type your search.</CartText></View><TextInput accessibilityLabel="Dictate or type search" value={voiceDraft} onChangeText={setVoiceDraft} placeholder="What are you looking for?" placeholderTextColor={colors.muted} maxLength={120} returnKeyType="search" onSubmitEditing={()=>submit(voiceDraft)} style={s.voiceInput}/></CartSheet>:null}
  </View>;
 }

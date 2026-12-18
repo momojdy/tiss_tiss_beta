@@ -83,6 +83,8 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const generalFeedPager=useRef<(()=>void)|null>(null);
   const [generalRequest,setGeneralRequest]=useState<{scope:string;value:GeneralRequest}>();
   const [generalStatus,setGeneralStatus]=useState<{scope:string;enabled:boolean}>();
+  const [generalCart,setGeneralCart]=useState<{scope:string;count:number}>();
+  const generalCartCount=generalCart?.scope===searchScope?generalCart.count:0;
   const openGeneral=(value:GeneralRequest)=>setGeneralRequest({scope:searchScope,value});
   const generalReady=!offline&&!!addressBookOwner&&generalStatus?.scope===searchScope&&generalStatus.enabled;
   const openGeneralCart=generalReady?()=>openGeneral({kind:'cart'}):undefined;
@@ -112,7 +114,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const meDock:MeDockProps={onHomePress:returnToMain,onMessagesPress,
     onShowcasePress:preview.enabled?()=>preview.discover():openGeneralShowcase?()=>{returnToMain();openGeneralShowcase();}:undefined,
     onCartPress:preview.enabled?preview.openCart:openGeneralCart?()=>{returnToMain();openGeneralCart();}:undefined,
-    previewCartCount:preview.enabled?preview.cartCount:0,dockIndicators};
+    previewCartCount:preview.enabled?preview.cartCount:generalCartCount,dockIndicators};
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
   const [searchHeaderHeight,setSearchHeaderHeight]=useState(55);
@@ -153,8 +155,10 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:!offline&&marketId&&addressBookOwner?
     <GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
-      showFeed={channel==='forYou'} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      showFeed={channel==='forYou'} showFavorites={channel==='favs'} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
+      cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
+      onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
       onRequestHandled={()=>setGeneralRequest(undefined)}
       onAvailability={enabled=>setGeneralStatus(previous=>previous?.scope===searchScope&&previous.enabled===enabled?previous:{scope:searchScope,enabled})}
       renderFeed={renderHomeFeed}/>:renderHomeFeed()}
@@ -168,7 +172,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {!preview.enabled&&home.eligibility?.popup?<MainPromoPopup/>:null}
     </View>
     <View style={bottomNavFullWidthAnchor}>
-    <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():openGeneralShowcase} onCartPress={preview.enabled?preview.openCart:openGeneralCart} previewCartCount={preview.enabled?preview.cartCount:0}/>
+    <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():openGeneralShowcase} onCartPress={preview.enabled?preview.openCart:openGeneralCart} previewCartCount={preview.enabled?preview.cartCount:generalCartCount}/>
     </View>
     </View>
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>

@@ -109,8 +109,8 @@ test('live Showcase, details and shop mount the original screens and retain rout
  for(const screen of ['PreviewProductScreen','PreviewDiscoveryScreen','PreviewStorefrontScreen']){
   assert.ok(adapter.includes('<'+screen));
  }
- assert.match(host,/routes\.map\(route=>/);
- assert.match(host,/StyleSheet.absoluteFill,\{opacity:visible\?1:0\}/);
+ assert.match(host,/routes\.map\(\(route,index\)=>/);
+ assert.match(host,/StyleSheet.absoluteFill,\{opacity:visible\|\|behindSheet\?1:0\}/);
  assert.match(adapter,/positions.current.get\(id\)\?\?0/);
  assert.match(showcase,/galleryRef.current\?\.scrollTo\(\{x: next \* mediaWidth, animated: true\}\)/);
  assert.match(details,/catalogue\?\[\]:getPreviewReviews/);
@@ -118,4 +118,19 @@ test('live Showcase, details and shop mount the original screens and retain rout
  assert.match(details,/<PreviewProductDetailImages product=\{product\}/);
  assert.match(details,/testID="preview-product-sticky-tabs"/);
  assert.match(details,/testID="preview-product-buy" disabled=\{!!catalogue\}/);
+});
+
+test('General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes',()=>{
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ const adapter=read('src/screens/Main/home/GeneralProductPresentation.tsx');
+ const cart=read('src/screens/Main/home/GeneralCartWorkspace.tsx');
+ const migration=read('supabase/migrations/20261218050941_wantiss_general_shopping_cart_workspace.sql');
+ assert.match(host,/<GeneralArrivals[\s\S]*onProduct=\{product=>openDetails\(product\)\} onQuick=\{quickAdd\}/);
+ assert.match(adapter,/<PreviewStoreQuickOptions[\s\S]*onAdd=\{onSave\}/);
+ assert.match(adapter,/<PreviewPurchasePreparation[\s\S]*intent="cart"/);
+ assert.match(host,/await update\(changes\);\s+setRoutes\(previous=>previous\.at\(-1\)\?\.kind==='prepare'\?previous\.slice\(0,-1\):previous\)/);
+ assert.match(cart,/disabled=\{!checkoutEnabled\|\|!hasCheckout/);
+ assert.match(migration,/GENERAL_CART_CHANGED/);
+ assert.match(migration,/GENERAL_ITEM_UNAVAILABLE/);
+ assert.doesNotMatch(migration,/wantiss_general_begin_checkout|wallet_debit/);
 });

@@ -54,9 +54,8 @@ export type CatalogueProductBindings = {
   delivery: string;
   returns: string;
   photosLoading: boolean;
+  preferencesReady: boolean;
   busy: boolean;
-  initiallyAdding?: boolean;
-  add: (variantId:string,quantity:number)=>Promise<void>;
   menu: (onClose:()=>void)=>React.ReactNode;
 };
 
@@ -190,10 +189,10 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
-  const [sheet, setSheet] = useState<ProductSheet>(catalogue?.initiallyAdding?'options':null);
+  const [sheet, setSheet] = useState<ProductSheet>(null);
   const [menuSection, setMenuSection] = useState<MerchantMenuSection>(null);
   const [selectedGroup, setSelectedGroup] = useState<PreviewGroupSession | null>(null);
-  const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>(catalogue?.initiallyAdding?'add':'choose');
+  const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>('choose');
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [gallerySearch, setGallerySearch] = useState<{photo: number; stage: 'scanning' | 'results'} | null>(null);
   const [fullscreenMediaHeight, setFullscreenMediaHeight] = useState(0);
@@ -212,8 +211,6 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const [dockHeight, setDockHeight] = useState(84);
   const [noticeHeight, setNoticeHeight] = useState(44);
   const [notice, setNotice] = useState('');
-  const [addError,setAddError]=useState('');
-  const [adding,setAdding]=useState(false);
   const [optionsVouchers,setOptionsVouchers] = useState(false);
   const [reviewState, setReviewState] = useState(EMPTY_REVIEWS);
   const reviews = useMemo(()=>catalogue?[]:getPreviewReviews(product),[catalogue,product]);
@@ -399,7 +396,8 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const openOptions = (intent: SelectionIntent) => {
     if(catalogue){
       if(intent==='buy')return;
-      setAddError(''); setSelectionIntent(intent); setSheet('options'); return;
+      if(intent==='add'){setSheet(null);actions.onConfigureCart?.(product.id,selectionRef.current);return;}
+      setSelectionIntent('choose');setSheet('options');return;
     }
     // WTX-TB-001: purchase routes own their drafts; leave the approved detail
     // layout, gallery and ordinary option-picker unchanged.
@@ -410,13 +408,6 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
     setOptionsVouchers(false); setSelectionIntent(intent); setSheet('options');
   };
   const confirmSelection = () => {
-    if(catalogue&&selectionIntent==='add'){
-      if(!variant?.available||catalogue.busy||adding)return;
-      setAdding(true);setAddError('');
-      void catalogue.add(variant.id,selection.quantity).then(()=>setSheet(null))
-        .catch(()=>setAddError('Could not add this selection. Check availability and try again.')).finally(()=>setAdding(false));
-      return;
-    }
     setSheet(null);
     if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current);
     else if (selectionIntent === 'add') {
@@ -439,7 +430,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={() => perform(visitShop)} />
-            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue?undefined:() => actions.onToggleFavorite(product.id)} />
+            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />
             <SmallAction icon="support" label="Message" onPress={catalogue?undefined:() => actions.onMessage(product.id)} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
@@ -645,7 +636,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
                   </>}
                 </View>
               </Pressable>
-              <Pressable disabled={!!catalogue} testID="preview-product-follow-shop" accessibilityRole="button"
+              <Pressable disabled={!!catalogue&&!catalogue.preferencesReady} testID="preview-product-follow-shop" accessibilityRole="button"
                 accessibilityLabel={`${following ? 'Unfollow' : 'Follow'} ${product.sellerName}`}
                 accessibilityState={{selected: following}} aria-pressed={following}
                 onPress={onToggleFollow} style={[styles.shopFollow, following && styles.shopFollowing]}>
@@ -760,7 +751,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={visitShop} />
-            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue?undefined:() => actions.onToggleFavorite(product.id)} />
+            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />
             <SmallAction icon="support" label="Message" onPress={catalogue?undefined:() => actions.onMessage(product.id)} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
@@ -870,7 +861,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
       </ProductSheetLayer>:null}
       {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : sheet === 'attributes' ? 'Product information' : sheet === 'motion' ? 'Product preview' : sheet === 'tryOn' ? 'Try-on preview' : 'Ask the shop'}
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
-        footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" disabled={!!catalogue&&selectionIntent==='add'&&(!variant?.available||catalogue.busy||adding)} accessibilityRole="button" onPress={confirmSelection} style={[styles.sheetPrimary,catalogue&&selectionIntent==='add'&&(!variant?.available||catalogue.busy||adding)&&{opacity:.55}]}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
+        footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
         {sheet === 'options' ? <>
           <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit="cover" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?formatShoppingPrice(product,variant?.price??product.price):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>
           {catalogue?.variants.length?<View style={styles.optionGroup}>
@@ -886,7 +877,6 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             return <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${option.label}: ${value}`} aria-checked={selected} accessibilityState={{ checked: selected }} onPress={() => { updateSelection({ options: { ...selectionRef.current.options, [option.id]: value } }); if (option.id === primaryVariant?.id) setRailChoice(value); }} style={[styles.optionChoice, selected && styles.optionChoiceSelected]}><Copy style={[styles.optionChoiceText, selected && styles.accent]}>{value}</Copy>{selected ? <Ionicons name="checkmark" size={14} color={colors.accent} /> : null}</Pressable>;
           })}</View></View>)}
           <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>
-          {addError?<Copy accessibilityRole="alert">{addError}</Copy>:null}
           {!catalogue?<>
           <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>setOptionsVouchers(value=>!value)} testID="preview-variant-vouchers"/>
            {optionsVouchers?<VoucherChoices groups={voucherGroups} value={voucherChoice} onChange={onVoucherChoice}/>:null}
