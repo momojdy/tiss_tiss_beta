@@ -27,6 +27,9 @@ export async function getGeneralCoverBatch(marketId:string,ids:readonly string[]
 
 export const startGeneralShopConversation=(marketId:string,productId:string)=>
  call<string>('wantiss_general_start_shop_conversation',{p_market_id:marketId,p_product_id:productId});
+export const sendGeneralProductInquiry=(conversationId:string,marketId:string,productId:string,operationId:string)=>
+ call<string>('wantiss_general_send_product_inquiry',{p_conversation_id:conversationId,p_market_id:marketId,p_product_id:productId,p_operation_key:operationId});
+
 
 
 export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean;checkout_eligible?:boolean};

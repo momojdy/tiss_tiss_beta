@@ -3,7 +3,7 @@ import {Image as CachedImage} from 'expo-image';
 import {getGeneralCoverBatch,getPublishedGeneralImages} from '../../../lib/generalCommerce';
 
 type Cover=Awaited<ReturnType<typeof getPublishedGeneralImages>>[number];
-type ReadCover=((id:string)=>Promise<Cover|undefined>) & {peek:(id:string)=>Cover|undefined;gallery:(id:string)=>Promise<Cover[]>};
+type ReadCover=((id:string)=>Promise<Cover|undefined>) & {marketId:string;peek:(id:string)=>Cover|undefined;gallery:(id:string)=>Promise<Cover[]>};
 const CoverContext=createContext<ReadCover|undefined>(undefined);
 const pageSize=30;
 
@@ -69,7 +69,7 @@ function coverReader(marketId:string):ReadCover{
   }).finally(()=>galleryPending.delete(id));
   galleryPending.set(id,task);return task;
  };
- return Object.assign(read,{peek,gallery});
+ return Object.assign(read,{marketId,peek,gallery});
 }
 
 export function GeneralCoverMedia({marketId,ownerId,children}:{marketId:string;ownerId:string;children:ReactNode}){
@@ -78,7 +78,8 @@ export function GeneralCoverMedia({marketId,ownerId,children}:{marketId:string;o
 }
 
 export function useGeneralCover(marketId:string,id:string){
- const read=useContext(CoverContext);
+ const context=useContext(CoverContext);
+ const read=context?.marketId===marketId?context:undefined;
  const [cover,setCover]=useState<{id:string;marketId:string;read:typeof read;value?:Cover}>();
  useEffect(()=>{
   let active=true;
@@ -90,6 +91,7 @@ export function useGeneralCover(marketId:string,id:string){
 }
 
 export function useGeneralGalleryReader(marketId:string){
- const read=useContext(CoverContext);
+ const context=useContext(CoverContext);
+ const read=context?.marketId===marketId?context:undefined;
  return useMemo(()=>read?.gallery??((id:string)=>getPublishedGeneralImages(marketId,id)),[read,marketId]);
 }

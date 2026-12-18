@@ -1,3 +1,5 @@
+import {GeneralInquiryCard} from '../../shared/messaging/GeneralInquiryCard';
+import {decodeGeneralInquiry,generalInquiryPreview,GENERAL_INQUIRY_PREFIX} from '../../lib/generalInquiry';
 import {contrastInk, featureOrigin, featurePalette, originIndicator} from '../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import {businessSearch} from '../../services/goodiesWorkspace';
@@ -49,7 +51,7 @@ export function MessagesPage() {
       {c.e ? <ErrBox e={c.e} retry={c.reload} /> : c.l && !c.d ? <Loading /> : rows.length ? (
         <View style={s.cardFlat}><Divided>{rows.map(x => {
         const color=originIndicator(palette,x.feature,mode,'messageIndicator',t.blue);
-        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(x.last_body ?? 'No messages yet')} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '500' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>
+        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(generalInquiryPreview(x.last_body ?? 'No messages yet'))} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '500' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>
       ) : <View style={s.card}><Empty icon="chat-outline" title="No conversations yet" hint="Customer messages about your listings and orders appear here." /></View>}
       <View style={s.row}>{page>0?<Btn label="Previous" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p-1)}/>:null}{c.d?.length===100?<Btn label="Next" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p+1)}/>:null}</View>
     </Pg>
@@ -61,7 +63,7 @@ export function ConversationPage() {
   const [stickersOpen,setStickersOpen]=useState(false);
   const sendingRef=useRef(false),input=useRef<TextInput>(null);
   useEffect(()=>{setStickersOpen(false);setText('');},[id,app.userId]);
-  const conv = useQ(() => q<any>(supabase.from('conversations').select('*').eq('id', id).single()), [id]);
+  const conv = useQ(() => q<any>(supabase.from('conversations').select('*').eq('id', id).single()), [id,app.tick]);
   const ms = useQ(() => q<any[]>(supabase.from('messages').select('*').eq('conversation_id', id).order('created_at')), [id, app.tick]);
   useEffect(() => {
     const channel = supabase.channel('business-goodies-thread-' + id)
@@ -70,9 +72,11 @@ export function ConversationPage() {
     return () => { void supabase.removeChannel(channel); };
   }, [id, app.bump]);
   useEffect(() => { rpc('mark_conversation_read', { p_conv: id }).then(app.bump).catch(() => undefined); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastUnread=ms.d?.filter(m=>m.sender_id!==app.userId&&!m.read_at).map(m=>m.id).join(',')||'';
+  useEffect(()=>{if(!lastUnread||conv.d?.feature!=='general'||conv.d?.business_id!==app.biz.id)return;void rpc('mark_conversation_read',{p_conv:id}).then(app.bump).catch(()=>{});},[id,lastUnread,conv.d?.feature,conv.d?.business_id,app.biz.id,app.bump]);
   const send = async (stickerKey?:string):Promise<boolean> => {
     const body = stickerKey?encodeStickerMessage(stickerKey):text.trim(); if (!body || sending || sendingRef.current || !c || c.status==='closed' || c.business_id!==app.biz.id) return false;
-    if(!stickerKey&&body.startsWith(STICKER_BODY_PREFIX)){app.toast('Use the sticker picker to send Wantiss stickers.');return false;}
+    if(!stickerKey&&(body.startsWith(STICKER_BODY_PREFIX)||body.startsWith(GENERAL_INQUIRY_PREFIX))){app.toast('Use the sticker picker to send Wantiss stickers.');return false;}
     sendingRef.current=true;setSending(true);
     try {
       if (c?.feature === 'goodies') {
@@ -90,7 +94,7 @@ export function ConversationPage() {
         {conv.e?<ErrBox e={conv.e} retry={conv.reload}/>:null}
         {c ? <Pressable onPress={() => c.feature && app.go('feature', { k: c.feature, focus: c.ref_id })} style={[s.card, { padding: 12, marginBottom: 10 }]}><Text style={s.mut}>About</Text><Text style={s.rt}>{c.ref_label ?? 'Conversation'}{c.feature ? ` · ${FX.FM[c.feature]?.name} ›` : ''}</Text></Pressable> : null}
         <ScrollView ref={ref} style={{ flex: 1 }} onContentSizeChange={() => ref.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-          {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : (ms.d ?? []).length ? (ms.d ?? []).map(m => { const mine = m.sender_id === app.userId; return <View key={m.id} style={{ maxWidth: '78%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: decodeStickerMessage(m.body)?'transparent':mine ? t.blue : t.chip, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 }}>{decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{ color: mine ? '#fff' : t.ink, fontSize: 13 }}>{m.body}</Text>}</View>; }) : <Empty icon="message-text-outline" title="No messages yet" />}
+          {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : (ms.d ?? []).length ? (ms.d ?? []).map(m => { const mine = m.sender_id === app.userId; const inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null; if(inquiry)return <View key={m.id} style={{maxWidth:'100%',alignSelf:mine?'flex-end':'flex-start'}}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant/></View>; return <View key={m.id} style={{ maxWidth: '78%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: decodeStickerMessage(m.body)?'transparent':mine ? t.blue : t.chip, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 }}>{decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{ color: mine ? '#fff' : t.ink, fontSize: 13 }}>{m.body}</Text>}</View>; }) : <Empty icon="message-text-outline" title="No messages yet" />}
         </ScrollView>
         <View style={[s.row, { paddingTop: 8 }]}><TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder="Write a reply" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType="send" /><Pressable accessibilityRole="button" accessibilityLabel={stickersOpen?"Phone keyboard":"Wantiss stickers"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?"keyboard":"smile"} color={t.ink}/></Pressable><Btn label="Send" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>
         {stickersOpen?<WantissStickerPicker key={id+':'+app.userId} owner={app.userId} disabled={sending||!c||c.status==='closed'} onSend={send} onKeyboard={()=>{setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}} ink={t.ink} surface={t.chip} muted={t.mute}/>:null}

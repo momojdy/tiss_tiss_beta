@@ -25,12 +25,13 @@ import {generalReviewRows,type GeneralPreparedReview} from '../../../lib/general
 import {generalReviewPaymentEnabled,selectedGeneralReviewItems} from '../../../lib/generalOrderReview';
 import {PreviewEmpty,PreviewProductTile} from './discovery/PreviewPrimitives';
 import type {HostNavigation} from './discovery/PreviewCartWorkspaceScreen';
+import type {InquiryAction} from '../../../shared/messaging/GeneralInquiryCard';
 import type {PreviewSelection} from './discovery/previewTypes';
 import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
 import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {PreviewSearchScreen} from './discovery/PreviewBrowseScreens';
 import {PreviewCartSearchScreen} from './discovery/PreviewCartSearchScreen';
-export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'}|{kind:'product';product:GeneralProduct};
+export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'}|{kind:'product';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction};
 type RouteDestination=
  {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean} |
  {kind:'detail';product:GeneralProduct;photo:number} |
@@ -79,7 +80,7 @@ export function GeneralProductGrid({products,marketId,onProduct}:{products:Gener
  </View>;
 }
 
-function GeneralShopConversation({product,marketId,onBack}:{product:GeneralProduct;marketId:string;onBack:()=>void}){
+function GeneralShopConversation({product,marketId,visible,onBack,onAction}:{product:GeneralProduct;marketId:string;visible:boolean;onBack:()=>void;onAction:(product:GeneralProduct,action:InquiryAction)=>void}){
  const [conversation,setConversation]=useState<string>();
  const [attempt,setAttempt]=useState(0);
  const [failed,setFailed]=useState(false);
@@ -93,7 +94,7 @@ function GeneralShopConversation({product,marketId,onBack}:{product:GeneralProdu
  },[marketId,product.id,attempt]);
  if(conversation){
   const MessagesScreen=require('../mainMessagesScreen').default as typeof import('../mainMessagesScreen').default;
-  return <MessagesScreen initialConversationId={conversation} threadOnly onBack={onBack} registerConnectionBack={registerBack}/>;
+  return <MessagesScreen initialConversationId={conversation} threadOnly onBack={onBack} registerConnectionBack={registerBack} generalInquiry={{product,marketId,active:visible,onAction}}/>;
  }
  return <SafeAreaView style={{flex:1}}>
   <CartHeader title={product.merchant_name} onBack={onBack}/>
@@ -115,7 +116,7 @@ export function GeneralFeedLoading(){
  </View>;
 }
 
-export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode}){
+export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed,onExit}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode;onExit?:()=>void}){
  const c=colors(dark),[flags,setFlags]=useState<GeneralCatalogueState|null>(null),[products,setProducts]=useState<GeneralProduct[]>([]),[cart,setCart]=useState<GeneralCartItem[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0),[more,setMore]=useState(false);
  const [feedStatus,setFeedStatus]=useState<'loading'|'ready'|'error'>('loading');
  const [attempt,setAttempt]=useState(0);
@@ -150,7 +151,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const sequence=useRef(0),backHandlers=useRef(new Map<number,()=>boolean>());
  const handled=useRef<GeneralRequest|undefined>(undefined);
  const push=(route:RouteDestination)=>{const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};
- const goHome=()=>{setRoutes([]);setArrivals(false);setError('');};
+ const goHome=()=>{setRoutes([]);setArrivals(false);setError('');onExit?.();};
  const currentRoute=routes.at(-1);
  const arrivalsVisible=arrivals&&!currentRoute;
  const arrivalsBehindSheet=currentRoute?.kind==='prepare'&&routes.length===1;
@@ -224,13 +225,14 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const openProduct=(product:GeneralProduct,items?:GeneralProduct[],offers=true)=>push({kind:'showcase',product,items,offers});
  useEffect(()=>{
   if(!request||!state||handled.current===request)return;
-  if(!state.catalogue_enabled&&request.kind==='categories'){handled.current=request;onRequestHandled();Alert.alert('Categories','The General catalogue is unavailable in this market.');return;}
+  if(!state.catalogue_enabled&&(request.kind==='categories'||request.kind==='inquiry')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
   if(!state.catalogue_enabled&&request.kind!=='arrivals')return;
   handled.current=request;
   if(request.kind==='arrivals'){setArrivals(true);setRoutes([]);}
   else if(request.kind==='categories')push({kind:'categories'});
   else if(request.kind==='cart')void showCart();
   else if(request.kind==='product')openProduct(request.product);
+  else if(request.kind==='inquiry'){openDetails(request.product);if(request.action!=='product')prepare(request.product,0,undefined,undefined,false,request.action==='buy');}
   else if(products.length)openProduct(products[0],undefined,false);
   else void run(async()=>{
    const items=await browseGeneralProducts(marketId);
@@ -278,6 +280,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  if(!state||(!state.catalogue_enabled&&!arrivals))return renderFeed(unavailableFeed);
  const close=()=>{
   if(busy)return;
+  if(onExit&&routes.length<=1){onExit();return;}
   if(currentRoute)setRoutes(previous=>previous.slice(0,-1));
   else setArrivals(false);
   setError('');
@@ -372,7 +375,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
       onProduct={openDetails} onSearch={query=>push({kind:'search',query})} onHome={goHome}/>:
      route.kind==='shop'?<GeneralStorefront product={route.product} marketId={marketId} pane={route.pane} active={visible} cartCount={cartCount}
       onBack={close} onProduct={openDetails} onSave={toggleListingSave} onMessage={()=>messageShop(route.product)} onPrepare={quickAdd} onCart={showCart} onHome={goHome} preferences={preferences} onSaved={showSaved} onPreferenceError={preferenceError}/>:
-     route.kind==='message'?<GeneralShopConversation product={route.product} marketId={marketId} onBack={close}/>:
+     route.kind==='message'?<GeneralShopConversation product={route.product} marketId={marketId} visible={visible} onBack={close} onAction={(product,action)=>action==='product'?openDetails(product):action==='options'?prepare(product):reviewPurchase(product)}/>:
      route.kind==='search'?(route.fromCart?<PreviewCartSearchScreen history={searchHistory} onBack={close}
       catalogue={{products:products.slice(0,16).map(product=>asShoppingProduct(product)),cover}}
       onSearch={query=>{onSearch(query);push({kind:'results',query,fromCart:true});}}/>:

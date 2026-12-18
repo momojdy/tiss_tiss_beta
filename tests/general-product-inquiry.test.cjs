@@ -1,0 +1,55 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const read=p=>fs.readFileSync(p,'utf8');
+const m={exports:{}};
+new Function('module','exports',ts.transpileModule(read('src/lib/generalInquiry.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(m,m.exports);
+const {GENERAL_INQUIRY_PREFIX,decodeGeneralInquiry,generalInquiryPreview}=m.exports;
+const sample={product_id:'aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb',market_id:'bbbbbbbb-1111-2222-3333-aaaaaaaaaaaa',title:'Sneaker',currency:'USD',price_minor:1499};
+const wire=x=>GENERAL_INQUIRY_PREFIX+JSON.stringify(x);
+test('General inquiry parses only validated references and ignores untrusted photo/link overrides',()=>{
+ assert.deepEqual(decodeGeneralInquiry(wire({...sample,image:'https://not-a-product.test/a',price:1})),sample);
+ assert.equal(generalInquiryPreview(wire(sample)),'Product inquiry: Sneaker');
+ assert.equal(generalInquiryPreview('Hello'),'Hello');
+ for(const x of [null,{}, {...sample,product_id:'bad'}, {...sample,market_id:'bad'}, {...sample,currency:'XYZ'}, {...sample,price_minor:-1}, {...sample,price_minor:1.2}, {...sample,title:''}])assert.equal(decodeGeneralInquiry(wire(x)),null);
+ assert.equal(generalInquiryPreview(GENERAL_INQUIRY_PREFIX+'bad'),'Product inquiry unavailable');
+});
+test('inquiry RPC locks the correct buyer/shop, reuses live product prices, deduplicates and fences raw writes',()=>{
+ const sql=read('supabase/migrations/20261218135921_wantiss_general_product_inquiries.sql');
+ assert.match(sql,/where id=p_conversation_id for update/);
+ assert.match(sql,/thread.customer_id is distinct from actor/);
+ assert.match(sql,/thread.feature is distinct from 'general'/);
+ assert.match(sql,/thread.status='closed'/);
+ assert.match(sql,/wantiss_general_product_cards\(p_market_id,array\[p_product_id\]\)/);
+ assert.match(sql,/where value->>'business_id'=thread.business_id::text/);
+ assert.match(sql,/return existing.id/);
+ assert.match(sql,/GENERAL_INQUIRY_OPERATION_CONFLICT/);
+ assert.match(sql,/as restrictive for insert to authenticated/);
+ assert.match(sql,/grant execute.*to authenticated/);
+ assert.doesNotMatch(sql,/checkout_enabled|wallet_enabled|card_enabled|insert into .*orders/i);
+});
+test('buyer and merchant render structured cards, share through verified RPC, preserve real nonpayment navigation',()=>{
+ const shopping=read('src/screens/Main/home/GeneralShopping.tsx'),messages=read('src/screens/Main/mainMessagesScreen.tsx'),merchant=read('src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx'),card=read('src/shared/messaging/GeneralInquiryCard.tsx');
+ assert.match(shopping,/generalInquiry=\{\{product,marketId,active:visible,onAction\}\}/);
+ assert.match(shopping,/action==='options'\?prepare\(product\):reviewPurchase\(product\)/);
+ assert.match(shopping,/request.kind==='inquiry'/);
+ assert.match(messages,/sendGeneralProductInquiry\(thread.id,inquiryMarket,product.id,inquiryOperation.current.id\)/);
+ assert.match(messages,/PendingGeneralInquiry context=\{generalInquiry\}/);
+ assert.match(messages,/activeConversation.feature!=='general'&&<View style/);
+ assert.match(messages,/discoverGeneralShop\(inquiryMarket,activeConversation.business_id/);
+ assert.match(messages,/customer-messages-'\+uid\+'-'\+instanceId/);
+ assert.match(messages,/mark_conversation_read/);
+ assert.match(merchant,/<GeneralInquiryCard inquiry=\{inquiry\} dark=\{app.dark\} merchant/);
+ assert.match(card,/testID="general-chat-choose-options"/);
+ assert.match(card,/testID="general-chat-buy"/);
+ assert.match(card,/useGeneralCover\(inquiry.market_id,inquiry.product_id\)/);
+ assert.match(card,/readGeneralProductService/);
+ assert.doesNotMatch(card,/sample picks|3–5 days|demo/);
+});
+test('General uses a newest-message window, preserving existing privacy conditions for other conversation types',()=>{
+ const sql=read('supabase/migrations/20261218140211_wantiss_general_latest_shop_messages.sql');
+ assert.match(sql,/auth.uid\(\)=any\(c.participant_ids\) or exists/);
+ assert.match(sql,/show_read_receipts/);
+ assert.match(sql,/c.feature='general' then m.created_at end desc/);
+ assert.match(sql,/c.feature is distinct from 'general' then m.created_at end asc/);
+ assert.match(sql,/limit 300/);
+ assert.match(sql,/order by result.created_at,result.id/);
+});
