@@ -3,7 +3,7 @@ import {bottomNavFullWidthAnchor} from '../../shared/ui/bottomNavigation';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../shared/appearance/mainStyles';
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Alert, Animated, Modal, View } from 'react-native';
+import { Alert, Animated, Modal, Platform, View } from 'react-native';
 import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
 import { useHomeFeatureEntry } from '../../lib/useHomeFeatureEntry';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
@@ -26,6 +26,9 @@ import { ConnectedMarketEntry as MarketEntryNotice } from './home/ConnectedMarke
 import type { LoginMarketContext } from './home/MarketSelection';
 import { useHomeSearchHistory } from '../../lib/homeSearchHistory';
 import { HomeSearchCapture } from './home/HomeSearchCapture';
+import { HomeSearchEntry } from './home/HomeSearchEntry';
+import type {GeneralProduct} from '../../lib/generalCommerce';
+import { useHomeSearchPhotos,type SearchPhoto } from '../../lib/homeSearchEntry';
 import { HomeSearchResults } from './home/HomeSearchResults';
 import { SearchBar } from './home/SearchBar';
 import { MainDragCarousel } from './home/MainDragCarousel';
@@ -78,19 +81,48 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const channelController=useChannelContent(channel,{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline,navigationRevision:order});
   const marketId=loginMarket?.status==='ready'?loginMarket.marketId:undefined;
   const searchScope=JSON.stringify([scope,marketId]);
-  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo'}>();
-  const [search,setSearch]=useState<{scope:string;query:string}>();
+  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';source?:'library';initialPhoto?:string}>();
+  const [searchEntry,setSearchEntry]=useState<{scope:string;query:string}>();
+  const [search,setSearch]=useState<{scope:string;query:string;guide?:boolean}>();
   const generalFeedPager=useRef<(()=>void)|null>(null);
+  const searchReturn=useRef<{scope:string;entry?:{scope:string;query:string};result?:{scope:string;query:string;guide?:boolean}}|undefined>(undefined);
+  const searchTransition=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  const currentSearchScope=useRef(searchScope);currentSearchScope.current=searchScope;
+  useLayoutEffect(()=>()=>{clearTimeout(searchTransition.current);searchReturn.current=undefined;},[searchScope]);
   const [generalRequest,setGeneralRequest]=useState<{scope:string;value:GeneralRequest}>();
   const [generalStatus,setGeneralStatus]=useState<{scope:string;enabled:boolean}>();
   const [generalCart,setGeneralCart]=useState<{scope:string;count:number}>();
   const generalCartCount=generalCart?.scope===searchScope?generalCart.count:0;
-  const openGeneral=(value:GeneralRequest)=>setGeneralRequest({scope:searchScope,value});
+  const openGeneral=(value:GeneralRequest,fromSearch=false)=>{if(!fromSearch){searchReturn.current=undefined;clearTimeout(searchTransition.current);}setGeneralRequest({scope:searchScope,value});};
   const generalReady=!offline&&!!addressBookOwner&&generalStatus?.scope===searchScope&&generalStatus.enabled;
   const openGeneralCart=generalReady?()=>openGeneral({kind:'cart'}):undefined;
   const openGeneralShowcase=generalReady?()=>openGeneral({kind:'showcase'}):undefined;
-  const {history,record,clear}=useHomeSearchHistory(goodiesEntryOwner);
-  const openSearch=(query:string)=>{record(query);setSearch({scope:searchScope,query});};
+  const searchOwner=addressBookOwner??goodiesEntryOwner;
+  const {history,record,clear,remove}=useHomeSearchHistory(searchOwner);
+  const photoHistory=useHomeSearchPhotos(searchOwner);
+  const openSearchEntry=(query='')=>{clearTimeout(searchTransition.current);searchReturn.current=undefined;setSearch(undefined);setCapture(undefined);setSearchEntry({scope:searchScope,query});};
+  const openSearch=(query:string,guide=false)=>{record(query);setSearchEntry({scope:searchScope,query});setSearch({scope:searchScope,query,guide});};
+  const entryActive=!preview.enabled&&searchEntry?.scope===searchScope;
+  const resultsActive=!preview.enabled&&search?.scope===searchScope;
+  const captureActive=capture?.scope===searchScope;
+  const closeSearch=()=>{if(captureActive)setCapture(undefined);else if(resultsActive)setSearch(undefined);else setSearchEntry(undefined);};
+  const closeSearchFlow=()=>{setSearch(undefined);setCapture(undefined);setSearchEntry(undefined);};
+  const searchProduct=(product:GeneralProduct,kind:'product'|'shop'='product')=>{
+    if(!addressBookOwner||!marketId){Alert.alert('General shopping','Choose a shopping country and sign in to continue.');return;}
+    searchReturn.current=entryActive||resultsActive?{scope:searchScope,entry:entryActive?searchEntry:undefined,result:resultsActive?search:undefined}:undefined;
+    closeSearchFlow();clearTimeout(searchTransition.current);
+    // Do not present a second native modal while the first one is dismissing.
+    searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneral({kind,product},true);},Platform.OS==='ios'?400:100);
+  };
+  const returnFromSearchProduct=()=>{
+    const prior=searchReturn.current;searchReturn.current=undefined;
+    if(!prior||prior.scope!==searchScope)return;
+    clearTimeout(searchTransition.current);
+    searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===prior.scope){setSearchEntry(prior.entry);setSearch(prior.result);}},Platform.OS==='ios'?400:100);
+  };
+  const searchGoodies=onGoodiesDiscoveryPress?(intent:GoodiesDiscoveryIntent)=>{closeSearchFlow();onGoodiesDiscoveryPress(intent);}:undefined;
+  const searchStayz=onStayzDiscoveryPress?(id:string)=>{closeSearchFlow();onStayzDiscoveryPress(id);}:undefined;
+  const replayPhoto=(photo:SearchPhoto)=>setCapture({scope:searchScope,mode:'photo',initialPhoto:photo.jpeg});
 
   const goodies=useGoodiesDiscovery(scope,marketId,channel==='forYou'&&!offline&&!!onGoodiesDiscoveryPress&&!preview.enabled,onGoodiesDiscoveryPress);
   const activeController=channel==='forYou'&&onGoodiesDiscoveryPress?goodies:channelController;
@@ -137,7 +169,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)} channel={channel} onChannelPress={onChannelPress}/>
     <View testID="home-search-overlay" pointerEvents="box-none" onLayout={event=>setSearchHeaderHeight(event.nativeEvent.layout.height)} style={{paddingTop:8,zIndex:2}}>
     <View pointerEvents="box-none" style={{marginHorizontal:12}}>
-    <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])} onSearch={preview.enabled?preview.searchResults:openSearch} marketId={preview.enabled||offline?undefined:marketId}
+    <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])} onOpen={preview.enabled?undefined:()=>openSearchEntry()} onSearch={preview.enabled?preview.searchResults:openSearch} marketId={preview.enabled||offline?undefined:marketId}
       history={preview.enabled?undefined:history} onClearHistory={clear}
       onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={()=>setCapture({scope:searchScope,mode:'photo'})}/>
     </View>
@@ -156,6 +188,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:!offline&&marketId&&addressBookOwner?
     <GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
       showFeed={channel==='forYou'} showFavorites={channel==='favs'} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
       onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
@@ -182,12 +215,18 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <Modal transparent visible={unavailableShortcut!==null} animationType="fade" onRequestClose={closeFeatureNotice}>
       {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
-    {!preview.enabled&&search?.scope===searchScope?<HomeSearchResults query={search.query} marketId={marketId}
-      offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}
-      onOpenGeneral={addressBookOwner?product=>{setSearch(undefined);openGeneral({kind:'product',product});}:undefined}/>:null}
-    {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}
-      onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}
-      onOpenGeneral={addressBookOwner?product=>openGeneral({kind:'product',product}):undefined}/>:null}
+    {entryActive||resultsActive||captureActive?<Modal visible animationType="slide" onRequestClose={closeSearch}>
+     {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.source??'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}
+      initialSource={capture.source} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}
+      onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
+      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded guide={search.guide} query={search.query} marketId={marketId}
+       offline={offline} scope={scope} onClose={closeSearch} onEditSearch={()=>openSearchEntry(search.query)} onOpen={searchGoodies} onOpenStayz={searchStayz}
+       onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
+      entryActive&&searchEntry?<HomeSearchEntry key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}
+       initialQuery={searchEntry.query} history={history} photos={photoHistory.photos} onBack={closeSearch} onSearch={openSearch} onGuide={query=>openSearch(query,true)}
+       onCapture={source=>setCapture({scope:searchScope,mode:'photo',source:source==='library'?'library':undefined})}
+       onPhoto={replayPhoto} onProduct={searchProduct} onShop={product=>searchProduct(product,'shop')} onClearHistory={()=>{clear();photoHistory.clear();}} onRemoveText={remove} onRemovePhoto={photoHistory.remove}/>:null}
+    </Modal>:null}
     </>}
     <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}/>
     </ProfilePreviewProvider></HomeCtx.Provider>}

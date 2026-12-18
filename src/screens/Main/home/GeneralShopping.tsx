@@ -34,7 +34,7 @@ import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
 import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {PreviewSearchScreen} from './discovery/PreviewBrowseScreens';
 import {PreviewCartSearchScreen} from './discovery/PreviewCartSearchScreen';
-export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'}|{kind:'product';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
+export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'}|{kind:'product'|'shop';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
 type RouteDestination=
  {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean} |
  {kind:'detail';product:GeneralProduct;photo:number} |
@@ -122,7 +122,7 @@ export function GeneralFeedLoading(){
  </View>;
 }
 
-export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed,onExit}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode;onExit?:()=>void}){
+export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed,onExit,onRootClose,onHomeExit}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode;onExit?:()=>void;onRootClose?:()=>void;onHomeExit?:()=>void}){
  const c=colors(dark),[flags,setFlags]=useState<GeneralCatalogueState|null>(null),[products,setProducts]=useState<GeneralProduct[]>([]),[cart,setCart]=useState<GeneralCartItem[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0),[more,setMore]=useState(false);
  const [feedStatus,setFeedStatus]=useState<'loading'|'ready'|'error'>('loading');
  const [attempt,setAttempt]=useState(0);
@@ -157,7 +157,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const sequence=useRef(0),backHandlers=useRef(new Map<number,()=>boolean>());
  const handled=useRef<GeneralRequest|undefined>(undefined);
  const push=(route:RouteDestination)=>{const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};
- const goHome=()=>{setRoutes([]);setArrivals(false);setError('');onExit?.();};
+ const goHome=()=>{setRoutes([]);setArrivals(false);setError('');onHomeExit?.();onExit?.();};
  const currentRoute=routes.at(-1);
  const arrivalsVisible=arrivals&&!currentRoute;
  const arrivalsBehindSheet=currentRoute?.kind==='prepare'&&routes.length===1;
@@ -231,13 +231,14 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const openProduct=(product:GeneralProduct,items?:GeneralProduct[],offers=true)=>push({kind:'showcase',product,items,offers});
  useEffect(()=>{
   if(!request||!state||handled.current===request)return;
-  if(!state.catalogue_enabled&&(request.kind==='categories'||request.kind==='inquiry')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
+  if(!state.catalogue_enabled&&(request.kind==='categories'||request.kind==='inquiry'||request.kind==='shop')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
   if(!state.catalogue_enabled&&request.kind!=='arrivals')return;
   handled.current=request;
   if(request.kind==='arrivals'){setArrivals(true);setRoutes([]);}
   else if(request.kind==='categories')push({kind:'categories'});
   else if(request.kind==='cart')void showCart();
   else if(request.kind==='product')openProduct(request.product);
+  else if(request.kind==='shop')push({kind:'shop',product:request.product,pane:'home'});
   else if(request.kind==='inquiry'){openDetails(request.product);if(request.action!=='product')prepare(request.product,request.selection?.mediaIndex??0,request.selection,undefined,false,request.action==='buy');}
   else if(products.length)openProduct(products[0],undefined,false);
   else void run(async()=>{
@@ -287,7 +288,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const close=()=>{
   if(busy)return;
   if(onExit&&routes.length<=1){onExit();return;}
-  if(currentRoute)setRoutes(previous=>previous.slice(0,-1));
+  if(currentRoute){setRoutes(previous=>previous.slice(0,-1));if(routes.length===1)onRootClose?.();}
   else setArrivals(false);
   setError('');
  };

@@ -13,6 +13,7 @@ import { readHomeSearch, validHomeSearchQuery } from '../../../lib/homeSearch';
 import { goodiesDiscoveryRpc } from '../../../lib/goodiesDiscoveryRpc';
 
 type Props = {
+  onOpen?: () => void;
   onSearch?: (query: string) => void;
   marketId?: string;
   history?: readonly string[];
@@ -22,7 +23,7 @@ type Props = {
   onCamera?: () => void;
 };
 
-export function SearchBar({onSearch,marketId,history=[],trending=[],onClearHistory,onScan,onCamera}:Props={}) {
+export function SearchBar({onOpen,onSearch,marketId,history=[],trending=[],onClearHistory,onScan,onCamera}:Props={}) {
   const {copy:h}=useHome();
   const sloganStyle=useHomeSloganStyle();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);
   const [query,setQuery]=useState('');
@@ -69,7 +70,7 @@ export function SearchBar({onSearch,marketId,history=[],trending=[],onClearHisto
       style={{paddingHorizontal:8,paddingVertical:10}}><Text style={{color:dark?MAIN_DARK.ink:'#2A1824'}} numberOfLines={1}>{value}</Text></Pressable>)}
   </View>;
   return <View>
-    <HomeSearchInput copy={h} onSearch={onSearch?submit:undefined} onQueryChange={setQuery}
+    <HomeSearchInput copy={h} onOpen={onOpen} onSearch={onSearch?submit:undefined} onQueryChange={setQuery}
       onFocusChange={focusChanged} onScan={onScan} onCamera={onCamera}
       slogan={<HomeSloganCarousel slogans={[h.slogan_2,h.slogan_3,h.slogan_1]} sloganStyle={dark?{...sloganStyle,color:MAIN_DARK.ink}:sloganStyle}/>}
       scan={<MaterialCommunityIcons name="line-scan" size={30} color={MAGENTA}/>}

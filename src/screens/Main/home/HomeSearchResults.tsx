@@ -12,19 +12,19 @@ import { useHome } from './HomeContentContext';
 import { MAGENTA } from './homeConstants';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
-import {discoverGeneralProducts,type GeneralProduct} from '../../../lib/generalCommerce';
+import {discoverGeneralProducts,generalMoney,type GeneralProduct} from '../../../lib/generalCommerce';
 import {GeneralProductGrid} from './GeneralShopping';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 
-type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
+type Props={guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const modes=[['All',undefined],['Products','product'],['Merchants','merchant']] as const;
 
-export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral}:Props){
+export function HomeSearchResults({guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral}:Props){
   const {copy}=useHome();
   const {dark}=useMainAppearance();
   const tint=dark?MAIN_DARK.accent:MAGENTA;
-  const [kind,setKind]=useState<SearchKind>();
+  const [kind,setKind]=useState<SearchKind|undefined>(guide?'product':undefined);
   const [revision,setRevision]=useState(0);
   const [result,setResult]=useState<Result>();
   const [state,setState]=useState<'loading'|'ready'|'error'|'unavailable'|'invalid'>('loading');
@@ -46,6 +46,9 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
   },[generalEnabled,key,marketId,query]);
   const generalResult=generalEnabled&&general?.key===key?general:undefined;
   const showGeneral=!!generalResult?.rows.length;
+  const guideAvailable=generalResult?.rows.filter(row=>row.skus.some(sku=>sku.available))??[];
+  const guidePrices=Array.from(new Map(guideAvailable.map(row=>[row.currency,Math.min(...guideAvailable.filter(other=>other.currency===row.currency).flatMap(other=>other.skus.filter(sku=>sku.available).map(sku=>sku.price_minor)))])).entries());
+
   const loadMoreGeneral=()=>{
     const offset=generalResult?.nextOffset;
     if(!marketId||offset===undefined||generalRequest.current)return;
@@ -120,13 +123,12 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
     elapsed?'These results expired. Refresh to continue.':state==='unavailable'?copy.search_unavailable:
     state==='error'?'Search could not load. Try again.':state==='invalid'?'Try a shorter search.':
     state==='ready'&&!current?.page.entries.length&&!current?.page.hasMore?'No eligible results found.':'';
-  return <Modal visible onRequestClose={onClose} animationType="slide">
-    <SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
+  const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
       <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:12,minHeight:48,gap:10}}>
         <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} hitSlop={6}>
           <MaterialCommunityIcons name="arrow-left" size={24} color={tint}/>
         </Pressable>
-        <Text accessibilityRole="header" numberOfLines={1} style={{flex:1,color:dark?MAIN_DARK.ink:'#281A22',fontSize:17,fontWeight:'600'}}>{query}</Text>
+        {onEditSearch?<Pressable accessibilityRole="button" accessibilityLabel="Edit search" onPress={onEditSearch} style={{flex:1,flexDirection:'row',alignItems:'center',gap:8,backgroundColor:dark?MAIN_DARK.raised:'#F7F3F6',borderRadius:12,padding:10}}><MaterialCommunityIcons name="magnify" size={18} color={tint}/><Text numberOfLines={1} style={{flex:1,color:dark?MAIN_DARK.ink:'#281A22',fontSize:15}}>{query}</Text></Pressable>:<Text accessibilityRole="header" numberOfLines={1} style={{flex:1,color:dark?MAIN_DARK.ink:'#281A22',fontSize:17,fontWeight:'600'}}>{query}</Text>}
       </View>
       <View style={{flexDirection:'row',gap:10,padding:12}}>
         {modes.map(([label,value])=><Pressable key={label} accessibilityRole="button"
@@ -138,6 +140,11 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
       <ScrollView contentContainerStyle={{padding:12}} scrollEventThrottle={16} onScroll={event=>{if(!generalResult?.error&&nearShoppingEnd(event.nativeEvent))loadMoreGeneral();}}>
         {state==='loading'&&marketId&&!offline?<ActivityIndicator color={tint}/>:null}
         {message&&!showStays&&!showGeneral&&(!generalEnabled||generalResult)?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{generalResult?.error&&state==='ready'?'General products could not load.':message}</Text>:null}
+        {guide&&showGeneral?<View style={{backgroundColor:dark?MAIN_DARK.surface:'#F7F3F6',borderRadius:12,padding:14,marginBottom:12,gap:6}}>
+          <Text style={{fontSize:16,fontWeight:'600',color:dark?MAIN_DARK.ink:'#281A22'}}>Shopping guide · {query}</Text>
+          <Text style={{fontSize:13,color:dark?MAIN_DARK.muted:'#605567'}}>{guideAvailable.length} of {generalResult!.rows.length} displayed listings are in stock.</Text>
+          {guidePrices.map(([currency,price])=><Text key={currency} style={{color:tint,fontSize:13,fontWeight:'500'}}>Lowest displayed in-stock price: {generalMoney(price,currency)}</Text>)}
+        </View>:null}
         {marketId&&showGeneral&&onOpenGeneral?<GeneralProductGrid products={generalResult.rows} marketId={marketId} onProduct={onOpenGeneral}/>:null}
         {generalPaging===key?<ActivityIndicator color={tint}/>:null}
         {generalResult?.nextOffset!==undefined&&generalResult.error?<Pressable accessibilityRole="button"
@@ -155,6 +162,6 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
         {marketId&&!offline&&!showStays&&(state==='error'||state==='unavailable'||elapsed||generalResult?.error)?<Pressable accessibilityRole="button"
           style={{padding:12}} onPress={retry}><Text style={{color:tint}}>Retry</Text></Pressable>:null}
       </ScrollView>
-    </SafeAreaView>
-  </Modal>;
+    </SafeAreaView>;
+  return embedded?body:<Modal visible onRequestClose={onClose} animationType="slide">{body}</Modal>;
 }

@@ -51,5 +51,14 @@ export function useHomeSearchHistory(owner?: string) {
     }).catch(() => {});
   }, [owner]);
 
-  return { history: owner && saved?.owner === owner ? saved.items : [], record, clear };
+  const remove = useCallback((query:string)=>{
+    if(!owner)return;
+    writes.current=writes.current.then(async()=>{
+      const key=keyFor(owner),items=decode(await AsyncStorage.getItem(key)).filter(item=>item.toLowerCase()!==query.toLowerCase());
+      if(items.length)await AsyncStorage.setItem(key,JSON.stringify(items));else await AsyncStorage.removeItem(key);
+      setSaved(previous=>previous?.owner===owner?{owner,items}:previous);
+    }).catch(()=>{});
+  },[owner]);
+
+  return { remove, history: owner && saved?.owner === owner ? saved.items : [], record, clear };
 }

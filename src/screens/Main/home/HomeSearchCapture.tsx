@@ -15,9 +15,9 @@ import { MAGENTA } from './homeConstants';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
-type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
+type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;embedded?:boolean;initialSource?:'library';initialPhoto?:string;onRememberPhoto?:(jpeg:string)=>void;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
 
-export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen,onOpenGeneral}:Props){
+export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialSource,initialPhoto,onRememberPhoto,onClose,onOpen,onOpenGeneral}:Props){
   const {copy}=useHome();
   const {dark}=useMainAppearance();
   const tint=dark?MAIN_DARK.accent:MAGENTA;
@@ -94,17 +94,39 @@ export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen,onOpenGe
           const image=await ImageManipulator.manipulateAsync(uri,[{resize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.78,base64:true});
           if(!image.base64||image.base64.length>690000)throw Error('IMAGE_SIZE');
           const result=await findGeneralPhoto(marketId,image.base64);
-          if(alive.current)setVisual(result);
+          if(alive.current){
+            setVisual(result);
+            if(onRememberPhoto){
+              if(image.base64.length<=340000)onRememberPhoto(image.base64);
+              else try{
+                const smallResize=asset.width>=asset.height?{width:Math.min(384,asset.width)}:{height:Math.min(384,asset.height)};
+                const small=await ImageManipulator.manipulateAsync(uri,[{resize:smallResize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.67,base64:true});
+                if(alive.current&&small.base64&&small.base64.length<=340000)onRememberPhoto(small.base64);
+              }catch{/* History retention must not turn successful visual search into an error. */}
+            }
+          }
         }catch{if(alive.current)setVisualError(true);}
       };
       await Promise.allSettled([original(),general()]);
     }
   });
 
+  // A repeated photo search sends only the explicitly selected image, never
+  // the rest of the user's local history. Opening Add photo launches the picker.
+  const initialHandled=useRef(false);
+  useEffect(()=>{
+    if(initialHandled.current||mode!=='photo'||!marketId||offline)return;
+    if(initialPhoto){
+      initialHandled.current=true;
+      void run(async()=>{try{const result=await findGeneralPhoto(marketId,initialPhoto);if(alive.current){setVisual(result);onRememberPhoto?.(initialPhoto);}}catch{if(alive.current)setVisualError(true);}});
+    }else if(initialSource==='library'){
+      const timer=setTimeout(()=>{if(alive.current&&!initialHandled.current){initialHandled.current=true;take(false);}},350);
+      return()=>clearTimeout(timer);
+    }
+  },[mode,marketId,offline,initialPhoto,initialSource]);
   const button=(label:string,onPress:()=>void)=><Pressable accessibilityRole="button" disabled={busy||offline||!marketId}
     onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'600'}}>{label}</Text></Pressable>;
-  return <Modal visible animationType="slide" onRequestClose={onClose}>
-    <SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
+  const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
       <Pressable accessibilityRole="button" onPress={onClose} style={{padding:12}}><Text style={{color:tint}}>Back</Text></Pressable>
       <Text accessibilityRole="header" style={{fontWeight:'600',fontSize:18,padding:12,color:dark?MAIN_DARK.ink:undefined}}>{mode==='scan'?'Scan a listing code':'Search with a photo'}</Text>
       {!marketId||offline?<Text style={{padding:12,color:dark?MAIN_DARK.ink:undefined}}>{offline?'Reconnect to search.':'Choose a shopping country to search.'}</Text>:null}
@@ -125,6 +147,6 @@ export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen,onOpenGe
           const intent=makeGoodiesIntent(entry,marketId!,found.page.contextRevision);
           if(intent){onClose();onOpen({...intent,surface:'search'});}
         }:undefined}/>:null}</ScrollView>:null}
-    </SafeAreaView>
-  </Modal>;
+    </SafeAreaView>;
+  return embedded?body:<Modal visible animationType="slide" onRequestClose={onClose}>{body}</Modal>;
 }

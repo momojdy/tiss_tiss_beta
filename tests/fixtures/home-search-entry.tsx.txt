@@ -1,0 +1,40 @@
+// Disposable actual-screen test host. All RPC and feedback responses are in-memory fixtures.
+// No production requests or database records are created by the browser test.
+import React,{useState} from 'react';
+import {Alert,Text,View} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {registerRootComponent} from 'expo';
+import {supabase} from './src/lib/supabase';
+import {HomeSearchEntry} from './src/screens/Main/home/HomeSearchEntry';
+import type {GeneralProduct} from './src/lib/generalCommerce';
+const ids=Array.from({length:24},(_,i)=>'fixture-product-'+(i+1));
+const products:GeneralProduct[]=ids.map((id,i)=>({id,business_id:'fixture-shop',merchant_name:'Fixture',title:i%2===0?'Canvas shoes '+(i+1):'Cotton shirt '+(i+1),description:'UI fixture only',category:i%2===0?'Footwear':'Fashion',currency:'USD',price_minor:1450+i*35,compare_at_minor:null,published_at:'2026-12-01T00:00:00Z',skus:[{id:'sku-'+i,name:'Regular',price_minor:1450+i*35,available:true}]}));
+const pixel='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a/2sAAAAASUVORK5CYII=';
+const photo='/9j/AA==';
+const fixtureCall=(name:string,p:any)=>{
+ if(name==='wantiss_general_search_entry_discovery'){
+  const all=p.p_department_id?products.filter(x=>p.p_department_id==='fashion'?x.category==='Fashion':x.category==='Footwear'):products;
+  const page=all.slice(p.p_offset,p.p_offset+p.p_limit);
+  return {data:{basis:p.p_metric==='popular'?'newest':p.p_metric,tabs:[{id:'fashion',name_en:'Fashion',name_fr:null,name_ht:null},{id:'footwear',name_en:'Footwear',name_fr:null,name_ht:null}],suggestions:p.p_suggestion_offset?['Lightweight trainers','Casual outerwear']:['Canvas shoes','Cotton shirt','Everyday sneakers','Casual tops','Slip-on shoes','Graphic shirts','Summer outfits','Comfortable shoes','Basic tops','Weekend clothing'],entries:page.map((product,i)=>({rank:p.p_offset+i+1,product})),has_more:all.length>p.p_offset+p.p_limit,has_more_suggestions:!p.p_suggestion_offset},error:null};
+ }
+ if(name==='wantiss_general_discover')return {data:products.filter(x=>x.title.toLowerCase().includes(String(p.p_query).toLowerCase())).slice(0,8),error:null};
+ if(name==='wantiss_search_trending_v1')return {data:['Canvas shoes'],error:null};
+ return {data:null,error:{message:'Fixture contains only General search'}};
+};
+(supabase as any).rpc=(name:string,p:any)=>{const response=Promise.resolve(fixtureCall(name,p));return Object.assign(response,{abortSignal:()=>response});};
+(supabase.functions as any).invoke=async(_name:string,{body}:any)=>({data:{covers:Object.fromEntries((body.product_ids??[]).map((id:string)=>[id,{id,url:pixel,width:1,height:1}]))},error:null});
+(supabase.auth as any).getUser=async()=>({data:{user:{id:'fixture-owner',email:'fixture@invalid'}},error:null});
+(supabase as any).from=()=>({insert:()=>({select:()=>({single:async()=>({data:{ticket_code:'SUP-FIXTURE'},error:null})})})});
+function Fixture(){
+ const [history,setHistory]=useState(['Canvas shoes','Cotton shirt','Running shoes','Fashion','Sneakers','Everyday clothes']),[photos,setPhotos]=useState([{id:'photo-fixture',at:1,jpeg:photo}]);
+ const [action,setAction]=useState('');
+ (Alert as any).alert=(title:string,message:string,buttons?:any[])=>{if(buttons?.length)buttons.at(-1)?.onPress?.();else setAction(title+':'+message);};
+ return <View style={{flex:1}}><HomeSearchEntry owner="fixture-owner" marketId="fixture-market" offline={false} initialQuery="" history={history} photos={photos}
+  onBack={()=>setAction('back')} onSearch={q=>setAction('search:'+q)} onGuide={q=>setAction('guide:'+q)} onCapture={source=>setAction('capture:'+source)}
+  onPhoto={p=>setAction('photo:'+p.id)} onShop={p=>setAction('shop:'+p.business_id)} onProduct={p=>setAction('product:'+p.id)}
+  onClearHistory={()=>{setHistory([]);setPhotos([]);setAction('cleared');}}
+  onRemoveText={q=>setHistory(old=>old.filter(x=>x!==q))} onRemovePhoto={id=>setPhotos(old=>old.filter(x=>x.id!==id))}/>
+  <Text style={{position:'absolute',top:0,left:0,fontSize:1,opacity:.01}} testID="fixture-action">{action}</Text>
+ </View>;
+}
+registerRootComponent(()=> <SafeAreaProvider><Fixture/></SafeAreaProvider>);

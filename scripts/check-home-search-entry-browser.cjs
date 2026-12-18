@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright'),serve=require('./serve-census-export.cjs');
+const root=fs.realpathSync(process.argv[2]),out=path.resolve(process.argv[3]);fs.mkdirSync(out,{recursive:true});
+const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry component, blocked external traffic, in-memory RPC fixture; not native-device acceptance',viewports:[],errors:[]};
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ for(const width of [320,390,430]){
+  const p=await browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block'});
+  p.setDefaultTimeout(12000);p.on('pageerror',e=>report.errors.push(String(e)));
+  await p.route('**/*',r=>{const u=r.request().url();return u.startsWith(base+'/')||u.startsWith('data:')?r.continue():r.abort();});
+  const button=name=>p.getByRole('button',{name,exact:true});
+  const action=p.getByTestId('fixture-action'),input=p.getByTestId('home-search-entry-input');
+  const text=async value=>{await p.getByText(value,{exact:true}).first().waitFor();};
+  try{
+   await p.goto(base,{waitUntil:'domcontentloaded'});await input.waitFor({timeout:45000});
+   await text('Wantiss rankings');await p.getByRole('button',{name:/^Rank 1 ·/}).first().waitFor();
+   assert.equal(await p.getByRole('button',{name:/voice search|microphone/i}).count(),0);
+   const header=await input.boundingBox();assert.ok(header&&header.x>=0&&header.x+header.width<=width+1,'search field not clipped');
+   await button('Show more').tap();await text('Everyday clothes');await button('Show less').tap();
+   await p.getByRole('button',{name:'Search with a photo',exact:true}).last().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='photo:photo-fixture');
+   await p.getByTestId('home-search-entry-add-photo').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='capture:library');
+   await button('Shopping guide Canvas shoes').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='guide:Canvas shoes');
+   await button('Refresh suggestions').tap();await text('Lightweight trainers');
+   await button('Hide suggestions').tap();assert.equal(await p.getByText('Lightweight trainers',{exact:true}).count(),0);
+   await button('Show suggestions').tap();await text('Lightweight trainers');
+   await button('Footwear').tap();await p.getByRole('button',{name:/^Rank 1 · Canvas shoes/}).first().waitFor();
+   await button('Newest listings').tap();await p.getByRole('button',{name:/^Rank 1 · Canvas shoes/}).first().waitFor();
+   await p.getByRole('button',{name:/^Rank 1 · Canvas shoes/}).first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='product:fixture-product-1');
+   await button('Hide rankings').tap();assert.equal(await p.getByRole('button',{name:/^Rank 1 ·/}).count(),0);await button('Show rankings').tap();await p.getByRole('button',{name:/^Rank 1 ·/}).first().waitFor();
+   await input.fill('Canvas');await text('Canvas shoes 1');await p.getByText('Canvas shoes 1',{exact:true}).first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='search:Canvas shoes 1');
+   await button('Remove').tap();await button('Feedback').tap();const box=p.getByRole('textbox',{name:'Tell us how we can improve search.'});await box.fill('Search screen feedback fixture');await button('Send feedback').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='Feedback sent:SUP-FIXTURE');
+   await button('Clear history').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='cleared');assert.equal(await p.getByText('Search history',{exact:true}).count(),0);
+   const after=await input.boundingBox();assert.ok(Math.abs(after.y-header.y)<=2,'search header remains anchored');
+   await p.screenshot({path:path.join(out,'search-'+width+'.png')});
+   report.viewports.push({width,status:'PASS',scenarios:['entry header','photo history','add photo','shopping guide','refresh/hide suggestions','ranking category and metric','product navigation','hide/show board','autocomplete submit','feedback','clear history']});
+  }catch(e){report.errors.push(String(e));await p.screenshot({path:path.join(out,'failed-'+width+'.png')}).catch(()=>{});throw e;}
+  finally{await p.close();}
+ }
+ assert.deepEqual(report.errors,[]);
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();server.closeAllConnections();server.close();});

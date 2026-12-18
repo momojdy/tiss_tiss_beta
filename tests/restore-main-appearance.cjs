@@ -45,7 +45,10 @@ function restoreRecentAccountAndWishlist(file,source){
 }
 const generalCommerceHost=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_GENERAL_COMMERCE_HOST.json'),'utf8'));
 const generalShoppingPolish=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_GENERAL_SHOPPING_POLISH.json'),'utf8'));
+const homeSearchEntry=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_HOME_SEARCH_ENTRY.json'),'utf8'));
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,homeSearchEntry.files[file],'Founder-requested search entry');
+ source=reverseEdits(file,source,homeSearchEntry.categoryHost[file],'Founder-requested categories host');
  source=reverseEdits(file,source,generalShoppingPolish.files[file],'Founder-requested grouped General variations');
  source=reverseEdits(file,source,generalCommerceHost.files[file],'Founder-authorized gated General catalogue host');
  source=reverseEdits(file,source,reviewedDecember17.mainInboxUnread[file],'Verified account-bound Main inbox and dock counts');

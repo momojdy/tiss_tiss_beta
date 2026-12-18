@@ -1,0 +1,224 @@
+{
+  "scope": "Founder-requested full-screen Wantiss search entry and prior approved category host changes. Reversing exact edits retains original protected-source checks.",
+  "categoryHost": {
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "f9f79a6df30e2ca3067128cb267f9d3255db7c55",
+      "after": "fdcbd30659f33338e9227c43de33fd71707f43c0",
+      "reverseEdits": [
+        [
+          341,
+          61,
+          "import { Animated, Modal, View } from 'react-native';\n"
+        ],
+        [
+          9689,
+          708,
+          "  const onChannelPress=(id:HomeChannelId)=>{if(id==='newArrivals'&&preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){preview.openHomeArrivals();return;}if(id==='newArrivals'&&!preview.enabled&&!offline&&marketId&&addressBookOwner&&visibleHomeChannels(order).some(row=>row.id===id)){openGeneral({kind:'arrivals'});return;}setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));};\n"
+        ]
+      ]
+    }
+  },
+  "files": {
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "fdcbd30659f33338e9227c43de33fd71707f43c0",
+      "after": "d331d8d9cedc2a57e3d3f3562b40cc96f187842e",
+      "reverseEdits": [
+        [
+          341,
+          71,
+          "import { Alert, Animated, Modal, View } from 'react-native';\n"
+        ],
+        [
+          2057,
+          203,
+          ""
+        ],
+        [
+          7640,
+          277,
+          "  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo'}>();\n  const [search,setSearch]=useState<{scope:string;query:string}>();\n"
+        ],
+        [
+          7973,
+          439,
+          ""
+        ],
+        [
+          8746,
+          197,
+          "  const openGeneral=(value:GeneralRequest)=>setGeneralRequest({scope:searchScope,value});\n"
+        ],
+        [
+          9219,
+          2386,
+          "  const {history,record,clear}=useHomeSearchHistory(goodiesEntryOwner);\n  const openSearch=(query:string)=>{record(query);setSearch({scope:searchScope,query});};\n"
+        ],
+        [
+          17091,
+          273,
+          "    <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])} onSearch={preview.enabled?preview.searchResults:openSearch} marketId={preview.enabled||offline?undefined:marketId}\n"
+        ],
+        [
+          19616,
+          134,
+          ""
+        ],
+        [
+          22656,
+          1615,
+          "    {!preview.enabled&&search?.scope===searchScope?<HomeSearchResults query={search.query} marketId={marketId}\n      offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}\n      onOpenGeneral={addressBookOwner?product=>{setSearch(undefined);openGeneral({kind:'product',product});}:undefined}/>:null}\n    {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}\n      onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}\n      onOpenGeneral={addressBookOwner?product=>openGeneral({kind:'product',product}):undefined}/>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/SearchBar.tsx": {
+      "before": "30451f75ba3a9cd4504791c2eae71777e1fe4065",
+      "after": "4f950b7e812977cbd8286da2b1fab7e319eb4727",
+      "reverseEdits": [
+        [
+          842,
+          23,
+          ""
+        ],
+        [
+          1070,
+          119,
+          "export function SearchBar({onSearch,marketId,history=[],trending=[],onClearHistory,onScan,onCamera}:Props={}) {\n"
+        ],
+        [
+          3924,
+          108,
+          "    <HomeSearchInput copy={h} onSearch={onSearch?submit:undefined} onQueryChange={setQuery}\n"
+        ]
+      ]
+    },
+    "src/lib/HomeSearchInput.tsx": {
+      "before": "66095b06620361be6facfd74af914b82b855d60a",
+      "after": "2c00bd4da414f76503c9be80decc1d14b6311329",
+      "reverseEdits": [
+        [
+          469,
+          23,
+          ""
+        ],
+        [
+          769,
+          175,
+          "export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,buttonStyle,buttonTextStyle,onSearch,onQueryChange,onFocusChange,onScan,onCamera}:Props) {\n"
+        ],
+        [
+          1351,
+          33,
+          ""
+        ],
+        [
+          2297,
+          272,
+          "        <TextInput ref={input} testID=\"home-search-input\" accessibilityLabel={copy.search_input_label}\n"
+        ],
+        [
+          2969,
+          47,
+          "          style={[styles.input,inputStyle]}/>\n"
+        ]
+      ]
+    },
+    "src/lib/homeSearchHistory.ts": {
+      "before": "c7310a64745514b02a3eb63525b0f2685e0f4e3c",
+      "after": "51f4529a6cf4a266911910f5ffd81c2c96e71590",
+      "reverseEdits": [
+        [
+          2123,
+          576,
+          "  return { history: owner && saved?.owner === owner ? saved.items : [], record, clear };\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "da145ebc7c87dbca9fe48354604d6bff552f481e",
+      "after": "9757e08a5d14772239534572986ecf747432eb16",
+      "reverseEdits": [
+        [
+          1178,
+          277,
+          "type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};\n"
+        ],
+        [
+          1456,
+          153,
+          "export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen,onOpenGeneral}:Props){\n"
+        ],
+        [
+          5970,
+          721,
+          "          if(alive.current)setVisual(result);\n"
+        ],
+        [
+          6824,
+          820,
+          ""
+        ],
+        [
+          7881,
+          94,
+          "  return <Modal visible animationType=\"slide\" onRequestClose={onClose}>\n    <SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>\n"
+        ],
+        [
+          10394,
+          122,
+          "    </SafeAreaView>\n  </Modal>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "4a8581159e65136095eec204a74d2044c7f82b4f",
+      "after": "a3075284547cab62421b6c35f52afafee20ab66b",
+      "reverseEdits": [
+        [
+          984,
+          103,
+          "import {discoverGeneralProducts,type GeneralProduct} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          1203,
+          270,
+          "type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};\n"
+        ],
+        [
+          1623,
+          154,
+          "export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral}:Props){\n"
+        ],
+        [
+          1883,
+          82,
+          "  const [kind,setKind]=useState<SearchKind>();\n"
+        ],
+        [
+          3218,
+          341,
+          ""
+        ],
+        [
+          7426,
+          94,
+          "  return <Modal visible onRequestClose={onClose} animationType=\"slide\">\n    <SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>\n"
+        ],
+        [
+          7825,
+          580,
+          "        <Text accessibilityRole=\"header\" numberOfLines={1} style={{flex:1,color:dark?MAIN_DARK.ink:'#281A22',fontSize:17,fontWeight:'600'}}>{query}</Text>\n"
+        ],
+        [
+          9423,
+          650,
+          ""
+        ],
+        [
+          11454,
+          122,
+          "    </SafeAreaView>\n  </Modal>;\n"
+        ]
+      ]
+    }
+  }
+}
