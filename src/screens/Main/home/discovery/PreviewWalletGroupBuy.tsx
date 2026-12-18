@@ -213,6 +213,25 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
   </View>;
 }
 
+export function ShoppingGroupBuyDraftPreview({groupPrice,regularPrice,saving,requiredBuyers,seconds}:{
+ groupPrice?:string;
+ regularPrice:string;
+ saving?:string;
+ requiredBuyers:number;
+ seconds:number;
+}){
+ const {styles:s}=useTheme();
+ return <View style={s.offerLine} testID="general-group-buy-draft-preview">
+  <View style={s.offerAmounts}>
+   {groupPrice?<><Text style={s.offerPrice}>{groupPrice}</Text><Text style={s.strike}>{regularPrice}</Text><Text style={s.savings}>Save {saving}</Text></>:null}
+  </View>
+  <View style={s.groupTiming}>
+   {requiredBuyers>=2?<Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={s.places}>{requiredBuyers} needed</Text>:null}
+   {seconds>0?<Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={s.timer}>{previewGroupClock(seconds)}</Text>:null}
+  </View>
+ </View>;
+}
+
 export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, commitmentsUsdCents, onClose, onPreviewJoin}: {
   product: PreviewProduct; offer: PreviewGroupOffer; group: PreviewGroupSession;
   joined: boolean; commitmentsUsdCents: number; onClose: () => void;

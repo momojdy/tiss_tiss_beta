@@ -998,7 +998,8 @@ test('product details use full-bleed hero with fixed safe-area controls, reuse s
   assert.doesNotMatch(screen, /<PreviewHeader title="Product"|styles\.previewStrip/,
     'No separate title or preview bar may push the product hero below the status bar');
   assert.match(journey, /presentationStyle="fullScreen" statusBarTranslucent/);
-  assert.match(screen, /const heroHeight = Math\.max\(180, Math\.min\(Math\.round\(window\.height \* 0\.535\), Math\.round\(width \* 1\.16\), Math\.round\(window\.height - dockHeight - 230\)\)\)/);
+  assert.match(screen, /const heroHeight = shoppingProductHeroHeight\(window\.height,width,dockHeight\)/);
+  assert.match(screen, /Math\.max\(180, Math\.min\(Math\.round\(height \* 0\.535\), Math\.round\(width \* 1\.16\), Math\.round\(height - dockHeight - 230\)\)\)/);
   const gallery = screen.indexOf('<View style={[styles.gallery, { height: heroHeight');
   const buttons = screen.indexOf('testID="preview-product-image-header"');
   assert.ok(gallery >= 0 && buttons > gallery, 'Overlay controls do not reserve space before the hero');
@@ -1170,10 +1171,10 @@ test('compact first viewport puts delivery and guarantees above any group offer'
   assert.match(pdp, /fineDivider: PRODUCT_SECTION_DIVIDER/);
   assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
   assert.match(pdp, /guaranteeRow: \{ minHeight: 40/);
-  const formula = pdp.match(/const heroHeight = ([^;]+);/)[1];
-  const hero = new Function('window', 'width', 'dockHeight', 'return ' + formula);
+  const formula = pdp.match(/export const shoppingProductHeroHeight=\([^)]*\)=>\s*([^;]+);/)[1];
+  const hero = new Function('height', 'width', 'dockHeight', 'return ' + formula);
   for (const [width, height, dock] of [[320,568,120],[375,667,120],[390,844,86],[430,932,86]]) {
-    const size = hero({height}, width, dock);
+    const size = hero(height, width, dock);
     assert.ok(size >= 180 && size <= Math.round(width * 1.16));
     assert.ok(size <= Math.round(height * 0.535));
     assert.ok(size + dock + 230 <= height, 'first viewport budget at normal text sizes');
@@ -1852,7 +1853,7 @@ test('New calendar and grid have bounded independent layouts and no header scrol
   assert.match(arrivals, /paddingBottom: dockClearance/);
   assert.match(arrivals, /<PreviewEmpty title="No new finds on this date"/);
   assert.match(screen, /arrivals && s\.arrivalProductCopy/);
-  assert.match(screen, /arrivalProductCopy: \{flex: 0, flexGrow: 0, flexShrink: 0\}/);
+  assert.match(screen, /arrivalProductCopy: \{flexGrow: 0, flexShrink: 0, flexBasis: 'auto'\}/);
   assert.doesNotMatch(arrivals, /onScroll=|scrollTo\(|updateChrome\(/);
   assert.doesNotMatch(screen, /arrivalRef|positions\.current\.arrivals|move\('arrivals'/);
 });

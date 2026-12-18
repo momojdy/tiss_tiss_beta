@@ -11,13 +11,13 @@ export type MerchantMenuSection =
 
 /** The three dots are rendered separately using Wantiss's shared floating button. */
 export function PreviewMerchantHeader({product, context, following, cartCount, onBack, onShop, onFollow, onCart}: {
-  product: PreviewProduct;
+  product: Pick<PreviewProduct,'sellerName'>;
   context: string;
   following: boolean;
   cartCount: number;
   onBack: () => void;
   onShop: () => void;
-  onFollow: () => void;
+  onFollow?: () => void;
   onCart: () => void;
 }) {
   const insets = useSafeAreaInsets();
@@ -34,7 +34,7 @@ export function PreviewMerchantHeader({product, context, following, cartCount, o
     </Pressable>
     <Pressable testID="preview-merchant-follow" accessibilityRole="button"
       accessibilityLabel={`${following ? 'Unfollow' : 'Follow'} ${product.sellerName}`}
-      aria-pressed={following} accessibilityState={{selected: following}} onPress={onFollow}
+      aria-pressed={following} accessibilityState={{selected: following,disabled:!onFollow}} disabled={!onFollow} onPress={onFollow}
       style={[s.followButton, following && s.following]}>
       <Text style={s.followText}>{following ? 'Following' : '+ Follow'}</Text>
     </Pressable>

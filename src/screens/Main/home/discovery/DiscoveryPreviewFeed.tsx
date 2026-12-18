@@ -212,6 +212,7 @@ export function PreviewHomeBanner({onStory, onCategory}: {onStory: (id: string) 
 }
 
 const useTheme=()=>useCommerceTheme(styles,colors);
+export const useShoppingFeedTheme=useTheme;
 const styles = StyleSheet.create({
   feed: {backgroundColor: '#fff', paddingTop: 10, paddingBottom: 20},
   headingRow: {paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 3},

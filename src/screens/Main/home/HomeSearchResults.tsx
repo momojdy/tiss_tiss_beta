@@ -14,6 +14,7 @@ import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 import {discoverGeneralProducts,type GeneralProduct} from '../../../lib/generalCommerce';
 import {GeneralProductGrid} from './GeneralShopping';
+import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 
 type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
@@ -134,13 +135,14 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
           <Text style={{color:kind===value?tint:(dark?MAIN_DARK.ink:'#281A22')}}>{label}</Text>
         </Pressable>)}
       </View>
-      <ScrollView contentContainerStyle={{padding:12}}>
+      <ScrollView contentContainerStyle={{padding:12}} scrollEventThrottle={16} onScroll={event=>{if(!generalResult?.error&&nearShoppingEnd(event.nativeEvent))loadMoreGeneral();}}>
         {state==='loading'&&marketId&&!offline?<ActivityIndicator color={tint}/>:null}
         {message&&!showStays&&!showGeneral&&(!generalEnabled||generalResult)?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{generalResult?.error&&state==='ready'?'General products could not load.':message}</Text>:null}
-        {marketId&&showGeneral&&onOpenGeneral?<GeneralProductGrid products={generalResult.rows} marketId={marketId} dark={dark} onProduct={onOpenGeneral}/>:null}
-        {generalResult?.nextOffset!==undefined?<Pressable accessibilityRole="button" disabled={generalPaging===key}
+        {marketId&&showGeneral&&onOpenGeneral?<GeneralProductGrid products={generalResult.rows} marketId={marketId} onProduct={onOpenGeneral}/>:null}
+        {generalPaging===key?<ActivityIndicator color={tint}/>:null}
+        {generalResult?.nextOffset!==undefined&&generalResult.error?<Pressable accessibilityRole="button"
           onPress={loadMoreGeneral} style={{padding:12,alignItems:'center'}}>
-          <Text style={{color:tint}}>{generalPaging===key?'Loading…':generalResult.error?'Retry loading more':'See more products'}</Text>
+          <Text style={{color:tint}}>Retry loading products</Text>
         </Pressable>:null}
         {!offline&&active&&current?<GoodiesDiscoveryCards dark={dark} entries={current.page.entries} copy={copy} busy={paging}
           onMore={current.page.hasMore&&current.page.nextCursor?()=>load(current.page.nextCursor!):undefined}

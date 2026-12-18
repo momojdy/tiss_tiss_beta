@@ -80,6 +80,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const searchScope=JSON.stringify([scope,marketId]);
   const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo'}>();
   const [search,setSearch]=useState<{scope:string;query:string}>();
+  const generalFeedPager=useRef<(()=>void)|null>(null);
   const [generalRequest,setGeneralRequest]=useState<{scope:string;value:GeneralRequest}>();
   const [generalStatus,setGeneralStatus]=useState<{scope:string;enabled:boolean}>();
   const openGeneral=(value:GeneralRequest)=>setGeneralRequest({scope:searchScope,value});
@@ -100,7 +101,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   });
   const stayzCards=channel==='forYou'&&!offline&&(stays.page?.entries.length||stays.page?.next||stays.hasPrevious||stays.routeError)
     ? <StayzDiscoveryCards dark={dark} results={stays} copy={home.copy}/> : undefined;
-  const onChannelPress=(id:HomeChannelId)=>{if(id==='newArrivals'&&preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){preview.openHomeArrivals();return;}setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));};
+  const onChannelPress=(id:HomeChannelId)=>{if(id==='newArrivals'&&preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){preview.openHomeArrivals();return;}if(id==='newArrivals'&&!preview.enabled&&!offline&&marketId&&addressBookOwner&&visibleHomeChannels(order).some(row=>row.id===id)){openGeneral({kind:'arrivals'});return;}setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));};
   const [homeTopRequest,setHomeTopRequest]=useState(0);
   const onHomePress=()=>{
     if(channel!==DEFAULT_HOME_CHANNEL&&visibleHomeChannels(order).some(row=>row.id===DEFAULT_HOME_CHANNEL)){onChannelPress(DEFAULT_HOME_CHANNEL);return;}
@@ -141,7 +142,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&!preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     </View>
     <View testID="home-feed-under-search" style={{flex:followingActive?0:1,minHeight:0,marginTop:-searchOverlap}}>
-    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive} topRequest={homeTopRequest}>
+    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive} topRequest={homeTopRequest} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
       teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser dark={dark} p={p} copy={home.copy}/>}
@@ -152,7 +153,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:!offline&&marketId&&addressBookOwner?
     <GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
-      showFeed={channel==='forYou'||channel==='newArrivals'} recent={channel==='newArrivals'}
+      showFeed={channel==='forYou'} feedPager={generalFeedPager} onSearch={openSearch}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       onRequestHandled={()=>setGeneralRequest(undefined)}
       onAvailability={enabled=>setGeneralStatus(previous=>previous?.scope===searchScope&&previous.enabled===enabled?previous:{scope:searchScope,enabled})}

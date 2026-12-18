@@ -1,9 +1,9 @@
 {
-  "scope": "Founder-authorized live General For you, New Arrivals, product search, and dock actions. The design preview retains its original visual and data behavior, and exports the product presentation styles for the live product renderer.",
+  "scope": "Founder-authorized General catalogue integration using the Wantiss preview cards, calendar, product and Showcase layouts. The entries restore and verify the previous approved source byte for byte.",
   "files": {
     "src/screens/Main/mainHomeScreen.tsx": {
       "before": "c850dcc96834e8a4d71f58a1bb476c67cbdebaed",
-      "after": "8a4b302f48451e5483ecb241a68a8c4a6efb569d",
+      "after": "0d1f83a561e1b6805c73f89c69d017bf4d53b0ed",
       "reverseEdits": [
         [
           2651,
@@ -12,36 +12,46 @@
         ],
         [
           7546,
-          543,
+          599,
           ""
         ],
         [
-          10115,
+          9506,
+          416,
+          "  const onChannelPress=(id:HomeChannelId)=>{if(id==='newArrivals'&&preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){preview.openHomeArrivals();return;}setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));};\n"
+        ],
+        [
+          10340,
           394,
           "  const meDock:MeDockProps={onHomePress:returnToMain,onMessagesPress,onShowcasePress:preview.enabled?()=>preview.discover():undefined,onCartPress:preview.enabled?preview.openCart:undefined,previewCartCount:preview.enabled?preview.cartCount:0,dockIndicators};\n"
         ],
         [
-          11805,
+          12030,
           750,
           ""
         ],
         [
-          14981,
-          960,
+          14135,
+          461,
+          "    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive} topRequest={homeTopRequest}>\n"
+        ],
+        [
+          15298,
+          953,
           "    {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}\n"
         ],
         [
-          16897,
+          17207,
           322,
           "    <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():undefined} onCartPress={preview.enabled?preview.openCart:undefined} previewCartCount={preview.enabled?preview.cartCount:0}/>\n"
         ],
         [
-          18262,
+          18572,
           270,
           "      offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}/>:null}\n"
         ],
         [
-          18917,
+          19227,
           1,
           ""
         ]
@@ -49,11 +59,26 @@
     },
     "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
       "before": "6c07e3f5200bc7979a4cb818f7b8e24a1be6223f",
-      "after": "5bab7e17919a1f9ebe46967fc99e467302028dc4",
+      "after": "6cc2ab75070954e5ba889c5a13999e8efa124c69",
       "reverseEdits": [
         [
-          93704,
-          169,
+          5388,
+          94,
+          "  icon: 'shop' | 'save' | 'support'; label: string; onPress: () => void; selected?: boolean;\n"
+        ],
+        [
+          5535,
+          236,
+          "    <Pressable accessibilityRole=\"button\" accessibilityLabel={label} aria-pressed={label === 'Save' || label === 'Saved' ? selected : undefined} accessibilityState={{ selected }} onPress={onPress}\n"
+        ],
+        [
+          14916,
+          80,
+          "  const heroHeight = Math.max(180, Math.min(Math.round(window.height * 0.535), Math.round(width * 1.16), Math.round(window.height - dockHeight - 230)));\n"
+        ],
+        [
+          93671,
+          500,
           ""
         ]
       ]
@@ -65,6 +90,256 @@
         [
           28353,
           94,
+          ""
+        ]
+      ]
+    },
+    "src/lib/HomeChannelScrollView.tsx": {
+      "before": "7e9995c248ab03d9a59189b6d95e3c11f83d0119",
+      "after": "a76496f271fa0e6b3a1df76e75cf49033e7b4c98",
+      "reverseEdits": [
+        [
+          255,
+          50,
+          ""
+        ],
+        [
+          365,
+          221,
+          "type Props=Pick<ScrollViewProps,'scrollEnabled'|'showsVerticalScrollIndicator'|'contentContainerStyle'> & {scope:string;channel:HomeChannelId;children:ReactNode;suspended?:boolean;topRequest?:number};\n"
+        ],
+        [
+          1256,
+          118,
+          "function ScrollBody({scope,channel,memory,children,topRequest,...props}:Props & {memory:HomeScrollMemory}){\n"
+        ],
+        [
+          2658,
+          148,
+          "    onScroll={event=>activation.current?.scroll(event.nativeEvent.contentOffset.y)}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "40231b74b8bb083c1a4ca48deba511598e350622",
+      "after": "4a8581159e65136095eec204a74d2044c7f82b4f",
+      "reverseEdits": [
+        [
+          984,
+          205,
+          ""
+        ],
+        [
+          1190,
+          214,
+          "type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void};\n"
+        ],
+        [
+          1554,
+          114,
+          "export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,onOpenStayz}:Props){\n"
+        ],
+        [
+          2099,
+          232,
+          ""
+        ],
+        [
+          2476,
+          1463,
+          ""
+        ],
+        [
+          8039,
+          181,
+          "      <ScrollView contentContainerStyle={{padding:12}}>\n"
+        ],
+        [
+          8307,
+          766,
+          "        {message&&!showStays?<Text accessibilityLiveRegion=\"polite\" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}\n"
+        ],
+        [
+          9681,
+          151,
+          "        {marketId&&!offline&&!showStays&&(state==='error'||state==='unavailable'||elapsed)?<Pressable accessibilityRole=\"button\"\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx": {
+      "before": "088cf910ac6453ce5220e116559625b3e80600d9",
+      "after": "8cf4b750376477b373d0aa29e8cfcffbc504473e",
+      "reverseEdits": [
+        [
+          15001,
+          44,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewMerchantControls.tsx": {
+      "before": "9050b8387d9b7860d280022f6b9f731f66722a6f",
+      "after": "17a3a203271dd9ba31173fd81846733702800c5b",
+      "reverseEdits": [
+        [
+          747,
+          46,
+          "  product: PreviewProduct;\n"
+        ],
+        [
+          899,
+          25,
+          "  onFollow: () => void;\n"
+        ],
+        [
+          1903,
+          133,
+          "      aria-pressed={following} accessibilityState={{selected: following}} onPress={onFollow}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewPrimitives.tsx": {
+      "before": "75e0062e344225aaced9bb34c909cfe0bdf53e5a",
+      "after": "5ea75a1b9477f0a312650f58f46077bc9f8cd9f8",
+      "reverseEdits": [
+        [
+          3339,
+          185,
+          ""
+        ],
+        [
+          3688,
+          47,
+          "  product: PreviewProduct;\n"
+        ],
+        [
+          3986,
+          423,
+          ""
+        ],
+        [
+          4643,
+          966,
+          "    <Pressable accessibilityRole=\"button\" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}\n      testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>\n      <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}, cardBackgroundColor && Platform.OS!=='web' && styles.nativeBackedTile]}>\n        <PreviewImage source={product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0]} style={cardBackgroundColor ? (Platform.OS==='web'?styles.backedTileImage:styles.nativeBackedTileImage) : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />\n        {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>\n"
+        ],
+        [
+          5874,
+          739,
+          "        {cardBackgroundColor ? <>\n"
+        ],
+        [
+          8647,
+          111,
+          "      accessibilityLabel={`Compare sellers for ${product.title}`} hitSlop={5}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewProductDeepSections.tsx": {
+      "before": "22d4f617ea159b8c311fbba3cc32be97f8a29b11",
+      "after": "9e9312972c42960098b0ebc8b6ff213adfb701de",
+      "reverseEdits": [
+        [
+          19099,
+          71,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx": {
+      "before": "e164a52d370d6217f4bc963169df539fc8913ebd",
+      "after": "ede5eb375f3ee71d8b0ff3c4c0a3752b0311909b",
+      "reverseEdits": [
+        [
+          1100,
+          145,
+          "export function PreviewProductMotion({product,start,onPhoto}:{product:PreviewProduct;start:number;onPhoto:(index:number)=>void}){\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": {
+      "before": "70afc188c47bb39377c9be02575ffa8aa3fd29f8",
+      "after": "1aa78121e1bb39ab80f3285525cb659f8c73ef8a",
+      "reverseEdits": [
+        [
+          4634,
+          1453,
+          ""
+        ],
+        [
+          6472,
+          338,
+          ""
+        ],
+        [
+          40616,
+          26,
+          " const {styles:s,colors,dark}=useTheme();\n"
+        ],
+        [
+          40739,
+          0,
+          " const {fontScale}=useWindowDimensions();\n"
+        ],
+        [
+          41554,
+          1894,
+          ""
+        ],
+        [
+          43536,
+          109,
+          " return <View testID=\"preview-home-arrivals-screen\" style={s.screen}>\n"
+        ],
+        [
+          43798,
+          617,
+          "  <View style={s.homeArrivalsHeader}><ShopIcon name=\"chevron-left\" label=\"Back\" testID=\"preview-home-arrivals-back\" onPress={()=>{if(!back())onBack();}}/><Text accessibilityRole=\"header\" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name=\"shopping-cart\" label=\"Open cart\" onPress={onCart}/><Pressable testID=\"preview-home-arrivals-more\" accessibilityRole=\"button\" accessibilityLabel=\"Open Wantiss quick menu\" onPress={()=>setMenu('menu')} style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents=\"none\" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>\n"
+        ],
+        [
+          44870,
+          472,
+          "     {days.map(day=><Pressable key={day} testID={'preview-home-arrival-date-'+day} accessibilityRole=\"button\" accessibilityLabel={dayLabel(day)} accessibilityState={{selected:selectedDay===day}} onPress={()=>selectDay(day)} style={[s.day,selectedDay===day&&s.dayActive]}><Text style={[s.daySmall,selectedDay===day&&s.selectedText]}>{arrivalsOn(items,day).length?arrivalsOn(items,day).length+' new':'—'}</Text><Text style={[s.dayText,selectedDay===day&&s.selectedText]}>{dayLabel(day)}</Text></Pressable>)}\n"
+        ],
+        [
+          45371,
+          532,
+          "   <ScrollView key={'home-arrivals-'+selectedDay} testID=\"preview-home-arrivals-grid\" style={s.flex} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior=\"never\" automaticallyAdjustContentInsets={false} alwaysBounceVertical={false} overScrollMode=\"never\" removeClippedSubviews={false} contentContainerStyle={[s.catalogContent,{paddingBottom:Math.max(insets.bottom,12)+8}]}>\n    <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>\n    {dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title=\"No new finds on this date\" message=\"Choose another day to explore new products.\" actionLabel=\"See latest arrivals\" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}\n"
+        ],
+        [
+          45930,
+          13,
+          "  {menu&&active?<PreviewChatQuickMenu page={menu} dark={dark} session={session} sellerId={items[0]?.product.sellerId} reducedMotion={false} testID=\"preview-home-arrivals-quick-menu\" onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onSeller={id=>{setMenu(null);onSeller(id);}} onAction={action=>{if(action==='home'){setMenu(null);onHome();}else if(action==='saved'){setMenu(null);onSaved();}else setMenu(action);}}/>:null}\n  {quickId&&quickProduct&&active?<PreviewStoreQuickOptions key={quickId} product={quickProduct} initial={selectionFor?.(quickId)} bottom={insets.bottom} onClose={()=>setQuickId(null)} onAdd={selection=>{onAddToCart(quickId,selection);setQuickId(null);}}/>:null}\n"
+        ],
+        [
+          51390,
+          71,
+          "  arrivalProductCopy: {flex: 0, flexGrow: 0, flexShrink: 0},\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx": {
+      "before": "d601487dd37d01d1ad8bf6b4a4392f29fa884716",
+      "after": "346d08906cf35ab031cc09c9da1ee94e7bcdb3ed",
+      "reverseEdits": [
+        [
+          12000,
+          823,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeFeed.tsx": {
+      "before": "50748db84d50f5cf9cfed30bd96101f4f9657bef",
+      "after": "f5dd3de0ffaf9f9dcb8a59279a55c59aad5d2837",
+      "reverseEdits": [
+        [
+          504,
+          743,
+          "export function HomeFeed({channel,context,resource,marketStatus,offline,presentationStatus,onRetryPresentation,onRetryChannel,onRefreshChannel,retryBlocked,onChooseMarket,onRetryMarket,onExplore,children,additionalResults,dark=false}:{dark?:boolean;channel:HomeChannelId;context?:ChannelReadContext;resource:ChannelResource<ChannelEntryIdentity>;marketStatus?:HomeStateContext['marketStatus'];offline?:boolean;presentationStatus?:HomeStateContext['presentationStatus'];onRetryPresentation?:()=>void;onRetryChannel?:()=>void;onRefreshChannel?:()=>void;retryBlocked?:boolean;onChooseMarket?:()=>void;onRetryMarket?:()=>void;onExplore?:()=>void;children?:React.ReactNode;additionalResults?:React.ReactNode}){\n"
+        ],
+        [
+          2292,
+          201,
           ""
         ]
       ]

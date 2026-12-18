@@ -280,7 +280,7 @@ test('Founder correction: Home, Cart and Me use the same dock with selected colo
  assert.match(dock,/accessibilityState=\{state\('cart',onCartPress\)\}/);
  assert.match(dock,/accessibilityState=\{state\('me',onMePress\)\}/);
  assert.match(home,/renderMe\?renderMe\(meDock\)/);
- assert.match(home,/onCartPress:preview.enabled\?preview.openCart:undefined/);
+ assert.match(restoreProtectedSurface('src/screens/Main/mainHomeScreen.tsx',home),/onCartPress:preview.enabled\?preview.openCart:undefined/);
  assert.match(read('App.tsx'),/<HomeScreen renderMe=\{renderMe\}/);
  assert.doesNotMatch(me,/function BottomNav|function MessageBadge/);
  assert.doesNotMatch(dock,/\bsupabase\b|\.rpc\(|\.from\(/);

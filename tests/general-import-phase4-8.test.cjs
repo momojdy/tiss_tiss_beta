@@ -33,9 +33,9 @@ test('published subscription catalogue is informational and complimentary quota 
 test('General production cart and merchant workspace are gated and use canonical RPCs',()=>{
  const home=read('src/screens/Main/mainHomeScreen.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx'),api=read('src/lib/generalCommerce.ts'),merchant=read('src/screens/businessSpace/GeneralCommerceWorkspace.tsx'),billing=read('src/screens/businessSpace/GeneralImportBilling.tsx');
  assert.match(home,/!offline&&marketId&&addressBookOwner\?\s*<GeneralShopping/);
- assert.match(home,/showFeed=\{channel==='forYou'\|\|channel==='newArrivals'\}/);
+ assert.match(home,/showFeed=\{channel==='forYou'\}/);
  assert.match(home,/renderFeed=\{renderHomeFeed\}/);
- assert.match(shop,/if\(!state\?\.catalogue_enabled\)return renderFeed\(\)/);
+ assert.match(shop,/if\(!state\|\|\(!state.catalogue_enabled&&!arrivals\)\)return renderFeed\(\)/);
  for(const n of ['cart_set','cart_quote','begin_checkout','order_action','orders'])assert.match(api,new RegExp('wantiss_general_'+n));
  assert.match(merchant,/wantiss_general_set_payout_preference/);assert.match(merchant,/External payment destinations remain unavailable/);
  assert.match(billing,/wantiss_import_buy_topup_wallet/);assert.match(billing,/wantiss_import_buy_plan_wallet/);
@@ -46,14 +46,14 @@ test('Published General products replace the neutral For you mosaic with the two
  assert.match(feed,/if \(catalogue\) \{\s*return <HomeStateSurface[^>]+state="ready"[^>]+>\{catalogue\}\{children\}\{additionalResults\}/);
  assert.match(shop,/renderFeed\(showFeed&&products.length>0\?<\>[\s\S]*?<GeneralProductGrid products=\{products\}/);
  assert.match(shop,/columns\[index%2\]/);
- assert.match(shop,/getPublishedGeneralImages\(market,id,true\)/);
+ assert.match(shop,/getPublishedGeneralImages\(marketId,product\.id,true\)/);
  assert.match(read('supabase/functions/wantiss-general-media/index.ts'),/!isReview&&input.cover_only===true\?data.slice\(0,1\):data/);
  assert.doesNotMatch(shop,/<Text style=\{heading\}>General<\/Text>|previewCatalog|PREVIEW_PRODUCTS/);
- assert.match(shop,/\{product.is_new\?<View[^>]+><Text[^>]+>JUST IN/);
+ assert.match(shop,/<PreviewProductTile[\s\S]+?isNew:product.is_new/);
  assert.doesNotMatch(shop,/label=\{?'Cart \('/);
  const detail=read('src/screens/Main/home/GeneralProductPresentation.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
  assert.match(detail,/useProductPresentation\(\)/);
- assert.match(detail,/getPublishedGeneralImages\(marketId,productId\)/);
+ assert.match(detail,/getPublishedGeneralImages\(marketId,productId,coverOnly\)/);
  assert.match(detail,/snapToInterval=\{panorama.entryHeight\}/);
  assert.doesNotMatch(detail,/PREVIEW_PRODUCTS|rating|soldLabel|PreviewWalletGroup/);
  assert.match(search,/discoverGeneralProducts\(marketId,\{query\}\)/);
@@ -74,4 +74,29 @@ test('confirmed financial requests persist their operation and exact quote/terms
 test('native Stripe PaymentSheet is excluded from web bundling and availability',()=>{
  const web=read('src/screens/Main/home/GeneralCardPayment.web.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx');
  assert.doesNotMatch(web,/from ['"]@stripe\/stripe-react-native/);assert.match(shop,/s.card_enabled&&Platform.OS!=='web'/);
+});
+
+test('New Arrivals shares the preview calendar and automatically requests further authorized products',()=>{
+ const home=read('src/screens/Main/mainHomeScreen.tsx'),arrivals=read('src/screens/Main/home/GeneralArrivals.tsx');
+ const shop=read('src/screens/Main/home/GeneralShopping.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
+ const preview=read('src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx');
+ assert.match(home,/openGeneral\(\{kind:'arrivals'\}\)/);
+ for(const source of [arrivals,preview]){
+  assert.match(source,/<ShoppingArrivalsLayout/);
+  assert.match(source,/<ShoppingArrivalCard/);
+ }
+ assert.match(arrivals,/readGeneralArrivals\(marketId,day,from\)/);
+ for(const source of [arrivals,shop,search])assert.match(source,/nearShoppingEnd\(/);
+ assert.doesNotMatch(shop+search,/See more products/);
+});
+
+test('General Group Buy drafts use the approved price and timer presentation without opening a session',()=>{
+ const editor=read('src/screens/businessSpace/GeneralGroupBuyDraft.tsx');
+ const visuals=read('src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx');
+ assert.match(editor,/<ShoppingGroupBuyDraftPreview/);
+ assert.match(editor,/p_minimum_buyers:fixedBuyers/);
+ assert.match(editor,/p_group_duration_minutes:fixedMinutes/);
+ assert.match(editor,/p_expected_updated_at:variant.updated_at/);
+ assert.match(visuals,/\{previewGroupClock\(seconds\)\}/);
+ assert.doesNotMatch(editor,/wantiss_general_begin_checkout|PreviewWalletGroupJoinOverlay/);
 });

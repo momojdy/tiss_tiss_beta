@@ -1,6 +1,7 @@
 import React,{useRef,useState} from 'react';
 import {Alert,Text,View} from 'react-native';
 import {Btn,ErrBox,Field,Loading,Section,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+import {GeneralGroupBuyDraft} from './GeneralGroupBuyDraft';
 import {generalMoney,generalOrderAction,listGeneralOrders,listGeneralPromotions,type GeneralOrder} from '../../lib/generalCommerce';
 type Payout={method:string|null;wallet_enabled:boolean;digital_wallet_enabled:boolean;bank_transfer_enabled:boolean;bank_card_enabled:boolean};
 const payoutOptions=[['wallet','Wantiss Wallet · instant after release'],['digital_wallet','Digital wallet · target 48 hours'],['bank_transfer','Bank transfer · target 10–15 business days'],['bank_card','Bank card · target 10–15 business days']];
@@ -40,11 +41,11 @@ export function GeneralProductControls({productId,currency,skus}:{productId:stri
  const lock=useRef(false),promos=useQ(()=>open?listGeneralPromotions(productId):Promise.resolve([]),[open,productId]);
  const run=async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();await promos.reload();}catch{setError('Could not confirm. Check your inputs and refresh.');}finally{lock.current=false;setBusy(false);}};
  const publish=()=>{const pct=Number(value),days=Number(end);if(!Number.isFinite(pct)||pct<=0||pct>100||!Number.isInteger(days)||days<1||days>365){setError('Enter a percentage and whole number of days (1–365).');return;}const start=new Date();void run(()=>rpc('wantiss_general_set_promotion',{p_product_id:productId,p_funding:'merchant',p_type:'percent',p_value:Math.round(pct*100),p_starts_at:start.toISOString(),p_ends_at:new Date(start.getTime()+days*86400000).toISOString(),p_reason:null}));};
- return <View style={[s.card,{gap:8}]}><Btn kind="soft" label={open?'Close stock and discount controls':'Stock and merchant discounts'} onPress={()=>setOpen(v=>!v)}/>{open?<><Text style={s.mut}>Merchant-funded discounts reduce your proceeds. Only one offer applies per variant.</Text>
+ return <><GeneralGroupBuyDraft productId={productId}/><View style={[s.card,{gap:8}]}><Btn kind="soft" label={open?'Close stock and discount controls':'Stock and merchant discounts'} onPress={()=>setOpen(v=>!v)}/>{open?<><Text style={s.mut}>Merchant-funded discounts reduce your proceeds. Only one offer applies per variant.</Text>
  <Field label="Discount percentage" value={value} onChangeText={setValue} keyboardType="decimal-pad"/>
  <Field label="Days active" value={end} onChangeText={setEnd} keyboardType="number-pad"/>
  <Btn label="Create merchant discount" disabled={busy} onPress={publish}/>
  {promos.e?<ErrBox e={promos.e} retry={promos.reload}/>:promos.d?.map(p=><View key={p.id} style={s.row}><Text style={[s.mut,{flex:1}]}>{p.discount_type==='percent'?p.discount_value/100+'%':generalMoney(p.discount_value,currency)} · {new Date(p.ends_at).toLocaleDateString()}</Text>{p.enabled?<Btn small kind="soft" label="Disable" disabled={busy} onPress={()=>void run(()=>rpc('wantiss_general_disable_promotion',{p_id:p.id,p_reason:null}))}/>:null}</View>)}
  {skus.filter(k=>k.active).map(k=><View key={k.id}><Field label={k.name+' · current stock '+k.stock} value={stock[k.id]??''} onChangeText={(v:string)=>setStock(x=>({...x,[k.id]:v}))} keyboardType="number-pad"/><Btn small kind="soft" label="Update stock" disabled={busy||!/^\d+$/.test(stock[k.id]??'')} onPress={()=>void run(()=>rpc('wantiss_general_update_inventory',{p_product:productId,p_sku:k.id,p_inventory:Number(stock[k.id])}))}/></View>)}
- {error?<Text accessibilityRole="alert" style={s.mut}>{error}</Text>:null}</>:null}</View>;
+ {error?<Text accessibilityRole="alert" style={s.mut}>{error}</Text>:null}</>:null}</View></>;
 }

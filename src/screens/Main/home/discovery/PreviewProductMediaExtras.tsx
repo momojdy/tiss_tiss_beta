@@ -16,7 +16,7 @@ function useForeground(){
  return foreground;
 }
 
-export function PreviewProductMotion({product,start,onPhoto}:{product:PreviewProduct;start:number;onPhoto:(index:number)=>void}){
+export function PreviewProductMotion({product,start,onPhoto}:{product:Pick<PreviewProduct,'images'>;start:number;onPhoto:(index:number)=>void}){
  const {styles:s,colors}=useTheme();
  const count=product.images.length;
  const [frame,setFrame]=useState(()=>Math.max(0,Math.min(count-1,start)));

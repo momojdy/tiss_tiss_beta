@@ -289,3 +289,5 @@ const styles = StyleSheet.create({
   photo: {width: 83, height: 94, borderRadius: 6},
   photoNote: {flex: 1, fontSize: 11, lineHeight: 18, color: colors.muted},
 });
+
+export {useTheme as useShoppingPicksTheme,TABS as shoppingPicksTabs};

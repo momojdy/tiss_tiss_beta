@@ -69,11 +69,41 @@ function ShopMark({name, compact = false}: {name: string; compact?: boolean}) {
  const {styles:s,colors}=useTheme();
   return <View style={[s.mark, compact && s.smallMark]}><Text style={[s.markText, compact && {fontSize: 11}]}>{name.slice(0, 2).toUpperCase()}</Text></View>;
 }
+export function useShoppingStorefrontTheme(){return useTheme();}
+
+export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQuick,quickUnavailable=false}:{
+ id:string;title:string;price:string;merch:string;photo:React.ReactNode;isNew:boolean;onOpen:()=>void;onQuick:()=>void;quickUnavailable?:boolean;
+}){
+ const {styles:s,colors}=useTheme();
+ return <View style={[s.product,s.gridProduct]}>
+  <Pressable accessibilityRole="button" accessibilityLabel={title+', '+price} testID={'preview-store-product-'+id}
+   onPress={onOpen} style={({pressed})=>[s.productMain,s.gridMain,s.arrivalProductMain,pressed&&{opacity:.74}]}>
+   <View style={[s.photo,s.gridPhoto]}>
+    {photo}
+    {isNew?<View style={s.photoLabel}><Text style={s.photoLabelText}>NEW</Text></View>:null}
+   </View>
+   <View style={[s.gridCopy,s.arrivalProductCopy]}>
+    <Text numberOfLines={1} style={s.productTitle}>{title}</Text>
+    <Text numberOfLines={1} style={s.merch}>{merch}</Text>
+    <View style={[s.priceArea,s.arrivalPriceArea]}><View style={s.priceLine}><Text style={s.price}>{price}</Text></View></View>
+   </View>
+  </Pressable>
+  <Pressable accessibilityRole="button" accessibilityLabel={quickUnavailable?'View availability for '+title:'Choose options for '+title}
+   hitSlop={5} testID={'preview-store-action-'+id} onPress={onQuick} style={s.productAction}>
+   <Feather name="shopping-cart" size={16} color={colors.accent}/>
+  </Pressable>
+ </View>;
+}
 function ShopProduct({item, grid = false, arrivals = false, category = false, saved, onOpen, onSave, onQuick, onMeasure}: {
   item: StoreItem; grid?: boolean; arrivals?: boolean; category?: boolean; saved: boolean; onOpen: () => void; onSave: () => void; onQuick?: () => void; onMeasure?: (id:string,y:number)=>void;
 }) {
  const {styles:s,colors}=useTheme();
   const p = item.product;
+  if(arrivals&&grid)return <ShoppingArrivalCard id={p.id} title={p.title} price={formatPreviewPrice(p.price)}
+    merch={storeMerchandising(item).slice(0,2).join(' · ')}
+    photo={<PreviewImage source={p.images[0]} style={{width:'100%',height:'100%'}} showSkeleton/>}
+    isNew={!!p.isNew} onOpen={onOpen} onQuick={onQuick??onOpen}/>;
+
   return <View style={[s.product, grid && s.gridProduct, category && s.categoryProduct]} onLayout={onMeasure?event=>onMeasure(p.id,event.nativeEvent.layout.y):undefined}>
     <Pressable accessibilityRole="button" accessibilityLabel={p.title + ', ' + formatPreviewPrice(p.price)}
       testID={'preview-store-product-' + p.id} onPress={onOpen} style={({pressed}) => [s.productMain, grid && s.gridMain, arrivals && s.arrivalProductMain, pressed && {opacity: .74}]}>
@@ -495,10 +525,9 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
 }
 
 export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFavorite,onCart,onAddToCart,selectionFor,active=true,onHome,onSaved,onSeller,session}:Pick<Props,'favorites'|'onBack'|'onProduct'|'onToggleFavorite'|'onCart'|'onAddToCart'|'selectionFor'|'active'>&{onHome:()=>void;onSaved:()=>void;onSeller:(id:string)=>void;session:PreviewChatSession}){
- const {styles:s,colors,dark}=useTheme();
+ const {dark}=useTheme();
  const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);
  const insets=useSafeAreaInsets();
- const {fontScale}=useWindowDimensions();
  const [anchor]=useState(()=>new Date());
  const days=useMemo(()=>storeDays(anchor),[anchor]);
  const [selectedDay,setSelectedDay]=useState(days[0]);
@@ -509,24 +538,44 @@ export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFa
  const selectDay=(day:string)=>setSelectedDay(previous=>selectArrivalDay(previous,day,days));
  const back=useCallback(()=>{if(menu){setMenu(null);return true;}if(quickId){setQuickId(null);return true;}return false;},[quickId,menu]);
  usePreviewOverlayBack(back);
+ return <ShoppingArrivalsLayout days={days} selectedDay={selectedDay} count={day=>arrivalsOn(items,day).length}
+  selectDay={selectDay} onBack={()=>{if(!back())onBack();}} onCart={onCart} onMenu={()=>setMenu('menu')}
+  content={dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new products." actionLabel="See latest arrivals" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
+  overlay={<>
+  {menu&&active?<PreviewChatQuickMenu page={menu} dark={dark} session={session} sellerId={items[0]?.product.sellerId} reducedMotion={false} testID="preview-home-arrivals-quick-menu" onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onSeller={id=>{setMenu(null);onSeller(id);}} onAction={action=>{if(action==='home'){setMenu(null);onHome();}else if(action==='saved'){setMenu(null);onSaved();}else setMenu(action);}}/>:null}
+  {quickId&&quickProduct&&active?<PreviewStoreQuickOptions key={quickId} product={quickProduct} initial={selectionFor?.(quickId)} bottom={insets.bottom} onClose={()=>setQuickId(null)} onAdd={selection=>{onAddToCart(quickId,selection);setQuickId(null);}}/>:null}
+  </>}/>;
+}
+
+type ArrivalsLayoutProps={
+ days:readonly string[];selectedDay:string;count:(day:string)=>number;selectDay:(day:string)=>void;
+ onBack:()=>void;onCart:()=>void;onMenu:()=>void;content:React.ReactNode;overlay?:React.ReactNode;
+ live?:boolean;onScroll?:React.ComponentProps<typeof ScrollView>['onScroll'];
+};
+
+export function ShoppingArrivalsLayout({days,selectedDay,count,selectDay,onBack,onCart,onMenu,content,overlay,live=false,onScroll}:ArrivalsLayoutProps){
+ const {styles:s,colors}=useTheme();
+ const insets=useSafeAreaInsets();
+ const {fontScale}=useWindowDimensions();
  const calendarStripHeight=CALENDAR_STRIP_HEIGHT+Math.ceil(Math.max(0,fontScale-1)*42);
- return <View testID="preview-home-arrivals-screen" style={s.screen}>
+ return <View testID={live? "general-home-arrivals-screen":"preview-home-arrivals-screen"} style={s.screen}>
   <View pointerEvents="none" testID="preview-home-arrivals-safe-area" style={{height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor}}/>
-  <View style={s.homeArrivalsHeader}><ShopIcon name="chevron-left" label="Back" testID="preview-home-arrivals-back" onPress={()=>{if(!back())onBack();}}/><Text accessibilityRole="header" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name="shopping-cart" label="Open cart" onPress={onCart}/><Pressable testID="preview-home-arrivals-more" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={()=>setMenu('menu')} style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>
+  <View style={s.homeArrivalsHeader}><ShopIcon name="chevron-left" label="Back" testID="preview-home-arrivals-back" onPress={onBack}/><Text accessibilityRole="header" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name="shopping-cart" label="Open cart" onPress={onCart}/><Pressable testID="preview-home-arrivals-more" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={onMenu} style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>
   <View style={s.body}>
    <View style={s.calendar}>
     <Text style={s.calendarTitle}>New arrivals calendar</Text>
     <ScrollView horizontal style={[s.calendarStrip,{height:calendarStripHeight}]} testID="preview-home-arrival-calendar" showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" alwaysBounceHorizontal={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} contentContainerStyle={s.days}>
-     {days.map(day=><Pressable key={day} testID={'preview-home-arrival-date-'+day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected:selectedDay===day}} onPress={()=>selectDay(day)} style={[s.day,selectedDay===day&&s.dayActive]}><Text style={[s.daySmall,selectedDay===day&&s.selectedText]}>{arrivalsOn(items,day).length?arrivalsOn(items,day).length+' new':'—'}</Text><Text style={[s.dayText,selectedDay===day&&s.selectedText]}>{dayLabel(day)}</Text></Pressable>)}
+     {days.map(day=><Pressable key={day} testID={'preview-home-arrival-date-'+day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected:selectedDay===day}} onPress={()=>selectDay(day)} style={[s.day,selectedDay===day&&s.dayActive]}><Text style={[s.daySmall,selectedDay===day&&s.selectedText]}>{count(day)?count(day)+' new':'—'}</Text><Text style={[s.dayText,selectedDay===day&&s.selectedText]}>{dayLabel(day)}</Text></Pressable>)}
     </ScrollView>
    </View>
-   <ScrollView key={'home-arrivals-'+selectedDay} testID="preview-home-arrivals-grid" style={s.flex} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false} contentContainerStyle={[s.catalogContent,{paddingBottom:Math.max(insets.bottom,12)+8}]}>
-    <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
-    {dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new products." actionLabel="See latest arrivals" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
+   <ScrollView key={'home-arrivals-'+selectedDay}
+    onScroll={onScroll} scrollEventThrottle={16} testID="preview-home-arrivals-grid" style={s.flex} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false} contentContainerStyle={[s.catalogContent,{paddingBottom:Math.max(insets.bottom,12)+8}]}>
+    <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay):null}</Text>
+    {content}
    </ScrollView>
   </View>
-  {menu&&active?<PreviewChatQuickMenu page={menu} dark={dark} session={session} sellerId={items[0]?.product.sellerId} reducedMotion={false} testID="preview-home-arrivals-quick-menu" onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onSeller={id=>{setMenu(null);onSeller(id);}} onAction={action=>{if(action==='home'){setMenu(null);onHome();}else if(action==='saved'){setMenu(null);onSaved();}else setMenu(action);}}/>:null}
-  {quickId&&quickProduct&&active?<PreviewStoreQuickOptions key={quickId} product={quickProduct} initial={selectionFor?.(quickId)} bottom={insets.bottom} onClose={()=>setQuickId(null)} onAdd={selection=>{onAddToCart(quickId,selection);setQuickId(null);}}/>:null}
+
+  {overlay}
  </View>;
 }
 
@@ -589,7 +638,7 @@ const s = StyleSheet.create({
   gridProduct: {width: '49%', marginBottom: 8}, gridMain: {flexDirection: 'column', gap: 3},
   gridPhoto: {width: '100%'}, gridCopy: {paddingTop: 2, paddingBottom: 5, gap: 4},
   arrivalProductMain: {minHeight: 0},
-  arrivalProductCopy: {flex: 0, flexGrow: 0, flexShrink: 0},
+  arrivalProductCopy: {flexGrow: 0, flexShrink: 0, flexBasis: 'auto'},
   arrivalPriceArea: {marginTop: 0},
   categoryBody: {flex: 1, flexDirection: 'row'},
   rail: {width: '23%', flexGrow: 0, flexShrink: 0, backgroundColor: colors.soft}, railContent: {paddingBottom: 10},

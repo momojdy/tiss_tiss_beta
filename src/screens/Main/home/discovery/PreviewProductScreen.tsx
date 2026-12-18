@@ -94,11 +94,11 @@ function ProductDockIcon({name, selected}: {name: 'shop' | 'save' | 'support'; s
 }
 
 function SmallAction({ icon, label, onPress, selected = false }: {
-  icon: 'shop' | 'save' | 'support'; label: string; onPress: () => void; selected?: boolean;
+  icon: 'shop' | 'save' | 'support'; label: string; onPress?: () => void; selected?: boolean;
 }) {
   const {styles: styles}=useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} aria-pressed={label === 'Save' || label === 'Saved' ? selected : undefined} accessibilityState={{ selected }} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} aria-pressed={label === 'Save' || label === 'Saved' ? selected : undefined} accessibilityState={{ selected, disabled:!onPress }} disabled={!onPress} onPress={onPress}
       style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}>
       <ProductDockIcon name={icon} selected={selected}/>
       <Copy maxFontSizeMultiplier={1.3} style={[styles.actionLabel, selected && styles.accent]}>{label}</Copy>
@@ -232,7 +232,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   // Full-bleed product image starts at the very top of the translucent full-screen modal.
   // Taobao reference: ~53% of screen height / 1.16 times screen width.
   // Reserve the compact intro, delivery and guarantees above the measured dock.
-  const heroHeight = Math.max(180, Math.min(Math.round(window.height * 0.535), Math.round(width * 1.16), Math.round(window.height - dockHeight - 230)));
+  const heroHeight = shoppingProductHeroHeight(window.height,width,dockHeight);
   const stickyTop = insets.top + 54;
   const stickyOcclusion = stickyTop + PRODUCT_SECTION_TAB_HEIGHT + 8;
   const headerInk = showStickyTabs ? colors.ink : '#fff';
@@ -1079,4 +1079,6 @@ const styles = StyleSheet.create({
 });
 
 // Live product screens use these presentation primitives with their own data and actions.
-export {useTheme as useProductPresentation, ProductChromeIcon, SmallAction};
+export const shoppingProductHeroHeight=(height:number,width:number,dockHeight:number)=>
+  Math.max(180, Math.min(Math.round(height * 0.535), Math.round(width * 1.16), Math.round(height - dockHeight - 230)));
+export {useTheme as useProductPresentation, Copy as ShoppingProductText, ProductChromeIcon, ProductDockIcon, ProductSheetLayer, SectionHeading, ShopLinkIcon, SmallAction, PRODUCT_SECTION_TAB_HEIGHT};

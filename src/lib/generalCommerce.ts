@@ -34,3 +34,10 @@ export const generalMoney=(n:number,currency:string)=>currency+' '+(n/100).toFix
 export const generalOperationId=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
 export type GeneralPromotion={id:string;product_id:string;discount_type:'percent'|'fixed';discount_value:number;starts_at:string;ends_at:string;enabled:boolean};
 export const listGeneralPromotions=(id:string)=>call<GeneralPromotion[]>('wantiss_general_promotions',{p_product_id:id});
+
+export type GeneralArrivalsPage={day:string;days:{day:string;count:number}[]|null;products:GeneralProduct[]};
+export const readGeneralArrivals=(marketId:string,day?:string,offset=0)=>
+ call<GeneralArrivalsPage>('wantiss_general_arrivals',{p_market_id:marketId,p_day:day??null,p_offset:offset});
+export type GeneralProductService={delivery_available:boolean;pickup_available:boolean;return_window_days:number|null};
+export const readGeneralProductService=(marketId:string,productId:string)=>
+ call<GeneralProductService|null>('wantiss_general_product_service',{p_market_id:marketId,p_product_id:productId});

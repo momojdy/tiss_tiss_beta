@@ -46,8 +46,14 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   </View>;
 }
 
+type ShoppingTileProduct=Pick<PreviewProduct,'id'|'title'|'sellerName'|'images'|'imageRatio'|'isNew'> & {
+  priceLabel:string;
+  previousPriceLabel?:string;
+  savingsLabel?:string;
+};
+
 export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false, sampleMediaIndex = 0}: {
-  product: PreviewProduct;
+  product: PreviewProduct|ShoppingTileProduct;
   onPress: () => void;
   onDiscover?: () => void;
   saved?: boolean;
@@ -58,16 +64,30 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
   sampleMediaIndex?: number;
 }) {
   const {styles: styles,colors,dark}=useTheme();
+  const listing='priceLabel' in product?product:null;
+  const label='priceLabel' in product?product.priceLabel:formatPreviewPrice(product.price);
+  const photo=product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0];
+  const imageStyle=cardBackgroundColor ? (Platform.OS==='web'?styles.backedTileImage:styles.nativeBackedTileImage) : {width:'100%' as const,aspectRatio:product.imageRatio};
   return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: dark ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor, borderRadius: 11}]}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
-      testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
-      <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}, cardBackgroundColor && Platform.OS!=='web' && styles.nativeBackedTile]}>
-        <PreviewImage source={product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0]} style={cardBackgroundColor ? (Platform.OS==='web'?styles.backedTileImage:styles.nativeBackedTileImage) : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />
-        {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${label}, ${product.sellerName}`}
+      testID={`${listing?'general':'preview'}-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
+      <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? ('color' in product?product.color:colors.soft)}, cardBackgroundColor && {aspectRatio: product.imageRatio}, cardBackgroundColor && Platform.OS!=='web' && styles.nativeBackedTile]}>
+        {photo?<PreviewImage source={photo} style={imageStyle} showSkeleton={showSkeleton} />:<View style={[imageStyle,styles.imageSkeleton]}/>}
+        {'live' in product && product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
       <View style={[styles.tileBody, cardBackgroundColor && styles.backedTileBody]}>
-        {cardBackgroundColor ? <>
+        {'priceLabel' in product ? <>
+          <Text numberOfLines={2} style={styles.compactTitle}>{product.title}</Text>
+          {product.savingsLabel?<View style={styles.compactPromoRow}>
+            <MaterialCommunityIcons name="ticket-percent-outline" size={12} color={colors.accent}/>
+            <Text numberOfLines={1} style={styles.compactPromoText}>{product.savingsLabel}</Text>
+          </View>:null}
+          <View style={styles.compactPriceRow}>
+            <Text numberOfLines={1} style={styles.compactPrice}>{label}</Text>
+            {product.previousPriceLabel?<Text numberOfLines={1} style={styles.compactOriginalPrice}>{product.previousPriceLabel}</Text>:null}
+          </View>
+        </>:cardBackgroundColor ? <>
           {/* Home-only commerce hierarchy: short title, preview-only offer, then
               a compact price/previous-price/sales line, as distinct text rows. */}
           <Text numberOfLines={2} style={styles.compactTitle}>{product.title}</Text>
@@ -97,7 +117,7 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
       </View>
     </Pressable>
     {onDiscover ? <Pressable onPress={onDiscover} accessibilityRole="button"
-      accessibilityLabel={`Compare sellers for ${product.title}`} hitSlop={5}
+      accessibilityLabel={`${listing?'Open Showcase for':'Compare sellers for'} ${product.title}`} hitSlop={5}
       style={[styles.tileDiscoverOverlay, (saved || onSave) && styles.tileDiscoverOverlayBelowSave]}>
       <MaterialCommunityIcons name="arrow-expand" size={15} color={colors.ink}/>
     </Pressable> : null}
