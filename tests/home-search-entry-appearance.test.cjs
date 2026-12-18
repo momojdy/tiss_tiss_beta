@@ -1,0 +1,62 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),React=require('react');
+const source=fs.readFileSync('src/screens/Main/home/HomeSearchEntry.tsx','utf8');
+const metrics=['popular','best_selling','most_saved','top_rated','repeat_purchases','newest','top_shops'];
+const product={id:'actual-fixture-product',business_id:'actual-fixture-shop',merchant_name:'Studio shop',title:'Very long canvas shoe title for compact display',price_minor:1800,currency:'USD'};
+const page={basis:'newest',tabs:[{id:'shoes',name_en:'Shoes',name_fr:'Chaussures',name_ht:'Soulye'}],suggestions:['Long suggested product title in two columns','Woven tote bag','Cotton shirt'],entries:[{rank:1,product}],has_more:true,has_more_suggestions:false};
+const palette={background:'#17131B',surface:'#221C27',raised:'#2D2533',ink:'#F5EFF6',muted:'#B7ABB9',line:'#3C3341',accent:'#F485D2'};
+function fixture(dark=false,locale='en'){
+ const state=[],refs=[],writes=[],calls=[];let index=0,refIndex=0;
+ const hooks={...React,useState(initial){const i=index++;if(!(i in state))state[i]=typeof initial==='function'?initial():initial;return [state[i],x=>{state[i]=typeof x==='function'?x(state[i]):x;}];},useRef(initial){const i=refIndex++;return refs[i]??(refs[i]={current:initial});},useEffect(){}};
+ const native={ActivityIndicator:'ActivityIndicator',Alert:{alert:(_title,_msg,buttons)=>buttons.at(-1).onPress()},FlatList:'FlatList',Keyboard:{dismiss(){}},KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},Pressable:'Pressable',ScrollView:'ScrollView',StyleSheet:{create:x=>x,hairlineWidth:.5,absoluteFill:{position:'absolute',top:0,left:0,bottom:0,right:0}},Text:'Text',TextInput:'TextInput',View:'View'};
+ const modules={react:hooks,'react-native':native,'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},'@expo/vector-icons':{Feather:'Icon'},'expo-image':{Image:'Image'},'@react-native-async-storage/async-storage':{setItem:(...args)=>{writes.push(args);return Promise.resolve();}},'../../../shared/appearance/mainStyles':{MAIN_DARK:palette},'../../../shared/appearance/useAppearance':{useMainAppearance:()=>({dark})},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale})},'../../../lib/homeSearch':{validHomeSearchQuery:x=>!!x,HOME_QUERY_LIMIT:96},'../../../lib/goodiesDiscoveryRpc':{},'../../../lib/supabase':{},'../../../lib/homeSearchEntry':{SEARCH_METRICS:metrics,SEARCH_BOARD_LIMIT:18,searchTerms:x=>x},'./GeneralCoverMedia':{GeneralCoverMedia:'GeneralCoverMedia',useGeneralCover:()=>({url:'https://fixture.invalid/real-cover.jpg'})},'./homeConstants':{MAGENTA:'#BF008E',F_INTER:'System'}};
+ const mod={exports:{}};new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(id=>{assert.ok(id in modules,id);return modules[id];},mod,mod.exports);
+ const props={owner:'owner',marketId:'market',offline:false,initialQuery:'',history:['bag','shoes','clothes','hat','shirts','sandals'],photos:[{id:'history-photo',jpeg:'/9j/AA==',at:1}],onBack:()=>calls.push('back'),onSearch:q=>calls.push(['search',q]),onGuide:q=>calls.push(['guide',q]),onCapture:q=>calls.push(['capture',q]),onPhoto:p=>calls.push(['photo',p.id]),onProduct:p=>calls.push(['product',p.id]),onShop:p=>calls.push(['shop',p.business_id]),onClearHistory:()=>calls.push('clear'),onRemoveText:q=>calls.push(['delete',q]),onRemovePhoto:id=>calls.push(['deletePhoto',id])};
+ function collect(x,out=[]){if(Array.isArray(x)){x.forEach(a=>collect(a,out));return out;}if(!React.isValidElement(x))return out;out.push(x);if(typeof x.type==='function')collect(x.type(x.props),out);else{collect(x.props.children,out);if(x.type==='FlatList'){collect(x.props.ListHeaderComponent,out);x.props.data.forEach((item,index)=>collect(x.props.renderItem({item,index}),out));collect(x.props.ListFooterComponent,out);}}return out;}
+ function tree(){index=0;refIndex=0;return collect(mod.exports.HomeSearchEntry(props));}
+ tree();
+ const scope=JSON.stringify(['owner','market']);
+ function seedBoard(metric='popular',basis=page.basis,department=null){state[9]={key:JSON.stringify(['owner','market',department,metric]),scope,page:{...page,basis},rows:page.entries};state[10]='ready';}
+ seedBoard();state[11]={terms:page.suggestions,more:false};state[12]='ready';
+ return {tree,props,state,writes,calls,seedBoard};
+}
+const style=x=>Object.assign({},...[x].flat(Infinity).filter(Boolean));
+const byId=(nodes,id)=>nodes.find(x=>x.props.testID===id);
+const byLabel=(nodes,label)=>nodes.find(x=>x.type==='Pressable'&&x.props.accessibilityLabel===label);
+const list=nodes=>nodes.find(x=>x.type==='FlatList');
+test('compact search has a photo-first borderless chart, one-line terms and no heavy font weights',()=>{
+ const f=fixture(),nodes=f.tree(),tile=byId(nodes,'home-search-rank-tile'),input=byId(nodes,'home-search-entry-input'),rankings=byId(nodes,'home-search-floating-rankings');
+ assert.ok(tile&&input&&rankings);
+ assert.equal(style(tile.props.style).borderWidth,undefined);assert.equal(style(tile.props.style).padding,undefined);
+ const title=nodes.find(n=>n.type==='Text'&&n.props.children===product.title);assert.equal(title.props.numberOfLines,1);
+ const suggested=nodes.find(n=>n.type==='Text'&&n.props.children===page.suggestions[0]);assert.equal(suggested.props.numberOfLines,1);assert.equal(suggested.props.ellipsizeMode,'tail');
+ for(const text of nodes.filter(n=>n.type==='Text'))assert.ok(!['600','700','800','900','bold'].includes(style(text.props.style).fontWeight),'no bold search typography');
+ const float=style(rankings.props.style);assert.equal(float.position,'absolute');assert.equal(float.left,12);assert.ok(float.minHeight<40);assert.equal(float.width,undefined);assert.ok(style(list(nodes).props.contentContainerStyle).paddingBottom>float.minHeight);
+ assert.equal(nodes.some(x=>/feedback|microphone|voice search/i.test(String(x.props.accessibilityLabel??''))),false);
+ assert.ok(nodes.some(x=>x.type==='Image'&&x.props.source?.uri==='https://fixture.invalid/real-cover.jpg'));
+});
+test('floating ranking visibility hides and restores live board without disabling search and persists owner preference',()=>{
+ const f=fixture();let nodes=f.tree();byId(nodes,'home-search-floating-rankings').props.onPress();
+ nodes=f.tree();assert.equal(list(nodes).props.data.length,0);assert.equal(byId(nodes,'home-search-floating-rankings').props.accessibilityLabel,'Show rankings');assert.ok(byId(nodes,'home-search-entry-input'));assert.equal(f.writes.at(-1)[0],'@wantiss/search-entry-visibility/v1/owner');assert.equal(JSON.parse(f.writes.at(-1)[1]).board,false);
+ byId(nodes,'home-search-floating-rankings').props.onPress();nodes=f.tree();assert.equal(list(nodes).props.data.length,1);assert.equal(byId(nodes,'home-search-floating-rankings').props.accessibilityLabel,'Hide rankings');
+ byId(nodes,'home-search-entry-input').props.onChangeText('canvas');nodes=f.tree();assert.equal(byId(nodes,'home-search-floating-rankings'),undefined);
+});
+test('existing photo, history, suggestion, guide and product actions remain reachable',()=>{
+ const f=fixture();let nodes=f.tree();
+ byId(nodes,'home-search-entry-add-photo').props.onPress();byLabel(nodes,'Search with a photo').props.onPress(); // camera button
+ nodes.filter(n=>n.type==='Pressable'&&n.props.accessibilityLabel==='Search with a photo').at(-1).props.onPress();
+ byLabel(nodes,'bag').props.onPress();byLabel(nodes,'bag').props.onLongPress();byLabel(nodes,'Show more').props.onPress();nodes=f.tree();assert.ok(byLabel(nodes,'sandals'));
+ byLabel(nodes,'Shopping guide '+page.suggestions[0]).props.onPress();byLabel(nodes,page.suggestions[0]).props.onPress();byId(nodes,'home-search-rank-tile').props.onPress();
+ assert.deepEqual(f.calls,[['capture','library'],['capture','options'],['photo','history-photo'],['search','bag'],['delete','bag'],['guide',page.suggestions[0]],['search',page.suggestions[0]],['product',product.id]]);
+ byLabel(nodes,'Clear history').props.onPress();assert.equal(f.calls.at(-1),'clear');
+});
+test('all seven ranking controls still work, shop tiles open storefronts, pagination retained',()=>{
+ const f=fixture();let nodes=f.tree();
+ for(const label of ['Popular','Best sellers','Most saved','Top rated','Repeat buys','Newest listings','Top shops'])assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children===label),label);
+ const tab=nodes.find(n=>n.type==='Pressable'&&n.props.children?.props?.children==='Top shops');tab.props.onPress();f.seedBoard('top_shops','top_shops');nodes=f.tree();byId(nodes,'home-search-rank-tile').props.onPress();assert.deepEqual(f.calls.at(-1),['shop',product.business_id]);
+ list(nodes).props.onEndReached();assert.equal(f.state[5],18);
+});
+test('same compact design and floating hide label work in dark mode, French and Haitian Creole',()=>{
+ for(const [locale,label] of [['fr','Masquer les classements'],['ht','Kache klasman']]){
+  const f=fixture(true,locale),nodes=f.tree(),toggle=byId(nodes,'home-search-floating-rankings');assert.equal(toggle.props.accessibilityLabel,label);assert.equal(style(toggle.props.style).backgroundColor,palette.surface);assert.ok(nodes.some(n=>n.type==='SafeAreaView'&&style(n.props.style).backgroundColor===palette.background));
+ }
+});

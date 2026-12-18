@@ -3,19 +3,24 @@ const root=fs.realpathSync(process.argv[2]),out=path.resolve(process.argv[3]);fs
 const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry component, blocked external traffic, in-memory RPC fixture; not native-device acceptance',viewports:[],errors:[]};
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
- browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const executablePath=process.env.CHROME_BIN??['/usr/bin/google-chrome','/usr/bin/chromium'].find(file=>fs.existsSync(file));
+ assert.ok(executablePath,'Set CHROME_BIN to a Chromium or Chrome executable');
+ browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  for(const width of [320,390,430]){
   const p=await browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block'});
   p.setDefaultTimeout(12000);p.on('pageerror',e=>report.errors.push(String(e)));
   await p.route('**/*',r=>{const u=r.request().url();return u.startsWith(base+'/')||u.startsWith('data:')?r.continue():r.abort();});
   const button=name=>p.getByRole('button',{name,exact:true});
-  const action=p.getByTestId('fixture-action'),input=p.getByTestId('home-search-entry-input');
+  const input=p.getByTestId('home-search-entry-input');
   const text=async value=>{await p.getByText(value,{exact:true}).first().waitFor();};
   try{
    await p.goto(base,{waitUntil:'domcontentloaded'});await input.waitFor({timeout:45000});
    await text('Wantiss rankings');await p.getByRole('button',{name:/^Rank 1 ·/}).first().waitFor();
-   assert.equal(await p.getByRole('button',{name:/voice search|microphone/i}).count(),0);
+   assert.equal(await p.getByRole('button',{name:/voice search|microphone|feedback/i}).count(),0);
+   const floating=p.getByTestId('home-search-floating-rankings');const bounds=await floating.boundingBox();assert.ok(bounds&&bounds.width<width*.6&&bounds.y+bounds.height<=844,'compact floating ranking control');
+   const rankTile=p.getByTestId('home-search-rank-tile').first();const card=await rankTile.boundingBox();assert.ok(card&&card.width<width/3&&card.height<width/2,'compact photo-first tile');
    const header=await input.boundingBox();assert.ok(header&&header.x>=0&&header.x+header.width<=width+1,'search field not clipped');
+   await p.screenshot({path:path.join(out,'search-initial-'+width+'.png')});
    await button('Show more').tap();await text('Everyday clothes');await button('Show less').tap();
    await p.getByRole('button',{name:'Search with a photo',exact:true}).last().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='photo:photo-fixture');
    await p.getByTestId('home-search-entry-add-photo').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='capture:library');
@@ -28,11 +33,11 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
    await p.getByRole('button',{name:/^Rank 1 · Canvas shoes/}).first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='product:fixture-product-1');
    await button('Hide rankings').tap();assert.equal(await p.getByRole('button',{name:/^Rank 1 ·/}).count(),0);await button('Show rankings').tap();await p.getByRole('button',{name:/^Rank 1 ·/}).first().waitFor();
    await input.fill('Canvas');await text('Canvas shoes 1');await p.getByText('Canvas shoes 1',{exact:true}).first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='search:Canvas shoes 1');
-   await button('Remove').tap();await button('Feedback').tap();const box=p.getByRole('textbox',{name:'Tell us how we can improve search.'});await box.fill('Search screen feedback fixture');await button('Send feedback').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='Feedback sent:SUP-FIXTURE');
+   await button('Remove').tap();await floating.waitFor();assert.equal(await p.getByRole('button',{name:/feedback/i}).count(),0);
    await button('Clear history').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='cleared');assert.equal(await p.getByText('Search history',{exact:true}).count(),0);
    const after=await input.boundingBox();assert.ok(Math.abs(after.y-header.y)<=2,'search header remains anchored');
    await p.screenshot({path:path.join(out,'search-'+width+'.png')});
-   report.viewports.push({width,status:'PASS',scenarios:['entry header','photo history','add photo','shopping guide','refresh/hide suggestions','ranking category and metric','product navigation','hide/show board','autocomplete submit','feedback','clear history']});
+   report.viewports.push({width,status:'PASS',scenarios:['entry header','photo history','add photo','shopping guide','refresh/hide suggestions','ranking category and metric','product navigation','hide/show board','autocomplete submit','floating-only ranking toggle','clear history']});
   }catch(e){report.errors.push(String(e));await p.screenshot({path:path.join(out,'failed-'+width+'.png')}).catch(()=>{});throw e;}
   finally{await p.close();}
  }

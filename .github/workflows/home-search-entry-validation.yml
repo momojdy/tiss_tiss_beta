@@ -1,0 +1,41 @@
+name: Home search entry validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/screens/Main/home/HomeSearchEntry.tsx'
+      - 'src/lib/homeSearchEntry.ts'
+      - 'tests/home-search-entry*.test.cjs'
+      - 'tests/fixtures/home-search-entry.tsx.txt'
+      - 'scripts/check-home-search-entry-browser.cjs'
+      - 'scripts/export-home-design-preview.cjs'
+      - '.github/workflows/home-search-entry-validation.yml'
+  workflow_dispatch:
+jobs:
+  search-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Check search actions, typography and ranking visibility
+        run: node --test tests/home-search-entry.test.cjs tests/home-search-entry-appearance.test.cjs tests/home-search-input.test.cjs
+      - name: Export the isolated actual search screen
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_offline_verification_only
+        run: node scripts/export-home-design-preview.cjs "$RUNNER_TEMP/wantiss-search-export" home-search-entry
+      - name: Install pinned Chromium driver
+        run: npm install --prefix "$RUNNER_TEMP/wantiss-search-browser" --no-save --no-package-lock playwright@1.51.1
+      - name: Mount and exercise at three mobile widths with external requests blocked
+        run: NODE_PATH="$RUNNER_TEMP/wantiss-search-browser/node_modules" node scripts/check-home-search-entry-browser.cjs "$RUNNER_TEMP/wantiss-search-export" "$RUNNER_TEMP/wantiss-search-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: search-entry-mobile-verification
+          path: ${{ runner.temp }}/wantiss-search-evidence
+          if-no-files-found: warn

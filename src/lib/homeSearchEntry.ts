@@ -64,16 +64,3 @@ export function useHomeSearchPhotos(owner?:string){
  const remove=useCallback((id:string)=>update(old=>old.filter(p=>p.id!==id)),[update]);
  return {photos:saved?.key===key?saved.photos:[],remember,clear,remove};
 }
-
-export async function sendSearchFeedback(owner:string,operation:string,subject:string,message:string){
- const {data,error}=await supabase.auth.getUser();
- if(error||data.user?.id!==owner)throw Error('SEARCH_AUTH_REQUIRED');
- const user=data.user;
- const text=message.trim();
- if(text.length<3||text.length>1000)throw Error('SEARCH_FEEDBACK_INVALID');
- const inserted=await supabase.from('settings_support_requests').insert({id:operation,user_id:user.id,email:user.email??'',subject:'[Search] '+subject.trim().slice(0,100),message:text}).select('id,ticket_code').single();
- if(!inserted.error&&inserted.data?.ticket_code)return String(inserted.data.ticket_code);
- const existing=await supabase.from('settings_support_requests').select('id,ticket_code').eq('id',operation).eq('user_id',user.id).maybeSingle();
- if(existing.error||!existing.data?.ticket_code)throw Error('SEARCH_FEEDBACK_UNAVAILABLE');
- return String(existing.data.ticket_code);
-}

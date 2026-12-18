@@ -25,17 +25,12 @@ test('private photo history accepts only bounded JPEG payloads, with no backend 
  const {validSearchPhoto}=load({});assert.ok(validSearchPhoto({id:'a',at:1,jpeg:'/9j/AA=='}));assert.equal(validSearchPhoto({id:'a',at:1,jpeg:'/9j/'+ 'A'.repeat(340001)}),false);assert.equal(validSearchPhoto({id:'a',at:1,jpeg:'https://unsafe.invalid'}),false);
  assert.match(capture,/findGeneralPhoto\(marketId,initialPhoto\)/);assert.match(home,/onRememberPhoto=\{photoHistory.remember\}/);
 });
-test('search feedback uses existing account-owned support tickets and recovers ambiguous insert',async()=>{
- let saved;
- const api=load({auth:{getUser:async()=>({data:{user:{id:'owner',email:'example@invalid'}}})},from:name=>{assert.equal(name,'settings_support_requests');return {insert:payload=>{saved=payload;return {select:()=>({single:async()=>({error:Error('connection')})})}},select:()=>({eq:()=>({eq:()=>({maybeSingle:async()=>({data:{ticket_code:'SUP-1'}})})})})}}});
- assert.equal(await api.sendSearchFeedback('owner','op','Search discovery','Actual comment'),'SUP-1');assert.equal(saved.user_id,'owner');assert.equal(saved.id,'op');assert.match(saved.subject,/^\[Search\]/);await assert.rejects(()=>api.sendSearchFeedback('other','op','Search','No permission'));
-});
 test('rankings are authenticated and market-visible, based only on real evidence and genuine newest fallback',()=>{
  assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);assert.match(sql,/o.payment_state='paid' and o.state='delivered'/);assert.match(sql,/r.state='approved'/);assert.match(sql,/count\(\*\) filter\(where orders>=2\)/);assert.match(sql,/else 'newest' end metric/);assert.match(sql,/public.wantiss_general_product_cards/);assert.match(sql,/revoke all on function .* from public,anon,authenticated,service_role/);assert.doesNotMatch(sql,/insert into|update wantiss_import_private\.settings/i);
 });
 test('entry wires every requested action with no speech UI and preserves product return',()=>{
  for(const name of ['onClearHistory','onRemoveText','onRemovePhoto','onGuide','onCapture','onPhoto','onProduct','onShop','onSearch','onBack'])assert.match(entry,new RegExp('props\\.'+name));
- assert.match(entry,/sendSearchFeedback/);assert.match(entry,/onEndReached=\{loadMore\}/);assert.match(entry,/toggle\('board'\)/);assert.match(entry,/refreshSuggestions/);assert.doesNotMatch(entry,/microphone|voice search|speech recognition/i);
+ assert.doesNotMatch(entry,/sendSearchFeedback|feedback/i);assert.match(entry,/onEndReached=\{loadMore\}/);assert.match(entry,/toggle\('board'\)/);assert.match(entry,/refreshSuggestions/);assert.doesNotMatch(entry,/microphone|voice search|speech recognition/i);
  assert.match(home,/onOpen=\{preview.enabled\?undefined:\(\)=>openSearchEntry\(\)\}/);assert.match(home,/onRootClose=\{returnFromSearchProduct\}/);assert.match(home,/onEditSearch=\{/);
 });
 
