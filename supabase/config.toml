@@ -76,3 +76,6 @@ verify_jwt = false
 # Merchant Manager verifies resource-scoped OAuth tokens inside the handler.
 [functions.wantiss-merchant-manager]
 verify_jwt = false
+
+[functions.wantiss-general-visual-search]
+verify_jwt = true

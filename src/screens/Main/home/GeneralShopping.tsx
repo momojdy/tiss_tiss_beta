@@ -9,6 +9,7 @@ import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPen
 import type {CardPaymentProps} from './GeneralCardPayment';
 import {MAGENTA} from './homeConstants';
 import {asShoppingProduct,useCover,GeneralProductPresentation,GeneralPurchasePreparation,GeneralQuickCartOptions,GeneralSavedCatalogue,useGeneralSavedProducts,GeneralSearchCatalogue,GeneralShowcase,GeneralStorefront} from './GeneralProductPresentation';
+import {GeneralOrderDetailsPanel} from '../../../components/GeneralOrderDetailsPanel';
 import {GeneralArrivals} from './GeneralArrivals';
 import {GeneralCheckoutWorkspace} from './GeneralCheckoutWorkspace';
 import {GeneralCartWorkspace} from './GeneralCartWorkspace';
@@ -300,7 +301,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  <SafeAreaView style={{flex:1,backgroundColor:c.bg}}>
  <CartHeader title="General orders" onBack={close}/>
  <ScrollView contentContainerStyle={{padding:14,gap:12}} keyboardShouldPersistTaps="handled">
- <><Action c={c} label="Refresh orders" onPress={showOrders} disabled={busy}/>{orders.map(o=><View key={o.id} style={{borderBottomWidth:1,borderColor:c.line,gap:6,paddingBottom:8}}><Text style={heading}>{o.merchant_name} · {o.state.replaceAll('_',' ')}</Text><Text style={line}>{o.payment_state.replaceAll('_',' ')} · {generalMoney(o.total_minor,o.currency)}</Text>{o.items.map(i=><Text key={i.sku_id} style={{color:c.ink}}>{i.quantity} × {i.title} · {i.sku_name}</Text>)}{o.fulfillment_reference?<Text style={line}>{o.fulfillment_reference}</Text>:null}
+ <><Action c={c} label="Refresh orders" onPress={showOrders} disabled={busy}/>{orders.map(o=><View key={o.id} style={{borderBottomWidth:1,borderColor:c.line,gap:6,paddingBottom:8}}><Text style={heading}>{o.merchant_name} · {o.state.replaceAll('_',' ')}</Text><Text style={line}>{o.payment_state.replaceAll('_',' ')} · {generalMoney(o.total_minor,o.currency)}</Text>{o.items.map(i=><Text key={i.sku_id} style={{color:c.ink}}>{i.quantity} × {i.title} · {i.sku_name}</Text>)}{o.fulfillment_reference?<Text style={line}>{o.fulfillment_reference}</Text>:null}<GeneralOrderDetailsPanel order={o} merchant={false} colors={{ink:c.ink,muted:c.mut,accent:MAGENTA,surface:c.bg,line:c.line}}/>
  {o.state==='payment_pending'&&o.payment_rail==='card'&&cardKey?<Action c={c} label="Resume card payment" disabled={busy} onPress={()=>setCardParent(o.parent_id)}/>:null}
  {o.state==='awaiting_acceptance'&&o.payment_state==='paid'?<Action c={c} label="Cancel before acceptance" disabled={busy} onPress={()=>Alert.alert('Cancel order','The original payment rail will be refunded.',[{text:'Keep order'},{text:'Cancel order',style:'destructive',onPress:()=>void run(async()=>{await generalOrderAction(o.id,'cancel');setOrders(await listGeneralOrders());})}])}/>:null}
  {o.state==='shipped'&&o.payment_state==='paid'?<Action c={c} label="Confirm receipt" disabled={busy} onPress={()=>Alert.alert('Confirm receipt','Only confirm if you received the goods. This starts the return window.',[{text:'Not received'},{text:'Received',onPress:()=>void run(async()=>{await generalOrderAction(o.id,'confirm_receipt');setOrders(await listGeneralOrders());})}])}/>:null}

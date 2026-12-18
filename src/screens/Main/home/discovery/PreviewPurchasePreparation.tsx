@@ -60,7 +60,7 @@ const friendNames=['Alex M.','Jamie R.','Morgan L.','Taylor C.','Casey D.','Jord
 type Page='main'|'addresses'|'editor'|'remarks'|'addons'|'image'|'methods'|'friend'|'menu'|'share'|'complete'|'vouchers';
 type Payment='wallet'|'other'|'friend';
 type CataloguePreparation={
- variants:readonly {id:string;name:string;priceMinor:number;regularMinor:number;stock:number;available:boolean}[];
+ variants:readonly {id:string;name:string;priceMinor:number;regularMinor:number;stock:number;available:boolean;photoIndex?:number}[];
  purchaseReview?:boolean;
  checkoutAvailable?:boolean;
  save?:(selection:PreviewSelection)=>Promise<void>;
@@ -154,7 +154,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
  const choose=(id:string,value:string,index:number)=>{
    const previous=selectedRef.current;
    if(previous.options[id]===value)return;
-   change({...previous,options:{...previous.options,[id]:value},quantity:id===visual?.id?1:previous.quantity,mediaIndex:!catalogue&&id===visual?.id?Math.min(index,product.images.length-1):previous.mediaIndex});
+   change({...previous,options:{...previous.options,[id]:value},quantity:id===visual?.id?1:previous.quantity,mediaIndex:catalogue?(catalogue.variants.find(row=>row.id===value)?.photoIndex??previous.mediaIndex):id===visual?.id?Math.min(index,product.images.length-1):previous.mediaIndex});
  };
  const step=(delta:number)=>{
   const previous=selectedRef.current;
@@ -197,11 +197,11 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
    setPage(payment==='friend'?'friend':'complete');
  };
  const header=(title:string,onClose=close)=><View style={s.header}><View style={s.iconButton}/><Copy style={s.heading}>{title}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.iconButton}><Icon name="close" size={20}/></Pressable></View>;
- const optionImage=(index:number)=>product.images[Math.min(catalogue?selected.mediaIndex:index,Math.max(0,product.images.length-1))]??product.images[0];
+ const optionImage=(index:number)=>product.images[Math.min(catalogue?(catalogue.variants[index]?.photoIndex??selected.mediaIndex):index,Math.max(0,product.images.length-1))]??product.images[0];
  const optionGrid=product.options.map(option=><View key={option.id} style={s.optionGroup}>
    <View style={s.sectionRow}><Copy style={s.section}>{option.label} ({option.values.length})</Copy>
    {option.id===visual?.id?<Pressable accessibilityRole="button" testID="preview-purchase-grid-toggle" onPress={()=>setList(value=>!value)} style={s.inline}><Icon name={list?'grid':'list'} size={15}/><Copy style={s.hint}>{list?'Grid':'List'}</Copy></Pressable>:null}</View>
-   {catalogue&&option.id===visual?.id?<Copy style={s.tiny}>Product photos are shared across variants.</Copy>:null}
+   {catalogue&&option.id===visual?.id&&!catalogue.variants.some(row=>row.photoIndex!==undefined)?<Copy style={s.tiny}>Product photos are shared across variants.</Copy>:null}
    <View style={option.id===visual?.id?(list?s.list:s.grid):s.chips}>
    {option.values.map((value,index)=>{
     const checked=selected.options[option.id]===value;
@@ -215,7 +215,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
       {variant?<Copy style={s.tiny}>{money(variant.priceMinor)}{variant.available?'':' · Unavailable'}</Copy>:null}
       {!catalogue&&!picture&&/size|pack|capacity|length/i.test(option.label)?<Copy style={s.tiny}>{money(previewPurchaseUnitCents(product,{...selected.options,[option.id]:value}))}</Copy>:null}
      </Pressable>
-     {picture?<Pressable accessibilityRole="button" accessibilityLabel={'Enlarge '+label} onPress={()=>{setImageIndex(catalogue?selected.mediaIndex:index);setPage('image');}} style={s.expand}><Icon name="expand" size={12}/></Pressable>:null}
+     {picture?<Pressable accessibilityRole="button" accessibilityLabel={'Enlarge '+label} onPress={()=>{setImageIndex(catalogue?(variant?.photoIndex??selected.mediaIndex):index);setPage('image');}} style={s.expand}><Icon name="expand" size={12}/></Pressable>:null}
     </View>;
    })}</View></View>);
  const addonRow=(row:typeof recommendations[number],ids:string[],toggle:()=>void)=><View key={row.product.id} style={s.addonBlock}>
@@ -333,7 +333,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
      <View style={s.notesFooter}><Button testID="preview-purchase-notes-confirm" label="Confirm" onPress={()=>{Keyboard.dismiss();setNote(noteDraft.trim());setPage('main');}}/></View>
     </>:null}
     {page==='addons'?<><View style={s.tabs}>{(['selected','recommended'] as const).map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:addonTab===tab}} onPress={()=>setAddonTab(tab)} style={[s.tab,addonTab===tab&&s.selected]}><Copy style={addonTab===tab?s.accent:undefined}>{tab==='selected'?'Selected products':'Recommended'}</Copy></Pressable>)}</View><ScrollView style={s.grow} contentContainerStyle={s.body}>{loading?<ActivityIndicator color={colors.accent} style={{marginTop:50}}/>:recommendations.filter(row=>addonTab==='recommended'||addonDraft.includes(row.product.id)).map(row=>addonRow(row,addonDraft,()=>setAddonDraft(previous=>toggleAddon(previous,row.product.id))))}{!loading&&addonTab==='selected'&&!addonDraft.length?<Copy style={s.hint}>No add-ons selected</Copy>:null}</ScrollView><View style={s.footer}><Button testID="preview-purchase-addons-confirm" label={'Confirm ('+addonDraft.length+'/'+ADDON_LIMIT+') · '+money(addCents(addonDraft))} onPress={()=>{setAddonIds([...addonDraft]);setQuoting(true);setPage('main');}}/></View></>:null}
-    {page==='image'?<View style={s.grow}><PreviewImage source={optionImage(imageIndex)} contentFit="contain" style={s.fullImage}/></View>:null}
+    {page==='image'?<View style={s.grow}><PreviewImage source={product.images[imageIndex]??product.images[0]} contentFit="contain" style={s.fullImage}/></View>:null}
     {page==='vouchers'?<><ScrollView style={s.grow} contentContainerStyle={s.body}><VoucherChoices groups={voucherGroups} value={voucherDraft} onChange={setVoucherDraft}/></ScrollView><View style={s.footer}><Button testID="preview-purchase-vouchers-confirm" label="Confirm" onPress={()=>{onVoucherChoice(voucherDraft);setQuoting(true);setPage('main');}}/></View></>:null}
      {page==='methods'?<View style={s.body}>{['Credit or debit card','Other eligible methods'].map(label=><Pressable key={label} accessibilityRole="button" onPress={()=>{setOtherMethod(label);setPayment('other');setPage('main');}} style={s.row}><Copy>{label}</Copy><View style={s.grow}/><Icon name="next"/></Pressable>)}<Copy style={s.hint}>Payment is unavailable.</Copy></View>:null}
 

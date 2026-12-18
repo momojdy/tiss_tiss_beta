@@ -1301,7 +1301,7 @@ test('product feedback starts directly with rating and count, without a standalo
   const review = pdp.split("recordSection('reviews', event)")[1].split("recordSection('shop', event)")[0];
   assert.doesNotMatch(review, /SectionHeading|What shoppers think|title="Reviews"|Illustrative feedback|Sample review/);
   assert.match(review, /testID="preview-product-review-summary"/);
-  assert.match(review, /onPress=\{\(\) => \{setInitialReviewPhoto\(null\);setSheet\('reviews'\);\}\}/);
+  assert.match(review, /onPress=\{\(\) => \{if\(catalogue\)\{catalogue\.onCommunity\?\.\('reviews'\);return;\}setInitialReviewPhoto\(null\);setSheet\('reviews'\);\}\}/);
   assert.match(review, /ratingSummary\.rating\.toFixed\(1\)/);
   assert.match(review, /\(\{ratingSummary\.count\}\)/);
   assert.match(pdp, /reviewScore: \{ fontSize: 15, lineHeight: 20/);

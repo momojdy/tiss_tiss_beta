@@ -49,6 +49,8 @@ type SelectionIntent = 'choose' | 'add' | 'buy';
 
 export type CatalogueProductBindings = {
   similar: CatalogueSimilarBindings;
+  community?: {rating:number|null;review_count:number;seller_rating:number|null;seller_rating_count:number};
+  onCommunity?: (mode:'reviews'|'questions')=>void;
   shop: readonly PreviewProduct[];
   related: readonly PreviewProduct[];
   cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
@@ -216,7 +218,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const [optionsVouchers,setOptionsVouchers] = useState(false);
   const [reviewState, setReviewState] = useState(EMPTY_REVIEWS);
   const reviews = useMemo(()=>catalogue?[]:getPreviewReviews(product),[catalogue,product]);
-  const ratingSummary = useMemo(()=>reviewSummary(reviews),[reviews]);
+  const ratingSummary = useMemo(()=>catalogue?{rating:catalogue.community?.rating??0,count:catalogue.community?.review_count??0}:reviewSummary(reviews),[catalogue,reviews]);
   const suggestedQuestions = useMemo(()=>previewSuggestedQuestions(product),[product]);
   const [questionDraft,setQuestionDraft] = useState('');
   const [initialReviewPhoto,setInitialReviewPhoto] = useState<{reviewId:string;photo:number}|null>(null);
@@ -571,21 +573,21 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
 
           <PreviewProductHighlights product={product} onOpen={()=>setSheet('attributes')}/>
           <View onLayout={event => recordSection('reviews', event)} style={[styles.section, styles.feedbackSection]}>
-            <Pressable disabled={!!catalogue} testID="preview-product-review-summary" accessibilityRole="button" accessibilityLabel={`View all ${ratingSummary.count} customer ratings`}
-              onPress={() => {setInitialReviewPhoto(null);setSheet('reviews');}} style={styles.reviewSummary}>
+            <Pressable disabled={!!catalogue&&!catalogue.onCommunity} testID="preview-product-review-summary" accessibilityRole="button" accessibilityLabel={`View all ${ratingSummary.count} customer ratings`}
+              onPress={() => {if(catalogue){catalogue.onCommunity?.('reviews');return;}setInitialReviewPhoto(null);setSheet('reviews');}} style={styles.reviewSummary}>
               <Copy style={styles.reviewScore}>{ratingSummary.count?ratingSummary.rating.toFixed(1):'—'}</Copy>
               <View style={styles.stars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {[1,2,3,4,5].map(star => <Ionicons key={star} name={ratingSummary.rating >= star ? 'star' : ratingSummary.rating >= star - 0.5 ? 'star-half' : 'star-outline'} size={12} color={colors.gold}/>)}
               </View>
               <Copy style={styles.reviewCount}>({ratingSummary.count})</Copy>
-              {!catalogue?<View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg></View>:null}
+              {(!catalogue||catalogue.onCommunity)?<View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg></View>:null}
             </Pressable>
             <PreviewReviewPreviews product={product} reviews={reviews} onPhoto={openReviewPhoto}/>
             {catalogue?<><View style={styles.feedbackDivider}/>
-             <View style={styles.feedbackRow}><Copy style={styles.feedbackLabel}>Shop feedback</Copy><Copy style={styles.headingAside}>No feedback yet</Copy></View>
+             <Pressable style={styles.feedbackRow} onPress={()=>catalogue.onCommunity?.('reviews')}><Copy style={styles.feedbackLabel}>Shop feedback</Copy><Copy style={styles.headingAside}>{catalogue.community?.seller_rating!=null?catalogue.community.seller_rating.toFixed(1)+' · '+catalogue.community.seller_rating_count:'No feedback yet'}</Copy></Pressable>
              <View style={styles.feedbackDivider}/>
              <View style={styles.feedbackRow}><Copy style={styles.feedbackLabel}>Ask buyers</Copy></View>
-             <View style={styles.questionPrompt}><Copy style={styles.questionPromptText}>Buyer questions are unavailable</Copy></View>
+             <Pressable style={styles.questionPrompt} onPress={()=>catalogue.onCommunity?.('questions')}><Copy style={styles.questionPromptText}>View questions or ask a buyer</Copy></Pressable>
             </>:<>
             <View style={styles.feedbackDivider}/>
             <Pressable testID="preview-product-shop-feedback" accessibilityRole="button" accessibilityLabel="View shop feedback"
@@ -626,7 +628,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
                 </View>
                 <View style={styles.flex}>
                   <Copy numberOfLines={1} style={styles.sellerName}>{product.sellerName}</Copy>
-                  {catalogue?<Copy style={styles.sellerCaption}>No shop ratings yet</Copy>:<>
+                  {catalogue?<Copy style={styles.sellerCaption}>{catalogue.community?.seller_rating!=null?catalogue.community.seller_rating.toFixed(1)+' · '+catalogue.community.seller_rating_count+' ratings':'No shop ratings yet'}</Copy>:<>
                   <View style={styles.shopRatingLine}>
                     <View style={styles.shopStars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                       {[1,2,3,4,5].map(star => <Ionicons key={star} name={shopItemRating >= star ? 'star' : shopItemRating >= star - 0.5 ? 'star-half' : 'star-outline'} size={11} color={colors.accent}/>)}

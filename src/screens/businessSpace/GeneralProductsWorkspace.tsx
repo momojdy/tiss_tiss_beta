@@ -5,6 +5,8 @@ import * as ImagePicker from 'expo-image-picker';
 import {ImageManipulator,SaveFormat} from 'expo-image-manipulator';
 import {supabase} from '../../lib/supabase';
 import {Btn,Chips,Empty,ErrBox,Field,Icon,Loading,MerchantTabs,Pill,Row,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+import {readGeneralVariantPhotos,setGeneralVariantPhoto} from '../../lib/generalCommerce';
+import {GeneralVoucherDrafts} from './GeneralVoucherDrafts';
 import {GeneralProductControls} from './GeneralCommerceWorkspace';
 import {parseSupplierLink,type Source} from './generalImportLinks';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
@@ -92,6 +94,7 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
  return <>
   <View style={s.row}><Text style={[s.title,s.g]}>Products</Text><Btn small kind="text" label="Refresh" disabled={busy} onPress={()=>{setCoverRefresh(value=>value+1);void drafts.reload();void jobs.reload();}}/><Btn small label="+ Add product" disabled={busy} onPress={create}/></View>
   {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
+  <GeneralVoucherDrafts/>
   <Row title="Supplier imports" sub={running?'Import in progress':access?.capability_enabled&&!!access.quota?.imports_remaining?'Import from Taobao or 1688':'Import approval and allowance required'} right={<Icon name={showImports?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>setShowImports(v=>!v)}/>
   {showImports?<View style={{gap:8,paddingBottom:8}}>
     {access?.capability_enabled&&!!access.quota?.imports_remaining?<><Field label="Supplier product link" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} maxLength={4096} multiline placeholder="Paste a Taobao or 1688 product link"/><Btn label="Import product" disabled={busy||!link.trim()} busy={busy} onPress={start}/></>:<Text style={s.mut}>Manual products do not require import approval. Manage supplier access in the Import access tab.</Text>}
@@ -277,7 +280,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
   {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  </View>:null}
- {d.status==='published'&&d.product_id?<GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/>:null}
+ {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}
  {['published','withdrawn'].includes(d.status)?<Btn kind="soft" label="Edit and republish product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_published',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_withdraw',{p_business_id:b,p_product_id:d.product_id});await refresh();})}/>:null}
 
@@ -289,4 +292,23 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   {activeSection!=='review'?<Btn label="Review listing" disabled={busy} onPress={()=>setSection('review')} style={{flex:1}}/>:activeSection==='review'&&!editable?<Btn label="Back to products" kind="soft" disabled={busy} onPress={close} style={{flex:1}}/>:null}</View>
  </View>
  </KeyboardAvoidingView>;
+}
+
+function GeneralVariantPhotos({productId,marketId,skus,assets}:{productId:string;marketId:string|null;skus:{id:string;name:string;active:boolean}[];assets:Asset[]}){
+ const s=useS(),t=useTheme();
+ const [open,setOpen]=useState(false),[selected,setSelected]=useState<string>(),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const photos=useQ(()=>open?readGeneralVariantPhotos(marketId,productId):Promise.resolve([]),[open,marketId,productId]);
+ const set=async(id:string|null)=>{
+  if(!selected||busy)return;
+  setBusy(true);setError('');
+  try{await setGeneralVariantPhoto(productId,selected,id);await photos.reload();}catch{setError('Could not link this photo. Select a published gallery image.');}finally{setBusy(false);}
+ };
+ const linked=photos.d?.find(row=>row.sku_id===selected)?.media_id;
+ return <View style={{gap:8,paddingVertical:8}}>
+  <Row title="Variant photographs" sub="Link a published photo to each variant" onPress={()=>setOpen(v=>!v)} right={<Icon name={open?'chevron-up':'chevron-down'} size={18} color={t.mute}/>}/>
+  {open?<>{photos.e?<ErrBox e={photos.e} retry={photos.reload}/>:null}
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{skus.filter(sku=>sku.active).map(sku=><Pressable key={sku.id} onPress={()=>setSelected(sku.id)} accessibilityRole="radio" accessibilityState={{checked:selected===sku.id}} style={{padding:10,borderRadius:8,backgroundColor:selected===sku.id?t.soft:t.chip}}><Text style={{color:selected===sku.id?t.blue:t.ink}}>{sku.name}{photos.d?.some(row=>row.sku_id===sku.id)?' ✓':''}</Text></Pressable>)}</View>
+   {selected?<><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{assets.filter(a=>a.url).map(a=><Pressable key={a.id} disabled={busy} accessibilityRole="radio" accessibilityLabel="Select variant photo" accessibilityState={{checked:linked===a.id}} onPress={()=>void set(a.id)} style={{padding:3,borderWidth:linked===a.id?1:0,borderColor:t.blue,borderRadius:8}}><Image source={{uri:a.url!}} style={{width:68,height:68,borderRadius:6}}/></Pressable>)}</View><Btn small kind="text" label="Use product gallery instead" disabled={busy||!linked} onPress={()=>void set(null)}/></>:null}
+   {error?<Text style={s.mut} accessibilityRole="alert">{error}</Text>:null}
+  </>:null}</View>;
 }

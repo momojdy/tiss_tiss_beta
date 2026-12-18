@@ -62,3 +62,29 @@ export const readGeneralProductCards=(marketId:string,ids:readonly string[])=>
 export type GeneralCartChange={sku_id:string;quantity?:number;delta?:number;selected?:boolean;expected_quantity?:number};
 export const changeGeneralCart=(marketId:string,changes:GeneralCartChange[])=>
  call<GeneralCartItem[]>('wantiss_general_cart_change',{p_market_id:marketId,p_changes:changes});
+
+export type GeneralFeedback={id:string;body:string;created_at:string;state:'pending'|'approved'|'rejected';own:boolean};
+export type GeneralCommunity={rating:number|null;review_count:number;seller_rating:number|null;seller_rating_count:number;reviews:(GeneralFeedback&{rating:number})[];questions:(GeneralFeedback&{answers:(GeneralFeedback&{author_kind:'seller'|'verified_buyer'})[]})[]};
+export type GeneralReviewable={order_id:string;sku_id:string;sku_name:string;delivered_at:string};
+export const readGeneralCommunity=(marketId:string,productId:string,offset=0)=>call<GeneralCommunity>('wantiss_general_community',{p_market_id:marketId,p_product_id:productId,p_offset:offset});
+export const readGeneralReviewable=(marketId:string,productId:string)=>call<GeneralReviewable[]>('wantiss_general_reviewable',{p_market_id:marketId,p_product_id:productId});
+export const submitGeneralReview=(orderId:string,skuId:string,rating:number,body:string,sellerRating:number|null)=>call<string>('wantiss_general_submit_customer_review',{p_order_id:orderId,p_sku_id:skuId,p_rating:rating,p_body:body,p_seller_rating:sellerRating});
+export const askGeneralQuestion=(marketId:string,productId:string,operation:string,body:string)=>call<string>('wantiss_general_ask_question',{p_market_id:marketId,p_product_id:productId,p_operation_key:operation,p_body:body});
+export const answerGeneralQuestion=(questionId:string,operation:string,body:string)=>call<string>('wantiss_general_answer_question',{p_question_id:questionId,p_operation_key:operation,p_body:body});
+export const readGeneralVariantPhotos=(marketId:string|null,productId:string)=>call<{sku_id:string;media_id:string}[]>('wantiss_general_variant_photos',{p_market_id:marketId,p_product_id:productId});
+export const setGeneralVariantPhoto=(productId:string,skuId:string,mediaId:string|null)=>call<boolean>('wantiss_general_set_variant_photo',{p_product_id:productId,p_sku_id:skuId,p_media_id:mediaId});
+export type GeneralPreferences={saved:string[];followed:string[];collections:Record<string,string[]>};
+export const readGeneralPreferences=(marketId:string)=>call<GeneralPreferences>('wantiss_general_preferences',{p_market_id:marketId});
+export const changeGeneralPreference=(marketId:string,kind:'save'|'follow'|'collection'|'share',id:string,enabled:boolean,collection:string|null=null)=>call<GeneralPreferences>('wantiss_general_preference_change',{p_market_id:marketId,p_kind:kind,p_id:id,p_enabled:enabled,p_collection:collection});
+export const readGeneralFriendWishlist=(marketId:string,friendId:string)=>call<string[]>('wantiss_general_friend_wishlist',{p_market_id:marketId,p_friend_id:friendId});
+
+export async function findGeneralSimilar(marketId:string,productId:string,mediaId:string){
+ const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,product_id:productId,media_id:mediaId}});
+ if(error||!Array.isArray(data?.product_ids))throw error??Error('GENERAL_VISUAL_UNAVAILABLE');
+ return readGeneralProductCards(marketId,data.product_ids);
+}
+export type GeneralOrderDetails={merchant_note:string|null;invoice_state:'not_requested'|'requested'|'acknowledged'|'declined';invoice_response:string|null;invoice_requested_at:string|null};
+export const readGeneralOrderDetails=(orderId:string)=>call<GeneralOrderDetails>('wantiss_general_order_details',{p_order_id:orderId});
+export const setGeneralMerchantNote=(orderId:string,note:string)=>call<GeneralOrderDetails>('wantiss_general_set_merchant_note',{p_order_id:orderId,p_note:note});
+export const requestGeneralInvoice=(orderId:string)=>call<GeneralOrderDetails>('wantiss_general_request_invoice',{p_order_id:orderId});
+export const respondGeneralInvoice=(orderId:string,accept:boolean,response:string)=>call<GeneralOrderDetails>('wantiss_general_respond_invoice',{p_order_id:orderId,p_accept:accept,p_response:response});

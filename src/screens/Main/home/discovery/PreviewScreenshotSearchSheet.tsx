@@ -8,7 +8,7 @@ import {PreviewImage} from './PreviewPrimitives';
 import {formatShoppingPrice, type PreviewProduct} from './previewTypes';
 
 export type CatalogueSimilarBindings = {
-  load: () => Promise<PreviewProduct[]>;
+  load: (photoIndex:number) => Promise<PreviewProduct[]>;
   cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
   onProduct: (id:string)=>void;
 };
@@ -36,11 +36,11 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   useEffect(()=>{
     if(!load)return;
     let current=true;
-    setPending(true);setFailed(false);
-    load().then(items=>{if(current)setLive(items);}).catch(()=>{if(current)setFailed(true);})
+    setPending(true);setFailed(false);setLive([]);
+    load(selectedPhoto).then(items=>{if(current)setLive(items);}).catch(()=>{if(current)setFailed(true);})
       .finally(()=>{if(current)setPending(false);});
     return()=>{current=false;};
-  },[load,attempt]);
+  },[load,attempt,selectedPhoto]);
   const offers = useMemo(() => catalogue?[]:getPreviewSellerOffers(product.id), [catalogue,product.id]);
   const related = useMemo(() => catalogue?[]:PREVIEW_PRODUCTS.filter(item =>
     item.category === product.category && item.id !== product.id).slice(0, 12), [catalogue,product.id, product.category]);
@@ -98,7 +98,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           </View>
         </View>
       </> : null}
-      {catalogue?<Text style={s.gallerySourceNote}>Related listings by category</Text>:null}
+      {catalogue?<Text style={s.gallerySourceNote}>Visually similar product photos</Text>:null}
       <View style={s.tabs}>
         <Pressable testID="preview-screenshot-similar" accessibilityRole="button"
           accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}
@@ -130,7 +130,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       <ScrollView testID={gallery ? "preview-gallery-similar-results" : "preview-screenshot-results"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}
         nestedScrollEnabled showsVerticalScrollIndicator={false}>
         {catalogue&&pending?<ActivityIndicator color="#BF008E" style={{width:'100%',marginTop:24}}/>:null}
-        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not load related products. Tap to retry.</Text></Pressable>:null}
+        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}
         {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>No matching products.</Text> : null}
         {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
