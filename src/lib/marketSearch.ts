@@ -28,3 +28,29 @@ export function highlightedSearchParts(term:string,query:string){
  const escaped=needles.map(t=>t.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&'));
  return term.split(new RegExp('('+escaped.join('|')+')','giu')).filter(Boolean).map(text=>({text,match:needles.some(n=>n.toLocaleLowerCase()===text.toLocaleLowerCase())}));
 }
+
+/** Broaden an over-specific phrase only when the real market has a matching
+ * title/category/merchant. Publish strict matches first; never invent terms. */
+export async function readMarketSuggestions(marketId:string,query:string,signal:AbortSignal,onPartial?:(terms:string[])=>void):Promise<string[]>{
+ const input=query.trim(),lower=input.toLocaleLowerCase();
+ const distinct=(terms:string[])=>searchTerms(terms).filter(term=>term.toLocaleLowerCase()!==lower).slice(0,10);
+ const primary=await readMarketSearch(marketId,input,signal,'suggestions');
+ let terms=distinct(primary.suggestions);
+ if(signal.aborted)throw Error('MARKET_SEARCH_CANCELLED');
+ onPartial?.(terms);
+ if(terms.length>=5)return terms;
+ const tokens=input.split(/\s+/);
+ // Keep the meaningful end of a phrase ("woven tote bag" → "tote bag"),
+ // then a longer standalone token, only when necessary.
+ const broader=[tokens.slice(1).join(' '),(tokens.length>2?tokens[tokens.length-2]:tokens.filter(t=>t.length>=3).sort((a,b)=>b.length-a.length)[0])??''];
+ for(const term of searchTerms(broader).filter(t=>t.toLocaleLowerCase()!==lower)){
+  if(signal.aborted||terms.length>=5)break;
+  try{
+   const page=await readMarketSearch(marketId,term,signal,'suggestions');
+   if(signal.aborted)break;
+   if(page.suggestions.length)terms=distinct([...terms,term,...page.suggestions]);
+   onPartial?.(terms);
+  }catch{if(signal.aborted)break;}
+ }
+ return terms;
+}

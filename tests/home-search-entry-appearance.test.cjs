@@ -110,3 +110,22 @@ test('market search migration preserves scoped catalogue visibility and reads re
  const results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
  assert.match(results,/onPreferencesChange/);assert.match(results,/readMarketSearch\(marketId,query,operation.signal/);
 });
+
+test('exact repetitive catalogue titles are expanded only with genuine broader hits',async()=>{
+ const code=ts.transpileModule(fs.readFileSync('src/lib/marketSearch.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ const queries=[],signal=new AbortController().signal;
+ const rows={'Woven tote bag':['Woven tote bag'],'tote bag':['Woven tote bag','Canvas tote bag','Tote Bags'],'tote':['Woven tote bag','Canvas tote bag','Mini tote','Everyday tote']};
+ const modules={'./supabase':{supabase:{rpc:(_,p)=>({abortSignal:async()=>{queries.push(p.p_query);return {data:{suggestions:rows[p.p_query]??[],products:[],categories:[],colors:[],has_more:false},error:null};}})}},'./homeSearch':{validHomeSearchQuery:q=>!!q.trim()},'./homeSearchEntry':{searchTerms:terms=>[...new Set(terms)].filter(Boolean)}};
+ const mod={exports:{}};new Function('require','module','exports',code)(name=>modules[name],mod,mod.exports);
+ const partial=[];const terms=await mod.exports.readMarketSuggestions('market','Woven tote bag',signal,t=>partial.push(t));
+ assert.deepEqual(queries,['Woven tote bag','tote bag','tote']);
+ assert.ok(terms.includes('Canvas tote bag'));assert.ok(terms.includes('Tote Bags'));assert.ok(terms.includes('Mini tote'));assert.ok(!terms.includes('Woven tote bag'));assert.ok(partial.length>=2);
+ assert.deepEqual(await mod.exports.readMarketSuggestions('market','Nonexistent phrase',signal),[]);
+});
+test('editorial guide opens above the results controls and collapses completely; no heavy guide or search weights',()=>{
+ const guide=fs.readFileSync('src/screens/Main/home/HomeShoppingGuide.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8'),cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8');
+ assert.match(guide,/if\(!expanded\)return null/);assert.match(guide,/testID="shopping-guide-example"/);assert.match(results,/<ShoppingGuide[\s\S]*?expanded onToggle=\{\(\)=>changeGuide\(false\)\}[\s\S]*?\{resultsControls\}/);
+ assert.doesNotMatch(guide+results+cards,/fontWeight:\s*['"](?:600|700|800|900|bold)['"]/);
+ assert.match(cards,/aspectRatio:1,borderRadius:6/);
+ assert.doesNotMatch(results,/row\.category,row\.merchant_name/);
+});

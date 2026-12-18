@@ -9,7 +9,7 @@ import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {validHomeSearchQuery,readHomeSearch,HOME_QUERY_LIMIT} from '../../../lib/homeSearch';
 import {goodiesDiscoveryRpc} from '../../../lib/goodiesDiscoveryRpc';
-import {readMarketSearch,highlightedSearchParts} from '../../../lib/marketSearch';
+import {readMarketSuggestions,highlightedSearchParts} from '../../../lib/marketSearch';
 import type {GeneralProduct} from '../../../lib/generalCommerce';
 import {readSearchDiscovery,readSearchBoardPage,searchTerms,SEARCH_METRICS,type SearchBoardCursor,type SearchBoardPage,type SearchMetric,type SearchPhoto,type SearchRank} from '../../../lib/homeSearchEntry';
 import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
@@ -118,7 +118,7 @@ export function HomeSearchEntry(props:Props){
   const timer=setTimeout(()=>{
    // Publish the first successful source immediately. Goodies can be disabled
    // independently of the General market and must not block its suggestions.
-   void readMarketSearch(marketId,trimmed,controller.signal,'suggestions').then(page=>finish(page.suggestions),()=>finish(undefined));
+   void readMarketSuggestions(marketId,trimmed,controller.signal,terms=>{if(active&&!controller.signal.aborted)setMatches(previous=>previous?.key===typedKey?{...previous,success:true,terms:searchTerms([...previous.terms,...terms]).slice(0,10)}:previous);}).then(terms=>finish(terms),()=>finish(undefined));
    void readHomeSearch(goodiesDiscoveryRpc,marketId,trimmed,controller.signal,{limit:5}).then(page=>finish(page.entries.map(x=>x.listing.title)),()=>finish(undefined));
   },220);
   return()=>{active=false;controller.abort();clearTimeout(deadline);clearTimeout(timer);};
@@ -148,8 +148,7 @@ export function HomeSearchEntry(props:Props){
    <View style={[s.field,{backgroundColor:c.soft}]}>
     <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" autoFocus={!!props.initialQuery} maxLength={HOME_QUERY_LIMIT} onSubmitEditing={event=>event.nativeEvent.text.trim()?submit(event.nativeEvent.text):submitInput()} style={[s.input,{color:c.ink}]}/>
     {!!query?<ButtonIcon name="x" label={t.remove} color={c.muted} size={16} onPress={()=>{setQuery('');input.current?.focus();}}/>:null}
-    <ButtonIcon name="image" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture();}}/>
-    <View style={[s.searchDivider,{backgroundColor:c.line}]}/>
+    {!trimmed?<ButtonIcon name="image" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture();}}/>:null}
     <Pressable accessibilityRole="button" testID="home-search-entry-submit" onPress={submitInput} style={[s.submit,!!trimmed&&{backgroundColor:c.accent,borderRadius:8}]}><Text style={[s.submitText,{color:trimmed?c.background:c.accent}]}>{t.search}</Text></Pressable>
    </View>
   </View>
@@ -200,12 +199,12 @@ export function HomeSearchEntry(props:Props){
  return <SafeAreaView style={{flex:1,backgroundColor:c.background}} testID="home-search-entry">
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    {header}
-   {typed?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{paddingHorizontal:12,paddingBottom:16}}>
+   {typed?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{paddingBottom:16}}>
     {matches?.key===typedKey?matches.terms.map(term=><View key={term} style={[s.match,{borderColor:c.line}]}>
-     <Pressable testID="home-search-autocomplete-row" accessibilityRole="button" accessibilityLabel={term} onPress={()=>submit(term)} style={[s.row,{flex:1,minHeight:43}]}><Icon name="search" color={c.muted} size={18}/><Text numberOfLines={1} style={{flex:1,fontSize:13.5,fontFamily:F_INTER,color:c.ink}}>{highlightedSearchParts(term,trimmed).map((part,index)=><Text key={index} style={{color:part.match?c.accent:c.ink}}>{part.text}</Text>)}</Text></Pressable><ButtonIcon name="arrow-up-left" label={term+' · '+t.typed} color={c.muted} onPress={()=>{setQuery(term);input.current?.focus();}} size={16}/>
+     <Pressable testID="home-search-autocomplete-row" accessibilityRole="button" accessibilityLabel={term} onPress={()=>submit(term)} style={[s.row,{flex:1,minHeight:44}]}><Icon name="search" color={c.muted} size={18}/><Text numberOfLines={1} style={{flex:1,fontSize:13,fontWeight:'400',fontFamily:F_INTER,color:c.ink}}>{highlightedSearchParts(term,trimmed).map((part,index)=><Text key={index} style={{color:part.match?c.accent:c.ink}}>{part.text}</Text>)}</Text></Pressable>
     </View>):null}
-    <Pressable testID="home-search-exact-query" accessibilityRole="button" style={[s.match,{borderColor:c.line}]} onPress={()=>submit(trimmed)}><Icon name="search" size={18} color={c.muted}/><Text style={{flex:1,color:c.ink,fontSize:13,fontFamily:F_INTER}}>{t.for} “<Text style={{color:c.accent}}>{trimmed}</Text>”</Text><Icon name="arrow-right" size={16} color={c.muted}/></Pressable>
-    {enabled&&validHomeSearchQuery(trimmed)?matches?.key!==typedKey||(matches.pending>0&&!matches.terms.length)?<ActivityIndicator color={c.accent} size="small" style={{margin:12}}/>:!matches.success?<Pressable accessibilityRole="button" onPress={()=>setMatchAttempt(v=>v+1)} style={{paddingVertical:12}}><Text style={{color:c.muted,fontSize:11.5}}>{t.retry} · {t.typed}</Text></Pressable>:matches.terms.length===0?<Text style={{color:c.muted,paddingVertical:12,fontSize:11.5}}>{t.noMatch}</Text>:null:<Text style={{color:c.muted,paddingVertical:12,fontSize:11.5}}>{enabled?t.invalid:offline?t.offline:t.market}</Text>}
+    {(!matches||matches.key!==typedKey||!matches.terms.length)?<Pressable testID="home-search-exact-query" accessibilityRole="button" accessibilityLabel={t.for+' '+trimmed} style={[s.match,{borderColor:c.line}]} onPress={()=>submit(trimmed)}><Icon name="search" size={18} color={c.muted}/><Text style={{flex:1,color:c.ink,fontSize:13,fontFamily:F_INTER}}><Text style={{color:c.accent}}>{trimmed}</Text></Text></Pressable>:null}
+    {enabled&&validHomeSearchQuery(trimmed)?matches?.key!==typedKey||(matches.pending>0&&!matches.terms.length)?<ActivityIndicator color={c.accent} size="small" style={{margin:10}}/>:!matches.success?<Pressable accessibilityRole="button" onPress={()=>setMatchAttempt(v=>v+1)} style={{paddingVertical:12,paddingHorizontal:13}}><Text style={{color:c.muted,fontSize:11.5}}>{t.retry} · {t.typed}</Text></Pressable>:matches.terms.length===0?<Text style={{color:c.muted,paddingVertical:12,paddingHorizontal:13,fontSize:11.5}}>{t.noMatch}</Text>:null:<Text style={{color:c.muted,paddingVertical:12,paddingHorizontal:13,fontSize:11.5}}>{enabled?t.invalid:offline?t.offline:t.market}</Text>}
    </ScrollView>:<GeneralCoverMedia marketId={marketId??''} ownerId={owner??''}>
     <FlatList data={enabled&&preferences.board?(current?.rows??[]):[]} numColumns={3} keyExtractor={x=>x.product.id} ListHeaderComponent={sections} ListFooterComponent={footer} onEndReached={loadMore} onEndReachedThreshold={0.35}
       keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={s.scrollContent} columnWrapperStyle={[s.columns,{backgroundColor:c.board}]}
@@ -227,7 +226,7 @@ const s=StyleSheet.create({
  input:{flex:1,minWidth:0,fontFamily:F_INTER,fontWeight:'400',fontSize:12.5,paddingVertical:7},
  searchDivider:{height:16,width:StyleSheet.hairlineWidth,marginHorizontal:2},
  submit:{minHeight:34,paddingHorizontal:9,alignItems:'center',justifyContent:'center'},
- submitText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'500'},
+ submitText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
  notice:{fontFamily:F_INTER,fontSize:11,paddingHorizontal:4},
  discovery:{paddingHorizontal:13,paddingTop:8,paddingBottom:11,gap:12},
  sectionHead:{flexDirection:'row',alignItems:'center',gap:5,minHeight:31},
@@ -265,7 +264,7 @@ const s=StyleSheet.create({
  rankText:{fontSize:10.5,fontFamily:F_INTER,fontWeight:'500'},
  productTitle:{fontSize:11,lineHeight:15,fontFamily:F_INTER,fontWeight:'400',paddingHorizontal:2,paddingBottom:3},
  boardFooter:{marginHorizontal:9,paddingVertical:9,alignItems:'center',borderBottomLeftRadius:12,borderBottomRightRadius:12},
- match:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:7,borderBottomWidth:StyleSheet.hairlineWidth},
+ match:{flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:13,minHeight:44,borderBottomWidth:StyleSheet.hairlineWidth},
  floatingRankings:{position:'absolute',bottom:7,left:12,flexDirection:'row',alignItems:'center',gap:6,borderWidth:StyleSheet.hairlineWidth,borderRadius:20,paddingHorizontal:10,minHeight:34,shadowColor:'#000',shadowOpacity:0.06,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
  floatingText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
 });
