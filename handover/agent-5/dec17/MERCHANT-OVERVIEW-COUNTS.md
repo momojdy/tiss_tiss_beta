@@ -12,6 +12,8 @@ No backend change is included. Tracked legacy compatibility and the earlier host
 
 The five cases execute the actual Overview component with deterministic synthetic responses. They verify each source's independent failure, exact Goodies count retrieval, status filtering, current workspace scope, and the dedicated Goodies and General paths. They do not create operational records. Agent 4 can pair this with the existing domain fixtures when verifying the integrated app, including one identical open order on the Buyer and merchant paths and the currently applicable Admin operation. Mounted and hosted acceptance remain open.
 
+[Patch 0041 and the current replay](MERCHANT-OVERVIEW-CURRENT.md) supersede 0033 after the Business Tools grid and merchant reporting updates.
+
 ## Replay
 
 [Patch 0033](../patches/0033-consumer-business-tools-count-scope.patch) changes only `BusinessSpaceHomeScreen.tsx`. Agent 2 owns source integration and can apply it independently of 0032. Both apply to the pinned Consumer base and can run together. From the isolated Consumer checkout set `HANDOVER_DIR` to the absolute path of `handover/agent-5`.

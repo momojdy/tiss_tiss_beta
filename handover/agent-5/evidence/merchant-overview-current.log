@@ -1,0 +1,58 @@
+Agent 5 current Business Tools count candidate 0041
+Consumer 4b387474bceba7b500e03d6b2c0249d89d551c04
+Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055
+Commands: dec17/MERCHANT-OVERVIEW-CURRENT.md.
+
+Unpatched current Overview
+not ok 1 - A5-MERCHANT-OVERVIEW-CURRENT-01 keeps confirmed Goodies counts when legacy counts fail
+not ok 2 - A5-MERCHANT-OVERVIEW-CURRENT-02 keeps confirmed legacy counts when the Goodies exact count is unavailable
+not ok 3 - A5-MERCHANT-OVERVIEW-CURRENT-03 separates zero and loading and hides earlier counts across a scope change
+not ok 4 - A5-MERCHANT-OVERVIEW-CURRENT-04 rejects unscoped rows, malformed builders and missing status data
+not ok 5 - A5-MERCHANT-OVERVIEW-CURRENT-05 reads only the source families needed by the visible tools
+not ok 6 - A5-MERCHANT-OVERVIEW-CURRENT-06 retains the gated dashboard and General route with scoped Goodies counts
+# tests 6
+# pass 0
+# fail 6
+
+Current patched Overview and applicable vendor regressions
+ok 1 - A5-MERCHANT-OVERVIEW-CURRENT-01 keeps confirmed Goodies counts when legacy counts fail
+ok 2 - A5-MERCHANT-OVERVIEW-CURRENT-02 keeps confirmed legacy counts when the Goodies exact count is unavailable
+ok 3 - A5-MERCHANT-OVERVIEW-CURRENT-03 separates zero and loading and hides earlier counts across a scope change
+ok 4 - A5-MERCHANT-OVERVIEW-CURRENT-04 rejects unscoped rows, malformed builders and missing status data
+ok 5 - A5-MERCHANT-OVERVIEW-CURRENT-05 reads only the source families needed by the visible tools
+ok 6 - A5-MERCHANT-OVERVIEW-CURRENT-06 retains the gated dashboard and General route with scoped Goodies counts
+# tests 44
+# pass 44
+# fail 0
+
+Clean reference for the existing secondary Goodies order fixture
+not ok 1 - secondary Goodies order actions block simultaneous taps and read-only staff
+  error: 'useTheme is not defined'
+not ok 2 - secondary order results cannot update a different selected business
+  error: 'useTheme is not defined'
+not ok 3 - secondary Goodies orders never render demo or raw unknown payment status
+  error: 'useTheme is not defined'
+not ok 4 - secondary order filters run before pagination and retain declined and expired terminal orders
+  error: 'useTheme is not defined'
+# tests 4
+# pass 0
+# fail 4
+
+The candidate replay showed the same four existing fixture failures.
+not ok 7 - secondary Goodies order actions block simultaneous taps and read-only staff
+  error: 'useTheme is not defined'
+not ok 8 - secondary order results cannot update a different selected business
+  error: 'useTheme is not defined'
+not ok 9 - secondary Goodies orders never render demo or raw unknown payment status
+  error: 'useTheme is not defined'
+not ok 10 - secondary order filters run before pagination and retain declined and expired terminal orders
+  error: 'useTheme is not defined'
+
+Paired Admin parity with Home mirror candidate 0040
+# tests 202
+# pass 202
+# fail 0
+
+Consumer typecheck, configured lint and patch applicability: exit 0.
+
+Synthetic fixtures only. No hosted Supabase access or operations.

@@ -1,0 +1,130 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx b/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
+index cee74a622aee220d76bd365caa7cf6ed3ed1c440..4dc015b2d23ca08fe222cf11f092b480be3d67da 100644
+--- a/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
++++ b/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
+@@ -22,6 +22,44 @@ import { supabase } from '../../lib/supabase';
+ import { Feature, FX, FM, FUI, useTheme, useS, money, rpc, useQ, useApp, Icon, Row, Section, Empty, Skel, ErrBox, FIcon, Divided, RangeBar, Header, Banner, WalletCard, Checklist, ActionCard, ActivityRow, q } from "./BusinessSpaceShared";
+ 
+ 
++type FeatureStatus = { business_id: string; feature: string; status: string };
++
++async function readToolCounts<T>(scope: string, read: () => Promise<T>) {
++  try {
++    return { scope, value: await read() };
++  } catch {
++    return { scope, value: null };
++  }
++}
++
++async function readGoodiesToolCounts(businessId: string) {
++  const [products, builders, orders] = await Promise.all([
++    supabase.from('goodies_products').select('id', { count: 'exact', head: true }).eq('business_id', businessId),
++    q<unknown>(supabase.from('goodies_builder_configs').select('business_id,config').eq('business_id', businessId).eq('enabled', true)),
++    supabase.from('goodies_orders').select('id', { count: 'exact', head: true }).eq('business_id', businessId)
++      .not('status', 'in', '(completed,cancelled,declined,expired)'),
++  ]);
++  if (products.error || orders.error || products.count === null || orders.count === null
++    || !Number.isSafeInteger(products.count) || products.count < 0 || !Number.isSafeInteger(orders.count) || orders.count < 0
++    || !Array.isArray(builders) || !builders.every(row => row?.business_id === businessId
++      && row.config && typeof row.config === 'object' && !Array.isArray(row.config))) {
++    throw new Error('Counts unavailable');
++  }
++  return {
++    listings: products.count + builders.filter(row => row.config.enabled !== false && row.config.available !== false).length,
++    openOrders: orders.count,
++  };
++}
++
++async function readLegacyToolCounts(businessId: string) {
++  const [listings, orders] = await Promise.all(['listings', 'feature_orders'].map(table =>
++    q<unknown>(supabase.from(table).select('business_id,feature,status').eq('business_id', businessId))));
++  const valid = (rows: unknown): rows is FeatureStatus[] => Array.isArray(rows) && rows.every(row =>
++    row?.business_id === businessId && typeof row.feature === 'string' && typeof row.status === 'string');
++  if (!valid(listings) || !valid(orders)) throw new Error('Counts unavailable');
++  return { listings, orders };
++}
++
+ /** Keep the original dashboard tile layout local to Business Tools. */
+ function BusinessToolsGrid({describe,activeLabel,exploreLabel}:{describe:(feature:{feature:string;status:string})=>string;activeLabel:string;exploreLabel:string}) {
+   const app=useApp(),s=useS(),t=useTheme();
+@@ -48,13 +86,19 @@ export function Home() {
+   const sum = useQ(() => legacyUnavailable?Promise.resolve(null):getBusinessFinancialSummary(app), [biz.id, range.from, range.to, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
+   const act = useQ(() => legacyUnavailable?Promise.resolve(null):businessActions(app), [biz.id, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
+   const feed = useQ(() => legacyUnavailable?Promise.resolve(null):businessActivity(app,5), [biz.id, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
+-  const cnt = useQ(async () => legacyUnavailable?null:({
+-    l: isGoodiesWorkspace(app)?[]:await q<any[]>(supabase.from('listings').select('feature,status').eq('business_id', biz.id)),
+-    p: await q<any[]>(supabase.from('goodies_products').select('id').eq('business_id', biz.id)),
+-    b: await q<any[]>(supabase.from('goodies_builder_configs').select('builder_id,enabled,config').eq('business_id', biz.id).eq('enabled', true)),
+-    g: await (async()=>{const {count,error}=await supabase.from('goodies_orders').select('id',{count:'exact',head:true}).eq('business_id',biz.id).not('status','in','(completed,cancelled,declined,expired)');if(error)throw error;return count||0;})(),
+-    o: isGoodiesWorkspace(app)?[]:await q<any[]>(supabase.from('feature_orders').select('feature,status').eq('business_id', biz.id))
+-  }), [biz.id, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
++  const tools = meta.feats;
++  const dedicatedGoodies = isGoodiesWorkspace(app);
++  const hasGoodiesTool = tools.some(item => item.feature === 'goodies');
++  const legacyCountsUnavailable = dedicatedGoodies || legacyUnavailable || meta.legacyListingsAvailable === false;
++  const hasLegacyTool = !legacyCountsUnavailable && tools.some(item => item.feature !== 'goodies' && item.feature !== 'general');
++  const countScope = JSON.stringify([app.userId, biz.id, app.tick, dedicatedGoodies, legacyCountsUnavailable]);
++  const goodies = useQ(() => hasGoodiesTool ? readToolCounts(countScope, () => readGoodiesToolCounts(biz.id)) : Promise.resolve(null),
++    [countScope, hasGoodiesTool]);
++  const legacy = useQ(() => hasLegacyTool ? readToolCounts(countScope, () => readLegacyToolCounts(biz.id)) : Promise.resolve(null),
++    [countScope, hasLegacyTool]);
++  const goodiesCounts = hasGoodiesTool && !goodies.l && goodies.d?.scope === countScope ? goodies.d.value : undefined;
++  const legacyCounts = hasLegacyTool && !legacy.l && legacy.d?.scope === countScope ? legacy.d.value : undefined;
++  const unavailableCountCopy = accountCopy("copy_e2544bccb4a3", "Counts unavailable");
+   const validMoney = (value:unknown) => (typeof value==='number'||(typeof value==='string'&&!!value.trim()))&&Number.isFinite(Number(value));
+   const summaryValid = !!sum.d && (!isGoodiesWorkspace(app)||sum.d.business_id===biz.id) && validMoney(sum.d.available) && validMoney(sum.d.pending) && validMoney(sum.d.revenue);
+   const d = summaryValid ? sum.d : null, refreshing = !!d && (sum.l || act.l);
+@@ -64,10 +108,19 @@ export function Home() {
+   const rev = Number(d?.revenue ?? 0), prev = Number(d?.prev_revenue ?? 0), growth = prev ? ((rev - prev) / Math.abs(prev)) * 100 : null;
+   const ser: { d: string; v: number }[] = d?.series ?? [], mx = Math.max(1, ...ser.map(x => Math.abs(x.v))), hasSales = ser.some(x => x.v !== 0);
+   const actions: any[] = act.d ?? [];
+-  const open = (k: string) => k==='goodies' ? cnt.d?.g || 0 : (cnt.d?.o ?? []).filter((o: any) => o.feature === k && !FX.FM[k].flow.slice(-1).includes(o.status) && o.status !== 'Cancelled').length;
+-  const lcount = (k: string) => k === 'goodies'
+-    ? (cnt.d?.p ?? []).length + (cnt.d?.b ?? []).filter((row: any) => row.config?.enabled !== false && row.config?.available !== false).length
+-    : (cnt.d?.l ?? []).filter((l: any) => l.feature === k && l.status !== 'archived').length;
++  const toolSummary = (feature: string) => {
++    if (feature === 'general') return legacyUnavailable ? 'Products, imports and delivery'
++      : accountCopy("vendor_physical_products", "Physical products");
++    if (legacyUnavailable && feature !== 'goodies') return '';
++    const counts = feature === 'goodies' ? goodiesCounts : legacyCounts;
++    if (counts === null || (legacyCountsUnavailable && feature !== 'goodies')) return unavailableCountCopy;
++    if (counts === undefined) return accountCopy("copy_ba3bbbe10d8b", "Loading…");
++    if ('openOrders' in counts) return `${counts.listings} listings · ${counts.openOrders} open`;
++    const finalStatus = FX.FM[feature]?.flow.at(-1);
++    const listings = counts.listings.filter(row => row.feature === feature && row.status !== 'archived').length;
++    const open = counts.orders.filter(row => row.feature === feature && row.status !== finalStatus && row.status !== 'Cancelled').length;
++    return `${listings} listings · ${open} open`;
++  };
+   return (
+     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: ins.top + 8, paddingBottom: 112, gap: 12 }} showsVerticalScrollIndicator={false}
+       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={app.bump} tintColor={t.blue} />}>
+@@ -79,15 +132,18 @@ export function Home() {
+       {biz.role === 'owner' && app.onWallet ? <Pressable accessibilityRole="button" onPress={app.onWallet} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
+         <Text style={s.link}>{accountCopy("copy_open_personal_wallet", "Open personal Wantiss Wallet")}</Text>
+       </Pressable> : null}
++      {goodiesCounts === null || legacyCounts === null ? <ErrBox description={unavailableCountCopy} retry={() => {
++        if (goodiesCounts === null) void goodies.reload();
++        if (legacyCounts === null) void legacy.reload();
++      }} /> : null}
+       {legacyUnavailable?<View style={{gap:12}}>
+         <Section title={accountCopy("copy_87d8273f3dda","Business Tools")} right={accountCopy('vendor_explore_features','Explore features')} onRight={()=>app.go('explore')}/>
+-        <BusinessToolsGrid describe={f=>f.feature==='general'?'Products, imports and delivery':''} activeLabel={accountCopy("copy_597137f2c0f6","● Active")} exploreLabel={accountCopy("copy_dcdd5a9d56cf","Explore more ways to sell")}/>
++        <BusinessToolsGrid describe={f=>toolSummary(f.feature)} activeLabel={accountCopy("copy_597137f2c0f6","● Active")} exploreLabel={accountCopy("copy_dcdd5a9d56cf","Explore more ways to sell")}/>
+         {meta.feats.some(f=>f.feature==='general'&&f.status==='active')&&biz.verification==='verified'&&['owner','admin'].includes(biz.role)?<Row title="General orders & payouts" sub="Manage orders and payout preferences" onPress={()=>app.go('feature',{k:'general',section:'orders'})} right={<Icon name="chevron-right" color={t.mute}/>}/>:null}
+         <Text style={s.mut}>Combined earnings and activity totals are not available for this workspace. Open each feature to manage its own listings and orders.</Text>
+       </View>:<>
+       {sum.l&&!d ? <Skel h={140} /> : sum.e||!d ? <ErrBox e={accountCopy('vendor_financial_summary_unavailable','Financial summary unavailable.')} retry={() => { sum.reload(); app.bump(); }} /> : <WalletCard available={d.available} pending={d.pending} title={isGoodiesWorkspace(app)?accountCopy("copy_d14661766dcc", "GOODIES AVAILABLE"):undefined} payoutLabel={isGoodiesWorkspace(app)?d.wallet_ready?"Wantiss Wallet":"Create Wantiss Wallet":undefined} />}
+       {act.e ? <ErrBox e={act.e} retry={act.reload} /> : act.l&&!act.d ? <Skel h={65} /> : null}
+-      {cnt.e ? <ErrBox e={cnt.e} retry={cnt.reload} /> : null}
+       {!hasF ? (
+         <>
+           <Checklist />
+@@ -133,7 +189,7 @@ export function Home() {
+           </View>
+           {actions.length ? <ActionCard actions={actions} /> : null}
+           <Section title={accountCopy("copy_87d8273f3dda", "Business Tools")} right={accountCopy('vendor_explore_features','Explore features')} onRight={()=>app.go('explore')}/>
+-          <BusinessToolsGrid describe={f=>f.feature==="general"?accountCopy("vendor_physical_products","Physical products"):cnt.l?accountCopy("copy_ba3bbbe10d8b","Loading…"):cnt.e?accountCopy("copy_e2544bccb4a3","Counts unavailable"):`${lcount(f.feature)} listings · ${open(f.feature)} open`} activeLabel={accountCopy("copy_597137f2c0f6","● Active")} exploreLabel={accountCopy("copy_dcdd5a9d56cf","Explore more ways to sell")}/>
++          <BusinessToolsGrid describe={f=>toolSummary(f.feature)} activeLabel={accountCopy("copy_597137f2c0f6","● Active")} exploreLabel={accountCopy("copy_dcdd5a9d56cf","Explore more ways to sell")}/>
+           <Section title={accountCopy("copy_6cb44b56336a", "Recent activity")} right={accountCopy('vendor_latest_updates','Latest updates')} onRight={() => app.go('activity')} />
+           <View style={s.cardFlat}>
+             {feed.e ? <ErrBox e={feed.e} retry={feed.reload} /> : feed.l && !feed.d ? <View style={{ padding: 12 }}><Skel h={150} /></View> : (feed.d ?? []).length ? <Divided>{(feed.d ?? []).map((a: any) => <ActivityRow key={a.id} a={a} />)}</Divided> : <Empty icon="history" title={accountCopy("copy_0a12b92ce789", "No activity yet")} hint={accountCopy('vendor_activity_hint','Orders, refunds and payouts appear here.')} />}

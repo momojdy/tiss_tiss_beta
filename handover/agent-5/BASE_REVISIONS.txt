@@ -113,3 +113,7 @@ Tiss Admin 05df9e45bf2e951c44167a81e552e828df170689
 Published Works, Wishlist registry rebase and Admin shopping-scroll parity
 Consumer 4b387474bceba7b500e03d6b2c0249d89d551c04
 Tiss Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055
+
+Rebased Business Tools overview counts on the restored grid
+Consumer 4b387474bceba7b500e03d6b2c0249d89d551c04
+Tiss Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055

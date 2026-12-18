@@ -127,7 +127,7 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 
 ## Business Space overview counts
 
-[Patch 0033](patches/0033-consumer-business-tools-count-scope.patch) keeps available Business Tools counts visible when the other order source fails. The current workspace governs displayed counts and retry. On the refreshed pair, 68 Consumer checks and 202 Admin parity checks passed. The single application file is BusinessSpaceHomeScreen.tsx. Agent 2 owns integration and can apply 0033 independently of 0032. Generic order authority and mounted cross-role checks remain open. [Stable IDs and replay](dec17/MERCHANT-OVERVIEW-COUNTS.md) · [Sanitized results](evidence/merchant-overview-counts.log)
+[Patch 0041](dec17/MERCHANT-OVERVIEW-CURRENT.md) supersedes 0033 on the restored Business Tools grid. It keeps confirmed counts available per source and preserves the General management shortcut and combined reporting gate. Agent 2 owns source integration of BusinessSpaceHomeScreen.tsx. Agent 4 owns the existing secondary order test fixture. [Current replay and results](evidence/merchant-overview-current.log)
 
 ## Wishlist delivery confirmation
 
