@@ -37,7 +37,7 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
    await button('Newest listings').tap();await p.getByRole('button',{name:/^Rank 1 · Canvas shoes/}).first().waitFor();
    await p.getByRole('button',{name:/^Rank 1 · Canvas shoes/}).first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='product:fixture-product-1');
    await button('Hide rankings').tap();assert.equal(await p.getByRole('button',{name:/^Rank 1 ·/}).count(),0);await button('Show rankings').tap();await p.getByRole('button',{name:/^Rank 1 ·/}).first().waitFor();
-   await input.fill('Canvas');await text('Canvas shoes 1');await p.getByText('Canvas shoes 1',{exact:true}).first().tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='search:Canvas shoes 1');
+   await input.fill('Canvas');await button('Canvas shoes 1').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='search:Canvas shoes 1');
    await button('Remove').tap();await floating.waitFor();assert.equal(await p.getByRole('button',{name:/feedback/i}).count(),0);
    await button('Clear history').tap();await p.waitForFunction(()=>document.querySelector('[data-testid="fixture-action"]')?.textContent==='cleared');await text('Your recent searches will appear here.');
    const after=await input.boundingBox();assert.ok(Math.abs(after.y-header.y)<=2,'search header remains anchored');

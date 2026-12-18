@@ -20,6 +20,11 @@ const fixtureCall=(name:string,p:any)=>{
   const page=ranked.slice(p.p_offset,p.p_offset+p.p_limit);
   return {data:{basis:p.p_metric==='popular'?'most_saved':p.p_metric,tabs:[{id:'fashion',name_en:'Fashion',name_fr:null,name_ht:null},{id:'footwear',name_en:'Footwear',name_fr:null,name_ht:null}],suggestions:p.p_suggestion_offset?['Lightweight trainers','Casual outerwear']:['Canvas shoes','Cotton shirt','Everyday sneakers','Casual tops','Slip-on shoes','Graphic shirts','Summer outfits','Comfortable shoes','Basic tops','Weekend clothing'],entries:page.map((product,i)=>({rank:p.p_offset+i+1,product})),has_more:ranked.length>p.p_offset+p.p_limit,has_more_suggestions:!p.p_suggestion_offset},error:null};
  }
+ if(name==='wantiss_market_search_v2'){
+  const matches=products.filter(x=>x.title.toLowerCase().includes(String(p.p_query).toLowerCase()));
+  const scoped=matches.filter(x=>!p.p_category||x.category===p.p_category);
+  return {data:{suggestions:p.p_mode==='suggestions'?matches.slice(0,p.p_limit).map(x=>x.title):[],products:p.p_mode==='suggestions'?[]:scoped.slice(p.p_offset,p.p_offset+p.p_limit),categories:[...new Set(matches.map(x=>x.category))],colors:[],has_more:p.p_mode!=='suggestions'&&scoped.length>p.p_offset+p.p_limit},error:null};
+ }
  if(name==='wantiss_general_discover')return {data:products.filter(x=>x.title.toLowerCase().includes(String(p.p_query).toLowerCase())).slice(0,8),error:null};
  if(name==='wantiss_search_trending_v1')return {data:['Canvas shoes'],error:null};
  return {data:null,error:{message:'Fixture contains only General search'}};

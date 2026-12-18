@@ -24,5 +24,5 @@ test('feedback is idempotent, checks authenticated owner and refuses unconfirmed
 test('guide actions are real product and catalogue navigation, no fake offers or AI',()=>{
  const guide=read('src/screens/Main/home/HomeShoppingGuide.tsx'),results=read('src/screens/Main/home/HomeSearchResults.tsx');
  assert.match(guide,/useGeneralCover\(marketId,product.id\)/);assert.match(guide,/onProduct\(product\)/);assert.match(guide,/Share.share\(\{message\}\)/);assert.match(guide,/shareGuideWithFriend/);
- assert.match(results,/discoverGeneralProducts\(marketId,\{query,recent\}\)/);assert.match(results,/onGuideChange/);assert.match(results,/GeneralProductGrid/);
+ assert.match(results,/readMarketSearch\(marketId,query,controller.signal/);assert.match(results,/onGuideChange/);assert.match(results,/SearchProductResults/);
 });

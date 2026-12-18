@@ -31,7 +31,7 @@ import type {ImagePickerAsset} from 'expo-image-picker';
 import { HomeSearchEntry } from './home/HomeSearchEntry';
 import type {GeneralProduct} from '../../lib/generalCommerce';
 import { useHomeSearchPhotos,type SearchPhoto } from '../../lib/homeSearchEntry';
-import { HomeSearchResults } from './home/HomeSearchResults';
+import { HomeSearchResults,type SearchResultsPreferences } from './home/HomeSearchResults';
 import { SearchBar } from './home/SearchBar';
 import { MainDragCarousel } from './home/MainDragCarousel';
 import { TeaserRow } from './home/TeaserRow';
@@ -85,9 +85,9 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const searchScope=JSON.stringify([scope,marketId]);
   const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';initialAsset?:ImagePickerAsset;initialPhoto?:string}>();
   const [searchEntry,setSearchEntry]=useState<{scope:string;query:string}>();
-  const [search,setSearch]=useState<{scope:string;query:string;guide?:boolean}>();
+  const [search,setSearch]=useState<{scope:string;query:string;guide?:boolean;preferences?:SearchResultsPreferences}>();
   const generalFeedPager=useRef<(()=>void)|null>(null);
-  const searchReturn=useRef<{scope:string;entry?:{scope:string;query:string};result?:{scope:string;query:string;guide?:boolean}}|undefined>(undefined);
+  const searchReturn=useRef<{scope:string;entry?:{scope:string;query:string};result?:{scope:string;query:string;guide?:boolean;preferences?:SearchResultsPreferences}}|undefined>(undefined);
   const searchTransition=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const currentSearchScope=useRef(searchScope);currentSearchScope.current=searchScope;
   useLayoutEffect(()=>()=>{clearTimeout(searchTransition.current);searchReturn.current=undefined;},[searchScope]);
@@ -232,9 +232,9 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
      {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.initialAsset?'selected':'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}
       initialAsset={capture.initialAsset} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}
       onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
-      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}
+      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded preferences={search.preferences} onPreferencesChange={preferences=>setSearch(previous=>previous?{...previous,preferences}:previous)} guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}
        offline={offline} scope={scope} onClose={closeSearch} onEditSearch={()=>openSearchEntry(search.query)} onOpen={searchGoodies} onOpenStayz={searchStayz}
-       onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
+       onOpenGeneral={addressBookOwner?searchProduct:undefined} onOpenGeneralShop={addressBookOwner?product=>searchProduct(product,'shop'):undefined}/>:
       entryActive&&searchEntry?<HomeSearchEntry key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}
        initialQuery={searchEntry.query} history={history} photos={photoHistory.photos} onBack={closeSearch} onSearch={openSearch} onGuide={query=>openSearch(query,true)}
        onCapture={openSearchLibrary}

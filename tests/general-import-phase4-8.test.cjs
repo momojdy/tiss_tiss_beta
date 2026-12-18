@@ -58,7 +58,7 @@ test('Published General products replace the neutral For you mosaic with the two
  assert.match(detail,/return photos\?\?\(cover\?\[cover\]:undefined\)/);
  assert.match(read('src/screens/Main/home/discovery/PreviewMediaScreens.tsx'),/snapToInterval=\{panorama.entryHeight\}/);
  assert.doesNotMatch(detail,/PREVIEW_PRODUCTS|getPreviewReviews|PreviewWalletGroup/);
- assert.match(search,/discoverGeneralProducts\(marketId,\{query\}\)/);
+ assert.match(search,/readMarketSearch\(marketId,query,controller.signal/);
 });
 test('physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets',()=>{
  const s=read('supabase/functions/wantiss-general-payments/index.ts');

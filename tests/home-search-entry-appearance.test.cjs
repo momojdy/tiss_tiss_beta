@@ -9,7 +9,7 @@ function fixture(dark=false,locale='en'){
  const state=[],refs=[],writes=[],calls=[];let index=0,refIndex=0;
  const hooks={...React,useState(initial){const i=index++;if(!(i in state))state[i]=typeof initial==='function'?initial():initial;return [state[i],x=>{state[i]=typeof x==='function'?x(state[i]):x;}];},useRef(initial){const i=refIndex++;return refs[i]??(refs[i]={current:initial});},useEffect(){}};
  const native={ActivityIndicator:'ActivityIndicator',Alert:{alert:(_title,_msg,buttons)=>buttons.at(-1).onPress()},FlatList:'FlatList',Keyboard:{dismiss(){}},KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},Pressable:'Pressable',ScrollView:'ScrollView',StyleSheet:{create:x=>x,hairlineWidth:.5,absoluteFill:{position:'absolute',top:0,left:0,bottom:0,right:0}},Text:'Text',TextInput:'TextInput',View:'View'};
- const modules={react:hooks,'react-native':native,'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},'@expo/vector-icons':{Feather:'Icon'},'expo-image':{Image:'Image'},'@react-native-async-storage/async-storage':{setItem:(...args)=>{writes.push(args);return Promise.resolve();}},'../../../shared/appearance/mainStyles':{MAIN_DARK:palette},'../../../shared/appearance/useAppearance':{useMainAppearance:()=>({dark})},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale})},'../../../lib/homeSearch':{validHomeSearchQuery:x=>!!x,HOME_QUERY_LIMIT:96},'../../../lib/goodiesDiscoveryRpc':{},'../../../lib/supabase':{},'../../../lib/homeSearchEntry':{SEARCH_METRICS:metrics,SEARCH_BOARD_LIMIT:18,searchTerms:x=>x},'./GeneralCoverMedia':{GeneralCoverMedia:'GeneralCoverMedia',useGeneralCover:()=>({url:'https://fixture.invalid/real-cover.jpg'})},'../../../lib/shoppingGuideContent':guideModule.exports,'./homeConstants':{MAGENTA:'#BF008E',F_INTER:'System'}};
+ const modules={react:hooks,'react-native':native,'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},'@expo/vector-icons':{Feather:'Icon'},'expo-image':{Image:'Image'},'@react-native-async-storage/async-storage':{setItem:(...args)=>{writes.push(args);return Promise.resolve();}},'../../../shared/appearance/mainStyles':{MAIN_DARK:palette},'../../../shared/appearance/useAppearance':{useMainAppearance:()=>({dark})},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale})},'../../../lib/homeSearch':{validHomeSearchQuery:x=>!!x,HOME_QUERY_LIMIT:96},'../../../lib/goodiesDiscoveryRpc':{},'../../../lib/supabase':{},'../../../lib/marketSearch':{highlightedSearchParts:(term)=>[{text:term,match:false}]},'../../../lib/homeSearchEntry':{SEARCH_METRICS:metrics,SEARCH_BOARD_LIMIT:18,searchTerms:x=>x},'./GeneralCoverMedia':{GeneralCoverMedia:'GeneralCoverMedia',useGeneralCover:()=>({url:'https://fixture.invalid/real-cover.jpg'})},'../../../lib/shoppingGuideContent':guideModule.exports,'./homeConstants':{MAGENTA:'#BF008E',F_INTER:'System'}};
  const mod={exports:{}};new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(id=>{assert.ok(id in modules,id);return modules[id];},mod,mod.exports);
  const props={owner:'owner',marketId:'market',offline:false,initialQuery:'',history:['bag','shoes','clothes','hat','shirts','sandals'],photos:[{id:'history-photo',jpeg:'/9j/AA==',at:1}],onBack:()=>calls.push('back'),onSearch:q=>calls.push(['search',q]),onGuide:q=>calls.push(['guide',q]),onCapture:()=>calls.push(['capture','library']),onPhoto:p=>calls.push(['photo',p.id]),onProduct:p=>calls.push(['product',p.id]),onShop:p=>calls.push(['shop',p.business_id]),onClearHistory:()=>calls.push('clear'),onRemoveText:q=>calls.push(['delete',q]),onRemovePhoto:id=>calls.push(['deletePhoto',id])};
  function collect(x,out=[]){if(Array.isArray(x)){x.forEach(a=>collect(a,out));return out;}if(!React.isValidElement(x))return out;out.push(x);if(typeof x.type==='function')collect(x.type(x.props),out);else{collect(x.props.children,out);if(x.type==='FlatList'){collect(x.props.ListHeaderComponent,out);x.props.data.forEach((item,index)=>collect(x.props.renderItem({item,index}),out));collect(x.props.ListFooterComponent,out);}}return out;}
@@ -77,4 +77,36 @@ test('unranked products are honestly labelled and open details even on the shop 
  assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children==='No verified ranks yet. Explore recent listings below.'));
  byId(nodes,'home-search-rank-tile').props.onPress();assert.deepEqual(f.calls.at(-1),['product',product.id]);
  assert.equal(nodes.some(n=>n.type==='Text'&&n.props.children==='#null'),false);
+});
+
+test('live autocomplete uses a bounded dedicated RPC, preserves matching text, and passes filters and cancellation',async()=>{
+ const code=ts.transpileModule(fs.readFileSync('src/lib/marketSearch.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ const calls=[];const signal=new AbortController().signal;
+ let payload={suggestions:['Tote bag','Tote bag','Canvas tote'],products:[],colors:['Pink','Pink'],categories:['Bags'],has_more:false};
+ const modules={'./supabase':{supabase:{rpc:(name,params)=>({abortSignal:async s=>{calls.push([name,params,s]);return {data:payload,error:null};}})}},'./homeSearch':{validHomeSearchQuery:q=>!!q.trim()},'./homeSearchEntry':{searchTerms:terms=>[...new Set(terms)]}};
+ const mod={exports:{}};new Function('require','module','exports',code)(name=>modules[name],mod,mod.exports);
+ const api=mod.exports;
+ const response=await api.readMarketSearch('market',' Tote ',signal,'suggestions');
+ assert.deepEqual(response.suggestions,['Tote bag','Canvas tote']);
+ assert.equal(calls[0][0],'wantiss_market_search_v2');assert.equal(calls[0][1].p_query,'Tote');assert.equal(calls[0][1].p_limit,10);assert.equal(calls[0][2],signal);
+ assert.deepEqual(api.highlightedSearchParts('Canvas Tote Bag','tote bag'),[{text:'Canvas ',match:false},{text:'Tote',match:true},{text:' ',match:false},{text:'Bag',match:true}]);
+ assert.deepEqual(api.highlightedSearchParts('C++ bag','C++'),[{text:'C++',match:true},{text:' bag',match:false}]);
+ payload={...payload,products:[{...product,skus:[]}],has_more:true};
+ const page=await api.readMarketSearch('market','Tote',signal,'shops',{sort:'sales',category:'Bags',color:'Pink',stock:true,recent:true},24);
+ assert.equal(page.products[0].id,product.id);assert.deepEqual(page.colors,['Pink']);assert.equal(page.has_more,true);
+ assert.deepEqual(calls[1][1],{p_market_id:'market',p_query:'Tote',p_mode:'shops',p_sort:'sales',p_category:'Bags',p_color:'Pink',p_stock:true,p_recent:true,p_offset:24,p_limit:24});
+ payload={...payload,products:[{id:'invalid'}]};await assert.rejects(api.readMarketSearch('market','Tote',signal),/MARKET_SEARCH_INVALID/);
+ await assert.rejects(api.readMarketSearch('market',' ',signal),/INVALID_SEARCH/);
+});
+
+test('market search migration preserves scoped catalogue visibility and reads real sale and variant data',()=>{
+ const sql=fs.readFileSync('supabase/migrations/20261218175358_wantiss_market_search_v2.sql','utf8');
+ assert.match(sql,/account_allowed\(u\)/);assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);
+ assert.match(sql,/p_mode='suggestions' then '\[\]'::jsonb else public.wantiss_general_product_cards/);
+ assert.match(sql,/p_sort='sales'.*payment_state='paid'.*state='delivered'/);
+ assert.match(sql,/k.active and k.stock>0/);assert.match(sql,/k.option_values/);
+ assert.match(sql,/security invoker set search_path=''/);
+ assert.match(sql,/revoke all on function public.wantiss_market_search_v2.*from public,anon,authenticated,service_role/);
+ const results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
+ assert.match(results,/onPreferencesChange/);assert.match(results,/readMarketSearch\(marketId,query,operation.signal/);
 });

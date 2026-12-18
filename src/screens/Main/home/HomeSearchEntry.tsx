@@ -9,7 +9,7 @@ import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {validHomeSearchQuery,readHomeSearch,HOME_QUERY_LIMIT} from '../../../lib/homeSearch';
 import {goodiesDiscoveryRpc} from '../../../lib/goodiesDiscoveryRpc';
-import {supabase} from '../../../lib/supabase';
+import {readMarketSearch,highlightedSearchParts} from '../../../lib/marketSearch';
 import type {GeneralProduct} from '../../../lib/generalCommerce';
 import {readSearchDiscovery,readSearchBoardPage,searchTerms,SEARCH_METRICS,type SearchBoardCursor,type SearchBoardPage,type SearchMetric,type SearchPhoto,type SearchRank} from '../../../lib/homeSearchEntry';
 import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
@@ -54,7 +54,7 @@ export function HomeSearchEntry(props:Props){
  const [board,setBoard]=useState<{key:string;scope:string;page:SearchBoardPage;rows:SearchRank[]}>();
  const [rankStatus,setRankStatus]=useState<'loading'|'ready'|'error'>('loading'),[suggestions,setSuggestions]=useState<{terms:string[];more:boolean}>(),[suggestionStatus,setSuggestionStatus]=useState<'loading'|'ready'|'error'>('loading');
  const [trending,setTrending]=useState<string[]>([]);
- const [matches,setMatches]=useState<{key:string;terms:string[];failed:boolean}>(),[matchAttempt,setMatchAttempt]=useState(0);
+ const [matches,setMatches]=useState<{key:string;terms:string[];pending:number;success:boolean}>(),[matchAttempt,setMatchAttempt]=useState(0);
  const [notice,setNotice]=useState('');
  const input=useRef<TextInput>(null),paging=useRef(false);
  const boardRef=useRef(board);
@@ -74,7 +74,7 @@ export function HomeSearchEntry(props:Props){
   if(prefsKey)void AsyncStorage.setItem(prefsKey,JSON.stringify(next)).catch(()=>{});
  };
  useEffect(()=>{
-  if(!enabled||!marketId||!preferences.board)return;
+  if(!enabled||!marketId||!preferences.board||trimmed)return;
   let alive=true;const controller=new AbortController();setRankStatus('loading');
   const timer=setTimeout(()=>{controller.abort();if(alive){setRankStatus('error');paging.current=false;}},20000);
   const previous=offset&&boardRef.current?.key===key?boardRef.current.rows:[];
@@ -86,9 +86,9 @@ export function HomeSearchEntry(props:Props){
    setRankStatus('ready');
   }).catch(()=>{if(alive&&!controller.signal.aborted)setRankStatus('error');}).finally(()=>{clearTimeout(timer);if(alive)paging.current=false;});
   return()=>{alive=false;controller.abort();clearTimeout(timer);paging.current=false;};
- },[enabled,marketId,department,metric,offset,rankAttempt,preferences.board,key,boardScope]);
+ },[enabled,marketId,department,metric,offset,rankAttempt,preferences.board,key,boardScope,!!trimmed]);
  useEffect(()=>{
-  if(!enabled||!marketId||!preferences.suggestions)return;
+  if(!enabled||!marketId||!preferences.suggestions||trimmed)return;
   let alive=true;const controller=new AbortController();setSuggestionStatus('loading');
   const timer=setTimeout(()=>{controller.abort();if(alive)setSuggestionStatus('error');},8000);
   readSearchDiscovery(marketId,null,'newest',0,suggestionOffset,controller.signal,1).then(page=>{
@@ -96,30 +96,33 @@ export function HomeSearchEntry(props:Props){
    setSuggestions({terms:page.suggestions,more:page.has_more_suggestions});setSuggestionStatus('ready');
   }).catch(()=>{if(alive&&!controller.signal.aborted)setSuggestionStatus('error');}).finally(()=>clearTimeout(timer));
   return()=>{alive=false;controller.abort();clearTimeout(timer);};
- },[enabled,marketId,suggestionOffset,suggestionAttempt,preferences.suggestions]);
+ },[enabled,marketId,suggestionOffset,suggestionAttempt,preferences.suggestions,!!trimmed]);
  useEffect(()=>{
-  if(!enabled||!marketId)return;
+  if(!enabled||!marketId||trimmed)return;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
   void goodiesDiscoveryRpc('wantiss_search_trending_v1',{p_market:marketId},controller.signal).then(({data})=>{
    if(!controller.signal.aborted&&Array.isArray(data))setTrending(searchTerms(data).slice(0,5));
   }).catch(()=>{}).finally(()=>clearTimeout(timer));
   return()=>{controller.abort();clearTimeout(timer);};
- },[enabled,marketId,suggestionAttempt]);
+ },[enabled,marketId,suggestionAttempt,!!trimmed]);
  useEffect(()=>{
-  if(!enabled||!marketId||trimmed.length<2||!validHomeSearchQuery(trimmed))return;
+  if(!enabled||!marketId||!validHomeSearchQuery(trimmed))return;
   const controller=new AbortController();let active=true;
-  const deadline=setTimeout(()=>{controller.abort();if(active)setMatches({key:typedKey,terms:[],failed:true});},6500);
-  const timer=setTimeout(async()=>{
-   const results=await Promise.allSettled([
-    supabase.rpc('wantiss_general_discover',{p_market_id:marketId,p_query:trimmed,p_recent:false,p_offset:0,p_limit:8}).abortSignal(controller.signal).then(({data,error})=>{if(error||!Array.isArray(data))throw error??Error('GENERAL_SEARCH');return data.flatMap((p:GeneralProduct)=>[p.title,p.category]);}),
-    readHomeSearch(goodiesDiscoveryRpc,marketId,trimmed,controller.signal,{limit:5}).then(page=>page.entries.map(x=>x.listing.title))
-   ]);
+  const titleTerms=props.history.filter(term=>term.toLowerCase().includes(trimmed.toLowerCase())&&term.toLowerCase()!==trimmed.toLowerCase());
+  setMatches({key:typedKey,terms:titleTerms,pending:2,success:false});
+  const finish=(terms:string[]|undefined)=>{
    if(!active||controller.signal.aborted)return;
-   const terms=searchTerms(results.flatMap(r=>r.status==='fulfilled'?r.value:[])).filter(value=>value.toLowerCase()!==trimmed.toLowerCase()).slice(0,8);
-   setMatches({key:typedKey,terms,failed:results.every(r=>r.status==='rejected')});clearTimeout(deadline);
-  },300);
+   setMatches(previous=>previous?.key===typedKey?{key:typedKey,terms:searchTerms([...previous.terms,...(terms??[])]).filter(value=>value.toLowerCase()!==trimmed.toLowerCase()).slice(0,10),pending:Math.max(0,previous.pending-1),success:previous.success||terms!==undefined}:previous);
+  };
+  const deadline=setTimeout(()=>{controller.abort();if(active)setMatches(previous=>previous?.key===typedKey?{...previous,pending:0}:previous);},7500);
+  const timer=setTimeout(()=>{
+   // Publish the first successful source immediately. Goodies can be disabled
+   // independently of the General market and must not block its suggestions.
+   void readMarketSearch(marketId,trimmed,controller.signal,'suggestions').then(page=>finish(page.suggestions),()=>finish(undefined));
+   void readHomeSearch(goodiesDiscoveryRpc,marketId,trimmed,controller.signal,{limit:5}).then(page=>finish(page.entries.map(x=>x.listing.title)),()=>finish(undefined));
+  },220);
   return()=>{active=false;controller.abort();clearTimeout(deadline);clearTimeout(timer);};
- },[enabled,marketId,trimmed,typedKey]);
+ },[enabled,marketId,trimmed,typedKey,props.history]);
  const current=board?.key===key?board:undefined;
  const tabs=board?.scope===boardScope?board.page.tabs:[];
  const suggestionsVisible=searchTerms([...(suggestionOffset===0?trending:[]),...(suggestions?.terms??[])]).slice(0,10);
@@ -143,11 +146,11 @@ export function HomeSearchEntry(props:Props){
   <View style={s.headerRow}>
    <ButtonIcon name="chevron-left" label={t.close} color={c.ink} size={24} onPress={()=>{Keyboard.dismiss();props.onBack();}}/>
    <View style={[s.field,{backgroundColor:c.soft}]}>
-    <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" maxLength={HOME_QUERY_LIMIT} onSubmitEditing={submitInput} style={[s.input,{color:c.ink}]}/>
+    <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" autoFocus={!!props.initialQuery} maxLength={HOME_QUERY_LIMIT} onSubmitEditing={event=>event.nativeEvent.text.trim()?submit(event.nativeEvent.text):submitInput()} style={[s.input,{color:c.ink}]}/>
     {!!query?<ButtonIcon name="x" label={t.remove} color={c.muted} size={16} onPress={()=>{setQuery('');input.current?.focus();}}/>:null}
     <ButtonIcon name="image" label={t.photo} color={c.ink} size={19} disabled={!enabled} onPress={()=>{Keyboard.dismiss();props.onCapture();}}/>
     <View style={[s.searchDivider,{backgroundColor:c.line}]}/>
-    <Pressable accessibilityRole="button" testID="home-search-entry-submit" onPress={submitInput} style={s.submit}><Text style={[s.submitText,{color:c.accent}]}>{t.search}</Text></Pressable>
+    <Pressable accessibilityRole="button" testID="home-search-entry-submit" onPress={submitInput} style={[s.submit,!!trimmed&&{backgroundColor:c.accent,borderRadius:8}]}><Text style={[s.submitText,{color:trimmed?c.background:c.accent}]}>{t.search}</Text></Pressable>
    </View>
   </View>
   {notice?<Text accessibilityRole="alert" style={[s.notice,{color:c.accent}]}>{notice}</Text>:null}
@@ -197,11 +200,12 @@ export function HomeSearchEntry(props:Props){
  return <SafeAreaView style={{flex:1,backgroundColor:c.background}} testID="home-search-entry">
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    {header}
-   {typed?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{paddingHorizontal:14}}>
-    <Pressable accessibilityRole="button" style={[s.match,{borderColor:c.line}]} onPress={()=>submit(trimmed)}><Icon name="search" size={17} color={c.muted}/><Text style={{flex:1,color:c.ink,fontSize:11.5,fontFamily:F_INTER}}>{t.for} “{trimmed}”</Text><Icon name="arrow-right" size={16} color={c.muted}/></Pressable>
-    {enabled&&trimmed.length>=2&&validHomeSearchQuery(trimmed)?matches?.key!==typedKey?<ActivityIndicator color={c.accent} style={{margin:16}}/>:matches.failed?<Pressable accessibilityRole="button" onPress={()=>setMatchAttempt(v=>v+1)}><Text style={{color:c.accent,paddingVertical:12}}>{t.failed} {t.retry}</Text></Pressable>:matches.terms.length?matches.terms.map(term=><View key={term} style={[s.match,{borderColor:c.line}]}>
-     <Pressable accessibilityRole="button" onPress={()=>submit(term)} style={[s.row,{flex:1}]}><Icon name="search" color={c.muted} size={16}/><Text numberOfLines={2} style={{flex:1,fontSize:11.5,fontFamily:F_INTER,color:c.ink}}>{term}</Text></Pressable><ButtonIcon name="arrow-up-left" label={term} color={c.muted} onPress={()=>{setQuery(term);input.current?.focus();}}/>
-    </View>):<Text style={{color:c.muted,padding:12,fontSize:11.5}}>{t.noMatch}</Text>:null}
+   {typed?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{paddingHorizontal:12,paddingBottom:16}}>
+    {matches?.key===typedKey?matches.terms.map(term=><View key={term} style={[s.match,{borderColor:c.line}]}>
+     <Pressable testID="home-search-autocomplete-row" accessibilityRole="button" accessibilityLabel={term} onPress={()=>submit(term)} style={[s.row,{flex:1,minHeight:43}]}><Icon name="search" color={c.muted} size={18}/><Text numberOfLines={1} style={{flex:1,fontSize:13.5,fontFamily:F_INTER,color:c.ink}}>{highlightedSearchParts(term,trimmed).map((part,index)=><Text key={index} style={{color:part.match?c.accent:c.ink}}>{part.text}</Text>)}</Text></Pressable><ButtonIcon name="arrow-up-left" label={term+' · '+t.typed} color={c.muted} onPress={()=>{setQuery(term);input.current?.focus();}} size={16}/>
+    </View>):null}
+    <Pressable testID="home-search-exact-query" accessibilityRole="button" style={[s.match,{borderColor:c.line}]} onPress={()=>submit(trimmed)}><Icon name="search" size={18} color={c.muted}/><Text style={{flex:1,color:c.ink,fontSize:13,fontFamily:F_INTER}}>{t.for} “<Text style={{color:c.accent}}>{trimmed}</Text>”</Text><Icon name="arrow-right" size={16} color={c.muted}/></Pressable>
+    {enabled&&validHomeSearchQuery(trimmed)?matches?.key!==typedKey||(matches.pending>0&&!matches.terms.length)?<ActivityIndicator color={c.accent} size="small" style={{margin:12}}/>:!matches.success?<Pressable accessibilityRole="button" onPress={()=>setMatchAttempt(v=>v+1)} style={{paddingVertical:12}}><Text style={{color:c.muted,fontSize:11.5}}>{t.retry} · {t.typed}</Text></Pressable>:matches.terms.length===0?<Text style={{color:c.muted,paddingVertical:12,fontSize:11.5}}>{t.noMatch}</Text>:null:<Text style={{color:c.muted,paddingVertical:12,fontSize:11.5}}>{enabled?t.invalid:offline?t.offline:t.market}</Text>}
    </ScrollView>:<GeneralCoverMedia marketId={marketId??''} ownerId={owner??''}>
     <FlatList data={enabled&&preferences.board?(current?.rows??[]):[]} numColumns={3} keyExtractor={x=>x.product.id} ListHeaderComponent={sections} ListFooterComponent={footer} onEndReached={loadMore} onEndReachedThreshold={0.35}
       keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={s.scrollContent} columnWrapperStyle={[s.columns,{backgroundColor:c.board}]}

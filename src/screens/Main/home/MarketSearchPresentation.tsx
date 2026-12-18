@@ -1,0 +1,65 @@
+import React from 'react';
+import {Pressable,ScrollView,Text,View} from 'react-native';
+import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
+import {Image} from 'expo-image';
+import type {GeneralProduct} from '../../../lib/generalCommerce';
+import {generalMoney} from '../../../lib/generalCommerce';
+import type {MarketSearchFilters,MarketSearchSort} from '../../../lib/marketSearch';
+import {DEFAULT_MARKET_FILTERS} from '../../../lib/marketSearch';
+import type {WantissLocale} from '../../../lib/locales';
+import {useGeneralCover} from './GeneralCoverMedia';
+import {MAGENTA,F_INTER} from './homeConstants';
+import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
+
+const copy={
+ en:{relevance:'Relevance',sales:'Sales',newest:'Newest',color:'Color',category:'Category',stock:'In stock',filter:'Filters',reset:'Reset',apply:'Apply',all:'All',shops:'Shops',grid:'Grid view',list:'List view',shop:'Visit shop',noFacet:'No options for these results',results:'Products',more:'Load more',unavailable:'Product search could not load',retry:'Retry',imageUnavailable:'Image unavailable'},
+ fr:{relevance:'Pertinence',sales:'Ventes',newest:'Nouveautés',color:'Couleur',category:'Catégorie',stock:'En stock',filter:'Filtres',reset:'Réinitialiser',apply:'Appliquer',all:'Tout',shops:'Boutiques',grid:'Grille',list:'Liste',shop:'Visiter la boutique',noFacet:'Aucune option pour ces résultats',results:'Produits',more:'Voir plus',unavailable:'Recherche de produits indisponible',retry:'Réessayer',imageUnavailable:'Image indisponible'},
+ ht:{relevance:'Rezilta ki pi bon',sales:'Lavant',newest:'Pi resan',color:'Koulè',category:'Kategori',stock:'Disponib',filter:'Filtè',reset:'Reyajiste',apply:'Aplike',all:'Tout',shops:'Boutik',grid:'Griy',list:'Lis',shop:'Vizite boutik',noFacet:'Pa gen opsyon pou rezilta sa yo',results:'Pwodwi',more:'Chaje plis',unavailable:'Rechèch pwodwi pa disponib',retry:'Eseye ankò',imageUnavailable:'Foto pa disponib'},
+ es:{relevance:'Relevancia',sales:'Ventas',newest:'Novedades',color:'Color',category:'Categoría',stock:'En stock',filter:'Filtros',reset:'Restablecer',apply:'Aplicar',all:'Todo',shops:'Tiendas',grid:'Cuadrícula',list:'Lista',shop:'Visitar tienda',noFacet:'Sin opciones para estos resultados',results:'Productos',more:'Ver más',unavailable:'No se pudo cargar la búsqueda',retry:'Reintentar',imageUnavailable:'Imagen no disponible'},
+ 'zh-Hans':{relevance:'综合',sales:'销量',newest:'新品',color:'颜色',category:'分类',stock:'有货',filter:'筛选',reset:'重置',apply:'应用',all:'全部',shops:'店铺',grid:'双列',list:'列表',shop:'进入店铺',noFacet:'暂无可选条件',results:'商品',more:'加载更多',unavailable:'商品搜索暂时不可用',retry:'重试',imageUnavailable:'暂无图片'},
+};
+export const marketSearchCopy=(locale:WantissLocale)=>copy[locale]??copy.en;
+export type MarketSearchCopy=typeof copy.en;
+const palette=(dark:boolean)=>({ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',soft:dark?MAIN_DARK.raised:'#F5F0F4',bg:dark?MAIN_DARK.background:'#FFF',accent:dark?MAIN_DARK.accent:MAGENTA,line:dark?MAIN_DARK.line:'#EEE8ED'});
+export function SearchFilterBar({filters,setFilters,dark,words,list,onLayout,onFilter,onCategory,onColor}:{filters:MarketSearchFilters;setFilters:(f:MarketSearchFilters)=>void;dark:boolean;words:MarketSearchCopy;list:boolean;onLayout:()=>void;onFilter:()=>void;onCategory:()=>void;onColor:()=>void}){
+ const c=palette(dark),sorts:MarketSearchSort[]=['relevance','sales','newest'];
+ const chip=(label:string,active:boolean,press:()=>void,icon?:React.ComponentProps<typeof Icon>['name'])=><Pressable key={label} accessibilityRole="button" accessibilityState={{selected:active}} onPress={press} style={{flexDirection:'row',gap:3,alignItems:'center',paddingHorizontal:8,paddingVertical:8}}><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:active?'600':'400',color:active?c.accent:c.muted,maxWidth:110}}>{label}</Text>{icon?<Icon name={icon} size={14} color={active?c.accent:c.muted}/>:null}</Pressable>;
+ return <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:5,borderBottomWidth:0.5,borderBottomColor:c.line}}>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flex:1,flexGrow:1}}>{sorts.map(sort=>chip(words[sort],filters.sort===sort,()=>setFilters({...filters,sort})))}
+   {chip(filters.color??words.color,!!filters.color,onColor,'chevron-down')}{chip(filters.category??words.category,!!filters.category,onCategory,'chevron-down')}
+   {chip(words.stock,filters.stock,()=>setFilters({...filters,stock:!filters.stock}))}
+  </ScrollView>
+  <Pressable accessibilityRole="button" accessibilityLabel={list?words.grid:words.list} onPress={onLayout} hitSlop={5} style={{padding:7}}><Icon name={list?'view-grid-outline':'view-list-outline'} size={20} color={c.muted}/></Pressable>
+  <Pressable accessibilityRole="button" accessibilityLabel={words.filter} onPress={onFilter} hitSlop={5} style={{padding:7}}><Icon name="filter-variant" size={21} color={filters.color||filters.category||filters.stock||filters.recent?c.accent:c.muted}/></Pressable>
+ </View>;
+}
+export function SearchFilterPanel({initial,colors,categories,section,dark,words,recentLabel,closeLabel,onClose,onApply}:{initial:MarketSearchFilters;colors:string[];categories:string[];section:'all'|'color'|'category';dark:boolean;words:MarketSearchCopy;recentLabel:string;closeLabel:string;onClose:()=>void;onApply:(value:MarketSearchFilters)=>void}){
+ const c=palette(dark),[draft,setDraft]=React.useState(initial);
+ const option=(label:string,active:boolean,press:()=>void)=><Pressable key={label} accessibilityRole="button" accessibilityState={{selected:active}} onPress={press} style={{backgroundColor:active?c.accent:c.soft,borderRadius:8,paddingHorizontal:11,paddingVertical:8}}><Text style={{fontSize:11.5,color:active?c.bg:c.ink}}>{label}</Text></Pressable>;
+ const group=(title:string,values:string[],selected:string|null,key:'category'|'color')=><View style={{gap:8}}><Text style={{fontSize:13,fontWeight:'600',color:c.ink}}>{title}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{option(words.all,selected===null,()=>setDraft({...draft,[key]:null}))}{values.map(v=>option(v,selected===v,()=>setDraft({...draft,[key]:selected===v?null:v})))}</View>{!values.length?<Text style={{fontSize:11,color:c.muted}}>{words.noFacet}</Text>:null}</View>;
+ return <View style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0005',justifyContent:'flex-end'}}>
+  <View style={{maxHeight:'82%',backgroundColor:c.bg,borderTopLeftRadius:20,borderTopRightRadius:20,padding:15,gap:12}}>
+   <View style={{flexDirection:'row',alignItems:'center'}}><Text style={{flex:1,fontSize:15,fontWeight:'600',color:c.ink}}>{section==='color'?words.color:section==='category'?words.category:words.filter}</Text><Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose}><Icon name="close" size={23} color={c.ink}/></Pressable></View>
+   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:16,paddingBottom:8}}>{section!=='category'?group(words.color,colors,draft.color,'color'):null}{section!=='color'?group(words.category,categories,draft.category,'category'):null}{section==='all'?<View style={{gap:8}}><Text style={{fontWeight:'600',fontSize:13,color:c.ink}}>{words.filter}</Text><View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{option(words.stock,draft.stock,()=>setDraft({...draft,stock:!draft.stock}))}{option(recentLabel,draft.recent,()=>setDraft({...draft,recent:!draft.recent}))}</View></View>:null}</ScrollView>
+   <View style={{flexDirection:'row',gap:8}}><Pressable accessibilityRole="button" onPress={()=>setDraft(DEFAULT_MARKET_FILTERS)} style={{flex:1,backgroundColor:c.soft,borderRadius:9,padding:12,alignItems:'center'}}><Text style={{fontSize:12,color:c.ink}}>{words.reset}</Text></Pressable><Pressable accessibilityRole="button" onPress={()=>onApply(draft)} style={{flex:2,backgroundColor:c.accent,borderRadius:9,padding:12,alignItems:'center'}}><Text style={{fontSize:12,fontWeight:'600',color:c.bg}}>{words.apply}</Text></Pressable></View>
+  </View>
+ </View>;
+}
+function SearchCard({product,marketId,dark,words,list,shopOnly,onProduct,onShop}:{product:GeneralProduct;marketId:string;dark:boolean;words:MarketSearchCopy;list:boolean;shopOnly:boolean;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
+ const c=palette(dark),cover=useGeneralCover(marketId,product.id),wide=list||shopOnly;
+ const ratio=cover?.width&&cover?.height?Math.max(.78,Math.min(1.22,cover.width/cover.height)):1;
+ return <View style={{flexDirection:wide?'row':'column',gap:6,marginBottom:10,minWidth:0}}>
+  <Pressable accessibilityRole="button" accessibilityLabel={shopOnly?product.merchant_name:product.title} onPress={()=>shopOnly?onShop?.(product):onProduct(product)} style={{width:wide?shopOnly?78:112:'100%',aspectRatio:wide?1:ratio,borderRadius:9,overflow:'hidden',backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+   {cover?.url?<Image source={{uri:cover.url}} contentFit="cover" recyclingKey={product.id} style={{width:'100%',height:'100%'}}/>:<Icon name="image-outline" accessibilityLabel={words.imageUnavailable} size={23} color={c.muted}/>}
+  </Pressable>
+  <View style={{flex:wide?1:undefined,minWidth:0,gap:4,paddingHorizontal:2,paddingTop:wide?4:0}}>
+   <Pressable accessibilityRole="button" onPress={()=>shopOnly?onShop?.(product):onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:13,fontWeight:'500',lineHeight:17,color:c.ink}}>{shopOnly?product.merchant_name:product.title}</Text></Pressable>
+   {!shopOnly?<Text style={{fontFamily:F_INTER,fontSize:15,fontWeight:'600',color:c.accent}}>{generalMoney(product.price_minor,product.currency)}</Text>:null}
+   {onShop?<Pressable accessibilityRole="button" accessibilityLabel={words.shop+' '+product.merchant_name} onPress={()=>onShop(product)} style={{flexDirection:'row',alignItems:'center',gap:3,alignSelf:'flex-start',maxWidth:'100%',borderRadius:7,backgroundColor:c.soft,paddingVertical:4,paddingHorizontal:6}}><Text numberOfLines={1} style={{color:c.muted,fontSize:10.5,flexShrink:1}}>{shopOnly?words.shop:product.merchant_name}</Text><Icon name="chevron-right" size={13} color={c.muted}/></Pressable>:null}
+  </View>
+ </View>;
+}
+export function SearchProductResults({products,marketId,dark,words,list,shops,onProduct,onShop}:{products:GeneralProduct[];marketId:string;dark:boolean;words:MarketSearchCopy;list:boolean;shops:boolean;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
+ const cards=(rows:GeneralProduct[])=>rows.map(product=><SearchCard key={product.id} {...{product,marketId,dark,words,list,shopOnly:shops,onProduct,onShop}}/>);
+ return list||shops?<View testID="market-search-list">{cards(products)}</View>:<View testID="market-search-grid" style={{flexDirection:'row',gap:8}}>{[0,1].map(col=><View key={col} style={{flex:1,minWidth:0}}>{cards(products.filter((_,i)=>i%2===col))}</View>)}</View>;
+}
