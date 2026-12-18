@@ -63,3 +63,20 @@ test('Live filter uses only approved, started, nonexpired merchant broadcasts, w
  assert.match(feed,/Linking.openURL\(url\)/);
  assert.match(api,/wantiss_general_favs_stream/);
 });
+
+test('Real catalogue updates cycle all four approved layouts independently of canonical post IDs and authored choices',()=>{
+ const file=fs.readdirSync(path.join(root,'supabase/migrations')).find(name=>name.endsWith('_wantiss_general_favs_layout_variety.sql'));
+ const change=read('supabase/migrations/'+file),api=read('src/lib/generalFavs.ts'),feed=read('src/screens/Main/home/GeneralFollowingFeed.tsx');
+ assert.match(change,/row_number\(\) over\(partition by business_id order by published_at desc,id\)/);
+ for(const layout of ['portrait','mosaic2','mosaic3','prices'])assert.ok(change.includes("'"+layout+"'"));
+ assert.match(change,/when p.authored then p.layout/);
+ assert.match(change,/s.business_id=p.business_id and s.category is not distinct from p.category/);
+ assert.match(change,/s.id<>p.id/);
+ assert.match(change,/display_product_ids/);
+ assert.match(change,/from page p join presentation d on d.id=p.id/);
+ assert.match(api,/post.authored\?post.layout:post.display_layout\?\?post.layout/);
+ assert.match(api,/page.posts.flatMap\(favsDisplayProducts\)/);
+ assert.match(feed,/favsDisplayProducts\(post\).flatMap/);
+ assert.match(feed,/post.product_ids.includes\(item.id\)/);
+ assert.doesNotMatch(change,/insert into|update wantiss_import_private|delete from/i);
+});

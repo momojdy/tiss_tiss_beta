@@ -4,7 +4,7 @@ import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import WalletPoints from '../../../components/wallet/WalletPoints';
 import {changeGeneralPreference,generalOperationId,type GeneralProduct} from '../../../lib/generalCommerce';
 import {notifyGeneralPreferencesChanged} from '../../../lib/generalShoppingPreferences';
-import {actOnFavsComment,addFavsComment,engageFavs,favsCommentPresentation,favsPostPresentation,isFavsStreamUrl,readFavs,readFavsAssets,readFavsComments,recordFavsViews,recordFavsVisit,reportFavs,watchFavsStream,withdrawFavs,type FavsAssets,type FavsComment,type FavsPage,type FavsPost} from '../../../lib/generalFavs';
+import {actOnFavsComment,addFavsComment,engageFavs,favsCommentPresentation,favsDisplayProducts,favsPostPresentation,isFavsStreamUrl,readFavs,readFavsAssets,readFavsComments,recordFavsViews,recordFavsVisit,reportFavs,watchFavsStream,withdrawFavs,type FavsAssets,type FavsComment,type FavsPage,type FavsPost} from '../../../lib/generalFavs';
 import {asShoppingProduct} from './GeneralProductPresentation';
 import type {GeneralRequest} from './GeneralShopping';
 import {GeneralMyPublications,GeneralPublicationComposer,GeneralPublicationModeration} from './GeneralFollowingPublication';
@@ -98,7 +98,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const logos=Object.fromEntries(snapshot.shops.map(shop=>[shop.business_id,shop.logo_url]));
  const posts=useMemo(()=>snapshot.posts.filter(post=>post.product_ids.some(id=>cards[id]?.images.length)),[snapshot.posts,cards]);
  const overlayPost=overlay&&'postId' in overlay?snapshot.posts.find(row=>row.id===overlay.postId):undefined;
- const productsFor=(post:FavsPost)=>post.product_ids.flatMap(id=>cards[id]?.images.length?[cards[id]]:[]);
+ const productsFor=(post:FavsPost)=>favsDisplayProducts(post).flatMap(id=>cards[id]?.images.length?[cards[id]]:[]);
  const openProduct=(id:string)=>{const product=assets.products[id];if(product)onRequest({kind:'product',product});else toast('This product is unavailable.');};
  const goShop=(id:string)=>{
   const representative=snapshot.shops.find(row=>row.business_id===id)?.product_id??snapshot.posts.find(row=>row.business_id===id)?.product_ids[0];
@@ -174,7 +174,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const emptyText=offline?['You’re offline','Reconnect to see updates.']:!ownerId?['Sign in to see updates','Sign in to follow shops and save products.']:!marketId?['Choose a shopping country','Choose a market to see available publications.']:status==='error'?['Couldn’t load updates','Try again without losing your follows.']:['No updates here','Try another filter or follow a shop to see its updates.'];
  const offerLabel=(post:FavsPost,items:readonly PreviewProduct[])=>{
   if(!post.offer)return undefined;
-  for(const item of items){const product=assets.products[item.id];if(!product)continue;
+  for(const item of items){if(!post.product_ids.includes(item.id))continue;const product=assets.products[item.id];if(!product)continue;
    const discount=product.skus.map(sku=>(sku.regular_price_minor??sku.price_minor)-sku.price_minor).reduce((max,value)=>Math.max(max,value),0);
    if(discount>0)return 'Save up to '+formatShoppingPrice(item,discount/100);
   }

@@ -502,3 +502,24 @@ test('Live General Favs renders approved publication components with supplied re
  const sheet=actions.PreviewFollowingComments({post,comments:[],liveRows:[{id:'server-comment',author:'Actual member',text:'Real comment contract',date:'1h ago',purchased:false}],liveProducts:[product],onAdd:()=>{},onClose:()=>{},reducedMotion:true});
  assert.ok(byId(sheet,'following-comment-row-server-comment'));assert.doesNotMatch(JSON.stringify(sheet),/Sample buyer|The details look lovely/);
 });
+
+test('Live Favs renders each original preview layout with real distinct tiles and correct product navigation',()=>{
+ const sample=catalog.getPreviewProduct(merchant.productIds[0]);
+ const products=Array.from({length:9},(_,i)=>({...sample,id:'actual-test-'+i,title:'Actual product '+i,catalogue:true,currency:'USD',price:10+i,soldLabel:'',images:[{uri:'https://example.invalid/product-'+i}]}));
+ for(const [layout,count,columns] of [['mosaic2',4,2],['mosaic3',9,3],['prices',6,3]]){
+  const post={...merchant,id:'live-'+layout,layout,productIds:products.map(p=>p.id),offer:false,comment:undefined};
+  const picked=[];cursor=0;slots=[];
+  const tree=postModule.PreviewFollowingPost({post,liveData:{products,likes:0},following:true,special:false,liked:false,commentCount:0,onFollow:()=>{},onMore:()=>{},onLike:()=>{},onComments:()=>{},onShop:()=>{},onProduct:id=>picked.push(id)});
+  const tiles=nodes(tree).filter(n=>n.type==='Pressable'&&n.props.accessibilityLabel?.startsWith('Open Actual product '));
+  assert.equal(tiles.length,count,layout);
+  for(const tile of tiles){assert.equal(tile.props.style.width,Math.floor((390-77-(columns-1)*3)/columns));tile.props.onPress();}
+  assert.deepEqual(picked,products.slice(0,count).map(p=>p.id));
+  if(layout==='prices')assert.match(JSON.stringify(tree),/USD 15\.00/);
+ }
+ const post={...merchant,id:'sparse-grid',layout:'mosaic3',productIds:[products[0].id,products[1].id],offer:false,comment:undefined};
+ const sparse=[{...products[0],images:[{uri:'https://example.invalid/cover'},{uri:'https://example.invalid/cover'},{uri:'https://example.invalid/other-angle'}]},products[1]];
+ cursor=0;slots=[];
+ const tree=postModule.PreviewFollowingPost({post,liveData:{products:sparse,likes:0},following:true,special:false,liked:false,commentCount:0,onFollow:()=>{},onMore:()=>{},onLike:()=>{},onComments:()=>{},onShop:()=>{},onProduct:()=>{}});
+ const tiles=nodes(tree).filter(n=>n.type==='Pressable'&&n.props.accessibilityLabel?.startsWith('Open Actual product '));
+ assert.equal(tiles.length,3,'Two real covers plus one distinct gallery angle, no recycled cover');
+});

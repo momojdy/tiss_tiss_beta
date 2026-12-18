@@ -5,6 +5,7 @@ import type {FollowingFilter,FollowingPost,FollowingCommentRow,PublicationKind,P
 export type FavsPost={
  id:string;business_id:string;author_id:string|null;author_key:string;author_name:string;avatar_url:string|null;live_url:string|null;
  kind:PublicationKind;layout:PublicationLayout;caption:string;product_ids:string[];published_at:string;seasonal:boolean;teaser:boolean;
+ display_layout?:PublicationLayout;display_product_ids?:string[];
  authored:boolean;category:string;following:boolean;special:boolean;offer:boolean;purchased:boolean;frequent:boolean;
  views:number;likes:number;liked:boolean;comments:number;own:boolean|null;latest_comment?:{author:string;body:string}|null;
 };
@@ -44,10 +45,18 @@ export const readFavsReview=(market:string)=>rpc<FavsReview>('wantiss_general_fa
 export const moderateFavs=(market:string,id:string,kind:'post'|'comment',decision:'approve'|'reject'|'dismiss',reason:string)=>
  rpc<boolean>('wantiss_general_favs_moderate',{m:market,i:id,k:kind,decision,reason});
 
+// Automatic catalogue cards may show related products, but the original post ID,
+// product_ids and engagement remain the server's canonical product publication.
+export function favsDisplayLayout(post:FavsPost):PublicationLayout{return post.authored?post.layout:post.display_layout??post.layout;}
+export function favsDisplayProducts(post:FavsPost):string[]{
+ return post.authored?post.product_ids:[...new Set([...post.product_ids,...(post.display_product_ids??[])])];
+}
 export function favsPostPresentation(post:FavsPost):FollowingPost {
+ const layout=favsDisplayLayout(post),productIds=favsDisplayProducts(post);
+ const collection=!post.authored&&layout!=='portrait'&&productIds.length>1;
  return {id:post.id,authorId:post.author_key,authorName:post.author_name,sellerId:post.business_id,kind:post.kind,
-  layout:post.layout,caption:post.caption,age:favsAge(post.published_at),tag:post.authored?(post.kind==='merchant'?'Shop update':post.kind==='buyer'?'Buyer story':'Creator post'):'Product update',
-  productIds:post.product_ids,views:String(post.views),comments:post.comments,seasonal:post.seasonal,preview:post.teaser,offer:post.offer,purchased:post.purchased,activity:post.authored};
+  layout,caption:collection?post.caption+' and more':post.caption,age:favsAge(post.published_at),tag:post.authored?(post.kind==='merchant'?'Shop update':post.kind==='buyer'?'Buyer story':'Creator post'):'Product update',
+  productIds,views:String(post.views),comments:post.comments,seasonal:post.seasonal,preview:post.teaser,offer:post.offer,purchased:post.purchased,activity:post.authored};
 }
 export function favsAge(date:string,now=Date.now()){
  const stamp=Date.parse(date);if(!Number.isFinite(stamp))return '';
@@ -65,17 +74,24 @@ export function favsCommentPresentation(row:FavsComment):FollowingCommentRow{
 export type FavsAssets={products:Record<string,GeneralProduct>;photos:Record<string,FavsPhotos>};
 /** All display data is fetched through General's existing authorized product and media APIs. */
 export async function readFavsAssets(market:string,page:FavsPage):Promise<FavsAssets>{
- const ids=[...new Set([...page.posts.flatMap(row=>row.product_ids),...page.shops.map(shop=>shop.product_id)].filter(Boolean))];
+ const ids=[...new Set([...page.posts.flatMap(favsDisplayProducts),...page.shops.map(shop=>shop.product_id)].filter(Boolean))];
  if(!ids.length)return {products:{},photos:{}};
  const products=await readGeneralProductCards(market,ids),photos:Record<string,FavsPhotos>={};
- for(let start=0;start<products.length;start+=30){
-  const covers=await getGeneralCoverBatch(market,products.slice(start,start+30).map(product=>product.id));
+ const batches=Array.from({length:Math.ceil(products.length/30)},(_,index)=>products.slice(index*30,index*30+30).map(product=>product.id));
+ for(let start=0;start<batches.length;start+=4)await Promise.all(batches.slice(start,start+4).map(async batch=>{
+  const covers=await getGeneralCoverBatch(market,batch);
   for(const [id,cover] of Object.entries(covers))if(cover.url)photos[id]=[cover];
- }
+ }));
  // The portrait carousel uses real gallery images, never repeated fixture photos.
- const galleryIds=[...new Set(page.posts.filter(row=>row.layout==='portrait'||row.layout==='mosaic3').map(row=>row.product_ids[0]))].filter(id=>products.some(product=>product.id===id));
+ const galleryIds=[...new Set(page.posts.flatMap(row=>{
+  const layout=favsDisplayLayout(row),ids=favsDisplayProducts(row).filter(id=>!!photos[id]?.length);
+  if(layout==='portrait')return ids.slice(0,1);
+  const target=layout==='mosaic2'?4:layout==='mosaic3'?9:0;
+  return target>ids.length?ids.slice(0,target-ids.length):[];
+ }))].filter(id=>products.some(product=>product.id===id));
  for(let start=0;start<galleryIds.length;start+=4)await Promise.all(galleryIds.slice(start,start+4).map(async id=>{
-  const images=await getPublishedGeneralImages(market,id).catch(()=>undefined); if(images?.some(image=>image.url))photos[id]=images.filter(image=>image.url).slice(0,2);
+  const images=await getPublishedGeneralImages(market,id).catch(()=>undefined);
+  if(images?.some(image=>image.url))photos[id]=[...new Map(images.filter(image=>image.url).map(image=>[image.id,image])).values()].slice(0,2);
  }));
  return {products:Object.fromEntries(products.map(product=>[product.id,product])),photos};
 }

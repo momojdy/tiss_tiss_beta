@@ -65,7 +65,7 @@
     },
     "src/screens/Main/home/discovery/PreviewFollowingPost.tsx": {
       "before": "3fa1b107dc0496f7a7cef65417284900b2ed214c",
-      "after": "40691b90ccad64835db7fd35e0c7e6a5a92c381e",
+      "after": "75f56fe37a2cc4094104cd9b834a27fef34c75af",
       "reverseEdits": [
         [
           365,
@@ -84,51 +84,56 @@
         ],
         [
           3297,
-          661,
+          1503,
           "type Props={post:FollowingPost;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onProduct:(id:string)=>void;onLive:(id:string)=>void};\nexport function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){\n"
         ],
         [
-          4033,
+          4875,
           334,
           " const items=followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);\n"
         ],
         [
-          5180,
+          6022,
           594,
           " const mini=(item:PreviewProduct)=><Pressable key={item.id} testID={'following-product-'+post.id+'-'+item.id} accessibilityRole=\"button\" accessibilityLabel={'Open '+item.title+', '+formatPreviewPrice(item.price)} onPress={()=>onProduct(item.id)} style={s.mini}>\n  <PreviewImage source={item.images[0]} style={s.miniImage}/><View style={{flex:1,minWidth:0,paddingHorizontal:4,paddingVertical:3}}><Text numberOfLines={1} style={s.miniTitle}>{item.title}</Text><Text numberOfLines={1} style={s.meta}><Text style={s.price}>{formatPreviewPrice(item.price)}</Text> · {item.soldLabel}</Text></View>\n"
         ],
         [
-          6242,
+          6797,
+          221,
+          " const imageTiles=Array.from({length:Math.min(count,items.length*(post.layout==='mosaic3'?2:1))},(_,i)=>({p:items[i%items.length],mediaIndex:Math.floor(i/items.length)}));\n"
+        ],
+        [
+          7133,
           397,
           "   {merchant?<Pressable accessibilityRole=\"button\" accessibilityLabel={'Open '+post.authorName+' products'} onPress={onShop} testID={'following-shop-'+post.id}><FollowingAvatar product={first}/></Pressable>:<FollowingAvatar product={first} creator/>}\n"
         ],
         [
-          7007,
+          7898,
           250,
           "   {!following?<Pressable testID={'following-follow-'+post.id} accessibilityRole=\"button\" accessibilityLabel={'Follow '+post.authorName} onPress={onFollow} style={s.follow}><Text style={s.followText}>+ Follow</Text></Pressable>:null}\n"
         ],
         [
-          9815,
+          10706,
           97,
           "     {post.layout==='prices'?<Text numberOfLines={1} style={s.gridPrice}>{formatPreviewPrice(p.price)}</Text>:null}\n"
         ],
         [
-          10038,
+          10929,
           469,
           "   {post.offer?<Pressable testID={'following-offer-'+post.id} accessibilityRole=\"button\" accessibilityLabel={'View offers from '+post.authorName} onPress={onShop} style={s.offer}>\n    <View style={s.offerIcon}><FollowingIcon name=\"gift\" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{getPreviewHomeOffer(first).label}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>\n"
         ],
         [
-          10529,
+          11420,
           346,
           "   {liveProduct&&(post.activity||showLive)?<Pressable accessibilityRole=\"button\" accessibilityLabel={'Open live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name=\"play\" size={13} color={colors.accent}/><Text style={s.meta}>Live preview</Text></Pressable>:null}\n"
         ],
         [
-          11094,
+          11985,
           450,
           "    <Pressable testID={'following-like-'+post.id} accessibilityRole=\"button\" accessibilityLabel={liked?'Unlike publication':'Like publication'} accessibilityState={{selected:liked}} onPress={onLike} style={s.metricButton}><FollowingIcon name=\"heart\" size={20} color={liked?colors.accent:colors.muted} filled={liked}/>{liked?<Text style={s.meta}>1</Text>:null}</Pressable>\n"
         ],
         [
-          11852,
+          12743,
           431,
           "   {post.comment||lastComment?<Pressable testID={'following-all-comments-'+post.id} accessibilityRole=\"button\" onPress={onComments} style={s.commentPreview}><Text numberOfLines={2} style={s.commentText}><Text style={s.meta}>{lastComment?'You':'Buyer · Purchased'} · </Text>{lastComment??post.comment}</Text><Text style={s.commentLink}>View all {commentCount} comments</Text></Pressable>:null}\n"
         ]

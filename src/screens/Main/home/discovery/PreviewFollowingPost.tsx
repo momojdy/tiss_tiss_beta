@@ -33,6 +33,21 @@ export function FollowingAvatar({product,creator=false,size=42,identity}:{produc
 }
 export type LiveFollowingPresentation={products:readonly PreviewProduct[];avatar?:string|null;likes:number;offerLabel?:string;own?:boolean;commentAuthor?:string};
 type Props={post:FollowingPost;liveData?:LiveFollowingPresentation;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onProduct:(id:string)=>void;onLive?:(id:string)=>void};
+// Live grids never cycle a cover photo to fill an empty cell. Show a real cover
+// for every product first, then use distinct real gallery angles when available.
+function realImageTiles(items:readonly PreviewProduct[],layout:FollowingPost['layout'],count:number){
+ const products=items.filter(p=>p.images.length),tiles=products.slice(0,count).map(p=>({p,mediaIndex:0}));
+ if(layout==='prices')return tiles;
+ for(const p of products){
+  for(let mediaIndex=1;mediaIndex<p.images.length&&tiles.length<count;mediaIndex++){
+   const source=p.images[mediaIndex];
+   const key=typeof source==='object'&&source&&'uri' in source?source.uri:source;
+   if(p.images.slice(0,mediaIndex).some(previous=>(typeof previous==='object'&&previous&&'uri' in previous?previous.uri:previous)===key))continue;
+   tiles.push({p,mediaIndex});
+  }
+ }
+ return tiles;
+}
 export function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,liveData,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){
  const {styles:s,colors}=useTheme();
  const {width}=useWindowDimensions();
@@ -52,7 +67,7 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
  const grid=post.layout==='mosaic2'?2:3;
  const count=post.layout==='mosaic2'?4:post.layout==='prices'?6:9;
  const tileWidth=Math.floor((bodyWidth-(grid-1)*3)/grid);
- const imageTiles=Array.from({length:Math.min(count,items.length*(post.layout==='mosaic3'?2:1))},(_,i)=>({p:items[i%items.length],mediaIndex:Math.floor(i/items.length)}));
+ const imageTiles=liveData?realImageTiles(items,post.layout,count):Array.from({length:Math.min(count,items.length*(post.layout==='mosaic3'?2:1))},(_,i)=>({p:items[i%items.length],mediaIndex:Math.floor(i/items.length)}));
  if(!first)return null;
  return <View testID={'following-post-'+post.id} style={s.post}>
   <View style={s.header}>
