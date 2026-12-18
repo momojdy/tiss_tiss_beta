@@ -131,4 +131,10 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 
 ## Wishlist delivery confirmation
 
-[Patches 0034 and 0035](dec17/WISHLIST-ADDRESS-CONFIRMATION.md) verify the saved destination before a new wish can use it and expose three guidance fields through Account Studio. Agent 2 owns paired integration. The replay uses Agent 4’s existing synthetic address and the current CMS grants. Twenty-seven scoped Consumer and CMS checks, six native database checks, 202 Admin parity checks and both type checks passed. Source integration, mounted verification and authored translations remain open. [Sanitized results](evidence/wishlist-address-confirmation.log)
+[Current patches 0038 and 0039](dec17/WISHLIST-ADDRESS-CONFIRMATION.md) supersede 0034 and 0035 after the paired registry reformat. They verify the saved destination before a new wish can use it and expose three guidance fields through Account Studio. Agent 2 owns paired integration. The replay uses Agent 4’s existing synthetic address and the current CMS grants. Twenty-seven scoped Consumer and CMS checks, six native database checks, 202 Admin parity checks and both type checks passed. Source integration, mounted verification and authored translations remain open. [Sanitized results](evidence/wishlist-address-confirmation.log)
+
+## Published Works and refreshed Home parity
+
+[Patches 0036 and 0037](dec17/PUBLISHED-WORKS-SCOPE.md) suspend stale gallery rows until the viewer’s current read completes and expose six Account Studio fields. The Works and Wishlist pair passed 29 focused and CMS checks, five adjacent checks and six native database checks. [Sanitized results](evidence/published-works-and-wishlist-current.log)
+
+[Patch 0040](dec17/HOME-SHOPPING-SCROLL-PARITY.md) fixes the two reproduced Home scroll-body parity assertions on the refreshed pair. The repaired pair passed 202 parity and 14 scroll and gesture checks. Agent 2 owns application integration. [Sanitized results](evidence/home-shopping-scroll-parity.log)

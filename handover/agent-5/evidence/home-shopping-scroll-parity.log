@@ -1,0 +1,25 @@
+Agent 5 Admin Home scroll mirror candidate 0040
+Consumer 4b387474bceba7b500e03d6b2c0249d89d551c04
+Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055
+Commands: dec17/HOME-SHOPPING-SCROLL-PARITY.md.
+
+Unpatched paired main
+not ok 88 - Phase 2.4 shared scroll memory and vertical body mirror Consumer
+not ok 107 - Phase 2.8 shared gesture policy, responder and body exactly mirror consumer
+# tests 202
+# pass 200
+# fail 2
+
+Paired main with patch 0040 and the Account Studio candidates
+# tests 202
+# pass 202
+# fail 0
+
+Admin scroll and gesture regressions
+# tests 14
+# pass 14
+# fail 0
+
+Admin TypeScript, exact two-file comparison and clean patch applicability: exit 0.
+
+Mounted visuals and hosted CI on the integration revision remain open.

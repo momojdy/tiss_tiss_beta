@@ -1,0 +1,35 @@
+diff --git a/src/features/admin/screens/content/accountSurfaceCopy.json b/src/features/admin/screens/content/accountSurfaceCopy.json
+index eb931b040a3c95c2bdea69fe274a223ae24ed959..52a93083788df4bc0867a6b8fd7014b94d6b76ce 100644
+--- a/src/features/admin/screens/content/accountSurfaceCopy.json
++++ b/src/features/admin/screens/content/accountSurfaceCopy.json
+@@ -1875,6 +1875,30 @@
+     "group": "Social",
+     "title": "Creator works",
+     "fields": [
++      {
++        "id": "copy_loading_works",
++        "fallback": "Loading works…"
++      },
++      {
++        "id": "copy_gallery_heading",
++        "fallback": "Works"
++      },
++      {
++        "id": "copy_gallery_see_more",
++        "fallback": "See more"
++      },
++      {
++        "id": "copy_gallery_open_work",
++        "fallback": "Open work"
++      },
++      {
++        "id": "copy_gallery_private_work",
++        "fallback": "Private work"
++      },
++      {
++        "id": "copy_gallery_comments",
++        "fallback": "Comments"
++      },
+       {
+         "id": "copy_ed0dc9206bc7",
+         "fallback": "Could not update profile activity."

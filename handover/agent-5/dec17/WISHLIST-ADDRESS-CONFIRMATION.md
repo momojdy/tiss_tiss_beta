@@ -13,6 +13,10 @@ The `A5-WISHLIST-ADDRESS-01` through `07` tests execute the scoped route, regist
 
 Agent 2 owns source integration. Consumer scope is the Wishlist screen, its address settings, its delivery service and the matched registry. Admin scope is the three existing Account Studio fields. No migration or content publication is requested. Agent 3 owns the visual checks. Agent 4 can mount the exact address fixture through owner selection, failed selection, account change, and the existing Goodies wishlist route. Authored translation review, mounted end-to-end verification of these changes and hosted release acceptance remain open.
 
+## Current registry replacements
+
+The registries were reformatted on both main branches. Apply [0038](../patches/0038-consumer-wishlist-address-current-registry.patch) and [0039](../patches/0039-admin-wishlist-address-current-registry.patch) instead of 0034 and 0035 at Consumer `4b387474bceba7b500e03d6b2c0249d89d551c04` and Admin `3eba38bdde7b0f242f4349b5e80b880eb2e9e055`. They carry the same Wishlist behavior and fields. [Current combined verification](../evidence/published-works-and-wishlist-current.log)
+
 ## Replay
 
 Use detached checkouts at the pinned revisions. Set `HOME_CONSUMER_ROOT` and `TISS_ADMIN_ROOT` to those checkout roots with dependencies installed. Run from the Consumer handover checkout.

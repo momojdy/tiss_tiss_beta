@@ -1,0 +1,169 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index eb931b040a3c95c2bdea69fe274a223ae24ed959..52a93083788df4bc0867a6b8fd7014b94d6b76ce 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -1875,6 +1875,30 @@
+     "group": "Social",
+     "title": "Creator works",
+     "fields": [
++      {
++        "id": "copy_loading_works",
++        "fallback": "Loading works…"
++      },
++      {
++        "id": "copy_gallery_heading",
++        "fallback": "Works"
++      },
++      {
++        "id": "copy_gallery_see_more",
++        "fallback": "See more"
++      },
++      {
++        "id": "copy_gallery_open_work",
++        "fallback": "Open work"
++      },
++      {
++        "id": "copy_gallery_private_work",
++        "fallback": "Private work"
++      },
++      {
++        "id": "copy_gallery_comments",
++        "fallback": "Comments"
++      },
+       {
+         "id": "copy_ed0dc9206bc7",
+         "fallback": "Could not update profile activity."
+diff --git a/src/screens/Main/profilePreview/ProfilePublishedWorks.tsx b/src/screens/Main/profilePreview/ProfilePublishedWorks.tsx
+index b65f5779bdd962526ffd12c76a442be65966c2a4..47d27eaabe4e786002c6fc975ae3b78546302cbe 100644
+--- a/src/screens/Main/profilePreview/ProfilePublishedWorks.tsx
++++ b/src/screens/Main/profilePreview/ProfilePublishedWorks.tsx
+@@ -1,9 +1,9 @@
+ import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
+-import { useEffect, useMemo, useState } from 'react';
++import { useEffect, useMemo, useRef, useState } from 'react';
+ import { Alert, AppState, Text, View } from 'react-native';
+ import { readPublishedWorkImage, readPublishedWorks } from '../../../lib/profileActivityBackend';
+-import { selectedWorkReaction, type ProfileWork, type ProfileActivityKind } from '../../../lib/profileActivityStore';
+-import type { WorkReaction } from '../../../shared/member/work-reactions';
++import { selectedWorkReaction, type ProfileWork } from '../../../lib/profileActivityStore';
++import { supabase } from '../../../lib/supabase';
+ import { useProfileActivity } from '../../../lib/useProfileActivity';
+ import { useWantissLanguage } from '../../../lib/wantissLanguage';
+ import { useMainAppearance } from '../../../shared/appearance/useAppearance';
+@@ -11,6 +11,27 @@ import { ProfileWorksGallery, profileWorksPreviewLimit, type GalleryWork } from
+ import { useCreatorWorkTitle } from './use-creator-work-title';
+ import { palette, Pill } from './profilePrimitives';
+ 
++const galleryFields: Readonly<Record<string, string>> = {
++  Works: 'copy_gallery_heading',
++  'See more': 'copy_gallery_see_more',
++  'Open work': 'copy_gallery_open_work',
++  'Private work': 'copy_gallery_private_work',
++  Comments: 'copy_gallery_comments',
++};
++
++async function readWorksForViewer(person: string, viewer: string) {
++  const session = await supabase.auth.getUser();
++  if (!viewer || session.error || session.data.user?.id !== viewer) throw new Error('Works session unavailable');
++  const rows = await readPublishedWorks(person, profileWorksPreviewLimit);
++  const current = await supabase.auth.getUser();
++  if (current.error || current.data.user?.id !== viewer || !Array.isArray(rows) || !rows.every(row =>
++    row?.user_id === person && typeof row.id === 'string' && row.id && typeof row.private_work === 'boolean'
++    && (row.caption == null || typeof row.caption === 'string'))) {
++    throw new Error('Works unavailable');
++  }
++  return person === viewer ? rows : rows.filter(row => !row.private_work);
++}
++
+ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { person: string; viewer: string; nickname?: string; dark?: boolean }) {
+   const accountCopy = useManagedAccountCopy("dictionary.account.social.profilepublishedworks");
+ 
+@@ -19,9 +40,13 @@ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { pers
+   const { t, locale } = useWantissLanguage();
+   const title = useCreatorWorkTitle(locale, nickname);
+   const activity = useProfileActivity(viewer);
+-  const [result, setResult] = useState<{ person: string; viewer: string; works: ProfileWork[] | null }>();
+   const [attempt, retry] = useState(0);
+-  const current = result?.person === person && result.viewer === viewer ? result : undefined;
++  const scope = useMemo(() => ({ person, viewer, attempt }), [person, viewer, attempt]);
++  const [result, setResult] = useState<{ scope: typeof scope; request: object; works: ProfileWork[] | null }>();
++  const requestRef = useRef<object | null>(null);
++  const currentScope = useRef(scope);
++  currentScope.current = scope;
++  const current = result?.scope === scope && result.request === requestRef.current ? result : undefined;
+   const works = current?.works;
+   const gallery = useMemo<GalleryWork[]>(() => (works ?? []).map(work => ({
+     id: work.id,
+@@ -35,44 +60,51 @@ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { pers
+   })), [works]);
+ 
+   useEffect(() => {
+-    let valid = true;
+-    let revision = 0;
+     const refresh = () => {
+-      const request = ++revision;
+-      void readPublishedWorks(person, profileWorksPreviewLimit).then(items => {
+-        if (valid && revision === request) setResult({ person, viewer, works: items });
++      const request = {};
++      requestRef.current = request;
++      setResult(undefined);
++      const isCurrent = () => requestRef.current === request && currentScope.current === scope;
++      void readWorksForViewer(scope.person, scope.viewer).then(works => {
++        if (isCurrent()) setResult({ scope, request, works });
+       }).catch(() => {
+-        if (valid && revision === request) setResult({ person, viewer, works: null });
++        if (isCurrent()) setResult({ scope, request, works: null });
+       });
+     };
+     refresh();
+     const subscription = AppState.addEventListener('change', state => { if (state === 'active') refresh(); });
+-    return () => { valid = false; subscription.remove(); };
+-  }, [person, viewer, attempt]);
+-
+-  function change(id: string, kind: ProfileActivityKind, selected: boolean) {
+-    void activity.toggleWork(kind, id, selected).then(ok => {
+-      if (!ok) Alert.alert(accountCopy("copy_ed0dc9206bc7", t('Could not update profile activity.')));
+-    });
+-  }
++    return () => { requestRef.current = null; subscription.remove(); };
++  }, [scope]);
+ 
+-  function react(id: string, reaction: WorkReaction | null) {
+-    void activity.reactToWork(id, reaction).then(ok => {
+-      if (!ok) Alert.alert(accountCopy("copy_ed0dc9206bc7", t('Could not update profile activity.')));
+-    });
++  async function runActivity(id: string, action: () => Promise<boolean>) {
++    const isCurrent = () => !!current && current.scope === currentScope.current && current.request === requestRef.current;
++    if (!isCurrent() || !gallery.some(work => work.id === id)) return;
++    try {
++      if (await action()) return;
++    } catch {
++      // Both a declined action and a transport failure use the same notice.
++    }
++    if (isCurrent()) Alert.alert(accountCopy("copy_ed0dc9206bc7", t('Could not update profile activity.')));
+   }
+ 
++  if (!current) return <Text accessibilityLiveRegion="polite" style={{color:c.muted}}>
++    {accountCopy("copy_loading_works", "Loading works…")}
++  </Text>;
+   if (current?.works === null) return <View style={{alignItems:'flex-start',gap:8}}>
+     <Text accessibilityLiveRegion="polite" style={{color:c.muted}}>{accountCopy("copy_9c7619b8f372", t('Could not load works.'))}</Text>
+     <Pill c={c} label={accountCopy("copy_d8b8392e2c54", t('Try again'))} onPress={()=>retry(value=>value+1)} />
+   </View>;
+   if (!gallery.length) return null;
+-  return <ProfileWorksGallery works={gallery} c={c} t={t} loadPhoto={readPublishedWorkImage} commentsEnabled
++  const galleryCopy = (source: string) => {
++    const field = Object.hasOwn(galleryFields, source) ? galleryFields[source] : undefined;
++    return field ? accountCopy(field, t(source)) : t(source);
++  };
++  return <ProfileWorksGallery works={gallery} c={c} t={galleryCopy} loadPhoto={readPublishedWorkImage} commentsEnabled
+     title={title} trackViews={person !== viewer}
+     activity={activity.backend === 'server' ? {
+       selected: (id, kind) => activity.workSelections.some(item => item.id === id && item.kind === kind),
+-      toggle: change,
++      toggle: (id, kind, selected) => void runActivity(id, () => activity.toggleWork(kind, id, selected)),
+       reaction: id => selectedWorkReaction(activity.workSelections, id),
+-      react,
++      react: (id, reaction) => void runActivity(id, () => activity.reactToWork(id, reaction)),
+     } : undefined} />;
+ }

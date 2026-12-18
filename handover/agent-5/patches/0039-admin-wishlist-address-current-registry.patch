@@ -1,0 +1,30 @@
+diff --git a/src/features/admin/screens/content/accountSurfaceCopy.json b/src/features/admin/screens/content/accountSurfaceCopy.json
+index eb931b040a3c95c2bdea69fe274a223ae24ed959..e75d175d372ee66998f7be7bf39e038cf8704e99 100644
+--- a/src/features/admin/screens/content/accountSurfaceCopy.json
++++ b/src/features/admin/screens/content/accountSurfaceCopy.json
+@@ -1894,6 +1894,10 @@
+     "group": "Social",
+     "title": "Wishlist and gift activity",
+     "fields": [
++      {
++        "id": "copy_added_address_unselected",
++        "fallback": "Address added. Choose it below to use it for your wishlist."
++      },
+       {
+         "id": "copy_bdd3a87192e7",
+         "fallback": "Back to Wishlist settings"
+@@ -2103,6 +2107,14 @@
+     "group": "Social",
+     "title": "Wishlist settings",
+     "fields": [
++      {
++        "id": "copy_saved_address",
++        "fallback": "Saved address"
++      },
++      {
++        "id": "copy_save_address_failed",
++        "fallback": "Could not save this wishlist address."
++      },
+       {
+         "id": "copy_eb4c6f564086",
+         "fallback": "Delivery address"

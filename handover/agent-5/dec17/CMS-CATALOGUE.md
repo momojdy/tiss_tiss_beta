@@ -32,3 +32,5 @@ Business Space Security and Privacy uses `dictionary.account.vendor.businessspac
 [Creator Work drafts patches 0030 and 0031](CREATOR-DRAFT-COPY.md) add 12 presentation fields under `dictionary.account.social.workdrafts`, including empty, retry, unconfirmed deletion and action copy. The existing cap, private captions and image ownership remain source-authoritative.
 
 [Wishlist delivery confirmation patches 0034 and 0035](WISHLIST-ADDRESS-CONFIRMATION.md) add three saved-address and recovery labels to the existing Account Studio screens. Delivery data and the selected destination are private Buyer data.
+
+[Published Works patches 0036 and 0037](PUBLISHED-WORKS-SCOPE.md) expose the gallery heading, loading, accessibility and action labels in the existing profile editor. Creator content and permission remain source-owned. The paired Wishlist replacements use the reformatted registries on current main.

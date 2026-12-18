@@ -1,0 +1,49 @@
+Agent 5 current Works and Wishlist candidates 0036 to 0039
+Consumer 4b387474bceba7b500e03d6b2c0249d89d551c04
+Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055
+Commands: dec17/PUBLISHED-WORKS-SCOPE.md and dec17/WISHLIST-ADDRESS-CONFIRMATION.md.
+
+Original unpatched Works component, with unchanged source at the refreshed base
+not ok 1 - A5-PUBLISHED-WORKS-01 uses paired copy with the existing locale and title fallbacks
+not ok 2 - A5-PUBLISHED-WORKS-02 suspends old rows and actions until foreground refresh returns
+not ok 3 - A5-PUBLISHED-WORKS-03 recovers from a failed read with no previous rows or retry actions during reload
+not ok 4 - A5-PUBLISHED-WORKS-04 keeps the existing owner-only boundary and rejects wrong-profile rows
+not ok 5 - A5-PUBLISHED-WORKS-05 rejects unresolved or changed viewer sessions before rendering the gallery
+not ok 6 - A5-PUBLISHED-WORKS-06 discards overlapping results and ignores activity completion after viewer change
+# tests 6
+# pass 0
+# fail 6
+
+Refreshed pair with all four source patches
+    # Subtest: Published Works gallery labels read back only after authorized publication
+    ok 7 - Published Works gallery labels read back only after authorized publication
+ok 7 - A5-PUBLISHED-WORKS-01 uses paired copy with the existing locale and title fallbacks
+ok 8 - A5-PUBLISHED-WORKS-02 suspends old rows and actions until foreground refresh returns
+ok 9 - A5-PUBLISHED-WORKS-03 recovers from a failed read with no previous rows or retry actions during reload
+ok 10 - A5-PUBLISHED-WORKS-04 keeps the existing owner-only boundary and rejects wrong-profile rows
+ok 11 - A5-PUBLISHED-WORKS-05 rejects unresolved or changed viewer sessions before rendering the gallery
+ok 12 - A5-PUBLISHED-WORKS-06 discards overlapping results and ignores activity completion after viewer change
+ok 13 - A5-WISHLIST-ADDRESS-01 confirms exact persisted preference after a lost write response
+ok 14 - A5-WISHLIST-ADDRESS-02 rejects a different setting or an account switch before confirmation
+ok 15 - A5-WISHLIST-ADDRESS-03 preserves the existing complete default and rejects malformed or foreign rows
+ok 16 - A5-WISHLIST-ADDRESS-04 exposes no address to a new viewer and ignores old owner callbacks
+ok 17 - A5-WISHLIST-ADDRESS-05 locks repeated selections and waits for a fresh read before new wishes use the address
+ok 18 - A5-WISHLIST-ADDRESS-06 keeps the add-address handoff scoped and uses managed save notices
+ok 19 - A5-WISHLIST-ADDRESS-07 exposes only the three new presentation fields in the paired Account Studio registries
+# tests 29
+# pass 29
+# fail 0
+
+Adjacent address and Creator session regressions
+# tests 5
+# pass 5
+# fail 0
+
+Agent 4 native fixture with distinct member roles, isolated PostgreSQL
+# tests 6
+# pass 6
+# fail 0
+
+Consumer and Admin typechecks and configured Consumer lint: exit 0.
+
+Both patch pairs apply independently and together. No hosted Supabase work or content publication was performed.
