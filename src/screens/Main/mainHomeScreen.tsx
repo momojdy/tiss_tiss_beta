@@ -117,6 +117,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const entryActive=!preview.enabled&&searchEntry?.scope===searchScope;
   const resultsActive=!preview.enabled&&search?.scope===searchScope;
   const captureActive=capture?.scope===searchScope;
+  const searchResultsBack=useRef<(()=>boolean)|undefined>(undefined);
   const closeSearch=()=>{if(captureActive)setCapture(undefined);else if(resultsActive)setSearch(undefined);else setSearchEntry(undefined);};
   const closeSearchFlow=()=>{setSearch(undefined);setCapture(undefined);setSearchEntry(undefined);};
   const searchProduct=(product:GeneralProduct,kind:'product'|'shop'='product')=>{
@@ -227,11 +228,11 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <Modal transparent visible={unavailableShortcut!==null} animationType="fade" onRequestClose={closeFeatureNotice}>
       {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
-    {entryActive||resultsActive||captureActive?<Modal visible animationType="slide" onRequestClose={closeSearch}>
+    {entryActive||resultsActive||captureActive?<Modal visible animationType="slide" onRequestClose={()=>{if(!captureActive&&resultsActive&&searchResultsBack.current?.())return;closeSearch();}}>
      {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.initialAsset?'selected':'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}
       initialAsset={capture.initialAsset} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}
       onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
-      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded guide={search.guide} query={search.query} marketId={marketId}
+      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}
        offline={offline} scope={scope} onClose={closeSearch} onEditSearch={()=>openSearchEntry(search.query)} onOpen={searchGoodies} onOpenStayz={searchStayz}
        onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
       entryActive&&searchEntry?<HomeSearchEntry key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}

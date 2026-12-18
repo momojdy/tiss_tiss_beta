@@ -14,6 +14,7 @@ import type {GeneralProduct} from '../../../lib/generalCommerce';
 import {readSearchDiscovery,readSearchBoardPage,searchTerms,SEARCH_METRICS,type SearchBoardCursor,type SearchBoardPage,type SearchMetric,type SearchPhoto,type SearchRank} from '../../../lib/homeSearchEntry';
 import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
 import {MAGENTA,F_INTER} from './homeConstants';
+import {GUIDE_DEFAULTS} from '../../../lib/shoppingGuideContent';
 
 const words={
  en:{placeholder:'Search products and more',search:'Search',photo:'Search with a photo',history:'Search history',emptyHistory:'Your recent searches will appear here.',recent:'Discover',noRanks:'No verified ranks yet. Explore recent listings below.',moreListings:'Also explore recent listings',clear:'Clear history',clearPrompt:'Remove text and photo search history from this device?',cancel:'Cancel',remove:'Remove',expand:'Show more',collapse:'Show less',suggested:'You might search',refresh:'Refresh suggestions',hide:'Hide suggestions',show:'Show suggestions',trending:'Trending searches',board:'Wantiss rankings',all:'All',hideBoard:'Hide rankings',showBoard:'Show rankings',failed:'Could not load. Try again.',retry:'Retry',empty:'No ranked products yet.',noSuggestions:'No suggestions available yet.',offline:'Connect to the internet to search.',market:'Choose a shopping country.',typed:'Search suggestions',for:'Search for',more:'Load more',invalid:'Enter a search of up to 96 characters and eight distinct words.',close:'Back',noMatch:'No matching suggestions.',rank:'Rank',guide:'Shopping guide'},
@@ -46,7 +47,7 @@ function RankTile({entry,marketId,onPress,c,rankLabel,recentLabel,shop}:{entry:S
 }
 export function HomeSearchEntry(props:Props){
  const {owner,marketId,offline}=props,{dark}=useMainAppearance(),{locale}=useWantissLanguage(),lang=locale==='fr'?'fr':locale==='ht'?'ht':'en';
- const t=words[lang],metrics=metricNames[lang],c=palette(dark);
+ const t={...words[lang],guide:GUIDE_DEFAULTS[locale].title},metrics=metricNames[lang],c=palette(dark);
  const [query,setQuery]=useState(props.initialQuery),[expanded,setExpanded]=useState(false),[preferences,setPreferences]=useState({suggestions:true,board:true});
  const [department,setDepartment]=useState<string|null>(null),[metric,setMetric]=useState<SearchMetric>('popular');
  const [offset,setOffset]=useState<SearchBoardCursor|null>(null),[rankAttempt,setRankAttempt]=useState(0),[suggestionOffset,setSuggestionOffset]=useState(0),[suggestionAttempt,setSuggestionAttempt]=useState(0);
