@@ -50,7 +50,7 @@ test('migration contains exactly the approved four-level seed, scoped visibility
  assert.doesNotMatch(sql,/update wantiss_import_private.settings/i);
 });
 
-test('all approved seed categories are reachable, correctly typed, and inherit an actual curated image',()=>{
+test('all browsing categories have a unique direct image, while exact product types do not inherit artwork',()=>{
  const sql=read('supabase/migrations/20261218123416_wantiss_general_shared_category_taxonomy.sql');
  const seed=sql.split('insert into wantiss_import_private.general_categories(id,parent_id,name_en,sort_order) values\n')[1].split(';')[0].split('\n');
  const parsed=seed.map(line=>{
@@ -59,11 +59,13 @@ test('all approved seed categories are reachable, correctly typed, and inherit a
   return row(match[1],match[2]==='null'?null:match[2].slice(1,-1),match[3].replaceAll("''","'"),Number(match[4]),true);
  });
  const parents=new Set(parsed.map(n=>n.parent_id));
- const media=read('supabase/migrations/20261218130523_wantiss_general_category_thumbnail_and_health.sql');
+ const seeds=fs.readdirSync('supabase/migrations').filter(p=>p.includes('wantiss_general_distinct_category_art_')||p.includes('wantiss_general_category_thumbnail_and_health'));
+ const media=seeds.map(p=>read('supabase/migrations/'+p)).join('\n');
  const assets=[...media.matchAll(/^\('([^']+)',decode\('([A-Za-z0-9+/=]+)','base64'\)\)[,;]?$/gm)];
- assert.equal(assets.length,50);
+ assert.equal(assets.length,713);
  const curated=new Set(assets.map(x=>x[1]));
- assert.equal(curated.size,50);
+ assert.equal(curated.size,713);
+ const hashes=new Set(assets.map(x=>require('node:crypto').createHash('sha256').update(Buffer.from(x[2],'base64')).digest('hex')));assert.equal(hashes.size,713);
  const jpeg=require('jpeg-js');
  for(const [,id,base64] of assets){
   const bytes=Buffer.from(base64,'base64');
@@ -82,8 +84,8 @@ test('all approved seed categories are reachable, correctly typed, and inherit a
   assert.ok(path.length>=1&&path.length<=4);
   levels[path.length]=(levels[path.length]??0)+1;
   if(node.is_leaf)leaves++;
-  const art=m.exports.nearestCategoryArt(node,index);assert.ok(art,'Missing inherited art: '+node.id);
-  assert.ok(curated.has(art.id));
+  const art=m.exports.directCategoryArt(node);
+  if(node.is_leaf)assert.equal(art,undefined,node.id);else assert.deepEqual(art,{id:node.id,revision:1},node.id);
  }
  assert.equal(index.byId.size,3360);assert.deepEqual(levels,{1:25,2:157,3:531,4:2647});assert.equal(leaves,2647);
  const allFashion=searchGeneralCategories(parsed,'fashion','en',true);
@@ -94,13 +96,16 @@ test('all approved seed categories are reachable, correctly typed, and inherit a
  assert.match(picker,/choices\.slice\(actualPage\*60,\(actualPage\+1\)\*60\)/);
  assert.match(browser,/onPress=\{\(\)=>choose\(group\)\}/);
  assert.match(browser,/thumbnail_revision!=null/);
+ assert.match(browser,/node\.is_leaf&&node\.cover_product_id/);
+ assert.doesNotMatch(read('src/lib/generalCategoryArt.ts'),/nearestCategoryArt|index\.path/);
 });
-test('thumbnail selection uses exact nearest ancestor and revision, with accent-insensitive multilingual search',()=>{
+test('thumbnail selection uses category\'s own ID and revision, with accent-insensitive multilingual search',()=>{
  const artRows=rows.map(x=>({...x,thumbnail_revision:x.id==='department'?1:x.id==='family'?7:null}));
  const index=taxonomyIndex(artRows);
- assert.deepEqual(m.exports.nearestCategoryArt(index.byId.get('crossbody'),index),{id:'family',revision:7});
+ assert.deepEqual(m.exports.directCategoryArt(index.byId.get('crossbody')),undefined);
+ assert.deepEqual(m.exports.directCategoryArt(index.byId.get('family')),{id:'family',revision:7});
  assert.equal(m.exports.artKey({id:'family',revision:7}),'family:7');
- assert.equal(m.exports.nearestCategoryArt(index.byId.get('shoe'),index),undefined);
+ assert.equal(m.exports.directCategoryArt(index.byId.get('shoe')),undefined);
  const multilingual=[{...rows[0],name_fr:'Sacs à main'}];
  assert.equal(searchGeneralCategories(multilingual,'sacs a main','en')[0].id,'department');
 });

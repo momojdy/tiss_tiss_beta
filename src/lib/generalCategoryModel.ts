@@ -37,7 +37,4 @@ export type ArtRef={id:string;revision:number};
 export function directCategoryArt(node:GeneralCategory):ArtRef|undefined{
  return node.thumbnail_revision!=null?{id:node.id,revision:node.thumbnail_revision}:undefined;
 }
-export function nearestCategoryArt(node:GeneralCategory,index:ReturnType<typeof taxonomyIndex>):ArtRef|undefined{
- return index.path(node.id).reverse().map(directCategoryArt).find(Boolean);
-}
 export function artKey(ref:ArtRef){return ref.id+':'+ref.revision;}

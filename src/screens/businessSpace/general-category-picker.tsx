@@ -15,7 +15,7 @@ export function GeneralCategoryPicker({data,value,legacyLabel,editable,ownerId,o
  const choices=useMemo(()=>query.trim()?searchGeneralCategories(data.rows??[],query,locale,true):data.index.children.get(parent)??[],[query,data.rows,data.index,parent,locale]);
  const actualPage=Math.min(page,Math.max(0,Math.ceil(choices.length/60)-1));
  const shown=choices.slice(actualPage*60,(actualPage+1)*60);
- const art=useGeneralCategoryArt(open?shown:selected?[selected]:[],data.index,ownerId);
+ const art=useGeneralCategoryArt(open?shown:selected?[selected]:[],ownerId);
  const changeQuery=(value:string)=>{setQuery(value);setPage(0);};
  const choose=(node:GeneralCategory)=>{
   if(node.is_leaf){onChange(node);setOpen(false);changeQuery('');setParent(null);}

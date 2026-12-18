@@ -1,10 +1,9 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {supabase} from './supabase';
-import {artKey,nearestCategoryArt,type ArtRef,type GeneralCategory,type taxonomyIndex} from './generalCategoryModel';
-type Indexed=ReturnType<typeof taxonomyIndex>;
+import {artKey,directCategoryArt,type ArtRef,type GeneralCategory} from './generalCategoryModel';
 type ArtRow={id:string;revision:number;jpeg:string};
-export function useGeneralCategoryArt(nodes:readonly GeneralCategory[],index:Indexed,owner:string){
- const refs=useMemo(()=>Array.from(new Map(nodes.flatMap(node=>{const ref=nearestCategoryArt(node,index);return ref?[[artKey(ref),ref] as const]:[];})).values()),[nodes,index]);
+export function useGeneralCategoryArt(nodes:readonly GeneralCategory[],owner:string){
+ const refs=useMemo(()=>Array.from(new Map(nodes.flatMap(node=>{const ref=directCategoryArt(node);return ref?[[artKey(ref),ref] as const]:[];})).values()),[nodes]);
  const key=JSON.stringify(refs);
  const [snapshot,setSnapshot]=useState<{owner:string;items:Record<string,string>;failed:string}>({owner,items:{},failed:''});
  const [attempt,setAttempt]=useState(0);
@@ -35,5 +34,5 @@ export function useGeneralCategoryArt(nodes:readonly GeneralCategory[],index:Ind
   return()=>{live=false;controller.abort();};
  },[key,owner,attempt]);
  const items=snapshot.owner===owner?snapshot.items:{};
- return {uri:(node:GeneralCategory)=>{const selected=nearestCategoryArt(node,index);return selected?items[artKey(selected)]:undefined;},failed:snapshot.owner===owner&&snapshot.failed===key,retry:()=>setAttempt(n=>n+1)};
+ return {uri:(node:GeneralCategory)=>{const selected=directCategoryArt(node);return selected?items[artKey(selected)]:undefined;},failed:snapshot.owner===owner&&snapshot.failed===key,retry:()=>setAttempt(n=>n+1)};
 }

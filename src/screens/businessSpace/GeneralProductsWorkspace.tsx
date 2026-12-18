@@ -13,7 +13,7 @@ import {moveGeneralPhoto} from './generalPhotoOrder';
 import {taxonomyToken,useGeneralCategories} from '../../lib/generalCategories';
 import {GeneralCategoryPicker} from './general-category-picker';
 import {downloadGeneralPhoto} from './generalPhotoDownload';
-import {addMarkets,extrasFor,listingIssues,photoPlan} from './generalDraftReadiness';
+import {extrasFor,listingIssues,photoPlan} from './generalDraftReadiness';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
@@ -119,60 +119,87 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
   <View style={s.row}><Text style={[s.mut,s.g]}>{categoryWork?'Products needing a specific category':'All products'}</Text><Btn small kind="text" label={categoryWork?'Show all':'Needs category'} disabled={busy||drafts.l} onPress={()=>{setCategoryWork(v=>!v);setPage(0);setFilter('All');setQuery('');}}/></View>
   <Field value={query} onChangeText={setQuery} placeholder="Search this page of products" accessibilityLabel="Search this page of products" autoCorrect={false}/>
   <Chips value={filter} onChange={setFilter} items={['All',...Array.from(new Set(all.map(d=>d.status)))].map(k=>({k,l:k==='All'?k:k.replaceAll('_',' ')}))}/>
-  <BulkDraftCountries key={app.userId+b+page+filter+query+String(categoryWork)} rows={shown} refresh={drafts.reload}/>
+  <BulkDraftCountries key={app.userId+b} rows={shown} refresh={drafts.reload}/>
   {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row left={<DraftCover url={covers[d.id]}/>} title={d.title||'Untitled product'} titleLines={2} sub={categoryWork?(d.category||'Unclassified')+' · '+(d.taxonomy_category_id?'Choose specific type':'No category assignment'):(d.platform??'Manual')} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
   <View style={[s.row,{justifyContent:'space-between'}]}><Btn small kind="text" label="Previous" disabled={busy||drafts.l||page===0} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p-1);}}/><Text style={s.mut}>Page {page+1}</Text><Btn small kind="text" label="Next" disabled={busy||drafts.l||all.length!==30} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p+1);}}/></View>
   {open?<DraftEditor key={b+open} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
  </>;
 }
+// Selection persists while paging/searching within a single merchant. Each
+// product is published in a separate server transaction with its exact countries.
+const BATCH_LIMIT=100;
+const publishable=(d:Summary)=>['draft','submitted','approved'].includes(d.status);
 function BulkDraftCountries({rows,refresh}:{rows:Summary[];refresh:()=>Promise<void>}){
  const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
- const [open,setOpen]=useState(false),[busy,setBusy]=useState(false);
- const [ids,setIds]=useState<string[]>([]),[picks,setPicks]=useState<string[]>([]),[result,setResult]=useState('');
+ const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[selected,setSelected]=useState<Summary[]>([]);
+ const [picks,setPicks]=useState<string[]>([]),[result,setResult]=useState('');
+ const [checked,setChecked]=useState<Record<string,Draft>>({});
  const lock=useRef(false);
  const choices=useQ(()=>open?rpc<{id:string;name:string}[]>('wantiss_general_markets',{}):Promise.resolve([]),[open,app.userId,b]);
- const drafts=rows.filter(row=>row.status==='draft');
- const selected=drafts.filter(row=>ids.includes(row.id));
- const apply=async()=>{
-  if(lock.current||!selected.length||!picks.length)return;
-  lock.current=true;setBusy(true);
-  const failures:string[]=[],retry:string[]=[];
+ const drafts=rows.filter(publishable);
+ const selectedIds=new Set(selected.map(d=>d.id));
+ const selectedOnPage=drafts.length>0&&drafts.every(d=>selectedIds.has(d.id));
+ const changeSelection=(next:Summary[])=>{setSelected(next.slice(0,BATCH_LIMIT));setChecked({});setPicks([]);setResult('');};
+ const context=(id:string)=>({p_business_id:b,p_draft_id:id});
+ const read=async(item:Summary)=>rpc<Draft>('wantiss_general_get_draft',context(item.id));
+ const review=async()=>{
+  if(lock.current||!selected.length)return;
+  lock.current=true;setBusy(true);setResult('');
+  const next:Record<string,Draft>={},failures:string[]=[];
   try{
    for(const [i,item] of selected.entries()){
-    setResult('Checking draft '+(i+1)+' of '+selected.length);
-    try{
-     const context={p_business_id:b,p_draft_id:item.id};
-     const current=await rpc<Draft>('wantiss_general_get_draft',context);
-     if(current.status!=='draft'||current.revision!==item.revision)throw Error('GENERAL_REVISION_CONFLICT');
-     const markets=current.listing_markets??[];
-     const extra=addMarkets(markets,picks);
-     if(picks.some(id=>!markets.some(m=>m.id===id&&m.selected)))
-      await rpc('wantiss_general_set_listing_markets',{...context,p_revision:current.revision,p_market_ids:extra});
-    }catch(e){failures.push(item.title+' — '+human(e));retry.push(item.id);}
+    setResult('Checking product '+(i+1)+' of '+selected.length+'…');
+    try{const d=await read(item);if(!publishable(d)||d.revision!==item.revision)throw Error('GENERAL_REVISION_CONFLICT');next[d.id]=d;}
+    catch(e){failures.push((item.title||'Untitled product')+' — '+human(e));}
    }
-   setIds(retry);
-   setResult(['Markets confirmed for '+(selected.length-retry.length)+' of '+selected.length+' drafts.',...failures].join('\n'));
+   setChecked(next);
+   setPicks(old=>[...new Set([...old,...Object.values(next).flatMap(d=>(d.listing_markets??[]).filter(m=>m.selected).map(m=>m.id))])]);
+   setResult(failures.join('\n'));
+  }finally{lock.current=false;setBusy(false);}
+ };
+ const problems=(d:Draft)=>{
+  const msgs:string[]=[];
+  if(!d.market_id||!picks.includes(d.market_id))msgs.push('Include the primary country or change it in the product editor.');
+  if(d.status!=='approved'&&!d.merchant_direct_publication)msgs.push('Product must be approved before publishing.');
+  if(!d.publication_enabled||picks.some(id=>!(d.listing_markets??[]).some(m=>m.id===id&&m.publication_enabled)))msgs.push('Publication access is missing for one or more selected countries.');
+  if(d.pending_photos)msgs.push('Photo uploads still pending.');
+  if(!d.rights_confirmed||!d.title.trim()||!d.description.trim()||!d.category||!d.currency||!d.price_minor||(d.sku_rows.length?d.sku_rows.some(x=>!x.price_minor||x.stock==null):d.stock==null))msgs.push('Complete saved product details, prices, inventory and photo rights.');
+  if(d.source_mode==='staged_apify'&&Array.isArray(d.source_facts?.skus)&&d.source_facts.skus.some(x=>supplierPreviewUrl(x?.image_url)&&!d.stored_sources?.[x.image_url]))msgs.push('Missing supplier variant photos. Open Photos to recover them.');
+  return msgs;
+ };
+ const ready=selected.filter(d=>checked[d.id]&&problems(checked[d.id]).length===0);
+ const apply=async()=>{
+  if(lock.current||ready.length!==selected.length||!ready.length||!picks.length)return;
+  lock.current=true;setBusy(true);const failures:string[]=[],retry:Summary[]=[];
+  try{
+   for(const [i,item] of ready.entries()){
+    setResult('Publishing '+(i+1)+' of '+ready.length+'…');
+    try{await rpc<string>('wantiss_general_publish_to_markets',{...context(item.id),p_revision:checked[item.id].revision,p_market_ids:picks});}
+    catch(e){failures.push((item.title||'Untitled product')+' — '+human(e));retry.push(item);}
+   }
+   setSelected(retry);setChecked({});if(!retry.length)setPicks([]);
+   setResult(['Published '+(ready.length-retry.length)+' of '+ready.length+' products.',...failures].join('\n'));
    await refresh();
   }finally{lock.current=false;setBusy(false);}
  };
- const option=(id:string,name:string,list:string[],set:(next:string[])=>void)=>{
-  const checked=list.includes(id);
-  return <Pressable key={id} style={[s.row,{minHeight:44}]} disabled={busy} accessibilityRole="checkbox"
-    accessibilityState={{checked,disabled:busy}} onPress={()=>set(checked?list.filter(x=>x!==id):[...list,id])}>
-   <Icon name={checked?'checkbox-marked-outline':'checkbox-blank-outline'} color={checked?t.blue:t.mute}/>
-   <Text style={[s.g,s.rt]}>{name}</Text>
-  </Pressable>;
- };
- if(!drafts.length&&!open)return null;
+ const confirm=()=>Alert.alert('Publish selected products?','Publish '+ready.length+' products in exactly the '+picks.length+' selected countries. Existing unselected additional countries will not be included. Inventory remains shared.',[{text:'Cancel',style:'cancel'},{text:'Publish all',onPress:()=>void apply()}]);
+ const option=(id:string,name:string,active:boolean,toggle:()=>void,disabled=false)=><Pressable key={id} style={[s.row,{minHeight:44}]} disabled={busy||disabled} accessibilityRole="checkbox" accessibilityState={{checked:active,disabled:busy||disabled}} onPress={toggle}>
+  <Icon name={active?'checkbox-marked-outline':'checkbox-blank-outline'} color={active?t.blue:t.mute}/><Text style={[s.g,s.rt]}>{name}</Text>
+ </Pressable>;
+ if(!drafts.length&&!open&&!selected.length)return null;
  return <>
-  <Row title="Add countries to drafts" sub="Keep existing markets and shared inventory" right={<Icon name={open?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>{if(!busy)setOpen(v=>!v);}}/>
-  {open?<View style={{gap:6}}>
-   <Text style={s.mut}>Choose countries to add. Each draft must already have a primary market. This does not publish products.</Text>
-   {choices.e?<ErrBox e={choices.e} retry={choices.reload}/>:choices.d?.map(m=>option(m.id,m.name,picks,setPicks))}
-   <Btn small kind="soft" label={selected.length===drafts.length?'Clear selection':'Select all drafts on this page'} disabled={busy}
-    onPress={()=>setIds(selected.length===drafts.length?[]:drafts.map(d=>d.id))}/>
-   {drafts.map(d=>option(d.id,d.title,ids,setIds))}
-   <Btn label={'Add countries to '+selected.length+' drafts'} disabled={busy||!selected.length||!picks.length||!!choices.e||choices.l} onPress={apply}/>
+  <Row title="Batch publish" sub={selected.length?selected.length+' products selected':'Select multiple products and selling countries'} right={<Icon name={open?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>{if(!busy)setOpen(v=>!v);}}/>
+  {open?<View style={{gap:6,paddingBottom:12}}>
+   <Text style={s.mut}>Select up to {BATCH_LIMIT} unpublished products across pages. Your existing review and publication permissions still apply.</Text>
+   <View style={[s.row,{flexWrap:'wrap'}]}><Btn small kind="soft" label={selectedOnPage?'Deselect this page':'Select this page'} disabled={busy||!drafts.length} onPress={()=>changeSelection(selectedOnPage?selected.filter(d=>!drafts.some(x=>x.id===d.id)):[...selected,...drafts.filter(d=>!selectedIds.has(d.id))])}/><Btn small kind="text" label="Clear all" disabled={busy||!selected.length} onPress={()=>changeSelection([])}/></View>
+   {drafts.map(d=>option(d.id,d.title||'Untitled product',selectedIds.has(d.id),()=>changeSelection(selectedIds.has(d.id)?selected.filter(x=>x.id!==d.id):[...selected,d]),!selectedIds.has(d.id)&&selected.length>=BATCH_LIMIT))}
+   <Btn kind="soft" label={'Check '+selected.length+' selected products'} disabled={busy||!selected.length} onPress={()=>void review()}/>
+   {choices.e?<ErrBox e={choices.e} retry={choices.reload}/>:null}
+   {Object.keys(checked).length>0?<><Text style={s.rt}>Selling countries</Text><Text style={s.mut}>Each selected product's existing primary country must be included. Change it in the product editor if necessary. Only the checked countries will be selected.</Text>
+    {choices.d?.map(m=>option(m.id,m.name,picks.includes(m.id),()=>setPicks(old=>old.includes(m.id)?old.filter(x=>x!==m.id):[...old,m.id])))}
+    {selected.map(d=>{const current=checked[d.id];const issues=current?problems(current):['Refresh the selection and check again.'];const unavailable=current?.listing_markets?.filter(m=>picks.includes(m.id)&&!m.delivery_configured&&!m.is_primary)??[];return <View key={d.id} style={{paddingVertical:6}}><Text style={s.rt}>{d.title||'Untitled product'}</Text>{issues.length?issues.map(msg=><Text key={msg} style={{color:t.bad}}>{msg}</Text>):<Text style={{color:t.good}}>Ready for server validation</Text>}{unavailable.length?<Text style={s.mut}>Delivery not configured: {unavailable.map(m=>m.name).join(', ')}. Storefront visibility may be limited until delivery is configured.</Text>:null}{issues.length?<Btn small kind="text" label="Remove from batch" disabled={busy} onPress={()=>{setSelected(old=>old.filter(x=>x.id!==d.id));}}/>:null}</View>;})}
+    <Btn label={'Publish '+selected.length+' products in '+picks.length+' countries'} disabled={busy||!selected.length||!picks.length||ready.length!==selected.length||choices.l||!!choices.e} onPress={confirm}/>
+   </>:null}
    {result?<Text accessibilityLiveRegion="polite" style={s.mut}>{result}</Text>:null}
   </View>:null}
  </>;

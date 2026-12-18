@@ -24,10 +24,10 @@ function Cover({marketId,id,color,fallback}:{marketId:string;id:string;color:str
  return cover?.url&&cover.url!==failed?<Image source={{uri:cover.url}} contentFit="contain" onError={()=>setFailed(cover.url??undefined)} style={{width:'100%',height:'100%'}}/>:<Artwork uri={fallback} color={color}/>;
 }
 function TileImage({node,marketId,uri,color}:{node:GeneralCategory;marketId:string;uri?:string;color:string}){
- // Custom and exact curated artwork take precedence; otherwise use actual market-visible
- // product art, then inherited category illustration. Never create a product from artwork.
+ // A browsing category owns its image. Product types may show a real
+ // market-visible product directly classified in that type, never an ancestor's art.
  if(uri&&node.thumbnail_revision!=null)return <Artwork uri={uri} color={color}/>;
- return node.cover_product_id?<Cover marketId={marketId} id={node.cover_product_id} color={color} fallback={uri}/>:<Artwork uri={uri} color={color}/>;
+ return node.is_leaf&&node.cover_product_id?<Cover marketId={marketId} id={node.cover_product_id} color={color}/>:<Artwork uri={uri} color={color}/>;
 }
 export function GeneralCategoryBrowser({marketId,ownerId,dark,onBack,onCart,onResults}:{marketId:string;ownerId:string;dark:boolean;onBack:()=>void;onCart?:()=>void;onResults:(node:GeneralCategory)=>void}){
  const data=useGeneralCategories(marketId,ownerId),{locale}=useWantissLanguage(),c=copy[locale as keyof typeof copy]??copy.en;
@@ -41,7 +41,7 @@ export function GeneralCategoryBrowser({marketId,ownerId,dark,onBack,onCart,onRe
  const page=Math.min(searchPage,Math.max(0,Math.ceil(results.length/80)-1));
  const shown=results.slice(page*80,(page+1)*80);
  const visibleNodes=query.trim()?shown:[...roots,...(selected?[selected]:[]),...children,...(selected?.id===root?.id?children.flatMap(group=>data.index.children.get(group.id)??[]):[])];
- const art=useGeneralCategoryArt(visibleNodes,data.index,ownerId);
+ const art=useGeneralCategoryArt(visibleNodes,ownerId);
  const updateQuery=(value:string)=>{setQuery(value);setSearchPage(0);};
  const choose=(n:GeneralCategory)=>{if(n.is_leaf){onResults(n);return;}const path=data.index.path(n.id);setRootId(path[0]?.id);setNodeId(n.id);updateQuery('');};
  const button=(n:GeneralCategory)=><Pressable key={n.id} accessibilityRole="button" onPress={()=>choose(n)} style={{width:'33.333%',alignItems:'center',padding:4,gap:4}}>
