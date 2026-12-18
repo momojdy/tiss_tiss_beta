@@ -8,10 +8,11 @@ import {CartAction,CartAddressSheet,CartButton,CartCheck,CartEmpty,CartHeader,Ca
 import {useCartWorkspaceTheme,type HostNavigation} from './discovery/PreviewCartWorkspaceScreen';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {useCover} from './GeneralProductPresentation';
+import {GeneralCartFulfillment} from './GeneralFulfillmentPreview';
 import {chosenDemoAddress,type DemoDelivery} from './discovery/previewProductDisclosureModel';
 
 type CartLine=GeneralCartItem & {product?:GeneralProduct};
-type Sheet='filter'|'compare'|'groups'|'again'|'terms'|'amount'|'remove'|'cleanup'|'address';
+type Sheet='filter'|'compare'|'groups'|'again'|'terms'|'amount'|'remove'|'cleanup'|'address'|'fulfillment';
 type Props={
  marketId:string;items:readonly GeneralCartItem[];busy:boolean;canEdit:boolean;checkoutEnabled:boolean;error:string;
  onChange:(changes:GeneralCartChange[])=>Promise<void>;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;
@@ -34,6 +35,7 @@ export function GeneralCartWorkspace(props:Props){
  const ids=useMemo(()=>[...new Set(items.map(item=>item.product_id))].sort().join(';'),[items]);
  const [products,setProducts]=useState(new Map<string,GeneralProduct>());
  const [sheet,setSheet]=useState<Sheet>();
+ const [returnToFulfillment,setReturnToFulfillment]=useState(false);
  const [manage,setManage]=useState(false);
  const [picked,setPicked]=useState<string[]>([]);
  const [quick,setQuick]=useState<'offers'|'drops'|undefined>();
@@ -72,10 +74,10 @@ export function GeneralCartWorkspace(props:Props){
  const leaveManage=()=>{setManage(false);setPicked([]);};
  const back=useCallback(()=>{
   if(sheet==='address'&&addressBack.current){addressBack.current();return true;}
-  if(sheet){setSheet(undefined);return true;}
+  if(sheet){setSheet(sheet==='address'&&returnToFulfillment?'fulfillment':undefined);setReturnToFulfillment(false);return true;}
   if(manage){leaveManage();return true;}
   return false;
- },[manage,sheet]);
+ },[manage,sheet,returnToFulfillment]);
  usePreviewOverlayBack(back);
  const perform=(changes:GeneralCartChange[],done?:()=>void)=>{
   if(!canEdit||busy||!changes.length)return;
@@ -97,7 +99,7 @@ export function GeneralCartWorkspace(props:Props){
    .then(()=>remove(chosen)).catch(()=>setLocalError('Could not save these products. Try again.'))
    .finally(()=>setSaving(false));
  };
- const hasCheckout=selected.some(row=>row.checkout_eligible!==false);
+ const hasCheckout=selected.length>0&&selected.every(row=>row.checkout_eligible!==false);
  const alerts=localError||props.error;
  return <View style={u.screen} testID="general-cart-workspace">
   <View style={u.screen} aria-hidden={!!sheet} accessibilityElementsHidden={!!sheet} importantForAccessibility={sheet?'no-hide-descendants':'auto'}>
@@ -192,11 +194,12 @@ export function GeneralCartWorkspace(props:Props){
       <Pressable accessibilityRole="button" accessibilityLabel="View selected total" onPress={()=>show('amount')} style={s.footerTotal}>
        <CartText style={u.hint}>Selected subtotal</CartText><CartText style={u.price} lines={2}>{[...totals].map(([currency,value])=>generalMoney(value,currency)).join(' · ')||'—'}</CartText>
       </Pressable>
-      <CartButton testID="general-cart-checkout" label={'Checkout ('+selected.reduce((n,row)=>n+row.quantity,0)+')'}
-       disabled={!checkoutEnabled||!hasCheckout||busy||!canEdit} onPress={props.onCheckout}/>
+      <CartButton testID="general-cart-checkout" label={(checkoutEnabled&&hasCheckout?'Checkout':'Review order')+' ('+selected.reduce((n,row)=>n+row.quantity,0)+')'}
+       disabled={!selected.length||busy} onPress={props.onCheckout}/>
      </>}
     </View>
-    {!checkoutEnabled&&!manage?<CartText style={[u.hint,{paddingHorizontal:10}]}>Checkout is currently unavailable.</CartText>:null}
+    {!manage&&selected.length>0?<CartAction label="Check delivery & pickup" onPress={()=>show('fulfillment')}/>:null}
+    {!checkoutEnabled&&!manage?<CartText style={[u.hint,{paddingHorizontal:10}]}>Payments are unavailable. You can still review your cart and fulfillment.</CartText>:null}
     <View style={{paddingTop:5,paddingBottom:BOTTOM_NAV_GAP,backgroundColor:dark?'#221C27':'#F8F5F7'}}>
      <WantissBottomDock activeTab="cart" cartCount={items.reduce((n,item)=>n+item.quantity,0)} {...props.host?.dockIndicators}
       onHomePress={()=>{onHome();props.host?.onHome?.();}} onShowcasePress={props.onShowcase}
@@ -205,12 +208,13 @@ export function GeneralCartWorkspace(props:Props){
     </View>
    </View>
   </View>
-  {sheet==='address'?<CartAddressSheet delivery={props.delivery} onChange={props.onDelivery} onClose={()=>setSheet(undefined)} backRef={addressBack}/>:
-   sheet?<CartSheet title={{filter:'Filter',compare:'Compare products',groups:'Cart groups',again:'Buy again',terms:'Returns',amount:'Price details',remove:'Remove items?',cleanup:'Batch cleanup'}[sheet]}
+  {sheet==='address'?<CartAddressSheet delivery={props.delivery} onChange={props.onDelivery} onClose={()=>{setSheet(returnToFulfillment?'fulfillment':undefined);setReturnToFulfillment(false);}} backRef={addressBack}/>:
+   sheet?<CartSheet title={{filter:'Filter',compare:'Compare products',groups:'Cart groups',again:'Buy again',terms:'Returns',amount:'Price details',remove:'Remove items?',cleanup:'Batch cleanup',fulfillment:'Delivery & pickup'}[sheet]}
    onClose={()=>setSheet(undefined)} footer={
     sheet==='remove'?<CartButton label={'Delete ('+chosen.length+')'} danger disabled={!chosen.length||busy||!canEdit} onPress={()=>remove(chosen)}/>:
     sheet==='cleanup'?<CartButton label="Select unavailable items" disabled={!rows.some(row=>!row.available)} onPress={()=>{setManage(true);setPicked(rows.filter(row=>!row.available).map(row=>row.sku_id));setSheet(undefined);}}/>:
     sheet==='groups'?<CartButton label="Create group" disabled={!newGroup.trim()||!selected.length} onPress={()=>{const name=newGroup.trim();setGroups(previous=>({...previous,[name]:selected.map(row=>row.sku_id)}));setGroup(name);setNewGroup('');setSheet(undefined);}}/>:undefined}>
+   {sheet==='fulfillment'?<GeneralCartFulfillment marketId={marketId} rows={selected} addressId={props.delivery.selectedId} onAddress={()=>{setReturnToFulfillment(true);setSheet('address');}}/>:null}
    {sheet==='filter'?['',...new Set(rows.flatMap(row=>row.product?[row.product.category]:[]))].map(name=><CartAction key={name} label={name||'All categories'} accent={category===name} onPress={()=>{setCategory(name);setSheet(undefined);}}/>):null}
    {sheet==='groups'?<><CartAction label="All items" onPress={()=>{setGroup('');setSheet(undefined);}}/>{Object.entries(groups).map(([name,skuIds])=><View key={name} style={u.between}>
     <CartAction label={name+' ('+rows.filter(row=>skuIds.includes(row.sku_id)).length+')'} onPress={()=>{setGroup(name);setSheet(undefined);}}/>

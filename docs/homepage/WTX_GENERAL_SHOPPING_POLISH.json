@@ -1,9 +1,9 @@
 {
-  "decision": "2026-12-18: founder-requested General grouped variation selection. Live-only render bindings preserve the shopping design preview, SKU and payment safeguards.",
+  "decision": "2026-12-18: founder-requested General grouped variation selection. Live-only render bindings preserve the shopping design preview, SKU and payment safeguards. Follow-up: founder-requested visual search and non-payment shopping review.",
   "files": {
     "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
       "before": "28e1502fb28de07425f64b9ee91c69b0b90da4a3",
-      "after": "b11df46fbc52d5c8ff76d241a49b96327e3712ef",
+      "after": "8e073855242d21f7faa2ae6c84d81a1c7ec27f54",
       "reverseEdits": [
         [
           3474,
@@ -21,17 +21,32 @@
           ""
         ],
         [
-          71345,
+          59371,
+          620,
+          "            <Pressable testID=\"preview-product-add\" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole=\"button\" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>\n            <Pressable testID=\"preview-product-buy\" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole=\"button\" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>\n"
+        ],
+        [
+          67751,
+          181,
+          "            <Pressable testID=\"preview-gallery-add\" accessibilityRole=\"button\" accessibilityLabel=\"Add to cart from gallery\" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}\n"
+        ],
+        [
+          68138,
+          177,
+          "            <Pressable testID=\"preview-gallery-buy\" accessibilityRole=\"button\" accessibilityLabel=\"Buy now from gallery\" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}\n"
+        ],
+        [
+          71249,
           436,
           "        footer={sheet === 'options' ? <Pressable testID=\"preview-product-confirm-selection\" accessibilityRole=\"button\" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>\n"
         ],
         [
-          71815,
+          71719,
           698,
           "          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit=\"cover\" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?formatShoppingPrice(product,variant?.price??product.price):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>\n          {catalogue?.variants.length?<View style={styles.optionGroup}>\n"
         ],
         [
-          74269,
+          74173,
           1170,
           "          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99</Copy></View><View style={styles.stepper}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Decrease quantity\" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name=\"remove\" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion=\"polite\" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Increase quantity\" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name=\"add\" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>\n"
         ]
@@ -39,7 +54,7 @@
     },
     "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": {
       "before": "4bf79b15379a292e0c35cdf20ab3917ad7067c18",
-      "after": "db5f8e6d908ee96bd71eeeb8fa888dce7b93d0a5",
+      "after": "ea0be36c1ddeda542395ed84063b9f893649f1d0",
       "reverseEdits": [
         [
           5325,
@@ -80,6 +95,11 @@
           27061,
           147,
           "       <View style={s.sectionRow}><Copy style={s.hint}>Items after discounts</Copy><Copy>{money(itemsCents)}</Copy></View></>:<>\n"
+        ],
+        [
+          31164,
+          765,
+          "     <View style={s.footer}>{checkoutUnavailable?<Copy style={s.footerNote}>Checkout is currently unavailable. No order has been placed.</Copy>:null}{catalogue&&notice?<Copy style={s.notice}>{notice}</Copy>:null}<Button testID=\"preview-purchase-continue\" label={checkoutUnavailable?'Checkout unavailable':saving?'Saving…':catalogue?.purchaseReview?'Continue to checkout':catalogue?.editing?'Save changes':cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={checkoutUnavailable||quoting||quantity===0||!!catalogue&&(!canSave||saving)||(!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>\n"
         ]
       ]
     },
@@ -126,6 +146,99 @@
           6184,
           216,
           "  <Action testID=\"preview-store-quick-add\" label={saving?'Adding…':'Add to cart'} primary disabled={saving||!!variants&&(!variant?.available||selection.quantity>max)} onPress={()=>void submit()}/>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "1405d6103cb025ba1809c65b781136640aad6ab1",
+      "after": "da145ebc7c87dbca9fe48354604d6bff552f481e",
+      "reverseEdits": [
+        [
+          291,
+          223,
+          ""
+        ],
+        [
+          1178,
+          176,
+          "type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void};\n"
+        ],
+        [
+          1355,
+          95,
+          "export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen}:Props){\n"
+        ],
+        [
+          1748,
+          115,
+          ""
+        ],
+        [
+          3128,
+          117,
+          "      else setNotice(mode==='scan'?'No eligible listing matches this code.':'No eligible listing matches this photo.');\n"
+        ],
+        [
+          3494,
+          114,
+          "    lock.current=true;setBusy(true);setNotice('');setFound(undefined);\n"
+        ],
+        [
+          5020,
+          957,
+          "      const signature=await listingPhotoSignature(uri);\n      if(alive.current)await lookup({mode:'image',value:signature});\n"
+        ],
+        [
+          7681,
+          831,
+          "      {found?<ScrollView style={{flex:1}}><GoodiesDiscoveryCards dark={dark} entries={found.page.entries} copy={copy}\n"
+        ],
+        [
+          8755,
+          48,
+          "        }:undefined}/></ScrollView>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
+      "before": "03448e4c2d6292ba42b6f8ceda76affca563045a",
+      "after": "cac6ae1b847d5c1a9e538e58c84db774950acaf8",
+      "reverseEdits": [
+        [
+          642,
+          90,
+          "  load: (photoIndex:number) => Promise<PreviewProduct[]>;\n"
+        ],
+        [
+          1943,
+          56,
+          ""
+        ],
+        [
+          2090,
+          231,
+          "    setPending(true);setFailed(false);setLive([]);\n    load(selectedPhoto).then(items=>{if(current)setLive(items);}).catch(()=>{if(current)setFailed(true);})\n"
+        ],
+        [
+          7019,
+          173,
+          "      {catalogue?<Text style={s.gallerySourceNote}>Visually similar product photos</Text>:null}\n"
+        ],
+        [
+          10338,
+          185,
+          "        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>No matching products.</Text> : null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "78937457c8510380d8a148ba56f6451185bcff7d",
+      "after": "f9f79a6df30e2ca3067128cb267f9d3255db7c55",
+      "reverseEdits": [
+        [
+          19543,
+          179,
+          "      onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}\n"
         ]
       ]
     }

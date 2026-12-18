@@ -8,7 +8,7 @@ import {PreviewImage} from './PreviewPrimitives';
 import {formatShoppingPrice, type PreviewProduct} from './previewTypes';
 
 export type CatalogueSimilarBindings = {
-  load: (photoIndex:number) => Promise<PreviewProduct[]>;
+  load: (photoIndex:number) => Promise<{products:PreviewProduct[];indexPending:boolean}>;
   cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
   onProduct: (id:string)=>void;
 };
@@ -32,12 +32,13 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   const [tab, setTab] = useState<'similar' | 'sellers'>('similar');
   const [live,setLive]=useState<PreviewProduct[]>([]);
   const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+  const [indexPending,setIndexPending]=useState(false);
   const load=catalogue?.load;
   useEffect(()=>{
     if(!load)return;
     let current=true;
-    setPending(true);setFailed(false);setLive([]);
-    load(selectedPhoto).then(items=>{if(current)setLive(items);}).catch(()=>{if(current)setFailed(true);})
+    setPending(true);setFailed(false);setLive([]);setIndexPending(false);
+    load(selectedPhoto).then(result=>{if(current){setLive(result.products);setIndexPending(result.indexPending);}}).catch(()=>{if(current)setFailed(true);})
       .finally(()=>{if(current)setPending(false);});
     return()=>{current=false;};
   },[load,attempt,selectedPhoto]);
@@ -98,7 +99,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           </View>
         </View>
       </> : null}
-      {catalogue?<Text style={s.gallerySourceNote}>Visually similar product photos</Text>:null}
+      {catalogue?<Text style={s.gallerySourceNote}>{indexPending?'Visually similar photos · catalogue indexing in progress':'Visually similar product photos'}</Text>:null}
       <View style={s.tabs}>
         <Pressable testID="preview-screenshot-similar" accessibilityRole="button"
           accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}
@@ -131,7 +132,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
         nestedScrollEnabled showsVerticalScrollIndicator={false}>
         {catalogue&&pending?<ActivityIndicator color="#BF008E" style={{width:'100%',marginTop:24}}/>:null}
         {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}
-        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>No matching products.</Text> : null}
+        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{indexPending?'No matching photos indexed yet. Try again later.':'No matching products.'}</Text> : null}
         {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
           onPress={() => catalogue?catalogue.onProduct(item.id):onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>

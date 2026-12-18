@@ -186,7 +186,8 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}
       onOpenGeneral={addressBookOwner?product=>{setSearch(undefined);openGeneral({kind:'product',product});}:undefined}/>:null}
     {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}
-      onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
+      onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}
+      onOpenGeneral={addressBookOwner?product=>openGeneral({kind:'product',product}):undefined}/>:null}
     </>}
     <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}/>
     </ProfilePreviewProvider></HomeCtx.Provider>}

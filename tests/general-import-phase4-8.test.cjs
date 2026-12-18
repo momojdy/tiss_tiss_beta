@@ -129,7 +129,7 @@ test('General arrivals opens details and Add to cart uses the preview sheet with
  assert.match(adapter,/<PreviewStoreQuickOptions[\s\S]*onAdd=\{onSave\}/);
  assert.match(adapter,/<PreviewPurchasePreparation[\s\S]*intent=\{purchaseReview\?'buy':'cart'\}/);
  assert.match(host,/await update\(changes\);\s+setRoutes\(previous=>previous\.at\(-1\)\?\.kind==='prepare'\?previous\.slice\(0,-1\):previous\)/);
- assert.match(cart,/disabled=\{!checkoutEnabled\|\|!hasCheckout/);
+ assert.match(cart,/disabled=\{!selected.length\|\|busy\}/);
  assert.match(migration,/GENERAL_CART_CHANGED/);
  assert.match(migration,/GENERAL_ITEM_UNAVAILABLE/);
  assert.doesNotMatch(migration,/wantiss_general_begin_checkout|wallet_debit/);
@@ -143,8 +143,8 @@ test('General buyer actions reuse the preview shell while checkout stays paused'
  assert.match(host,/<ShoppingFavoriteChooser[\s\S]*onAssign=\{assignSave\}/);
  assert.match(host,/onMessage=\{\(\)=>messageShop\(route.product\)\}/);
  assert.match(host,/onSave=\{route.buy\?selection=>continuePurchase/);
- assert.match(host,/checkoutAvailable=\{state.checkout_enabled&&retryReady&&!operation.current\}/);
- assert.match(host,/if\(!state.checkout_enabled\|\|!retryReady\|\|operation.current\)throw/);
+ assert.match(host,/checkoutAvailable delivery=\{delivery\}/);
+ assert.match(host,/Review is a navigation-only action/);
  assert.match(sheet,/checkoutUnavailable\?'Checkout unavailable'/);
  assert.match(sheet,/disabled=\{checkoutUnavailable\|\|/);
  assert.match(sheet,/const checkoutUnavailable=!!catalogue\?\.purchaseReview&&!catalogue.checkoutAvailable/);
@@ -208,7 +208,7 @@ test('live checkout shares approved preview geometry and never substitutes illus
  assert.match(checkout,/p.quote\?\.payment_methods/);
  assert.match(checkout,/p.quote.total_minor/);
  assert.doesNotMatch(checkout,/PREVIEW_PRODUCTS|cartQuote\(|merchantDeliveryOptions\(|FRIENDS|addPreviewCartLine/);
- assert.match(host,/if\(!state\?\.checkout_enabled\)throw Error\('GENERAL_CHECKOUT_DISABLED'\)/);
+ assert.match(host,/if\(reviewOnly\|\|!state\?\.checkout_enabled\)throw Error\('GENERAL_CHECKOUT_DISABLED'\)/);
  assert.match(host,/quoteGeneralCart\(marketId,groups\)/);
  assert.match(host,/!quote.payment_methods.includes\(rail\)/);
  assert.match(host,/onResume=\{operation.current&&retryReady/);

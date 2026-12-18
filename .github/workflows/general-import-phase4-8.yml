@@ -17,6 +17,8 @@ on:
       - 'supabase/migrations/*wantiss_general*'
       - 'supabase/migrations/*wantiss_import*'
       - 'tests/general-import-phase*.test.cjs'
+      - 'tests/general-shopping-nonpayment.test.cjs'
+      - 'src/lib/generalOrderReview.ts'
       - 'tests/merchant-manager-consent.test.cjs'
       - '.github/workflows/general-import-phase4-8.yml'
   workflow_dispatch:
@@ -35,9 +37,9 @@ jobs:
       - name: Check isolated Edge runtime (never resolve Expo app dependencies)
         run: |
           edge_dir="$(mktemp -d)"
-          cp -R supabase/functions/wantiss-general-link supabase/functions/wantiss-general-media supabase/functions/wantiss-general-payments supabase/functions/wantiss-merchant-manager supabase/functions/wantiss-import-worker "$edge_dir/"
+          cp -R supabase/functions/wantiss-general-link supabase/functions/wantiss-general-media supabase/functions/wantiss-general-payments supabase/functions/wantiss-general-visual-search supabase/functions/wantiss-general-visual-index supabase/functions/wantiss-merchant-manager supabase/functions/wantiss-import-worker "$edge_dir/"
           cd "$edge_dir"
-          deno check --node-modules-dir=none wantiss-general-link/index.ts wantiss-general-media/index.ts wantiss-general-payments/index.ts
+          deno check --node-modules-dir=none wantiss-general-link/index.ts wantiss-general-media/index.ts wantiss-general-payments/index.ts wantiss-general-visual-search/index.ts wantiss-general-visual-index/index.ts
           deno test --node-modules-dir=none wantiss-general-media/image_test.ts
           deno check --node-modules-dir=none --frozen --lock=wantiss-merchant-manager/deno.lock wantiss-merchant-manager/index.ts
           deno test --node-modules-dir=none --frozen --lock=wantiss-merchant-manager/deno.lock wantiss-merchant-manager/*_test.ts
@@ -51,4 +53,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit --project tsconfig.general-import.json
+      - run: node --test tests/general-community-contracts.test.cjs tests/general-home-polish.test.cjs tests/general-shopping-nonpayment.test.cjs
 

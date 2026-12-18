@@ -79,3 +79,7 @@ verify_jwt = false
 
 [functions.wantiss-general-visual-search]
 verify_jwt = true
+
+[functions.wantiss-general-visual-index]
+# The worker validates a dedicated server-only Vault credential before claiming any work.
+verify_jwt = false

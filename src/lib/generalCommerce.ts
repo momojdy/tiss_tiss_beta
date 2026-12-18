@@ -86,13 +86,24 @@ export const readGeneralPreferences=(marketId:string)=>call<GeneralPreferences>(
 export const changeGeneralPreference=(marketId:string,kind:'save'|'follow'|'collection'|'share',id:string,enabled:boolean,collection:string|null=null)=>call<GeneralPreferences>('wantiss_general_preference_change',{p_market_id:marketId,p_kind:kind,p_id:id,p_enabled:enabled,p_collection:collection});
 export const readGeneralFriendWishlist=(marketId:string,friendId:string)=>call<string[]>('wantiss_general_friend_wishlist',{p_market_id:marketId,p_friend_id:friendId});
 
-export async function findGeneralSimilar(marketId:string,productId:string,mediaId:string){
- const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,product_id:productId,media_id:mediaId}});
+export type GeneralVisualResults={products:GeneralProduct[];indexPending:boolean};
+async function findGeneralVisual(marketId:string,input:{product_id:string;media_id?:string}|{image_base64:string}):Promise<GeneralVisualResults>{
+ const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,...input}});
  if(error||!Array.isArray(data?.product_ids))throw error??Error('GENERAL_VISUAL_UNAVAILABLE');
- return readGeneralProductCards(marketId,data.product_ids);
+ const ids=[...new Set<string>(data.product_ids.filter((id:unknown):id is string=>typeof id==='string'))].slice(0,30);
+ const cards=await readGeneralProductCards(marketId,ids);
+ const byId=new Map(cards.map(row=>[row.id,row]));
+ // The product-card RPC is not required to preserve the search ranking.
+ return {products:ids.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]),indexPending:data.index_pending===true};
 }
+export const findGeneralSimilar=(marketId:string,productId:string,mediaId?:string)=>findGeneralVisual(marketId,{product_id:productId,media_id:mediaId});
+export const findGeneralPhoto=(marketId:string,base64:string)=>findGeneralVisual(marketId,{image_base64:base64});
 export type GeneralOrderDetails={merchant_note:string|null;invoice_state:'not_requested'|'requested'|'acknowledged'|'declined';invoice_response:string|null;invoice_requested_at:string|null};
 export const readGeneralOrderDetails=(orderId:string)=>call<GeneralOrderDetails>('wantiss_general_order_details',{p_order_id:orderId});
 export const setGeneralMerchantNote=(orderId:string,note:string)=>call<GeneralOrderDetails>('wantiss_general_set_merchant_note',{p_order_id:orderId,p_note:note});
 export const requestGeneralInvoice=(orderId:string)=>call<GeneralOrderDetails>('wantiss_general_request_invoice',{p_order_id:orderId});
 export const respondGeneralInvoice=(orderId:string,accept:boolean,response:string)=>call<GeneralOrderDetails>('wantiss_general_respond_invoice',{p_order_id:orderId,p_accept:accept,p_response:response});
+
+export type GeneralFulfillmentPreview={delivery_state:'choose_address'|'invalid_address'|'available'|'unavailable';fee_minor:number|null;currency:GeneralCurrency;pickup:{address:string;city:string;country:string}|null};
+export const readGeneralFulfillmentPreview=(marketId:string,productId:string,addressId:string|null)=>
+ call<GeneralFulfillmentPreview>('wantiss_general_fulfillment_preview',{p_market_id:marketId,p_product_id:productId,p_address_id:addressId});

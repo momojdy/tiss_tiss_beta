@@ -766,8 +766,8 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             <SmallAction icon="support" label="Message" onPress={() => actions.onMessage(product.id)} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
-            <Pressable testID="preview-product-add" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-product-buy" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+            <Pressable testID="preview-product-add" disabled={!!catalogue&&catalogue.busy} accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
+            <Pressable testID="preview-product-buy" disabled={!!catalogue&&catalogue.busy} accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
           </View>
           </View>
         </View>
@@ -839,9 +839,9 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             <Copy maxFontSizeMultiplier={1.3} style={styles.fullscreenPrice}>{catalogue?formatShoppingPrice(product,variant?.price??product.price):formatPreviewPrice(offerQuote.estimate / 100)}</Copy>
           </View>
           <View style={[styles.fullscreenDockButtons, narrowDock && styles.fullscreenDockButtonsNarrow]}>
-            <Pressable testID="preview-gallery-add" accessibilityRole="button" accessibilityLabel="Add to cart from gallery" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}
+            <Pressable testID="preview-gallery-add" accessibilityRole="button" accessibilityLabel="Add to cart from gallery" disabled={!!gallerySearch||!!catalogue&&catalogue.busy}
               onPress={() => openOptions('add')} style={({pressed}) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-gallery-buy" accessibilityRole="button" accessibilityLabel="Buy now from gallery" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}
+            <Pressable testID="preview-gallery-buy" accessibilityRole="button" accessibilityLabel="Buy now from gallery" disabled={!!gallerySearch||!!catalogue&&catalogue.busy}
               onPress={() => openOptions('buy')} style={({pressed}) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
           </View>
         </View>

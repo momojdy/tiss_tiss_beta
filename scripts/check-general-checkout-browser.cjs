@@ -36,6 +36,18 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
    assert.equal(await page.getByTestId('fixture-action').innerText(),'wallet');
    assert.deepEqual(errors,[]);
    console.log('PASS',width,'px: address, pickup, quote, details, wallet callback, no unsupported rails');
+   await page.goto(url+'/?review=1',{waitUntil:'domcontentloaded'});
+   await page.getByTestId('general-checkout-screen').waitFor({timeout:45000});
+   await page.getByText('Review order',{exact:true}).first().waitFor();
+   assert.equal(await page.getByText('Pay now',{exact:true}).count(),0);
+   assert.equal(await page.getByText('Get checkout total',{exact:true}).count(),0);
+   assert.equal(await page.getByRole('button',{name:'Payment unavailable',exact:true}).isDisabled(),true);
+   await page.getByRole('checkbox',{name:'Store pickup',exact:true}).tap();
+   await page.getByRole('button',{name:'Details',exact:true}).tap();
+   await page.getByRole('button',{name:'Done',exact:true}).tap();
+   assert.equal(await page.getByTestId('fixture-action').innerText(),'');
+   assert.deepEqual(errors,[]);
+   console.log('PASS',width,'px: non-payment review, pickup selection, amount review and no payment callback');
    await page.close();
   }
  }finally{await browser?.close();server.close();}
