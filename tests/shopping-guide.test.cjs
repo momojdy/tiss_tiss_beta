@@ -26,3 +26,15 @@ test('guide actions are real product and catalogue navigation, no fake offers or
  assert.match(guide,/useGeneralCover\(marketId,product.id\)/);assert.match(guide,/onProduct\(product\)/);assert.match(guide,/Share.share\(\{message\}\)/);assert.match(guide,/shareGuideWithFriend/);
  assert.match(results,/readMarketSearch\(marketId,effectiveQuery,controller.signal/);assert.match(results,/onGuideChange/);assert.match(results,/SearchProductResults/);
 });
+
+test('authored shopping advice varies by the actual category and is available in every locale',()=>{
+ const code=ts.transpileModule(fs.readFileSync('src/lib/shoppingGuideContent.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ const mod={exports:{}};new Function('module','exports',code)(mod,mod.exports);
+ for(const locale of mod.exports.GUIDE_LOCALES){
+  const copy=mod.exports.GUIDE_DEFAULTS[locale];
+  assert.deepEqual(mod.exports.guideAdvice(copy,'woven tote bag',[])[0],[copy.bagFindTitle,copy.bagFindBody]);
+  assert.deepEqual(mod.exports.guideAdvice(copy,'trainers',['Footwear'])[0],[copy.shoeFindTitle,copy.shoeFindBody]);
+  assert.deepEqual(mod.exports.guideAdvice(copy,'shirt',[])[0],[copy.clothesFindTitle,copy.clothesFindBody]);
+  assert.deepEqual(mod.exports.guideAdvice(copy,'desk',[])[0],[copy.findTitle,copy.findBody]);
+ }
+});

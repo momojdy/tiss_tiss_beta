@@ -34,7 +34,7 @@ import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
 import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {PreviewSearchScreen} from './discovery/PreviewBrowseScreens';
 import {PreviewCartSearchScreen} from './discovery/PreviewCartSearchScreen';
-export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'}|{kind:'product'|'shop';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
+export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'|'orders'}|{kind:'product'|'shop';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
 type RouteDestination=
  {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean} |
  {kind:'detail';product:GeneralProduct;photo:number} |
@@ -232,11 +232,12 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  useEffect(()=>{
   if(!request||!state||handled.current===request)return;
   if(!state.catalogue_enabled&&(request.kind==='categories'||request.kind==='inquiry'||request.kind==='shop')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
-  if(!state.catalogue_enabled&&request.kind!=='arrivals')return;
+  if(!state.catalogue_enabled&&request.kind!=='arrivals'&&request.kind!=='orders')return;
   handled.current=request;
   if(request.kind==='arrivals'){setArrivals(true);setRoutes([]);}
   else if(request.kind==='categories')push({kind:'categories'});
   else if(request.kind==='cart')void showCart();
+  else if(request.kind==='orders')showOrders();
   else if(request.kind==='product')openProduct(request.product);
   else if(request.kind==='shop')push({kind:'shop',product:request.product,pane:'home'});
   else if(request.kind==='inquiry'){openDetails(request.product);if(request.action!=='product')prepare(request.product,request.selection?.mediaIndex??0,request.selection,undefined,false,request.action==='buy');}

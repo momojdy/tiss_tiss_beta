@@ -21,11 +21,12 @@ const fixtureCall=(name:string,p:any)=>{
   const page=ranked.slice(p.p_offset,p.p_offset+p.p_limit);
   return {data:{basis:p.p_metric==='popular'?'most_saved':p.p_metric,tabs:[{id:'fashion',name_en:'Fashion',name_fr:null,name_ht:null},{id:'footwear',name_en:'Footwear',name_fr:null,name_ht:null}],suggestions:p.p_suggestion_offset?['Lightweight trainers','Casual outerwear']:['Canvas shoes','Cotton shirt','Everyday sneakers','Casual tops','Slip-on shoes','Graphic shirts','Summer outfits','Comfortable shoes','Basic tops','Weekend clothing'],entries:page.map((product,i)=>({rank:p.p_offset+i+1,product})),has_more:ranked.length>p.p_offset+p.p_limit,has_more_suggestions:!p.p_suggestion_offset},error:null};
  }
- if(name==='wantiss_market_search_v2'||name==='wantiss_market_search_v3'){
+ if(name==='wantiss_market_search_v2'||name==='wantiss_market_search_v3'||name==='wantiss_market_search_v4'){
   const matches=products.filter(x=>String(p.p_query).toLowerCase().split(/\s+/).every(term=>(x.title+' '+x.category).toLowerCase().includes(term)));
   const filtered=matches.filter(x=>!p.p_category||x.category===p.p_category);
-  const scoped=p.p_mode==='deals'?filtered.filter(x=>x.compare_at_minor!==null&&x.compare_at_minor>x.price_minor):p.p_mode==='shops'?filtered.filter((x,i)=>filtered.findIndex(y=>y.business_id===x.business_id)===i):filtered;
-  return {data:{suggestions:p.p_mode==='suggestions'?matches.slice(0,p.p_limit).map(x=>x.title):[],products:p.p_mode==='suggestions'?[]:scoped.slice(p.p_offset,p.p_offset+p.p_limit),categories:[...new Set(matches.map(x=>x.category))],colors:[],content:p.p_mode==='content'?{[products[0].id]:{rating:5,body:'Approved fixture review'}}:{},has_more:p.p_mode!=='suggestions'&&scoped.length>p.p_offset+p.p_limit},error:null};
+  const discounted=p.p_mode==='deals'||p.p_deals?filtered.filter(x=>x.compare_at_minor!==null&&x.compare_at_minor>x.price_minor):filtered;
+  const scoped=p.p_mode==='shops'?discounted.filter((x,i)=>discounted.findIndex(y=>y.business_id===x.business_id)===i):discounted;
+  return {data:{suggestions:p.p_mode==='suggestions'?matches.slice(0,p.p_limit).map(x=>x.title):[],products:p.p_mode==='suggestions'?[]:scoped.slice(p.p_offset,p.p_offset+p.p_limit),categories:[...new Set(matches.map(x=>x.category))],colors:[],metadata:Object.fromEntries(scoped.map(x=>[x.id,{units_30d:3,review_count:1,rating:5,photo_count:2,recent:false}])),content:p.p_mode==='content'?{[products[0].id]:{rating:5,body:'Approved fixture review'}}:{},has_more:p.p_mode!=='suggestions'&&scoped.length>p.p_offset+p.p_limit},error:null};
  }
  if(name==='wantiss_general_preferences')return {data:{saved:[products[0].id],followed:[],collections:{}},error:null};
  if(name==='wantiss_general_product_cards')return {data:products.filter(row=>p.p_product_ids.includes(row.id)),error:null};

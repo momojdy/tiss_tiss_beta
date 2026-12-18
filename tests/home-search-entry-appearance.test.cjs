@@ -88,17 +88,17 @@ test('live autocomplete uses a bounded dedicated RPC, preserves matching text, a
  const api=mod.exports;
  const response=await api.readMarketSearch('market',' Tote ',signal,'suggestions');
  assert.deepEqual(response.suggestions,['Tote bag','Canvas tote']);
- assert.equal(calls[0][0],'wantiss_market_search_v2');assert.equal(calls[0][1].p_query,'Tote');assert.equal(calls[0][1].p_limit,10);assert.equal(calls[0][2],signal);
+ assert.equal(calls[0][0],'wantiss_market_search_v4');assert.equal(calls[0][1].p_query,'Tote');assert.equal(calls[0][1].p_limit,10);assert.equal(calls[0][2],signal);
  assert.deepEqual(api.highlightedSearchParts('Canvas Tote Bag','tote bag'),[{text:'Canvas ',match:false},{text:'Tote',match:true},{text:' ',match:false},{text:'Bag',match:true}]);
  assert.deepEqual(api.highlightedSearchParts('C++ bag','C++'),[{text:'C++',match:true},{text:' bag',match:false}]);
- payload={...payload,products:[{...product,skus:[]}],has_more:true};
+ payload={...payload,products:[{...product,skus:[]}],has_more:true,metadata:{[product.id]:{units_30d:3,review_count:1,rating:5,photo_count:2,recent:true},unscoped:{units_30d:999}}};
  const page=await api.readMarketSearch('market','Tote',signal,'shops',{sort:'sales',category:'Bags',color:'Pink',stock:true,recent:true},24);
- assert.equal(page.products[0].id,product.id);assert.deepEqual(page.colors,['Pink']);assert.equal(page.has_more,true);
- assert.deepEqual(calls[1][1],{p_market_id:'market',p_query:'Tote',p_mode:'shops',p_sort:'sales',p_category:'Bags',p_color:'Pink',p_stock:true,p_recent:true,p_offset:24,p_limit:24});
+ assert.equal(page.products[0].id,product.id);assert.deepEqual(page.metadata,{[product.id]:{units_30d:3,review_count:1,rating:5,photo_count:2,recent:true}});assert.deepEqual(page.colors,['Pink']);assert.equal(page.has_more,true);
+ assert.deepEqual(calls[1][1],{p_market_id:'market',p_query:'Tote',p_mode:'shops',p_sort:'sales',p_category:'Bags',p_color:'Pink',p_stock:true,p_recent:true,p_deals:false,p_offset:24,p_limit:24});
  for(const mode of ['deals','browse','content']){
   payload={...payload,content:{[product.id]:{rating:5,body:'Approved review'},other:{rating:5,body:'Unscoped review'}}};
   const page=await api.readMarketSearch('market','Tote',signal,mode);
-  assert.equal(calls.at(-1)[0],'wantiss_market_search_v3');assert.equal(calls.at(-1)[1].p_mode,mode);
+  assert.equal(calls.at(-1)[0],'wantiss_market_search_v4');assert.equal(calls.at(-1)[1].p_mode,mode);
   assert.deepEqual(page.content,mode==='content'?{[product.id]:{rating:5,body:'Approved review'}}:{});
  }
  assert.equal(api.displayedComparison({...product,compare_at_minor:null,price_minor:100,skus:[{price_minor:100,regular_price_minor:160,available:true}]}),160);
@@ -152,4 +152,10 @@ test('new tabs use scoped publishable media and actual discount/review data befo
  assert.match(sql,/r.state='approved'/);assert.match(sql,/o.market_id=p_market_id and o.payment_state='paid' and o.state='delivered'/);
  assert.match(sql,/revoke all on function public.wantiss_market_search_v3.*from public,anon,authenticated,service_role/);
  assert.match(sql,/security invoker set search_path=''/);
+});
+
+test('v4 metadata and deals stay market-scoped and the guide scrolls with results',()=>{
+ const sql=fs.readFileSync('supabase/migrations/20261218184457_wantiss_market_search_v4.sql','utf8');
+ assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);assert.match(sql,/not coalesce\(p_deals,false\)/);assert.match(sql,/o.market_id=p_market_id and o.payment_state='paid' and o.state='delivered'/);assert.match(sql,/r.state='approved'/);assert.match(sql,/revoke all on function public.wantiss_market_search_v4.*from public,anon,authenticated,service_role/);
+ const result=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');assert.match(result,/stickyHeaderIndices=\{\[1\]\}/);assert.match(result,/y:guideHeight.current/);
 });

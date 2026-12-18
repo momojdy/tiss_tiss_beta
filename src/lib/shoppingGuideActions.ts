@@ -44,3 +44,14 @@ export async function submitShoppingFeedback(owner:string,id:string,rating:numbe
  const confirmed=await supabase.from('settings_support_requests').select('id,subject,message').eq('id',id).eq('user_id',owner).maybeSingle();
  if(confirmed.error||confirmed.data?.subject!==subject||confirmed.data?.message!==message)throw Error('FEEDBACK_UNCONFIRMED');
 }
+
+export async function submitSearchSupport(owner:string,id:string,kind:'support'|'report',query:string,comment:string){
+ await verifyOwner(owner);
+ if(!comment.trim()||comment.length>1000||query.length>96)throw Error('INVALID_SUPPORT_REQUEST');
+ const subject=kind==='report'?'Wantiss search report':'Wantiss search support';
+ const message='Search: '+query+'\n'+comment.trim();
+ const result=await supabase.from('settings_support_requests').insert({id,user_id:owner,subject,message}).select('id').single();
+ if(!result.error&&result.data?.id===id)return;
+ const confirmed=await supabase.from('settings_support_requests').select('id,subject,message').eq('id',id).eq('user_id',owner).maybeSingle();
+ if(confirmed.error||confirmed.data?.subject!==subject||confirmed.data?.message!==message)throw Error('SUPPORT_UNCONFIRMED');
+}
