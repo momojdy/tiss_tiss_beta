@@ -29,7 +29,8 @@ test('inquiry RPC locks the correct buyer/shop, reuses live product prices, dedu
 test('buyer and merchant render structured cards, share through verified RPC, preserve real nonpayment navigation',()=>{
  const shopping=read('src/screens/Main/home/GeneralShopping.tsx'),messages=read('src/screens/Main/mainMessagesScreen.tsx'),merchant=read('src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx'),card=read('src/shared/messaging/GeneralInquiryCard.tsx');
  assert.match(shopping,/generalInquiry=\{\{product,marketId,active:visible,onAction\}\}/);
- assert.match(shopping,/action==='options'\?prepare\(product\):reviewPurchase\(product\)/);
+ assert.match(shopping,/reviewPurchase\(product,selection\)/);
+ assert.match(messages,/setInquiryPanel\(\{kind:'options',marketId,product,selection\}\)/);
  assert.match(shopping,/request.kind==='inquiry'/);
  assert.match(messages,/sendGeneralProductInquiry\(thread.id,inquiryMarket,product.id,inquiryOperation.current.id\)/);
  assert.match(messages,/PendingGeneralInquiry context=\{generalInquiry\}/);

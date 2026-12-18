@@ -33,7 +33,7 @@ type StoredPhoto=Awaited<ReturnType<typeof getPublishedGeneralImages>>[number];
 const none=()=>{};
 const voucherChoice=emptyVoucherChoice();
 
-function useProductGallery(marketId:string,productId:string,coverOnly=false){
+export function useProductGallery(marketId:string,productId:string,coverOnly=false){
  const cover=useGeneralCover(marketId,productId);
  const gallery=useGeneralGalleryReader(marketId);
  const [photos,setPhotos]=useState<StoredPhoto[]>();
@@ -46,7 +46,7 @@ function useProductGallery(marketId:string,productId:string,coverOnly=false){
  return photos??(cover?[cover]:undefined);
 }
 
-function useGeneralVariantRows(product:GeneralProduct,marketId:string,photos:readonly StoredPhoto[]|undefined){
+export function useGeneralVariantRows(product:GeneralProduct,marketId:string,photos:readonly StoredPhoto[]|undefined){
  const [links,setLinks]=useState<{sku_id:string;media_id:string}[]>([]);
  useEffect(()=>{let current=true;readGeneralVariantPhotos(marketId,product.id).then(rows=>{if(current)setLinks(rows);}).catch(()=>{});return()=>{current=false;};},[marketId,product.id]);
  return useMemo(()=>product.skus.map(sku=>{

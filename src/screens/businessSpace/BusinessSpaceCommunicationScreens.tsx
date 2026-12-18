@@ -1,4 +1,5 @@
 import {GeneralInquiryCard} from '../../shared/messaging/GeneralInquiryCard';
+import {GeneralChatProductOverlay,type GeneralChatOverlayDestination} from '../Main/home/GeneralChatProductOverlay';
 import {decodeGeneralInquiry,generalInquiryPreview,GENERAL_INQUIRY_PREFIX} from '../../lib/generalInquiry';
 import {contrastInk, featureOrigin, featurePalette, originIndicator} from '../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
@@ -61,8 +62,9 @@ export function ConversationPage() {
   const app = useApp(), s = useS(), t = useTheme(), { id } = useArg() as { id: string };
   const [text, setText] = useState(''), [sending, setSending] = useState(false), ref = useRef<ScrollView>(null);
   const [stickersOpen,setStickersOpen]=useState(false);
+  const [inquiryPanel,setInquiryPanel]=useState<GeneralChatOverlayDestination>();
   const sendingRef=useRef(false),input=useRef<TextInput>(null);
-  useEffect(()=>{setStickersOpen(false);setText('');},[id,app.userId]);
+  useEffect(()=>{setStickersOpen(false);setText('');setInquiryPanel(undefined);},[id,app.userId]);
   const conv = useQ(() => q<any>(supabase.from('conversations').select('*').eq('id', id).single()), [id,app.tick]);
   const ms = useQ(() => q<any[]>(supabase.from('messages').select('*').eq('conversation_id', id).order('created_at')), [id, app.tick]);
   useEffect(() => {
@@ -94,10 +96,11 @@ export function ConversationPage() {
         {conv.e?<ErrBox e={conv.e} retry={conv.reload}/>:null}
         {c ? <Pressable onPress={() => c.feature && app.go('feature', { k: c.feature, focus: c.ref_id })} style={[s.card, { padding: 12, marginBottom: 10 }]}><Text style={s.mut}>About</Text><Text style={s.rt}>{c.ref_label ?? 'Conversation'}{c.feature ? ` · ${FX.FM[c.feature]?.name} ›` : ''}</Text></Pressable> : null}
         <ScrollView ref={ref} style={{ flex: 1 }} onContentSizeChange={() => ref.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-          {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : (ms.d ?? []).length ? (ms.d ?? []).map(m => { const mine = m.sender_id === app.userId; const inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null; if(inquiry)return <View key={m.id} style={{maxWidth:'100%',alignSelf:mine?'flex-end':'flex-start'}}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant/></View>; return <View key={m.id} style={{ maxWidth: '78%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: decodeStickerMessage(m.body)?'transparent':mine ? t.blue : t.chip, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 }}>{decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{ color: mine ? '#fff' : t.ink, fontSize: 13 }}>{m.body}</Text>}</View>; }) : <Empty icon="message-text-outline" title="No messages yet" />}
+          {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : (ms.d ?? []).length ? (ms.d ?? []).map(m => { const mine = m.sender_id === app.userId; const inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null; if(inquiry)return <View key={m.id} style={{maxWidth:'100%',alignSelf:mine?'flex-end':'flex-start'}}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></View>; return <View key={m.id} style={{ maxWidth: '78%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: decodeStickerMessage(m.body)?'transparent':mine ? t.blue : t.chip, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 }}>{decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{ color: mine ? '#fff' : t.ink, fontSize: 13 }}>{m.body}</Text>}</View>; }) : <Empty icon="message-text-outline" title="No messages yet" />}
         </ScrollView>
         <View style={[s.row, { paddingTop: 8 }]}><TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder="Write a reply" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType="send" /><Pressable accessibilityRole="button" accessibilityLabel={stickersOpen?"Phone keyboard":"Wantiss stickers"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?"keyboard":"smile"} color={t.ink}/></Pressable><Btn label="Send" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>
         {stickersOpen?<WantissStickerPicker key={id+':'+app.userId} owner={app.userId} disabled={sending||!c||c.status==='closed'} onSend={send} onKeyboard={()=>{setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}} ink={t.ink} surface={t.chip} muted={t.mute}/>:null}
+        {inquiryPanel?<GeneralChatProductOverlay destination={inquiryPanel} dark={app.dark} onClose={()=>setInquiryPanel(undefined)}/>:null}
       </KeyboardAvoidingView>
     </Pg>
   );

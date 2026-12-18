@@ -25,6 +25,9 @@ import {Keyboard,BackHandler} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChatHeader,ChatMerchantMark} from './home/discovery/PreviewSellerChatSettings';
 import {GeneralInquiryCard,PendingGeneralInquiry,type GeneralInquiryContext,type InquiryAction} from '../../shared/messaging/GeneralInquiryCard';
+import type {GeneralChatOverlayDestination} from './home/GeneralChatProductOverlay';
+import {canKeepGeneralChatSelection,generalChatSelectionKey} from '../../lib/generalChatSelection';
+import type {PreviewSelection} from './home/discovery/previewTypes';
 import {formatMessageLastSeen,shopPresenceStatus,withShopRequestDeadline,type GeneralShopThreadSnapshot} from '../../lib/generalShopChat';
 import {decodeGeneralInquiry,generalInquiryPreview,GENERAL_INQUIRY_PREFIX} from '../../lib/generalInquiry';
 import {GeneralCommunitySheet} from './home/GeneralCommunitySheet';
@@ -106,7 +109,9 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  const [inquiryProducts,setInquiryProducts]=useState<GeneralProduct[]>([]);
  const [inquiryProductError,setInquiryProductError]=useState(false);
  const instanceId=React.useId();
- const [inquiryDestination,setInquiryDestination]=useState<{marketId:string;product:GeneralProduct;action:InquiryAction}>();
+ const [inquiryDestination,setInquiryDestination]=useState<{marketId:string;product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection}>();
+ const [inquiryPanel,setInquiryPanel]=useState<GeneralChatOverlayDestination>();
+ const [inquirySelections,setInquirySelections]=useState<Record<string,PreviewSelection>>({});
  const [inquiryNavigationReady,setInquiryNavigationReady]=useState(false);
  const inquiryFeedPager=useRef<(()=>void)|null>(null);
  const inquiryMarket=generalInquiry?.marketId??(activeConversation?.feature==='general'?messages.slice().reverse().map(m=>m.conversation_id===activeConversation.id?decodeGeneralInquiry(m.body):null).find(Boolean)?.market_id:undefined);
@@ -496,7 +501,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  const [shopPresence,setShopPresence]=useState<{id:string;lastActive:string|null}|null>(initialGeneralThread?{id:initialGeneralThread.conversation.id,lastActive:initialGeneralThread.shop_last_active_at}:null);
  const shopPresenceClock=useRef(initialGeneralThread?Date.parse(initialGeneralThread.server_now)-Date.now():0);
  const shopThreadId=activeConversation?.feature==='general'?activeConversation.id:undefined;
- const shopStatus=shopPresence?.id===shopThreadId?shopPresenceStatus(shopPresence?.lastActive,Date.now()+shopPresenceClock.current):null;
+ const shopStatus=shopPresence?.id===shopThreadId?(shopPresenceStatus(shopPresence?.lastActive,Date.now()+shopPresenceClock.current)??{online:false,label:'Last seen —'}):null;
  useEffect(()=>{
   if(!shopThreadId||!currentUserId||generalInquiry?.active===false||inquiryDestination)return;
   const controller=new AbortController();let busy=false;
@@ -504,7 +509,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
    if(busy||controller.signal.aborted||AppState.currentState!=='active')return;busy=true;
    try{const lastActive=await readGeneralShopPresence(shopThreadId,controller.signal);if(!controller.signal.aborted)setShopPresence({id:shopThreadId,lastActive});}catch{/* Expire the last known heartbeat naturally. */}finally{busy=false;}
   };
-  if(initialGeneralThread?.conversation.id!==shopThreadId)void refresh();
+  void refresh();
   const subscription=AppState.addEventListener('change',state=>{if(state==='active')void refresh();});
   const interval=setInterval(()=>void refresh(),15_000);
   return()=>{controller.abort();subscription.remove();clearInterval(interval);};
@@ -612,8 +617,9 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  };
  const closeContactPicker=()=>{contactLoadVersion.current++;setContactShareOpen(false);setShareFriends([]);setShareFriendsLoading(false);};
  const openContactPicker=()=>{Keyboard.dismiss();setAttachmentMenu(false);setComposerSurface(null);setContactShareOpen(true);void loadShareFriends();};
- useEffect(()=>{setConversationSettingsOpen(false);setConversationPage(null);setConversationSearch('');setChatQuickMenu(false);setSelectedMedia(null);setGalleryUrls({});setHighlightMessage(null);setRetryAttachment(null);messageOffsets.current={};setAttachmentMenu(false);setShareProductOpen(false);setComposerSurface(null);closeContactPicker();},[activeConversation?.id,currentUserId]);
+ useEffect(()=>{setInquiryPanel(undefined);setInquirySelections({});setConversationSettingsOpen(false);setConversationPage(null);setConversationSearch('');setChatQuickMenu(false);setSelectedMedia(null);setGalleryUrls({});setHighlightMessage(null);setRetryAttachment(null);messageOffsets.current={};setAttachmentMenu(false);setShareProductOpen(false);setComposerSurface(null);closeContactPicker();},[activeConversation?.id,currentUserId]);
  const closeChatOverlay=()=>{
+  if(inquiryPanel){setInquiryPanel(undefined);return true;}
   if(chatQuickMenu){setChatQuickMenu(false);return true;}
   if(conversationSettingsOpen){setConversationSettingsOpen(false);return true;}
   if(selectedMedia){setSelectedMedia(null);return true;}
@@ -728,11 +734,15 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  useEffect(()=>{if(!embedded||!onHeaderActions)return;onHeaderActions({contacts:()=>void openPanel('contacts'),search:()=>{setPanel('inbox');setSearchOpen(true);setQuickMenuOpen(false);},menu:()=>{setPanel('inbox');setQuickMenuOpen(v=>!v);setSearchOpen(false);}});},[embedded,onHeaderActions]);
  const peerId=activeConversation?.feature==='friends'?activeConversation.participant_ids?.find(id=>id!==currentUserId):undefined;
  const identityName=activeConversation?conversationDisplayName(activeConversation):'';
- const openInquiryProduct=(marketId:string,product:GeneralProduct,action:InquiryAction)=>{
-  Keyboard.dismiss();
-  if(generalInquiry){if(generalInquiry.marketId===marketId)generalInquiry.onAction(product,action);return;}
-  setInquiryNavigationReady(false);setInquiryDestination({marketId,product,action});
+ const openInquiryProduct=(marketId:string,product:GeneralProduct,action:InquiryAction,selection?:PreviewSelection)=>{
+  Keyboard.dismiss();setComposerSurface(null);setAttachmentMenu(false);
+  if(action==='options'||(action==='buy'&&selection&&!canKeepGeneralChatSelection(product,selection))){
+   setInquiryPanel({kind:'options',marketId,product,selection});return;
+  }
+  if(generalInquiry?.marketId===marketId){generalInquiry.onAction(product,action,selection);return;}
+  setInquiryNavigationReady(false);setInquiryDestination({marketId,product,action,selection});
  };
+ const ChatProductOverlay=inquiryPanel?require('./home/GeneralChatProductOverlay').GeneralChatProductOverlay as typeof import('./home/GeneralChatProductOverlay').GeneralChatProductOverlay:null;
  const InquiryShopping=inquiryDestination?require('./home/GeneralShopping').GeneralShopping as typeof import('./home/GeneralShopping').GeneralShopping:null;
  const flags=activeConversation?conversationFlags[activeConversation.id]:undefined;
  const scopedMessages=activeConversation?scopedConversationMessages(messages,activeConversation.id,flags?.cleared_at):[];
@@ -905,7 +915,10 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  {!mine?(activeConversation.feature==='general'?<ChatMerchantMark name={identityName} size={31}/>:<Image source={{uri:avatar||DEFAULT_AVATAR}} style={conversationVisuals.avatar}/>):null}
  <View style={[conversationVisuals.column,mine&&conversationVisuals.ownColumn]}>
  {!mine&&activeConversation.feature!=='friends'?<Text style={conversationVisuals.sender}>{contactProfiles[m.sender_id]?.full_name||identityName}</Text>:null}
- {inquiry?<GeneralInquiryCard inquiry={inquiry} dark={dark} context={generalInquiry} onAction={!generalInquiry||generalInquiry.marketId===inquiry.market_id?(product,action)=>openInquiryProduct(inquiry.market_id,product,action):undefined}/>:<View style={[conversationVisuals.bubble,mine&&conversationVisuals.ownBubble,decodeAttachment(m.body)?.kind==='product'&&{backgroundColor:colors.surface},decodeStickerMessage(m.body)&&{backgroundColor:'transparent',padding:0,borderWidth:0}]}><AttachmentMessage body={m.body} onOpenShop={id=>openWantissLink('wantiss://goodies/store/'+id)} onOpenHelpPay={id=>onOpenHelpPay?.(id,activeConversation.id)} onOpenWantissLink={openWantissLink} onOpenContact={(id,name,avatar)=>openChatProfile(id,'contact',{name,avatar})}/></View>}
+ {inquiry?<GeneralInquiryCard inquiry={inquiry} dark={dark} context={generalInquiry}
+  selection={inquirySelections[generalChatSelectionKey(inquiry.market_id,inquiry.product_id)]}
+  onService={item=>{Keyboard.dismiss();setComposerSurface(null);setAttachmentMenu(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}
+  onAction={(product,action,selection)=>openInquiryProduct(inquiry.market_id,product,action,selection)}/>:<View style={[conversationVisuals.bubble,mine&&conversationVisuals.ownBubble,decodeAttachment(m.body)?.kind==='product'&&{backgroundColor:colors.surface},decodeStickerMessage(m.body)&&{backgroundColor:'transparent',padding:0,borderWidth:0}]}><AttachmentMessage body={m.body} onOpenShop={id=>openWantissLink('wantiss://goodies/store/'+id)} onOpenHelpPay={id=>onOpenHelpPay?.(id,activeConversation.id)} onOpenWantissLink={openWantissLink} onOpenContact={(id,name,avatar)=>openChatProfile(id,'contact',{name,avatar})}/></View>}
  <View style={s.chatMeta}><Text style={conversationVisuals.timestamp}>{new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</Text>{mine&&activeConversation.feature==='general'?<Text style={conversationVisuals.timestamp}>{m.read_at?'Read':'Sent'}</Text>:null}{mine&&activeConversation.feature==='friends'?<Text accessibilityLabel={m.read_at&&peerPrivacy?.show_read_receipts===true?'Read, two checkmarks':'Delivered, one checkmark'} style={[s.chatReceipt,{color:conversationAccent(activeConversation.feature)}]}>{m.read_at&&peerPrivacy?.show_read_receipts===true?'✓✓':'✓'}</Text>:null}</View>
  </View>{mine?<View style={conversationVisuals.avatar}>{avatar?<Image source={{uri:avatar}} style={conversationVisuals.avatar}/>:<ComposerIcon name="user" size={18} color={MUTED}/>}</View>:null}
  </View>;})}</ScrollView>
@@ -944,9 +957,11 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  onBlock={()=>{if(!blockPeer)return;if(flags?.blocked_peer_id){void saveConversationFlag({blocked_peer_id:null});return;}Alert.alert('Block messages in this conversation?',undefined,[{text:'Cancel',style:'cancel'},{text:'Block',style:'destructive',onPress:()=>void saveConversationFlag({blocked_peer_id:blockPeer})}]);}}/>:null}
  {activeConversation&&chatQuickMenu?<PreviewChatQuickMenu dark={dark} page="menu" testID="main-conversation-quick-menu" inbox={inbox} feature={activeConversation.feature??'general'} reducedMotion={reducedMotion} onClose={()=>setChatQuickMenu(false)} onAction={key=>{setChatQuickMenu(false);if(key==='messages'){if(threadOnly){onBack();return;}setConversationPage(null);activeRef.current=null;setActiveConversation(null);if(connectionProfileId)setPanel('person');void load();return;}if(onUniversalAction)onUniversalAction(key,activeConversation.id);else Alert.alert('Unavailable','This destination is not connected here.');}}/>:null}
   {shopReviewOpen&&inquiryMarket&&reviewProductId?<GeneralCommunitySheet marketId={inquiryMarket} productId={reviewProductId} mode="reviews" onClose={()=>setShopReviewOpen(false)} onChanged={setShopCommunity}/>:null}
+  {inquiryPanel&&ChatProductOverlay?<ChatProductOverlay destination={inquiryPanel} dark={dark} onClose={()=>setInquiryPanel(undefined)}
+   onKeep={selection=>{if(inquiryPanel.kind!=='options')return;const key=generalChatSelectionKey(inquiryPanel.marketId,inquiryPanel.product.id);setInquirySelections(previous=>({...previous,[key]:selection}));setInquiryPanel(undefined);}}/>:null}
   {InquiryShopping&&inquiryDestination&&currentUserId?<InquiryShopping key={inquiryDestination.marketId+':'+inquiryDestination.product.id+':'+inquiryDestination.action}
   marketId={inquiryDestination.marketId} ownerId={currentUserId} dark={dark} showFeed={false} feedPager={inquiryFeedPager}
-  request={inquiryNavigationReady?undefined:{kind:'inquiry',product:inquiryDestination.product,action:inquiryDestination.action}}
+  request={inquiryNavigationReady?undefined:{kind:'inquiry',product:inquiryDestination.product,action:inquiryDestination.action,selection:inquiryDestination.selection}}
   onRequestHandled={()=>setInquiryNavigationReady(true)} onAvailability={()=>{}} onSearch={()=>{}}
   onExit={()=>setInquiryDestination(undefined)}
   renderFeed={()=>inquiryNavigationReady?null:<View style={[StyleSheet.absoluteFill,{backgroundColor:colors.surface,justifyContent:'center',alignItems:'center',gap:12,zIndex:100}]}><ActivityIndicator color={MAGENTA}/><Pressable onPress={()=>setInquiryDestination(undefined)}><Text style={{color:MAGENTA}}>Cancel opening product</Text></Pressable></View>}/>:null}
