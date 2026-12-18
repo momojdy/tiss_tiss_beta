@@ -25,9 +25,10 @@ import {Keyboard,BackHandler} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ChatHeader,ChatMerchantMark} from './home/discovery/PreviewSellerChatSettings';
 import {GeneralInquiryCard,PendingGeneralInquiry,type GeneralInquiryContext,type InquiryAction} from '../../shared/messaging/GeneralInquiryCard';
+import {formatMessageLastSeen,shopPresenceStatus,withShopRequestDeadline,type GeneralShopThreadSnapshot} from '../../lib/generalShopChat';
 import {decodeGeneralInquiry,generalInquiryPreview,GENERAL_INQUIRY_PREFIX} from '../../lib/generalInquiry';
 import {GeneralCommunitySheet} from './home/GeneralCommunitySheet';
-import {generalMoney,generalOperationId,sendGeneralProductInquiry,discoverGeneralShop,readGeneralCommunity,readGeneralReviewable,type GeneralProduct,type GeneralCommunity} from '../../lib/generalCommerce';
+import {generalMoney,generalOperationId,sendGeneralProductInquiry,discoverGeneralShop,readGeneralCommunity,readGeneralReviewable,readGeneralShopPresence,type GeneralProduct,type GeneralCommunity} from '../../lib/generalCommerce';
 import {ComposerIcon,EmojiComposer,VoiceComposer,type EmojiTab} from './home/discovery/PreviewChatComposerExtras';
 import {StatusBar} from 'expo-status-bar';
 import {ConversationPresence,conversationStylesFor,darkConversationPalette} from '../../shared/messaging/ConversationVisuals';
@@ -83,9 +84,9 @@ const DEFAULT_AVATAR='https://raw.githubusercontent.com/momojdy/tiss_icons_asset
 const SmoothPrivacySwitch=({value}:{value:boolean})=>{const {styles:s,colors,dark}=useMessageTheme();const progress=useRef(new Animated.Value(value?1:0)).current;useEffect(()=>{Animated.timing(progress,{toValue:value?1:0,duration:220,easing:Easing.out(Easing.cubic),useNativeDriver:false}).start();},[value,progress]);return <Animated.View style={[s.privacyTrack,{backgroundColor:progress.interpolate({inputRange:[0,1],outputRange:[dark?colors.line:'#E9E8ED',MAGENTA]})}]}><Animated.View style={[s.privacyThumb,{backgroundColor:'#FFFFFF',transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[0,17]})}]}]}/></Animated.View>;};
 type Message={id:string;conversation_id:string;sender_id:string;body:string;created_at:string;read_at:string|null};
 const formatConversationDate=(value:string)=>{const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{year:'2-digit',month:'2-digit',day:'2-digit'});};
-const formatLastSeen=(value:string)=>{const t=new Date(value).getTime();if(Number.isNaN(t))return '';const m=Math.max(0,Math.floor((Date.now()-t)/60000));if(m<1)return 'just now';if(m<2)return '1 minute ago';if(m<3)return '2 minutes ago';if(m<5)return '3 minutes ago';if(m<15)return '5 minutes ago';if(m<45)return 'half an hour ago';if(m<90)return '1 hour ago';const h=Math.floor(m/60);if(h<24)return (h<2?'2':String(h))+' hours ago';const d=Math.floor(h/24);if(d<7)return d===1?'1 day ago':d+' days ago';if(d<14)return '1 week ago';if(d<30)return Math.floor(d/7)+' weeks ago';if(d<60)return '1 month ago';if(d<90)return '2 months ago';return 'a long time ago';};
+const formatLastSeen=formatMessageLastSeen;
 type Conversation={id:string;title:string|null;participant_ids:string[];updated_at:string;feature?:string|null;ref_id?:string|null;business_id?:string|null;customer_id?:string|null};
-export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialConversationId,threadOnly=false,initialFriendId,connectionProfileId,registerConnectionBack,onOpenProfileQr,onOpenProfilePrivacy,onOpenProfileMenu,embedded=false,onHeaderActions,onDetailChange,onUniversalAction,onOpenGoodiesRoute,inbox,generalInquiry}:{onBack:()=>void;onOpenShop?:(storeId:string)=>void;onOpenHelpPay?:(requestId:string,conversationId?:string)=>void;initialConversationId?:string;threadOnly?:boolean;initialFriendId?:string;connectionProfileId?:string;onOpenProfileQr?:()=>void;onOpenProfilePrivacy?:()=>void;onOpenProfileMenu?:()=>void;registerConnectionBack?:(handler:()=>boolean)=>(()=>void);embedded?:boolean;onHeaderActions?:(actions:{contacts:()=>void;search:()=>void;menu:()=>void})=>void;onDetailChange?:(open:boolean)=>void;onUniversalAction?:(action:QuickMenuAction,conversationId:string)=>void;onOpenGoodiesRoute?:(route:string,conversationId:string)=>void;inbox?:QuickMenuInbox;generalInquiry?:GeneralInquiryContext}) {
+export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialConversationId,threadOnly=false,initialFriendId,connectionProfileId,registerConnectionBack,onOpenProfileQr,onOpenProfilePrivacy,onOpenProfileMenu,embedded=false,onHeaderActions,onDetailChange,onUniversalAction,onOpenGoodiesRoute,inbox,generalInquiry,initialGeneralThread}:{onBack:()=>void;onOpenShop?:(storeId:string)=>void;onOpenHelpPay?:(requestId:string,conversationId?:string)=>void;initialConversationId?:string;threadOnly?:boolean;initialFriendId?:string;connectionProfileId?:string;onOpenProfileQr?:()=>void;onOpenProfilePrivacy?:()=>void;onOpenProfileMenu?:()=>void;registerConnectionBack?:(handler:()=>boolean)=>(()=>void);embedded?:boolean;onHeaderActions?:(actions:{contacts:()=>void;search:()=>void;menu:()=>void})=>void;onDetailChange?:(open:boolean)=>void;onUniversalAction?:(action:QuickMenuAction,conversationId:string)=>void;onOpenGoodiesRoute?:(route:string,conversationId:string)=>void;inbox?:QuickMenuInbox;generalInquiry?:GeneralInquiryContext;initialGeneralThread?:GeneralShopThreadSnapshot}) {
  const {styles:s,colors,dark}=useMessageTheme();
  const {t}=useWantissLanguage();
  const {ink:INK,muted:MUTED,accent:MAGENTA}=colors;
@@ -98,7 +99,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  };
  const conversationAccent=(feature:unknown)=>{const colors=featurePalette(palette,feature,mode);return colors.messageIndicator??colors.primary??MAGENTA;};
  const [panel,setPanel]=useState<'inbox'|'contacts'|'addFriend'|'friendRequests'|'person'|'settings'|'group'|'marketing'|'personMoments'|'personGiftActivity'|'personWishlist'>(connectionProfileId?'person':'inbox');const [requestTab,setRequestTab]=useState<'received'|'sent'>('received');const [friendships,setFriendships]=useState<Array<{id:string;requester_id:string;recipient_id:string;status:string}>>([]);const [isFollowing,setIsFollowing]=useState(false);const [followCounts,setFollowCounts]=useState<{followers:number|null;following:number|null}>({followers:null,following:null});const [contactPrivacy,setContactPrivacy]=useState({hide_my_moments:false,hide_their_moments:false});const [momentDraft,setMomentDraft]=useState('');const [momentPhoto,setMomentPhoto]=useState<{uri:string;mimeType:string;durationMs?:number}|null>(null);const [profileBusy,setProfileBusy]=useState(false);const [scannedFriendId,setScannedFriendId]=useState<string|null>(null);const [suggestedPeople,setSuggestedPeople]=useState<Array<{id:string;name:string;avatar:string|null;number:string|null}>>([]);const [personPreview,setPersonPreview]=useState<{id:string;name:string;avatar:string|null;number:string|null;bio:string|null;status:string;membershipTier?:string|null;requestId?:string|null;isRequester?:boolean}|null>(null);const [contactProfiles,setContactProfiles]=useState<Record<string,{full_name:string|null;avatar_url:string|null;wantiss_number:string|null}>>({});const [scannerOpen,setScannerOpen]=useState(false);const [scanBusy,setScanBusy]=useState(false);const scanLock=useRef(false);const [cameraPermission,requestCameraPermission]=useCameraPermissions();const [groupConversationId,setGroupConversationId]=useState<string|undefined>(undefined);const [friendQuery,setFriendQuery]=useState('');const [emailMatch,setEmailMatch]=useState<{id:string;name:string;avatar:string|null}|null>(null);const [emailSearching,setEmailSearching]=useState(false);const [friendError,setFriendError]=useState('');const [acceptedFriendId,setAcceptedFriendId]=useState<string|null>(null);const [quickMenuOpen,setQuickMenuOpen]=useState(false);const [searchOpen,setSearchOpen]=useState(false);const [searchQuery,setSearchQuery]=useState('');const [searchScope,setSearchScope]=useState<'All'|'Stores'|'Groups'|'Contacts'|'History'>('All');
- const [searchResults,setSearchResults]=useState<Array<{id:string;label:string;detail:string;conversationId?:string}>>([]);const [currentUserId,setCurrentUserId]=useState('');const [items,setItems]=useState<Conversation[]>([]),[unread,setUnread]=useState<Record<string,number>>({}),[storeCovers,setStoreCovers]=useState<Record<string,string>>({}),[loading,setLoading]=useState(true),[error,setError]=useState(''),[activeConversation,setActiveConversation]=useState<Conversation|null>(null),[messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(''),[sending,setSending]=useState(false),[lastMessages,setLastMessages]=useState<Record<string,Message>>({}),[drafts,setDrafts]=useState<Record<string,string>>({});
+ const [searchResults,setSearchResults]=useState<Array<{id:string;label:string;detail:string;conversationId?:string}>>([]);const [currentUserId,setCurrentUserId]=useState(initialGeneralThread?.conversation.customer_id??'');const [items,setItems]=useState<Conversation[]>(initialGeneralThread?[initialGeneralThread.conversation]:[]),[unread,setUnread]=useState<Record<string,number>>({}),[storeCovers,setStoreCovers]=useState<Record<string,string>>({}),[loading,setLoading]=useState(!initialGeneralThread),[error,setError]=useState(''),[activeConversation,setActiveConversation]=useState<Conversation|null>(initialGeneralThread?.conversation??null),[messages,setMessages]=useState<Message[]>(initialGeneralThread?.messages??[]),[draft,setDraft]=useState(''),[sending,setSending]=useState(false),[lastMessages,setLastMessages]=useState<Record<string,Message>>({}),[drafts,setDrafts]=useState<Record<string,string>>({});
  const [pendingInquiry,setPendingInquiry]=useState(!!generalInquiry);
  const [inquiryBusy,setInquiryBusy]=useState(false);
  const inquiryLock=useRef(false),inquiryOperation=useRef<{key:string;id:string}|null>(null);
@@ -392,18 +393,34 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  const respondFriend=async(id:string,status:'accepted'|'declined')=>{const friend=friendships.find(f=>f.id===id);const {data,error}=await supabase.from('user_friendships').update({status}).eq('id',id).eq('recipient_id',currentUserId).eq('status','pending').select('id').maybeSingle();if(error){setFriendError(error.message);return;}if(!data){setFriendError('This request is no longer pending.');return;}await openPanel('contacts');if(status==='accepted'){const peer=friend?.requester_id===currentUserId?friend?.recipient_id:friend?.requester_id;if(peer)setAcceptedFriendId(peer);Alert.alert('Friend request accepted','You are now connected. You can message each other on Wantiss.',[{text:'Not now',style:'cancel'},{text:'Message',onPress:()=>{if(peer)void messageFriend(peer);}}]);}};
 
  useEffect(()=>{let cancelled=false;const run=async()=>{const q=searchQuery.trim();if(!searchOpen||!q||!currentUserId){setSearchResults([]);return;}const results:Array<{id:string;label:string;detail:string;conversationId?:string}>=[];if(searchScope==='Contacts'||searchScope==='All'){const {data:relations}=await supabase.from('user_friendships').select('requester_id,recipient_id').eq('status','accepted').or(`requester_id.eq.${currentUserId},recipient_id.eq.${currentUserId}`);const ids=(relations||[]).map(f=>f.requester_id===currentUserId?f.recipient_id:f.requester_id);if(ids.length){const {data:profiles}=await supabase.from('profiles').select('id,full_name,wantiss_number').in('id',ids).or(`full_name.ilike.%${q.replace(/[%_,.()]/g,'')}%,wantiss_number.ilike.%${q.replace(/[%_,.()]/g,'')}%`).limit(30);(profiles||[]).forEach(p=>results.push({id:p.id,label:p.full_name||p.wantiss_number||'Contact',detail:'Contact'}));}}if(searchScope==='History'||searchScope==='All'){const ids=items.map(c=>c.id);if(ids.length){const {data:found}=await supabase.from('messages').select('id,conversation_id,body').in('conversation_id',ids).ilike('body',`%${q.replace(/[%_]/g,'')}%`).order('created_at',{ascending:false}).limit(50);(found||[]).forEach(m=>results.push({id:m.id,label:generalInquiryPreview(m.body),detail:'Message history',conversationId:m.conversation_id}));}}if(!cancelled)setSearchResults(results);};void run();return()=>{cancelled=true;};},[searchOpen,searchQuery,searchScope,currentUserId,items]);
- const activeRef=useRef<Conversation|null>(null);
+ const activeRef=useRef<Conversation|null>(initialGeneralThread?.conversation??null);
  useEffect(()=>{activeRef.current=activeConversation;},[activeConversation]);
  const loadInFlight=useRef<Promise<void>|null>(null);
  const loadAgain=useRef(false);
- const hasLoaded=useRef(false);
+ const hasLoaded=useRef(!!initialGeneralThread);
  const loadRef=useRef<()=>Promise<void>>(async()=>{});
  const profileCache=useRef<Record<string,{full_name:string|null;avatar_url:string|null;wantiss_number:string|null}>>({});
  const profilesTried=useRef<Set<string>>(new Set());
  const coverCache=useRef<Record<string,string>>({});
- const messageCache=useRef<Record<string,Message[]>>({});
+ const messageCache=useRef<Record<string,Message[]>>(initialGeneralThread?{[initialGeneralThread.conversation.id]:initialGeneralThread.messages}:{});
+ const draftHydrated=useRef(!initialGeneralThread);
+ const draftBeforeHydration=useRef<string|undefined>(undefined);
+ useEffect(()=>{
+  if(!initialGeneralThread)return;let alive=true;const id=initialGeneralThread.conversation.id;
+  const key='wantiss.message-drafts.'+initialGeneralThread.conversation.customer_id;
+  void AsyncStorage.getItem(key).then(raw=>{
+   if(!alive)return;
+   const saved:Record<string,string>=raw?JSON.parse(raw):{};
+   const edited=draftBeforeHydration.current;
+   if(edited!==undefined){if(edited.trim())saved[id]=edited;else delete saved[id];void AsyncStorage.setItem(key,JSON.stringify(saved));}
+   else setDraft(saved[id]||'');
+   draftHydrated.current=true;setDrafts(saved);
+  }).catch(()=>{});
+  return()=>{alive=false;};
+ },[initialGeneralThread]);
  const same=(x:unknown,y:unknown)=>JSON.stringify(x)===JSON.stringify(y);
  const load=useCallback((): Promise<void>=>{
+  if(initialGeneralThread)return Promise.resolve();
   if(loadInFlight.current){loadAgain.current=true;return loadInFlight.current;}
   const run=async()=>{
    const {data:{session}}=await supabase.auth.getSession();
@@ -452,23 +469,46 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   };
   const promise=run().catch(e=>{console.warn('Messages could not load:',e);setLoading(false);}).finally(()=>{loadInFlight.current=null;if(loadAgain.current){loadAgain.current=false;void loadRef.current();}});
   loadInFlight.current=promise;return promise;
- },[connectionProfileId,threadOnly,initialConversationId]);
+ },[connectionProfileId,threadOnly,initialConversationId,initialGeneralThread]);
  loadRef.current=load;
  const applyMessages=(id:string,next:Message[])=>{messageCache.current[id]=next;if(activeRef.current?.id!==id)return;setMessages(prev=>prev.length===next.length&&prev.every((m,i)=>m.id===next[i].id&&m.read_at===next[i].read_at)?prev:next);};
+ const messageRefreshInFlight=useRef(new Set<string>());
+ const canReadGeneralThread=useRef(false);
+ canReadGeneralThread.current=generalInquiry?.active!==false&&!inquiryDestination;
  const refreshMessages=async(id:string)=>{
-  const {data,error:refreshError}=await supabase.rpc('wantiss_secure_messages',{p_conversation_id:id});
+  if(messageRefreshInFlight.current.has(id))return;messageRefreshInFlight.current.add(id);
+  try{
+  const {data,error:refreshError}=await withShopRequestDeadline(signal=>supabase.rpc('wantiss_secure_messages',{p_conversation_id:id}).abortSignal(signal));
   if(refreshError||!data){if(activeRef.current?.id===id&&activeRef.current.feature==='general')setError('Could not refresh messages.');return;}
   const rows=data as Message[];applyMessages(id,rows);if(activeRef.current?.id===id)setError('');
-  if(activeRef.current?.id===id&&activeRef.current.feature==='general'&&generalInquiry?.active!==false&&!inquiryDestination&&AppState.currentState==='active'&&chatNearEnd.current){
-   const viewer=(await supabase.auth.getSession()).data.session?.user.id;
-   if(viewer&&activeRef.current?.id===id&&rows.some(m=>m.sender_id!==viewer&&!m.read_at)){
-    const {error:readError}=await supabase.rpc('mark_conversation_read',{p_conv:id});
-    if(!readError)void loadRef.current();
+  if(activeRef.current?.id===id&&activeRef.current.feature==='general'&&canReadGeneralThread.current&&AppState.currentState==='active'&&chatNearEnd.current){
+   const viewer=currentUserId||(await supabase.auth.getSession()).data.session?.user.id;
+   if(viewer&&activeRef.current?.id===id&&canReadGeneralThread.current&&AppState.currentState==='active'&&rows.some(m=>m.sender_id!==viewer&&!m.read_at)){
+    const {error:readError}=await withShopRequestDeadline(signal=>supabase.rpc('mark_conversation_read',{p_conv:id}).abortSignal(signal));
+    if(!readError&&!threadOnly)void loadRef.current();
    }
   }
+  }catch{if(activeRef.current?.id===id&&activeRef.current.feature==='general')setError('Could not refresh messages.');}
+  finally{messageRefreshInFlight.current.delete(id);}
  };
  const [peerStatuses,setPeerStatuses]=useState<Record<string,{show_last_seen:boolean;show_read_receipts?:boolean;last_active_at:string|null}>>({});
  const [presenceTick,setPresenceTick]=useState(0);
+ const [shopPresence,setShopPresence]=useState<{id:string;lastActive:string|null}|null>(initialGeneralThread?{id:initialGeneralThread.conversation.id,lastActive:initialGeneralThread.shop_last_active_at}:null);
+ const shopPresenceClock=useRef(initialGeneralThread?Date.parse(initialGeneralThread.server_now)-Date.now():0);
+ const shopThreadId=activeConversation?.feature==='general'?activeConversation.id:undefined;
+ const shopStatus=shopPresence?.id===shopThreadId?shopPresenceStatus(shopPresence?.lastActive,Date.now()+shopPresenceClock.current):null;
+ useEffect(()=>{
+  if(!shopThreadId||!currentUserId||generalInquiry?.active===false||inquiryDestination)return;
+  const controller=new AbortController();let busy=false;
+  const refresh=async()=>{
+   if(busy||controller.signal.aborted||AppState.currentState!=='active')return;busy=true;
+   try{const lastActive=await readGeneralShopPresence(shopThreadId,controller.signal);if(!controller.signal.aborted)setShopPresence({id:shopThreadId,lastActive});}catch{/* Expire the last known heartbeat naturally. */}finally{busy=false;}
+  };
+  if(initialGeneralThread?.conversation.id!==shopThreadId)void refresh();
+  const subscription=AppState.addEventListener('change',state=>{if(state==='active')void refresh();});
+  const interval=setInterval(()=>void refresh(),15_000);
+  return()=>{controller.abort();subscription.remove();clearInterval(interval);};
+ },[shopThreadId,currentUserId,generalInquiry?.active,inquiryDestination,initialGeneralThread]);
  useEffect(()=>{const interval=setInterval(()=>setPresenceTick(t=>t+1),15000);return()=>clearInterval(interval);},[]);
  const peerKey=connectionProfileId?connectionProfileId:items.filter(c=>c.feature==='friends').flatMap(c=>c.participant_ids||[]).filter(id=>id!==currentUserId).sort().join(',');
  const inChat=!!activeConversation;
@@ -491,7 +531,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   const rows=(data||[]) as Message[];applyMessages(c.id,rows);if(activeRef.current?.id!==c.id)return;setError('');
   if(c.feature==='group'){const {error:cursorError}=await supabase.from('message_participant_state').upsert({conversation_id:c.id,user_id:viewerId,last_read_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});if(cursorError)setError(cursorError.message);void load();return;}
   const unreadIds=rows.filter(m=>m.sender_id!==viewerId&&!m.read_at).map(m=>m.id);
-  if(unreadIds.length||c.feature==='general'){
+  if(unreadIds.length){
    const readAt=new Date().toISOString();
    if(c.feature==='goodies'||c.feature==='general'){
     const {error:readError}=await supabase.rpc('mark_conversation_read',{p_conv:c.id});
@@ -506,13 +546,13 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  };
  const openedFriendFromNotification=useRef<string|null>(null);
  useEffect(()=>{if(!initialFriendId||!currentUserId||openedFriendFromNotification.current===initialFriendId)return;openedFriendFromNotification.current=initialFriendId;void (async()=>{const {data:profiles,error:profileError}=await readMessageDisplayProfiles();if(profileError){setFriendError(profileError.message);return;}const p=(profiles||[]).find((x:any)=>x.id===initialFriendId);if(!p){setFriendError('This profile is not available.');return;}setContactProfiles(prev=>({...prev,[p.id]:{full_name:p.full_name,avatar_url:p.avatar_url,wantiss_number:p.wantiss_number}}));const {data:relations}=await supabase.from('user_friendships').select('id,requester_id,recipient_id,status').or(`and(requester_id.eq.${currentUserId},recipient_id.eq.${initialFriendId}),and(requester_id.eq.${initialFriendId},recipient_id.eq.${currentUserId})`).limit(1);const relation=relations?.[0];setPersonPreview({id:p.id,name:p.full_name?.trim()||p.wantiss_number?.trim()||'Wantiss member',avatar:p.avatar_url||null,number:p.wantiss_number||null,bio:null,status:relation?.status||'none',requestId:relation?.id||null,isRequester:relation?.requester_id===currentUserId});setActiveConversation(null);setPanel('person');void loadPersonExtras(p.id);})();},[initialFriendId,currentUserId]);
- const openedFromNotification=useRef<string|null>(null);
+ const openedFromNotification=useRef<string|null>(initialGeneralThread?.conversation.id??null);
  useEffect(()=>{
   if(!initialConversationId || loading || openedFromNotification.current===initialConversationId)return;
   const target=items.find(c=>c.id===initialConversationId);
   if(target){openedFromNotification.current=initialConversationId;void openConversation(target);}
  },[initialConversationId,loading,items]);
- const updateDraft=(value:string)=>{setDraft(value);if(!activeConversation)return;if(activeConversation.feature==='friends')sendTyping(!!value.trim());const next={...drafts};if(value.trim())next[activeConversation.id]=value;else delete next[activeConversation.id];setDrafts(next);if(currentUserId)void AsyncStorage.setItem('wantiss.message-drafts.'+currentUserId,JSON.stringify(next));};
+ const updateDraft=(value:string)=>{if(!draftHydrated.current)draftBeforeHydration.current=value;setDraft(value);if(!activeConversation)return;if(activeConversation.feature==='friends')sendTyping(!!value.trim());const next={...drafts};if(value.trim())next[activeConversation.id]=value;else delete next[activeConversation.id];setDrafts(next);if(currentUserId&&draftHydrated.current)void AsyncStorage.setItem('wantiss.message-drafts.'+currentUserId,JSON.stringify(next));};
  const [conversationPage,setConversationPage]=useState<'search'|'products'|'media'|null>(null);
  const [conversationSettingsOpen,setConversationSettingsOpen]=useState(false);
  const [conversationSearch,setConversationSearch]=useState('');
@@ -523,8 +563,8 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  const [highlightMessage,setHighlightMessage]=useState<string|null>(null);
  const [preferenceBusy,setPreferenceBusy]=useState(false);
  type ConversationPreference={pinned:boolean;muted:boolean;cleared_at:string|null;blocked_peer_id:string|null};
- const [conversationFlags,setConversationFlags]=useState<Record<string,ConversationPreference>>({});
- useEffect(()=>{if(!currentUserId)return;let live=true;void supabase.from('wantiss_conversation_preferences').select('conversation_id,pinned,muted,cleared_at,blocked_peer_id').eq('user_id',currentUserId).then(({data,error})=>{if(!live)return;if(error){console.warn('Conversation preferences unavailable',error.message);return;}setConversationFlags(Object.fromEntries((data||[]) .map((p:any)=>[p.conversation_id,{pinned:p.pinned,muted:p.muted,cleared_at:p.cleared_at,blocked_peer_id:p.blocked_peer_id}])));});return()=>{live=false;};},[currentUserId]);
+ const [conversationFlags,setConversationFlags]=useState<Record<string,ConversationPreference>>(initialGeneralThread?.preferences?{[initialGeneralThread.conversation.id]:initialGeneralThread.preferences}:{});
+ useEffect(()=>{if(!currentUserId||initialGeneralThread)return;let live=true;void supabase.from('wantiss_conversation_preferences').select('conversation_id,pinned,muted,cleared_at,blocked_peer_id').eq('user_id',currentUserId).then(({data,error})=>{if(!live)return;if(error){console.warn('Conversation preferences unavailable',error.message);return;}setConversationFlags(Object.fromEntries((data||[]) .map((p:any)=>[p.conversation_id,{pinned:p.pinned,muted:p.muted,cleared_at:p.cleared_at,blocked_peer_id:p.blocked_peer_id}])));});return()=>{live=false;};},[currentUserId,initialGeneralThread]);
  const saveConversationFlag=async(patch:Partial<ConversationPreference>)=>{if(!activeConversation||!currentUserId||preferenceBusy)return;setPreferenceBusy(true);const id=activeConversation.id;const previous=conversationFlags[id]||{pinned:false,muted:false,cleared_at:null,blocked_peer_id:null};const next={...previous,...patch};setConversationFlags(prev=>({...prev,[id]:next}));const {error}=await supabase.from('wantiss_conversation_preferences').upsert({user_id:currentUserId,conversation_id:id,...next,updated_at:new Date().toISOString()},{onConflict:'user_id,conversation_id'});if(error){setConversationFlags(prev=>({...prev,[id]:previous}));Alert.alert('Could not save',error.message);}else if(patch.cleared_at){if(activeRef.current?.id===id)setMessages([]);messageCache.current[id]=[];}setPreferenceBusy(false);};
  const toggleConversationFlag=(key:'pinned'|'muted')=>{if(!activeConversation)return;void saveConversationFlag({[key]:!conversationFlags[activeConversation.id]?.[key]});};
  const [attachmentBusy,setAttachmentBusy]=useState(false);
@@ -663,8 +703,8 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
     : await supabase.from('messages').insert({conversation_id:conversation.id,sender_id:auth.user.id,body});
    if(sendError){Alert.alert('Could not send message',sendError.message);return false;}
    if(!stickerKey){
-    if(activeRef.current?.id===conversation.id){sendTyping(false);setDraft('');}
-    setDrafts(prev=>{const next={...prev};delete next[conversation.id];void AsyncStorage.setItem('wantiss.message-drafts.'+auth.user!.id,JSON.stringify(next));return next;});
+    if(activeRef.current?.id===conversation.id){sendTyping(false);setDraft('');if(!draftHydrated.current)draftBeforeHydration.current='';}
+    setDrafts(prev=>{const next={...prev};delete next[conversation.id];if(draftHydrated.current)void AsyncStorage.setItem('wantiss.message-drafts.'+auth.user!.id,JSON.stringify(next));return next;});
    }
    try{
     if(conversation.feature==='group')await supabase.from('message_participant_state').upsert({conversation_id:conversation.id,user_id:auth.user.id,last_read_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});
@@ -676,14 +716,14 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   }catch(e){Alert.alert('Could not send message',e instanceof Error?e.message:'Try again after checking your conversation.');return false;}
   finally{sendLock.current=false;setSending(false);}
  };
- useEffect(()=>{if(connectionProfileId)return;const timer=setInterval(()=>{if(AppState.currentState==='active'&&!activeRef.current)void loadRef.current();},10000);return()=>clearInterval(timer);},[connectionProfileId]);
+ useEffect(()=>{if(connectionProfileId||threadOnly)return;const timer=setInterval(()=>{if(AppState.currentState==='active'&&!activeRef.current)void loadRef.current();},10000);return()=>clearInterval(timer);},[connectionProfileId,threadOnly]);
  useEffect(()=>{
-  if(!currentUserId||connectionProfileId)return;
+  if(!currentUserId||connectionProfileId||threadOnly)return;
   // Cursor events refresh unread counts without advancing the local read cursor.
   return subscribeInboxCursorRefresh(currentUserId,()=>{void loadRef.current();});
- },[currentUserId,connectionProfileId]);
- useEffect(()=>{if(!activeConversation?.id)return;const id=activeConversation.id;const timer=setInterval(()=>{if(AppState.currentState==='active')void refreshMessages(id);},5000);return()=>clearInterval(timer);},[activeConversation?.id,generalInquiry?.active,inquiryDestination]);
- useEffect(()=>{let alive=true;let uid='';let timer:ReturnType<typeof setTimeout>|undefined;let channel:ReturnType<typeof supabase.channel>|undefined;const schedule=()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>{void loadRef.current();const c=activeRef.current;if(c){void refreshMessages(c.id);if(c.feature==='group'&&uid)void supabase.from('message_participant_state').upsert({conversation_id:c.id,user_id:uid,last_read_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});}},400);};void (async()=>{await loadRef.current();if(connectionProfileId&&!activeConversation?.id)return;const {data:{session}}=await supabase.auth.getSession();uid=session?.user?.id||'';if(!alive||!uid)return;channel=supabase.channel('customer-messages-'+uid+'-'+instanceId).on('postgres_changes',{event:'*',schema:'public',table:'messages'},schedule).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},schedule).subscribe();})();return()=>{alive=false;if(timer)clearTimeout(timer);if(channel)void supabase.removeChannel(channel)};},[connectionProfileId,connectionProfileId?activeConversation?.id:undefined,generalInquiry?.active,instanceId,inquiryDestination]);
+ },[currentUserId,connectionProfileId,threadOnly]);
+ useEffect(()=>{if(!activeConversation?.id||generalInquiry?.active===false||inquiryDestination)return;const id=activeConversation.id;const timer=setInterval(()=>{if(AppState.currentState==='active')void refreshMessages(id);},5000);return()=>clearInterval(timer);},[activeConversation?.id,generalInquiry?.active,inquiryDestination]);
+ useEffect(()=>{let alive=true;let uid='';let timer:ReturnType<typeof setTimeout>|undefined;let channel:ReturnType<typeof supabase.channel>|undefined;const schedule=()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>{if(!threadOnly)void loadRef.current();const c=activeRef.current;if(c){void refreshMessages(c.id);if(c.feature==='group'&&uid)void supabase.from('message_participant_state').upsert({conversation_id:c.id,user_id:uid,last_read_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});}},400);};void (async()=>{if(initialGeneralThread){uid=initialGeneralThread.conversation.customer_id;}else{await loadRef.current();if(connectionProfileId&&!activeConversation?.id)return;const {data:{session}}=await supabase.auth.getSession();uid=session?.user?.id||'';}if(!alive||!uid||generalInquiry?.active===false||inquiryDestination)return;const scope=threadOnly&&initialConversationId;channel=supabase.channel('customer-messages-'+uid+'-'+instanceId).on('postgres_changes',{event:'*',schema:'public',table:'messages',...(scope?{filter:'conversation_id=eq.'+scope}:{})},schedule).on('postgres_changes',{event:'*',schema:'public',table:'conversations',...(scope?{filter:'id=eq.'+scope}:{})},schedule).subscribe();})();return()=>{alive=false;if(timer)clearTimeout(timer);if(channel)void supabase.removeChannel(channel)};},[connectionProfileId,connectionProfileId?activeConversation?.id:undefined,generalInquiry?.active,instanceId,inquiryDestination,initialGeneralThread,threadOnly,initialConversationId]);
  useEffect(()=>{onDetailChange?.(!!activeConversation||panel!=='inbox'||searchOpen);},[activeConversation,panel,searchOpen,onDetailChange]);
  useEffect(()=>{if(!embedded||!onHeaderActions)return;onHeaderActions({contacts:()=>void openPanel('contacts'),search:()=>{setPanel('inbox');setSearchOpen(true);setQuickMenuOpen(false);},menu:()=>{setPanel('inbox');setQuickMenuOpen(v=>!v);setSearchOpen(false);}});},[embedded,onHeaderActions]);
  const peerId=activeConversation?.feature==='friends'?activeConversation.participant_ids?.find(id=>id!==currentUserId):undefined;
@@ -779,7 +819,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  {activeConversation?<StatusBar style={dark?'light':'dark'}/>:null}
  {activeConversation?<ChatHeader dark={dark} title={identityName} titleAccessibilityLabel="Open conversation profile or store" onBack={closeConversation}
   leading={activeConversation.feature==='general'?<ChatMerchantMark name={identityName} size={32}/>:identityAvatar?<Image source={{uri:identityAvatar}} style={{width:32,height:32,borderRadius:activeConversation.feature==='goodies'?6:16}}/>:undefined}
-  subtitle={activeConversation.feature==='friends'&&peerTyping?<Text style={{fontSize:10,color:MAGENTA}}>typing…</Text>:activeConversation.feature==='friends'&&peerPrivacy?.show_last_seen&&peerPrivacy.last_active_at?<ConversationPresence dark={dark} online={isPeerOnline(peerPrivacy)} label={isPeerOnline(peerPrivacy)?'Online':'Last seen '+formatLastSeen(peerPrivacy.last_active_at)}/>:activeConversation.feature==='general'?<View style={{flexDirection:'row',alignItems:'center',gap:5}}>{shopCommunity?.seller_rating!=null?<Text style={{color:MAGENTA,fontSize:11}}>★ {shopCommunity.seller_rating.toFixed(1)}</Text>:null}<ConversationPresence dark={dark} label="Availability not available"/></View>:activeConversation.feature==='goodies'?<ConversationPresence dark={dark} label="Availability not available"/>:undefined}
+  subtitle={activeConversation.feature==='friends'&&peerTyping?<Text style={{fontSize:10,color:MAGENTA}}>typing…</Text>:activeConversation.feature==='friends'&&peerPrivacy?.show_last_seen&&peerPrivacy.last_active_at?<ConversationPresence dark={dark} online={isPeerOnline(peerPrivacy)} label={isPeerOnline(peerPrivacy)?'Online':'Last seen '+formatLastSeen(peerPrivacy.last_active_at)}/>:activeConversation.feature==='general'?<View style={{flexDirection:'row',alignItems:'center',gap:5}}>{shopCommunity?.seller_rating!=null?<Text style={{color:MAGENTA,fontSize:11}}>★ {shopCommunity.seller_rating.toFixed(1)}</Text>:null}{shopStatus?<ConversationPresence dark={dark} online={shopStatus.online} label={shopStatus.label}/>:null}</View>:undefined}
   onTitlePress={peerId?()=>openChatProfile(peerId,'accepted'):activeConversation.feature==='goodies'&&activeConversation.ref_id?()=>openWantissLink('wantiss://goodies/store/'+activeConversation.ref_id):undefined} onQuickMenu={()=>{Keyboard.dismiss();setConversationSettingsOpen(false);setChatQuickMenu(true);}}>
   <Pressable accessibilityRole="button" accessibilityLabel="Search this conversation" testID="main-chat-search" onPress={()=>openConversationPage('search')} style={conversationVisuals.iconButton}><ConversationThinIcon name="search" color={INK} size={22}/></Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel="Conversation settings" testID="main-chat-settings" onPress={()=>{Keyboard.dismiss();setConversationSettingsOpen(true);}} style={conversationVisuals.iconButton}><ComposerIcon color={INK} name="settings"/></Pressable>
@@ -870,7 +910,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  </View>{mine?<View style={conversationVisuals.avatar}>{avatar?<Image source={{uri:avatar}} style={conversationVisuals.avatar}/>:<ComposerIcon name="user" size={18} color={MUTED}/>}</View>:null}
  </View>;})}</ScrollView>
  {activeConversation.feature==='general'&&!chatAtEnd&&scopedMessages.some(m=>m.sender_id!==currentUserId&&!m.read_at)?<Pressable accessibilityRole="button" onPress={()=>{chatNearEnd.current=true;setChatAtEnd(true);chatScroll.current?.scrollToEnd({animated:true});void refreshMessages(activeConversation.id);}} style={{alignSelf:'flex-end',margin:8,paddingHorizontal:12,paddingVertical:8,backgroundColor:colors.surface,borderRadius:20}}><Text style={{color:MAGENTA}}>⌄ {scopedMessages.filter(m=>m.sender_id!==currentUserId&&!m.read_at).length} new messages</Text></Pressable>:null}
- {error&&activeConversation.feature==='general'?<Pressable onPress={()=>void openConversation(activeConversation)} style={{padding:9}}><Text style={{color:MAGENTA}}>Could not refresh messages · Retry</Text></Pressable>:null}
+ {error&&activeConversation.feature==='general'?<Pressable onPress={()=>void refreshMessages(activeConversation.id)} style={{padding:9}}><Text style={{color:MAGENTA}}>Could not refresh messages · Retry</Text></Pressable>:null}
  {activeConversation.feature==='general'&&generalInquiry&&pendingInquiry&&!shareProductOpen?<PendingGeneralInquiry context={generalInquiry} dark={dark} busy={inquiryBusy} onSend={()=>void sendInquiry(generalInquiry.product)} onDismiss={()=>setPendingInquiry(false)}/>:null}
  {shareProductOpen&&activeConversation.feature==='general'?<View style={{padding:12,gap:8,backgroundColor:colors.surface}}>
   <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:INK,fontWeight:'600'}}>Share a shop product</Text><Pressable onPress={()=>setShareProductOpen(false)}><Text style={{color:MAGENTA}}>Close</Text></Pressable></View>
@@ -902,7 +942,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  onMembers={activeConversation.feature==='group'?()=>{setGroupConversationId(activeConversation.id);activeRef.current=null;setActiveConversation(null);void openPanel('group');}:undefined}
  onClear={()=>Alert.alert('Clear conversation?','Older messages will be hidden for your account only.',[{text:'Cancel',style:'cancel'},{text:'Clear',style:'destructive',onPress:()=>void saveConversationFlag({cleared_at:new Date().toISOString()})}])}
  onBlock={()=>{if(!blockPeer)return;if(flags?.blocked_peer_id){void saveConversationFlag({blocked_peer_id:null});return;}Alert.alert('Block messages in this conversation?',undefined,[{text:'Cancel',style:'cancel'},{text:'Block',style:'destructive',onPress:()=>void saveConversationFlag({blocked_peer_id:blockPeer})}]);}}/>:null}
- {activeConversation&&chatQuickMenu?<PreviewChatQuickMenu dark={dark} page="menu" testID="main-conversation-quick-menu" inbox={inbox} feature={activeConversation.feature??'general'} reducedMotion={reducedMotion} onClose={()=>setChatQuickMenu(false)} onAction={key=>{setChatQuickMenu(false);if(key==='messages'){setConversationPage(null);activeRef.current=null;setActiveConversation(null);if(connectionProfileId)setPanel('person');void load();return;}if(onUniversalAction)onUniversalAction(key,activeConversation.id);else Alert.alert('Unavailable','This destination is not connected here.');}}/>:null}
+ {activeConversation&&chatQuickMenu?<PreviewChatQuickMenu dark={dark} page="menu" testID="main-conversation-quick-menu" inbox={inbox} feature={activeConversation.feature??'general'} reducedMotion={reducedMotion} onClose={()=>setChatQuickMenu(false)} onAction={key=>{setChatQuickMenu(false);if(key==='messages'){if(threadOnly){onBack();return;}setConversationPage(null);activeRef.current=null;setActiveConversation(null);if(connectionProfileId)setPanel('person');void load();return;}if(onUniversalAction)onUniversalAction(key,activeConversation.id);else Alert.alert('Unavailable','This destination is not connected here.');}}/>:null}
   {shopReviewOpen&&inquiryMarket&&reviewProductId?<GeneralCommunitySheet marketId={inquiryMarket} productId={reviewProductId} mode="reviews" onClose={()=>setShopReviewOpen(false)} onChanged={setShopCommunity}/>:null}
   {InquiryShopping&&inquiryDestination&&currentUserId?<InquiryShopping key={inquiryDestination.marketId+':'+inquiryDestination.product.id+':'+inquiryDestination.action}
   marketId={inquiryDestination.marketId} ownerId={currentUserId} dark={dark} showFeed={false} feedPager={inquiryFeedPager}

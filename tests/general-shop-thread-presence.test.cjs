@@ -1,0 +1,60 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const read=p=>fs.readFileSync(p,'utf8');
+const m={exports:{}};
+new Function('module','exports',ts.transpileModule(read('src/lib/generalShopChat.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(m,m.exports);
+const {formatMessageLastSeen,shopPresenceStatus,withShopRequestDeadline,SHOP_ONLINE_MS}=m.exports;
+const now=Date.parse('2026-12-18T12:00:00Z');
+const ago=ms=>new Date(now-ms).toISOString();
+test('real workspace presence expires; unknown and invalid status never pretend to be online',()=>{
+ assert.equal(shopPresenceStatus(null,now),null);
+ assert.equal(shopPresenceStatus('invalid',now),null);
+ assert.equal(shopPresenceStatus(ago(-60000),now),null);
+ assert.deepEqual(shopPresenceStatus(ago(0),now),{online:true,label:'Online'});
+ assert.deepEqual(shopPresenceStatus(ago(SHOP_ONLINE_MS-1),now),{online:true,label:'Online'});
+ assert.deepEqual(shopPresenceStatus(ago(SHOP_ONLINE_MS),now),{online:false,label:'Last seen 1 minute ago'});
+ assert.deepEqual(shopPresenceStatus(ago(7*60000),now),{online:false,label:'Last seen 7 minutes ago'});
+});
+test('last seen uses elapsed time, not coarse invented buckets',()=>{
+ assert.equal(formatMessageLastSeen(ago(4000),now),'just now');
+ assert.equal(formatMessageLastSeen(ago(4*60000),now),'4 minutes ago');
+ assert.equal(formatMessageLastSeen(ago(44*60000),now),'44 minutes ago');
+ assert.equal(formatMessageLastSeen(ago(78*60000),now),'1 hour ago');
+ assert.equal(formatMessageLastSeen(ago(3*3600000),now),'3 hours ago');
+ assert.match(formatMessageLastSeen(ago(24*3600000),now),/^yesterday at /);
+});
+test('stalled authentication/network is bounded, timeout aborts, and navigation cancels',async()=>{
+ let signal;
+ await assert.rejects(withShopRequestDeadline(s=>{signal=s;return new Promise(()=>{});},undefined,20),/SHOP_REQUEST_TIMEOUT/);
+ assert.ok(signal.aborted);
+ const parent=new AbortController();
+ const p=withShopRequestDeadline(s=>new Promise(()=>{}),parent.signal,1000);
+ parent.abort();
+ await assert.rejects(p,/SHOP_REQUEST_CANCELLED/);
+ assert.equal(await withShopRequestDeadline(async()=>42),42);
+});
+test('snapshot is assembled server-side using existing authorization, only real business members can heartbeat',()=>{
+ const sql=read('supabase/migrations/20261218142153_wantiss_general_shop_thread_presence.sql');
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/bm.business_id=p_business_id and bm.user_id=actor/);
+ assert.match(sql,/clock_timestamp\(\)/);
+ assert.match(sql,/c.customer_id=actor and actor=any\(c.participant_ids\)/);
+ assert.match(sql,/thread_id:=public.wantiss_general_start_shop_conversation/);
+ assert.match(sql,/public.wantiss_secure_messages\(thread_id\)/);
+ assert.match(sql,/p.user_id=auth.uid\(\)/);
+ assert.match(sql,/to authenticated/);
+ assert.doesNotMatch(sql,/insert into public.messages|checkout_enabled|wallet_enabled|card_enabled/i);
+});
+test('direct shop chat uses one snapshot request; no inbox cascade; foreground and shop scoping',()=>{
+ const route=read('src/screens/Main/home/GeneralShopping.tsx'),chat=read('src/screens/Main/mainMessagesScreen.tsx'),merchant=read('src/screens/businessSpace/BusinessSpaceScreen.tsx'),api=read('src/lib/generalCommerce.ts');
+ assert.match(route,/initialGeneralThread=\{thread\}/);
+ assert.match(route,/openGeneralShopThread\(marketId,product.id,controller.signal\)/);
+ assert.match(route,/snapshot.conversation.customer_id!==ownerId/);
+ assert.match(api,/wantiss_general_open_shop_thread/);
+ assert.match(chat,/if\(initialGeneralThread\)return Promise.resolve\(\)/);
+ assert.match(chat,/filter:'conversation_id=eq.'\+scope/);
+ assert.match(chat,/if\(!currentUserId\|\|connectionProfileId\|\|threadOnly\)return/);
+ assert.match(chat,/label=\{shopStatus.label\}/);
+ assert.doesNotMatch(chat,/Availability not available/);
+ assert.match(merchant,/generalShopHeartbeat\(biz.id,controller.signal\)/);
+ assert.match(merchant,/AppState.currentState!==\x27active\x27/);
+});

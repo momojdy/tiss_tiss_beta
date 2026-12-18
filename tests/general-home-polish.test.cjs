@@ -42,7 +42,7 @@ test('General Home and shopping preview omit only the redundant expand tap targe
 });
 test('large saved carts and wishlists respect the product-card RPC batch limit',async()=>{
  const calls=[];
- const {readGeneralProductCards}=load('src/lib/generalCommerce.ts',{'./supabase':{supabase:{rpc:async(name,args)=>{
+ const {readGeneralProductCards}=load('src/lib/generalCommerce.ts',{'./generalShopChat':load('src/lib/generalShopChat.ts'),'./supabase':{supabase:{rpc:async(name,args)=>{
   calls.push({name,args});return {data:args.p_product_ids.filter(id=>id!=='withdrawn').map(id=>({id})),error:null};
  }}}});
  const ids=Array.from({length:215},(_,i)=>String(i));ids.push('withdrawn','0');

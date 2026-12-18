@@ -1,6 +1,7 @@
 // Backend-authoritative General catalogue/quote client. No preview records, supplier costs,
 // payment intent, local price overrides or direct table writes.
 import {supabase} from './supabase';
+import {withShopRequestDeadline,type GeneralShopThreadSnapshot} from './generalShopChat';
 export type GeneralCurrency='USD'|'HTG'|'DOP'|'PHP'|'CAD';
 export type GeneralSku={id:string;name:string;price_minor:number;regular_price_minor?:number;stock?:number;available:boolean;option_values?:Record<string,string>|null;shared_stock?:boolean};
 export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;skus:GeneralSku[]};
@@ -27,6 +28,23 @@ export async function getGeneralCoverBatch(marketId:string,ids:readonly string[]
 
 export const startGeneralShopConversation=(marketId:string,productId:string)=>
  call<string>('wantiss_general_start_shop_conversation',{p_market_id:marketId,p_product_id:productId});
+export const openGeneralShopThread=(marketId:string,productId:string,signal?:AbortSignal)=>
+ withShopRequestDeadline(async requestSignal=>{
+  const {data,error}=await supabase.rpc('wantiss_general_open_shop_thread',{p_market_id:marketId,p_product_id:productId}).abortSignal(requestSignal);
+  if(error)throw error;
+  if(!data?.conversation?.id||!Array.isArray(data.messages))throw new Error('GENERAL_SHOP_THREAD_UNAVAILABLE');
+  return data as GeneralShopThreadSnapshot;
+ },signal);
+export const readGeneralShopPresence=(conversationId:string,signal?:AbortSignal)=>
+ withShopRequestDeadline(async requestSignal=>{
+  const {data,error}=await supabase.rpc('wantiss_general_shop_presence',{p_conversation_id:conversationId}).abortSignal(requestSignal);
+  if(error)throw error;return data as string|null;
+ },signal);
+export const generalShopHeartbeat=(businessId:string,signal?:AbortSignal)=>
+ withShopRequestDeadline(async requestSignal=>{
+  const {error}=await supabase.rpc('wantiss_general_shop_heartbeat',{p_business_id:businessId}).abortSignal(requestSignal);
+  if(error)throw error;
+ },signal);
 export const sendGeneralProductInquiry=(conversationId:string,marketId:string,productId:string,operationId:string)=>
  call<string>('wantiss_general_send_product_inquiry',{p_conversation_id:conversationId,p_market_id:marketId,p_product_id:productId,p_operation_key:operationId});
 

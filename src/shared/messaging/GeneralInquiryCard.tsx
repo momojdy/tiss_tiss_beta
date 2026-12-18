@@ -18,11 +18,12 @@ export function GeneralInquiryCard({inquiry,dark,context,onAction,pending,onSend
  const [serviceResult,setServiceResult]=useState<{key:string;value:GeneralProductService|null}>();
  const image=useGeneralCover(inquiry.market_id,inquiry.product_id)?.url;
  const product=resolved?.key===requestKey?resolved.product:initial;
- const loading=resolved?.key!==requestKey,failed=!!(resolved?.key===requestKey&&resolved.failed);
+ const loading=!(pending&&initial)&&resolved?.key!==requestKey,failed=!!(resolved?.key===requestKey&&resolved.failed);
  const service=serviceResult?.key===requestKey?serviceResult.value:null;
  const p=dark?darkConversationPalette:conversationPalette;
  const surface=dark?darkConversationPalette.incoming:'#FFF',soft=dark?darkConversationPalette.outgoing:'#FBE8EF';
  useEffect(()=>{
+  if(pending&&initial)return;
   let alive=true;
   void readGeneralProductCards(inquiry.market_id,[inquiry.product_id]).then(rows=>{
    if(!alive)return;
@@ -32,7 +33,7 @@ export function GeneralInquiryCard({inquiry,dark,context,onAction,pending,onSend
    void readGeneralProductService(inquiry.market_id,inquiry.product_id).then(value=>{if(alive)setServiceResult({key:requestKey,value});}).catch(()=>{});
   }).catch(()=>{if(alive)setResolved({key:requestKey,failed:true});});
   return()=>{alive=false;};
- },[inquiry.market_id,inquiry.product_id,requestKey]);
+ },[inquiry.market_id,inquiry.product_id,requestKey,pending,initial]);
  const action=onAction??(context?.marketId===inquiry.market_id?context.onAction:undefined);
  const title=product?.title??inquiry.title,price=generalMoney(product?.price_minor??inquiry.price_minor,product?.currency??inquiry.currency);
  const available=!!product?.skus?.some(item=>item.available);

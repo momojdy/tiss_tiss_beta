@@ -17,6 +17,8 @@ import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
+import {generalShopHeartbeat} from '../../lib/generalCommerce';
+import {SHOP_HEARTBEAT_MS} from '../../lib/generalShopChat';
 import {GOODIES_PUSH_RELEASED} from '../../services/goodiesPush';
 
 import { canManageStayzProperty } from './stayzWorkspaceAccess';
@@ -113,8 +115,22 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
   const [panel, setPanel] = useState<{ name: string; fromProfile?: boolean } | null>(null), [sheet, setSheet] = useState<{ name: string; arg?: any } | null>(null), [wiz, setWiz] = useState<{ feature: string; id?: string | null } | null>(null);
   const [toastT, setToastT] = useState<string | null>(null), [regDismissed, setRegDismissed] = useState(false), [pref, setPrefS] = useState({ push: true, email: false }), [lang, setLangS] = useState('English');
   const toastTimer = useRef<any>(null), bgAt = useRef(0),prefSaving=useRef(false);
-  useEffect(() => { AsyncStorage.getItem('bs.biz').then(v => { if (v) setBizId(v); }).catch(() => undefined); AsyncStorage.getItem('bs.lang').then(v => { if (v) setLangS(v); }).catch(() => undefined); }, []);
+  const [businessSelectionReady,setBusinessSelectionReady]=useState(false);
+  useEffect(() => { AsyncStorage.getItem('bs.biz').then(v => { if (v) setBizId(v); }).catch(() => undefined).finally(()=>setBusinessSelectionReady(true)); AsyncStorage.getItem('bs.lang').then(v => { if (v) setLangS(v); }).catch(() => undefined); }, []);
   const biz: Biz = bizList.find((b: Biz) => b.id === bizId) ?? bizList[0];
+  useEffect(()=>{
+    if(!businessSelectionReady||!biz?.id||!user?.id)return;
+    const controller=new AbortController();let busy=false;
+    const beat=async()=>{
+      if(busy||controller.signal.aborted||AppState.currentState!=='active')return;
+      busy=true;
+      try{await generalShopHeartbeat(biz.id,controller.signal);}catch{/* Never fabricate presence if offline. */}finally{busy=false;}
+    };
+    void beat();
+    const interval=setInterval(()=>void beat(),SHOP_HEARTBEAT_MS);
+    const subscription=AppState.addEventListener('change',state=>{if(state==='active')void beat();});
+    return()=>{controller.abort();clearInterval(interval);subscription.remove();};
+  },[businessSelectionReady,biz?.id,user?.id]);
   const bump = useCallback(() => setTick(x => x + 1), []);
   const toast = useCallback((m: string) => { setToastT(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToastT(null), 2600); }, []);
 

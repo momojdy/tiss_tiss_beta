@@ -4,7 +4,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {supabase} from '../../../lib/supabase';
 import {readSavedAddresses,savedAddressPresentation,type SavedAddress} from '../../../lib/savedAddresses';
-import {beginGeneralCheckout,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,startGeneralShopConversation,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
+import {beginGeneralCheckout,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,openGeneralShopThread,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
 import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPending} from '../../../lib/generalPending';
 import type {CardPaymentProps} from './GeneralCardPayment';
 import {MAGENTA} from './homeConstants';
@@ -26,6 +26,9 @@ import {generalReviewPaymentEnabled,selectedGeneralReviewItems} from '../../../l
 import {PreviewEmpty,PreviewProductTile} from './discovery/PreviewPrimitives';
 import type {HostNavigation} from './discovery/PreviewCartWorkspaceScreen';
 import type {InquiryAction} from '../../../shared/messaging/GeneralInquiryCard';
+import type {GeneralShopThreadSnapshot} from '../../../lib/generalShopChat';
+import {ChatHeader,ChatMerchantMark} from './discovery/PreviewSellerChatSettings';
+import {conversationPalette,darkConversationPalette} from '../../../shared/messaging/ConversationVisuals';
 import type {PreviewSelection} from './discovery/previewTypes';
 import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
 import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
@@ -80,27 +83,30 @@ export function GeneralProductGrid({products,marketId,onProduct}:{products:Gener
  </View>;
 }
 
-function GeneralShopConversation({product,marketId,visible,onBack,onAction}:{product:GeneralProduct;marketId:string;visible:boolean;onBack:()=>void;onAction:(product:GeneralProduct,action:InquiryAction)=>void}){
- const [conversation,setConversation]=useState<string>();
- const [attempt,setAttempt]=useState(0);
- const [failed,setFailed]=useState(false);
+function GeneralShopConversation({product,marketId,ownerId,dark,visible,onBack,onAction}:{product:GeneralProduct;marketId:string;ownerId:string;dark:boolean;visible:boolean;onBack:()=>void;onAction:(product:GeneralProduct,action:InquiryAction)=>void}){
+ const [thread,setThread]=useState<GeneralShopThreadSnapshot>();
+ const [attempt,setAttempt]=useState(0),[failed,setFailed]=useState(false);
  const {registerBack}=useShopThreadBack();
+ const colors=dark?darkConversationPalette:conversationPalette;
  useEffect(()=>{
-  let current=true;
+  const controller=new AbortController();
   setFailed(false);
-  startGeneralShopConversation(marketId,product.id).then(id=>{if(current)setConversation(id);})
-   .catch(()=>{if(current)setFailed(true);});
-  return()=>{current=false;};
- },[marketId,product.id,attempt]);
- if(conversation){
+  openGeneralShopThread(marketId,product.id,controller.signal).then(snapshot=>{
+   if(snapshot.conversation.customer_id!==ownerId||snapshot.conversation.business_id!==product.business_id)throw new Error('GENERAL_SHOP_THREAD_UNAVAILABLE');
+   if(!controller.signal.aborted)setThread(snapshot);
+  }).catch(()=>{if(!controller.signal.aborted)setFailed(true);});
+  return()=>controller.abort();
+ },[marketId,product.id,product.business_id,ownerId,attempt]);
+ if(thread){
   const MessagesScreen=require('../mainMessagesScreen').default as typeof import('../mainMessagesScreen').default;
-  return <MessagesScreen initialConversationId={conversation} threadOnly onBack={onBack} registerConnectionBack={registerBack} generalInquiry={{product,marketId,active:visible,onAction}}/>;
+  return <MessagesScreen initialConversationId={thread.conversation.id} initialGeneralThread={thread} threadOnly onBack={onBack} registerConnectionBack={registerBack} generalInquiry={{product,marketId,active:visible,onAction}}/>;
  }
- return <SafeAreaView style={{flex:1}}>
-  <CartHeader title={product.merchant_name} onBack={onBack}/>
-  {failed?<PreviewEmpty title="Could not open this conversation" message="You can message a shop from a buyer account with access to its listing." actionLabel="Retry" onAction={()=>setAttempt(value=>value+1)}/>:
-   <ActivityIndicator color={MAGENTA}/>}
- </SafeAreaView>;
+ return <View style={{flex:1,backgroundColor:colors.canvas}} testID="general-shop-connecting">
+  <ChatHeader dark={dark} title={product.merchant_name} leading={<ChatMerchantMark name={product.merchant_name} size={32}/>} onBack={onBack}/>
+  <View style={{flex:1,alignItems:'center',justifyContent:'center',padding:24,gap:12}}>
+   {failed?<><Text style={{color:colors.ink,textAlign:'center'}}>Could not connect to this shop.</Text><Pressable accessibilityRole="button" onPress={()=>setAttempt(value=>value+1)}><Text style={{color:colors.accent,fontWeight:'600'}}>Retry</Text></Pressable></>:<><ActivityIndicator color={colors.accent}/><Text style={{color:colors.muted}}>Connecting…</Text></>}
+  </View>
+ </View>;
 }
 
 function useShopThreadBack(){
@@ -375,7 +381,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
       onProduct={openDetails} onSearch={query=>push({kind:'search',query})} onHome={goHome}/>:
      route.kind==='shop'?<GeneralStorefront product={route.product} marketId={marketId} pane={route.pane} active={visible} cartCount={cartCount}
       onBack={close} onProduct={openDetails} onSave={toggleListingSave} onMessage={()=>messageShop(route.product)} onPrepare={quickAdd} onCart={showCart} onHome={goHome} preferences={preferences} onSaved={showSaved} onPreferenceError={preferenceError}/>:
-     route.kind==='message'?<GeneralShopConversation product={route.product} marketId={marketId} visible={visible} onBack={close} onAction={(product,action)=>action==='product'?openDetails(product):action==='options'?prepare(product):reviewPurchase(product)}/>:
+     route.kind==='message'?<GeneralShopConversation product={route.product} marketId={marketId} ownerId={ownerId} dark={dark} visible={visible} onBack={close} onAction={(product,action)=>action==='product'?openDetails(product):action==='options'?prepare(product):reviewPurchase(product)}/>:
      route.kind==='search'?(route.fromCart?<PreviewCartSearchScreen history={searchHistory} onBack={close}
       catalogue={{products:products.slice(0,16).map(product=>asShoppingProduct(product)),cover}}
       onSearch={query=>{onSearch(query);push({kind:'results',query,fromCart:true});}}/>:
