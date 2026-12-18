@@ -38,10 +38,10 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
     return output({ photos });
   });
 
-  async function savePhoto(actor: { p_actor: string; p_business_id: string; p_draft_id: string }, key: string, raw: Uint8Array) {
+  async function savePhoto(actor: { p_actor: string; p_business_id: string; p_draft_id: string }, key: string, raw: Uint8Array, sourceUrl: string | null = null) {
     const image = await cleanJpeg(raw);
     const { data: asset, error } = await db.rpc("wantiss_general_media_admit", {
-      ...actor, p_operation_key: key, p_source_url: null, p_bytes: image.clean.length,
+      ...actor, p_operation_key: key, p_source_url: sourceUrl, p_bytes: image.clean.length,
       p_sha256: image.sha256, p_width: image.width, p_height: image.height,
     });
     if (error || !asset) return output({ error: error?.message.match(/^GENERAL_[A-Z_]+$/)?.[0] ?? "MEDIA_NOT_ADMITTED" }, true);
@@ -103,7 +103,11 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
       if (!response.ok || Number(response.headers.get("content-length") || 0)>MAX_BYTES) {
         return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
       }
-      return await savePhoto(actor,args.operation_key,await readLimited(response.body,MAX_BYTES));
+      const raw = await readLimited(response.body,MAX_BYTES);
+      if(raw.length<4||raw[0]!==255||raw[1]!==216||raw[2]!==255) {
+        return output({error:"SOURCE_PHOTO_REQUIRES_JPEG_CONVERSION"},true);
+      }
+      return await savePhoto(actor,args.operation_key,raw,urls[args.index]);
     } catch {
       return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
     }

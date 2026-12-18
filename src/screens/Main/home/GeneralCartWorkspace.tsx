@@ -7,7 +7,8 @@ import {generalMoney,readGeneralProductCards,type GeneralCartChange,type General
 import {CartAction,CartAddressSheet,CartButton,CartCheck,CartEmpty,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI} from './discovery/PreviewCartControls';
 import {useCartWorkspaceTheme,type HostNavigation} from './discovery/PreviewCartWorkspaceScreen';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
-import {useCover} from './GeneralProductPresentation';
+import {useCover,useGeneralCartVariantPhotos} from './GeneralProductPresentation';
+import {PreviewImage} from './discovery/PreviewPrimitives';
 import {GeneralCartFulfillment} from './GeneralFulfillmentPreview';
 import {chosenDemoAddress,type DemoDelivery} from './discovery/previewProductDisclosureModel';
 
@@ -31,7 +32,7 @@ export function GeneralCartWorkspace(props:Props){
  const {marketId,items,busy,canEdit,checkoutEnabled,onChange,onBack,onHome}=props;
  const {styles:s,colors,dark}=useCartWorkspaceTheme();
  const {styles:u}=useCommerceTheme(cartUI,{});
- const cover=useCover(marketId);
+ const cover=useCover(marketId),variantPhotos=useGeneralCartVariantPhotos(marketId,items);
  const ids=useMemo(()=>[...new Set(items.map(item=>item.product_id))].sort().join(';'),[items]);
  const [products,setProducts]=useState(new Map<string,GeneralProduct>());
  const [sheet,setSheet]=useState<Sheet>();
@@ -148,7 +149,7 @@ export function GeneralCartWorkspace(props:Props){
         <View style={s.productRow}>
          <CartCheck label={'Select '+row.title+' '+row.sku_name} checked={keys.has(row.sku_id)} disabled={busy||!manage&&(!row.available||!canEdit)} onPress={()=>choose([row.sku_id])}/>
          <Pressable accessibilityRole="button" accessibilityLabel={'View '+row.title} disabled={!product} onPress={go} style={s.imageWrap}>
-          {product?cover(product.id,[s.productImage,!row.available&&s.unavailableImage]):null}
+          {variantPhotos[row.sku_id]?.url?<PreviewImage source={{uri:variantPhotos[row.sku_id].url!}} style={[s.productImage,!row.available&&s.unavailableImage]}/>:product?cover(product.id,[s.productImage,!row.available&&s.unavailableImage]):null}
           {!row.available?<View style={s.unavailableTag}><CartText style={{color:'#fff',fontSize:9}}>Unavailable</CartText></View>:null}
          </Pressable>
          <View style={u.flex}>

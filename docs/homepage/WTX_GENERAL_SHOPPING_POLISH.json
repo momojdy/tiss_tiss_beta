@@ -1,5 +1,5 @@
 {
-  "decision": "2026-12-18: founder-requested General grouped variation selection. Live-only render bindings preserve the shopping design preview, SKU and payment safeguards. Follow-up: founder-requested visual search and non-payment shopping review.",
+  "decision": "2026-12-18: founder-requested General grouped variation selection. Live-only render bindings preserve the shopping design preview, SKU and payment safeguards. Follow-up: founder-requested visual search and non-payment shopping review. 2026-12-18: restore live purchase-preparation parity without enabling payment.",
   "files": {
     "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
       "before": "28e1502fb28de07425f64b9ee91c69b0b90da4a3",
@@ -54,52 +54,137 @@
     },
     "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": {
       "before": "4bf79b15379a292e0c35cdf20ab3917ad7067c18",
-      "after": "ea0be36c1ddeda542395ed84063b9f893649f1d0",
+      "after": "38464e514158e939e48de8e57ad2c42c4f7c0e61",
       "reverseEdits": [
         [
-          5325,
-          103,
+          0,
+          149,
           ""
         ],
         [
-          6770,
+          5340,
+          258,
+          " variants:readonly {id:string;name:string;priceMinor:number;regularMinor:number;stock:number;available:boolean;photoIndex?:number}[];\n"
+        ],
+        [
+          5653,
+          188,
+          " save?:(selection:PreviewSelection)=>Promise<void>;\n"
+        ],
+        [
+          6928,
+          33,
+          " const cartOnly=!!catalogue||intent==='cart';\n"
+        ],
+        [
+          7063,
           191,
           "  return catalogue?{...result,mediaIndex:Math.max(0,Math.trunc(value.mediaIndex||0)),quantity:Math.max(1,Math.min(10000,Math.trunc(Number.isFinite(value.quantity)?value.quantity:1)))}:result;\n"
         ],
         [
-          10946,
-          95,
+          9854,
+          366,
+          " const recommendations=useMemo(()=>catalogue?[]:PREVIEW_PRODUCTS.filter(row=>row.id!==product.id).filter((row,index,rows)=>rows.findIndex(item=>item.sellerId===row.sellerId)===index).slice(0,12).map((row,index)=>({product:row,cents:sampleAddonPrices[index]})),[catalogue,product.id]);\n"
+        ],
+        [
+          10665,
+          166,
+          "  const canAddVariant=canAddPreviewPurchaseSelection(extraSelections,product,selected);\n"
+        ],
+        [
+          11138,
+          316,
+          "  const before=catalogue?(liveVariant?.regularMinor??0)*quantity:voucherQuote.before;\n  const itemsCents=catalogue?(liveVariant?.priceMinor??0)*quantity:voucherQuote.estimate;\n"
+        ],
+        [
+          11538,
+          130,
           "  const canSave=!!liveVariant?.available&&selected.quantity<=maxQuantity;\n"
         ],
         [
-          23841,
-          315,
-          "       <View style={s.quoteRow}><Copy style={s.price}>{money(totalCents)}</Copy>{quoting?<ActivityIndicator size=\"small\" color={colors.accent}/>:null}<Copy style={s.hint}>{money(Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy></View>\n"
+          11755,
+          105,
+          " const totalCents=itemsCents+(cartOnly?0:Math.round(shipping.fee*100)+addCents(addonIds));\n"
         ],
         [
-          24312,
+          14380,
+          117,
+          "   if(commitGuard.current||quoting||quantity===0||(!cartOnly&&(!validDelivery||!!draft.account)))return;\n"
+        ],
+        [
+          14679,
+          361,
+          "     void catalogue.save(selectedRef.current).catch(error=>{const message=error&&typeof error==='object'&&'message' in error?String(error.message):'';\n"
+        ],
+        [
+          18623,
+          481,
+          "    <PreviewImage source={row.product.images[0]} style={s.addonImage}/>\n    <View style={s.grow}><Copy numberOfLines={2}>{row.product.title}</Copy><Copy style={s.hint} numberOfLines={1}>{row.product.category}</Copy><Copy style={s.green}>Eligible add-on</Copy><Copy style={s.price}>{money(row.cents)}</Copy></View><Check selected={ids.includes(row.product.id)}/>\n"
+        ],
+        [
+          24593,
+          662,
+          "      <View style={s.productRow}>{product.images.length?<PreviewImage source={product.images[selected.mediaIndex]??product.images[0]} style={s.image}/>:<View style={[s.image,{backgroundColor:colors.soft}]}/>}<View style={s.grow}>\n       <View style={s.quoteRow}><Copy style={s.price}>{money(totalCents)}</Copy>{quoting?<ActivityIndicator size=\"small\" color={colors.accent}/>:null}<Copy style={s.hint}>{money(Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy></View>\n"
+        ],
+        [
+          25411,
           637,
           "       <View style={s.stepRow}><View style={s.stepper}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Decrease quantity\" disabled={selected.quantity<=1} onPress={()=>step(-1)} style={s.step}><Icon name=\"minus\" size={15}/></Pressable><Copy style={s.quantity}>{selected.quantity}</Copy><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Increase quantity\" disabled={selected.quantity>=maxQuantity} onPress={()=>step(1)} style={s.step}><Icon name=\"plus\" size={15}/></Pressable></View><Copy style={s.hint}>{catalogue&&!liveVariant?.available?'Unavailable':'In stock'}</Copy></View>\n"
         ],
         [
-          25428,
+          26527,
           85,
           "      {optionGrid}\n"
         ],
         [
-          26743,
-          149,
+          26687,
+          533,
+          "       {multi?<Pressable testID=\"preview-purchase-add-variant\" accessibilityRole=\"button\" accessibilityState={{disabled:!canAddVariant}} disabled={!canAddVariant} onPress={()=>{setExtraSelections(previous=>addPreviewPurchaseSelection(previous,product,selectedRef.current));setQuoting(true);}} style={[s.inline,!canAddVariant&&s.disabled]}><Icon name=\"plus\" color={colors.accent}/><Copy style={s.accent}>Add this variant to order</Copy></Pressable>:null}\n"
+        ],
+        [
+          27313,
+          139,
+          "        const label=Object.values(row.options).join(' · ');\n"
+        ],
+        [
+          27999,
+          428,
           "      {catalogue?<><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View>\n"
         ],
         [
-          27061,
-          147,
+          28596,
+          143,
           "       <View style={s.sectionRow}><Copy style={s.hint}>Items after discounts</Copy><Copy>{money(itemsCents)}</Copy></View></>:<>\n"
         ],
         [
-          31164,
-          765,
+          30627,
+          865,
+          "       {current?<View testID=\"preview-purchase-accessory\">{addonRow(current,addonIds,()=>{setAddonIds(previous=>toggleAddon(previous,current.product.id));setQuoting(true);})}</View>:<Copy style={s.hint}>No recommendations</Copy>}\n       <Pressable accessibilityRole=\"button\" testID=\"preview-purchase-addons-open\" onPress={openAddons} style={s.addonSummary}><Copy style={s.hint}>Selected {addonIds.length}/{ADDON_LIMIT}</Copy><View style={s.grow}/><Copy style={s.accent}>{money(addCents(addonIds))}</Copy><Icon name=\"next\" size={15}/></Pressable>\n"
+        ],
+        [
+          31647,
+          370,
+          "        <Pressable key={value} testID=\"preview-purchase-payment-other\" accessibilityRole=\"button\" accessibilityLabel={payment==='other'&&otherMethod?'Other payment methods, '+otherMethod+' selected':'Other payment methods'} onPress={()=>setPage('methods')} style={s.paymentRow}>\n"
+        ],
+        [
+          32277,
+          931,
+          "        <Pressable key={value} testID={'preview-purchase-payment-'+value} accessibilityRole=\"radio\" accessibilityState={{checked:payment===value}} onPress={()=>setPayment(value)} style={s.paymentRow}><Icon name={value==='friend'?'hug':'wallet'} size={19} color={colors.accent}/><View style={s.grow}><Copy>{value==='wallet'?'Wantiss Wallet':'Ask a friend to pay'}</Copy>{value==='wallet'?<Copy style={s.tiny}>Payment method</Copy>:null}</View><Check selected={payment===value}/></Pressable>)}\n       <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{draft.account?'Unavailable':money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>\n"
+        ],
+        [
+          33243,
+          851,
           "     <View style={s.footer}>{checkoutUnavailable?<Copy style={s.footerNote}>Checkout is currently unavailable. No order has been placed.</Copy>:null}{catalogue&&notice?<Copy style={s.notice}>{notice}</Copy>:null}<Button testID=\"preview-purchase-continue\" label={checkoutUnavailable?'Checkout unavailable':saving?'Saving…':catalogue?.purchaseReview?'Continue to checkout':catalogue?.editing?'Save changes':cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={checkoutUnavailable||quoting||quantity===0||!!catalogue&&(!canSave||saving)||(!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>\n"
+        ],
+        [
+          37424,
+          392,
+          "      <View testID=\"preview-purchase-notes-warning\" style={s.notesWarning}><Icon name=\"info\" size={14} color={colors.muted}/><Copy style={[s.hint,s.grow]}>Requests outside your order aren’t guaranteed, but the merchant will do their best to accommodate them.</Copy></View>\n"
+        ],
+        [
+          39628,
+          638,
+          "    {page==='vouchers'?<><ScrollView style={s.grow} contentContainerStyle={s.body}><VoucherChoices groups={voucherGroups} value={voucherDraft} onChange={setVoucherDraft}/></ScrollView><View style={s.footer}><Button testID=\"preview-purchase-vouchers-confirm\" label=\"Confirm\" onPress={()=>{onVoucherChoice(voucherDraft);setQuoting(true);setPage('main');}}/></View></>:null}\n"
         ]
       ]
     },

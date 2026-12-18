@@ -23,7 +23,7 @@ test('non-payment order review has an independent route and no payment callback'
  assert.match(host,/const showCheckout=\(\)=>\{invalidate\(\);push\(\{kind:'checkout'\}\);\}/);
  const direct=host.slice(host.indexOf('const continuePurchase='),host.indexOf('const messageShop='));
  assert.doesNotMatch(direct,/checkout_enabled|beginGeneralCheckout|quoteGeneralCart/);
- assert.match(direct,/push\(\{kind:'checkout',direct:\{product,selection\}\}\)/);
+ assert.match(direct,/push\(\{kind:'checkout',direct:\{product,selection,review\}\}\)/);
  assert.match(checkout,/if\(!p.paymentEnabled\)return;if\(p.quote&&payment\)/);
  assert.match(checkout,/disabled=\{!p.paymentEnabled\|\|disabled/);
 });
@@ -48,4 +48,37 @@ test('address-based fulfillment reads only own address, excludes nonmarket picku
  assert.match(sql,/and a.department=lower\(btrim\(addr.department\)\) and a.city=lower\(btrim\(addr.city\)\) and a.enabled/);
  assert.match(sql,/country_matches\(pr.country_code,b.country\)/);
  assert.doesNotMatch(sql,/general_begin_checkout|general_wallet_effect|insert into wantiss_import_private.general_orders/i);
+});
+
+test('80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump',()=>{
+ const {buildGeneralVariantGroups,readVariantDraft,chooseGeneralVariant}=transpile('src/lib/generalVariantOptions.ts');
+ const skus=[];
+ for(const design of ['Cross','Headphones','Motorcycle','Scooter','Swing'])for(const color of ['Black','White'])for(const size of ['S','M','L','XL','2XL','3XL','4XL','5XL']){
+  skus.push({id:design+color+size,name:[design,color,size].join(' · '),available:true,stock:8,priceMinor:1345,optionValues:{design,color,size}});
+ }
+ const groups=buildGeneralVariantGroups(skus);
+ assert.deepEqual(groups.map(g=>[g.label,g.choices.length]),[['Design / Color',10],['Size',8]]);
+ const draft=readVariantDraft(groups,{sku:'CrossBlackS'});
+ const next=chooseGeneralVariant(skus,groups,draft,0,groups[0].choices.find(c=>c.label==='Headphones – White').id);
+ assert.equal(next.sku.id,'HeadphonesWhiteS');
+ assert.doesNotMatch(read('src/screens/Main/home/GeneralProductPresentation.tsx'),/label:'Options',value:product\.skus\.map/);
+});
+test('real multiple selections use exact SKU, stock, and per-variant prices',()=>{
+ const {addGeneralSelection,canAddGeneralSelection,generalReviewRows}=transpile('src/lib/generalPurchaseReview.ts');
+ const variants=[{id:'a',name:'White S',stock:3,available:true,priceMinor:1300},{id:'b',name:'Black M',stock:9,available:true,priceMinor:1800}];
+ const selection={options:{sku:'a','variant:appearance':'white'},quantity:2,mediaIndex:0};
+ const rows=addGeneralSelection([],selection,variants);
+ assert.equal(canAddGeneralSelection(rows,selection,variants),false);
+ const next=addGeneralSelection(rows,{...selection,options:{sku:'b'},quantity:3},variants);
+ const result=generalReviewRows({id:'p',business_id:'shop',merchant_name:'Highshop',title:'Shirt',currency:'USD',skus:variants.map(v=>({...v,price_minor:v.priceMinor}))},next);
+ assert.equal(result.length,2);assert.equal(result.reduce((sum,row)=>sum+row.quantity*row.price_minor,0),8000);
+ assert.equal(generalReviewRows({skus:[]},next).length,0);
+});
+test('live buy sheet exposes review controls without demo quote or payment side effects',()=>{
+ const sheet=read('src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx'),host=read('src/screens/Main/home/GeneralShopping.tsx');
+ assert.match(sheet,/const cartOnly=intent==='cart'/);
+ assert.match(sheet,/catalogue\?0:Math\.round\(shipping\.fee\*100\)/);
+ assert.match(sheet,/catalogue\.save\(selectedRef\.current,review\)/);
+ assert.match(host,/direct\.review\.addons\.length>0/);
+ assert.match(sheet,/disabled=\{!!catalogue\}/);
 });

@@ -18,6 +18,7 @@ import {ShoppingFavoriteChooser} from './discovery/HomePreviewJourney';
 import {CartHeader} from './discovery/PreviewCartControls';
 import {useGeneralShoppingPreferences} from '../../../lib/generalShoppingPreferences';
 import {generalJustInUntil,isGeneralJustIn} from '../../../lib/generalJustIn';
+import {generalReviewRows,type GeneralPreparedReview} from '../../../lib/generalPurchaseReview';
 import {generalReviewPaymentEnabled,selectedGeneralReviewItems} from '../../../lib/generalOrderReview';
 import {PreviewEmpty,PreviewProductTile} from './discovery/PreviewPrimitives';
 import type {HostNavigation} from './discovery/PreviewCartWorkspaceScreen';
@@ -32,7 +33,7 @@ type RouteDestination=
  {kind:'detail';product:GeneralProduct;photo:number} |
  {kind:'prepare';product:GeneralProduct;selection:PreviewSelection;editing?:GeneralCartItem;quick?:boolean;buy?:boolean} |
  {kind:'cart'|'orders'|'saved'} |
- {kind:'checkout';direct?:{product:GeneralProduct;selection:PreviewSelection}} |
+ {kind:'checkout';direct?:{product:GeneralProduct;selection:PreviewSelection;review?:GeneralPreparedReview}} |
  {kind:'message';product:GeneralProduct} |
  {kind:'shop';product:GeneralProduct;pane:'home'|'catalog'} |
  {kind:'search'|'results';query:string;fromCart?:boolean;excludeId?:string;visualProductId?:string};
@@ -247,8 +248,10 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const direct=currentRoute?.kind==='checkout'?currentRoute.direct:undefined;
  const directSku=direct?.product.skus.find(sku=>sku.id===direct.selection.options.sku);
  const selectedCart=selectedGeneralReviewItems(cart);
- const selected:GeneralCartItem[]=direct&&directSku?[{sku_id:directSku.id,product_id:direct.product.id,business_id:direct.product.business_id,merchant_name:direct.product.merchant_name,title:direct.product.title,sku_name:directSku.name,quantity:direct.selection.quantity,selected:true,currency:direct.product.currency,price_minor:directSku.price_minor,available:directSku.available}]:direct?[]:selectedCart;
- const reviewOnly=!generalReviewPaymentEnabled(state,selected,directSku);
+ const selected:GeneralCartItem[]=direct?[...generalReviewRows(direct.product,direct.review?.selections??[direct.selection]),...(direct.review?.addons??[])]:selectedCart;
+ // Until the review metadata is supported by order placement, never charge for a
+ // draft that would lose merchant notes or additional selections.
+ const reviewOnly=!!direct?.review&&(!!direct.review.note||direct.review.selections.length!==1||direct.review.addons.length>0)||!generalReviewPaymentEnabled(state,selected,directSku);
  const merchants=[...new Set(selected.map(x=>x.business_id))];
  const quoteCart=()=>run(async()=>{if(reviewOnly||!state?.checkout_enabled)throw Error('GENERAL_CHECKOUT_DISABLED');if(operation.current)throw Error('PENDING_PAYMENT');const groups:GeneralCartGroup[]=merchants.map(id=>({business_id:id,items:selected.filter(i=>i.business_id===id).map(i=>({sku_id:i.sku_id,quantity:i.quantity})),fulfillment_method:methods[id]??'delivery',...((methods[id]??'delivery')==='delivery'?{address_id:addressIds[id]??delivery.selectedId??addresses[0]?.id}: {})}));const q=await quoteGeneralCart(marketId,groups);quotedGroups.current=groups;setQuote(q);});
  const executePayment=async(pending:PendingCheckout)=>{if(!retryReady)throw Error('RETRY_STORAGE_UNAVAILABLE');
@@ -293,18 +296,20 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   setCartNotice(editing?'Cart updated':'Added to your cart');
  };
  const reviewPurchase=(product:GeneralProduct,selection?:PreviewSelection,photo=0)=>prepare(product,photo,selection,undefined,false,true);
- const continuePurchase=async(product:GeneralProduct,selection:PreviewSelection)=>{
+ const continuePurchase=async(product:GeneralProduct,selection:PreviewSelection,review?:GeneralPreparedReview)=>{
   // Use the existing authenticated quote/payment route, without adding unrelated cart lines.
   // Review is a navigation-only action. Payment guards are evaluated at quote/pay, not here.
+  const selections=review?.selections??[selection];
+  if(generalReviewRows(product,selections).length!==selections.length||!selections.length)throw Error('GENERAL_ITEM_UNAVAILABLE');
   invalidate();
   setAddressIds(previous=>{const next={...previous};delete next[product.business_id];return next;});
-  push({kind:'checkout',direct:{product,selection}});
+  push({kind:'checkout',direct:{product,selection,review}});
  };
  const messageShop=(product:GeneralProduct)=>push({kind:'message',product});
  const openShowcase=()=>{if(products[0])openProduct(products[0],undefined,false);};
  const showCheckout=()=>{invalidate();push({kind:'checkout'});};
  const cards=showFavorites?saved.products:products;
- const renderOrderPanel=(panel:'checkout'|'orders')=>panel==='checkout'?<GeneralCheckoutWorkspace marketId={marketId} items={selected} delivery={delivery}
+ const renderOrderPanel=(panel:'checkout'|'orders')=>panel==='checkout'?<GeneralCheckoutWorkspace marketId={marketId} items={selected} delivery={delivery} initialNotes={direct?.review?.note?{[direct.product.business_id]:direct.review.note}:undefined} addonIds={direct?.review?.addons.map(row=>row.sku_id)}
   methods={methods} addressIds={addressIds} fallbackAddressId={addresses[0]?.id} quote={quote} busy={busy} locked={!!operation.current} retryReady={retryReady}
   cardAvailable={!!cardKey} paymentEnabled={!reviewOnly&&state.checkout_enabled} error={error} onBack={close} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}}
   onMerchantAddress={(id,value)=>{if(value.selectedId){setAddressIds(previous=>({...previous,[id]:value.selectedId!}));invalidate();}}}
@@ -369,7 +374,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
      route.kind==='prepare'?(route.quick?<GeneralQuickCartOptions product={route.product} marketId={marketId} selection={route.selection}
       onBack={close} onSave={savePrepared}/>:<GeneralPurchasePreparation product={route.product} marketId={marketId} selection={route.selection} editing={!!route.editing} purchaseReview={route.buy}
       onBack={close} checkoutAvailable delivery={delivery} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}}
-      onSave={route.buy?selection=>continuePurchase(route.product,selection):selection=>savePrepared(selection,route.editing)}/>):
+      onSave={route.buy?(selection,review)=>continuePurchase(route.product,selection,review):selection=>savePrepared(selection,route.editing)}/>):
      route.kind==='cart'?<GeneralCartWorkspace marketId={marketId} items={cart} busy={busy} canEdit={(!state.checkout_enabled||retryReady)&&!operation.current} checkoutEnabled={state.checkout_enabled&&(state.wallet_enabled||state.card_enabled)}
       error={error} onChange={update} onBack={close} onHome={goHome} onOrders={showOrders} onShowcase={openShowcase}
       onEdit={(product,row)=>prepare(product,0,undefined,row)} onShop={toShop} onProduct={openDetails}

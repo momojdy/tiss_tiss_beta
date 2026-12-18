@@ -142,7 +142,7 @@ test('General buyer actions reuse the preview shell while checkout stays paused'
  const store=read('src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx');
  assert.match(host,/<ShoppingFavoriteChooser[\s\S]*onAssign=\{assignSave\}/);
  assert.match(host,/onMessage=\{\(\)=>messageShop\(route.product\)\}/);
- assert.match(host,/onSave=\{route.buy\?selection=>continuePurchase/);
+ assert.match(host,/onSave=\{route.buy\?\(selection,review\)=>continuePurchase/);
  assert.match(host,/checkoutAvailable delivery=\{delivery\}/);
  assert.match(host,/Review is a navigation-only action/);
  assert.match(sheet,/checkoutUnavailable\?'Checkout unavailable'/);
@@ -192,11 +192,11 @@ test('General purchase sheet displays saved addresses and server prices and pres
  assert.match(host,/if\(!quick\)void loadAddresses\(\)/);
  assert.match(adapter,/delivery=\{accountDelivery\} onDelivery=\{onDelivery\}/);
  assert.match(sheet,/selectedAddress&&!selectedPickup\?<SavedAddressRow/);
- assert.match(sheet,/liveVariant\?\.regularMinor/);
+ assert.match(sheet,/liveSum\('regularMinor'\)/);
  assert.match(sheet,/Items after discounts/);
  assert.match(sheet,/Product photos are shared across variants/);
- assert.match(host,/sku_id:directSku.id/);
- assert.match(host,/push\(\{kind:'checkout',direct:\{product,selection\}\}\)/);
+ assert.match(host,/generalReviewRows\(direct.product,direct.review\?\.selections/);
+ assert.match(host,/push\(\{kind:'checkout',direct:\{product,selection,review\}\}\)/);
 });
 
 
@@ -225,4 +225,16 @@ test('product delivery opens account-backed picker; cart related results use the
  assert.match(cart,/onSimilar\(row,row.product\)/);
  assert.match(host,/excludeId:row.product_id/);
  assert.match(adapter,/row.id!==excludeId/);
+});
+
+test('staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory',()=>{
+ const sql=read('supabase/migrations/20261218095141_wantiss_general_apify_staged_variants_and_photo_mapping.sql');
+ assert.match(sql,/jsonb_build_object\('id',gen_random_uuid\(\),'source_sku_id',v->>'source_sku_id'/);
+ assert.match(sql,/'price_minor',null,'stock',null/);
+ assert.match(sql,/sku_rows=case when jsonb_array_length\(sku_rows\)=0 then source_rows else sku_rows end/);
+ assert.match(sql,/split_part\(token,':',2\)=v->>'id'/);
+ assert.match(sql,/m.source_url=sku.image_url/);
+ assert.match(sql,/new.status<>'published' or old.status='published'/);
+ assert.match(sql,/revoke all on function wantiss_import_private.stage_general_apify_variants/);
+ assert.doesNotMatch(sql,/begin_general_checkout|general_wallet_effect|set status='published'/);
 });

@@ -113,5 +113,5 @@ test('detail, quick Add and full preparation use the same live SKU grouping and 
  assert.match(adapter,/stock:sku.stock\?\?0/);
  assert.match(host,/const sku_id=selection.options.sku/);
  assert.match(host,/sku\.id===direct.selection.options.sku/);
- assert.match(read('src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx'),/canSave=!!liveVariant\?\.available&&liveVariant.stock>0/);
+ assert.match(read('src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx'),/allSelections\.every\(row=>canAddGeneralSelection\(\[\],row,catalogue.variants\)\)/);
 });

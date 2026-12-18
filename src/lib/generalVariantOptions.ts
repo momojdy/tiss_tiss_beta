@@ -1,7 +1,7 @@
 /** Build buyer option groups from the catalogue's structured SKU metadata.
  * The resolved SKU ID is the sole identifier sent to cart/checkout.
  */
-export type GeneralOptionSku={id:string;name:string;available:boolean;stock:number;priceMinor:number;optionValues?:Record<string,string>|null;photoIndex?:number};
+export type GeneralOptionSku={id:string;name:string;available:boolean;stock:number;priceMinor:number;optionValues?:Record<string,string>|null;photoIndex?:number;sharedStock?:boolean};
 export type VariantChoice={id:string;label:string;skuIds:string[]};
 export type VariantGroup={id:string;label:string;visual:boolean;choices:VariantChoice[]};
 export type VariantDraft=Record<string,string>;
