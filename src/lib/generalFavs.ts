@@ -95,3 +95,24 @@ export async function readFavsAssets(market:string,page:FavsPage):Promise<FavsAs
  }));
  return {products:Object.fromEntries(products.map(product=>[product.id,product])),photos};
 }
+
+export type ShopDirectoryTab='following'|'recommended'|'frequent'|'purchased'|'delivery';
+export type ShopDirectoryStatus='all'|'new'|'new_today'|'offers'|'live'|'special'|'unavailable'|'frequent_orders';
+export type ShopDirectorySort='recent'|'oldest'|'popular'|'activity';
+export type ShopDirectoryRow={
+ business_id:string;name:string;logo_url:string|null;product_ids:string[]|null;categories:string[];
+ available:boolean;followed_at:string|null;new_count:number;today_count:number;offer:boolean;activity:string|null;
+ seasonal:boolean;live:boolean;special:boolean;followers:number;visits:number;purchases:number;deliverable:boolean;
+};
+export type ShopDirectoryPage={shops:ShopDirectoryRow[];total:number;following_count:number;categories:string[];has_address:boolean;status_counts:Partial<Record<ShopDirectoryStatus,number>>};
+export type ShopDirectoryQuery={tab:ShopDirectoryTab;query:string;category:string|null;status:ShopDirectoryStatus;sort:ShopDirectorySort;seasonal:boolean;delivery:boolean;related:string|null};
+export const readShopDirectory=(market:string,q:ShopDirectoryQuery,offset=0)=>rpc<ShopDirectoryPage>('wantiss_general_shop_directory',{
+ m:market,p_tab:q.tab,p_query:q.query,p_category:q.category,p_status:q.status,p_sort:q.sort,p_seasonal:q.seasonal,p_delivery:q.delivery,p_offset:offset,p_related:q.related
+});
+export const changeShopDirectory=(market:string,ids:string[],action:'follow'|'unfollow'|'special'|'unspecial')=>
+ rpc<boolean>('wantiss_general_shop_directory_action',{m:market,ids,p_action:action});
+export async function readShopDirectoryAssets(market:string,rows:ShopDirectoryRow[]){
+ const ids=[...new Set(rows.flatMap(row=>row.product_ids??[]))];
+ const products=await readGeneralProductCards(market,ids);
+ return {products:Object.fromEntries(products.map(product=>[product.id,product]))};
+}

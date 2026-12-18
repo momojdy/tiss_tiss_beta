@@ -1,0 +1,51 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=name=>fs.readFileSync(path.join(root,name),'utf8');
+const migration=fs.readdirSync(path.join(root,'supabase/migrations')).find(name=>name.endsWith('_wantiss_general_followed_shop_workspace.sql'));
+const sql=read('supabase/migrations/'+migration),api=read('src/lib/generalFavs.ts');
+const screen=read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx'),feed=read('src/screens/Main/home/GeneralFollowingFeed.tsx'),nav=read('src/screens/Main/home/GeneralShopping.tsx');
+test('Favs directory opens on existing navigation stack and uses the real shop, product and similar routes',()=>{
+ assert.match(feed,/onRequest\(\{kind:'favShops'\}\)/);
+ assert.match(nav,/route.kind==='favShops'\?<GeneralFollowedShopsWorkspace/);
+ assert.match(nav,/onShop=\{product=>toShop\(product,'catalog'\)\}/);
+ assert.match(nav,/recordFavsVisit\(marketId,route.product.business_id\)/);
+ assert.match(screen,/usePreviewOverlayBack\(dismiss\)/);
+ assert.match(screen,/activeRef.current/);
+ assert.match(screen,/ticket!==sequence.current/);
+});
+test('Directory reads market-authorized published products and authenticated, scoped relationships without fixture data',()=>{
+ assert.match(sql,/general_favs_actor\(\)/);
+ assert.match(sql,/general_favs_sources\(m,u\)/);
+ assert.match(sql,/s.market_id=m and s.buyer_id=u/);
+ assert.match(sql,/o.market_id=m and o.customer_id=u/);
+ assert.match(sql,/o.state='delivered' and o.payment_state='paid'/);
+ assert.match(sql,/a.user_id=u and wantiss_import_private.country_matches/);
+ assert.match(sql,/a.department=lower\(btrim\(addr.department\)\)/);
+ assert.match(sql,/c.currency=a.currency/);
+ assert.match(sql,/r.visits>=2/);
+ assert.match(sql,/p.position<=p_offset\+20/);
+ assert.match(sql,/revoke all on function public.wantiss_general_shop_directory\(/);
+ assert.match(api,/readGeneralProductCards\(market,ids\)/);
+ assert.match(screen,/useGeneralCover\(marketId,p.id\)/);
+ assert.doesNotMatch(screen,/PREVIEW_PRODUCTS|FOLLOWING_POSTS|demoVoucher/);
+});
+test('Management uses a bounded atomic follow transaction and removes stale special follows even from other storefronts',()=>{
+ assert.match(sql,/cardinality\(ids\) not between 1 and 50/);
+ assert.match(sql,/pg_advisory_xact_lock/);
+ assert.match(sql,/wantiss_general_preference_change\(m,'follow',b/);
+ assert.match(sql,/GENERAL_FOLLOW_REQUIRED/);
+ assert.match(sql,/create trigger general_followed_shop_clear_special after delete/);
+ assert.match(screen,/notifyGeneralPreferencesChanged\(ownerId,marketId\)/);
+ assert.match(screen,/confirmUnfollow/);
+});
+test('Status count and filters use real publication windows, availability and completed orders',()=>{
+ const source=read('supabase/migrations/'+fs.readdirSync(path.join(root,'supabase/migrations')).find(name=>name.endsWith('_wantiss_general_shop_directory_status_filters.sql')));
+ assert.match(source,/published_at>=now\(\)-interval '24 hours'/);
+ assert.match(source,/when 'unavailable' then not r.available/);
+ assert.match(source,/when 'frequent_orders' then r.purchases>=2/);
+ assert.match(source,/'status_counts'/);
+ assert.match(screen,/page.status_counts/);
+});

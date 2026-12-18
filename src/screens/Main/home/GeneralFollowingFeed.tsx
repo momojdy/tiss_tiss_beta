@@ -2,22 +2,22 @@ import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} 
 import {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import WalletPoints from '../../../components/wallet/WalletPoints';
-import {changeGeneralPreference,generalOperationId,type GeneralProduct} from '../../../lib/generalCommerce';
+import {generalOperationId,type GeneralProduct} from '../../../lib/generalCommerce';
 import {notifyGeneralPreferencesChanged} from '../../../lib/generalShoppingPreferences';
-import {actOnFavsComment,addFavsComment,engageFavs,favsCommentPresentation,favsDisplayProducts,favsPostPresentation,isFavsStreamUrl,readFavs,readFavsAssets,readFavsComments,recordFavsViews,recordFavsVisit,reportFavs,watchFavsStream,withdrawFavs,type FavsAssets,type FavsComment,type FavsPage,type FavsPost} from '../../../lib/generalFavs';
+import {actOnFavsComment,addFavsComment,engageFavs,favsCommentPresentation,favsDisplayProducts,favsPostPresentation,isFavsStreamUrl,readFavs,readFavsAssets,readFavsComments,recordFavsViews,reportFavs,watchFavsStream,withdrawFavs,type FavsAssets,type FavsComment,type FavsPage,type FavsPost} from '../../../lib/generalFavs';
 import {asShoppingProduct} from './GeneralProductPresentation';
 import type {GeneralRequest} from './GeneralShopping';
 import {GeneralMyPublications,GeneralPublicationComposer,GeneralPublicationModeration} from './GeneralFollowingPublication';
 import {colors as baseColors,PreviewEmpty} from './discovery/PreviewPrimitives';
 import {FollowingIcon,PreviewFollowingPost} from './discovery/PreviewFollowingPost';
 import {PreviewFollowingShopAvatar} from './discovery/PreviewFollowingShopAvatar';
-import {FollowingPanel,PreviewFollowedShops,PreviewFollowingActionsSheet,PreviewFollowingCategories,PreviewFollowingComments} from './discovery/PreviewFollowingActionsSheet';
+import {FollowingPanel,PreviewFollowingActionsSheet,PreviewFollowingCategories,PreviewFollowingComments} from './discovery/PreviewFollowingActionsSheet';
 import {followingFeedStyles,type PreviewFollowingHandle} from './discovery/PreviewFollowingFeed';
 import {FOLLOWING_FILTERS,initialFollowingScroll,stepFollowingScroll,type FollowingFilter,type FollowingFeedback} from './discovery/previewFollowingModel';
 import {formatShoppingPrice,type PreviewProduct} from './discovery/previewTypes';
 
 type Props={marketId?:string;ownerId?:string|null;offline:boolean;active:boolean;revision:number;onDepthChange:(value:boolean)=>void;onRequest:(request:GeneralRequest)=>void;onExplore:()=>void;onChooseMarket:()=>void};
-type Overlay={kind:'actions'|'comments';postId:string}|{kind:'report';postId:string;targetId:string;targetKind:'post'|'comment'}|{kind:'categories'|'shops'|'rewards'|'options'|'compose'|'myPosts'|'moderation'};
+type Overlay={kind:'actions'|'comments';postId:string}|{kind:'report';postId:string;targetId:string;targetKind:'post'|'comment'}|{kind:'categories'|'rewards'|'options'|'compose'|'myPosts'|'moderation'};
 type Status='loading'|'ready'|'error';
 const emptyPage:FavsPage={posts:[],shops:[],categories:[],moderator:false};
 const emptyAssets:FavsAssets={products:{},photos:{}};
@@ -95,7 +95,6 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const shops=useMemo(()=>snapshot.shops.flatMap(shop=>{
   const card=cards[shop.product_id];return card?[{...card,sellerName:shop.name}]:[];
  }),[snapshot.shops,cards]);
- const logos=Object.fromEntries(snapshot.shops.map(shop=>[shop.business_id,shop.logo_url]));
  const posts=useMemo(()=>snapshot.posts.filter(post=>post.product_ids.some(id=>cards[id]?.images.length)),[snapshot.posts,cards]);
  const overlayPost=overlay&&'postId' in overlay?snapshot.posts.find(row=>row.id===overlay.postId):undefined;
  const productsFor=(post:FavsPost)=>favsDisplayProducts(post).flatMap(id=>cards[id]?.images.length?[cards[id]]:[]);
@@ -104,7 +103,6 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   const representative=snapshot.shops.find(row=>row.business_id===id)?.product_id??snapshot.posts.find(row=>row.business_id===id)?.product_ids[0];
   const product=representative?assets.products[representative]:undefined;
   if(!product||!marketId){toast('This shop is unavailable.');return;}
-  void recordFavsVisit(marketId,id).catch(()=>undefined);
   onRequest({kind:'shopCatalogue',product});
  };
  const toggleLike=(post:FavsPost)=>void mutate(async()=>{
@@ -118,11 +116,6 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   setSnapshot(previous=>({...previous,posts:previous.posts.map(row=>row.author_key===post.author_key?{...row,following:!post.following,special:post.following?false:row.special}:row)}));
   close();toast(post.following?'Unfollowed':'Thanks for following');
   void load(true,true);
- });
- const unfollowShop=(id:string)=>void mutate(async()=>{
-  await changeGeneralPreference(marketId!,'follow',id,false);notifyGeneralPreferencesChanged(ownerId!,marketId!);
-  if(sellerFilter===id)setSellerFilter(undefined);
-  if(alive.current){setSnapshot(previous=>({...previous,shops:previous.shops.filter(row=>row.business_id!==id),posts:previous.posts.map(row=>row.business_id===id&&row.kind==='merchant'?{...row,following:false,special:false}:row)}));void load(true,true);}
  });
  const special=(post:FavsPost)=>void mutate(async()=>{await engageFavs(marketId!,post.id,'special',!post.special);close();toast(post.special?'Special follow removed':'Special follow set');void load(true,true);});
  const feedback=(post:FavsPost,why:FollowingFeedback)=>void mutate(async()=>{await engageFavs(marketId!,post.id,why);close();toast('We’ll show fewer updates like this');void load(true,true);});
@@ -200,7 +193,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    ListHeaderComponent={<>
     <View onLayout={e=>{if(e.nativeEvent.layout.height>0){const next=e.nativeEvent.layout.y+e.nativeEvent.layout.height;if(railY.current!==next){railY.current=next;position(offset.current);}}}}>
      <ScrollView horizontal ref={shopRail} testID="following-shop-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopRail}>
-      <Pressable testID="following-shops" accessibilityRole="button" accessibilityLabel="Followed shops" onPress={()=>guarded(()=>setOverlay({kind:'shops'}))} style={s.railItem}><View style={s.shortcut}><FollowingIcon name="shop" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Followed shops</Text></Pressable>
+      <Pressable testID="following-shops" accessibilityRole="button" accessibilityLabel="Followed shops" onPress={()=>guarded(()=>onRequest({kind:'favShops'}))} style={s.railItem}><View style={s.shortcut}><FollowingIcon name="shop" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Followed shops</Text></Pressable>
       <Pressable testID="following-rewards" accessibilityRole="button" accessibilityLabel="Rewards" onPress={()=>guarded(()=>setOverlay({kind:'rewards'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.gold}]}><FollowingIcon name="gift" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Rewards</Text></Pressable>
       <Pressable testID="following-saved-products" accessibilityRole="button" accessibilityLabel="Saved products" onPress={()=>guarded(()=>onRequest({kind:'saved'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.blush}]}><FollowingIcon name="heart" color={colors.accent} size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Saved finds</Text></Pressable>
       {shops.map(railShop)}
@@ -230,7 +223,6 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     own={!!overlayPost.own} onFollow={()=>toggleFollow(overlayPost)} onSpecial={()=>special(overlayPost)} onFeedback={why=>feedback(overlayPost,why)} onReport={()=>openReport(overlayPost.id,overlayPost.id,'post')} onWithdraw={overlayPost.own?()=>withdraw(overlayPost):undefined}/>:null}
   {active&&overlay?.kind==='comments'&&overlayPost?(comments!==null&&!commentError?<PreviewFollowingComments key={overlayPost.id} post={favsPostPresentation(overlayPost)} comments={[]} liveRows={comments.map(favsCommentPresentation)} liveProducts={productsFor(overlayPost)} likedIds={comments.filter(row=>row.liked).map(row=>row.id)} onAdd={(text,parent)=>addComment(overlayPost,text,parent)} onLike={id=>likeComment(overlayPost,id)} onDelete={id=>deleteComment(overlayPost,id)} onReport={id=>openReport(overlayPost.id,id,'comment')} onClose={close} reducedMotion={reducedMotion} hasMore={commentMore} onMore={()=>void readComments(overlayPost.id,true)} busy={mutating}/>:<FollowingPanel title="Comments" onClose={close} reducedMotion={reducedMotion} commentsLayout testID="following-comment-loading">{commentError?<Pressable onPress={()=>void readComments(overlayPost.id)}><Text style={s.info}>Could not load comments. Tap to retry.</Text></Pressable>:<ActivityIndicator color={colors.accent}/>}</FollowingPanel>):null}
   {active&&overlay?.kind==='categories'?<PreviewFollowingCategories categories={snapshot.categories.filter(value=>value!=='All')} selected={category} onSelect={value=>{setCategory(value);setFilter('category');setSellerFilter(undefined);close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} onClose={close} reducedMotion={reducedMotion}/>:null}
-  {active&&overlay?.kind==='shops'?<PreviewFollowedShops shops={shops} logos={logos} onChoose={id=>{setSellerFilter(id);setFilter('all');close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} onUnfollow={unfollowShop} onClose={close} reducedMotion={reducedMotion}/>:null}
   {active&&overlay?.kind==='rewards'?<FollowingPanel title="Rewards" onClose={close} reducedMotion={reducedMotion} testID="following-rewards-sheet"><View style={{padding:16}}><WalletPoints strict/></View></FollowingPanel>:null}
   {active&&overlay?.kind==='options'?<FollowingPanel title="Display options" onClose={close} reducedMotion={reducedMotion} testID="general-favs-options">{sheetAction('Refresh feed',()=>{close();refresh();})}{sheetAction('Reset filters',()=>{close();resetFeed();})}{sheetAction('Create publication',()=>setOverlay({kind:'compose'}))}{sheetAction('My publications',()=>setOverlay({kind:'myPosts'}))}{snapshot.moderator?sheetAction('Moderate publications',()=>setOverlay({kind:'moderation'})):null}</FollowingPanel>:null}
   {active&&marketId&&overlay?.kind==='compose'?<GeneralPublicationComposer marketId={marketId} onClose={close} onChanged={()=>{toast('Publication submitted for review');void load(true,true);}} reducedMotion={reducedMotion}/>:null}

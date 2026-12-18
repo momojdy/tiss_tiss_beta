@@ -33,7 +33,7 @@ test('Live Favs owns the existing Favs tab and uses identical shared rail, post,
  assert.match(home,/suspended=\{followingActive\|\|liveFollowingActive\}/);
  assert.match(home,/liveFollowingActive&&!offline&&marketId&&addressBookOwner\?<View style=\{\{height:0\}\}/);
  assert.match(home,/renderFeed=\{\(\)=>null\}/);
- for(const name of ['followingFeedStyles','PreviewFollowingPost','PreviewFollowingShopAvatar','PreviewFollowingComments','PreviewFollowedShops','PreviewFollowingCategories'])assert.ok(feed.includes(name));
+ for(const name of ['followingFeedStyles','PreviewFollowingPost','PreviewFollowingShopAvatar','PreviewFollowingComments','PreviewFollowingCategories'])assert.ok(feed.includes(name));
  assert.doesNotMatch(feed,/FOLLOWING_POSTS|PREVIEW_PRODUCTS|selectPreviewProducts|createFollowingSession|sampleState|demoVoucher/);
  assert.match(feed,/onRequest\(\{kind:'saved'\}\)/);
  assert.match(feed,/kind:'shopCatalogue',product/);
