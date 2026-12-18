@@ -80,3 +80,9 @@ Use the exact approved business ID when enrolling a merchant. Workspace names ma
 ### Duplicate test stores
 
 The cleanup retained the selected General pilot workspace and the separate Goodies workspace with a paid order. It archived 33 unused duplicate store records across two accounts after a dependency scan. An archived store is marked restricted and has its former ownership recorded in the admin audit log under `duplicate_store_archived`. The business record remains in the database. To restore a record, review the audit snapshot and linked records, confirm the intended owner and available ownership capacity, and restore the saved membership and prior verification state in one audited transaction. Business Space reads active memberships, so archived records are absent from the owner’s workspace switcher.
+
+## Publication lifetime
+
+Previously published public General products keep their visibility for the markets recorded at publication or authorized afterward. The existing pilot grants still govern permission to perform new publication operations and to view private pilot listings. The publication record has no expiry. A merchant can withdraw the listing or remove an additional market. Existing suspension, account and market restrictions still apply.
+
+The update was exercised in a rollback transaction by expiring Highshop's original grants. The listing stayed visible to an eligible buyer in Haïti, the Dominican Republic, the United States and Canada. New publication through the expired grant was denied, the Philippines stayed excluded, and withdrawing the product hid it. The four markets were independently verified on the live database after migration `20261218072103`. The application release and payment gates were left off.

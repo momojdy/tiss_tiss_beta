@@ -1,5 +1,6 @@
 import {CartAddressSheet} from './PreviewCartControls';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
+import {useMainAppearance} from '../../../../shared/appearance/useAppearance';
 import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';
 import {emptyVoucherChoice} from './previewVoucherModel';
 import {VoucherEntry,VoucherChoices} from './PreviewVoucherSheet';
@@ -185,11 +186,13 @@ function ProductSheetLayer({ title, subtitle, onClose, children, footer, maxHeig
 }
 
 export function PreviewProductScreen(props: PreviewProductScreenProps) {
+  const {ready, error} = useMainAppearance();
+  if (props.catalogue && !ready && !error) return null;
   return <PreviewProductContent key={props.product.id} {...props} />;
 }
 
 function PreviewProductContent({ product, catalogue, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, initialFocus, active = true, voucherChoice, onVoucherChoice }: PreviewProductScreenProps) {
-  const {styles: styles,colors}=useTheme();
+  const {styles: styles,colors,dark}=useTheme();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
@@ -451,7 +454,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
         <View style={styles.scrollViewport}>
         <ScrollView ref={scrollRef} testID="preview-product-scroll" showsVerticalScrollIndicator={false} style={styles.flex}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: 24 + dockHeight + (notice ? noticeHeight : 0) }]} onScroll={trackSection} scrollEventThrottle={64} scrollEnabled={!overlayOpen}>
-          <View style={[styles.gallery, { height: heroHeight, backgroundColor: product.color }]}>
+          <View style={[styles.gallery, { height: heroHeight, backgroundColor: catalogue && dark ? colors.cream : product.color }]}>
             {catalogue&&!imageCount?<View style={{flex:1,alignItems:'center',justifyContent:'center'}}>{catalogue.photosLoading?<ActivityIndicator color={colors.accent}/>:<Copy>Photos unavailable</Copy>}</View>:null}
             <ScrollView ref={galleryRef} horizontal pagingEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
               onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={settleImage} onScrollEndDrag={settleImage} scrollEnabled={imageCount > 1}

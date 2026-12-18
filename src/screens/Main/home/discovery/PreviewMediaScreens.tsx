@@ -13,7 +13,9 @@ import {getPreviewGroupOffer} from './previewWalletGroupPolicy';
 import Svg, {Circle, Path} from 'react-native-svg';
 import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
-import { PreviewImage, PreviewHeader } from './PreviewPrimitives';
+import { colors, PreviewImage, PreviewHeader } from './PreviewPrimitives';
+import { useCommerceTheme } from '../../../../shared/appearance/commerceStyles';
+import { useMainAppearance } from '../../../../shared/appearance/useAppearance';
 import { formatShoppingPrice, formatPreviewPrice, type PreviewProduct } from './previewTypes';
 
 type CatalogueDiscovery = {
@@ -67,6 +69,8 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   reducedMotion: boolean;
   appActive: boolean;
 } & Pick<DiscoveryProps, 'onProduct' | 'onGroupBuy' | 'onMessage' | 'onQuickAdd' | 'onQuickBuy' | 'onToggleFavorite' | 'onLive'>) {
+  const {styles: themedStyles, colors: palette, dark} = useCommerceTheme(mediaStyles, colors);
+  const s = catalogue ? themedStyles : mediaStyles;
   const [media, setMedia] = useState(()=>catalogue?.initialPhoto(product.id)??0);
   const [loaded,setLoaded]=useState<PreviewProduct['images']>();
   const loadPhotos=catalogue?.loadPhotos;
@@ -108,10 +112,10 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   return <View style={{width, height, paddingBottom: 8}}
     testID={`preview-discovery-${product.id}`}>
     <View testID="preview-immersive-card" style={{width: mediaWidth, height: height - 8,
-      backgroundColor: '#FFF', borderRadius: 8, overflow: 'hidden'}}>
-      <View style={{width: mediaWidth, height: mediaHeight, backgroundColor: product.color}}>
+      backgroundColor: catalogue ? palette.surface : '#FFF', borderRadius: 8, overflow: 'hidden'}}>
+      <View style={{width: mediaWidth, height: mediaHeight, backgroundColor: catalogue && dark ? palette.cream : product.color}}>
         {catalogue&&!photos.length?<View style={{flex:1,alignItems:'center',justifyContent:'center'}}>
-          {loaded?<Text>Photos unavailable</Text>:<ActivityIndicator color="#BF008E"/>}
+          {loaded?<Text style={{color:palette.muted}}>Photos unavailable</Text>:<ActivityIndicator color={palette.accent}/>}
         </View>:null}
         <ScrollView ref={galleryRef} horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled
           showsHorizontalScrollIndicator={false} scrollEventThrottle={64}
@@ -159,20 +163,20 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
         <Pressable testID="preview-discovery-detail" accessibilityRole="button"
           accessibilityLabel={`View product details for ${product.title}`} onPress={() => onProduct(product.id)}
           style={s.panoramaDetails}><Text style={s.panoramaDetailsText}>Details</Text>
-          <MaterialCommunityIcons name="chevron-right" color="#BF008E" size={17}/></Pressable>
+          <MaterialCommunityIcons name="chevron-right" color={catalogue ? palette.accent : "#BF008E"} size={17}/></Pressable>
       </View>
       <View style={s.panoramaActions}>
         <Pressable testID="preview-discovery-message" accessibilityRole="button"
           accessibilityLabel={`Message ${product.sellerName} about ${product.title}`}
           onPress={() => onMessage(product.id)} style={s.panoramaActionIcon}>
-          <ThinMenuIcon name="message-circle" color="#4A324B"/>
+          <ThinMenuIcon name="message-circle" color={catalogue ? palette.ink : "#4A324B"}/>
           <Text style={s.panoramaActionLabel}>Message</Text>
         </Pressable>
         <Pressable testID="preview-discovery-save" disabled={!!catalogue&&!catalogue.preferencesReady} accessibilityRole="button"
           accessibilityLabel={saved ? `Unsave ${product.title}` : `Save ${product.title}`}
           aria-pressed={saved} accessibilityState={{selected: saved}}
           onPress={() => onToggleFavorite(product.id)} style={s.panoramaActionIcon}>
-          <PreviewBookmarkIcon saved={saved} color={saved ? '#BF008E' : '#4A324B'}/>
+          <PreviewBookmarkIcon saved={saved} color={catalogue ? saved ? palette.accent : palette.ink : saved ? '#BF008E' : '#4A324B'}/>
           <Text style={s.panoramaActionLabel}>{saved ? 'Saved' : 'Save'}</Text>
         </Pressable>
         <Pressable testID="preview-discovery-add" disabled={!!catalogue&&!catalogue.canAdd(product.id)} accessibilityRole="button"
@@ -191,11 +195,18 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   </View>;
 }
 
-export function PreviewDiscoveryScreen({
+export function PreviewDiscoveryScreen(props: DiscoveryProps) {
+  const {ready, error} = useMainAppearance();
+  if (props.catalogue && !ready && !error) return null;
+  return <DiscoveryScreenContent {...props} />;
+}
+
+function DiscoveryScreenContent({
   initialProductId, catalogue, mode = 'showcase', screenActive = true, favorites, followedSellerIds, cartCount,
   onBack, onProduct, onGroupBuy, onShop, onCart, onMessage, onExitHome, onQuickAdd, onQuickBuy,
   onToggleFavorite, onToggleFollow, onCompareOffers, onLive,
 }: DiscoveryProps) {
+  const {dark, colors: palette} = useCommerceTheme(s, colors);
   const {width} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -297,7 +308,7 @@ export function PreviewDiscoveryScreen({
       onShop={() => catalogue?catalogue.onShop(activeProduct.id):onShop(activeProduct.sellerId)}/>
     {!menuSection ? <FloatingQuickMenuButton testID="preview-discovery-more"
       label="Open Wantiss quick menu" top={insets.top + 6} right={9}
-      background="rgba(255,255,255,0.96)" color="#BF008E"
+      background={catalogue && dark ? palette.surface : "rgba(255,255,255,0.96)"} color={catalogue ? palette.accent : "#BF008E"}
       onPress={() => setMenuSection('options')}/> : null}
     {catalogue&&menuSection?catalogue.menu(activeProduct,()=>setMenuSection(null)):null}
     {!catalogue?<PreviewMerchantMenu section={menuSection} product={activeProduct} kind={active.kind}
@@ -374,7 +385,7 @@ export function PreviewStoryScreen({ storyId, onBack, onProduct }: { storyId: st
   </View>;
 }
 
-const s = StyleSheet.create({
+const mediaStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' }, row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   muted: {color: '#716A73', fontSize: 11, flexShrink: 1},
   previewLabel: {color: '#8F337A', fontSize: 10, fontWeight: '600'},
@@ -427,3 +438,4 @@ const s = StyleSheet.create({
 
 // The live Showcase shares the shopping presentation.
 export {s as shoppingShowcaseStyles};
+const s = mediaStyles;

@@ -59,7 +59,7 @@
     },
     "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
       "before": "6c07e3f5200bc7979a4cb818f7b8e24a1be6223f",
-      "after": "27e851af4215ed171fa6f3d7316a4db25b1fbda6",
+      "after": "28e1502fb28de07425f64b9ee91c69b0b90da4a3",
       "reverseEdits": [
         [
           0,
@@ -67,297 +67,307 @@
           ""
         ],
         [
-          531,
+          135,
+          79,
+          ""
+        ],
+        [
+          610,
           30,
           ""
         ],
         [
-          713,
+          792,
           37,
           ""
         ],
         [
-          1733,
+          1812,
           107,
           "import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';\n"
         ],
         [
-          2247,
+          2326,
           174,
           "import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';\n"
         ],
         [
-          3016,
+          3095,
           618,
           ""
         ],
         [
-          3703,
+          3782,
           40,
           ""
         ],
         [
-          6220,
+          6299,
           94,
           "  icon: 'shop' | 'save' | 'support'; label: string; onPress: () => void; selected?: boolean;\n"
         ],
         [
-          6367,
+          6446,
           236,
           "    <Pressable accessibilityRole=\"button\" accessibilityLabel={label} aria-pressed={label === 'Save' || label === 'Saved' ? selected : undefined} accessibilityState={{ selected }} onPress={onPress}\n"
         ],
         [
-          10734,
-          373,
-          "function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, initialFocus, active = true, voucherChoice, onVoucherChoice }: PreviewProductScreenProps) {\n"
+          10740,
+          102,
+          ""
         ],
         [
-          12880,
+          10915,
+          422,
+          "function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, initialFocus, active = true, voucherChoice, onVoucherChoice }: PreviewProductScreenProps) {\n  const {styles: styles,colors}=useTheme();\n"
+        ],
+        [
+          13066,
           266,
           "  const reviews = useMemo(()=>getPreviewReviews(product),[product]);\n  const ratingSummary = useMemo(()=>reviewSummary(reviews),[reviews]);\n"
         ],
         [
-          15885,
+          16071,
           80,
           "  const heroHeight = Math.max(180, Math.min(Math.round(window.height * 0.535), Math.round(width * 1.16), Math.round(window.height - dockHeight - 230)));\n"
         ],
         [
-          16455,
+          16641,
           469,
           "  const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');\n  const garmentSizeOption = getPreviewGarmentSizeOption(product);\n  const groupOffer = getPreviewGroupOffer(product);\n"
         ],
         [
-          17920,
+          18106,
           43,
           ""
         ],
         [
-          18188,
+          18374,
           58,
           "  }, [product.id, product.category]);\n"
         ],
         [
-          18388,
+          18574,
           146,
           "  const shopListings = useMemo(() => selectPreviewProducts({sellerId: product.sellerId}), [product.sellerId]);\n"
         ],
         [
-          22793,
+          22979,
           37,
           ""
         ],
         [
-          24110,
+          24296,
           342,
           "    const next = [...sectionTabs].reverse().find(section => sectionOffsets.current[section.id] <= y)?.id || 'product';\n"
         ],
         [
-          24566,
+          24752,
           292,
           ""
         ],
         [
-          25798,
+          25984,
           123,
           ""
         ],
         [
-          26861,
+          27047,
           192,
           "            <SmallAction icon=\"save\" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />\n"
         ],
         [
-          27915,
+          28101,
           163,
           "    <View testID=\"preview-product-screen\" style={styles.page} onLayout={event => setWidth(event.nativeEvent.layout.width)}>\n"
         ],
         [
-          28722,
-          217,
-          ""
+          28810,
+          350,
+          "          <View style={[styles.gallery, { height: heroHeight, backgroundColor: product.color }]}>\n"
         ],
         [
-          29224,
+          29445,
           177,
           ""
         ],
         [
-          30735,
+          30956,
           533,
           "              {product.category==='Style'?<Pressable testID=\"preview-product-try-on-entry\" accessibilityRole=\"button\" accessibilityLabel=\"Open try-on\" onPress={()=>setSheet('tryOn')} style={styles.galleryCounter}><Ionicons name=\"shirt-outline\" size={14} color=\"#fff\"/><Copy style={styles.galleryCounterText}>Try on</Copy></Pressable>:null}\n              <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Open full product gallery\" onPress={() => setGalleryOpen(true)} style={styles.galleryCounter}>\n"
         ],
         [
-          31448,
+          31669,
           33,
           "              </Pressable>\n"
         ],
         [
-          31501,
+          31722,
           917,
           ""
         ],
         [
-          35234,
+          35455,
           400,
           "              <View style={styles.priceGroup}><Copy maxFontSizeMultiplier={1.35} style={styles.price}>{formatPreviewPrice(product.price)}</Copy>\n                {product.originalPrice && product.originalPrice > product.price ? <Copy style={styles.referencePrice}>{formatPreviewPrice(product.originalPrice)}</Copy> : null}\n"
         ],
         [
-          35656,
+          35877,
           130,
           "              <Copy testID=\"preview-product-sold\" numberOfLines={1} style={styles.soldLabel}>{soldLabel}</Copy>\n"
         ],
         [
-          35806,
+          36027,
           27,
           ""
         ],
         [
-          37355,
+          37576,
           22,
           ""
         ],
         [
-          37491,
+          37712,
           141,
           "            <PreviewPopularity product={product}/>\n"
         ],
         [
-          38378,
+          38599,
           895,
           "              <Copy testID=\"preview-product-delivery-dates\" numberOfLines={1} style={[styles.rowTitle, styles.deliveryGreen]}>{pickupPoint ? 'Self-collection · ' + pickupPoint.ready.replace('Usually ready in ', '') : shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : demoAddress ? 'Delivery address' : 'Choose a delivery address'}</Copy>\n              <Copy testID=\"preview-product-delivery-shipping\" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{pickupPoint ? pickupPoint.region + ' · ' + (pickupPoint.fee ? formatPreviewPrice(pickupPoint.fee) : 'Free collection') : demoAddress ? deliveryPlace + (demoDelivery.account ? '' : ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping')) : 'Shipping details'}</Copy>\n"
         ],
         [
-          41383,
+          41604,
           377,
           "            <Pressable testID=\"preview-product-review-summary\" accessibilityRole=\"button\" accessibilityLabel={`View all ${ratingSummary.count} customer ratings`}\n              onPress={() => {setInitialReviewPhoto(null);setSheet('reviews');}} style={styles.reviewSummary}>\n"
         ],
         [
-          42301,
+          42522,
           321,
           "              <View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox=\"0 0 24 24\" fill=\"none\" stroke={colors.muted} strokeWidth={1.4} strokeLinecap=\"round\" strokeLinejoin=\"round\"><Path d=\"m9 5 7 7-7 7\"/></Svg></View>\n"
         ],
         [
-          42746,
+          42967,
           796,
           ""
         ],
         [
-          46362,
+          46583,
           17,
           ""
         ],
         [
-          47121,
+          47342,
           242,
           ""
         ],
         [
-          48224,
+          48445,
           23,
           ""
         ],
         [
-          48298,
+          48519,
           141,
           "              <Pressable testID=\"preview-product-follow-shop\" accessibilityRole=\"button\"\n"
         ],
         [
-          48871,
+          49092,
           556,
           "            <View style={styles.shopStats} testID=\"preview-shop-summary\">\n"
         ],
         [
-          50950,
+          51171,
           21,
           "            </View>\n"
         ],
         [
-          51893,
+          52114,
           146,
           "            width={width} onProduct={actions.onProduct} onShop={visitShopProducts} onGroupBuy={actions.onGroupProduct}/>\n"
         ],
         [
-          53569,
+          53790,
           210,
           "              {related.map(item => <PreviewProductTile key={item.id} product={item} onPress={() => actions.onProduct(item.id)} width={Math.min(172, (width - 42) / 2)} showSkeleton />)}\n"
         ],
         [
-          55901,
+          56122,
           212,
           "              onPress={() => setSheet('share')} hitSlop={4} style={({pressed}) => [styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonPlain, pressed && styles.pressed]}>\n"
         ],
         [
-          58399,
+          58620,
           192,
           "            <SmallAction icon=\"save\" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />\n"
         ],
         [
-          58806,
+          59027,
           668,
           "            <Pressable testID=\"preview-product-add\" accessibilityRole=\"button\" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>\n            <Pressable testID=\"preview-product-buy\" accessibilityRole=\"button\" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>\n"
         ],
         [
-          62605,
+          62826,
           127,
           "            accessibilityState={{disabled: !!gallerySearch || imageCount === 0}} disabled={!!gallerySearch || imageCount === 0}\n"
         ],
         [
-          63274,
+          63495,
           226,
           "            disabled={!!gallerySearch} onPress={() => {setSharePrepared(false); setSheet('share');}} style={styles.fullscreenClose}><ProductChromeIcon name=\"share\" color=\"#fff\"/></Pressable>\n"
         ],
         [
-          66696,
+          66917,
           414,
           "            <Copy style={styles.fullscreenPriceHint}>{showMultiOffer ? 'After multi-item offer' : 'After voucher'}{offerQuote.count > 1 ? ` · ${offerQuote.count} items` : ''}</Copy>\n            <Copy maxFontSizeMultiplier={1.3} style={styles.fullscreenPrice}>{formatPreviewPrice(offerQuote.estimate / 100)}</Copy>\n"
         ],
         [
-          67234,
+          67455,
           205,
           "            <Pressable testID=\"preview-gallery-add\" accessibilityRole=\"button\" accessibilityLabel=\"Add to cart from gallery\" disabled={!!gallerySearch}\n"
         ],
         [
-          67645,
+          67866,
           201,
           "            <Pressable testID=\"preview-gallery-buy\" accessibilityRole=\"button\" accessibilityLabel=\"Buy now from gallery\" disabled={!!gallerySearch}\n"
         ],
         [
-          68329,
+          68550,
           142,
           "        onClose={() => setGallerySearch(null)} onProduct={actions.onProduct} onShop={actions.onShop}/> : null}\n"
         ],
         [
-          68472,
+          68693,
           167,
           "      {sheet && (active || sheet==='reviews' || sheet==='questions') && isDisclosure(sheet) ? <PreviewProductDisclosureSheet key={sheet} active={active}\n"
         ],
         [
-          69925,
+          70146,
           462,
           ""
         ],
         [
-          71180,
+          71401,
           1260,
           "          <View style={styles.optionProduct}><PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit=\"cover\" style={styles.optionProductImage} /><View style={styles.flex}><Copy style={styles.optionPrice}>{formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>\n"
         ],
         [
-          74627,
+          74848,
           25,
           ""
         ],
         [
-          75695,
+          75916,
           21,
           ""
         ],
         [
-          79006,
+          79227,
           191,
           "      {menuSection && active ? <PreviewMerchantMenu section={menuSection} product={product}\n"
         ],
         [
-          101150,
+          101371,
           500,
           ""
         ]
@@ -365,7 +375,7 @@
     },
     "src/screens/Main/home/discovery/PreviewMediaScreens.tsx": {
       "before": "d473d44e8f849fab151eac81448e3eb95306ff17",
-      "after": "67167f009ff00c314fd72419918111b635493e3f",
+      "after": "a054154053fb9fb6401f6b8aab3cfab98b07956f",
       "reverseEdits": [
         [
           82,
@@ -373,168 +383,198 @@
           "import { AccessibilityInfo, AppState, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';\n"
         ],
         [
-          1289,
-          487,
-          "import { formatPreviewPrice, type PreviewProduct } from './previewTypes';\n"
+          1222,
+          724,
+          "import { PreviewImage, PreviewHeader } from './PreviewPrimitives';\nimport { formatPreviewPrice, type PreviewProduct } from './previewTypes';\n"
         ],
         [
-          1829,
+          1999,
           34,
           ""
         ],
         [
-          2660,
+          2830,
           47,
           "  active, reducedMotion, appActive,\n"
         ],
         [
-          2739,
+          2909,
           34,
           ""
         ],
         [
-          3111,
-          483,
+          3281,
+          630,
           "  const [media, setMedia] = useState(0);\n"
         ],
         [
-          3641,
+          3958,
           41,
           "  const currentMediaRef = useRef(0);\n"
         ],
         [
-          3901,
+          4218,
           67,
           "  const groupOffer = getPreviewGroupOffer(product);\n"
         ],
         [
-          4225,
+          4542,
           77,
           "    if (!active || !appActive || reducedMotion || product.images.length < 2) return;\n"
         ],
         [
-          4395,
+          4712,
           66,
           "      const next = (currentMediaRef.current + 1) % product.images.length;\n"
         ],
         [
-          4653,
+          4970,
           81,
           "  }, [active, appActive, reducedMotion, product.id, product.images.length, mediaWidth]);\n"
         ],
         [
-          4778,
+          5095,
           92,
           "    const next = Math.max(0, Math.min(product.images.length - 1, Math.round(offset / mediaWidth)));\n"
         ],
         [
-          4944,
+          5261,
           41,
           ""
         ],
         [
-          5411,
-          213,
-          ""
+          5564,
+          480,
+          "      backgroundColor: '#FFF', borderRadius: 8, overflow: 'hidden'}}>\n      <View style={{width: mediaWidth, height: mediaHeight, backgroundColor: product.color}}>\n"
         ],
         [
-          5803,
+          6223,
           211,
           ""
         ],
         [
-          6326,
+          6746,
           137,
           "          {product.images.map((source, photoIndex) => <Pressable key={photoIndex} testID={`preview-discovery-photo-${product.id}-${photoIndex}`}\n"
         ],
         [
-          7295,
+          7715,
           62,
           "        {product.images.map((_, photoIndex) => <View key={photoIndex}\n"
         ],
         [
-          7584,
+          8004,
           111,
           "        <PreviewImage source={product.images[0]} style={s.panoramaThumb}/>\n"
         ],
         [
-          7781,
+          8201,
           80,
           "            <Text style={s.panoramaPrice}>{formatPreviewPrice(product.price)}</Text>\n"
         ],
         [
-          7939,
+          8359,
           133,
           "              <Text numberOfLines={1} style={s.panoramaOldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}\n"
         ],
         [
-          9865,
+          9746,
+          126,
+          "          <MaterialCommunityIcons name=\"chevron-right\" color=\"#BF008E\" size={17}/></Pressable>\n"
+        ],
+        [
+          10170,
+          92,
+          "          <ThinMenuIcon name=\"message-circle\" color=\"#4A324B\"/>\n"
+        ],
+        [
+          10344,
           130,
           "        <Pressable testID=\"preview-discovery-save\" accessibilityRole=\"button\"\n"
         ],
         [
-          10427,
+          10720,
+          136,
+          "          <PreviewBookmarkIcon saved={saved} color={saved ? '#BF008E' : '#4A324B'}/>\n"
+        ],
+        [
+          10957,
           223,
           "        <Pressable testID=\"preview-discovery-add\" accessibilityRole=\"button\"\n          accessibilityLabel={`Add ${product.title} to preview cart`}\n"
         ],
         [
-          10884,
+          11414,
           107,
           "          accessibilityLabel={`Buy ${product.title} in checkout preview`}\n"
         ],
         [
-          11235,
-          112,
-          "  initialProductId, mode = 'showcase', screenActive = true, favorites, followedSellerIds, cartCount,\n"
+          11724,
+          363,
+          "export function PreviewDiscoveryScreen({\n  initialProductId, mode = 'showcase', screenActive = true, favorites, followedSellerIds, cartCount,\n"
         ],
         [
-          12540,
+          12265,
+          63,
+          ""
+        ],
+        [
+          13343,
           499,
           "  const entries = useMemo(() => getPreviewImmersiveEntries(initialProductId, mode, batches),\n    [initialProductId, mode, batches]);\n"
         ],
         [
-          13679,
+          14482,
           119,
           "    if (!screenActive || !appActive || menuSection || screenshotProduct || Platform.OS === 'web') return;\n"
         ],
         [
-          14442,
+          15245,
           75,
           "  }, [screenActive, appActive, menuSection, screenshotProduct]);\n"
         ],
         [
-          15142,
+          15945,
           48,
           ""
         ],
         [
-          15334,
+          16137,
           34,
           "  }, [entries.length]);\n"
         ],
         [
-          16740,
+          17543,
           109,
           "        renderItem={({item}) => <DiscoveryPage product={item.product} kind={item.kind}\n"
         ],
         [
-          17540,
+          18343,
           210,
           "      onFollow={() => onToggleFollow(activeProduct.sellerId)}\n      onShop={() => onShop(activeProduct.sellerId)}/>\n"
         ],
         [
-          18012,
+          18699,
+          129,
+          "      background=\"rgba(255,255,255,0.96)\" color=\"#BF008E\"\n"
+        ],
+        [
+          18886,
           191,
           "    <PreviewMerchantMenu section={menuSection} product={activeProduct} kind={active.kind}\n"
         ],
         [
-          18573,
+          19447,
           100,
           "      onMessage={() => onMessage(activeProduct.id)} onCart={onCart} onExitHome={onExitHome}/>\n"
         ],
         [
-          30624,
-          94,
+          26309,
+          40,
+          "const s = StyleSheet.create({\n"
+        ],
+        [
+          31508,
+          117,
           ""
         ]
       ]
