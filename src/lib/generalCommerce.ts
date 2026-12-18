@@ -7,23 +7,32 @@ export type GeneralSku={id:string;name:string;price_minor:number;regular_price_m
 export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;skus:GeneralSku[]};
 export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:number}[];fulfillment_method:'delivery'|'store_pickup';address_id?:string};
 export type GeneralCartQuote={market_id:string;currency:GeneralCurrency;subtotal_minor:number;shipping_minor:number;tax_minor:number;total_minor:number;merchants:{business_id:string;total_minor:number;fulfillment_method:'delivery'|'store_pickup'}[];payment_methods:('wallet'|'card')[]};
-async function call<T>(name:string,args:Record<string,unknown>):Promise<T>{const{data,error}=await supabase.rpc(name,args);if(error)throw error;return data as T;}
-export const browseGeneralProducts=(marketId:string,offset=0,limit=30)=>call<GeneralProduct[]>('wantiss_general_browse',{p_market_id:marketId,p_offset:offset,p_limit:limit});
+async function call<T>(name:string,args:Record<string,unknown>,signal?:AbortSignal):Promise<T>{const request=supabase.rpc(name,args);const{data,error}=await (signal?request.abortSignal(signal):request);if(error)throw error;return data as T;}
+async function readCall<T>(name:string,args:Record<string,unknown>,parent?:AbortSignal):Promise<T>{
+ return withShopRequestDeadline(signal=>call<T>(name,args,signal),parent,12000);
+}
+export const browseGeneralProducts=(marketId:string,offset=0,limit=30)=>readCall<GeneralProduct[]>('wantiss_general_browse',{p_market_id:marketId,p_offset:offset,p_limit:limit});
 export const discoverGeneralProducts=(marketId:string,options:{query?:string;recent?:boolean;offset?:number}={})=>
- call<GeneralProduct[]>('wantiss_general_discover',{p_market_id:marketId,p_query:options.query??null,p_recent:options.recent??false,p_offset:options.offset??0});
+ readCall<GeneralProduct[]>('wantiss_general_discover',{p_market_id:marketId,p_query:options.query??null,p_recent:options.recent??false,p_offset:options.offset??0});
 export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0,limit=30)=>
- call<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit});
+ readCall<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit});
 export const quoteGeneralCart=(marketId:string,selectedGroups:GeneralCartGroup[])=>call<GeneralCartQuote>('wantiss_general_cart_quote',{p_market_id:marketId,p_groups:selectedGroups});
 export async function getPublishedGeneralImages(marketId:string,productId:string,coverOnly=false){
- const{data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer',market_id:marketId,product_id:productId,cover_only:coverOnly}});
+ const{data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer',market_id:marketId,product_id:productId,cover_only:coverOnly},timeout:10000});
  if(error||!Array.isArray(data?.assets))throw error??new Error('GENERAL_MEDIA_UNAVAILABLE');
  return data.assets as {id:string;url:string|null;width:number;height:number}[];
 }
 
 export async function getGeneralCoverBatch(marketId:string,ids:readonly string[]){
- const {data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer_covers',market_id:marketId,product_ids:ids}});
+ const {data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer_covers',market_id:marketId,product_ids:ids},timeout:10000});
  if(error||!data?.covers||typeof data.covers!=='object'||Array.isArray(data.covers))throw error??new Error('GENERAL_COVERS_UNAVAILABLE');
  return data.covers as Record<string,Awaited<ReturnType<typeof getPublishedGeneralImages>>[number]>;
+}
+
+export async function getGeneralPreviewMediaBatch(marketId:string,ids:readonly string[],maxPhotos:1|2=2){
+ const {data,error}=await supabase.functions.invoke('wantiss-general-preview-media',{body:{market_id:marketId,product_ids:ids,max_photos:maxPhotos},timeout:10000});
+ if(error||!data?.photos||typeof data.photos!=='object'||Array.isArray(data.photos))throw error??new Error('GENERAL_PREVIEW_MEDIA_UNAVAILABLE');
+ return data.photos as Record<string,Awaited<ReturnType<typeof getPublishedGeneralImages>>>;
 }
 
 export const startGeneralShopConversation=(marketId:string,productId:string)=>
@@ -54,8 +63,8 @@ export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;
 export type GeneralOrder={id:string;parent_id:string;business_id:string;merchant_name:string;state:string;payment_state:string;payment_rail:string;currency:GeneralCurrency;total_minor:number;subtotal_minor:number;shipping_minor:number;tax_minor:number;merchant_net_minor?:number;fulfillment_method:string;address:Record<string,unknown>;acceptance_deadline:string|null;settle_after:string|null;settled_at:string|null;fulfillment_reference:string|null;return_reason:string|null;decision_reason:string|null;created_at:string;items:{sku_id:string;title:string;sku_name:string;quantity:number;unit_price_minor:number}[]};
 export type GeneralCatalogueState={catalogue_enabled:boolean;checkout_enabled:boolean;wallet_enabled:boolean;card_enabled:boolean};
 export type GeneralCheckout={id:string;payment_state:string;total_minor:number;currency:GeneralCurrency;payment_rail:'wallet'|'card';cancelled:boolean};
-export const generalCatalogueState=(marketId:string)=>call<GeneralCatalogueState>('wantiss_general_catalogue_state',{p_market_id:marketId});
-export const readGeneralCart=(marketId:string)=>call<GeneralCartItem[]>('wantiss_general_cart',{p_market_id:marketId});
+export const generalCatalogueState=(marketId:string)=>readCall<GeneralCatalogueState>('wantiss_general_catalogue_state',{p_market_id:marketId});
+export const readGeneralCart=(marketId:string)=>readCall<GeneralCartItem[]>('wantiss_general_cart',{p_market_id:marketId});
 export const setGeneralCart=(marketId:string,skuId:string,quantity:number,selected:boolean)=>call<GeneralCartItem[]>('wantiss_general_cart_set',{p_market_id:marketId,p_sku_id:skuId,p_quantity:quantity,p_selected:selected});
 export const beginGeneralCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote)=>call<GeneralCheckout>('wantiss_general_begin_checkout',{p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,p_expected_total:quote.total_minor,p_expected_currency:quote.currency});
 export const listGeneralOrders=(businessId:string|null=null,offset=0)=>call<GeneralOrder[]>('wantiss_general_orders',{p_business_id:businessId,p_offset:offset,p_limit:30});
@@ -67,23 +76,23 @@ export const listGeneralPromotions=(id:string)=>call<GeneralPromotion[]>('wantis
 
 export type GeneralArrivalsPage={day:string;days:{day:string;count:number}[]|null;products:GeneralProduct[]};
 export const readGeneralArrivals=(marketId:string,day?:string,offset=0)=>
- call<GeneralArrivalsPage>('wantiss_general_arrivals',{p_market_id:marketId,p_day:day??null,p_offset:offset});
+ readCall<GeneralArrivalsPage>('wantiss_general_arrivals',{p_market_id:marketId,p_day:day??null,p_offset:offset});
 export type GeneralProductService={delivery_available:boolean;pickup_available:boolean;return_window_days:number|null;weight_grams?:number|null};
 export const readGeneralProductService=(marketId:string,productId:string)=>
- call<GeneralProductService|null>('wantiss_general_product_service',{p_market_id:marketId,p_product_id:productId});
+ readCall<GeneralProductService|null>('wantiss_general_product_service',{p_market_id:marketId,p_product_id:productId});
 
 export type GeneralShopQuery={query?:string;sort?:'recommended'|'newest'|'priceLow'|'priceHigh';filter?:'all'|'deals'|'new';day?:string};
 export type GeneralShopPage={products:GeneralProduct[];days:GeneralArrivalsPage['days'];shop_count:number};
 export const discoverGeneralShop=(marketId:string,businessId:string,options:GeneralShopQuery,offset:number)=>
- call<GeneralShopPage>('wantiss_general_shop_discover',{p_market_id:marketId,p_business_id:businessId,p_query:options.query??null,
+ readCall<GeneralShopPage>('wantiss_general_shop_discover',{p_market_id:marketId,p_business_id:businessId,p_query:options.query??null,
   p_sort:options.sort??'recommended',p_filter:options.filter??'all',p_day:options.day??null,p_offset:offset});
 
-export async function readGeneralProductCards(marketId:string,ids:readonly string[]){
+export async function readGeneralProductCards(marketId:string,ids:readonly string[],signal?:AbortSignal){
  // The scoped RPC accepts at most 100 IDs. A large wishlist, cart, or friend's
  // wishlist must not silently become empty because it exceeds that limit.
  const unique=[...new Set(ids)],rows:GeneralProduct[]=[];
  for(let from=0;from<unique.length;from+=100){
-  const page=await call<GeneralProduct[]>('wantiss_general_product_cards',{p_market_id:marketId,p_product_ids:unique.slice(from,from+100)});
+  const page=await readCall<GeneralProduct[]>('wantiss_general_product_cards',{p_market_id:marketId,p_product_ids:unique.slice(from,from+100)},signal);
   rows.push(...page);
  }
  return rows;
@@ -95,17 +104,17 @@ export const changeGeneralCart=(marketId:string,changes:GeneralCartChange[])=>
 export type GeneralFeedback={id:string;body:string;created_at:string;state:'pending'|'approved'|'rejected';own:boolean};
 export type GeneralCommunity={rating:number|null;review_count:number;seller_rating:number|null;seller_rating_count:number;reviews:(GeneralFeedback&{rating:number})[];questions:(GeneralFeedback&{answers:(GeneralFeedback&{author_kind:'seller'|'verified_buyer'})[]})[]};
 export type GeneralReviewable={order_id:string;sku_id:string;sku_name:string;delivered_at:string};
-export const readGeneralCommunity=(marketId:string,productId:string,offset=0)=>call<GeneralCommunity>('wantiss_general_community',{p_market_id:marketId,p_product_id:productId,p_offset:offset});
-export const readGeneralReviewable=(marketId:string,productId:string)=>call<GeneralReviewable[]>('wantiss_general_reviewable',{p_market_id:marketId,p_product_id:productId});
+export const readGeneralCommunity=(marketId:string,productId:string,offset=0)=>readCall<GeneralCommunity>('wantiss_general_community',{p_market_id:marketId,p_product_id:productId,p_offset:offset});
+export const readGeneralReviewable=(marketId:string,productId:string)=>readCall<GeneralReviewable[]>('wantiss_general_reviewable',{p_market_id:marketId,p_product_id:productId});
 export const submitGeneralReview=(orderId:string,skuId:string,rating:number,body:string,sellerRating:number|null)=>call<string>('wantiss_general_submit_customer_review',{p_order_id:orderId,p_sku_id:skuId,p_rating:rating,p_body:body,p_seller_rating:sellerRating});
 export const askGeneralQuestion=(marketId:string,productId:string,operation:string,body:string)=>call<string>('wantiss_general_ask_question',{p_market_id:marketId,p_product_id:productId,p_operation_key:operation,p_body:body});
 export const answerGeneralQuestion=(questionId:string,operation:string,body:string)=>call<string>('wantiss_general_answer_question',{p_question_id:questionId,p_operation_key:operation,p_body:body});
-export const readGeneralVariantPhotos=(marketId:string|null,productId:string)=>call<{sku_id:string;media_id:string}[]>('wantiss_general_variant_photos',{p_market_id:marketId,p_product_id:productId});
+export const readGeneralVariantPhotos=(marketId:string|null,productId:string)=>readCall<{sku_id:string;media_id:string}[]>('wantiss_general_variant_photos',{p_market_id:marketId,p_product_id:productId});
 export const setGeneralVariantPhoto=(productId:string,skuId:string,mediaId:string|null)=>call<boolean>('wantiss_general_set_variant_photo',{p_product_id:productId,p_sku_id:skuId,p_media_id:mediaId});
 export type GeneralPreferences={saved:string[];followed:string[];collections:Record<string,string[]>};
-export const readGeneralPreferences=(marketId:string)=>call<GeneralPreferences>('wantiss_general_preferences',{p_market_id:marketId});
+export const readGeneralPreferences=(marketId:string)=>readCall<GeneralPreferences>('wantiss_general_preferences',{p_market_id:marketId});
 export const changeGeneralPreference=(marketId:string,kind:'save'|'follow'|'collection'|'share',id:string,enabled:boolean,collection:string|null=null)=>call<GeneralPreferences>('wantiss_general_preference_change',{p_market_id:marketId,p_kind:kind,p_id:id,p_enabled:enabled,p_collection:collection});
-export const readGeneralFriendWishlist=(marketId:string,friendId:string)=>call<string[]>('wantiss_general_friend_wishlist',{p_market_id:marketId,p_friend_id:friendId});
+export const readGeneralFriendWishlist=(marketId:string,friendId:string)=>readCall<string[]>('wantiss_general_friend_wishlist',{p_market_id:marketId,p_friend_id:friendId});
 
 export type GeneralVisualResults={products:GeneralProduct[];indexPending:boolean};
 async function findGeneralVisual(marketId:string,input:{product_id:string;media_id?:string}|{image_base64:string}):Promise<GeneralVisualResults>{
@@ -127,4 +136,4 @@ export const respondGeneralInvoice=(orderId:string,accept:boolean,response:strin
 
 export type GeneralFulfillmentPreview={delivery_state:'choose_address'|'invalid_address'|'available'|'unavailable';fee_minor:number|null;currency:GeneralCurrency;pickup:{address:string;city:string;country:string}|null};
 export const readGeneralFulfillmentPreview=(marketId:string,productId:string,addressId:string|null)=>
- call<GeneralFulfillmentPreview>('wantiss_general_fulfillment_preview',{p_market_id:marketId,p_product_id:productId,p_address_id:addressId});
+ readCall<GeneralFulfillmentPreview>('wantiss_general_fulfillment_preview',{p_market_id:marketId,p_product_id:productId,p_address_id:addressId});

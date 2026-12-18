@@ -36,14 +36,15 @@ const voucherChoice=emptyVoucherChoice();
 export function useProductGallery(marketId:string,productId:string,coverOnly=false){
  const cover=useGeneralCover(marketId,productId);
  const gallery=useGeneralGalleryReader(marketId);
- const [photos,setPhotos]=useState<StoredPhoto[]>();
+ const [loaded,setLoaded]=useState<{marketId:string;id:string;photos:StoredPhoto[]}>();
  useEffect(()=>{
   let active=true;
-  (coverOnly?getPublishedGeneralImages(marketId,productId,true):gallery(productId)).then(assets=>{if(active)setPhotos(assets.filter(asset=>asset.url));})
-   .catch(()=>{if(active)setPhotos([]);});
+  if(coverOnly)return;
+  gallery(productId).then(assets=>{if(active)setLoaded({marketId,id:productId,photos:assets.filter(asset=>asset.url)});}).catch(()=>{});
   return()=>{active=false;};
  },[marketId,productId,coverOnly,gallery]);
- return photos??(cover?[cover]:undefined);
+ const photos=loaded?.marketId===marketId&&loaded.id===productId?loaded.photos:undefined;
+ return !coverOnly&&photos?.length?photos:cover?[cover]:undefined;
 }
 
 export function useGeneralVariantRows(product:GeneralProduct,marketId:string,photos:readonly StoredPhoto[]|undefined){

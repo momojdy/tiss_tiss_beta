@@ -230,7 +230,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     </View>:null}
     {liveFollowingActive&&!offline&&marketId&&addressBookOwner?<View style={{height:0}}>
      <GeneralShopping key={'favs:'+marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
-      showFeed={false} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      showFeed={false} showFavorites={false} favsHost feedPager={generalFeedPager} onSearch={record} searchHistory={history}
       onRootClose={()=>{returnFromSearchProduct();setLiveFollowingRevision(value=>value+1);}} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);onChannelPress('forYou');}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}

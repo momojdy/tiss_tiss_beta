@@ -14,7 +14,7 @@ test('Favs directory opens on existing navigation stack and uses the real shop, 
  assert.match(nav,/recordFavsVisit\(marketId,route.product.business_id\)/);
  assert.match(screen,/usePreviewOverlayBack\(dismiss\)/);
  assert.match(screen,/activeRef.current/);
- assert.match(screen,/ticket!==sequence.current/);
+ assert.match(screen,/ticket===sequence.current/);
 });
 test('Directory reads market-authorized published products and authenticated, scoped relationships without fixture data',()=>{
  assert.match(sql,/general_favs_actor\(\)/);
@@ -28,7 +28,7 @@ test('Directory reads market-authorized published products and authenticated, sc
  assert.match(sql,/r.visits>=2/);
  assert.match(sql,/p.position<=p_offset\+20/);
  assert.match(sql,/revoke all on function public.wantiss_general_shop_directory\(/);
- assert.match(api,/readGeneralProductCards\(market,ids\)/);
+ assert.match(api,/readGeneralProductCards\(market,ids,signal\)/);
  assert.match(screen,/useGeneralCover\(marketId,p.id\)/);
  assert.doesNotMatch(screen,/PREVIEW_PRODUCTS|FOLLOWING_POSTS|demoVoucher/);
 });

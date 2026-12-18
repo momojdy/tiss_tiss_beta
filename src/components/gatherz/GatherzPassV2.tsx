@@ -242,7 +242,7 @@ export default function GatherzPassV2({ admission, event, viewportHeight, scanMo
   const cap = { fontFamily: FONT.reg, fontSize: 9, letterSpacing: 2.16, textTransform: 'uppercase' as const, color: tier.acc, includeFontPadding: false };
   const faceBase = { position: 'absolute' as const, left: 0, top: 0, width: W, height: H, borderRadius: 24, borderWidth: 1, borderColor: tier.border, backfaceVisibility: 'hidden' as const, overflow: 'hidden' as const };
 
-  const Face = ({ side, children }: { side: 'front' | 'back'; children: React.ReactNode }) => (
+  const renderFace = ({ side, children }: { side: 'front' | 'back'; children: React.ReactNode }) => (
     <Animated.View style={[faceBase, side === 'front' ? frontStyle : backStyle]}>
       <Svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
         <Defs>
@@ -280,7 +280,7 @@ export default function GatherzPassV2({ admission, event, viewportHeight, scanMo
     </Animated.View>
   );
 
-  const Logo = () => <Text style={{ fontFamily: FONT.bold, fontSize: 24, color: '#fff', letterSpacing: -0.72, includeFontPadding: false }}>gatherz<Text style={{ color: tier.acc }}>.</Text></Text>;
+  const renderLogo = () => <Text style={{ fontFamily: FONT.bold, fontSize: 24, color: '#fff', letterSpacing: -0.72, includeFontPadding: false }}>gatherz<Text style={{ color: tier.acc }}>.</Text></Text>;
   const kv = (k: string, v: string) => (
     <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
       <Text style={{ fontFamily: FONT.reg, fontSize: 11, color: tier.acc, includeFontPadding: false }}>{k}</Text>
@@ -365,10 +365,10 @@ export default function GatherzPassV2({ admission, event, viewportHeight, scanMo
       <GestureDetector gesture={pan}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H }, cardStyle]}>
           {[1, 2, 3, 4, 5, 6].map(k => <Edge key={k} z0={k * 0.5} w={W} h={H} flipA={flipA} ty={ty} />)}
-          <Face side="front">
+          {renderFace({side:"front",children: (
             <View style={{ flex: 1, justifyContent: 'space-between' }}>
               <View style={{ marginTop: 32, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Logo /><Text style={cap}>{tier.cap}</Text>
+                {renderLogo()}<Text style={cap}>{tier.cap}</Text>
               </View>
               <View>
                 <Text style={{ fontFamily: FONT.bold, fontSize: 19, lineHeight: 21.85, color: '#fff', letterSpacing: 0.38, textTransform: 'uppercase', includeFontPadding: false }}>{event.title}</Text>
@@ -391,11 +391,11 @@ export default function GatherzPassV2({ admission, event, viewportHeight, scanMo
                 </View>
               </View>
             </View>
-          </Face>
-          <Face side="back">
+          )})}
+          {renderFace({side:"back",children: (
             <View style={{ flex: 1 }}>
               <View style={{ marginTop: 32, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Logo /><Text style={cap}>Entry credential</Text>
+                {renderLogo()}<Text style={cap}>Entry credential</Text>
               </View>
               <View style={{ width: qrBox, aspectRatio: 1, alignSelf: 'center', marginTop: 20, padding: 12, borderRadius: 16, backgroundColor: '#C9C2E3' }}>
                 {qrGraphic}
@@ -412,7 +412,7 @@ export default function GatherzPassV2({ admission, event, viewportHeight, scanMo
                 {bars.map(([x, w], i) => <Rect key={i} x={x} y={0} width={w} height={30} fill="#C9C2E3" />)}
               </Svg>
             </View>
-          </Face>
+          )})}
         </Animated.View>
       </GestureDetector>
 

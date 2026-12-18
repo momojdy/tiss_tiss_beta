@@ -37,37 +37,53 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
  const [q,setQ]=useState(defaults),[input,setInput]=useState(''),[page,setPage]=useState(empty),[assets,setAssets]=useState(noAssets);
  const [menu,setMenu]=useState<Menu>(null),[rowMenu,setRowMenu]=useState<string|null>(null),[expanded,setExpanded]=useState(false),[manage,setManage]=useState(false),[selected,setSelected]=useState<string[]>([]);
  const [loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[paging,setPaging]=useState(false),[failure,setFailure]=useState(false),[moreFailure,setMoreFailure]=useState(false),[busy,setBusy]=useState(false);
+ const readAbort=useRef<AbortController|null>(null),cache=useRef(new Map<string,{page:ShopDirectoryPage;assets:Assets;offset:number;time:number}>());
  const list=useRef<FlatList<ShopDirectoryRow>>(null),sequence=useRef(0),offset=useRef(0),pending=useRef(false),alive=useRef(true),mutation=useRef(false),activeRef=useRef(active);
  useEffect(()=>{activeRef.current=active;},[active]);
- useEffect(()=>{alive.current=true;return()=>{alive.current=false;sequence.current++;};},[]);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;sequence.current++;readAbort.current?.abort();cache.current.clear();};},[]);
  useEffect(()=>{const timer=setTimeout(()=>setQ(old=>old.query===input.trim()?old:{...old,query:input.trim()}),300);return()=>clearTimeout(timer);},[input]);
  const load=useCallback(async(reset:boolean,refresh=false,retain=false)=>{
   if(!activeRef.current||(!reset&&pending.current))return;
+  if(reset)readAbort.current?.abort();
+  const controller=new AbortController();readAbort.current=controller;
   const ticket=reset?++sequence.current:sequence.current;
+  const current=()=>alive.current&&ticket===sequence.current&&!controller.signal.aborted;
   const start=reset?0:offset.current, target=retain?Math.max(20,offset.current):20;
+  const key=JSON.stringify(q);
   pending.current=true;setMoreFailure(false);
   if(reset){setFailure(false);if(refresh)setRefreshing(true);else setLoading(true);}else setPaging(true);
   try{
-   let next=await readShopDirectory(marketId,q,start);
-   if(reset&&retain){
-    for(let at=next.shops.length;at<target&&at<next.total;){
-     const extra=await readShopDirectory(marketId,q,at);if(!extra.shops.length)break;
-     next={...extra,shops:[...next.shops,...extra.shops]};at+=extra.shops.length;
+   let next=await readShopDirectory(marketId,q,start,controller.signal);
+   if(!current())return;
+   if(reset&&retain&&next.shops.length<target){
+    // Refresh already-loaded pages concurrently, keeping the user's scroll in place.
+    const offsets=Array.from({length:Math.max(0,Math.ceil(Math.min(target,next.total)/20)-1)},(_,i)=>(i+1)*20);
+    for(let from=0;from<offsets.length;from+=3){
+     const extras=await Promise.all(offsets.slice(from,from+3).map(at=>readShopDirectory(marketId,q,at,controller.signal)));
+     if(!current())return;
+     for(const extra of extras)next={...next,shops:[...next.shops,...extra.shops],cards:next.cards&&extra.cards?[...next.cards,...extra.cards]:undefined};
     }
    }
-   const data=await readShopDirectoryAssets(marketId,next.shops);
-   if(!alive.current||ticket!==sequence.current)return;
+   const data=await readShopDirectoryAssets(marketId,next.shops,next.cards,controller.signal);
+   if(!current())return;
    offset.current=start+next.shops.length;
    setPage(old=>reset?next:{...next,shops:[...new Map([...old.shops,...next.shops].map(row=>[row.business_id,row])).values()]});
    setAssets(old=>reset?data:{products:{...old.products,...data.products}});
-  }catch{if(alive.current&&ticket===sequence.current){if(reset)setFailure(true);else setMoreFailure(true);}}
-  finally{if(alive.current&&ticket===sequence.current){pending.current=false;setLoading(false);setRefreshing(false);setPaging(false);}}
+   if(reset){cache.current.set(key,{page:next,assets:data,offset:next.shops.length,time:Date.now()});if(cache.current.size>8)cache.current.delete(cache.current.keys().next().value!);}
+  }catch{if(current()){if(reset&&!refresh)setFailure(true);else if(reset)Alert.alert('Could not refresh shops','Your currently loaded shops are still available. Pull to retry.');else setMoreFailure(true);}}
+  finally{if(current()){pending.current=false;setLoading(false);setRefreshing(false);setPaging(false);}}
  },[marketId,q]);
+ const latestLoad=useRef(load);
+ useEffect(()=>{latestLoad.current=load;},[load]);
  const previousQuery=useRef<ShopDirectoryQuery|null>(null);
  useEffect(()=>{
   if(!active)return;
   const same=previousQuery.current===q;previousQuery.current=q;
-  if(!same){offset.current=0;list.current?.scrollToOffset({offset:0,animated:false});setSelected([]);}
+  if(!same){
+   offset.current=0;list.current?.scrollToOffset({offset:0,animated:false});setSelected([]);
+   const cached=cache.current.get(JSON.stringify(q));
+   if(cached&&Date.now()-cached.time<30000){setPage(cached.page);setAssets(cached.assets);setLoading(false);setFailure(false);offset.current=cached.offset;void load(true,true);return;}
+  }
   void load(true,same,same);
  },[active,q,load]);
  const dismiss=()=>{if(rowMenu){setRowMenu(null);return true;}if(menu){setMenu(null);return true;}if(manage){setManage(false);setSelected([]);return true;}return false;};
@@ -77,7 +93,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
  const toggleSelect=(id:string)=>setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id].slice(0,50));
  const act=async(ids:string[],action:'follow'|'unfollow'|'special'|'unspecial')=>{
   if(mutation.current||!ids.length)return;mutation.current=true;setBusy(true);setRowMenu(null);
-  try{await changeShopDirectory(marketId,ids,action);notifyGeneralPreferencesChanged(ownerId,marketId);if(alive.current){setSelected([]);void load(true,true,true);}}
+  try{await changeShopDirectory(marketId,ids,action);cache.current.clear();notifyGeneralPreferencesChanged(ownerId,marketId);if(alive.current){setSelected([]);void latestLoad.current(true,true,true);}}
   catch{if(alive.current)Alert.alert('Shop preferences','Could not save your changes. Please try again.');}
   finally{mutation.current=false;if(alive.current)setBusy(false);}
  };

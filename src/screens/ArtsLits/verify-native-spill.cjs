@@ -26,8 +26,8 @@ const animation={__esModule:true,default:{createAnimatedComponent:()=> 'Animated
 };
 const worklets={scheduleOnRN:(fn,...args)=>rnQueue.push(()=>fn(...args))};
 const clockModule=load('spillClock.ts',{'react':hooks});
-const {useSpillClock}=load('useSpillClock.native.ts',{'react':hooks,'react-native-reanimated':animation,'./spillClock':clockModule});
-const clock=useSpillClock();let sourceUpdates=0,done=0;
+const {useSpillClock:runMockedSpillClock}=load('useSpillClock.native.ts',{'react':hooks,'react-native-reanimated':animation,'./spillClock':clockModule});
+const clock=runMockedSpillClock();let sourceUpdates=0,done=0;
 clock.subscribe(()=>sourceUpdates++);
 const {default:ThemeSpill,SpillPaper}=load('ThemeSpill.native.tsx',{'react':hooks,'react-native':native,'react-native-svg':{},'react-native-reanimated':animation,'react-native-worklets':worklets,'./SpillPath':{SpillPath:'SpillPath'},'./themeSpillGeometry':geometry});
 const {SpillPath}=load('SpillPath.native.tsx',{'react':hooks,'react-native-svg':{},'react-native-reanimated':animation,'./themeSpillGeometry':geometry});

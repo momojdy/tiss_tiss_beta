@@ -44,11 +44,12 @@ test('Live Favs owns the existing Favs tab and uses identical shared rail, post,
 test('Feed has actual loading, error, pagination, scope invalidation, durable writes and restart-safe comment request IDs',()=>{
  const feed=read('src/screens/Main/home/GeneralFollowingFeed.tsx'),api=read('src/lib/generalFavs.ts');
  for(const name of ['readFavs','readFavsAssets','engageFavs','recordFavsViews','readFavsComments','addFavsComment','actOnFavsComment','reportFavs'])assert.ok(feed.includes(name));
- assert.match(feed,/ticket!==generation.current/);
+ assert.match(feed,/ticket===generation.current/);
  assert.match(feed,/onEndReached/);
  assert.match(feed,/readFavsComments\(marketId!,post.id/);
  assert.match(api,/readGeneralProductCards/);
- assert.match(api,/getGeneralCoverBatch/);
+ assert.match(api,/getGeneralPreviewMediaReader/);
+ assert.match(feed,/readAbort.current\?\.abort\(\)/);
  assert.match(api,/getPublishedGeneralImages/);
  assert.doesNotMatch(api,/PREVIEW_PRODUCTS|FOLLOWING_POSTS|previewCatalog/);
 });

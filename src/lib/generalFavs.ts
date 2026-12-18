@@ -1,5 +1,7 @@
 import {supabase} from './supabase';
-import {getGeneralCoverBatch,getPublishedGeneralImages,readGeneralProductCards,type GeneralProduct} from './generalCommerce';
+import {getPublishedGeneralImages,readGeneralProductCards,type GeneralProduct} from './generalCommerce';
+import {withShopRequestDeadline} from './generalShopChat';
+import {getGeneralPreviewMediaReader} from './generalPreviewMediaCache';
 import type {FollowingFilter,FollowingPost,FollowingCommentRow,PublicationKind,PublicationLayout} from '../screens/Main/home/discovery/previewFollowingModel';
 
 export type FavsPost={
@@ -15,19 +17,20 @@ export type FavsComment={id:string;body:string;created_at:string;own:boolean;aut
 export type FavsOwnPost={id:string;caption:string;kind:PublicationKind;state:'pending'|'approved'|'rejected';created_at:string;moderation_reason:string|null;live_url:string|null;live_active:boolean};
 export type FavsReview={pending:{id:string;caption:string;kind:PublicationKind;product_ids:string[];live_url:string|null}[];reports:{target_id:string;target_kind:'post'|'comment';reason:string;content:string|null}[]};
 export type FavsPhotos=Awaited<ReturnType<typeof getPublishedGeneralImages>>;
-async function rpc<T>(name:string,args:Record<string,unknown>):Promise<T>{
- const {data,error}=await supabase.rpc(name,args);
+async function rpc<T>(name:string,args:Record<string,unknown>,signal?:AbortSignal):Promise<T>{
+ const request=supabase.rpc(name,args);
+ const {data,error}=await (signal?request.abortSignal(signal):request);
  if(error)throw error;
  if(data===null)throw Error('General Favs is unavailable.');
  return data as T;
 }
-export const readFavs=(market:string,filter:FollowingFilter,category:string,seller:string|undefined,offset:number)=>
- rpc<FavsPage>('wantiss_general_favs',{m:market,f:filter,cat:category==='All'?null:category,seller:seller??null,p_offset:offset});
+export const readFavs=(market:string,filter:FollowingFilter,category:string,seller:string|undefined,offset:number,signal?:AbortSignal)=>
+ withShopRequestDeadline(requestSignal=>rpc<FavsPage>('wantiss_general_favs',{m:market,f:filter,cat:category==='All'?null:category,seller:seller??null,p_offset:offset},requestSignal),signal,12000);
 export const engageFavs=(market:string,id:string,action:'like'|'follow'|'special'|'seen'|'quality'|'author'|'collection',enabled=true)=>
  rpc<boolean>('wantiss_general_favs_engage',{m:market,p:id,action,enabled});
 export const recordFavsViews=(market:string,ids:string[])=>rpc<boolean>('wantiss_general_favs_views',{m:market,ids});
 export const recordFavsVisit=(market:string,businessId:string)=>rpc<boolean>('wantiss_general_favs_visit',{m:market,b:businessId});
-export const readFavsComments=(market:string,id:string,offset=0)=>rpc<FavsComment[]>('wantiss_general_favs_comments',{m:market,p:id,p_offset:offset});
+export const readFavsComments=(market:string,id:string,offset=0)=>withShopRequestDeadline(signal=>rpc<FavsComment[]>('wantiss_general_favs_comments',{m:market,p:id,p_offset:offset},signal),undefined,12000);
 export const addFavsComment=(market:string,id:string,commentId:string,body:string,replyTo?:string)=>
  rpc<string>('wantiss_general_favs_comment',{m:market,p:id,i:commentId,body,parent:replyTo??null});
 export const actOnFavsComment=(market:string,id:string,commentId:string,action:'like'|'delete',enabled=true)=>
@@ -73,27 +76,13 @@ export function favsCommentPresentation(row:FavsComment):FollowingCommentRow{
 }
 export type FavsAssets={products:Record<string,GeneralProduct>;photos:Record<string,FavsPhotos>};
 /** All display data is fetched through General's existing authorized product and media APIs. */
-export async function readFavsAssets(market:string,page:FavsPage):Promise<FavsAssets>{
+export async function readFavsAssets(market:string,page:FavsPage,ownerId:string,signal?:AbortSignal):Promise<FavsAssets>{
  const ids=[...new Set([...page.posts.flatMap(favsDisplayProducts),...page.shops.map(shop=>shop.product_id)].filter(Boolean))];
  if(!ids.length)return {products:{},photos:{}};
- const products=await readGeneralProductCards(market,ids),photos:Record<string,FavsPhotos>={};
- const batches=Array.from({length:Math.ceil(products.length/30)},(_,index)=>products.slice(index*30,index*30+30).map(product=>product.id));
- for(let start=0;start<batches.length;start+=4)await Promise.all(batches.slice(start,start+4).map(async batch=>{
-  const covers=await getGeneralCoverBatch(market,batch);
-  for(const [id,cover] of Object.entries(covers))if(cover.url)photos[id]=[cover];
- }));
- // The portrait carousel uses real gallery images, never repeated fixture photos.
- const galleryIds=[...new Set(page.posts.flatMap(row=>{
-  const layout=favsDisplayLayout(row),ids=favsDisplayProducts(row).filter(id=>!!photos[id]?.length);
-  if(layout==='portrait')return ids.slice(0,1);
-  const target=layout==='mosaic2'?4:layout==='mosaic3'?9:0;
-  return target>ids.length?ids.slice(0,target-ids.length):[];
- }))].filter(id=>products.some(product=>product.id===id));
- for(let start=0;start<galleryIds.length;start+=4)await Promise.all(galleryIds.slice(start,start+4).map(async id=>{
-  const images=await getPublishedGeneralImages(market,id).catch(()=>undefined);
-  if(images?.some(image=>image.url))photos[id]=[...new Map(images.filter(image=>image.url).map(image=>[image.id,image])).values()].slice(0,2);
- }));
- return {products:Object.fromEntries(products.map(product=>[product.id,product])),photos};
+ // Product cards and batched signed previews are independent; neither blocks the other.
+ const [products,photos]=await Promise.all([readGeneralProductCards(market,ids,signal),getGeneralPreviewMediaReader(ownerId,market).readMany(ids)]);
+ const allowed=new Set(products.map(row=>row.id));
+ return {products:Object.fromEntries(products.map(row=>[row.id,row])),photos:Object.fromEntries(Object.entries(photos).filter(([id])=>allowed.has(id)))};
 }
 
 export type ShopDirectoryTab='following'|'recommended'|'frequent'|'purchased'|'delivery';
@@ -104,15 +93,15 @@ export type ShopDirectoryRow={
  available:boolean;followed_at:string|null;new_count:number;today_count:number;offer:boolean;activity:string|null;
  seasonal:boolean;live:boolean;special:boolean;followers:number;visits:number;purchases:number;deliverable:boolean;
 };
-export type ShopDirectoryPage={shops:ShopDirectoryRow[];total:number;following_count:number;categories:string[];has_address:boolean;status_counts:Partial<Record<ShopDirectoryStatus,number>>};
+export type ShopDirectoryPage={shops:ShopDirectoryRow[];total:number;following_count:number;categories:string[];has_address:boolean;status_counts:Partial<Record<ShopDirectoryStatus,number>>;cards?:GeneralProduct[]};
 export type ShopDirectoryQuery={tab:ShopDirectoryTab;query:string;category:string|null;status:ShopDirectoryStatus;sort:ShopDirectorySort;seasonal:boolean;delivery:boolean;related:string|null};
-export const readShopDirectory=(market:string,q:ShopDirectoryQuery,offset=0)=>rpc<ShopDirectoryPage>('wantiss_general_shop_directory',{
+export const readShopDirectory=(market:string,q:ShopDirectoryQuery,offset=0,signal?:AbortSignal)=>withShopRequestDeadline(requestSignal=>rpc<ShopDirectoryPage>('wantiss_general_shop_directory',{
  m:market,p_tab:q.tab,p_query:q.query,p_category:q.category,p_status:q.status,p_sort:q.sort,p_seasonal:q.seasonal,p_delivery:q.delivery,p_offset:offset,p_related:q.related
-});
+},requestSignal),signal,12000);
 export const changeShopDirectory=(market:string,ids:string[],action:'follow'|'unfollow'|'special'|'unspecial')=>
  rpc<boolean>('wantiss_general_shop_directory_action',{m:market,ids,p_action:action});
-export async function readShopDirectoryAssets(market:string,rows:ShopDirectoryRow[]){
+export async function readShopDirectoryAssets(market:string,rows:ShopDirectoryRow[],cards?:GeneralProduct[],signal?:AbortSignal){
  const ids=[...new Set(rows.flatMap(row=>row.product_ids??[]))];
- const products=await readGeneralProductCards(market,ids);
+ const products=cards??await readGeneralProductCards(market,ids,signal);
  return {products:Object.fromEntries(products.map(product=>[product.id,product]))};
 }

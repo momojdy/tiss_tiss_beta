@@ -18,7 +18,7 @@ export default function GatherzEventScreen({ id }: { id: string }) {
   if (error) return <Page><Header title="Event" onBack={nav.back} /><Notice title="Event could not load" body="Please try again." action="Try again" onAction={reload} /></Page>;
   if (!e) return <Page><Header title="Event" onBack={nav.back} /><Notice title="Event not found" body="It may have been removed or the link is invalid." action="Back to Explore" onAction={() => nav.push('explore')} /></Page>;
   const p = policyOf(e), phase = eventPhase(e, now), sold = e.remaining <= 0;
-  const Box = ({ title, body }: { title: string; body: string }) => <View style={{ marginHorizontal: 20, marginTop: 10, padding: 14, borderRadius: radius.card, borderWidth: 0.5, borderColor: t.line, backgroundColor: t.card }}><Text style={{ fontFamily: fonts.bold, color: t.text }}>{title}</Text><Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 4, fontSize: 14 }}>{body}</Text></View>;
+  const renderBox = ({ title, body }: { title: string; body: string }) => <View style={{ marginHorizontal: 20, marginTop: 10, padding: 14, borderRadius: radius.card, borderWidth: 0.5, borderColor: t.line, backgroundColor: t.card }}><Text style={{ fontFamily: fonts.bold, color: t.text }}>{title}</Text><Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 4, fontSize: 14 }}>{body}</Text></View>;
   return (
     <Page>
       <Header title={e.title} onBack={nav.back} />
@@ -53,10 +53,10 @@ export default function GatherzEventScreen({ id }: { id: string }) {
         <Pressable accessibilityRole="button" onPress={() => setExpanded(v => !v)} style={{ marginTop: 10 }}><Text style={{ color: t.accent, fontFamily: fonts.semibold }}>{expanded ? 'Read less' : 'Read more'}</Text></Pressable>
       </View>
       <SectionTitle title="Date & location" />
-      <Box title={formatWhen(e, now)} body={e.venue + ', ' + e.area + ' · ' + e.timezone} />
+      {renderBox({title:formatWhen(e, now),body:e.venue + ', ' + e.area + ' · ' + e.timezone})}
       <SectionTitle title="Schedule & lineup" />
-      <Box title="Event starts" body={formatWhen(e, now)} />
-      <Box title="Event ends" body={new Date(e.endsAt).toLocaleString()} />
+      {renderBox({title:"Event starts",body:formatWhen(e, now)})}
+      {renderBox({title:"Event ends",body:new Date(e.endsAt).toLocaleString()})}
       <SectionTitle title="Moments from this event" />
       {community.moments.filter(m => m.eventId === e.id && m.public).length ? community.moments.filter(m => m.eventId === e.id && m.public).slice(0, 3).map(m => <Pressable key={m.id} accessibilityRole="button" onPress={() => nav.push('mv', m.id)} style={{ marginHorizontal: 20, marginBottom: 8, padding: 14, backgroundColor: t.card, borderWidth: 0.5, borderColor: t.line, borderRadius: radius.card }}><Text style={{ color: t.text }}>{m.caption || 'Event moment'}</Text><Text style={{ color: t.mute, marginTop: 4 }}>{m.official ? 'Official' : 'Community'} moment</Text></Pressable>) : <Notice body="No public moments shared for this event yet." />}
       <SectionTitle title="Tickets" />
@@ -67,10 +67,10 @@ export default function GatherzEventScreen({ id }: { id: string }) {
       <SectionTitle title="Organizer" />
       <Pressable accessibilityRole="button" onPress={() => nav.push('org', e.organizerName)} style={{ marginHorizontal: 20, marginTop: 10, padding: 14, borderRadius: radius.card, borderWidth: 0.5, borderColor: t.line, backgroundColor: t.card }}><Text style={{ fontFamily: fonts.bold, color: t.text }}>{e.organizerName}</Text><Text style={{ fontFamily: fonts.semibold, color: t.accent, marginTop: 4 }}>View organizer profile</Text></Pressable>
       <SectionTitle title="Policies" />
-      <Box title="Entry" body={admissionText(p)} />
-      <Box title="Transfers" body={`Allowed until ${p.transferCutoffHours} hours before start. The recipient must accept first.`} />
-      <Box title="Refunds" body={`Accepted until ${p.refundCutoffHours} hours before start.`} />
-      <Box title="Age and entry" body={`${p.age}. ${p.reentry}.`} />
+      {renderBox({title:"Entry",body:admissionText(p)})}
+      {renderBox({title:"Transfers",body:`Allowed until ${p.transferCutoffHours} hours before start. The recipient must accept first.`})}
+      {renderBox({title:"Refunds",body:`Accepted until ${p.refundCutoffHours} hours before start.`})}
+      {renderBox({title:"Age and entry",body:`${p.age}. ${p.reentry}.`})}
       {(relatedEvents ?? []).some(other => other.id !== e.id && other.category === e.category) ? <>
         <SectionTitle title="Related events" />
         {(relatedEvents ?? []).filter(other => other.id !== e.id && other.category === e.category).slice(0, 3).map(other => <Pressable key={other.id} accessibilityRole="button" onPress={() => nav.push('event', other.id)} style={{ marginHorizontal: 20, marginBottom: 10, padding: 14, borderWidth: 0.5, borderColor: t.line, borderRadius: radius.card, backgroundColor: t.card }}><Text style={{ color: t.text, fontFamily: fonts.semibold }}>{other.title}</Text><Text style={{ color: t.mute, marginTop: 4 }}>{other.venue} · {other.area}</Text></Pressable>)}

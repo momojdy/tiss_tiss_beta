@@ -35,7 +35,7 @@ test('General production cart and merchant workspace are gated and use canonical
  assert.match(home,/!offline&&marketId&&addressBookOwner\?\s*<GeneralShopping/);
  assert.match(home,/showFeed=\{channel==='forYou'\}/);
  assert.match(home,/renderFeed=\{renderHomeFeed\}/);
- assert.match(shop,/if\(!state\|\|\(!state.catalogue_enabled&&!arrivals\)\)return renderFeed\(unavailableFeed\)/);
+ assert.match(shop,/if\(!state\|\|\(!state.catalogue_enabled&&!arrivals&&!routes.some\(route=>route.kind==='favShops'\)\)\)return renderFeed\(unavailableFeed\)/);
  for(const n of ['cart_set','cart_quote','begin_checkout','order_action','orders'])assert.match(api,new RegExp('wantiss_general_'+n));
  assert.match(merchant,/wantiss_general_set_payout_preference/);assert.match(merchant,/External payment destinations remain unavailable/);
  assert.match(billing,/wantiss_import_buy_topup_wallet/);assert.match(billing,/wantiss_import_buy_plan_wallet/);
@@ -54,8 +54,9 @@ test('Published General products replace the neutral For you mosaic with the two
  const detail=read('src/screens/Main/home/GeneralProductPresentation.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
  assert.match(detail,/<PreviewProductScreen/);
  assert.match(detail,/useGeneralGalleryReader\(marketId\)/);
- assert.match(detail,/coverOnly\?getPublishedGeneralImages\(marketId,productId,true\):gallery\(productId\)/);
- assert.match(detail,/return photos\?\?\(cover\?\[cover\]:undefined\)/);
+ assert.match(detail,/if\(coverOnly\)return/);
+ assert.match(detail,/gallery\(productId\)/);
+ assert.match(detail,/return !coverOnly&&photos\?\.length\?photos:cover\?\[cover\]:undefined/);
  assert.match(read('src/screens/Main/home/discovery/PreviewMediaScreens.tsx'),/snapToInterval=\{panorama.entryHeight\}/);
  assert.doesNotMatch(detail,/PREVIEW_PRODUCTS|getPreviewReviews|PreviewWalletGroup/);
  assert.match(search,/readMarketSearch\(marketId,effectiveQuery,controller.signal/);
