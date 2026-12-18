@@ -75,42 +75,86 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
     }
   });
 
+  // Bytes supplied by the operator must be the actual image downloaded from the
+  // selected saved source reference. The private facts, never a caller URL,
+  // determine the provenance attached to the admitted JPEG.
+  const sourcePhoto = {
+    operation_key: z.uuid(),
+    group: z.enum(["gallery", "description_images"]),
+    index: z.number().int().min(0).max(199),
+    jpeg_base64: z.string().min(8).max(MAX_BASE64).optional(),
+  };
+  type SourcePhoto = { operation_key: string; group: "gallery" | "description_images"; index: number; jpeg_base64?: string };
+
   server.registerTool("save_apify_product_photo", {
-    description: "Save an authorized JPEG from a draft's recorded Apify gallery or description images. This downloads only an existing supplier image and does not run Apify.",
+    description: "Save an authorized supplier JPEG from a recorded Apify gallery or description image. Fetches the recorded URL, or accepts actual JPEG bytes independently downloaded from that exact reference by the authorized merchant. Optional additional photos from the same draft are processed in order. No new Apify run.",
     inputSchema: {
-      ...input, operation_key: z.uuid(), group: z.enum(["gallery","description_images"]),
-      index: z.number().int().min(0).max(199), authorized_use: z.literal(true),
+      ...input, ...sourcePhoto, authorized_use: z.literal(true),
+      additional: z.array(z.object(sourcePhoto).strict()).max(7).optional(),
     },
     _meta: { securitySchemes },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  }, async (args: { business_id:string; draft_id:string; operation_key:string; group:"gallery"|"description_images"; index:number }) => {
-    const actor = await context(args.business_id,args.draft_id);
+  }, async (args: SourcePhoto & { business_id: string; draft_id: string; additional?: SourcePhoto[] }) => {
+    const actor = await context(args.business_id, args.draft_id);
     if (!actor) return output({ error: "MANAGER_NOT_AUTHORIZED" }, true);
-    const { data: draft, error: draftError } = await db.rpc("wantiss_general_media_context",actor);
-    if (draftError || !draft?.rights_confirmed || !["draft","rejected"].includes(draft.status)) {
+    const { data: draft, error: draftError } = await db.rpc("wantiss_general_media_context", actor);
+    if (draftError || !draft?.rights_confirmed || !["draft", "rejected"].includes(draft.status)) {
       return output({ error: "PHOTO_RIGHTS_CONFIRMATION_REQUIRED" }, true);
     }
     const { data: source, error } = await db.rpc("wantiss_merchant_manager_source_facts", {
       p_access: access, p_resource: resource, p_business: args.business_id, p_draft: args.draft_id,
     });
-    const urls = source?.facts?.[args.group];
-    if (error || !Array.isArray(urls) || typeof urls[args.index] !== "string") {
-      return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
+    if (error || !source?.facts) return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
+    const photos: SourcePhoto[] = [args, ...(args.additional ?? [])];
+    if (new Set(photos.map(p => p.operation_key)).size !== photos.length ||
+        new Set(photos.map(p => p.group + ":" + p.index)).size !== photos.length ||
+        photos.reduce((n, p) => n + (p.jpeg_base64?.length ?? 0), 0) > 6 * 1024 * 1024) {
+      return output({ error: "INVALID_SOURCE_PHOTO_BATCH" }, true);
     }
-    try {
-      const url = supplierImageUrl(urls[args.index]);
-      const response = await fetch(url, { redirect:"error", signal:AbortSignal.timeout(8000), headers:{ Accept:"image/jpeg" } });
-      if (!response.ok || Number(response.headers.get("content-length") || 0)>MAX_BYTES) {
+    async function saveSourcePhoto(photo: SourcePhoto) {
+      const urls = source.facts[photo.group];
+      if (!Array.isArray(urls) || typeof urls[photo.index] !== "string") {
         return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
       }
-      const raw = await readLimited(response.body,MAX_BYTES);
-      if(raw.length<4||raw[0]!==255||raw[1]!==216||raw[2]!==255) {
-        return output({error:"SOURCE_PHOTO_REQUIRES_JPEG_CONVERSION"},true);
+      try {
+        const sourceUrl = urls[photo.index];
+        const url = supplierImageUrl(sourceUrl);
+        let raw: Uint8Array;
+        if (photo.jpeg_base64 !== undefined) {
+          try {
+            raw = Uint8Array.from(atob(photo.jpeg_base64), value => value.charCodeAt(0));
+            if (raw.length > MAX_BYTES || raw.length < 4 || raw[0] !== 255 || raw[1] !== 216 || raw[2] !== 255) {
+              return output({ error: "INVALID_JPEG" }, true);
+            }
+          } catch {
+            return output({ error: "INVALID_JPEG" }, true);
+          }
+        } else {
+          const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000), headers: { Accept: "image/jpeg" } });
+          if (!response.ok || Number(response.headers.get("content-length") || 0) > MAX_BYTES) {
+            return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
+          }
+          raw = await readLimited(response.body, MAX_BYTES);
+          if (raw.length < 4 || raw[0] !== 255 || raw[1] !== 216 || raw[2] !== 255) {
+            return output({ error: "SOURCE_PHOTO_REQUIRES_JPEG_CONVERSION" }, true);
+          }
+        }
+        try {
+          return await savePhoto(actor, photo.operation_key, raw, sourceUrl);
+        } catch {
+          return output({ error: "INVALID_JPEG" }, true);
+        }
+      } catch {
+        return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
       }
-      return await savePhoto(actor,args.operation_key,raw,urls[args.index]);
-    } catch {
-      return output({ error: "SOURCE_PHOTO_NOT_AVAILABLE" }, true);
     }
+    if (!args.additional?.length) return await saveSourcePhoto(args);
+    const results = [];
+    for (const photo of photos) {
+      const result = await saveSourcePhoto(photo);
+      results.push({ group: photo.group, index: photo.index, ...JSON.parse(result.content[0].text) });
+    }
+    return output(results);
   });
 
   return { context, savePhoto };
