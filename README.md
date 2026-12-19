@@ -2073,3 +2073,5 @@ The verified shoe display migration resolves 12 SKUs using independent size and 
 Signed-out access and recovery screens use the supported device language reported by Intl, falling back to English. The signed-in setting remains authoritative. Published authentication labels are merged by language, and phone and nationality pickers display bundled region labels while retaining country codes. French, Spanish and Chinese region labels use the Node 24 Intl region data, with separate Haitian Creole labels.
 
 Conversation controls, attachment and payment prompts, friend requests and presence labels use the viewer's language. Chat bodies, identifiers, navigation keys and merchant names stay intact. Run `node --test tests/account-access-language.test.mjs tests/conversation-language.test.mjs` with Node 24. These tests do not cover every server error or native push notification.
+
+The December 19 localization manifest records the conversation screen edits. Reversing them restores the exact prior shopper continuity source, and the existing shopper continuity edits still restore its original baseline.
