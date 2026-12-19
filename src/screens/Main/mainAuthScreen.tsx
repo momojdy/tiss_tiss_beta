@@ -1,3 +1,4 @@
+import {useAccountAccess} from '../../lib/useAccountAccess';
 import React, { useRef, useState } from 'react';
 import {
   View,
@@ -131,6 +132,7 @@ function AuthField({ top, value, onChangeText, placeholder, icon, error, keyboar
 }
 
 function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGooglePressed, onApplePressed, onForgotPasswordPressed, onForgotPasswordScreenPressed, copy = DEFAULT_AUTH_COPY }: AuthCardProps) {
+  const {label,failure}=useAccountAccess();
   const accent = safeColor(copy.primary_color, PINK);
   const linkAccent = safeColor(copy.link_color, LINK);
   const [email, setEmail] = useState('');
@@ -288,17 +290,17 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
       <View style={styles.toggleOuter}>
         <View style={styles.toggleInner}>
           <Pressable accessibilityRole="button" aria-pressed={!isVendor} accessibilityState={{selected: !isVendor}} style={[styles.toggleHalf, !isVendor && { backgroundColor: accent }]} onPress={() => isVendor && toggleRole()}>
-            <Text style={[styles.toggleText, { color: !isVendor ? '#FFFFFF' : TOGGLE_TEXT_OFF }]}>{copy.buyer_label || 'Buyer'}</Text>
+            <Text style={[styles.toggleText, { color: !isVendor ? '#FFFFFF' : TOGGLE_TEXT_OFF }]}>{label(copy.buyer_label || 'Buyer')}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" aria-pressed={isVendor} accessibilityState={{selected: isVendor}} style={[styles.toggleHalf, isVendor && { backgroundColor: accent }]} onPress={() => !isVendor && toggleRole()}>
-            <Text style={[styles.toggleText, { color: isVendor ? '#FFFFFF' : TOGGLE_TEXT_OFF }]}>{copy.business_label || 'B&P 2P'}</Text>
+            <Text style={[styles.toggleText, { color: isVendor ? '#FFFFFF' : TOGGLE_TEXT_OFF }]}>{label(copy.business_label || 'B&P 2P')}</Text>
           </Pressable>
         </View>
       </View>
     </View>
   );
 
-  const renderBusinessSpaceLabel = () => isVendor ? <View style={styles.businessLabelBox}><Text style={styles.businessLabelText}>{copy.business_space_label || 'Business Space'}</Text></View> : null;
+  const renderBusinessSpaceLabel = () => isVendor ? <View style={styles.businessLabelBox}><Text style={styles.businessLabelText}>{label(copy.business_space_label || 'Business Space')}</Text></View> : null;
 
   const renderRegisterStepIndicator = () => (
     <View style={styles.stepIndicator}>
@@ -308,29 +310,29 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
     </View>
   );
 
-  const renderEmailField = () => <AuthField top={15} value={email} onChangeText={t => { handleCredentialChange('email', t, setEmail); if (emailError) setEmailError(null); }} placeholder={copy.email_placeholder || 'Email'} icon="email-outline" error={emailError} keyboardType="email-address" />;
+  const renderEmailField = () => <AuthField top={15} value={email} onChangeText={t => { handleCredentialChange('email', t, setEmail); if (emailError) setEmailError(null); }} placeholder={label(copy.email_placeholder || 'Email')} icon="email-outline" error={emailError ? label(emailError) : null} keyboardType="email-address" />;
 
   const renderPasswordField = () => (
-    <AuthField top={12} value={password} onChangeText={t => { handleCredentialChange('password', t, setPassword); if (passwordError) setPasswordError(null); }} placeholder={copy.password_placeholder || 'Password'} icon="lock-outline" error={passwordError} secureTextEntry={obscurePassword}
+    <AuthField top={12} value={password} onChangeText={t => { handleCredentialChange('password', t, setPassword); if (passwordError) setPasswordError(null); }} placeholder={label(copy.password_placeholder || 'Password')} icon="lock-outline" error={passwordError ? label(passwordError) : null} secureTextEntry={obscurePassword}
       suffix={<Pressable style={styles.suffixButton} onPress={() => setObscurePassword(v => !v)}><MaterialCommunityIcons name={obscurePassword ? 'eye-off-outline' : 'eye-outline'} size={24} color={FIELD_TEXT} /></Pressable>}
     />
   );
 
-  const renderFullNameField = () => <AuthField top={15} value={fullName} onChangeText={t => { setFullName(t); if (fullNameError) setFullNameError(null); }} placeholder={copy.full_name_placeholder || 'Full Name'} icon="account-outline" error={fullNameError} autoCapitalize="words" />;
-  const renderBusinessNameField = () => <AuthField top={12} value={businessName} onChangeText={setBusinessName} placeholder={copy.business_name_placeholder || 'Business Name (optional)'} icon="office-building-outline" autoCapitalize="words" />;
+  const renderFullNameField = () => <AuthField top={15} value={fullName} onChangeText={t => { setFullName(t); if (fullNameError) setFullNameError(null); }} placeholder={label(copy.full_name_placeholder || 'Full Name')} icon="account-outline" error={fullNameError ? label(fullNameError) : null} autoCapitalize="words" />;
+  const renderBusinessNameField = () => <AuthField top={12} value={businessName} onChangeText={setBusinessName} placeholder={label(copy.business_name_placeholder || 'Business Name (optional)')} icon="office-building-outline" autoCapitalize="words" />;
 
   const renderForgotPassword = () => (
     <View style={styles.forgotRow}>
       <Pressable accessibilityRole="button" style={styles.forgotButton} onPress={() => onForgotPasswordScreenPressed?.()}>
-        <Text style={[styles.forgotText, { color: linkAccent }]}>{copy.forgot_password_label || 'Forgot password?'}</Text>
+        <Text style={[styles.forgotText, { color: linkAccent }]}>{label(copy.forgot_password_label || 'Forgot password?')}</Text>
       </Pressable>
     </View>
   );
 
   const renderSubmitButton = (text: string) => (
     <View style={styles.submitWrap}>
-      <Pressable accessibilityRole="button" accessibilityLabel={submitting ? 'Please wait…' : text} disabled={submitting} style={[styles.submitButton, { backgroundColor: accent }, submitting && { opacity: 0.65 }]} onPress={handleSubmit}>
-        <View style={styles.submitContent}>{submitting ? <Text style={styles.submitText}>Please wait…</Text> : <><Text style={styles.submitText}>{text}</Text>{text === 'Next' ? <MaterialCommunityIcons name="arrow-right" size={22} color="#FFFFFF" /> : null}</>}</View>
+      <Pressable accessibilityRole="button" accessibilityLabel={submitting ? label('Please wait…') : label(text)} disabled={submitting} style={[styles.submitButton, { backgroundColor: accent }, submitting && { opacity: 0.65 }]} onPress={handleSubmit}>
+        <View style={styles.submitContent}>{submitting ? <Text style={styles.submitText}>{label('Please wait…')}</Text> : <><Text style={styles.submitText}>{label(text)}</Text>{text === 'Next' ? <MaterialCommunityIcons name="arrow-right" size={22} color="#FFFFFF" /> : null}</>}</View>
       </Pressable>
     </View>
   );
@@ -369,7 +371,7 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
     <View style={{ width: '100%', height: 365, overflow: 'hidden' }}>
       <ScrollView ref={pagerRef} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" onMomentumScrollEnd={onPagerScrollEnd} style={{ width: '100%', height: 365 }}>
         <View style={{ width: pageWidth, height: 365 }}>{renderFullNameField()}{renderBusinessNameField()}{renderSubmitButton('Next')}</View>
-        <View style={{ width: pageWidth, height: 365 }}>{renderCredentialsBlock(copy.sign_up_button || 'Sign Up')}</View>
+        <View style={{ width: pageWidth, height: 365 }}>{renderCredentialsBlock(label(copy.sign_up_button || 'Sign Up'))}</View>
       </ScrollView>
     </View>
   );
@@ -381,13 +383,13 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
           {renderToggle()}
           {renderBusinessSpaceLabel()}
           {isRegisterMode && isVendor ? renderRegisterStepIndicator() : null}
-          {isRegisterMode && isVendor ? renderBusinessRegistrationPages() : isRegisterMode ? renderCredentialsBlock(copy.sign_up_button || 'Sign Up') : renderCredentialsBlock(copy.sign_in_button || 'Sign in')}
-          {errorMessage ? <View style={styles.errorMessageWrap}><Text accessibilityRole="alert" style={styles.fieldError}>{errorMessage}</Text></View> : null}
-          {successMessage ? <View style={styles.errorMessageWrap}><Text accessibilityRole="text" style={styles.successMessage}>{successMessage}</Text></View> : null}
+          {isRegisterMode && isVendor ? renderBusinessRegistrationPages() : isRegisterMode ? renderCredentialsBlock(label(copy.sign_up_button || 'Sign Up')) : renderCredentialsBlock(label(copy.sign_in_button || 'Sign in'))}
+          {errorMessage ? <View style={styles.errorMessageWrap}><Text accessibilityRole="alert" style={styles.fieldError}>{failure(errorMessage,isRegisterMode?'Unable to create your account. Please try again.':'Unable to sign in. Please try again.')}</Text></View> : null}
+          {successMessage ? <View style={styles.errorMessageWrap}><Text accessibilityRole="text" style={styles.successMessage}>{label(successMessage)}</Text></View> : null}
         </ScrollView>
       </Pressable>
       <Pressable accessibilityRole="button" style={styles.bottomSwitch} onPress={toggleRegisterMode}>
-        <Text style={styles.bottomSwitchText}>{isRegisterMode ? (copy.login_prompt || 'Already have an account? ') : (copy.register_prompt || "Don't have an account? ")}<Text style={[styles.bottomSwitchLink, { color: linkAccent }]}>{isRegisterMode ? (copy.login_link || 'Sign in') : (copy.register_link || 'Register')}</Text></Text>
+        <Text style={styles.bottomSwitchText}>{isRegisterMode ? (label(copy.login_prompt || 'Already have an account? ')) : (label(copy.register_prompt || "Don't have an account? "))}<Text style={[styles.bottomSwitchLink, { color: linkAccent }]}>{isRegisterMode ? (label(copy.login_link || 'Sign in')) : (label(copy.register_link || 'Register'))}</Text></Text>
       </Pressable>
     </View>
   );
@@ -399,17 +401,26 @@ export default function AuthScreen({ initialMode, onSignInPressed, onSignUpPress
   const { height: screenHeight } = useWindowDimensions();
   const [showForgot, setShowForgot] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const {locale}=useAccountAccess();
   const [authCopy, setAuthCopy] = useState<AuthCopy>(DEFAULT_AUTH_COPY);
   const [logoUrl, setLogoUrl] = useState(LOGO_URL);
   React.useEffect(() => {
     let active = true;
-    void fetchPublishedWantissContent('en').then((published) => {
-      const latest = published.content
-        .filter((item) => item.content_key === 'wantiss.auth')
-        .sort((a, b) => b.version - a.version)[0];
-      if (!active || !latest) return;
-      const next = { ...DEFAULT_AUTH_COPY, ...(latest.payload || {}) } as AuthCopy;
-      setAuthCopy(next);
+    setAuthCopy(DEFAULT_AUTH_COPY);
+    const languages = locale==='en'?['en']:locale==='zh-Hans'?['en','zh-Hans','zh-CN']:['en',locale];
+    void Promise.all(languages.map(language=>fetchPublishedWantissContent(language).catch(()=>null))).then((responses) => {
+      if (!active) return;
+      const next = {...DEFAULT_AUTH_COPY};
+      for(const [index,response] of responses.entries()){
+        const latest=response?.content.filter(item=>item.content_key==='wantiss.auth' && item.locale===languages[index])
+          .sort((a,b)=>b.version-a.version)[0];
+        if(!latest)continue;
+        for(const field of Object.keys(DEFAULT_AUTH_COPY) as (keyof AuthCopy)[]){
+          const value=latest.payload?.[field];
+          if(typeof value==='string' && value.trim())next[field]=value;
+        }
+      }
+      const published={assets:responses.reverse().flatMap(result=>result?.assets??[])};
       const asset = published.assets.find((item) => item.asset_key === next.logo_asset_key);
       const googleAsset = published.assets.find((item) => item.asset_key === next.google_asset_key);
       const appleAsset = published.assets.find((item) => item.asset_key === next.apple_asset_key);
@@ -423,7 +434,7 @@ export default function AuthScreen({ initialMode, onSignInPressed, onSignUpPress
       // Published CMS content is optional; keep the existing, working auth page on failure.
     });
     return () => { active = false; };
-  }, []);
+  }, [locale]);
   React.useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';

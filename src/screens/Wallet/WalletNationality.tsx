@@ -1,3 +1,4 @@
+import {accountAccessText,regionLabel} from '../../lib/accountAccessText';
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
@@ -34,7 +35,9 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletnationality");
 
   const { styles } = useWalletTheme(lightStyles);
-  const { t } = useWantissLanguage();
+  const { t, locale } = useWantissLanguage();
+  const label=(source:string)=>accountAccessText(locale,source);
+  const nameOf=(region:Country)=>regionLabel(locale,region);
   const [choice, setChoice] = useState<Nationality | null>(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
@@ -126,7 +129,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
   };
 
   const term = search.trim().toLowerCase();
-  const visibleCountries = countries.filter(country => country.name.toLowerCase().includes(term));
+  const visibleCountries = countries.filter(country => nameOf(country).toLowerCase().includes(term)||country.name.toLowerCase().includes(term));
   const lockedUntil = !loadFailed && choice && !choice.can_change && choice.change_available_at
     ? new Date(choice.change_available_at).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })
     : null;
@@ -136,7 +139,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={displayed.length ? `Nationality: ${displayed.map(country => country.name).join(' and ')}` : accountCopy("copy_73703ef1e478", "Choose nationality")}
+        accessibilityLabel={displayed.length ? label('Nationality: {names}').replace('{names}',displayed.map(nameOf).join(label(' and '))) : accountCopy("copy_73703ef1e478", "Choose nationality")}
         disabled={loadingAccount}
         onPress={show}
         style={[styles.flagButton, displayed.length === 2 && styles.dualFlagButton]}
@@ -157,7 +160,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
             {loading ? <ActivityIndicator color={styles.title.color} /> : lockedUntil ? (
               <View style={styles.locked}>
                 <NationalityFlag countries={displayed} />
-                <Text style={styles.title}>{displayed.map(country => country.name).join(' and ')}</Text>
+                <Text style={styles.title}>{displayed.map(nameOf).join(label(' and '))}</Text>
                 <Text style={styles.muted}>{accountCopy("copy_5d6fd50a9852", "You can change your nationality on") + " "}{lockedUntil}.</Text>
               </View>
             ) : loadFailed || !choice || !choice.can_change ? (
@@ -177,9 +180,9 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                 {dual && draft.length > 0 ? (
                   <View style={styles.selected}>
                     {getCountries(draft).map(country => (
-                      <Pressable key={country.code} accessibilityRole="button" accessibilityLabel={`Remove ${country.name}`}
+                      <Pressable key={country.code} accessibilityRole="button" accessibilityLabel={label('Remove {country}').replace('{country}',nameOf(country))}
                         disabled={saving} onPress={() => select(country.code)} style={styles.chip}>
-                        <Text style={styles.label}>{country.flag} {country.name}</Text>
+                        <Text style={styles.label}>{country.flag} {nameOf(country)}</Text>
                         <WalletNavIcon name="x" size={14} color={styles.title.color} />
                       </Pressable>
                     ))}
@@ -201,17 +204,17 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                     const selected = draft.includes(item.code);
                     const disabled = saving || (dual && draft.length === 2 && !selected);
                     return (
-                      <Pressable accessibilityRole={dual ? 'checkbox' : 'radio'} accessibilityLabel={item.name}
+                      <Pressable accessibilityRole={dual ? 'checkbox' : 'radio'} accessibilityLabel={nameOf(item)}
                         accessibilityState={{ checked: selected, disabled }} disabled={disabled}
                         onPress={() => select(item.code)} style={[styles.option, disabled && styles.disabled]}>
                         <Text style={styles.countryFlag}>{item.flag}</Text>
-                        <Text style={[styles.label, styles.countryName]}>{item.name}</Text>
+                        <Text style={[styles.label, styles.countryName]}>{nameOf(item)}</Text>
                         {selected && <WalletNavIcon name="check" size={19} color={styles.title.color} />}
                       </Pressable>
                     );
                   }}
                 />
-                {error && <Text accessibilityRole="alert" style={styles.muted}>{error}</Text>}
+                {error && <Text accessibilityRole="alert" style={styles.muted}>{label(error)}</Text>}
                 <View style={styles.cooldown}>
                   <WalletNavIcon name="clock" size={16} color={styles.muted.color} />
                   <Text style={styles.cooldownCopy}>{accountCopy("copy_e31c78b50410", t('After you save, you’ll need to wait 120 days before you can change your nationality again.'))}</Text>

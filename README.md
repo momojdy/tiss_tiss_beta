@@ -2068,3 +2068,8 @@ The account provider uses localized CMS content first, with bundled settings, id
 Published localized account copy takes precedence. The bundled dictionaries now cover the remaining 24 Wallet and 12 social and profile surfaces including sizing, wishlists, membership and wardrobe. The account registry has 1,333 fields across 54 surfaces. Run `node --test tests/account-me-language.test.mjs` with Node 24 to check local fallback coverage and context. These checks do not exercise signed-in devices, operating system push messages or text outside the registry.
 
 The verified shoe display migration resolves 12 SKUs using independent size and label evidence. See [option localization](docs/localization/general-option-localization.md) for the remaining ambiguous supplier values.
+
+### Account access, saved items and chat
+Signed-out access and recovery screens use the supported device language reported by Intl, falling back to English. The signed-in setting remains authoritative. Published authentication labels are merged by language, and phone and nationality pickers display bundled region labels while retaining country codes. French, Spanish and Chinese region labels use the Node 24 Intl region data, with separate Haitian Creole labels.
+
+Conversation controls, attachment and payment prompts, friend requests and presence labels use the viewer's language. Chat bodies, identifiers, navigation keys and merchant names stay intact. Run `node --test tests/account-access-language.test.mjs tests/conversation-language.test.mjs` with Node 24. These tests do not cover every server error or native push notification.

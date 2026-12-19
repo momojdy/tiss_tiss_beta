@@ -1,3 +1,5 @@
+import {regionLabel} from '../../lib/accountAccessText';
+import {useAccountAccess} from '../../lib/useAccountAccess';
 import React, {useRef, useState} from 'react';
 import {KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -11,6 +13,7 @@ export function RequiredPhoneVerification({userId, onVerified, onCancel}: {
   onVerified:()=>Promise<void>;
   onCancel:()=>void;
 }) {
+  const {label,locale}=useAccountAccess();
   const [country,setCountry]=useState('HT');
   const [choosing,setChoosing]=useState(false);
   const [search,setSearch]=useState('');
@@ -63,35 +66,35 @@ export function RequiredPhoneVerification({userId, onVerified, onCancel}: {
     <KeyboardAvoidingView style={styles.scrim} behavior={Platform.OS==='ios'?'padding':undefined}>
       <View style={[styles.sheet,{paddingBottom:Math.max(insets.bottom,20)}]} accessibilityViewIsModal testID="required-phone-verification">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          <Text accessibilityRole="header" style={styles.title}>Verify your phone number</Text>
-          <Text style={styles.copy}>{target?'Enter the six-digit SMS code sent to '+target+'.':'Verify the mobile number you want to use for Wallet.'}</Text>
-          {target?<TextInput testID="required-phone-code" autoComplete="sms-otp" textContentType="oneTimeCode" accessibilityLabel="SMS code"
+          <Text accessibilityRole="header" style={styles.title}>{label('Verify your phone number')}</Text>
+          <Text style={styles.copy}>{target?label('Enter the six-digit SMS code sent to {phone}.').replace('{phone}',target):label('Verify the mobile number you want to use for Wallet.')}</Text>
+          {target?<TextInput testID="required-phone-code" autoComplete="sms-otp" textContentType="oneTimeCode" accessibilityLabel={label('SMS code')}
             keyboardType="number-pad" editable={!busy} maxLength={6} value={code} onChangeText={value=>setCode(value.replace(/\D/g,''))} style={styles.input}/>:
             <View style={styles.row}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Country calling code" accessibilityState={{expanded:choosing}} disabled={busy}
+              <Pressable accessibilityRole="button" accessibilityLabel={label('Country calling code')} accessibilityState={{expanded:choosing}} disabled={busy}
                 onPress={()=>setChoosing(value=>!value)} style={styles.country}><Text style={styles.label}>{selected?.flag} {dialCode(country)} ▾</Text></Pressable>
-              <TextInput testID="required-phone-number" accessibilityLabel="Mobile number" autoComplete="tel-national" keyboardType="phone-pad"
+              <TextInput testID="required-phone-number" accessibilityLabel={label('Mobile number')} autoComplete="tel-national" keyboardType="phone-pad"
                 editable={!busy} maxLength={24} value={number} onChangeText={setNumber} style={[styles.input,styles.grow]}/>
             </View>}
           {choosing&&!target?<View style={styles.countries}>
-            <TextInput style={styles.input} placeholder="Search countries or calling codes" accessibilityLabel="Search country calling codes"
+            <TextInput style={styles.input} placeholder={label('Search countries or calling codes')} accessibilityLabel={label('Search country calling codes')}
               value={search} onChangeText={setSearch}/>
             <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.countryList}>
-              {COUNTRIES.filter(item=>dialCode(item.code)&&(item.name.toLowerCase().includes(searchTerm)||dialCode(item.code).includes(searchTerm))).map(item=>
+              {COUNTRIES.filter(item=>dialCode(item.code)&&(regionLabel(locale,item).toLowerCase().includes(searchTerm)||item.name.toLowerCase().includes(searchTerm)||dialCode(item.code).includes(searchTerm))).map(item=>
                 <Pressable key={item.code} accessibilityRole="button" onPress={()=>{setCountry(item.code);setSearch('');setChoosing(false);}} style={styles.option}>
-                  <Text style={styles.label}>{item.flag} {item.name} {dialCode(item.code)}</Text>
+                  <Text style={styles.label}>{item.flag} {regionLabel(locale,item)} {dialCode(item.code)}</Text>
                 </Pressable>)}
             </ScrollView>
           </View>:null}
-          {error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
+          {error?<Text accessibilityRole="alert" style={styles.error}>{label(error)}</Text>:null}
           <Pressable accessibilityRole="button" disabled={busy||choosing||(target?code.length!==6:!number.trim())}
-            onPress={target?verify:send} style={styles.primary}><Text style={styles.primaryText}>{busy?'Please wait…':target?'Verify and continue':'Send SMS code'}</Text></Pressable>
+            onPress={target?verify:send} style={styles.primary}><Text style={styles.primaryText}>{label(busy?'Please wait…':target?'Verify and continue':'Send SMS code')}</Text></Pressable>
           {target?<View style={styles.row}>
-            <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setTarget(null);setCode('');setError('');}} style={styles.link}><Text style={styles.linkText}>Change number</Text></Pressable>
-            <Pressable accessibilityRole="button" disabled={busy} onPress={send} style={styles.link}><Text style={styles.linkText}>Resend code</Text></Pressable>
+            <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setTarget(null);setCode('');setError('');}} style={styles.link}><Text style={styles.linkText}>{label('Change number')}</Text></Pressable>
+            <Pressable accessibilityRole="button" disabled={busy} onPress={send} style={styles.link}><Text style={styles.linkText}>{label('Resend code')}</Text></Pressable>
           </View>:null}
           <Pressable accessibilityRole="button" disabled={busy} onPress={onCancel} style={styles.link}>
-            <Text style={styles.linkText}>Cancel</Text>
+            <Text style={styles.linkText}>{label('Cancel')}</Text>
           </Pressable>
         </ScrollView>
       </View>

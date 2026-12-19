@@ -1,3 +1,4 @@
+import {useAccountAccess} from '../../lib/useAccountAccess';
 import React, { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -35,6 +36,7 @@ export default function ResetPasswordScreen({
   onUpdatePassword,
   onSignIn,
 }: ResetPasswordScreenProps) {
+  const {label,failure}=useAccountAccess();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [obscurePassword, setObscurePassword] = useState(true);
@@ -105,7 +107,7 @@ export default function ResetPasswordScreen({
             style={styles.back}
             onPress={onBack}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={label('Go back')}
           >
             <MaterialCommunityIcons
               name="arrow-left"
@@ -114,10 +116,9 @@ export default function ResetPasswordScreen({
             />
           </Pressable>
 
-          <Text style={styles.title}>Create a new password</Text>
+          <Text style={styles.title}>{label('Create a new password')}</Text>
           <Text style={styles.desc}>
-            Choose a new password for your Wantiss account. Make sure it is
-            something you can remember.
+            {label('Choose a new password for your Wantiss account. Make sure it is something you can remember.')}
           </Text>
 
           <View style={styles.input}>
@@ -134,7 +135,7 @@ export default function ResetPasswordScreen({
                 setErrorMessage(null);
                 setSuccessMessage(null);
               }}
-              placeholder="New password"
+              placeholder={label('New password')}
               placeholderTextColor={C.placeholder}
               secureTextEntry={obscurePassword}
               autoCapitalize="none"
@@ -145,7 +146,7 @@ export default function ResetPasswordScreen({
               style={styles.eyeButton}
               onPress={() => setObscurePassword(value => !value)}
               accessibilityRole="button"
-              accessibilityLabel={obscurePassword ? 'Show password' : 'Hide password'}
+              accessibilityLabel={obscurePassword ? label('Show password') : label('Hide password')}
             >
               <MaterialCommunityIcons
                 name={obscurePassword ? 'eye-off-outline' : 'eye-outline'}
@@ -169,7 +170,7 @@ export default function ResetPasswordScreen({
                 setErrorMessage(null);
                 setSuccessMessage(null);
               }}
-              placeholder="Confirm new password"
+              placeholder={label('Confirm new password')}
               placeholderTextColor={C.placeholder}
               secureTextEntry={obscureConfirmPassword}
               autoCapitalize="none"
@@ -181,7 +182,7 @@ export default function ResetPasswordScreen({
               onPress={() => setObscureConfirmPassword(value => !value)}
               accessibilityRole="button"
               accessibilityLabel={
-                obscureConfirmPassword ? 'Show password' : 'Hide password'
+                obscureConfirmPassword ? label('Show password') : label('Hide password')
               }
             >
               <MaterialCommunityIcons
@@ -195,11 +196,11 @@ export default function ResetPasswordScreen({
           </View>
 
           {errorMessage ? (
-            <Text style={styles.messageError}>{errorMessage}</Text>
+            <Text style={styles.messageError}>{failure(errorMessage,'Unable to update your password. Please try again.')}</Text>
           ) : null}
 
           {successMessage ? (
-            <Text style={styles.messageSuccess}>{successMessage}</Text>
+            <Text style={styles.messageSuccess}>{label(successMessage)}</Text>
           ) : null}
 
           <Pressable
@@ -212,7 +213,7 @@ export default function ResetPasswordScreen({
             disabled={saving}
           >
             <Text style={styles.buttonText}>
-              {saving ? 'Updating password...' : 'Update password'}
+              {label(saving ? 'Updating password...' : 'Update password')}
             </Text>
           </Pressable>
 
@@ -222,7 +223,7 @@ export default function ResetPasswordScreen({
             disabled={saving}
           >
             <Text style={styles.footer}>
-              Remember your password? <Text style={styles.link}>Sign in</Text>
+              {label('Remember your password?')} <Text style={styles.link}>{label('Sign in')}</Text>
             </Text>
           </Pressable>
         </View>

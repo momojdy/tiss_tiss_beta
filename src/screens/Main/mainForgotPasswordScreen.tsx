@@ -1,3 +1,4 @@
+import {useAccountAccess} from '../../lib/useAccountAccess';
 import React, { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -29,6 +30,7 @@ export default function ForgotPasswordScreen({
   onSendResetLink,
   onSignIn,
 }: ForgotPasswordScreenProps) {
+  const {label,failure}=useAccountAccess();
   const [email, setEmail] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -82,17 +84,16 @@ export default function ForgotPasswordScreen({
         <View style={styles.card}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={label('Go back')}
             onPress={onBack}
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
           >
             <MaterialCommunityIcons name="arrow-left" size={21} color={FIELD_ICON} />
           </Pressable>
 
-          <Text style={styles.title}>Reset your password</Text>
+          <Text style={styles.title}>{label('Reset your password')}</Text>
           <Text style={styles.description}>
-            Enter the email address linked to your Wantiss account and we’ll send
-            you a secure link to reset your password.
+            {label('Enter the email address linked to your Wantiss account and we’ll send you a secure link to reset your password.')}
           </Text>
 
           <View style={styles.field}>
@@ -108,7 +109,7 @@ export default function ForgotPasswordScreen({
                 setErrorMessage(null);
                 setSuccessMessage(null);
               }}
-              placeholder="Email address"
+              placeholder={label('Email address')}
               placeholderTextColor="#A88A96"
               autoCapitalize="none"
               autoCorrect={false}
@@ -119,14 +120,14 @@ export default function ForgotPasswordScreen({
             />
           </View>
 
-          {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+          {errorMessage ? <Text style={styles.error}>{failure(errorMessage,'Unable to send reset link. Please try again.')}</Text> : null}
           {successMessage ? (
-            <Text style={styles.success}>{successMessage}</Text>
+            <Text style={styles.success}>{label(successMessage)}</Text>
           ) : null}
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Send reset link"
+            accessibilityLabel={label('Send reset link')}
             disabled={loading}
             onPress={submit}
             style={({ pressed }) => [
@@ -136,14 +137,14 @@ export default function ForgotPasswordScreen({
             ]}
           >
             <Text style={styles.submitText}>
-              {loading ? 'Sending...' : 'Send reset link'}
+              {label(loading ? 'Sending...' : 'Send reset link')}
             </Text>
           </Pressable>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Remember your password? </Text>
+            <Text style={styles.footerText}>{label('Remember your password?')} </Text>
             <Pressable onPress={onSignIn}>
-              <Text style={styles.signIn}>Sign in</Text>
+              <Text style={styles.signIn}>{label('Sign in')}</Text>
             </Pressable>
           </View>
         </View>

@@ -1,0 +1,156 @@
+import type {WantissLocale} from './locales';
+
+const rows: readonly (readonly [string,string,string,string,string])[] = [
+  ["Open Wantiss link ›","Ouvrir le lien Wantiss ›","Louvri lyen Wantiss la ›","Abrir enlace de Wantiss ›","打开 Wantiss 链接 ›"],
+  ["Help pay a Goodies order","Participer au paiement d’une commande Goodies","Ede peye yon kòmann Goodies","Ayudar a pagar un pedido de Goodies","帮付 Goodies 订单"],
+  ["Tap to view the live bill and contribute","Touchez pour consulter la facture à jour et participer","Peze pou wè bòdwo ajou a epi kontribye","Toca para ver la cuenta actualizada y contribuir","点按查看实时账单并分担费用"],
+  ["Open in Wantiss Wallet →","Ouvrir dans le portefeuille Wantiss →","Louvri nan bous Wantiss →","Abrir en la billetera de Wantiss →","在 Wantiss 钱包中打开 →"],
+  ["Loading attachment…","Chargement de la pièce jointe…","Ap chaje fichye a…","Cargando archivo adjunto…","正在加载附件…"],
+  ["typing…","écrit…","ap ekri…","escribiendo…","正在输入…"],
+  ["Search this conversation","Rechercher dans cette conversation","Chèche nan konvèsasyon sa a","Buscar en esta conversación","搜索此对话"],
+  ["Conversation settings","Paramètres de conversation","Paramèt konvèsasyon an","Ajustes de conversación","对话设置"],
+  ["Contacts","Contacts","Kontak","Contactos","联系人"],
+  ["Search conversations","Rechercher des conversations","Chèche konvèsasyon","Buscar conversaciones","搜索对话"],
+  ["Message actions","Actions sur les messages","Aksyon pou mesaj yo","Acciones de mensajes","消息操作"],
+  ["Close message actions","Fermer les actions sur les messages","Fèmen aksyon pou mesaj yo","Cerrar acciones de mensajes","关闭消息操作"],
+  ["Start group chat","Créer un groupe de discussion","Kòmanse yon gwoup diskisyon","Iniciar chat de grupo","发起群聊"],
+  ["Marketing messages","Messages promotionnels","Mesaj pwomosyon","Mensajes promocionales","营销消息"],
+  ["Message settings","Paramètres des messages","Paramèt mesaj","Ajustes de mensajes","消息设置"],
+  ["My Wantiss QR","Mon code QR Wantiss","Kòd QR Wantiss mwen","Mi código QR de Wantiss","我的 Wantiss 二维码"],
+  ["Connection","Relation","Relasyon","Conexión","好友关系"],
+  ["Add a Moment","Ajouter un moment","Ajoute yon moman","Añadir un momento","发布动态"],
+  ["Write a Moment","Rédiger un moment","Ekri yon moman","Escribir un momento","撰写动态"],
+  ["Share a moment…","Partager un moment…","Pataje yon moman…","Compartir un momento…","分享动态…"],
+  ["Moments privacy","Confidentialité des moments","Konfidansyalite moman yo","Privacidad de los momentos","动态隐私"],
+  ["Contact privacy","Confidentialité du contact","Konfidansyalite kontak la","Privacidad del contacto","联系人隐私"],
+  ["Send friend request","Envoyer une demande d’amitié","Voye demann zanmi","Enviar solicitud de amistad","发送好友申请"],
+  ["Delete request","Supprimer la demande","Efase demann nan","Eliminar solicitud","删除申请"],
+  ["Friend request accepted","Demande d’amitié acceptée","Demann zanmi aksepte","Solicitud de amistad aceptada","已接受好友申请"],
+  ["You're connected. You can now message each other.","Vous êtes amis. Vous pouvez maintenant échanger des messages.","Nou zanmi kounye a. Nou ka voye mesaj youn bay lòt.","Ya son amigos. Ahora pueden enviarse mensajes.","你们已成为好友，现在可以互发消息。"],
+  ["Wants to connect with you","Souhaite vous ajouter comme ami","Vle vin zanmi w","Quiere agregarte como amigo","希望添加你为好友"],
+  ["Decline friend request","Refuser la demande d’amitié","Refize demann zanmi an","Rechazar solicitud de amistad","拒绝好友申请"],
+  ["No incoming requests","Aucune demande reçue","Pa gen demann ou resevwa","Sin solicitudes recibidas","暂无收到的申请"],
+  ["Request sent · View profile","Demande envoyée · Voir le profil","Demann voye · Gade pwofil","Solicitud enviada · Ver perfil","已发送申请 · 查看资料"],
+  ["Delete sent friend request","Supprimer la demande d’amitié envoyée","Efase demann zanmi ou voye a","Eliminar solicitud de amistad enviada","删除已发送的好友申请"],
+  ["Delete","Supprimer","Efase","Eliminar","删除"],
+  ["No pending sent requests","Aucune demande envoyée en attente","Pa gen demann ou voye k ap tann","Sin solicitudes enviadas pendientes","暂无待处理的已发送申请"],
+  ["Find people on Wantiss","Trouver des personnes sur Wantiss","Chèche moun sou Wantiss","Buscar personas en Wantiss","在 Wantiss 上找人"],
+  ["Wantiss ID, phone, or email","Identifiant Wantiss, téléphone ou e-mail","ID Wantiss, telefòn oswa imèl","ID de Wantiss, teléfono o correo","Wantiss ID、电话或邮箱"],
+  ["Scan Wantiss QR code","Scanner un code QR Wantiss","Eskane kòd QR Wantiss","Escanear código QR de Wantiss","扫描 Wantiss 二维码"],
+  ["Searching for account…","Recherche du compte…","Ap chèche kont…","Buscando cuenta…","正在查找账户…"],
+  ["No matching account found for this email.","Aucun compte associé à cette adresse e-mail.","Nou pa jwenn kont pou imèl sa a.","No hay ninguna cuenta para este correo.","未找到与此邮箱匹配的账户。"],
+  ["Enter a Wantiss ID, phone number, email address, or scan their personal QR code.","Saisissez un identifiant Wantiss, un numéro de téléphone ou une adresse e-mail, ou scannez le code QR de la personne.","Antre yon ID Wantiss, nimewo telefòn oswa adrès imèl, oswa eskane kòd QR moun nan.","Introduce el ID de Wantiss, teléfono o correo, o escanea el código QR personal.","输入 Wantiss ID、电话号码、邮箱或扫描对方的个人二维码。"],
+  ["Camera access needed","Accès à l’appareil photo requis","Aksè kamera nesesè","Se necesita acceso a la cámara","需要相机权限"],
+  ["Enable camera access to scan live, or upload a QR photo below.","Autorisez l’accès pour scanner en direct ou importez une photo du code QR ci-dessous.","Bay aksè ak kamera a pou eskane dirèkteman oswa ajoute foto yon kòd QR anba a.","Permite usar la cámara para escanear o sube una foto del código QR a continuación.","请允许使用相机扫描，或在下方上传二维码照片。"],
+  ["Close scanner","Fermer le scanner","Fèmen eskanè a","Cerrar escáner","关闭扫描"],
+  ["Received requests","Demandes reçues","Demann ou resevwa","Solicitudes recibidas","收到的申请"],
+  ["See all received friend requests","Voir toutes les demandes d’amitié reçues","Gade tout demann zanmi ou resevwa","Ver todas las solicitudes de amistad recibidas","查看所有收到的好友申请"],
+  ["See all","Tout voir","Gade tout","Ver todo","查看全部"],
+  ["Sent requests","Demandes envoyées","Demann ou voye","Solicitudes enviadas","发出的申请"],
+  ["See all sent friend requests","Voir toutes les demandes d’amitié envoyées","Gade tout demann zanmi ou voye","Ver todas las solicitudes de amistad enviadas","查看所有发出的好友申请"],
+  ["People you may know","Personnes que vous connaissez peut-être","Moun ou ka konnen","Personas que quizás conozcas","你可能认识的人"],
+  ["Based on mutual connections","D’après vos amis en commun","Dapre zanmi nou genyen an komen","Según los amigos en común","根据共同好友推荐"],
+  ["View profile","Voir le profil","Gade pwofil","Ver perfil","查看资料"],
+  ["Suggestions will appear when you have mutual connections.","Des suggestions apparaîtront si vous avez des amis en commun.","W ap wè sijesyon lè nou gen zanmi an komen.","Verás sugerencias cuando tengas amigos en común.","有共同好友时会显示推荐。"],
+  ["PRODUCT INQUIRY","QUESTION SUR UN PRODUIT","KESYON SOU YON PWODUI","CONSULTA SOBRE EL PRODUCTO","商品咨询"],
+  ["Could not refresh messages · Retry","Actualisation des messages impossible · Réessayer","Nou pa ka rafrechi mesaj yo · Eseye ankò","No se actualizaron los mensajes · Reintentar","刷新消息失败 · 重试"],
+  ["Share a shop product","Partager un produit de la boutique","Pataje yon pwodui boutik la","Compartir un producto de la tienda","分享店铺商品"],
+  ["Search this shop","Rechercher dans cette boutique","Chèche nan boutik sa a","Buscar en esta tienda","搜索店内商品"],
+  ["Could not load products. Reopen to retry.","Chargement des produits impossible. Rouvrez pour réessayer.","Nou pa ka chaje pwodui yo. Relouvri pou eseye ankò.","No se cargaron los productos. Vuelve a abrir para reintentar.","商品加载失败，请重新打开以重试。"],
+  ["No matching products","Aucun produit correspondant","Pa gen pwodui ki koresponn","No hay productos coincidentes","没有匹配的商品"],
+  ["Open the listing in General shopping to share another product.","Pour partager un autre produit, ouvrez sa fiche dans les achats généraux.","Pou pataje yon lòt pwodui, louvri paj li nan acha jeneral.","Para compartir otro producto, abre su ficha en compras generales.","要分享其他商品，请在综合购物中打开商品详情。"],
+  ["Share a contact card","Partager une fiche contact","Pataje yon kat kontak","Compartir una tarjeta de contacto","分享联系人名片"],
+  ["Close contact picker","Fermer le sélecteur de contacts","Fèmen lis pou chwazi kontak la","Cerrar selector de contactos","关闭联系人选择器"],
+  ["Share a Goodies product","Partager un produit Goodies","Pataje yon pwodui Goodies","Compartir un producto de Goodies","分享 Goodies 商品"],
+  ["Search products","Rechercher des produits","Chèche pwodui","Buscar productos","搜索商品"],
+  ["Or share a product link","Ou partager le lien d’un produit","Oswa pataje yon lyen pwodui","O comparte un enlace de producto","或分享商品链接"],
+  ["Paste Wantiss product URL","Coller le lien du produit Wantiss","Kole lyen pwodui Wantiss la","Pegar URL del producto de Wantiss","粘贴 Wantiss 商品链接"],
+  ["Share","Partager","Pataje","Compartir","分享"],
+  ["Message...","Écrire un message…","Ekri yon mesaj…","Escribe un mensaje…","输入消息…"],
+  ["Emoji","Émoji","Emodji","Emoji","表情"],
+  ["Send message","Envoyer le message","Voye mesaj la","Enviar mensaje","发送消息"],
+  ["Share product","Partager le produit","Pataje pwodui a","Compartir producto","分享商品"],
+  ["More communication actions","Autres moyens de communication","Lòt fason pou kominike","Más opciones de comunicación","更多沟通方式"],
+  ["Loading conversations…","Chargement des conversations…","Ap chaje konvèsasyon yo…","Cargando conversaciones…","正在加载对话…"],
+  ["No conversations yet","Aucune conversation pour le moment","Poko gen konvèsasyon","Aún no hay conversaciones","暂无对话"],
+  ["When you start a conversation with someone on Wantiss, it will appear here.","Vos conversations sur Wantiss apparaîtront ici.","Lè w kòmanse yon konvèsasyon ak yon moun sou Wantiss, l ap parèt isit la.","Cuando inicies una conversación en Wantiss, aparecerá aquí.","与其他人开始 Wantiss 对话后，对话会显示在这里。"],
+  ["No matching messages in this conversation.","Aucun message correspondant dans cette conversation.","Pa gen mesaj ki koresponn nan konvèsasyon sa a.","No hay mensajes coincidentes en esta conversación.","此对话中没有匹配的消息。"],
+  ["Search messages shared in this conversation only.","Rechercher uniquement parmi les messages de cette conversation.","Chèche sèlman mesaj ki nan konvèsasyon sa a.","Buscar solo en los mensajes de esta conversación.","仅搜索此对话中的消息。"],
+  ["View in conversation","Voir dans la conversation","Gade nan konvèsasyon an","Ver en la conversación","在对话中查看"],
+  ["Cancel opening product","Annuler l’ouverture du produit","Anile ouvèti pwodui a","Cancelar apertura del producto","取消打开商品"],
+  ["Confirm delete","Confirmer la suppression","Konfime sipresyon an","Confirmar eliminación","确认删除"],
+  ["Delete Moment","Supprimer le moment","Efase moman an","Eliminar momento","删除动态"],
+  ["Invalid payment request","Demande de paiement non valide","Demann peman pa valab","Solicitud de pago no válida","付款请求无效"],
+  ["This Help Pay card cannot be verified.","Impossible de vérifier cette carte de paiement partagé.","Nou pa ka verifye kat pou ede peye sa a.","No se puede verificar esta tarjeta de pago compartido.","无法验证此帮付卡片。"],
+  ["Attachment unavailable","Pièce jointe indisponible","Fichye a pa disponib","Archivo adjunto no disponible","附件不可用"],
+  ["This attachment cannot be opened on this device yet.","Cet appareil ne peut pas encore ouvrir cette pièce jointe.","Aparèy sa a poko ka louvri fichye sa a.","Este dispositivo aún no puede abrir el archivo adjunto.","此设备暂时无法打开该附件。"],
+  ["Link unavailable","Lien indisponible","Lyen an pa disponib","Enlace no disponible","链接不可用"],
+  ["You are now connected. You can message each other on Wantiss.","Vous êtes maintenant amis et pouvez échanger des messages sur Wantiss.","Nou zanmi kounye a. Nou ka voye mesaj youn bay lòt sou Wantiss.","Ya son amigos y pueden enviarse mensajes en Wantiss.","你们已成为好友，可以在 Wantiss 上互发消息。"],
+  ["Could not save","Enregistrement impossible","Nou pa ka anrejistre","No se pudo guardar","保存失败"],
+  ["Conversation blocked","Conversation bloquée","Konvèsasyon bloke","Conversación bloqueada","对话已屏蔽"],
+  ["Unblock this contact before sending.","Débloquez ce contact avant l’envoi.","Debloke kontak sa a anvan w voye mesaj.","Desbloquea este contacto antes de enviar.","请先解除对该联系人的屏蔽再发送消息。"],
+  ["Link not allowed","Lien non autorisé","Lyen pa otorize","Enlace no permitido","禁止发送此链接"],
+  ["File too large","Fichier trop volumineux","Fichye a twò gwo","Archivo demasiado grande","文件过大"],
+  ["Maximum attachment size is 20 MB.","La taille maximale des pièces jointes est de 20 Mo.","Fichye a pa ka depase 20 MB.","El tamaño máximo de los archivos adjuntos es de 20 MB.","附件大小不能超过 20 MB。"],
+  ["Could not share","Partage impossible","Nou pa ka pataje","No se pudo compartir","分享失败"],
+  ["Attachment error","Erreur de pièce jointe","Erè nan fichye a","Error de archivo adjunto","附件错误"],
+  ["Could not send product","Envoi du produit impossible","Nou pa ka voye pwodui a","No se pudo enviar el producto","商品发送失败"],
+  ["The listing may be unavailable. Retry to send the same inquiry.","Le produit est peut-être indisponible. Réessayez pour envoyer la même question.","Pwodui a ka pa disponib. Eseye ankò pou voye menm kesyon an.","Puede que el producto no esté disponible. Reintenta enviar la misma consulta.","商品可能已下架。请重试发送同一条咨询。"],
+  ["Message not allowed","Message non autorisé","Mesaj pa otorize","Mensaje no permitido","禁止发送此消息"],
+  ["Could not send message","Envoi du message impossible","Nou pa ka voye mesaj la","No se pudo enviar el mensaje","消息发送失败"],
+  ["Product unavailable","Produit indisponible","Pwodui pa disponib","Producto no disponible","商品不可用"],
+  ["This product destination is not connected here.","La page de ce produit n’est pas accessible ici.","Ou pa ka louvri paj pwodui sa a isit la.","La página de este producto no está disponible aquí.","此处无法打开该商品页面。"],
+  ["This Wantiss destination is not connected here.","Cette page Wantiss n’est pas accessible ici.","Ou pa ka louvri paj Wantiss sa a isit la.","Esta página de Wantiss no está disponible aquí.","此处无法打开该 Wantiss 页面。"],
+  ["Delete friend request?","Supprimer la demande d’amitié ?","Efase demann zanmi an?","¿Eliminar solicitud de amistad?","删除好友申请？"],
+  ["This will cancel your pending request.","Votre demande en attente sera annulée.","Sa ap anile demann ou ki annatant lan.","Se cancelará tu solicitud pendiente.","这会取消待处理的申请。"],
+  ["Only Wantiss product links can be shared.","Seuls les liens de produits Wantiss peuvent être partagés.","Ou ka pataje lyen pwodui Wantiss sèlman.","Solo puedes compartir enlaces de productos de Wantiss.","只能分享 Wantiss 商品链接。"],
+  ["Clear conversation?","Effacer la conversation ?","Efase konvèsasyon an?","¿Borrar la conversación?","清空对话？"],
+  ["Older messages will be hidden for your account only.","Les anciens messages seront masqués uniquement pour votre compte.","Ansyen mesaj yo ap kache pou kont ou sèlman.","Los mensajes anteriores se ocultarán solo para tu cuenta.","之前的消息将仅对你的账户隐藏。"],
+  ["Block messages in this conversation?","Bloquer les messages dans cette conversation ?","Bloke mesaj nan konvèsasyon sa a?","¿Bloquear los mensajes en esta conversación?","屏蔽此对话中的消息？"],
+  ["Unavailable","Indisponible","Pa disponib","No disponible","不可用"],
+  ["This destination is not connected here.","Cette page n’est pas accessible ici.","Ou pa ka louvri paj sa a isit la.","Esta página no está disponible aquí.","此处无法打开该页面。"],
+  ["Only Wantiss links can be shared in messages.","Seuls les liens Wantiss peuvent être partagés par message.","Se lyen Wantiss sèlman ou ka pataje nan mesaj.","Solo puedes compartir enlaces de Wantiss en los mensajes.","消息中只能分享 Wantiss 链接。"],
+  ["Not now","Pas maintenant","Pa kounye a","Ahora no","暂不"],
+  ["Keep request","Conserver la demande","Kenbe demann nan","Conservar solicitud","保留申请"],
+  ["Clear","Effacer","Efase","Borrar","清空"],
+  ["Block","Bloquer","Bloke","Bloquear","屏蔽"],
+  ["Unable to select file.","Sélection du fichier impossible.","Nou pa ka chwazi fichye a.","No se pudo seleccionar el archivo.","无法选择文件。"],
+  ["Please try again.","Veuillez réessayer.","Tanpri eseye ankò.","Vuelve a intentarlo.","请重试。"],
+  ["Online","En ligne","Sou entènèt","En línea","在线"],
+  ["Last seen {time}","Dernière activité : {time}","Dènye aktivite : {time}","Última conexión: {time}","上次在线：{time}"],
+  ["just now","à l’instant","fèk sot la","ahora mismo","刚刚"],
+  ["1 minute ago","il y a 1 minute","sa gen 1 minit","hace 1 minuto","1 分钟前"],
+  ["{n} minutes ago","il y a {n} minutes","sa gen {n} minit","hace {n} minutos","{n} 分钟前"],
+  ["1 hour ago","il y a 1 heure","sa gen 1 èdtan","hace 1 hora","1 小时前"],
+  ["{n} hours ago","il y a {n} heures","sa gen {n} èdtan","hace {n} horas","{n} 小时前"],
+  ["yesterday at {time}","hier à {time}","yè a {time}","ayer a las {time}","昨天 {time}"],
+  ["{date} at {time}","{date} à {time}","{date} a {time}","{date} a las {time}","{date} {time}"],
+  ["Please try again. You can retry below.","Réessayez à l’aide du bouton ci-dessous.","Eseye ankò ak bouton anba a.","Puedes volver a intentarlo abajo.","请使用下方按钮重试。"],
+  ["Try again after checking your conversation.","Vérifiez votre conversation et réessayez.","Verifye konvèsasyon an epi eseye ankò.","Revisa tu conversación y vuelve a intentarlo.","请检查对话后重试。"],
+];
+const labels = new Map(rows.map(row => [row[0],row] as const));
+const index: Record<WantissLocale,number> = {en:0,fr:1,ht:2,es:3,'zh-Hans':4};
+
+export function conversationText(locale:WantissLocale,source:string):string {
+ return labels.get(source)?.[index[locale]] ?? source;
+}
+
+export function presenceText(locale:WantissLocale,online:boolean,value:string|null|undefined,now=Date.now()){
+ const msg=(source:string)=>conversationText(locale,source);
+ if(online)return msg('Online');
+ const timestamp=Date.parse(value??'');
+ const last=(time:string)=>msg('Last seen {time}').replace('{time}',time);
+ if(!Number.isFinite(timestamp))return last('—');
+ const minutes=Math.max(0,Math.floor((now-timestamp)/60000));
+ if(minutes<1)return last(msg('just now'));
+ if(minutes<60)return last(msg(minutes===1?'1 minute ago':'{n} minutes ago').replace('{n}',String(minutes)));
+ const hours=Math.floor(minutes/60);
+ if(hours<24)return last(msg(hours===1?'1 hour ago':'{n} hours ago').replace('{n}',String(hours)));
+ const date=new Date(timestamp);
+ const yesterday=new Date(now);
+ yesterday.setDate(yesterday.getDate()-1);
+ const time=date.toLocaleTimeString(locale,{hour:'numeric',minute:'2-digit'});
+ if(date.toDateString()===yesterday.toDateString())return last(msg('yesterday at {time}').replace('{time}',time));
+ const day=date.toLocaleDateString(locale,{month:'short',day:'numeric',...(date.getFullYear()!==new Date(now).getFullYear()?{year:'numeric'}:{})});
+ return last(msg('{date} at {time}').replace('{date}',day).replace('{time}',time));
+}

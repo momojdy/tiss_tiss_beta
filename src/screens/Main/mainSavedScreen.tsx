@@ -1,3 +1,4 @@
+import {useAccountAccess} from '../../lib/useAccountAccess';
 import React, {useEffect, useState} from 'react';
 import {supabase} from '../../lib/supabase';
 import {S, useGoodies} from '../../features/Goodies/store';
@@ -20,6 +21,7 @@ const other=[
 export default function SavedScreen({onBack,onOpenGoodies,onOpenFeature,preferredFeature='goodies'}:{onBack:()=>void;onOpenGoodies:(route:string)=>void;onOpenFeature:(feature:string)=>void;preferredFeature?:string}) {
  useGoodies();
  const storeCount=S.fav.length, itemCount=S.favp.length;
+ const {label}=useAccountAccess();
  const [stayzCount,setStayzCount]=useState<number|null>(null);
  useEffect(()=>{
   let active=true;
@@ -43,14 +45,14 @@ export default function SavedScreen({onBack,onOpenGoodies,onOpenFeature,preferre
   return()=>{active=false;subscription.unsubscribe();};
  },[]);
  return <View style={s.root}>
-  <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={12} style={s.back}><Icon name="chevL" size={20} color={MAGENTA}/></Pressable><Text style={s.heading}>Saved</Text></View>
+  <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel={label('Back')} onPress={onBack} hitSlop={12} style={s.back}><Icon name="chevL" size={20} color={MAGENTA}/></Pressable><Text style={s.heading}>{label('Saved')}</Text></View>
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
-   <Text style={s.eyebrow}>YOUR COLLECTION</Text>
-   {preferredFeature==='konsoliss'?<View style={{marginBottom:18}}><View style={s.sectionHead}><Text style={s.sectionTitle}>Konsoliss</Text><Text style={s.sectionNote}>Your current feature</Text></View><View style={s.item}><View style={[s.iconBox,{backgroundColor:'#FFFBD4'}]}><MaterialCommunityIcons name="cube-outline" size={23} color="#A90E02"/></View><View style={s.itemText}><Text style={s.itemTitle}>Saved Konsoliss items</Text><Text style={s.itemDetail}>No saved items available yet</Text></View></View></View>:null}
-   <View style={s.sectionHead}><Text style={s.sectionTitle}>Goodies</Text><Text style={s.sectionNote}>Food, shops & offers</Text></View>
-   {goodies.map(item=><Pressable key={item.title} onPress={()=>onOpenGoodies(item.title==='Favorite stores' ? 'favs:stores' : item.title==='Saved food & drinks' ? 'favs:items' : 'promos')} style={s.item}><View style={[s.iconBox,{backgroundColor:'#FFF0E4'}]}><MaterialCommunityIcons name={item.icon} size={23} color={item.color}/></View><View style={s.itemText}><Text style={s.itemTitle}>{item.title}</Text><Text style={s.itemDetail}>{item.detail}</Text></View><Text style={s.count}>{item.title==='Favorite stores' ? storeCount : item.title==='Saved food & drinks' ? itemCount : ''}</Text><MaterialCommunityIcons name="chevron-right" size={20} color="#A79BA5"/></Pressable>)}
-   <View style={s.sectionHead}><Text style={s.sectionTitle}>Other collections</Text><Text style={s.sectionNote}></Text></View>
-   <View style={s.featureGrid}>{other.map(item=><Pressable key={item.title} onPress={()=>onOpenFeature(item.title.toLowerCase())} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`} style={s.featureCard}><View style={[s.featureIcon,{backgroundColor:item.title==='Stayz' ? '#FCE9EB' : item.color+'16'}]}><MaterialCommunityIcons name={item.icon} size={25} color={item.title==='Stayz' ? '#d92d36' : item.color}/></View><Text style={s.featureTitle} numberOfLines={1}>{item.title}</Text>{item.title==='Stayz'&&stayzCount!==null?<Text style={s.featureCount}>{stayzCount} saved</Text>:null}</Pressable>)}</View>
+   <Text style={s.eyebrow}>{label('YOUR COLLECTION')}</Text>
+   {preferredFeature==='konsoliss'?<View style={{marginBottom:18}}><View style={s.sectionHead}><Text style={s.sectionTitle}>Konsoliss</Text><Text style={s.sectionNote}>{label('Your current feature')}</Text></View><View style={s.item}><View style={[s.iconBox,{backgroundColor:'#FFFBD4'}]}><MaterialCommunityIcons name="cube-outline" size={23} color="#A90E02"/></View><View style={s.itemText}><Text style={s.itemTitle}>{label('Saved Konsoliss items')}</Text><Text style={s.itemDetail}>{label('No saved items available yet')}</Text></View></View></View>:null}
+   <View style={s.sectionHead}><Text style={s.sectionTitle}>Goodies</Text><Text style={s.sectionNote}>{label('Food, shops & offers')}</Text></View>
+   {goodies.map(item=><Pressable key={item.title} onPress={()=>onOpenGoodies(item.title==='Favorite stores' ? 'favs:stores' : item.title==='Saved food & drinks' ? 'favs:items' : 'promos')} style={s.item}><View style={[s.iconBox,{backgroundColor:'#FFF0E4'}]}><MaterialCommunityIcons name={item.icon} size={23} color={item.color}/></View><View style={s.itemText}><Text style={s.itemTitle}>{label(item.title)}</Text><Text style={s.itemDetail}>{label(item.detail)}</Text></View><Text style={s.count}>{item.title==='Favorite stores' ? storeCount : item.title==='Saved food & drinks' ? itemCount : ''}</Text><MaterialCommunityIcons name="chevron-right" size={20} color="#A79BA5"/></Pressable>)}
+   <View style={s.sectionHead}><Text style={s.sectionTitle}>{label('Other collections')}</Text><Text style={s.sectionNote}></Text></View>
+   <View style={s.featureGrid}>{other.map(item=><Pressable key={item.title} onPress={()=>onOpenFeature(item.title.toLowerCase())} accessibilityRole="button" accessibilityLabel={label('Open {feature}').replace('{feature}',item.title)} style={s.featureCard}><View style={[s.featureIcon,{backgroundColor:item.title==='Stayz' ? '#FCE9EB' : item.color+'16'}]}><MaterialCommunityIcons name={item.icon} size={25} color={item.title==='Stayz' ? '#d92d36' : item.color}/></View><Text style={s.featureTitle} numberOfLines={1}>{label(item.title)}</Text>{item.title==='Stayz'&&stayzCount!==null?<Text style={s.featureCount}>{label('Saved: {count}').replace('{count}',String(stayzCount))}</Text>:null}</Pressable>)}</View>
 
   </ScrollView>
  </View>;
