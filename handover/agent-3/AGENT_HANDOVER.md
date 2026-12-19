@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Main manual appearance test reservation
+
+Agent 3 reserves the React dependency map in the single Main commerce case in `tests/manual-appearance.test.cjs`. Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b` fails before evaluating its appearance assertions because the fixture omits React’s context initializer. Agent 2 retains integration.
+
 ## Arts & Lits theme spill candidate
 
 [Patch 0037](patches/0037-arts-lits-inert-theme-spill-copy.patch) keeps the visual spill copy mounted while Chromium excludes it from keyboard focus and the accessibility tree. The mounted replay saw one Search button instead of two while the spill ran. The visible Search still opened after the handoff, and the independent theme persisted. Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b`, Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. The reservation covers accessibility exclusion on the visual copy in `src/screens/ArtsLits/SpillSurface.tsx`. Agent 2 retains source integration. Agent 4 retains installed animation and accessibility verification. [Reproduction and logs](verification/next-visual/README.md#arts--lits-theme-spill-focus)
