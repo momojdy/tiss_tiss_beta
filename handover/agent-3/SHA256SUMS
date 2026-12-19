@@ -1,4 +1,4 @@
-689631008c24b4387cff2e718825765c249ad2fa2de9351d193c3c68a67d8ce6  ./AGENT_HANDOVER.md
+cc8370218e76c657bbaab8794db0c7fb3174fefd7ed2ddd7ff349f03721588ca  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -46,7 +46,8 @@ a125dd269ac1b9110ce36026d003886e167004a8407eb9b488ac7054fc0fa919  ./patches/0035
 fd3a4e5a44eb6a8b420ca32505e5d9f07a1d6caae32346369ce9730d1274f172  ./patches/0036-arts-lits-preview-sheet-controls.patch
 72c517e4db3285d1c23891ef552f5573e474c702803a9dc6dc27101156c2c214  ./patches/0037-arts-lits-inert-theme-spill-copy.patch
 e505c6a1474e942a2c4fd267d3e0ce6bccd4b01bc4ad0f476e1d5555967e7c9c  ./patches/0038-main-appearance-react-context-fixture.patch
-8536d8b0a9ebd409e024eb21e9c791f1fdc8d842db73d5295c6e084eee7684c6  ./scripts/README.md
+c7f0adc1725b2fa9dc2e52f4bef112d1076e700d83f00095b5c287a07279a011  ./patches/0039-frenzies-practice-controls-and-compact-dock.patch
+4c177913d0da699dde3d084e4235c662eb4dbe281457c6ce381d8f3a55885660  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 df18d1d5099f87017f1ef65861afc384fdfdcc8a97831975fce0e9603b384352  ./scripts/arts-lits-visual.cjs
 4faa07d66628700b2fd98fc81a4d6b7a80d0d8658f5e70ee76df16380ff3b81b  ./scripts/check-membership-source-guard.cjs
@@ -55,6 +56,7 @@ b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy
 7a17810efa60bfc7ca6231bb959ff1106c60d0ec66eefd27f0c6e1b7c47d7482  ./scripts/feature-visual.cjs
 1cac1b7813e19ae8fd57338eb4c7d462bfb5373e4120ac2e39650ad403565d87  ./scripts/fixture.cjs
 d88f33c73e9665d8026fb7aa20253b40bfecc3b57875d6473687901203096daf  ./scripts/flyz-visual.cjs
+2c270f0bfc006d7ba86cc247a7e21aa122ca7f8b6331dcdbc90ba4a61d434c90  ./scripts/frenzies-practice-visual.cjs
 e983a38d02d40adddd9b1c77081e0f5237097930a63ad4245599a0d87b9950ab  ./scripts/gatherz-visual.cjs
 55bdefa9c4da996967cac232b915fad9321c0bc5f2fa2848a81fccf61ed56314  ./scripts/general-pilot-visual.cjs
 340e64e9af44254dede0c633d75a4e45af7a1a836e554a1a46d200458e321696  ./scripts/member-visual.cjs
@@ -173,7 +175,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-cb0e6a56489eb9da144c7d42e3de65bf7ddbb4a1f3ff3eec0e409e31c2f2d27a  ./verification/next-visual/README.md
+3fc572d75ac56a0e86841ffc9853617a9f2a01dfe0d613c394f6a0cc806d8883  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -258,6 +260,17 @@ ab615bbf2633bb928d68e929ba28accc7d7280ad3e2d754987c6e32849133c60  ./verification
 473a1e252053fe026b61627eb9664e11d41cebbda2a2f083cf0ea55820ad47cf  ./verification/next-visual/flyz-shared-fixture-replay.log
 ca0bbb026b7e88398d5d329f2eada5a73903d678e306a3488ce2be81e2713b50  ./verification/next-visual/flyz-stacked-home-tests.log
 2444091d9cbe6667bb68dd3fa5796f6ec774818285ab75092dd7bd3fa126825b  ./verification/next-visual/flyz-zh-Hans-dark.log
+89134aef7fde399381e6e4780ae793b1dbe0453f5fb4259abb48c30edd973552  ./verification/next-visual/frenzies-artwork.sha256
+e8a47c887c1fd1e453b16f652607e693dcef3d7ebc855a3d344cef8e2899ed5f  ./verification/next-visual/frenzies-baseline-fr-dark.log
+4e2c5d93367a20ba7ca2b6e2e8b7a0a078ae57ab410cb23045177791d251978e  ./verification/next-visual/frenzies-build.log
+4f5e4ad2ca77ef6ed2bd3c3c0e7b2b0071b3e57be9fe3fd3b2736fdac5151056  ./verification/next-visual/frenzies-en-light.log
+38e54d6c213685649626d7bea850761627573ad65007faf63439cd6a7fcde72b  ./verification/next-visual/frenzies-es-dark.log
+c34c4096573c4a36f63cf37a420baec6b537f6a1b8d95d2bde5336ef83510d16  ./verification/next-visual/frenzies-fr-dark.log
+993365a3eb4258af828a7202c12d83febf12bf101821e830f575197dfed1dc39  ./verification/next-visual/frenzies-home-dock-fr-main-dark.png
+feb0f7f3ccb76fc374d4b4dbc3e785f63792031b5ef8e2cd6a9dee6289b6902d  ./verification/next-visual/frenzies-ht-light.log
+5931d624299dbdf9c97eb6b2c2d379989ddf939331d00a5607d27303747330eb  ./verification/next-visual/frenzies-practice-fr-main-dark.png
+0ac05a4a67eabf381732a58e6581a4d3c964b264f4a69c27701b1f9ebf3d84f3  ./verification/next-visual/frenzies-source-tests.log
+b75200a23925c5e13a092ba37222acfe2fe77fe3f3564c20df7c9cc4f94c1ad1  ./verification/next-visual/frenzies-zh-Hans-dark.log
 bb207f3964cea8ede1c8b16fb086b2c1cb902586ea165951776bf8da6ee8a9c8  ./verification/next-visual/gatherz-baseline-fr-dark.log
 45f6301cb29b451cb871672dd277901d2cf253fc7b028c2856214ee9ecbe8e82  ./verification/next-visual/gatherz-build.log
 1393036e7b94906e36ea5aa82095764605a93f25d5df4ad2898ba7efeacd3ba1  ./verification/next-visual/gatherz-empty-fr-dark.png

@@ -1,0 +1,21 @@
+Consumer base 6f05457fa0d01949ee2162555cd155f8a845394a plus 0039
+Admin main 62c2a2d788fe8e87055b9eb228308696b2751312
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+TypeScript: exit 0
+Offline Expo web export: exit 0
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: web-candidate
+Scoped ESLint summary, clean main
+✖ 24 problems (0 errors, 24 warnings)
+✖ 1 problem (0 errors, 1 warning)
+Scoped ESLint summary, candidate
+✖ 25 problems (0 errors, 25 warnings)
+
+Capture times, UTC
+frenzies-home-dock-fr-dark.png 2026-12-19 08:20:04.594107822 +0000
+frenzies-practice-fr-dark.png 2026-12-19 08:20:04.406104869 +0000

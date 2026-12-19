@@ -310,3 +310,17 @@ node_modules/.bin/eslint src/screens/ArtsLits/SpillSurface.tsx
 node src/screens/ArtsLits/verify-native-spill.cjs
 node src/screens/ArtsLits/living-art/verify-home-handoff.cjs
 ```
+
+## Frenzies Practice and compact dock
+
+Use a normal Buyer Expo web export from Consumer `6f05457fa0d01949ee2162555cd155f8a845394a` and build another with 0039. The earlier normal web export at `88ba38e40b7dcfed02db9533c26c29e554aa9c8b` has the same Frenzies source. The fixture enters the existing virtual-credit practice route.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/frenzies-practice-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_FRENZIES_ACCESSIBILITY=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 FRENZIES_ASSET_DIR=ASSETS \
+  node handover/agent-3/scripts/frenzies-practice-visual.cjs CANDIDATE_EXPORT OUTPUT
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/Frenzies/{FrenziesHomeScreen,FrenziesRpsLobbyScreen,FrenziesDemoScreen}.tsx
+```
+
+Supply the four named files from `momojdy/tiss_icons_assets` at `7843e8b8218ed33e3f9e6d166896735df9162131` in the optional asset directory. Their digests are in `verification/next-visual/frenzies-artwork.sha256`. Set `VISUAL_MODE=light` for 390 × 844 or `dark` for 320 × 740, and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. The theme setting refers to Main. The fixture never starts a live match, tournament or payment.

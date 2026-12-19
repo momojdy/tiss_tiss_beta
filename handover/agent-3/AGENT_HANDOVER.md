@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Frenzies practice reservation
+## Frenzies Practice and compact dock candidate
 
-Agent 3 reserves dock sizing and the existing game CTA in `src/screens/Frenzies/FrenziesHomeScreen.tsx`, and accessible names and state in the practice entry and demo at `src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx` and `src/screens/Frenzies/FrenziesDemoScreen.tsx`. The mounted 320-pixel Buyer route overflowed to 365 pixels and its practice actions lacked button semantics. Consumer `6f05457fa0d01949ee2162555cd155f8a845394a`, Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. Agent 2 retains integration.
+[Patch 0039](patches/0039-frenzies-practice-controls-and-compact-dock.patch) fits all five dock items at 320 pixels and makes the existing practice controls accessible by name and state. The mounted flow passed at two widths across five account settings, with a local practice credit refill and return from Practice to the lobby. Consumer `6f05457fa0d01949ee2162555cd155f8a845394a`, Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. The reservation covers the three Frenzies screens named in the patch. Agent 2 retains source integration. Agent 4 retains installed verification. [Reproduction, exact assets and two synthetic PNGs](verification/next-visual/README.md#frenzies-practice-and-compact-dock)
 
 ## Main manual appearance fixture candidate
 

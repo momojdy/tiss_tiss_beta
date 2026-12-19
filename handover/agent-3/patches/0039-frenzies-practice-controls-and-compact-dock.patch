@@ -1,0 +1,88 @@
+diff --git a/src/screens/Frenzies/FrenziesDemoScreen.tsx b/src/screens/Frenzies/FrenziesDemoScreen.tsx
+index b8402620..a2bf3125 100644
+--- a/src/screens/Frenzies/FrenziesDemoScreen.tsx
++++ b/src/screens/Frenzies/FrenziesDemoScreen.tsx
+@@ -31,3 +31,3 @@ function BalanceCard({ balance, onAdd }: { balance: number; onAdd: () => void })
+       <Text style={[tx(11, fonts.regular, colors.textSecondary), { flex: 1, paddingRight: 10 }]}>Virtual funds only</Text>
+-      <Pressable onPress={onAdd} style={s.addFunds}><Text style={tx(11, fonts.bold)}>Add practice credits</Text></Pressable>
++      <Pressable accessibilityRole="button" onPress={onAdd} style={s.addFunds}><Text style={tx(11, fonts.bold)}>Add practice credits</Text></Pressable>
+     </View>
+@@ -41,3 +41,3 @@ function ModeCard({ icon, title, subtitle, button, onPress, highlighted }: { ico
+       <Text style={[tx(16, fonts.bold), { flex: 1, marginLeft: 10, paddingRight: 8 }]}>{title}</Text>
+-      <Pressable onPress={onPress} style={[s.modeButton, highlighted && s.modeButtonHighlight]}>
++      <Pressable accessibilityRole="button" accessibilityLabel={button} onPress={onPress} style={[s.modeButton, highlighted && s.modeButtonHighlight]}>
+         <Text style={tx(13, fonts.bold, highlighted ? colors.white : colors.textPrimary)}>{button}</Text>
+@@ -51,3 +51,3 @@ function ModeCard({ icon, title, subtitle, button, onPress, highlighted }: { ico
+ function GameCard({ game, selected, onPress }: { game: DemoGame; selected: boolean; onPress: () => void }) {
+-  return <Pressable onPress={onPress} style={[s.gameCard, selected && s.gameCardSelected]}>
++  return <Pressable accessibilityRole="button" accessibilityLabel={game.title} accessibilityState={{ selected }} aria-pressed={selected} onPress={onPress} style={[s.gameCard, selected && s.gameCardSelected]}>
+     <Image source={game.image} style={s.gameImage} resizeMode={game.id === 'korido' ? 'contain' : 'cover'} />
+@@ -68,3 +68,3 @@ function PlayerRow({ player, onChallenge }: { player: typeof DEMO_PLAYERS[number
+     </View>
+-    <Pressable onPress={onChallenge} style={s.challengeButton}><Text style={tx(11, fonts.bold, colors.white)}>Challenge</Text></Pressable>
++    <Pressable accessibilityRole="button" accessibilityLabel={`Challenge ${player.name}`} onPress={onChallenge} style={s.challengeButton}><Text style={tx(11, fonts.bold, colors.white)}>Challenge</Text></Pressable>
+   </View>;
+@@ -96,5 +96,10 @@ export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlay
+       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 18 }}>{GAMES.map(game => <GameCard key={game.id} game={game} selected={game.id === selectedGame} onPress={() => setSelectedGame(game.id)} />)}</ScrollView>
+-      <View style={s.playersHeader}><View><Text style={tx(17, fonts.bold)}>Practice opponents</Text><Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 3 }]}>Challenge someone. Sharpen your skills.</Text></View><Pressable onPress={() => onViewOnlinePlayers?.()} style={s.onlineCount}><View style={s.onlineDot} /><Text style={tx(10, fonts.bold)}>3 online</Text><MaterialIcons name="chevron-right" size={16} color={colors.textSecondary} /></Pressable></View>
++      <View style={s.playersHeader}><View><Text style={tx(17, fonts.bold)}>Practice opponents</Text><Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 3 }]}>Challenge someone. Sharpen your skills.</Text></View><Pressable accessibilityRole="button" accessibilityLabel="3 online" onPress={() => onViewOnlinePlayers?.()} style={s.onlineCount}><View style={s.onlineDot} /><Text style={tx(10, fonts.bold)}>3 online</Text><MaterialIcons name="chevron-right" size={16} color={colors.textSecondary} /></Pressable></View>
+       <ScrollView style={s.playersCard} contentContainerStyle={{ flexGrow: 1 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>{DEMO_PLAYERS.map((player, i) => <React.Fragment key={player.id}><PlayerRow player={player} onChallenge={() => challengePlayer(player.name)} />{i < DEMO_PLAYERS.length - 1 && <View style={s.divider} />}</React.Fragment>)}</ScrollView>
+-      {notice && <Pressable onPress={() => setNotice(null)} style={s.notice}><MaterialCommunityIcons name="information-outline" size={17} color={colors.textPrimary} /><Text style={[tx(11, fonts.medium), { flex: 1, marginLeft: 7 }]}>{notice}</Text><MaterialIcons name="close" size={16} color={colors.textSecondary} /></Pressable>}
++      {notice && <View style={s.notice}>
++        <MaterialCommunityIcons name="information-outline" size={17} color={colors.textPrimary} />
++        <Text role="status" accessibilityLiveRegion="polite" aria-live="polite" style={[tx(11, fonts.medium), { flex: 1, marginLeft: 7 }]}>{notice}</Text>
++        <MaterialIcons name="close" size={16} color={colors.textSecondary} />
++        <Pressable accessibilityRole="button" accessibilityLabel="Dismiss notice" onPress={() => setNotice(null)} style={StyleSheet.absoluteFill} />
++      </View>}
+       <View style={s.disclaimer}><MaterialCommunityIcons name="shield-check-outline" size={18} color={colors.textSecondary} /><Text style={[tx(10.5, fonts.regular, colors.textSecondary), { flex: 1, marginLeft: 8, lineHeight: 15 }]}>Practice credits have no cash value.</Text></View>
+diff --git a/src/screens/Frenzies/FrenziesHomeScreen.tsx b/src/screens/Frenzies/FrenziesHomeScreen.tsx
+index 20affc68..97d6480d 100644
+--- a/src/screens/Frenzies/FrenziesHomeScreen.tsx
++++ b/src/screens/Frenzies/FrenziesHomeScreen.tsx
+@@ -210,3 +210,3 @@ function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void
+       <Text style={[tx(11.5, fonts.regular, g.subColor), { position: 'absolute', left: 4, top: g.subTop, opacity: g.textOpacity }]}>{g.subtitle}</Text>
+-      <Pressable onPress={() => onPlay?.(g.gameKey)} style={[styles.gameBtn, { top: g.btnTop, left: g.btnLeft, backgroundColor: g.btnBg }]}>
++      <Pressable accessibilityRole="button" accessibilityLabel={`${g.btnLabel} ${g.title.replace(/\n/g, ' ')}`} onPress={() => onPlay?.(g.gameKey)} style={[styles.gameBtn, { top: g.btnTop, left: g.btnLeft, backgroundColor: g.btnBg }]}>
+         <Text style={tx(16, fonts.semibold, g.btnText)}>{g.btnLabel}</Text>
+@@ -441,3 +441,3 @@ function PassCard({ onGetPass }: { onGetPass?: () => void }) {
+ function NavItem({ icon, label, height, justify, padBottom = 0, padLeft = 0 }: { icon: React.ReactNode; label: string; height: number; justify: 'space-between' | 'center' | 'flex-end'; padBottom?: number; padLeft?: number }) {
+-  return <View style={{ width: 70, height, alignItems: 'center', justifyContent: justify, paddingLeft: label === 'Wallet' ? 0 : padLeft }}>{React.isValidElement(icon) && label !== 'Battle' ? React.cloneElement(icon as React.ReactElement<any>, { style: [((icon as React.ReactElement<any>).props as any).style, { marginTop: 5 }] }) : icon}<Text style={[tx(11, fonts.medium), { marginTop: 6, marginBottom: padBottom, paddingTop: 4 }]}>{label}</Text></View>;
++  return <View style={{ width: 70, flexShrink: 1, minWidth: 0, height, alignItems: 'center', justifyContent: justify, paddingLeft: label === 'Wallet' ? 0 : padLeft }}>{React.isValidElement(icon) && label !== 'Battle' ? React.cloneElement(icon as React.ReactElement<any>, { style: [((icon as React.ReactElement<any>).props as any).style, { marginTop: 5 }] }) : icon}<Text style={[tx(11, fonts.medium), { marginTop: 6, marginBottom: padBottom, paddingTop: 4 }]}>{label}</Text></View>;
+ }
+@@ -486,3 +486,3 @@ function BottomNav() {
+     <View style={styles.navOuter}>
+-      <View style={styles.navBar}>
++      <View testID="frenzies-home-dock" style={styles.navBar}>
+         <NavItem label="Home" height={50} justify="space-between" icon={<MaterialCommunityIcons name="home-outline" size={24} color="#B3DF4B" />} />
+diff --git a/src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx b/src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx
+index 7fe43cc7..43d484e7 100644
+--- a/src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx
++++ b/src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx
+@@ -17,2 +17,4 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
+   const [mode, setMode] = useState<'demo' | 'live' | 'tournament'>('demo');
++  const primaryAction = mode === 'demo' ? 'Start practice' : mode === 'live' ? 'Find a Challenge' : 'View Tournaments';
++  const startPractice = mode === 'demo' ? onDemoPress : undefined;
+   const [points, setPoints] = useState<number | null>(null);
+@@ -59,3 +61,3 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
+
+-        <Pressable onPress={() => setMode('demo')} style={[s.modeCard, mode === 'demo' && s.modeSelected]}>
++        <Pressable accessibilityRole="button" accessibilityLabel="Practice" aria-pressed={mode === 'demo'} accessibilityState={{ selected: mode === 'demo' }} onPress={() => setMode('demo')} style={[s.modeCard, mode === 'demo' && s.modeSelected]}>
+           <View style={[s.modeIcon, { backgroundColor: '#DCE8D2' }]}>
+@@ -76,3 +78,3 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
+
+-        <Pressable onPress={() => setMode('live')} style={[s.modeCard, mode === 'live' && s.modeSelected]}>
++        <Pressable accessibilityRole="button" accessibilityLabel="Live Challenge" aria-pressed={mode === 'live'} accessibilityState={{ selected: mode === 'live' }} onPress={() => setMode('live')} style={[s.modeCard, mode === 'live' && s.modeSelected]}>
+           <View style={[s.modeIcon, { backgroundColor: '#FBE1D2' }]}>
+@@ -90,3 +92,3 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
+
+-        <Pressable onPress={() => setMode('tournament')} style={[s.modeCard, mode === 'tournament' && s.modeSelected]}>
++        <Pressable accessibilityRole="button" accessibilityLabel="Tournament" aria-pressed={mode === 'tournament'} accessibilityState={{ selected: mode === 'tournament' }} onPress={() => setMode('tournament')} style={[s.modeCard, mode === 'tournament' && s.modeSelected]}>
+           <View style={[s.modeIcon, { backgroundColor: '#F3E8C9' }]}>
+@@ -133,5 +135,5 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
+
+-        <Pressable style={s.continueButton} onPress={mode === 'demo' ? onDemoPress : undefined}>
++        <Pressable accessibilityRole="button" accessibilityLabel={primaryAction} disabled={!startPractice} style={s.continueButton} onPress={startPractice}>
+           <Text style={tx(15, fonts.bold, colors.white)}>
+-            {mode === 'demo' ? 'Start practice' : mode === 'live' ? 'Find a Challenge' : 'View Tournaments'}
++            {primaryAction}
+           </Text>
