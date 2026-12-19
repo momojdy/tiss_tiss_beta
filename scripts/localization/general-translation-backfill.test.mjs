@@ -40,7 +40,7 @@ test('only missing languages are requested and writes carry the exact source sna
    }
    assert.match(url,/_save$/);
    assert.equal(body.p_source_title,row.title);assert.equal(body.p_source_description,row.description);
-   assert.equal(body.p_locale,'en');assert.deepEqual(body.p_search_terms,["man pants","men's pants"]);
+   assert.equal(body.p_locale,'en');assert.deepEqual(body.p_search_terms,["man pants","men's pants","mens pants","men's trousers"]);
    return ok(true);
  });
  assert.equal(calls.length,3);
@@ -49,4 +49,15 @@ test('no provider credentials fails before requests',async()=>{
  let called=false;
  await assert.rejects(run(['--execute'],{...env,WANTISS_TRANSLATION_OPENAI_KEY:''},async()=>{called=true}),/provider/);
  assert.equal(called,false);
+});
+
+import {catalogueTerms} from './general-translation-backfill.mjs';
+test('trouser aliases work in either direction without leaking to other departments',()=>{
+ const men={taxonomy_category_id:'men-s-fashion/bottoms/trousers/cargo-pants'};
+ assert.ok(catalogueTerms(men,'ht',[]).includes('pantalon gason'));
+ assert.ok(catalogueTerms(men,'en',[]).includes('man pants'));
+ assert.equal(catalogueTerms(men,'fr',Array.from({length:24},(_,i)=>String(i))).length,24);
+ for(const taxonomy_category_id of ['women-s-fashion/bottoms/trousers','men-s-fashion/bottoms/shorts','bags-and-luggage/backpacks']){
+   assert.deepEqual(catalogueTerms({taxonomy_category_id},'en',['existing']),['existing']);
+ }
 });

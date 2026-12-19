@@ -1984,3 +1984,6 @@ The December 19 localization manifest also records the main inbox edits. Locally
 
 ### Merchant and courier language changes
 The merchant category picker and notification controls use the active account language. Known inbox titles resolve at render time. Goodies courier screens subscribe to confirmed language changes for the signed-in courier and keep the standalone database read. GPS tracking and assignment effects remain independent of language. The existing courier test harness includes the store dependency. Authenticated multi-device and background notification behavior still require device checks.
+
+### Long multilingual product searches
+Queries of more than eight tokens are treated as one contiguous phrase in General market search v4–v6. The original visibility and 96-character market input guards remain. Run scripts/localization/check-full-title-search.sql for the read-only title check. On December 19 all 3,425 current translated titles matched the rank function within that length limit. This is not an authenticated search or market-availability test. The optional worker also adds language-specific buyer synonyms for the men's trousers subtree. Seven local worker tests passed, including a simulated Haitian Creole to English translation. No paid calls were made.
