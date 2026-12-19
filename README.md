@@ -2053,3 +2053,6 @@ The six Me cards, compact feed heading, membership tier and account actions foll
 
 ### Category browser and Me checks
 Spanish and Simplified Chinese category controls now have full copy alongside English, Haitian Creole and French, including clear-search accessibility. The admin translation review RPC includes active taxonomy labels in display and search while retaining its permission check. Production readback confirmed the function and denied anonymous execution. The Me row regression harness now loads the real language helper for all five languages. Local syntax and Me copy tests passed. CI covers rendering with the repository TypeScript dependency.
+
+### Localized browsing history
+Footprints now translates browsing controls, channel names, history removal and synchronization prompts, follower counts, discounts, calendar labels, accessibility text, media errors and empty states. Search queries, IDs and business names are unchanged. The category browser and history edits are reversible against prior protected source. Local footprint-language checks passed. Device-level rendering is unverified.
