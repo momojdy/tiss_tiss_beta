@@ -22,7 +22,14 @@ import { arrivalsOn, buildStoreItems, categoryAtScrollPosition, createCategoryRa
 
 export type CatalogueStoreQuery={query?:string;sort?:'recommended'|'newest'|'priceLow'|'priceHigh';filter?:'all'|'deals'|'new';day?:string};
 export type CatalogueStorePage={items:StoreItem[];days:{day:string;count:number}[]|null;count:number};
+export type StorefrontResume={pane:Pane;sort:StoreSort;filter:StoreFilter;grid:boolean;query:string;draft:string;selectedDay:string;category:string;collection:string;positions:Record<ScrollingPane,number>};
+export function validStorefrontResume(value:unknown):value is StorefrontResume{
+ if(!value||typeof value!=='object')return false;
+ const x=value as StorefrontResume;
+ return ['home','catalog','categories','arrivals'].includes(x.pane)&&['recommended','sales','newest','priceLow','priceHigh'].includes(x.sort)&&FILTERS.some(f=>f.key===x.filter)&&typeof x.grid==='boolean'&&[x.query,x.draft,x.selectedDay,x.category,x.collection].every(v=>typeof v==='string'&&v.length<=120)&&!!x.positions&&['home','catalog','categories'].every(k=>Number.isFinite(x.positions[k as ScrollingPane])&&x.positions[k as ScrollingPane]>=0);
+}
 type CatalogueStore={
+  resume?:StorefrontResume;remember?:(value:StorefrontResume)=>void;
   seller:string;
   preferencesReady:boolean;
   onSaved:()=>void;
@@ -215,23 +222,24 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
   const dockClearance = BOTTOM_NAV_CLEARANCE + 8;
   const [anchor] = useState(() => new Date());
   const sampleItems = useMemo(() => catalogue?[]:buildStoreItems(selectPreviewStoreProducts(sellerId), sellerId, anchor), [catalogue,sellerId,anchor]);
-  const [selectedDay,setSelectedDay]=useState(()=>catalogue?'':storeDays(anchor)[0]);
+  const resume=catalogue?.resume;const firstPane=resume?.pane??initialPane;
+  const [selectedDay,setSelectedDay]=useState(()=>resume?.selectedDay??(catalogue?'':storeDays(anchor)[0]));
   const originalListings=useMemo(()=>selectPreviewProducts({sellerId}),[sellerId]);
   const credibility=useMemo(()=>previewShopCredibility(sellerId,originalListings,following),[sellerId,originalListings,following]);
-  const [pane, setPane] = useState<Pane>(initialPane);
-  const activePane = useRef<Pane>(initialPane);
-  const [visited, setVisited] = useState<Pane[]>([initialPane]);
-  const [sort, setSort] = useState<StoreSort>('recommended');
-  const [filter, setFilter] = useState<StoreFilter>('all');
-  const [grid, setGrid] = useState(false);
-  const [draft, setDraft] = useState('');
-  const [query, setQuery] = useState('');
+  const [pane, setPane] = useState<Pane>(firstPane);
+  const activePane = useRef<Pane>(firstPane);
+  const [visited, setVisited] = useState<Pane[]>([firstPane]);
+  const [sort, setSort] = useState<StoreSort>(resume?.sort??'recommended');
+  const [filter, setFilter] = useState<StoreFilter>(resume?.filter??'all');
+  const [grid, setGrid] = useState(resume?.grid??false);
+  const [draft, setDraft] = useState(resume?.draft??'');
+  const [query, setQuery] = useState(resume?.query??'');
   const [menu, setMenu] = useState(false);
   const [utility,setUtility]=useState<StoreUtility|null>(null);
   const [quickId,setQuickId]=useState<string|null>(null);
   const [viewState,setViewState]=useState<StoreViewState>('ready');
   const [unread,setUnread]=useState(catalogue?0:1);
-  const [collection,setCollection]=useState('');
+  const [collection,setCollection]=useState(resume?.collection??'');
   const [hintIndex,setHintIndex]=useState(0);
   const [searchFocused,setSearchFocused]=useState(false);
   const blocked=menu||utility!==null||quickId!==null;
@@ -242,7 +250,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
   // half-collapsed identity or let its scrolling products resize the chrome.
   const categoryPane = pane === 'categories';
   const showCompact = categoryPane || compact;
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(resume?.category??'');
   const storeQuery=useMemo<CatalogueStoreQuery>(()=>pane==='home'?HOME_QUERY:pane==='arrivals'?
     (selectedDay?{day:selectedDay}:HOME_QUERY):{
       ...(query?{query}:{}),
@@ -276,11 +284,23 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
   const categoryRef = useRef<ScrollView>(null);
   const homeRef = useRef<ScrollView>(null);
   const offsets = useRef<Record<string, number>>({});
-  const positions = useRef<Record<ScrollingPane, number>>({home: 0, catalog: 0, categories: 0});
+  const positions = useRef<Record<ScrollingPane, number>>({...resume?.positions??{home:0,catalog:0,categories:0}});
+  const pendingScroll=useRef<Partial<Record<ScrollingPane,number>>>({...resume?.positions});
+  const rememberedRef=useRef(catalogue?.remember);rememberedRef.current=catalogue?.remember;
+  const latestState=useRef<StorefrontResume>({pane,sort,filter,grid,query,draft,selectedDay,category,collection,positions:positions.current});
+  latestState.current={pane,sort,filter,grid,query,draft,selectedDay,category,collection,positions:positions.current};
+  const writeTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  const flushRemember=()=>{if(writeTimer.current)clearTimeout(writeTimer.current);writeTimer.current=undefined;rememberedRef.current?.({...latestState.current,positions:{...positions.current}});};
+  const rememberSoon=()=>{if(rememberedRef.current&&!writeTimer.current)writeTimer.current=setTimeout(flushRemember,250);};
+  useEffect(()=>{rememberSoon();},[pane,sort,filter,grid,query,draft,selectedDay,category,collection]);
+  useEffect(()=>()=>{if(writeTimer.current)flushRemember();},[]);
+  const resumeScroll=(key:ScrollingPane,height:number,viewport:number)=>{const desired=pendingScroll.current[key];if(!desired||height<=0||viewport<=0)return;const target=Math.min(desired,Math.max(0,height-viewport));const ref=key==='catalog'?catalogRef:key==='home'?homeRef:categoryRef;ref.current?.scrollTo({y:target,animated:false});if(target>=desired)delete pendingScroll.current[key];};
+  const resumeMetrics=useRef<Record<ScrollingPane,{height:number;viewport:number}>>({home:{height:0,viewport:0},catalog:{height:0,viewport:0},categories:{height:0,viewport:0}});
+  const scrollMeasurement=(key:ScrollingPane,field:'height'|'viewport',value:number)=>{resumeMetrics.current[key][field]=value;const m=resumeMetrics.current[key];resumeScroll(key,m.height,m.viewport);};
   const collapse = useRef(new Animated.Value(0)).current;
   const chromeOffset = useRef(0);
   const categoryGeometry = useRef({viewport: 0, content: 0});
-  const categoryLayoutQuery = useRef('');
+  const categoryLayoutQuery = useRef(query);
   const categoryRail = useMemo(() => createCategoryRailController((y, animated) => {
     categoryRef.current?.scrollTo({y, animated});
   }), []);
@@ -339,6 +359,8 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
     if (!active) return;
     if(catalogue&&activePane.current===key&&nearShoppingEnd(event.nativeEvent))live.next(key==='home');
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
+    if(pendingScroll.current[key])return;
+    rememberSoon();
     if (key !== 'categories') {
       positions.current[key] = y;
       if (activePane.current === key) {
@@ -360,7 +382,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
     if (active && activePane.current === 'categories') releaseCategoryTarget(y);
   };
   const resetCatalog = () => {
-    positions.current.catalog = 0;
+    delete pendingScroll.current.catalog;positions.current.catalog = 0;rememberSoon();
     catalogRef.current?.scrollTo({y: 0, animated: false});
     updateChrome(0);
   };
@@ -493,7 +515,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
     {notice ? <View style={s.noticeRow}><Text accessibilityLiveRegion="polite" style={[s.notice, s.flex]}>{notice}</Text><ShopIcon name="x" label="Dismiss notice" onPress={() => setNotice('')}/></View> : null}
     <View style={s.body}>
       {renderPane('catalog', <ScrollView ref={catalogRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-        testID="preview-store-catalog" onScroll={event => move('catalog', event)} scrollEventThrottle={16} contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
+        testID="preview-store-catalog" onLayout={e=>scrollMeasurement('catalog','viewport',e.nativeEvent.layout.height)} onContentSizeChange={(_w,h)=>scrollMeasurement('catalog','height',h)} onScrollBeginDrag={()=>{delete pendingScroll.current.catalog;}} onScrollEndDrag={rememberSoon} onMomentumScrollEnd={rememberSoon} onScroll={event => move('catalog', event)} scrollEventThrottle={16} contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
         {catalog.length ? <View key={catalogKey}>{grid ? <ProductGrid items={catalog} cover={catalogue?.cover} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> : catalog.map(item => tile(item))}</View> :
           !catalogue||(!live.selected.pending&&!live.selected.error)?empty('No matching finds', 'Try another search or clear the shop filter.'):null}
         {liveStatus()}
@@ -509,16 +531,16 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
         <ScrollView key={'store-category-list-' + query} ref={categoryRef} style={s.flex}
           testID="preview-store-category-products"
           showsVerticalScrollIndicator={false} onScroll={event => move('categories', event)} scrollEventThrottle={16}
-          onScrollBeginDrag={beginCategoryDrag} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
+          onScrollBeginDrag={e=>{delete pendingScroll.current.categories;beginCategoryDrag(e);}} onScrollEndDrag={rememberSoon} onMomentumScrollEnd={rememberSoon} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
           keyboardShouldPersistTaps="handled" removeClippedSubviews={false}
           onLayout={event => {
             if (categoryLayoutQuery.current !== query) return;
-            categoryGeometry.current.viewport = event.nativeEvent.layout.height;
+            categoryGeometry.current.viewport = event.nativeEvent.layout.height;scrollMeasurement('categories','viewport',event.nativeEvent.layout.height);
             flushCategoryTap();
           }}
           onContentSizeChange={(_width, height) => {
             if (categoryLayoutQuery.current !== query) return;
-            categoryGeometry.current.content = height;
+            categoryGeometry.current.content = height;scrollMeasurement('categories','height',height);
             flushCategoryTap();
           }}
           contentContainerStyle={{paddingHorizontal: 6, paddingBottom: dockClearance}}>
@@ -559,7 +581,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
           {liveStatus()}
         </ScrollView>
       </View>)}
-      {renderPane('home', <ScrollView ref={homeRef} showsVerticalScrollIndicator={false} onScroll={event => move('home', event)} scrollEventThrottle={16}
+      {renderPane('home', <ScrollView ref={homeRef} showsVerticalScrollIndicator={false} onLayout={e=>scrollMeasurement('home','viewport',e.nativeEvent.layout.height)} onContentSizeChange={(_w,h)=>scrollMeasurement('home','height',h)} onScrollBeginDrag={()=>{delete pendingScroll.current.home;}} onScrollEndDrag={rememberSoon} onMomentumScrollEnd={rememberSoon} onScroll={event => move('home', event)} scrollEventThrottle={16}
         contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]} testID="preview-store-home">
         {items[0] ? <Pressable accessibilityRole="button" onPress={() => choosePane('catalog')} style={s.homeHero}>
           {catalogue?catalogue.cover(items[0].product.id,s.homeHeroImage):<PreviewImage source={items[0].product.images[0]} style={s.homeHeroImage}/>}<View style={s.homeHeroCopy}>

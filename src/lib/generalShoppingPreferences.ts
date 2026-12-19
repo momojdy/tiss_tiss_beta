@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useEffect,useRef,useState} from 'react';
+import {manageGeneralCollection} from './generalShopper';
 import {changeGeneralPreference,readGeneralPreferences,type GeneralPreferences as Preferences} from './generalCommerce';
 
 const preferenceListeners=new Map<string,Set<()=>void>>();
@@ -28,19 +29,19 @@ export function useGeneralShoppingPreferences(ownerId:string,marketId:string){
    const raw=await AsyncStorage.getItem(key).catch(()=>null);
    const imported=await AsyncStorage.getItem(marker).catch(()=>null);
    if(raw&&!imported){
-    const old=JSON.parse(raw) as Partial<Preferences>|null;
-    for(const id of (old?.saved??[]).filter(valid).slice(0,100)){
+    let old:Partial<Preferences>|null=null;try{old=JSON.parse(raw) as Partial<Preferences>|null;}catch{/* damaged local legacy state must not block server reads */}
+    for(const id of (Array.isArray(old?.saved)?old.saved:[]).filter(valid).slice(0,100)){
      if(!scope.active)return;
      if(!value.saved.includes(id)){
       try{value=await changeGeneralPreference(marketId,'save',id,true);}
       catch{continue;} // Stale withdrawn/local-only products cannot be imported.
      }
-     for(const name of (old?.collections?.[id]??[]).filter(n=>typeof n==='string'&&n.trim().length>0&&n.length<=40).slice(0,20)){
+     for(const name of (Array.isArray(old?.collections?.[id])?old.collections[id]:[]).filter(n=>typeof n==='string'&&n.trim().length>0&&n.length<=40).slice(0,20)){
       if(!scope.active)return;
       if(!value.collections[id]?.includes(name))value=await changeGeneralPreference(marketId,'collection',id,true,name);
      }
     }
-    for(const id of (old?.followed??[]).filter(valid).slice(0,100)){
+    for(const id of (Array.isArray(old?.followed)?old.followed:[]).filter(valid).slice(0,100)){
      if(!scope.active)return;
      if(!value.followed.includes(id))try{value=await changeGeneralPreference(marketId,'follow',id,true);}catch{/* unavailable shop */}
     }
@@ -49,7 +50,7 @@ export function useGeneralShoppingPreferences(ownerId:string,marketId:string){
    if(scope.active){scope.value=value;setState({key,value,ready:true});}
   };
   const listeners=preferenceListeners.get(key)??new Set<()=>void>();preferenceListeners.set(key,listeners);
-  const refresh=()=>{scope.writes=scope.writes.then(load).catch(()=>{if(scope.active)setState({key,value:empty,ready:false});});};
+  const refresh=()=>{scope.writes=scope.writes.then(load).catch(()=>{if(scope.active)setState(previous=>previous.key===key&&previous.ready?previous:{key,value:empty,ready:false});});};
   listeners.add(refresh);refresh();
   return()=>{scope.active=false;listeners.delete(refresh);if(!listeners.size)preferenceListeners.delete(key);};
  },[key,marketId]);
@@ -61,7 +62,7 @@ export function useGeneralShoppingPreferences(ownerId:string,marketId:string){
   const result=scope.writes.then(async()=>{
    if(!scope.active)throw Error('Account changed');
    const next=await fn(scope);
-   if(scope.active){scope.value=next;setState({key,value:next,ready:true});}
+   if(scope.active){scope.value=next;setState({key,value:next,ready:true});notifyGeneralPreferencesChanged(ownerId,marketId);}
   });
   scope.writes=result.catch(()=>{});
   return result;
@@ -79,7 +80,9 @@ export function useGeneralShoppingPreferences(ownerId:string,marketId:string){
   if(!name)return Promise.resolve();
   return write(()=>changeGeneralPreference(marketId,'collection',id,true,name));
  };
+ const manageCollection=(name:string,newName:string|null)=>write(()=>manageGeneralCollection(marketId,name,newName));
+ const removeCollection=(id:string,name:string)=>write(()=>changeGeneralPreference(marketId,'collection',id,false,name));
  const shareWithFriends=(id:string,enabled:boolean)=>write(()=>changeGeneralPreference(marketId,'share',id,enabled));
- return {ready,saved:value.saved,followed:value.followed,collections:value.collections,collectionNames,assignCollection,toggleSave,toggleFollow,save,shareWithFriends};
+ return {ready,saved:value.saved,followed:value.followed,collections:value.collections,collectionNames,assignCollection,toggleSave,toggleFollow,save,shareWithFriends,manageCollection,removeCollection};
 }
 export type GeneralShoppingPreferences=ReturnType<typeof useGeneralShoppingPreferences>;

@@ -2,6 +2,10 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
+import {visibleRecommendations,addSavedGeneralCart} from '../../../lib/generalShopper';
+import {useGeneralHiddenProducts} from '../../../lib/generalRecommendationPreferences';
+import {GeneralComparisonScreen,GeneralWatchScreen,GeneralSavedManage,GeneralHiddenScreen,type SavedCartSelection} from './GeneralShopperPanels';
+import {readGeneralProductCards} from '../../../lib/generalCommerce';
 import {supabase} from '../../../lib/supabase';
 import {readSavedAddresses,savedAddressPresentation,type SavedAddress} from '../../../lib/savedAddresses';
 import {refreshedDiscoveryRows} from '../../../lib/discoveryRefreshOrder';
@@ -41,10 +45,11 @@ import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
 import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {PreviewSearchScreen} from './discovery/PreviewBrowseScreens';
 import {PreviewCartSearchScreen} from './discovery/PreviewCartSearchScreen';
-export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'|'orders'|'saved'|'favShops'}|{kind:'footprints';initialTab?:'channels'}|{kind:'product'|'shop'|'shopCatalogue';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
+import {continuityKey,loadContinuity,storeContinuity} from '../../../lib/shopperContinuity';
+export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'|'orders'|'saved'|'favShops'}|{kind:'footprints';initialTab?:'channels'}|{kind:'product'|'directProduct'|'shop'|'shopCatalogue';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
 type RouteDestination=
- {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean} |
- {kind:'detail';product:GeneralProduct;photo:number} |
+ {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean;resumeProductId?:string;resumePhoto?:number} |
+ {kind:'detail';product:GeneralProduct;photo:number;initialSku?:string} | {kind:'compare'|'watch';product:GeneralProduct;skuId:string} | {kind:'hidden'} | {kind:'savedManage';collection:string} |
  {kind:'prepare';product:GeneralProduct;selection:PreviewSelection;editing?:GeneralCartItem;quick?:boolean;buy?:boolean} |
  {kind:'cart'|'orders'|'saved'|'categories'|'favShops'} | {kind:'footprints';initialTab?:'channels'} |
  {kind:'similarShops';source:ShopDirectoryRow} |
@@ -59,7 +64,7 @@ type Palette={bg:string;ink:string;mut:string;line:string;accent:string};
 const colors=(dark:boolean):Palette=>({bg:dark?'#141414':'#fff',ink:dark?'#fff':'#242424',mut:dark?'#aaa':'#777',line:dark?'#383838':'#e4e4e4',accent:'#A74053'});
 const msg=(e:unknown)=>{const m=e&&typeof e==='object'&&'message'in e?String(e.message):'';if(m.includes('GENERAL_VOUCHER'))return 'Voucher unavailable or conditions not met. Review the voucher or remove it and get a new quote.';if(m.includes('GENERAL_SELF_PURCHASE'))return 'You cannot purchase products from your own business.';if(m.includes('GENERAL_CHECKOUT_DISABLED'))return 'Checkout is not available for this market or listing.';if(m.includes('GENERAL_ITEM_UNAVAILABLE'))return 'This item is no longer available for the selected quantity.';if(m.includes('GENERAL_RESUME_PENDING_CARD'))return 'Open General Orders and resume or check your pending card payment before starting another checkout.';if(m.includes('GENERAL_DELIVERY_AREA_UNAVAILABLE'))return 'A merchant does not deliver to that area or accept the selected pickup method. Change the fulfillment method.';if(m.includes('GENERAL_MIXED_CURRENCY'))return 'These products cannot yet be combined across currencies.';if(m.includes('GENERAL_QUOTE_CHANGED')||m.includes('GENERAL_STOCK'))return 'Price or stock changed. Refresh your cart and request a new quote.';return 'Could not confirm. Refresh and retry the same operation before making a new payment.';};
 function Action({label,onPress,c,disabled=false,primary=false}:{label:string;onPress:()=>void;c:Palette;disabled?:boolean;primary?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{opacity:disabled ? 0.5 : 1,borderWidth:1,borderColor:primary?c.accent:c.line,borderRadius:9,paddingHorizontal:12,paddingVertical:8,backgroundColor:primary?c.accent:c.bg}}><Text style={{color:primary?'#fff':c.ink,fontSize:13,textAlign:'center'}}>{label}</Text></Pressable>;}
-function CatalogueProductTile({product,marketId,pink,onOpen}:{product:GeneralProduct;marketId:string;pink:boolean;onOpen:()=>void}){
+function CatalogueProductTile({product,marketId,pink,onOpen,onLongPress}:{product:GeneralProduct;marketId:string;pink:boolean;onOpen:()=>void;onLongPress?:()=>void}){
  const url=useGeneralCover(marketId,product.id)?.url;
  const [clock,setClock]=useState(()=>Date.now());
  const until=generalJustInUntil(product);
@@ -76,17 +81,17 @@ function CatalogueProductTile({product,marketId,pink,onOpen}:{product:GeneralPro
    isNew:isGeneralJustIn(product,clock),imageRatio:pink?0.86:1.14,priceLabel:generalMoney(product.price_minor,product.currency),
    previousPriceLabel:saving?generalMoney(previous,product.currency):undefined,
    savingsLabel:saving?'Save '+generalMoney(saving,product.currency):undefined}}
-  onPress={onOpen}/>;
+  onPress={onOpen} onLongPress={onLongPress}/>;
 }
 
-export function GeneralProductGrid({products,marketId,onProduct}:{products:GeneralProduct[];marketId:string;onProduct:(product:GeneralProduct)=>void}){
+export function GeneralProductGrid({products,marketId,onProduct,onOptions}:{products:GeneralProduct[];marketId:string;onProduct:(product:GeneralProduct)=>void;onOptions?:(product:GeneralProduct)=>void}){
  const {styles}=useShoppingFeedTheme();
  const columns:[GeneralProduct[],GeneralProduct[]]=[[],[]];
  products.forEach((product,index)=>columns[index%2].push(product));
  return <View style={styles.columns} testID="general-shopping-grid">
   {columns.map((column,columnIndex)=><View key={columnIndex} style={styles.column}>
    {column.map((product,rowIndex)=><CatalogueProductTile product={product} marketId={marketId} key={product.id}
-    pink={(rowIndex+columnIndex)%2===0} onOpen={()=>onProduct(product)}/>)}
+    pink={(rowIndex+columnIndex)%2===0} onOpen={()=>onProduct(product)} onLongPress={onOptions?()=>onOptions(product):undefined}/>)}
   </View>)}
  </View>;
 }
@@ -141,6 +146,12 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const cover=useCover(marketId);
  const {locale}=useWantissLanguage();
  const preferences=useGeneralShoppingPreferences(ownerId,marketId);
+ const recommendation=useGeneralHiddenProducts(ownerId,marketId);
+ const visibleProducts=visibleRecommendations(products,recommendation.hidden);
+ const hiddenCards=useGeneralSavedProducts(marketId,recommendation.hidden);
+ const showHidden=()=>push({kind:'hidden'});
+ const hideProduct=(product:GeneralProduct,fromShowcase=false)=>{void recommendation.change(product.id,true).then(()=>{if(fromShowcase)close();setCartNotice('Product hidden from recommendations');}).catch(()=>Alert.alert('Could not hide product','Please try again.'));};
+ const productOptions=(product:GeneralProduct)=>Alert.alert(product.title,'Recommendation preferences',[{text:'Cancel',style:'cancel'},{text:'Hidden products',onPress:showHidden},{text:'Not interested',onPress:()=>hideProduct(product)}]);
  const saved=useGeneralSavedProducts(marketId,preferences.saved);
  const [cartNotice,setCartNotice]=useState('');
  const showSaved=()=>push({kind:'saved'});
@@ -245,7 +256,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const openProduct=(product:GeneralProduct,items?:GeneralProduct[],offers=true)=>push({kind:'showcase',product,items,offers});
  useEffect(()=>{
   if(!request||!state||handled.current===request)return;
-  if(!state.catalogue_enabled&&(request.kind==='categories'||request.kind==='inquiry'||request.kind==='shop'||request.kind==='shopCatalogue'||request.kind==='saved'||request.kind==='footprints')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
+  if(!state.catalogue_enabled&&(request.kind==='directProduct'||request.kind==='product'||request.kind==='categories'||request.kind==='inquiry'||request.kind==='shop'||request.kind==='shopCatalogue'||request.kind==='saved'||request.kind==='footprints')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
   if(!state.catalogue_enabled&&request.kind!=='arrivals'&&request.kind!=='orders'&&request.kind!=='favShops')return;
   handled.current=request;
   if(request.kind==='arrivals'){setArrivals(true);setRoutes([]);}
@@ -256,6 +267,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   else if(request.kind==='orders')showOrders();
   else if(request.kind==='saved')showSaved();
   else if(request.kind==='product')openProduct(request.product);
+  else if(request.kind==='directProduct')openDetails(request.product);
   else if(request.kind==='shop'||request.kind==='shopCatalogue')push({kind:'shop',product:request.product,pane:request.kind==='shopCatalogue'?'catalog':'home'});
   else if(request.kind==='inquiry'){openDetails(request.product);if(request.action!=='product')prepare(request.product,request.selection?.mediaIndex??0,request.selection,undefined,false,request.action==='buy');}
   else if(products.length)openProduct(products[0],undefined,false);
@@ -267,6 +279,49 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   });
   onRequestHandled();
  },[request,state,products]);
+ // Only non-transactional browsing routes resume. Products are re-resolved under current market rules.
+ type ResumeRoute={kind:string;productId?:string;photo?:number;initialSku?:string;skuId?:string;pane?:'home'|'catalog';collection?:string;query?:string;categoryId?:string;title?:string;excludeId?:string;visualProductId?:string;initialTab?:'channels';offers?:boolean;resumeProductId?:string;resumePhoto?:number;itemsIds?:string[]};
+ const navigationKey=continuityKey(ownerId,marketId,footprintsHost?'footprints-routes':favsHost?'favs-routes':'general-routes');
+ const [restoredKey,setRestoredKey]=useState<string>();
+ const incoming=useRef(request);incoming.current=request;
+ useEffect(()=>{
+  if(!flags||restoredKey===navigationKey)return;
+  let alive=true;
+  if(request||routes.length||!flags.catalogue_enabled){setRestoredKey(navigationKey);return;}
+  void loadContinuity<{routes:ResumeRoute[];arrivals:boolean}>(navigationKey).then(async data=>{
+   if(!alive||incoming.current||!data||!Array.isArray(data.routes))return;
+   const snapshot=data.routes.slice(0,30);
+   const rows=await readGeneralProductCards(marketId,snapshot.flatMap(r=>[...(typeof r.productId==='string'?[r.productId]:[]),...(Array.isArray(r.itemsIds)?r.itemsIds.filter(id=>typeof id==='string').slice(0,100):[]),...(typeof r.resumeProductId==='string'?[r.resumeProductId]:[])]));
+   if(!alive||incoming.current)return;
+   const result:ShoppingRoute[]=[];
+   for(const r of snapshot){const p=rows.find(row=>row.id===r.productId);let next:RouteDestination|undefined;
+    if((r.kind==='detail'||r.kind==='showcase'||r.kind==='shop'||r.kind==='compare'||r.kind==='watch')&&!p)break;
+    if(r.kind==='detail'&&p)next={kind:'detail',product:p,photo:Math.max(0,Math.min(50,Number(r.photo)||0)),initialSku:p.skus.some(s=>s.id===r.initialSku)?r.initialSku:undefined};
+    else if(r.kind==='showcase'&&p)next={kind:'showcase',product:p,offers:r.offers,items:r.itemsIds?.flatMap(id=>{const found=rows.find(x=>x.id===id);return found?[found]:[];}),resumeProductId:rows.some(x=>x.id===r.resumeProductId)?r.resumeProductId:undefined,resumePhoto:r.resumePhoto};
+    else if(r.kind==='shop'&&p)next={kind:'shop',product:p,pane:r.pane==='catalog'?'catalog':'home'};
+    else if((r.kind==='compare'||r.kind==='watch')&&p&&p.skus.some(s=>s.id===r.skuId))next={kind:r.kind,product:p,skuId:r.skuId!};
+    else if(r.kind==='saved'||r.kind==='hidden'||r.kind==='categories'||r.kind==='favShops')next={kind:r.kind};
+    else if(r.kind==='footprints')next={kind:'footprints',initialTab:r.initialTab};
+    else if(r.kind==='savedManage'&&typeof r.collection==='string')next={kind:'savedManage',collection:r.collection};
+    else if(r.kind==='categoryResults'&&r.categoryId&&r.title)next={kind:'categoryResults',categoryId:r.categoryId,title:r.title};
+    else if((r.kind==='search'||r.kind==='results')&&typeof r.query==='string')next={kind:r.kind,query:r.query,excludeId:r.excludeId,visualProductId:r.visualProductId};
+    if(!next)break;result.push({...next,key:++sequence.current});
+   }
+   if(alive&&!incoming.current){setRoutes(previous=>previous.length?previous:result);if(data.arrivals)setArrivals(true);}
+  }).catch(()=>{}).finally(()=>{if(alive)setRestoredKey(navigationKey);});
+  return()=>{alive=false;};
+ },[navigationKey,flags,request,restoredKey]);
+ useEffect(()=>{if(restoredKey!==navigationKey)return;const snapshot:ResumeRoute[]=[];
+  for(const route of routes){
+   if(['prepare','cart','checkout','orders','message','similarShops'].includes(route.kind))break;
+   const {key,...data}=route;const product='product' in data?data.product:undefined;
+   const {kind}=data;let serialized:ResumeRoute={kind,...(product?{productId:product.id}:{})};
+   for(const field of ['photo','initialSku','skuId','pane','collection','query','categoryId','title','excludeId','visualProductId','initialTab','offers','resumeProductId','resumePhoto'] as const)if(field in data)Object.assign(serialized,{[field]:(data as unknown as Record<string,unknown>)[field]});
+   if(route.kind==='showcase'){const source=route.items??products;serialized.itemsIds=source.slice(0,100).map(x=>x.id);if(route.resumeProductId&&!serialized.itemsIds.includes(route.resumeProductId))serialized.itemsIds.push(route.resumeProductId);}
+   snapshot.push(serialized);
+  }
+  void storeContinuity(navigationKey,{routes:snapshot,arrivals}).catch(()=>{});
+ },[navigationKey,restoredKey,routes,arrivals,products]);
  const hasOpenShowcase=routes.some(route=>route.kind==='showcase'&&!route.items);
  useEffect(()=>{
   if(!favsHost||!hasOpenShowcase||products.length)return;
@@ -340,11 +395,23 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const line={color:c.mut,fontSize:12},heading={fontSize:15,fontWeight:'400' as const,color:c.ink};
  // Loaded only when the independently guarded provider is available.
  const CardPayment=cardKey&&cardParent?(require('./GeneralCardPayment').GeneralCardPayment as React.ComponentType<CardPaymentProps>):null;
- const openDetails=(product:GeneralProduct,photo=0)=>{push({kind:'detail',product,photo});void loadAddresses();};
+ const openDetails=(product:GeneralProduct,photo=0,initialSku?:string)=>{push({kind:'detail',product,photo,initialSku});void loadAddresses();};
  const prepare=(product:GeneralProduct,photo=0,selection?:PreviewSelection,editing?:GeneralCartItem,quick=false,buy=false)=>{
   const sku=editing?.sku_id??product.skus.find(item=>item.available)?.id??product.skus[0]?.id??'';
   push({kind:'prepare',product,selection:selection??{options:{sku},quantity:editing?.quantity??1,mediaIndex:photo},editing,quick,buy});
   if(!quick)void loadAddresses();
+ };
+ const openExactOffer=async(id:string,skuId:string)=>{const [product]=await readGeneralProductCards(marketId,[id]);if(!product?.skus.some(s=>s.id===skuId)||!active.current)throw Error('GENERAL_ITEM_UNAVAILABLE');openDetails(product,0,skuId);};
+ const addSavedToCart=async(rows:SavedCartSelection[])=>{
+  if(!rows.length||rows.length>100||!active.current)throw Error('GENERAL_INVALID_CART');
+  const fresh=await readGeneralCart(marketId);
+  const changes=rows.map(row=>{if(!saved.products.some(p=>p.skus.some(s=>s.id===row.skuId&&s.available)))throw Error('GENERAL_ITEM_UNAVAILABLE');const old=fresh.find(x=>x.sku_id===row.skuId);return {sku_id:row.skuId,quantity:(old?.quantity??0)+row.quantity,expected_quantity:old?.quantity??0};});
+  if(lock.current||operation.current)throw Error('GENERAL_CART_BUSY');
+  lock.current=true;++cartRevision.current;setBusy(true);
+  try{const result=await addSavedGeneralCart(marketId,changes);if(active.current){setCart(result);invalidate();}}
+  catch(e){const latest=await readGeneralCart(marketId).catch(()=>null);if(!latest||!changes.every(ch=>latest.some(x=>x.sku_id===ch.sku_id&&x.quantity===ch.quantity)))throw e;if(active.current){setCart(latest);invalidate();}}
+  finally{lock.current=false;if(active.current)setBusy(false);}
+  if(active.current)setCartNotice('Selected variants added to cart');
  };
  const quickAdd=(product:GeneralProduct)=>prepare(product,0,undefined,undefined,true);
  const savePrepared=async(selection:PreviewSelection,editing?:GeneralCartItem)=>{
@@ -391,10 +458,10 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  </ScrollView></SafeAreaView>;
  const generalQuickAction=(action:GeneralQuickAction)=>{if(action==='home')goHome();else if(action==='orders')showOrders();else if(action==='saved')showSaved();else if(action==='messages'&&cartHost?.onMessages){setRoutes([]);setArrivals(false);cartHost.onMessages();}else if(onDirectoryAction){setRoutes([]);setArrivals(false);onDirectoryAction(action);}};
  return <GeneralQuickActionContext.Provider value={generalQuickAction}><GeneralCoverMedia marketId={marketId} ownerId={ownerId}>
- {renderFeed(showFeed&&products.length>0?<><GeneralLiveTypographyContext.Provider value={true}>
-  <GeneralProductGrid products={products} marketId={marketId} onProduct={openProduct}/>
+ {renderFeed(showFeed&&visibleProducts.length>0?<><GeneralLiveTypographyContext.Provider value={true}>
+  <GeneralProductGrid products={visibleProducts} marketId={marketId} onProduct={openProduct} onOptions={recommendation.ready?productOptions:undefined}/>
   {more&&busy?<ActivityIndicator color={MAGENTA}/>:null}
- </GeneralLiveTypographyContext.Provider></>:showFavorites&&state.catalogue_enabled?(cards.length?<GeneralLiveTypographyContext.Provider value={true}><GeneralProductGrid products={cards} marketId={marketId} onProduct={product=>openProduct(product,cards)}/></GeneralLiveTypographyContext.Provider>:
+ </GeneralLiveTypographyContext.Provider></>:showFeed&&products.length>0&&recommendation.ready?<PreviewEmpty title="No recommendations to show" message="Restore hidden products to see more recommendations." onAction={showHidden} actionLabel="Hidden products"/>:showFavorites&&state.catalogue_enabled?(cards.length?<GeneralLiveTypographyContext.Provider value={true}><GeneralProductGrid products={cards} marketId={marketId} onProduct={product=>openProduct(product,cards)}/></GeneralLiveTypographyContext.Provider>:
   saved.pending?<ActivityIndicator color={MAGENTA}/>:<PreviewEmpty title={saved.error?'Could not load saved products':'Your saved products'} message={saved.error?'Try loading your saved products again.':'Save a product to find it here.'} onAction={saved.error?saved.retry:undefined} actionLabel="Retry"/>):unavailableFeed)}
  {error&&!currentRoute?<Text accessibilityRole="alert" style={line}>{error}</Text>:null}
  <GeneralLiveTypographyContext.Provider value={true}><Modal visible={!!currentRoute||arrivals} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={hardwareBack}>
@@ -417,15 +484,15 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    <PreviewBackProvider register={registerBack(route.key,visible)}>
     {route.kind==='favShops'||route.kind==='similarShops'?<GeneralFollowedShopsWorkspace relatedShop={route.kind==='similarShops'?route.source:undefined} onSimilarShop={source=>push({kind:'similarShops',source})} marketId={marketId} ownerId={ownerId} active={visible} onBack={close} onShop={product=>toShop(product,'catalog')} onProduct={openDetails} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onQuickAction={generalQuickAction}/>:route.kind==='categories'?<GeneralCategoryBrowser marketId={marketId} ownerId={ownerId} dark={dark} onBack={close} onCart={state.catalogue_enabled?showCart:undefined} onResults={node=>push({kind:'categoryResults',categoryId:node.id,title:categoryName(node,locale)})}/>:
      route.kind==='footprints'?<GeneralFootprints initialTab={route.initialTab} featureChannels={featureChannels} ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} onProduct={openDetails} onShop={product=>toShop(product,'catalog')} onChannel={kind=>push({kind})} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onSave={preferences.ready?preferences.save:undefined} onQuickAction={action=>{if(footprintsHost&&action!=='home'&&action!=='orders'&&action!=='saved')onExit?.();generalQuickAction(action);}}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query="" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
-     route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} products={route.offers?[route.product,...(route.items??products).filter(item=>item.id!==route.product.id)]:route.items??products}
-      marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onSaved={showSaved} onSave={toggleListingSave} onBuy={reviewPurchase} onMessage={messageShop} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}
+     route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} resumeProductId={route.resumeProductId} resumePhoto={route.resumePhoto} onRemember={(id,photo)=>setRoutes(prev=>prev.map(r=>r.key===route.key&&r.kind==='showcase'&&(r.resumeProductId!==id||r.resumePhoto!==photo)?{...r,resumeProductId:id,resumePhoto:photo}:r))} products={route.offers?[route.product,...visibleRecommendations(route.items??products,recommendation.hidden).filter(item=>item.id!==route.product.id)]:visibleRecommendations(route.items??products,recommendation.hidden)}
+      marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onHide={recommendation.ready?product=>hideProduct(product,true):undefined} onHidden={showHidden} onCompare={product=>{const skuId=product.skus.find(s=>s.available)?.id??product.skus[0]?.id;if(skuId)push({kind:'compare',product,skuId});}} onWatch={product=>{const skuId=product.skus.find(s=>s.available)?.id??product.skus[0]?.id;if(skuId)push({kind:'watch',product,skuId});}} onSaved={showSaved} onSave={toggleListingSave} onBuy={reviewPurchase} onMessage={messageShop} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}
       onStore={toShop} onCart={showCart} onHome={goHome} onMore={!route.items&&more&&!busy&&!error?loadMoreProducts:undefined}/>:
      route.kind==='detail'?<GeneralProductPresentation product={route.product} marketId={marketId} active={visible} cartCount={cartCount}
-      initialPhoto={route.photo} preferences={preferences} delivery={delivery} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}} onSaved={showSaved} onOffers={()=>openProduct(route.product)} onPreferenceError={preferenceError} busy={busy}
+      initialPhoto={route.photo} initialSku={route.initialSku} onSelectionRemember={value=>setRoutes(previous=>previous.map(r=>r.key===route.key&&r.kind==='detail'&&(r.photo!==value.mediaIndex||r.initialSku!==value.options.sku)?{...r,photo:value.mediaIndex,initialSku:value.options.sku}:r))} preferences={preferences} delivery={delivery} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}} onSaved={showSaved} onOffers={skuId=>push({kind:'compare',product:route.product,skuId})} onWatch={skuId=>push({kind:'watch',product:route.product,skuId})} onHidden={showHidden} onPreferenceError={preferenceError} busy={busy}
       onBack={close} onStore={pane=>toShop(route.product,pane)} onCart={showCart} onPrepare={selection=>prepare(route.product,selection.mediaIndex,selection)}
       onSave={()=>toggleListingSave(route.product)} onBuy={selection=>reviewPurchase(route.product,selection)} onMessage={()=>messageShop(route.product)}
       onProduct={openDetails} onSearch={query=>push({kind:'search',query})} onHome={goHome}/>:
-     route.kind==='shop'?<GeneralStorefront product={route.product} marketId={marketId} pane={route.pane} active={visible} cartCount={cartCount}
+     route.kind==='shop'?<GeneralStorefront ownerId={ownerId} product={route.product} marketId={marketId} pane={route.pane} active={visible} cartCount={cartCount}
       onBack={close} onProduct={openDetails} onSave={toggleListingSave} onMessage={()=>messageShop(route.product)} onPrepare={quickAdd} onCart={showCart} onHome={goHome} preferences={preferences} onSaved={showSaved} onPreferenceError={preferenceError}/>:
      route.kind==='message'?<GeneralShopConversation product={route.product} marketId={marketId} ownerId={ownerId} dark={dark} visible={visible} onBack={close} onQuickAction={generalQuickAction} onAction={(product,action,selection)=>action==='product'?openDetails(product):action==='options'?prepare(product,selection?.mediaIndex??0,selection):reviewPurchase(product,selection)}/>:
      route.kind==='search'?(route.fromCart?<PreviewCartSearchScreen history={searchHistory} onBack={close}
@@ -435,7 +502,12 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
        onSearch={query=>{onSearch(query);push({kind:'results',query});}}/>):
      route.kind==='results'?<GeneralSearchCatalogue query={route.query} marketId={marketId} active={visible} onBack={close} onProduct={openProduct} excludeId={route.excludeId} visualProductId={route.visualProductId}
       saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
-     route.kind==='saved'?<GeneralSavedCatalogue marketId={marketId} saved={saved} collections={preferences.collections} onBack={close} onProduct={openDetails} onToggleSave={toggleSave}/>:
+     route.kind==='compare'?<GeneralComparisonScreen marketId={marketId} product={route.product} skuId={route.skuId} onBack={close} onOpen={openExactOffer}/>:
+     route.kind==='watch'?<GeneralWatchScreen marketId={marketId} product={route.product} skuId={route.skuId} onBack={close}/>:
+     route.kind==='hidden'?<GeneralHiddenScreen marketId={marketId} ids={recommendation.hidden} products={hiddenCards.products} onBack={close} onRestore={id=>recommendation.change(id,false)}/>:
+     route.kind==='savedManage'?<GeneralSavedManage marketId={marketId} collection={route.collection} products={saved.products.filter(p=>!route.collection||preferences.collections[p.id]?.includes(route.collection))} onBack={close} onAdd={addSavedToCart}
+      onRename={async name=>{await preferences.manageCollection(route.collection,name);setRoutes(prev=>prev.map(r=>r.key===route.key?{...route,collection:name}:r));}} onRemoveCollection={async()=>{await preferences.manageCollection(route.collection,null);setRoutes(prev=>prev.map(r=>r.key===route.key?{...route,collection:''}:r));}}/>:
+     route.kind==='saved'?<GeneralSavedCatalogue ownerId={ownerId} marketId={marketId} saved={saved} collections={preferences.collections} onBack={close} onProduct={openDetails} onToggleSave={toggleSave} onManage={collection=>push({kind:'savedManage',collection})}/>: 
      route.kind==='prepare'?(route.quick?<GeneralQuickCartOptions product={route.product} marketId={marketId} selection={route.selection}
       onBack={close} onSave={savePrepared}/>:<GeneralPurchasePreparation product={route.product} marketId={marketId} selection={route.selection} editing={!!route.editing} purchaseReview={route.buy}
       onBack={close} checkoutAvailable delivery={delivery} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}}

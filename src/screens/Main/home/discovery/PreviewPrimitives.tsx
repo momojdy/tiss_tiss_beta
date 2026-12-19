@@ -60,9 +60,10 @@ type ShoppingTileProduct=Pick<PreviewProduct,'id'|'title'|'sellerName'|'images'|
   savingsLabel?:string;
 };
 
-export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false, sampleMediaIndex = 0, cover}: {
+export function PreviewProductTile({product, onPress, onLongPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false, sampleMediaIndex = 0, cover}: {
   product: PreviewProduct|ShoppingTileProduct;
   onPress: () => void;
+  onLongPress?: () => void;
   onDiscover?: () => void;
   saved?: boolean;
   onSave?: () => void;
@@ -79,7 +80,7 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
   const imageStyle=cardBackgroundColor ? (Platform.OS==='web'?styles.backedTileImage:styles.nativeBackedTileImage) : {width:'100%' as const,aspectRatio:product.imageRatio};
   return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: dark ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${label}, ${product.sellerName}`}
-      testID={`${listing?'general':'preview'}-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
+      testID={`${listing?'general':'preview'}-product-${product.id}`} onPress={onPress} onLongPress={onLongPress} accessibilityActions={onLongPress?[{name:"longpress",label:"Product options"}]:undefined} onAccessibilityAction={onLongPress?event=>{if(event.nativeEvent.actionName==="longpress")onLongPress();}:undefined} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
       <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? ('color' in product?product.color:colors.soft)}, cardBackgroundColor && {aspectRatio: product.imageRatio}, cardBackgroundColor && Platform.OS!=='web' && styles.nativeBackedTile]}>
         {cover?cover(product.id,imageStyle):photo?<PreviewImage source={photo} style={imageStyle} showSkeleton={showSkeleton} />:<View style={[imageStyle,styles.imageSkeleton]}/>}
         {'live' in product && product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>

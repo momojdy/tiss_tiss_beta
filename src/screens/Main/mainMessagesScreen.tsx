@@ -992,7 +992,7 @@ function PersonMomentsGrid({moments,styles:s,actions}:{moments:readonly ContactM
     {actions?.(moment.id)}
    </View>)}
   </View>)}
-  {playing?.video_url?<MomentVideoModal uri={playing.video_url} caption={playing.body} signature={playing.creator_signature} close={()=>setPlaying(undefined)}/>:null}
+  {playing?.video_url?<MomentVideoModal momentId={playing.id} uri={playing.video_url} caption={playing.body} signature={playing.creator_signature} close={()=>setPlaying(undefined)}/>:null}
  </View>;
 }
 

@@ -30,7 +30,9 @@ import {createHomeSearchPhotoPicker} from '../../lib/homeSearchPhotoPicker';
 import type {ImagePickerAsset} from 'expo-image-picker';
 import {LiveSearchReadCache} from '../../lib/liveSearchReadCache';
 import { HomeSearchEntry } from './home/HomeSearchEntry';
-import type {GeneralProduct} from '../../lib/generalCommerce';
+import {readGeneralProductCards,browseGeneralStorefront,type GeneralProduct} from '../../lib/generalCommerce';
+import type {GeneralLink} from '../../lib/generalShare';
+import {continuityKey,loadContinuity,storeContinuity} from '../../lib/shopperContinuity';
 import { useHomeSearchPhotos,type SearchPhoto } from '../../lib/homeSearchEntry';
 import { HomeSearchResults,type SearchResultsPreferences } from './home/HomeSearchResults';
 import { SearchBar } from './home/SearchBar';
@@ -67,7 +69,7 @@ import {PreviewReturnTopButton} from './home/discovery/PreviewReturnTopButton';
 import {ProfilePreviewProvider} from './profilePreview/ProfilePreviewContext';
 import {wishRecognition,WISH_ME} from './home/discovery/previewWishlistModel';
 export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicators:WantissDockIndicators;onPressBrowsingHistory?:()=>void};
-export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,onFootprintsFeatureLaunch,resumeFootprints,onFootprintsResumed,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void;onFootprintsFeatureLaunch?:(feature:FootprintFeature)=>void;resumeFootprints?:boolean;onFootprintsResumed?:()=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
+export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,onFootprintsFeatureLaunch,resumeFootprints,onFootprintsResumed,generalLink,onGeneralLinkHandled,}:{generalLink?:GeneralLink;onGeneralLinkHandled?:()=>void;renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void;onFootprintsFeatureLaunch?:(feature:FootprintFeature)=>void;resumeFootprints?:boolean;onFootprintsResumed?:()=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
   const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies?()=>{recordDirectoryLaunch('goodies');openGoodies();}:undefined);
@@ -126,6 +128,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';initialAsset?:ImagePickerAsset;initialPhoto?:string}>();
   const [searchEntry,setSearchEntry]=useState<{scope:string;query:string}>();
   const [search,setSearch]=useState<{scope:string;query:string;guide?:boolean;preferences?:SearchResultsPreferences}>();
+  const latestSearch=useRef(search);latestSearch.current=search;
   const editingSearch=useRef<typeof search>(undefined);
   const generalFeedPager=useRef<(()=>void)|null>(null);
   const searchReturn=useRef<{scope:string;entry?:{scope:string;query:string};result?:{scope:string;query:string;guide?:boolean;preferences?:SearchResultsPreferences}}|undefined>(undefined);
@@ -145,6 +148,35 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const liveSearchCache=useMemo(()=>new LiveSearchReadCache(),[searchScope,searchOwner]);
   const [photoPicker]=useState(()=>createHomeSearchPhotoPicker(Platform.OS==='web'));
   const showingMe=!!renderMe;
+  type Resume={channel:HomeChannelId;query?:string;entry?:string;guide?:boolean;preferences?:SearchResultsPreferences;returnQuery?:string;returnEntry?:string;returnGuide?:boolean;returnPreferences?:SearchResultsPreferences};
+  const resumeKey=addressBookOwner&&marketId&&!preview.enabled?continuityKey(addressBookOwner,marketId,'home-navigation'):undefined;
+  const [resumeReady,setResumeReady]=useState<string>();
+  const linkRef=useRef(generalLink);linkRef.current=generalLink;
+  const handledLink=useRef(onGeneralLinkHandled);handledLink.current=onGeneralLinkHandled;
+  React.useEffect(()=>{if(!resumeKey||showingMe)return;let alive=true;
+    void loadContinuity<Resume>(resumeKey).then(saved=>{if(!alive)return;
+      if(saved&&!linkRef.current){
+        if(visibleHomeChannels(order).some(row=>row.id===saved.channel))setChannelSelection(previous=>selectHomeChannel(previous,scope,saved.channel,order));
+        if(typeof saved.query==='string'&&saved.query.length<=200){setSearchEntry({scope:searchScope,query:''});setSearch({scope:searchScope,query:saved.query,guide:saved.guide,preferences:saved.preferences});}
+        else if(typeof saved.entry==='string'&&saved.entry.length<=200)setSearchEntry({scope:searchScope,query:saved.entry});
+        if(typeof saved.returnQuery==='string'&&saved.returnQuery.length<=200||typeof saved.returnEntry==='string'&&saved.returnEntry.length<=200)
+          searchReturn.current={scope:searchScope,entry:typeof saved.returnEntry==='string'?{scope:searchScope,query:saved.returnEntry}:undefined,result:typeof saved.returnQuery==='string'?{scope:searchScope,query:saved.returnQuery,guide:saved.returnGuide,preferences:saved.returnPreferences}:undefined};
+      }setResumeReady(resumeKey);
+    });return()=>{alive=false;};
+  },[resumeKey,showingMe]);
+  React.useEffect(()=>{if(!resumeKey||resumeReady!==resumeKey||showingMe)return;
+    const prior=searchReturn.current?.scope===searchScope?searchReturn.current:undefined;
+    void storeContinuity(resumeKey,{channel,query:search?.scope===searchScope?search.query:undefined,entry:searchEntry?.scope===searchScope?searchEntry.query:undefined,guide:search?.guide,preferences:search?.preferences,returnQuery:prior?.result?.query,returnEntry:prior?.entry?.query,returnGuide:prior?.result?.guide,returnPreferences:prior?.result?.preferences}).catch(()=>{});
+  },[resumeKey,resumeReady,channel,search,searchEntry,showingMe,generalRequest]);
+  React.useEffect(()=>{
+    if(!generalLink||showingMe||offline||!marketId||!addressBookOwner||preview.enabled)return;const controller=new AbortController();
+    const link=generalLink;
+    void (link.kind==='product'?readGeneralProductCards(marketId,[link.id],controller.signal):browseGeneralStorefront(marketId,link.id,0,1,controller.signal)).then(rows=>{
+      if(controller.signal.aborted)return;const [product]=rows;if(!product){Alert.alert('Listing unavailable','This listing or shop is not available in your shopping country.');handledLink.current?.();return;}
+      setSearch(undefined);setSearchEntry(undefined);setCapture(undefined);openGeneral({kind:link.kind==='product'?'directProduct':'shop',product});handledLink.current?.();
+    }).catch(()=>{if(!controller.signal.aborted){Alert.alert('Could not open listing','Please try opening the link again.');handledLink.current?.();}});
+    return()=>controller.abort();
+  },[generalLink?.kind,generalLink?.id,showingMe,offline,marketId,addressBookOwner,preview.enabled]);
   useLayoutEffect(()=>{if(!showingMe||offline||meFootprintScope!==searchScope)setMeFootprintScope(undefined);},[showingMe,offline,searchScope,meFootprintScope]);
   useLayoutEffect(()=>{
     if(!resumeFootprints||!showingMe)return;
@@ -173,7 +205,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const closeSearchFlow=()=>{editingSearch.current=undefined;setSearch(undefined);setCapture(undefined);setSearchEntry(undefined);};
   const searchProduct=(product:GeneralProduct,kind:'product'|'shop'='product')=>{
     if(!addressBookOwner||!marketId){Alert.alert('General shopping','Choose a shopping country and sign in to continue.');return;}
-    searchReturn.current=entryActive||resultsActive?{scope:searchScope,entry:entryActive?searchEntry:undefined,result:resultsActive?search:undefined}:undefined;
+    searchReturn.current=entryActive||resultsActive?{scope:searchScope,entry:entryActive?searchEntry:undefined,result:resultsActive?latestSearch.current:undefined}:undefined;
     closeSearchFlow();clearTimeout(searchTransition.current);
     // Do not present a second native modal while the first one is dismissing.
     searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneral({kind,product},true);},Platform.OS==='ios'?400:100);
@@ -280,7 +312,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&!preview.enabled&&!liveFollowingActive?<HomePreviewModeBar model={preview}/>:null}
     </View>
     <View testID="home-feed-under-search" style={{flex:followingActive||liveFollowingActive?0:1,minHeight:0,marginTop:-searchOverlap}}>
-    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} pull={!preview.enabled&&channel==='forYou'?{enabled:!offline&&!directoryOpen&&!scrollLocked&&!entryActive&&!resultsActive&&!captureActive&&!marketEntryOpen&&!unavailableShortcut&&!entryGate.entry&&shortcut.state!=='loading'&&!!marketId&&!!goodiesEntryOwner&&!!goodiesEntryScope,refreshing:homeRefreshing,onAction:onHomePull,motion:homePullMotion,externalCurtain:true}:undefined} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
+    <HomeChannelScrollView persistKey={addressBookOwner&&marketId&&!preview.enabled?continuityKey(addressBookOwner,marketId,'home-offsets'):undefined} scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} pull={!preview.enabled&&channel==='forYou'?{enabled:!offline&&!directoryOpen&&!scrollLocked&&!entryActive&&!resultsActive&&!captureActive&&!marketEntryOpen&&!unavailableShortcut&&!entryGate.entry&&shortcut.state!=='loading'&&!!marketId&&!!goodiesEntryOwner&&!!goodiesEntryScope,refreshing:homeRefreshing,onAction:onHomePull,motion:homePullMotion,externalCurtain:true}:undefined} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
       teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser dark={dark} p={p} copy={home.copy}/>}
@@ -340,7 +372,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
      {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.initialAsset?'selected':'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}
       initialAsset={capture.initialAsset} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}
       onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
-      resultsActive&&search?<HomeSearchResults readCache={liveSearchCache} key={searchScope+':'+search.query} embedded preferences={search.preferences} onPreferencesChange={preferences=>setSearch(previous=>previous?{...previous,preferences}:previous)} guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}
+      resultsActive&&search?<HomeSearchResults readCache={liveSearchCache} key={searchScope+':'+search.query} embedded preferences={search.preferences} onPreferencesChange={preferences=>{if(latestSearch.current)latestSearch.current={...latestSearch.current,preferences};setSearch(previous=>previous?{...previous,preferences}:previous);}} guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}
        offline={offline} scope={scope} onMenuUniversal={onDirectoryAction?action=>{closeSearchFlow();onDirectoryAction(action);}:undefined} onMenuHome={()=>{closeSearchFlow();returnToMain();}} onMenuMessages={onMessagesPress?()=>{closeSearchFlow();onMessagesPress();}:undefined} onMenuMe={onMePress?()=>{closeSearchFlow();onMePress();}:undefined} onMenuCart={openGeneralCart?()=>{closeSearchFlow();clearTimeout(searchTransition.current);searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneralCart();},Platform.OS==='ios'?400:100);}:undefined} onMenuOrders={addressBookOwner&&!offline?()=>{closeSearchFlow();clearTimeout(searchTransition.current);searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneral({kind:'orders'});},Platform.OS==='ios'?400:100);}:undefined} onClose={closeSearch} onEditSearch={editSearch} onOpen={searchGoodies} onOpenStayz={searchStayz}
        onOpenGeneral={addressBookOwner?searchProduct:undefined} onOpenGeneralShop={addressBookOwner?product=>searchProduct(product,'shop'):undefined}/>:
       entryActive&&searchEntry?<HomeSearchEntry readCache={liveSearchCache} key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}

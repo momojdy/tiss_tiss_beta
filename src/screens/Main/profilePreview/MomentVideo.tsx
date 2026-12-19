@@ -1,4 +1,5 @@
-import { createElement } from 'react';
+import {rememberCurrentVideoFootprint} from '../../../lib/searchFootprint';
+import { createElement,useEffect } from 'react';
 import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
@@ -11,9 +12,10 @@ export function momentVideoDuration(ms: unknown) {
   return typeof ms === 'number' && Number.isFinite(ms) && ms > 0 && ms <= 45000 ? Math.ceil(ms) : null;
 }
 
-export function MomentVideoModal({ uri, caption, signature, close }: {
-  uri: string; caption: string; signature?: string | null; close: () => void;
+export function MomentVideoModal({ uri, caption, signature, close,momentId }: {
+  uri: string; caption: string;momentId?:string; signature?: string | null; close: () => void;
 }) {
+  useEffect(()=>{if(momentId&&uri)void rememberCurrentVideoFootprint(momentId).catch(()=>{});},[momentId,uri]);
   const { dark } = useMainAppearance();
   const { t } = useWantissLanguage();
   const c = palette(dark);

@@ -59,7 +59,8 @@ const footprintDensity=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/
 const channelHubNavigation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_CHANNEL_HUB_NAVIGATION.json'),'utf8'));
 const footprintFeatureChannels=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_FEATURE_CHANNELS.json'),'utf8'));
 const correctedPullRefresh=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_REFRESH_CORRECTION.json'),'utf8'));
-function restoreCorrectedPullRefresh(file,source){return reverseEdits(file,source,correctedPullRefresh.files[file],'Owner-authorized pull refresh correction');}
+const shopperContinuity=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SHOPPER_CONTINUITY.json'),'utf8'));
+function restoreCorrectedPullRefresh(file,source){source=reverseEdits(file,source,shopperContinuity.files[file],'Owner-authorized shopper functional continuity');return reverseEdits(file,source,correctedPullRefresh.files[file],'Owner-authorized pull refresh correction');}
 function restoreChannelHubNavigation(file,source){
  source=restoreCorrectedPullRefresh(file,source);
  source=reverseEdits(file,source,footprintFeatureChannels.files[file],'Owner-authorized Footprints feature Channels navigation');

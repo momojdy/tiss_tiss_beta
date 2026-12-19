@@ -1,3 +1,9 @@
+import {continuityKey,useContinuityValue,loadContinuity,storeContinuity} from '../../../lib/shopperContinuity';
+import {readVideoFootprintLabels,openVideoFootprint} from '../profilePreview/contactMoments';
+import {MomentVideoModal} from '../profilePreview/MomentVideo';
+import {useShoppingGuideCopy} from './HomeShoppingGuide';
+import {guideShareText} from '../../../lib/shoppingGuideContent';
+import {rememberArticleFootprint} from '../../../lib/searchFootprint';
 import React,{useCallback,useEffect,useMemo,useRef,useLayoutEffect,useState} from 'react';
 import {ActivityIndicator,Alert,FlatList,Linking,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -70,8 +76,13 @@ function Cover({product,marketId,background,muted}:{product:GeneralProduct;marke
 export function GeneralFootprints(props:Props){
  const {ownerId,marketId,dark,active,onBack,onProduct,onShop,onChannel,onSimilar,onSave,onQuickAction}=props;
  const {locale}=useWantissLanguage(),insets=useSafeAreaInsets(),{width,fontScale}=useWindowDimensions();
- const [kind,setKind]=useState<FootprintKind>(props.initialTab??'products'),[entries,setEntries]=useState<Partial<Record<FootprintKind,Entry[]>>>({}),[history,setHistory]=useState<Footprint[]>([]),[error,setError]=useState(false),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);
+ const tabPreference=useContinuityValue<FootprintKind>(props.initialTab?undefined:continuityKey(ownerId,marketId,'footprints-tab'),props.initialTab??'products',(value):value is FootprintKind=>FOOTPRINT_KINDS.includes(value as FootprintKind));
+ const kind=tabPreference.value,setKind=tabPreference.set;
+ const [entries,setEntries]=useState<Partial<Record<FootprintKind,Entry[]>>>({}),[history,setHistory]=useState<Footprint[]>([]),[error,setError]=useState(false),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);
  const [managing,setManaging]=useState(false),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[searching,setSearching]=useState(false),[query,setQuery]=useState(''),[calendar,setCalendar]=useState(false),[day,setDay]=useState<string>(),[month,setMonth]=useState(()=>monthStart(new Date())),[menu,setMenu]=useState(false);
+ const guideCopy=useShoppingGuideCopy();const [openedGuide,setOpenedGuide]=useState<string>();const [playing,setPlaying]=useState<Awaited<ReturnType<typeof openVideoFootprint>>>();
+ const list=useRef<FlatList<Row>>(null),scrollKey=continuityKey(ownerId,marketId,'footprints-offset-'+kind),restoreScroll=useRef(0),listHeight=useRef(0);
+ useEffect(()=>{let alive=true;restoreScroll.current=0;void loadContinuity<number>(scrollKey).then(y=>{if(alive&&typeof y==='number'&&Number.isFinite(y)&&y>=0){restoreScroll.current=y;if(listHeight.current>0)list.current?.scrollToOffset({offset:y,animated:false});}});return()=>{alive=false;};},[scrollKey]);
  const featureChannels=props.featureChannels;
  const channelActive=active&&kind==='channels'&&!!featureChannels;
  const channelScope=channelActive?featureChannels?.scope:undefined;
@@ -120,6 +131,11 @@ export function GeneralFootprints(props:Props){
      const feature=footprintFeature(entry.id);
      return isChannel(entry.id)?[{entry,products:[],label:channelNames[entry.id]}]:feature?[{entry,products:[],label:featureLabel(feature)}]:[];
     });
+   }else if(kind==='articles'){
+    found=filtered.filter(entry=>entry.id.startsWith('guide:')).map(entry=>({entry,products:[],label:entry.id.slice(6)}));
+   }else if(kind==='videos'){
+    const videos=filtered.filter(entry=>entry.id.startsWith('moment:'));const labels=await readVideoFootprintLabels(videos.map(entry=>entry.id.slice(7)));
+    found=videos.flatMap(entry=>{const label=labels.get(entry.id.slice(7));return label?[{entry,products:[],label}]:[];});
    }else if(kind==='live'){
     // Do not persist a signed stream URL or display an unvalidated seller identity.
     found=filtered.map(entry=>({entry,products:[],label:'Previously watched broadcast'}));
@@ -129,8 +145,9 @@ export function GeneralFootprints(props:Props){
   return()=>{alive=false;controller.abort();clearTimeout(timer);};
  },[ownerId,marketId,kind,active,attempt]);
  const closeLayer=useCallback(()=>{
+  if(openedGuide){setOpenedGuide(undefined);return true;}if(playing){setPlaying(undefined);return true;}
   if(menu){setMenu(false);return true;}if(calendar){setCalendar(false);return true;}if(searching){setSearching(false);setQuery('');return true;}if(managing){if(!busy){setManaging(false);setSelected([]);}return true;}return false;
- },[menu,calendar,searching,managing,busy]);
+ },[menu,calendar,searching,managing,busy,openedGuide,playing]);
  usePreviewOverlayBack(closeLayer);
  const switchTab=(next:FootprintKind)=>{if(busy||next===kind)return;if(kind==='channels'){pendingFeature.current=null;featureGate.close();goodiesGate.close();}setKind(next);setSelected([]);setManaging(false);setQuery('');setSearching(false);setCalendar(false);setDay(undefined);setError(false);setLoading(true);};
  const dates=useMemo(()=>new Set(history.filter(x=>x.kind===kind&&x.viewedAt!==null).map(x=>footprintDay(x.viewedAt))),[history,kind]);
@@ -151,7 +168,7 @@ export function GeneralFootprints(props:Props){
  },[visible,kind]);
  const selection=new Set(selected),visibleIds=visible.map(x=>x.entry.id),all=visibleIds.length>0&&visibleIds.every(id=>selection.has(id));
  const toggle=(ids:string[])=>{if(busy||loading)return;setSelected(previous=>{const next=new Set(previous),remove=ids.every(id=>next.has(id));ids.forEach(id=>remove?next.delete(id):next.add(id));return [...next];});};
- const deleteSelected=(ids?:readonly string[])=>Alert.alert(ids?'Remove selected footprints?':'Clear this history?','This removes browsing history on this device only.',[{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>{
+ const deleteSelected=(ids?:readonly string[])=>Alert.alert(ids?'Remove selected footprints?':'Clear this history?','This removes browsing history from your account when synchronized.',[{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>{
   setBusy(true);void removeFootprints(ownerId,marketId,kind,ids).then(()=>{setSelected([]);setEntries(prev=>({...prev,[kind]:(prev[kind]??[]).filter(x=>ids&&!ids.includes(x.entry.id))}));setHistory(prev=>prev.filter(x=>x.kind!==kind||(ids&&!ids.includes(x.id))));retry();}).catch(()=>Alert.alert('Footprints','Could not remove history. Try again.')).finally(()=>setBusy(false));
  }}]);
  const open=(item:Entry)=>{
@@ -167,6 +184,8 @@ export function GeneralFootprints(props:Props){
    const entry=shortcutByLabel(featureLabel(feature));
    if(entry&&entry.feature===feature){pendingFeature.current=feature;void featureGate.press(entry,()=>{if(pendingFeature.current===feature)featureChannels.onLaunch(feature);});}
   }
+  else if(item.entry.kind==='articles'){setOpenedGuide(item.label);void rememberArticleFootprint(ownerId,marketId,item.label);}
+  else if(item.entry.kind==='videos'){setBusy(true);void openVideoFootprint(item.entry.id.slice(7)).then(setPlaying).catch(()=>Alert.alert('Video unavailable','The video may have been removed or its visibility changed.')).finally(()=>setBusy(false));}
   else if(item.entry.kind==='live'&&!busy){
    setBusy(true);void watchFavsStream(marketId,item.entry.id).then(url=>{if(!isFavsStreamUrl(url))throw Error('Invalid stream');return Linking.openURL(url);}).then(()=>rememberLiveFootprint(ownerId,marketId,item.entry.id)).then(retry).catch(()=>Alert.alert('Broadcast unavailable','This broadcast may have ended.')).finally(()=>setBusy(false));
   }
@@ -258,7 +277,7 @@ export function GeneralFootprints(props:Props){
   {channelActive&&featureLaunching&&<ActivityIndicator accessibilityLabel="Opening channel" color={accent} size="small" style={{paddingVertical:5}}/>}
   {error&&<View style={{paddingHorizontal:16,paddingVertical:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:soft}}><Text style={{...label,flex:1}}>Could not refresh footprints.</Text><Pressable accessibilityRole="button" onPress={retry} hitSlop={6}><Text style={{...label,color:accent}}>Retry</Text></Pressable></View>}
   <View style={{flex:1}}>
-   <FlatList key={kind} data={rows} keyExtractor={item=>item.key} renderItem={renderItem} contentContainerStyle={{flexGrow:1,paddingBottom:10}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} refreshing={loading&&!!entries[kind]&&kind!=='shops'} onRefresh={retry} initialNumToRender={8} windowSize={7} ListFooterComponent={loading&&rows.length>0?<ActivityIndicator style={{padding:12}} size="small" color={accent}/>:null} ListEmptyComponent={loading?skeleton:<View style={{alignItems:'center',paddingHorizontal:28,paddingTop:Math.max(70,Math.min(130,width*.3)),gap:9}}><View style={{width:43,height:43,borderRadius:22,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}><FootIcon name="history" size={23} color={accent}/></View><Text style={{...ts,fontSize:13,color:muted,textAlign:'center'}}>{error?'History could not load':query||day?'No matching footprints':kind==='articles'||kind==='videos'?'No media history is available yet':'No footprints yet'}</Text>{!error&&!query&&!day&&(kind==='articles'||kind==='videos')&&<Text style={{...label,color:muted,textAlign:'center'}}>Wantiss does not currently record visits for this media type.</Text>}</View>}/>
+   <FlatList key={kind} ref={list} onContentSizeChange={(_w,h)=>{listHeight.current=h;if(restoreScroll.current>0&&rows.length)list.current?.scrollToOffset({offset:restoreScroll.current,animated:false});}} onScrollBeginDrag={()=>{restoreScroll.current=0;}} onScrollEndDrag={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} onMomentumScrollEnd={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} data={rows} keyExtractor={item=>item.key} renderItem={renderItem} contentContainerStyle={{flexGrow:1,paddingBottom:10}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} refreshing={loading&&!!entries[kind]&&kind!=='shops'} onRefresh={retry} initialNumToRender={8} windowSize={7} ListFooterComponent={loading&&rows.length>0?<ActivityIndicator style={{padding:12}} size="small" color={accent}/>:null} ListEmptyComponent={loading?skeleton:<View style={{alignItems:'center',paddingHorizontal:28,paddingTop:Math.max(70,Math.min(130,width*.3)),gap:9}}><View style={{width:43,height:43,borderRadius:22,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}><FootIcon name="history" size={23} color={accent}/></View><Text style={{...ts,fontSize:13,color:muted,textAlign:'center'}}>{error?'History could not load':query||day?'No matching footprints':kind==='articles'||kind==='videos'?'No media history is available yet':'No footprints yet'}</Text>{!error&&!query&&!day&&(kind==='articles'||kind==='videos')&&<Text style={{...label,color:muted,textAlign:'center'}}>Opened shopping guides and Moment videos appear here when available.</Text>}</View>}/>
    {calendar&&<View testID="footprints-calendar-overlay" style={{position:'absolute',top:0,bottom:0,left:0,right:0,zIndex:4}}>
     <Pressable accessibilityRole="button" accessibilityLabel="Close calendar" onPress={closeCalendar} style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'rgba(30,20,25,0.28)'}}/>
     <View accessibilityViewIsModal style={{backgroundColor:bg,borderBottomLeftRadius:12,borderBottomRightRadius:12,paddingHorizontal:12,paddingTop:3,paddingBottom:9}}>
@@ -276,6 +295,8 @@ export function GeneralFootprints(props:Props){
    {kind==='products'&&onSave&&<Pressable accessibilityRole="button" disabled={!canSave} onPress={save} style={{flex:1,minHeight:40,borderRadius:7,backgroundColor:neutral,alignItems:'center',justifyContent:'center',opacity:canSave?1:.6}}><Text style={{...ts,fontSize:13}}>Save</Text></Pressable>}
    <Pressable accessibilityRole="button" disabled={!canDelete} onPress={()=>deleteSelected(selected)} style={{flex:1,minHeight:40,borderRadius:7,backgroundColor:soft,alignItems:'center',justifyContent:'center',opacity:canDelete?1:.65}}><Text style={{...ts,fontSize:13,color:accent}}>Delete</Text></Pressable>
   </View>}
+  {openedGuide&&<View style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:bg,zIndex:9}}><View style={{height:100,paddingBottom:5,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:.5,borderColor:line}}>{icon('back','Back to Footprints',()=>setOpenedGuide(undefined))}<Text style={{...ts,fontSize:16,height:42,textAlignVertical:'center',paddingTop:10,flex:1}} numberOfLines={1}>{openedGuide}</Text></View><ScrollView contentContainerStyle={{padding:16}}><Text style={{...ts,fontSize:14,lineHeight:22}}>{guideShareText(guideCopy,openedGuide)}</Text></ScrollView></View>}
+  {playing&&<MomentVideoModal momentId={playing.id} uri={playing.uri} caption={playing.caption} signature={playing.signature} close={()=>{setPlaying(undefined);retry();}}/>}
   {menu&&<GeneralSignatureMenu testPrefix="footprints" close={()=>setMenu(false)} onAction={action=>{setMenu(false);onQuickAction(action);}}/>}
  </View>;
 }

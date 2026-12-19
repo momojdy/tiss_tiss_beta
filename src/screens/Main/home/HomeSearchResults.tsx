@@ -28,7 +28,8 @@ import {useSearchExposure} from './useSearchExposure';
 import type {LiveSearchReadCache} from '../../../lib/liveSearchReadCache';
 
 export type GuideMode='closed'|'preview'|'expanded';
-export type SearchResultsPreferences={kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;browseColumns?:2|3;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};
+import {rememberArticleFootprint} from '../../../lib/searchFootprint';
+export type SearchResultsPreferences={scrollOffset?:number;kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;browseColumns?:2|3;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};
 type Props={readCache?:LiveSearchReadCache;onMenuUniversal?:(action:GeneralQuickAction)=>void;onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const defaultList=(mode:MarketSearchTab)=>mode==='content';
@@ -48,6 +49,8 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const guideJourney=preferences?.guideJourney??(guide||!!preferences?.refinement);
   const scroll=useRef<ScrollView>(null),sticky=useRef<View>(null);
   const guideHeight=useRef(0);
+  const position=useRef(Math.max(0,preferences?.scrollOffset??0)),restoreOffset=useRef(position.current),viewport=useRef(0),contentHeight=useRef(0);
+  useEffect(()=>{if(guideMode==='expanded'&&owner&&marketId)void rememberArticleFootprint(owner,marketId,query);},[guideMode,owner,marketId,query]);
   const [panel,setPanel]=useState<'results'|'feedback'|'share'|'menu'|'saved'|'support'|'report'|'footprint'>(preferences?.savedOpen?'saved':'results');
   const [helpful,setHelpful]=useState<boolean|undefined>();
   const [feedbackSession,setFeedbackSession]=useState<string|undefined>();
@@ -60,7 +63,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const [saved,setSaved]=useState<{key:string;rows:GeneralProduct[];error?:boolean}>();
   useEffect(()=>{if((panel!=='saved'&&panel!=='footprint')||!owner||!marketId||offline)return;let active=true;const timer=setTimeout(()=>{if(active){active=false;setSaved({key:savedKey,rows:[],error:true});}},8500);void (panel==='footprint'?readSearchFootprint(owner,marketId):readGeneralPreferences(marketId).then(value=>value.saved)).then(ids=>readGeneralProductCards(marketId,ids)).then(rows=>{if(active)setSaved({key:savedKey,rows});}).catch(()=>{if(active)setSaved({key:savedKey,rows:[],error:true});}).finally(()=>clearTimeout(timer));return()=>{active=false;clearTimeout(timer);};},[panel,owner,marketId,offline,savedKey]);
 
-  const openProduct=(p:GeneralProduct)=>{if(owner&&marketId&&onOpenGeneral)void rememberSearchProduct(owner,marketId,p.id);onOpenGeneral?.(p);};
+  const openProduct=(p:GeneralProduct)=>{savePreferences({scrollOffset:position.current});if(owner&&marketId&&onOpenGeneral)void rememberSearchProduct(owner,marketId,p.id);onOpenGeneral?.(p);};
   const filtered=filters.sort!=='relevance'||!!filters.color||!!filters.category||filters.stock||filters.recent||!!filters.deals||!!filters.currency||Object.keys(filters.attributes??{}).length>0;
   const {dark}=useMainAppearance();
   const tint=dark?MAIN_DARK.accent:MAGENTA;
@@ -107,7 +110,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const showGeneral=!!generalResult?.rows.length;
   const exposure=useSearchExposure(marketId,generalResult?.sessionId,panel==='results'&&!filterPanel&&!offline,scroll,sticky);
   const openResultProduct=(p:GeneralProduct)=>{exposure.click(p.id);openProduct(p);};
-  const openResultShop=onOpenGeneralShop?(p:GeneralProduct)=>{exposure.click(p.id);onOpenGeneralShop(p);}:undefined;
+  const openResultShop=onOpenGeneralShop?(p:GeneralProduct)=>{exposure.click(p.id);savePreferences({scrollOffset:position.current});onOpenGeneralShop(p);}:undefined;
   const [shopExamples,setShopExamples]=useState<{key:string;rows:ShopSearchPreviews}>();
   useEffect(()=>{
    if(kind!=='merchant'||!marketId||!generalResult?.rows.length||offline)return;
@@ -211,23 +214,23 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
     return()=>{controller.abort();clearTimeout(timer);};
   },[emptyCatalogue,hasChangedFilters,key,marketId,effectiveQuery,tab]);
   const message=offline?g.offline:!marketId?g.market:noMatches?(generalResult?.error?words.unavailable:generalEnabled?g.noResults:state==='error'||state==='unavailable'?g.unavailable:g.noResults):'';
-  const savePreferences=(next:Partial<SearchResultsPreferences>)=>onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,savedOpen:panel==='saved',...next});
+  const savePreferences=(next:Partial<SearchResultsPreferences>)=>onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,savedOpen:panel==='saved',scrollOffset:position.current,...next});
   const changeGuide=(mode:GuideMode)=>{
-    setGuideMode(mode);scroll.current?.scrollTo({y:0,animated:false});onGuideChange?.(mode!=='closed');savePreferences({guideMode:mode,guideJourney});
+    position.current=0;restoreOffset.current=0;setGuideMode(mode);scroll.current?.scrollTo({y:0,animated:false});onGuideChange?.(mode!=='closed');savePreferences({guideMode:mode,guideJourney});
   };
   const refine=(value:string|undefined)=>{
     setRefinement(value);setKind('product');setTab('products');setList(false);setFilters(DEFAULT_MARKET_FILTERS);
     savePreferences({refinement:value,kind:'product',tab:'products',filters:DEFAULT_MARKET_FILTERS,list:false,guideMode,guideJourney:true});
     scroll.current?.scrollTo({y:guideHeight.current,animated:true});
   };
-  const updateFilters=(value:MarketSearchFilters)=>{setFilterPanel(undefined);const next=tab==='recent'?{...value,recent:true}:value;setFilters(next);savePreferences({filters:next});scroll.current?.scrollTo({y:guideHeight.current,animated:false});};
+  const updateFilters=(value:MarketSearchFilters)=>{position.current=guideHeight.current;restoreOffset.current=0;setFilterPanel(undefined);const next=tab==='recent'?{...value,recent:true}:value;setFilters(next);savePreferences({filters:next});scroll.current?.scrollTo({y:guideHeight.current,animated:false});};
   const chooseMode=(nextTab:MarketSearchTab)=>{
     if(nextTab===tab)return;
     const value=nextTab==='all'?undefined:nextTab==='shops'?'merchant':'product';
     const next=defaultTabFilters(nextTab);
     layouts.current[tab]=list;
     const nextList=nextTab==='browse'?false:layouts.current[nextTab]??defaultList(nextTab);
-    setFilterPanel(undefined);setTab(nextTab);setKind(value);setFilters(next);setList(nextList);savePreferences({kind:value,tab:nextTab,filters:next,list:nextList});
+    position.current=0;restoreOffset.current=0;setFilterPanel(undefined);setTab(nextTab);setKind(value);setFilters(next);setList(nextList);savePreferences({kind:value,tab:nextTab,filters:next,list:nextList});
     scroll.current?.scrollTo({y:0,animated:false});
   };
   // Only advertise the New Arrivals route when the current real catalogue page
@@ -266,7 +269,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
         </View>
         <Pressable testID="wantiss-search-quick-menu" accessibilityRole="button" accessibilityLabel={words.menu} onPress={()=>setPanel('menu')} hitSlop={5} style={{width:42,height:36,flexDirection:'row',gap:3,justifyContent:'center',alignItems:'center'}}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:dark?MAIN_DARK.ink:'#29232A'}}/>)}</Pressable>
       </View>
-      <ScrollView ref={scroll} testID="home-search-results-scroll" contentContainerStyle={{paddingBottom:55}} stickyHeaderIndices={[1]} scrollEventThrottle={16} onScroll={event=>{const n=event.nativeEvent;exposure.schedule(n.contentOffset.y/Math.max(1,n.contentSize.height-n.layoutMeasurement.height));if(!generalResult?.error&&nearShoppingEnd(n))loadMoreGeneral();}}>
+      <ScrollView ref={scroll} testID="home-search-results-scroll" contentContainerStyle={{paddingBottom:55}} stickyHeaderIndices={[1]} scrollEventThrottle={16} onLayout={event=>{viewport.current=event.nativeEvent.layout.height;if(restoreOffset.current>0&&contentHeight.current>0){const y=Math.min(restoreOffset.current,Math.max(0,contentHeight.current-viewport.current));scroll.current?.scrollTo({y,animated:false});}}} onContentSizeChange={(_w,h)=>{contentHeight.current=h;if(restoreOffset.current>0&&viewport.current>0){const y=Math.min(restoreOffset.current,Math.max(0,h-viewport.current));scroll.current?.scrollTo({y,animated:false});if(y>=restoreOffset.current)restoreOffset.current=0;else loadMoreGeneral();}}} onScrollBeginDrag={()=>{restoreOffset.current=0;}} onScrollEndDrag={event=>{position.current=event.nativeEvent.contentOffset.y;savePreferences({scrollOffset:position.current});}} onMomentumScrollEnd={event=>{position.current=event.nativeEvent.contentOffset.y;savePreferences({scrollOffset:position.current});}} onScroll={event=>{const n=event.nativeEvent;if(!restoreOffset.current)position.current=Math.max(0,n.contentOffset.y);exposure.schedule(n.contentOffset.y/Math.max(1,n.contentSize.height-n.layoutMeasurement.height));if(!generalResult?.error&&nearShoppingEnd(n))loadMoreGeneral();}}>
         <View onLayout={event=>{guideHeight.current=event.nativeEvent.layout.height;}}>
       {guideVisible?<View style={{backgroundColor:dark?MAIN_DARK.background:'#F4F2F4',paddingHorizontal:9,paddingVertical:7,maxHeight:guideMode==='expanded'?height*.73:height*.48}}>
         <ScrollView key={guideMode} nestedScrollEnabled showsVerticalScrollIndicator={guideMode==='expanded'} style={{flexGrow:0,flexShrink:1}} keyboardShouldPersistTaps="handled">

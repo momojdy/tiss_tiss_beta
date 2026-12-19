@@ -26,6 +26,7 @@ type CatalogueDiscovery = {
   onMore?: ()=>void;
   onPhoto: (id:string,index:number)=>void;
   initialPhoto: (id:string)=>number;
+  onCurrentProduct?: (id:string)=>void;
   onShop: (id:string)=>void;
   menu: (product:PreviewProduct,onClose:()=>void)=>React.ReactNode;
 };
@@ -293,8 +294,7 @@ function DiscoveryScreenContent({
         showsVerticalScrollIndicator={false}
         onEndReachedThreshold={2} onEndReached={extendFeed}
         scrollEventThrottle={64}
-        onScroll={event => setIndex(Math.max(0, Math.min(entries.length - 1,
-          Math.round(event.nativeEvent.contentOffset.y / panorama.entryHeight))))}
+        onScroll={event => {const next=Math.max(0,Math.min(entries.length-1,Math.round(event.nativeEvent.contentOffset.y/panorama.entryHeight)));setIndex(next);if(screenActive&&entries[next])catalogue?.onCurrentProduct?.(entries[next].product.id);}}
         renderItem={({item}) => <DiscoveryPage catalogue={catalogue} product={item.product} kind={item.kind}
           width={width} height={panorama.entryHeight} mediaHeight={panorama.mediaHeight}
           detailHeight={panorama.detailHeight} saved={favorites.includes(item.product.id)}

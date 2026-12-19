@@ -12,10 +12,10 @@ export type PaletteQuickMenuVisuals = {
 type Props = {
  inline?:boolean; visible:boolean; close:()=>void; onAction:(action:QuickMenuAction)=>void;
  p:PaletteQuickMenuVisuals; palette:Palette; dark:boolean; reducedMotion:boolean;
- inbox:QuickMenuInbox; testPrefix?:string; regularTypography?:boolean; compact?:boolean;
+ inbox:QuickMenuInbox; testPrefix?:string; regularTypography?:boolean; compact?:boolean; contextActions?:readonly {label:string;onPress:()=>void}[];
 };
 
-export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedMotion,inbox,inline=false,testPrefix='arts-lits',regularTypography=false,compact=false}:Props) {
+export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedMotion,inbox,inline=false,testPrefix='arts-lits',regularTypography=false,compact=false,contextActions}:Props) {
  const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
  const [logoFailed,setLogoFailed]=useState(false);
  const tile=([key,label,icon]:readonly [QuickMenuAction,string,string],primary:boolean)=>{
@@ -36,6 +36,7 @@ export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedM
      {inbox.status==='unavailable'?<Pressable accessibilityRole="button" onPress={inbox.retry} style={{paddingHorizontal:16,paddingVertical:8,minHeight:44}}><Text style={{fontFamily:p.fontFamily,color:p.teal,fontSize:11}}>Unread counts unavailable · Retry</Text></Pressable>:null}
      {!compact&&inbox.status==='loading'?<Text accessibilityLiveRegion="polite" style={{fontFamily:p.fontFamily,color:p.muted,fontSize:11,paddingHorizontal:16,paddingVertical:8}}>Loading unread counts…</Text>:null}
      <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={76} decelerationRate="fast" contentContainerStyle={{paddingHorizontal:12,paddingTop:12}}>{secondaryQuickActions.map(x=>tile(x,false))}</ScrollView>
+     {contextActions?.length?<View style={{paddingHorizontal:16,marginTop:8}}>{contextActions.map(action=><Pressable key={action.label} accessibilityRole="button" onPress={()=>{close();action.onPress();}} style={{minHeight:44,justifyContent:'center',borderBottomWidth:.5,borderColor:p.line}}><Text style={{fontFamily:p.fontFamily,fontSize:13,fontWeight:'400',color:p.ink}}>{action.label}</Text></Pressable>)}</View>:null}
      <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={close} style={{marginHorizontal:16,marginTop:14,padding:14,minHeight:44,backgroundColor:p.plaque,borderRadius:14,alignItems:'center',borderWidth:1,borderColor:p.line}}><Text style={{fontFamily:p.fontFamily,color:palette.menuText??p.teal,fontWeight:regularTypography?'400':'700'}}>Cancel</Text></Pressable>
     </ScrollView>
    </View>

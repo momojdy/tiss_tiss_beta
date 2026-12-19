@@ -73,3 +73,18 @@ export async function setContactMomentPrivacy(id:string, privacy:'public'|'priva
   const {data,error}=await supabase.rpc('wantiss_set_contact_moment_privacy',{p_id:id,p_privacy:privacy});
   if(error||data!==privacy)throw error??new Error('Could not change Moment privacy.');
 }
+
+// Re-resolve each video under current Moments visibility; signed URLs never enter history.
+export async function readVideoFootprintLabels(ids:string[]){
+ if(!ids.length)return new Map<string,string>();
+ const {data,error}=await supabase.from('wantiss_moments').select('id,body').in('id',ids).eq('media_type','video');
+ if(error)throw error;
+ return new Map<string,string>((data??[]).map(row=>[String(row.id),String(row.body||'Moment video')]));
+}
+export async function openVideoFootprint(id:string){
+ const {data,error}=await supabase.from('wantiss_moments').select('id,body,media_path,creator_signature').eq('id',id).eq('media_type','video').maybeSingle();
+ if(error||!data?.media_path)throw Error('VIDEO_UNAVAILABLE');
+ const result=await supabase.storage.from('wantiss-moments').createSignedUrl(data.media_path,120);
+ if(result.error||!result.data?.signedUrl)throw Error('VIDEO_UNAVAILABLE');
+ return {id,uri:result.data.signedUrl,caption:data.body??'',signature:data.creator_signature};
+}

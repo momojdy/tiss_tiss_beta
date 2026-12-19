@@ -1,3 +1,4 @@
+import {generalShareLink} from '../../../../lib/generalShare';
 import {CartAddressSheet} from './PreviewCartControls';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {useMainAppearance} from '../../../../shared/appearance/useAppearance';
@@ -434,7 +435,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   };
   const visitShop = () => { setSheet(null); actions.onShop(product.sellerId); };
   const visitShopProducts = () => {setSheet(null);actions.onShopProducts(product.sellerId);};
-  const shareCatalogue=()=>{void Share.share({message:product.title+' · '+formatShoppingPrice(product)}).catch(()=>{});};
+  const shareCatalogue=()=>{void Share.share({message:product.title+' · '+formatShoppingPrice(product)+'\n'+generalShareLink('product',product.id)}).catch(()=>{});};
   const pageBack = () => { if (!closeTopLayer()) actions.onBack(); };
   const supportAnswers: Record<string, string> = {
     'Product details': 'Explore the Details section for this item’s materials, dimensions and care information.',
