@@ -1,3 +1,4 @@
+import {rememberLiveFootprint} from '../../../lib/searchFootprint';
 import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
@@ -249,7 +250,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    renderItem={({item:post})=>{
     const productRows=productsFor(post);
     const products=post.live_url&&isFavsStreamUrl(post.live_url)?productRows.map((item,index)=>index===0?{...item,live:{id:post.id,title:post.caption,host:post.author_name,poster:item.images[0]}}:item):productRows;
-    const watch=post.live_url&&isFavsStreamUrl(post.live_url)?()=>{if(!marketId)return;void watchFavsStream(marketId,post.id).then(url=>{if(!isFavsStreamUrl(url))throw Error('Invalid broadcast');return Linking.openURL(url);}).catch(()=>{toast('This broadcast is unavailable or has ended.');void load(true,true);});}:undefined;
+    const watch=post.live_url&&isFavsStreamUrl(post.live_url)?()=>{if(!marketId)return;void watchFavsStream(marketId,post.id).then(url=>{if(!isFavsStreamUrl(url))throw Error('Invalid broadcast');return Linking.openURL(url);}).then(()=>{if(ownerId)void rememberLiveFootprint(ownerId,marketId,post.id);}).catch(()=>{toast('This broadcast is unavailable or has ended.');void load(true,true);});}:undefined;
     return <PreviewFollowingPost post={favsPostPresentation(post)} liveData={{products,avatar:post.avatar_url,likes:post.likes,own:!!post.own,commentAuthor:post.latest_comment?.author,offerLabel:offerLabel(post,products)}} following={post.following} special={post.following&&post.special} liked={post.liked} commentCount={post.comments} lastComment={post.latest_comment?.body}
       onFollow={()=>toggleFollow(post)} onMore={()=>setOverlay({kind:'actions',postId:post.id})} onLike={()=>toggleLike(post)} onComments={()=>openComments(post.id)}
       onShop={()=>goShop(post.business_id)} onOffer={()=>setOverlay({kind:'offers',postId:post.id})} onProduct={openProduct} onLive={watch}/>;

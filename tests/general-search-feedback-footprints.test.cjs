@@ -53,15 +53,18 @@ test('Footprints navigation stays account and market scoped and uses real catalo
  assert.match(home,/showingMe&&meFootprintScope===searchScope/);
  assert.match(shop,/route.kind==='footprints'\?<GeneralFootprints/);
  assert.match(shop,/rememberSearchProduct\(ownerId,marketId,route.product.id\)/);
- assert.match(foot,/readSearchFootprint\(ownerId,marketId\)/);
+ assert.match(foot,/readFootprints\(ownerId,marketId\)/);
  assert.match(foot,/readGeneralProductCards\(marketId,ids,controller.signal\)/);
- assert.match(foot,/clearSearchFootprint\(ownerId,marketId\)/);
+ assert.match(foot,/removeFootprints\(ownerId,marketId,kind,ids\)/);
 });
 test('approved source changes are reversible, preserving protected appearance outside this change',()=>{
  const manifest=JSON.parse(read('docs/homepage/WTX_DEC19_SEARCH_FEEDBACK_FOOTPRINTS.json'));
+ const workspace=JSON.parse(read('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json'));
  const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,record] of Object.entries(manifest.files)){
-  let bytes=Buffer.from(read(file));assert.equal(blob(bytes),record.after,file);
+  let bytes=Buffer.from(read(file));const change=workspace.files[file];
+  if(change){assert.equal(blob(bytes),change.after,file);for(const [offset,length,prior] of [...change.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);assert.equal(blob(bytes),change.before,file);}
+  assert.equal(blob(bytes),record.after,file);
   for(const [offset,length,prior] of [...record.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);
   assert.equal(blob(bytes),record.before,file);
  }

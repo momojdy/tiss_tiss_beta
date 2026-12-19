@@ -1,0 +1,105 @@
+{
+  "baseline": "5a305902cc1e9005aa7dfb028235714924482229",
+  "scope": "Authorized Footprints workspace; no other visual or business changes",
+  "files": {
+    "src/lib/searchFootprint.ts": {
+      "before": "01328c334c40da41c1c4a2adbd4c4a7fc749f3e8",
+      "after": "748c37fbafc691dfecd3524a7af237be9423e113",
+      "reverseEdits": [
+        [
+          70,
+          133,
+          ""
+        ],
+        [
+          293,
+          1235,
+          "const limit=30;\nlet queue=Promise.resolve();\nfunction decode(raw:string|null):string[]{\n try{const rows:unknown=JSON.parse(raw??'[]');return Array.isArray(rows)?[...new Set(rows.filter((id):id is string=>typeof id==='string'&&id.length>0&&id.length<=100))].slice(0,limit):[];}catch{return [];}\n"
+        ],
+        [
+          1601,
+          110,
+          " await queue;return decode(await AsyncStorage.getItem(key(owner,market)));\n"
+        ],
+        [
+          1713,
+          711,
+          "export function rememberSearchProduct(owner:string,market:string,id:string){\n queue=queue.then(async()=>{const old=decode(await AsyncStorage.getItem(key(owner,market)));await AsyncStorage.setItem(key(owner,market),JSON.stringify([id,...old.filter(x=>x!==id)].slice(0,limit)));}).catch(()=>{});\n return queue;\n"
+        ],
+        [
+          2426,
+          107,
+          "export function clearSearchFootprint(owner:string,market:string){\n const task=queue.then(()=>AsyncStorage.removeItem(key(owner,market)));queue=task.catch(()=>{});return task;\n}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFootprints.tsx": {
+      "before": "411047ba13528d667bb11f39d9d9c308e4fc675c",
+      "after": "1d62c9da09cf235b6aca4a99eaeb22c942cf6bfd",
+      "reverseEdits": [
+        [
+          0,
+          829,
+          "import React,{useEffect,useState} from 'react';\nimport {ActivityIndicator,Alert,Pressable,ScrollView,Text,View} from 'react-native';\nimport {SafeAreaView} from 'react-native-safe-area-context';\nimport Svg,{Path} from 'react-native-svg';\nimport {clearSearchFootprint,readSearchFootprint} from '../../../lib/searchFootprint';\nimport {readGeneralProductCards,type GeneralProduct} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          943,
+          214,
+          ""
+        ],
+        [
+          1158,
+          3061,
+          "export function GeneralFootprints({ownerId,marketId,dark,active,onBack,renderProducts}:{ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;renderProducts:(rows:GeneralProduct[])=>React.ReactNode}){\n const [rows,setRows]=useState<GeneralProduct[]>(),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);\n const [clearing,setClearing]=useState(false);\n const ink=dark?MAIN_DARK.ink:'#242424',bg=dark?MAIN_DARK.background:'#fff',muted=dark?'#b6aab9':'#77727b';\n"
+        ],
+        [
+          4257,
+          4483,
+          "  const controller=new AbortController();\n  setError(false);\n  const timer=setTimeout(()=>{controller.abort();setError(true);},8500);\n  void readSearchFootprint(ownerId,marketId).then(async ids=>{\n   const found=await readGeneralProductCards(marketId,ids,controller.signal);\n   if(!controller.signal.aborted){const byId=new Map(found.map(row=>[row.id,row]));setRows(ids.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]));}\n  }).catch(()=>{if(!controller.signal.aborted)setError(true);}).finally(()=>clearTimeout(timer));\n  return()=>{controller.abort();clearTimeout(timer);};\n },[ownerId,marketId,active,attempt]);\n const clear=()=>Alert.alert('Clear footprints?','Remove your browsing history on this device?',[{text:'Cancel',style:'cancel'},{text:'Clear',style:'destructive',onPress:()=>{\n  setClearing(true);\n  void clearSearchFootprint(ownerId,marketId).then(()=>{setRows([]);setAttempt(value=>value+1);}).catch(()=>Alert.alert('Footprints','Could not clear your history. Try again.')).finally(()=>setClearing(false));\n"
+        ],
+        [
+          8747,
+          12469,
+          " return <SafeAreaView style={{flex:1,backgroundColor:bg}}>\n  <View style={{flexDirection:'row',height:48,alignItems:'center',paddingHorizontal:14,borderBottomWidth:.3,borderColor:dark?'#49414d':'#ddd'}}>\n   <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Back\" hitSlop={10} onPress={onBack} style={{width:34,height:42,justifyContent:'center'}}><Svg width={24} height={24} viewBox=\"0 0 24 24\" stroke={ink} strokeWidth={1.2} fill=\"none\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><Path d=\"M15 5 8 12l7 7\"/></Svg></Pressable>\n   <Text style={{flex:1,fontFamily:F_INTER,fontSize:16,fontWeight:'400',color:ink}}>Footprints</Text>\n   {rows?.length?<Pressable accessibilityRole=\"button\" onPress={clear} disabled={clearing} hitSlop={8}><Text style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',color:muted}}>Clear</Text></Pressable>:null}\n  </View>\n  {error?<View style={{flex:1,justifyContent:'center',alignItems:'center',gap:12}}><Text style={{fontFamily:F_INTER,fontSize:13,color:muted}}>Could not load footprints.</Text><Pressable onPress={()=>setAttempt(value=>value+1)}><Text style={{color:MAGENTA,fontFamily:F_INTER,fontSize:13}}>Retry</Text></Pressable></View>:rows===undefined?<ActivityIndicator style={{flex:1}} color={MAGENTA}/>:rows.length?<ScrollView contentContainerStyle={{padding:8}}>{renderProducts(rows)}</ScrollView>:<View style={{flex:1,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:F_INTER,fontSize:13,color:muted}}>No footprints yet.</Text></View>}\n </SafeAreaView>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopping.tsx": {
+      "before": "19856ad91d8d45b379ce2f10e0546181e2df9254",
+      "after": "7e2ee8f9c00646c367f3f70aea31ca12a61d8f1f",
+      "reverseEdits": [
+        [
+          1947,
+          115,
+          "import {rememberSearchProduct} from '../../../lib/searchFootprint';\n"
+        ],
+        [
+          14758,
+          555,
+          " const push=(route:RouteDestination)=>{if(route.kind==='detail'||route.kind==='showcase')void rememberSearchProduct(ownerId,marketId,route.product.id);if(route.kind==='shop')void recordFavsVisit(marketId,route.product.business_id).catch(()=>undefined);const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};\n"
+        ],
+        [
+          39572,
+          827,
+          "     route.kind==='footprints'?<GeneralFootprints ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} renderProducts={rows=><GeneralProductGrid marketId={marketId} products={rows} onProduct={openDetails}/>}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query=\"\" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFollowingFeed.tsx": {
+      "before": "43025e9b58a9bcc6fb17fe0faea9eaec8e1df4b0",
+      "after": "eda10841db411fad8ebf69a04c7c76d0dcb7d6a3",
+      "reverseEdits": [
+        [
+          0,
+          68,
+          ""
+        ],
+        [
+          24665,
+          404,
+          "    const watch=post.live_url&&isFavsStreamUrl(post.live_url)?()=>{if(!marketId)return;void watchFavsStream(marketId,post.id).then(url=>{if(!isFavsStreamUrl(url))throw Error('Invalid broadcast');return Linking.openURL(url);}).catch(()=>{toast('This broadcast is unavailable or has ended.');void load(true,true);});}:undefined;\n"
+        ]
+      ]
+    }
+  }
+}

@@ -53,7 +53,11 @@ const committedLiveIntegration=JSON.parse(fs.readFileSync(path.join(root,'docs/h
 const liveArrivalMetadata=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ARRIVAL_METADATA.json'),'utf8'));
 const liveEngagementIcons=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ENGAGEMENT_ICONS.json'),'utf8'));
 const feedbackFootprints=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_FEEDBACK_FOOTPRINTS.json'),'utf8'));
-function restoreFeedbackFootprints(file,source){return reverseEdits(file,source,feedbackFootprints.files[file],'Owner-authorized search feedback and footprints');}
+const footprintsWorkspace=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json'),'utf8'));
+function restoreFeedbackFootprints(file,source){
+ source=reverseEdits(file,source,footprintsWorkspace.files[file],'Owner-authorized Footprints workspace');
+ return reverseEdits(file,source,feedbackFootprints.files[file],'Owner-authorized search feedback and footprints');
+}
 function restoreGeneralEngagement(file,source){
  source=restoreFeedbackFootprints(file,source);
  return reverseEdits(file,source,liveEngagementIcons.files[file],'Owner-authorized live engagement icons');

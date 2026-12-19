@@ -1,17 +1,32 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {decodeFootprints,migrateLegacyFootprints,recordFootprint,removeFootprintRecords,type FootprintKind} from './footprintModel';
 const key=(owner:string,market:string)=>'@wantiss/search-footprint/v1/'+owner+'/'+market;
-const limit=30;
-let queue=Promise.resolve();
-function decode(raw:string|null):string[]{
- try{const rows:unknown=JSON.parse(raw??'[]');return Array.isArray(rows)?[...new Set(rows.filter((id):id is string=>typeof id==='string'&&id.length>0&&id.length<=100))].slice(0,limit):[];}catch{return [];}
+const historyKey=(owner:string,market:string)=>'@wantiss/footprints/v2/'+encodeURIComponent(owner)+'/'+encodeURIComponent(market);
+let queue:Promise<unknown>=Promise.resolve();
+function serialize<T>(operation:()=>Promise<T>):Promise<T>{
+ const task=queue.then(operation);queue=task.catch(()=>undefined);return task;
+}
+async function read(owner:string,market:string){
+ const scoped=historyKey(owner,market),raw=await AsyncStorage.getItem(scoped);
+ if(raw!==null)return decodeFootprints(raw);
+ const migrated=migrateLegacyFootprints(await AsyncStorage.getItem(key(owner,market)));
+ await AsyncStorage.setItem(scoped,JSON.stringify(migrated));
+ // Once v2 is durable, remove the old copy so deleted history is not recoverable through old storage.
+ await AsyncStorage.removeItem(key(owner,market)).catch(()=>undefined);return migrated;
+}
+export function readFootprints(owner:string,market:string){return serialize(()=>read(owner,market));}
+function remember(owner:string,market:string,kind:FootprintKind,id:string){
+ if(!owner||!market||!id)return Promise.resolve();
+ return serialize(async()=>{await AsyncStorage.setItem(historyKey(owner,market),JSON.stringify(recordFootprint(await read(owner,market),kind,id)));}).catch(()=>undefined);
 }
 export async function readSearchFootprint(owner:string,market:string){
- await queue;return decode(await AsyncStorage.getItem(key(owner,market)));
+ return (await readFootprints(owner,market)).filter(row=>row.kind==='products').slice(0,30).map(row=>row.id);
 }
-export function rememberSearchProduct(owner:string,market:string,id:string){
- queue=queue.then(async()=>{const old=decode(await AsyncStorage.getItem(key(owner,market)));await AsyncStorage.setItem(key(owner,market),JSON.stringify([id,...old.filter(x=>x!==id)].slice(0,limit)));}).catch(()=>{});
- return queue;
+export const rememberSearchProduct=(owner:string,market:string,id:string)=>remember(owner,market,'products',id);
+export const rememberShopFootprint=(owner:string,market:string,id:string)=>remember(owner,market,'shops',id);
+export const rememberChannelFootprint=(owner:string,market:string,id:string)=>remember(owner,market,'channels',id);
+export const rememberLiveFootprint=(owner:string,market:string,id:string)=>remember(owner,market,'live',id);
+export function removeFootprints(owner:string,market:string,kind:FootprintKind,ids?:readonly string[]){
+ return serialize(async()=>{await AsyncStorage.setItem(historyKey(owner,market),JSON.stringify(removeFootprintRecords(await read(owner,market),kind,ids)));});
 }
-export function clearSearchFootprint(owner:string,market:string){
- const task=queue.then(()=>AsyncStorage.removeItem(key(owner,market)));queue=task.catch(()=>{});return task;
-}
+export const clearSearchFootprint=(owner:string,market:string)=>removeFootprints(owner,market,'products');

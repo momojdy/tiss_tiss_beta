@@ -15,7 +15,7 @@ import {GeneralOrderDetailsPanel} from '../../../components/GeneralOrderDetailsP
 import {GeneralFollowedShopsWorkspace,type FavsDirectoryAction} from './GeneralFollowedShopsWorkspace';
 import {recordFavsVisit,type ShopDirectoryRow} from '../../../lib/generalFavs';
 import {GeneralFootprints} from './GeneralFootprints';
-import {rememberSearchProduct} from '../../../lib/searchFootprint';
+import {rememberSearchProduct,rememberShopFootprint,rememberChannelFootprint} from '../../../lib/searchFootprint';
 import {GeneralArrivals} from './GeneralArrivals';
 import {GeneralCategoryBrowser} from './general-category-browser';
 import {categoryName} from '../../../lib/generalCategories';
@@ -163,7 +163,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  useEffect(()=>{if(!cartNotice)return;const timer=setTimeout(()=>setCartNotice(''),2600);return()=>clearTimeout(timer);},[cartNotice]);
  const sequence=useRef(0),backHandlers=useRef(new Map<number,()=>boolean>());
  const handled=useRef<GeneralRequest|undefined>(undefined);
- const push=(route:RouteDestination)=>{if(route.kind==='detail'||route.kind==='showcase')void rememberSearchProduct(ownerId,marketId,route.product.id);if(route.kind==='shop')void recordFavsVisit(marketId,route.product.business_id).catch(()=>undefined);const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};
+ const push=(route:RouteDestination)=>{if(route.kind==='detail'||route.kind==='showcase')void rememberSearchProduct(ownerId,marketId,route.product.id);if(route.kind==='shop'){void rememberShopFootprint(ownerId,marketId,route.product.business_id);void recordFavsVisit(marketId,route.product.business_id).catch(()=>undefined);}if(route.kind==='categories'||route.kind==='favShops'||route.kind==='saved')void rememberChannelFootprint(ownerId,marketId,route.kind);const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};
  const goHome=()=>{setRoutes([]);setArrivals(false);setError('');onHomeExit?.();onExit?.();};
  const currentRoute=routes.at(-1);
  useEffect(()=>{if(footprintsHost&&flags&&!flags.catalogue_enabled){Alert.alert('Footprints','Shopping is unavailable in this market.');onExit?.();}},[footprintsHost,flags?.catalogue_enabled]);
@@ -395,7 +395,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    importantForAccessibility={visible?'auto':'no-hide-descendants'}>
    <PreviewBackProvider register={registerBack(route.key,visible)}>
     {route.kind==='favShops'||route.kind==='similarShops'?<GeneralFollowedShopsWorkspace relatedShop={route.kind==='similarShops'?route.source:undefined} onSimilarShop={source=>push({kind:'similarShops',source})} marketId={marketId} ownerId={ownerId} active={visible} onBack={close} onShop={product=>toShop(product,'catalog')} onProduct={openDetails} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onQuickAction={generalQuickAction}/>:route.kind==='categories'?<GeneralCategoryBrowser marketId={marketId} ownerId={ownerId} dark={dark} onBack={close} onCart={state.catalogue_enabled?showCart:undefined} onResults={node=>push({kind:'categoryResults',categoryId:node.id,title:categoryName(node,locale)})}/>:
-     route.kind==='footprints'?<GeneralFootprints ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} renderProducts={rows=><GeneralProductGrid marketId={marketId} products={rows} onProduct={openDetails}/>}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query="" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
+     route.kind==='footprints'?<GeneralFootprints ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} onProduct={openDetails} onShop={product=>toShop(product,'catalog')} onChannel={kind=>push({kind})} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onSave={preferences.ready?preferences.save:undefined} onQuickAction={action=>{if(footprintsHost&&action!=='home'&&action!=='orders'&&action!=='saved')onExit?.();generalQuickAction(action);}}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query="" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
      route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} products={route.offers?[route.product,...(route.items??products).filter(item=>item.id!==route.product.id)]:route.items??products}
       marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onSaved={showSaved} onSave={toggleListingSave} onBuy={reviewPurchase} onMessage={messageShop} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}
       onStore={toShop} onCart={showCart} onHome={goHome} onMore={!route.items&&more&&!busy&&!error?loadMoreProducts:undefined}/>:
