@@ -1,0 +1,87 @@
+{
+  "baseline": "aeb8b3ede884293cd21cdd568543be62a6d7691d",
+  "scope": "Founder-authorized Footprints visual density correction; preserve certified route and progressive loading",
+  "files": {
+    "src/screens/Main/home/GeneralFootprints.tsx": {
+      "before": "49355521140c4e34317062e86a4e404591a332e8",
+      "after": "a7cb3829918c097eb5e9a024baff7e7e49886e14",
+      "reverseEdits": [
+        [
+          68,
+          132,
+          "import {ActivityIndicator,Alert,FlatList,Linking,Pressable,ScrollView,Text,TextInput,View} from 'react-native';\n"
+        ],
+        [
+          266,
+          55,
+          "import {MaterialCommunityIcons} from '@expo/vector-icons';\n"
+        ],
+        [
+          775,
+          114,
+          "import {isFavsStreamUrl,watchFavsStream} from '../../../lib/generalFavs';\n"
+        ],
+        [
+          1398,
+          66,
+          "type Row={key:string;day?:string;items:Entry[]};\n"
+        ],
+        [
+          2562,
+          2374,
+          "function Cover({product,marketId,background}:{product:GeneralProduct;marketId:string;background:string}){\n"
+        ],
+        [
+          4990,
+          323,
+          " return <View style={{width:'100%',aspectRatio:1,backgroundColor:background,borderRadius:5,overflow:'hidden',alignItems:'center',justifyContent:'center'}}>\n  {url?<Image source={{uri:url}} style={{width:'100%',height:'100%'}} contentFit=\"cover\" recyclingKey={product.id}/>:<MaterialCommunityIcons name=\"image-outline\" size={26} color=\"#9e9399\"/>}\n"
+        ],
+        [
+          5483,
+          105,
+          " const {locale}=useWantissLanguage(),insets=useSafeAreaInsets();\n"
+        ],
+        [
+          6221,
+          370,
+          " const ink=dark?MAIN_DARK.ink:'#242424',bg=dark?MAIN_DARK.background:'#fff',muted=dark?'#b6aab9':'#77727b',line=dark?'#49414d':'#e9e0e4',soft=dark?'#30272d':'#FBEAF0',accent=dark?'#ed9aba':MAGENTA;\n"
+        ],
+        [
+          6714,
+          126,
+          " useEffect(()=>{setEntries({});setHistory([]);setSelected([]);setDay(undefined);},[ownerId,marketId]);\n"
+        ],
+        [
+          7676,
+          522,
+          ""
+        ],
+        [
+          10313,
+          346,
+          "  const result:Row[]=[];for(const group of groupFootprints(visible)){\n"
+        ],
+        [
+          13049,
+          1197,
+          " const icon=(name:React.ComponentProps<typeof MaterialCommunityIcons>['name'],accessibilityLabel:string,onPress:()=>void)=> <Pressable accessibilityRole=\"button\" accessibilityLabel={accessibilityLabel} onPress={onPress} hitSlop={4} style={{width:40,height:44,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name={name} size={23} color={ink}/></Pressable>;\n const tick=(checked:boolean)=><MaterialCommunityIcons name={checked?'check-circle':'circle-outline'} size={22} color={checked?accent:muted}/>;\n const dateLabel=(key:string)=>key==='earlier'?'Earlier':key===dateKey(new Date())?'Today':localDate(key).toLocaleDateString(locale,{month:'long',day:'numeric',year:'numeric'});\n"
+        ],
+        [
+          14288,
+          6956,
+          "  if(item.day){const ids=item.items.map(x=>x.entry.id);return <View style={{paddingHorizontal:12,paddingTop:15,paddingBottom:9,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{...ts,fontSize:14}}>{dateLabel(item.day)}</Text>{managing&&<Pressable accessibilityRole=\"checkbox\" accessibilityLabel={'Select '+dateLabel(item.day)} accessibilityState={{checked:ids.every(id=>selection.has(id))}} onPress={()=>toggle(ids)}>{tick(ids.every(id=>selection.has(id)))}</Pressable>}</View>;}\n  if(kind==='products')return <View style={{flexDirection:'row',paddingHorizontal:8,gap:6,paddingBottom:14}}>{item.items.map(row=>{\n   const product=row.products[0],checked=selection.has(row.entry.id);return <View key={row.entry.id} style={{flex:1,minWidth:0}}><Pressable accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked}:undefined} accessibilityLabel={product.title} onPress={()=>open(row)}><Cover product={product} marketId={marketId} background={soft}/>{managing&&<View style={{position:'absolute',top:4,right:4,backgroundColor:bg,borderRadius:12}}>{tick(checked)}</View>}<Text numberOfLines={2} style={{...label,marginTop:5,minHeight:30}}>{product.title}</Text><Text numberOfLines={1} style={{...ts,fontSize:13,color:accent}}>{generalMoney(product.price_minor,product.currency)}</Text></Pressable>{!managing&&<Pressable accessibilityRole=\"button\" accessibilityLabel={'Find similar '+product.title} onPress={()=>onSimilar(product)} style={{alignSelf:'flex-end',minHeight:32,minWidth:36,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name=\"image-search-outline\" size={18} color={muted}/></Pressable>}</View>;\n  })}{Array.from({length:3-item.items.length},(_,i)=><View key={'spacer'+i} style={{flex:1}}/>)}</View>;\n  const row=item.items[0],checked=selection.has(row.entry.id);return <View style={{paddingHorizontal:12,paddingVertical:9,borderBottomWidth:.5,borderColor:line}}><Pressable accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked}:undefined} onPress={()=>open(row)} style={{flexDirection:'row',alignItems:'center',minHeight:44,gap:10}}>{managing?tick(checked):<MaterialCommunityIcons name={kind==='shops'?'storefront-outline':kind==='live'?'play-circle-outline':'view-grid-outline'} size={25} color={accent}/>}<Text style={{...ts,flex:1,fontSize:14}} numberOfLines={2}>{row.label}</Text>{!managing&&<MaterialCommunityIcons name=\"chevron-right\" color={muted} size={21}/>}</Pressable>{kind==='shops'&&<View style={{flexDirection:'row',gap:7,marginTop:6}}>{row.products.map(p=><Pressable key={p.id} accessibilityRole=\"button\" accessibilityLabel={p.title} style={{width:'31%',maxWidth:132}} onPress={()=>managing?toggle([row.entry.id]):onProduct(p)}><Cover product={p} marketId={marketId} background={soft}/><Text numberOfLines={1} style={{...label,color:accent,marginTop:4}}>{generalMoney(p.price_minor,p.currency)}</Text></Pressable>)}</View>}</View>;\n"
+        ],
+        [
+          21248,
+          1790,
+          " const start=monthStart(month),count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),offset=start.getDay();\n"
+        ],
+        [
+          23117,
+          8228,
+          "  <View style={{height:100,paddingTop:insets.top,justifyContent:'flex-end',backgroundColor:soft}}><View style={{height:48,flexDirection:'row',alignItems:'center',paddingHorizontal:5}}>\n   {icon('chevron-left','Back',()=>{if(!closeLayer())onBack();})}<Text style={{...ts,flex:1,fontSize:15}} numberOfLines={1}>Footprints{history.some(x=>x.kind===kind)?' ('+history.filter(x=>x.kind===kind).length+')':''}</Text>\n   {icon('magnify','Search history',()=>{setSearching(s=>!s);setQuery('');setCalendar(false);})}{icon('calendar-month-outline','Filter by date',()=>{setCalendar(s=>!s);setMenu(false);})}\n   <Pressable accessibilityRole=\"button\" onPress={()=>{setManaging(m=>!m);setSelected([]);setCalendar(false);}} disabled={busy} style={{paddingHorizontal:7,height:44,justifyContent:'center'}}><Text style={{...label,fontSize:13,color:accent}}>{managing?'Done':'Manage'}</Text></Pressable>\n   {icon('dots-horizontal','More actions',()=>{setMenu(true);setCalendar(false);})}\n  </View></View>\n  <View style={{borderBottomWidth:.5,borderColor:line}}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:8,minWidth:'100%'}}>{FOOTPRINT_KINDS.map((tab,i)=><Pressable key={tab} accessibilityRole=\"tab\" accessibilityState={{selected:kind===tab}} onPress={()=>switchTab(tab)} style={{paddingHorizontal:12,minHeight:46,alignItems:'center',justifyContent:'center',borderBottomWidth:kind===tab?2:0,borderColor:accent,flexGrow:1}}><Text style={{...ts,fontSize:13,color:kind===tab?accent:muted}}>{tabNames[locale]?.[i]??tabNames.en[i]}</Text></Pressable>)}</ScrollView></View>\n  {searching&&<View style={{flexDirection:'row',alignItems:'center',backgroundColor:soft,margin:10,borderRadius:12,paddingHorizontal:10}}><MaterialCommunityIcons name=\"magnify\" size={20} color={muted}/><TextInput autoFocus value={query} onChangeText={setQuery} placeholder=\"Search footprints\" placeholderTextColor={muted} style={{...ts,flex:1,minHeight:42,paddingHorizontal:8,fontSize:14}}/>{icon('close','Clear search',()=>setQuery(''))}</View>}\n  {day&&<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Show all dates\" onPress={()=>setDay(undefined)} style={{paddingHorizontal:12,paddingVertical:8,flexDirection:'row',gap:6,alignItems:'center'}}><Text style={{...label,color:accent}}>{dateLabel(day)}</Text><MaterialCommunityIcons name=\"close-circle-outline\" color={accent} size={17}/></Pressable>}\n  {calendar&&<View style={{backgroundColor:bg,borderBottomWidth:.5,borderColor:line,padding:10}}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>{icon('chevron-left','Previous month',()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()-1,1)))}<Text style={{...ts,fontSize:14}}>{month.toLocaleDateString(locale,{month:'long',year:'numeric'})}</Text>{icon('chevron-right','Next month',()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()+1,1)))}</View><View style={{flexDirection:'row',flexWrap:'wrap'}}>{Array.from({length:7},(_,i)=><Text key={'weekday'+i} style={{...label,color:muted,width:'14.2857%',textAlign:'center',paddingVertical:5}}>{new Date(2024,0,7+i).toLocaleDateString(locale,{weekday:'short'})}</Text>)}{Array.from({length:offset+count},(_,i)=>{const d=i-offset+1,key=dateKey(new Date(month.getFullYear(),month.getMonth(),d));return d<1?<View key={'blank'+i} style={{width:'14.2857%'}}/>:<Pressable key={key} accessibilityRole=\"button\" accessibilityLabel={dateLabel(key)} accessibilityState={{selected:day===key}} onPress={()=>{setDay(key);setCalendar(false);}} style={{width:'14.2857%',height:38,alignItems:'center',justifyContent:'center',backgroundColor:day===key?soft:bg,borderRadius:8}}><Text style={{...label,color:dates.has(key)?accent:ink}}>{d}</Text><View style={{width:4,height:4,borderRadius:2,backgroundColor:dates.has(key)?accent:'transparent',marginTop:2}}/></Pressable>})}</View><Pressable accessibilityRole=\"button\" onPress={()=>{setDay(undefined);setCalendar(false);}} style={{padding:10,alignSelf:'center'}}><Text style={{...label,color:accent}}>All dates</Text></Pressable></View>}\n  {error&&<View style={{padding:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:soft}}><Text style={{...label,flex:1}}>Could not refresh footprints.</Text><Pressable accessibilityRole=\"button\" onPress={retry}><Text style={{...label,color:accent}}>Retry</Text></Pressable></View>}\n  <View style={{flex:1}}><FlatList key={kind} data={rows} keyExtractor={item=>item.key} renderItem={renderItem} contentContainerStyle={{flexGrow:1,paddingBottom:10}} keyboardShouldPersistTaps=\"handled\" refreshing={loading&&!!entries[kind]} onRefresh={retry} initialNumToRender={8} windowSize={7} ListFooterComponent={loading&&rows.length>0?<ActivityIndicator style={{padding:12}} color={accent}/>:null} ListEmptyComponent={<View style={{flex:1,alignItems:'center',justifyContent:'center',padding:30,gap:10}}>{loading?<View accessibilityLabel=\"Loading footprints\" style={{alignSelf:'stretch',gap:9}}>{Array.from({length:kind==='products'?3:4},(_,i)=><View key={i} style={{flexDirection:'row',gap:7}}>{Array.from({length:kind==='products'?3:kind==='shops'?3:2},(_,j)=><View key={j} style={{flex:1,aspectRatio:kind==='products'?1:kind==='shops'?1.45:1.8,backgroundColor:soft,borderRadius:5}}/>)}</View>)}</View>:<><MaterialCommunityIcons name=\"history\" size={42} color={muted}/><Text style={{...ts,fontSize:14,textAlign:'center'}}>{error?'History could not load':query||day?'No matching footprints':kind==='articles'||kind==='videos'?'No media history is available yet':'No footprints yet'}</Text>{!error&&!query&&!day&&(kind==='articles'||kind==='videos')&&<Text style={{...label,color:muted,textAlign:'center'}}>Wantiss does not currently record visits for this media type.</Text>}</>}</View>}/>{calendar&&<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Close calendar\" onPress={()=>setCalendar(false)} style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'rgba(30,20,25,0.18)'}}/>}</View>\n  {managing&&<View style={{paddingHorizontal:12,paddingVertical:8,backgroundColor:soft,flexDirection:'row',alignItems:'center',gap:12,borderTopWidth:.5,borderColor:line}}><Pressable accessibilityRole=\"checkbox\" accessibilityState={{checked:all,disabled:!visibleIds.length||busy}} disabled={!visibleIds.length||busy} onPress={()=>toggle(visibleIds)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:5,minHeight:44}}>{tick(all)}<Text style={label}>All ({selected.length})</Text></Pressable>{kind==='products'&&onSave&&<Pressable accessibilityRole=\"button\" disabled={!selected.length||busy||loading} onPress={save} style={{opacity:selected.length&&!busy?1:.4,paddingVertical:12}}><Text style={{...label,color:accent}}>Save</Text></Pressable>}<Pressable accessibilityRole=\"button\" disabled={!selected.length||busy||loading} onPress={()=>deleteSelected(selected)} style={{opacity:selected.length&&!busy?1:.4,backgroundColor:accent,borderRadius:20,paddingVertical:10,paddingHorizontal:17}}><Text style={{...label,color:'#fff'}}>Delete</Text></Pressable><Pressable accessibilityRole=\"button\" disabled={busy||loading||!history.some(x=>x.kind===kind)} onPress={()=>deleteSelected()} style={{opacity:history.some(x=>x.kind===kind)&&!busy?1:.4,paddingVertical:10}}><Text style={label}>Clear</Text></Pressable></View>}\n"
+        ]
+      ]
+    }
+  }
+}

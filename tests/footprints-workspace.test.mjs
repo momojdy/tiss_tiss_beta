@@ -60,14 +60,36 @@ test('navigation and visual contract reuses existing eligible operations; no med
  for(const text of ['rememberShopFootprint(ownerId,marketId,route.product.business_id)','rememberChannelFootprint(ownerId,marketId,route.kind)','onProduct={openDetails}','onSave={preferences.ready?preferences.save:undefined}','onShop={product=>toShop(product,\'catalog\')}'])assert.ok(host.includes(text),text);
 });
 test('protected existing files are byte-reversible to the current main baseline',()=>{
- const manifest=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json','utf8')),certification=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_GENERAL_CERTIFICATION.json','utf8'));
+ const manifest=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json','utf8')),certification=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_GENERAL_CERTIFICATION.json','utf8')),density=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_FOOTPRINTS_DENSITY_FIX.json','utf8'));
  const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,record] of Object.entries(manifest.files)){
   let bytes=readFileSync(file);
+  const compact=density.files[file];
+  if(compact){assert.equal(blob(bytes),compact.after,file);for(const [offset,len,previous] of [...compact.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);assert.equal(blob(bytes),compact.before,file);}
   const current=certification.files[file];
   if(current){assert.equal(blob(bytes),current.after,file);for(const [offset,len,previous] of [...current.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);assert.equal(blob(bytes),current.before,file);}
   assert.equal(blob(bytes),record.after,file);
   for(const [offset,len,previous] of [...record.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);
   assert.equal(blob(bytes),record.before,file);
  }
+});
+
+test('compact footprint layout protects the 100dp neutral header, light icons and dense image rows',()=>{
+ const screen=readFileSync('src/screens/Main/home/GeneralFootprints.tsx','utf8');
+ assert.match(screen,/testID="footprints-header" style=\{\{height:100,[^}]*backgroundColor:bg/);
+ assert.doesNotMatch(screen,/MaterialCommunityIcons|fontWeight:\s*['"](?:600|700|800|900|bold)['"]/);
+ assert.match(screen,/strokeWidth=\{1\.3\}/);
+ assert.match(screen,/hasDateFilter=kind==='products'\|\|kind==='shops'/);
+ assert.match(screen,/testID="footprints-date-filter"/);
+ assert.match(screen,/minHeight:38,minWidth:fontScale/);
+ assert.match(screen,/paddingHorizontal:9,gap:7,paddingBottom:12/);
+ assert.match(screen,/position:'absolute',right:5,bottom:5,width:26,height:26/);
+ assert.doesNotMatch(screen,/>\{product\.title\}</);
+ assert.match(screen,/priceReduction\(product\)/);
+ assert.match(screen,/testID="footprints-calendar-overlay"/);
+ assert.match(screen,/length:42/);
+ assert.match(screen,/loadShopFootprints\(filtered,entry=>browseGeneralStorefront\(marketId,entry.id,0,3,controller.signal\)/);
+ assert.match(screen,/tab:'frequent',query:''/);
+ assert.match(screen,/shopMeta\?\.owner===ownerId&&shopMeta.market===marketId/);
+ assert.match(screen,/onPress=\{\(\)=>deleteSelected\(\)\}/);
 });
