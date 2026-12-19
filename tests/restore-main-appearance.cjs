@@ -56,7 +56,10 @@ const feedbackFootprints=JSON.parse(fs.readFileSync(path.join(root,'docs/homepag
 const footprintsWorkspace=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json'),'utf8'));
 const certification=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_GENERAL_CERTIFICATION.json'),'utf8'));
 const footprintDensity=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_DENSITY_FIX.json'),'utf8'));
+const liveSpeed=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_SPEED.json'),'utf8'));
+function restoreLiveSpeed(file,source){return reverseEdits(file,source,liveSpeed.files[file],'Owner-authorized live read latency improvements');}
 function restoreFeedbackFootprints(file,source){
+ source=restoreLiveSpeed(file,source);
  source=reverseEdits(file,source,footprintDensity.files[file],'Owner-authorized compact Footprints layout');
  source=reverseEdits(file,source,certification.files[file],'Verified Footprints progressive loading');
  source=reverseEdits(file,source,footprintsWorkspace.files[file],'Owner-authorized Footprints workspace');
@@ -159,4 +162,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

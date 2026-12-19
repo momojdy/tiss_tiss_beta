@@ -62,7 +62,7 @@ test('approved source changes are reversible, preserving protected appearance ou
  const workspace=JSON.parse(read('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json'));
  const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,record] of Object.entries(manifest.files)){
-  let bytes=Buffer.from(read(file));const change=workspace.files[file];
+  let bytes=Buffer.from(require("./restore-main-appearance.cjs").restoreLiveSpeed(file,read(file)));const change=workspace.files[file];
   if(change){assert.equal(blob(bytes),change.after,file);for(const [offset,length,prior] of [...change.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);assert.equal(blob(bytes),change.before,file);}
   assert.equal(blob(bytes),record.after,file);
   for(const [offset,length,prior] of [...record.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);

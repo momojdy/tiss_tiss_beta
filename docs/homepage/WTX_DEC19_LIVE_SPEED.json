@@ -1,0 +1,281 @@
+{
+  "baseline": "a380db1c4fba88111d079c3672b14c3488241259",
+  "scope": "Owner-authorized General live read latency and repeat-loading improvements; preserve UI",
+  "files": {
+    "src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx": {
+      "before": "587c9e14a556fec3cb892423f8ce7e8161388646",
+      "after": "012f64a94b0249e2919c1fd3b8bae2b5290343b3",
+      "reverseEdits": [
+        [
+          9064,
+          88,
+          " const load=useCallback(async(reset:boolean,refresh=false,retain=false)=>{\n"
+        ],
+        [
+          10301,
+          119,
+          "  if(reset){setFailure(false);if(refresh)setRefreshing(true);else setLoading(true);}else setPaging(true);\n"
+        ],
+        [
+          11797,
+          226,
+          "  }catch{if(current()){if(reset&&!refresh)setFailure(true);else if(reset)Alert.alert('Could not refresh shops','Your currently loaded shops are still available. Pull to retry.');else setMoreFailure(true);}}\n"
+        ],
+        [
+          13596,
+          158,
+          "  if(!active){selectAbort.current?.abort();return;}\n"
+        ],
+        [
+          14213,
+          42,
+          "   void load(true,true,true);return;\n"
+        ],
+        [
+          14456,
+          213,
+          "   if(!searchMode&&cached&&Date.now()-cached.time<30000){setPage(cached.page);setAssets(cached.assets);setLoading(false);setFailure(false);offset.current=cached.offset;void load(true,true,true);return;}\n"
+        ],
+        [
+          14673,
+          251,
+          "  void load(true,same,same);\n"
+        ],
+        [
+          19364,
+          232,
+          "   bumpRecommendations(v=>v+1);setRecommendations(old=>old.filter(r=>!ids.includes(r.business_id)));notifyGeneralPreferencesChanged(ownerId,marketId);if(alive.current){setSelected([]);void latestLoad.current(true,true,true);}}\n"
+        ],
+        [
+          41057,
+          319,
+          "  {menu==='group'?<GeneralShopManagementSheet key=\"batch\" marketId={marketId} ids={selected} onClose={()=>setMenu(null)} onWritingChange={writing=>{shopWriting.current=writing;}} onOrganized={close=>{cache.current.clear();if(close){setMenu(null);setSelected([]);}void latestLoad.current(true,true,true);}}/>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFollowingFeed.tsx": {
+      "before": "eda10841db411fad8ebf69a04c7c76d0dcb7d6a3",
+      "after": "13ce28f4a2b9777454cad87081fc9c2b0107fe9a",
+      "reverseEdits": [
+        [
+          4418,
+          64,
+          " const loadedFilter=useRef('');\n"
+        ],
+        [
+          5084,
+          76,
+          " const load=async(reset:boolean,refresh=false,retain=false)=>{\n"
+        ],
+        [
+          5685,
+          122,
+          "  if(reset){if(refresh)setRefreshing(true);else setStatus('loading');}else {setPaging(true);setMore(false);}\n"
+        ],
+        [
+          8057,
+          60,
+          "    toast('Could not load updates. Try again.');\n"
+        ],
+        [
+          8765,
+          303,
+          "  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;setOverlay(null);setNotice('');setRefreshing(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}\n"
+        ],
+        [
+          9322,
+          616,
+          "  const usable=!sameFilter&&cached&&Date.now()-cached.time<30000;\n  if(usable){setSnapshot(cached.page);setAssets(cached.assets);setStatus('ready');nextOffset.current=cached.page.posts.length;setMore(cached.more);}\n  void load(true,!!usable||(sameFilter&&status==='ready'),sameFilter&&status==='ready');\n"
+        ],
+        [
+          10089,
+          611,
+          " useEffect(()=>{const subscription=AppState.addEventListener('change',state=>{if(state==='active'&&active&&canRead)void load(true,true,true);});return()=>subscription.remove();},[active,canRead,marketId,ownerId,filter,category,sellerFilter]);\n useEffect(()=>{if(!active||!canRead||!snapshot.posts.some(post=>post.live_url))return;const timer=setInterval(()=>{if(!loading.current&&!actionPending.current)void load(true,true,true);},60000);return()=>clearInterval(timer);},[active,canRead,snapshot.posts,filter,category,sellerFilter]);\n"
+        ],
+        [
+          12037,
+          333,
+          "  try{await fn();return true;}catch{toast(failure);return false;}finally{actionPending.current=false;if(alive.current){setMutating(false);const scope=viewContext.current;if(interrupted&&!loading.current&&scope.active&&!scope.offline&&scope.marketId===marketId&&scope.ownerId===ownerId)void latestLoad.current(true,true,true);}}\n"
+        ],
+        [
+          13900,
+          48,
+          "  void latestLoad.current(true,true,true);\n"
+        ],
+        [
+          14441,
+          48,
+          "  void latestLoad.current(true,true,true);\n"
+        ],
+        [
+          14494,
+          457,
+          " const special=(post:FavsPost)=>void mutate(async()=>{await engageFavs(marketId!,post.id,'special',!post.special);close();toast(post.special?'Special follow removed':'Special follow set');void latestLoad.current(true,true,true);});\n const feedback=(post:FavsPost,why:FollowingFeedback)=>void mutate(async()=>{await engageFavs(marketId!,post.id,why);close();toast('We’ll show fewer updates like this');void latestLoad.current(true,true,true);});\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchEntry.tsx": {
+      "before": "0072ccd20364e9a410370503834662868728227b",
+      "after": "30dca382dc9f4c660af2115a5d3ec56e46e98049",
+      "reverseEdits": [
+        [
+          0,
+          75,
+          ""
+        ],
+        [
+          7750,
+          167,
+          "type Props={owner?:string;marketId?:string;offline:boolean;initialQuery:string;history:readonly string[];photos:readonly SearchPhoto[];\n"
+        ],
+        [
+          10479,
+          118,
+          " const {owner,marketId,offline}=props,{dark}=useMainAppearance(),{locale}=useWantissLanguage(),lang=locale;\n"
+        ],
+        [
+          12722,
+          347,
+          ""
+        ],
+        [
+          13746,
+          457,
+          ""
+        ],
+        [
+          14831,
+          295,
+          ""
+        ],
+        [
+          15278,
+          128,
+          "   if(!alive||controller.signal.aborted)return;publish(page);setRankStatus('ready');\n"
+        ],
+        [
+          15640,
+          114,
+          " },[enabled,marketId,department,metric,offset,rankAttempt,preferences.board,key,boardScope,!!trimmed]);\n"
+        ],
+        [
+          15771,
+          323,
+          "  if(!enabled||!marketId||!preferences.suggestions||trimmed)return;\n"
+        ],
+        [
+          16424,
+          184,
+          "   setSuggestions({terms:page.suggestions,more:page.has_more_suggestions,tabs:page.tabs,scope:boardScope});setSuggestionStatus('ready');\n"
+        ],
+        [
+          16794,
+          144,
+          " },[enabled,marketId,suggestionOffset,suggestionAttempt,preferences.suggestions,boardScope,!!trimmed]);\n"
+        ],
+        [
+          19197,
+          601,
+          " const current=board?.key===key?board:undefined;\n const scopedSuggestions=suggestions?.scope===boardScope?suggestions:undefined;\n"
+        ],
+        [
+          28670,
+          510,
+          "  {rankStatus==='loading'?<ActivityIndicator color={c.accent} size=\"small\"/>:rankStatus==='error'?<Pressable accessibilityRole=\"button\" onPress={()=>setRankAttempt(v=>v+1)}><Text style={[s.secondary,{color:c.accent}]}>{t.failed} {t.retry}</Text></Pressable>:current?.page.has_more?<Pressable accessibilityRole=\"button\" onPress={loadMore}><Text style={[s.secondary,{color:c.accent}]}>{t.more}</Text></Pressable>:!current?.rows.length?<Text style={[s.secondary,{color:c.muted}]}>{t.empty}</Text>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "e0371b0381ac7db45a4e97868864805770d6a06d",
+      "after": "25a0c015378ad4c2a109263593aecf8188fd91fc",
+      "reverseEdits": [
+        [
+          2375,
+          75,
+          ""
+        ],
+        [
+          2732,
+          785,
+          "type Props={onMenuUniversal?:(action:GeneralQuickAction)=>void;onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};\n"
+        ],
+        [
+          3895,
+          685,
+          "export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onMenuMe,onMenuCart,onMenuOrders,preferences,onPreferencesChange,owner,onPhoto,onSearch,registerBack,onGuideChange,guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral,onOpenGeneralShop}:Props){\n"
+        ],
+        [
+          9143,
+          159,
+          ""
+        ],
+        [
+          9566,
+          414,
+          "    setGeneralPaging(undefined);let active=true;const controller=new AbortController();\n"
+        ],
+        [
+          10271,
+          96,
+          "        setGeneral({key,rows:page.products,categories:page.categories,colors:page.colors,attributes:page.attributes,priceRanges:page.priceRanges,content:page.content,metadata:page.metadata,sessionId:page.sessionId,nextOffset:page.has_more?MARKET_SEARCH_PAGE:undefined});\n"
+        ],
+        [
+          10805,
+          226,
+          "  },[generalEnabled,key,marketId,effectiveQuery,rpcMode,filters,facetScope]);\n  const generalResult=generalEnabled&&general?.key===key?general:undefined;\n"
+        ],
+        [
+          13721,
+          180,
+          "  const openFeedback=(value?:boolean)=>{if(!owner||offline)return;setHelpful(value);setFeedbackSession(generalResult?.sessionId);setPanel('feedback');};\n"
+        ],
+        [
+          14964,
+          271,
+          "    }).catch(error=>{if(generalRequest.current===operation){if(String(error?.message??'').includes('SEARCH_SESSION_UNAVAILABLE')){setRevision(v=>v+1);}else setGeneral(previous=>previous?.key===key?{...previous,error:true}:previous);}})\n"
+        ],
+        [
+          17997,
+          77,
+          "  const retry=()=>setRevision(v=>v+1);\n"
+        ],
+        [
+          24869,
+          520,
+          "      {panel==='feedback'?<GuideFeedback copy={g} dark={dark} owner={owner} helpful={helpful} marketId={marketId} sessionId={feedbackSession} onPersonalizationChange={()=>{setFeedbackSession(undefined);setRevision(v=>v+1);}} onBack={()=>setPanel('results')}/>:(panel==='support'||panel==='report')&&owner?<SearchSupportForm copy={g} dark={dark} owner={owner} query={effectiveQuery} kind={panel} title={words[panel]} onBack={()=>setPanel('results')}/>:(panel==='saved'||panel==='footprint')?<>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "3c1617f2faa96dddb2fca427326ce8d0dcd238c7",
+      "after": "f49520c7e99b46a8fe4be99f0edb9c4463f2b251",
+      "reverseEdits": [
+        [
+          275,
+          75,
+          "import React, { useLayoutEffect, useRef, useState } from 'react';\n"
+        ],
+        [
+          2200,
+          67,
+          ""
+        ],
+        [
+          10908,
+          90,
+          ""
+        ],
+        [
+          28907,
+          584,
+          "      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded preferences={search.preferences} onPreferencesChange={preferences=>setSearch(previous=>previous?{...previous,preferences}:previous)} guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}\n"
+        ],
+        [
+          30586,
+          185,
+          "      entryActive&&searchEntry?<HomeSearchEntry key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}\n"
+        ]
+      ]
+    }
+  }
+}

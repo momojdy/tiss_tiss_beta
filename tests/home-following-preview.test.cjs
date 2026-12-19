@@ -25,7 +25,7 @@ test('Dec 19 authorized reconciliation retains original source hashes and reject
   const current=fs.readFileSync(path.join(root,file),'utf8');
   assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.after);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:search and Favs integration reconciliation|New arrivals grid|live engagement icons|search feedback and footprints)|Pre-existing committed General live integration/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:live read latency improvements|search and Favs integration reconciliation|New arrivals grid|live engagement icons|search feedback and footprints)|Pre-existing committed General live integration/);
  }
 });
 test('New arrivals grid authorization preserves the preceding exact search host and rejects other edits',()=>{
@@ -35,7 +35,7 @@ test('New arrivals grid authorization preserves the preceding exact search host 
  assert.equal(gitBlob(file,restoreGeneralEngagement),entry.after);
  assert.equal(gitBlob(file,restoreSearchRecentGrid),JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8')).files[file].before);
  assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
- assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints/);
+ assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints/);
 });
 test('preceding independently committed General live integration restores exact historical source',()=>{
  const record=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
@@ -44,7 +44,7 @@ test('preceding independently committed General live integration restores exact 
   const current=fs.readFileSync(path.join(root,file),'utf8');
   assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.before);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints/);
  }
 });
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));

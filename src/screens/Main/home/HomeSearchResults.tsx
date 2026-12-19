@@ -25,16 +25,19 @@ import {readSearchFootprint,rememberSearchProduct,clearSearchFootprint} from '..
 import {QUICK_MENU_DOT_SIZES} from '../../../shared/quickMenu/FloatingQuickMenuButton';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {useSearchExposure} from './useSearchExposure';
+import type {LiveSearchReadCache} from '../../../lib/liveSearchReadCache';
 
 export type GuideMode='closed'|'preview'|'expanded';
 export type SearchResultsPreferences={kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;browseColumns?:2|3;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};
-type Props={onMenuUniversal?:(action:GeneralQuickAction)=>void;onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};
+type Props={readCache?:LiveSearchReadCache;onMenuUniversal?:(action:GeneralQuickAction)=>void;onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const defaultList=(mode:MarketSearchTab)=>mode==='content';
 const defaultTabFilters=(mode:MarketSearchTab):MarketSearchFilters=>({...DEFAULT_MARKET_FILTERS,recent:mode==='recent',sort:mode==='recent'?'newest':'relevance'});
 const modes:MarketSearchTab[]=['all','deals','products','browse','shops','recent','content'];
 
-export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onMenuMe,onMenuCart,onMenuOrders,preferences,onPreferencesChange,owner,onPhoto,onSearch,registerBack,onGuideChange,guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral,onOpenGeneralShop}:Props){
+const toGeneral=(key:string,page:Awaited<ReturnType<typeof readMarketSearch>>)=>({key,rows:page.products,categories:page.categories,colors:page.colors,attributes:page.attributes,priceRanges:page.priceRanges,content:page.content,metadata:page.metadata,sessionId:page.sessionId,nextOffset:page.has_more?MARKET_SEARCH_PAGE:undefined,error:false});
+
+export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMessages,onMenuMe,onMenuCart,onMenuOrders,preferences,onPreferencesChange,owner,onPhoto,onSearch,registerBack,onGuideChange,guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral,onOpenGeneralShop}:Props){
   const {copy}=useHome();
   const g=useShoppingGuideCopy();
   const [guideMode,setGuideMode]=useState<GuideMode>(preferences?.guideMode??(guide?'preview':'closed'));
@@ -80,21 +83,27 @@ export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onM
   const pending=useRef<AbortController|null>(null);
   const submitted=useRef(false);
   const key=JSON.stringify([owner,effectiveQuery,marketId,kind,tab,revision,filters]);
+  const dataKey=JSON.stringify([owner,marketId,effectiveQuery,rpcMode,filters]);
+  const cachedPage=owner&&!offline?readCache?.results.get(dataKey):undefined;
   const generalEnabled=!!marketId&&!offline&&(kind==='merchant'?!!onOpenGeneralShop:!!onOpenGeneral);
   const serviceEnabled=!filtered&&!offline&&!!marketId&&!refinement&&(tab==='all'||tab==='products');
   useEffect(()=>{
     if(!generalEnabled||!marketId)return;
-    setGeneralPaging(undefined);let active=true;const controller=new AbortController();
+    setGeneralPaging(undefined);
+    const warm=owner?readCache?.results.get(dataKey):undefined;
+    if(warm){setGeneral(toGeneral(key,warm));setLastFacets({scope:facetScope,colors:warm.colors,categories:warm.categories,facets:warm.attributes,priceRanges:warm.priceRanges});return()=>{generalRequest.current?.abort();generalRequest.current=undefined;};}
+    let active=true;const controller=new AbortController();
     const timer=setTimeout(()=>{controller.abort();if(active)setGeneral({key,rows:[],categories:[],colors:[],error:true});},8500);
     readMarketSearch(marketId,effectiveQuery,controller.signal,rpcMode,filters,0,owner?{}:undefined).then(page=>{
       if(active&&!controller.signal.aborted){
-        setGeneral({key,rows:page.products,categories:page.categories,colors:page.colors,attributes:page.attributes,priceRanges:page.priceRanges,content:page.content,metadata:page.metadata,sessionId:page.sessionId,nextOffset:page.has_more?MARKET_SEARCH_PAGE:undefined});
+        if(owner)readCache?.results.set(dataKey,page);
+        setGeneral(toGeneral(key,page));
         setLastFacets({scope:facetScope,colors:page.colors,categories:page.categories,facets:page.attributes,priceRanges:page.priceRanges});
       }
     }).catch(()=>{if(active&&!controller.signal.aborted)setGeneral({key,rows:[],categories:[],colors:[],error:true});}).finally(()=>clearTimeout(timer));
     return()=>{active=false;controller.abort();clearTimeout(timer);generalRequest.current?.abort();generalRequest.current=undefined;};
-  },[generalEnabled,key,marketId,effectiveQuery,rpcMode,filters,facetScope]);
-  const generalResult=generalEnabled&&general?.key===key?general:undefined;
+  },[generalEnabled,key,marketId,effectiveQuery,rpcMode,filters,facetScope,dataKey,owner,readCache]);
+  const generalResult=generalEnabled?(general?.key===key?general:cachedPage?toGeneral(key,cachedPage):undefined):undefined;
   const showGeneral=!!generalResult?.rows.length;
   const exposure=useSearchExposure(marketId,generalResult?.sessionId,panel==='results'&&!filterPanel&&!offline,scroll,sticky);
   const openResultProduct=(p:GeneralProduct)=>{exposure.click(p.id);openProduct(p);};
@@ -124,7 +133,7 @@ export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onM
   const related=[...(guideTerms?.key===relatedKey?guideTerms.terms:[]),...(baseCatalogue?.categories??generalResult?.categories??[])].filter(term=>{
     const value=term.trim().toLocaleLowerCase();if(seen.has(value)||!validHomeSearchQuery(term))return false;seen.add(value);return true;
   }).slice(0,6);
-  const openFeedback=(value?:boolean)=>{if(!owner||offline)return;setHelpful(value);setFeedbackSession(generalResult?.sessionId);setPanel('feedback');};
+  const openFeedback=(value?:boolean)=>{if(!owner||offline)return;readCache?.results.clear();setHelpful(value);setFeedbackSession(generalResult?.sessionId);setPanel('feedback');};
   const loadMoreGeneral=()=>{
     const offset=generalResult?.nextOffset;
     if(!marketId||offset===undefined||generalRequest.current)return;
@@ -133,7 +142,7 @@ export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onM
     readMarketSearch(marketId,effectiveQuery,operation.signal,rpcMode,filters,offset,generalResult?.sessionId?{sessionId:generalResult.sessionId}:undefined).then(page=>{
       if(generalRequest.current!==operation||operation.signal.aborted)return;
       setGeneral(previous=>previous?.key===key?{...previous,rows:[...previous.rows,...page.products.filter(row=>!previous.rows.some(item=>item.id===row.id))],content:{...previous.content,...page.content},metadata:{...previous.metadata,...page.metadata},nextOffset:page.has_more?offset+MARKET_SEARCH_PAGE:undefined,error:false}:previous);
-    }).catch(error=>{if(generalRequest.current===operation){if(String(error?.message??'').includes('SEARCH_SESSION_UNAVAILABLE')){setRevision(v=>v+1);}else setGeneral(previous=>previous?.key===key?{...previous,error:true}:previous);}})
+    }).catch(error=>{if(generalRequest.current===operation){if(String(error?.message??'').includes('SEARCH_SESSION_UNAVAILABLE')){readCache?.results.delete(dataKey);setRevision(v=>v+1);}else setGeneral(previous=>previous?.key===key?{...previous,error:true}:previous);}})
       .finally(()=>{clearTimeout(timer);if(generalRequest.current===operation){generalRequest.current=undefined;setGeneralPaging(undefined);}});
   };
   const current=result?.key===key?result:undefined;
@@ -187,7 +196,7 @@ export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onM
     onOpen: id=>{onClose();onOpenStayz?.(id);},
   });
   const showStays=!kind&&serviceEnabled&&(!!stays.page?.entries.length||!!stays.page?.next||stays.hasPrevious||(!generalEnabled&&stays.routeError));
-  const retry=()=>setRevision(v=>v+1);
+  const retry=()=>{readCache?.results.delete(dataKey);setRevision(v=>v+1);};
   const showServices=serviceEnabled&&active&&!!current?.page.entries.length;
   const generalLoading=generalEnabled&&!generalResult;
   const serviceLoading=serviceEnabled&&state==='loading';
@@ -241,7 +250,7 @@ export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onM
       {filterPanel&&filterPanel!=='all'?<SearchInlineFilter {...facetProps} {...{filters,dark,words}} section={filterPanel} onApply={updateFilters}/>:null}
   </View>;
   const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
-      {panel==='feedback'?<GuideFeedback copy={g} dark={dark} owner={owner} helpful={helpful} marketId={marketId} sessionId={feedbackSession} onPersonalizationChange={()=>{setFeedbackSession(undefined);setRevision(v=>v+1);}} onBack={()=>setPanel('results')}/>:(panel==='support'||panel==='report')&&owner?<SearchSupportForm copy={g} dark={dark} owner={owner} query={effectiveQuery} kind={panel} title={words[panel]} onBack={()=>setPanel('results')}/>:(panel==='saved'||panel==='footprint')?<>
+      {panel==='feedback'?<GuideFeedback copy={g} dark={dark} owner={owner} helpful={helpful} marketId={marketId} sessionId={feedbackSession} onPersonalizationChange={()=>{readCache?.results.clear();setFeedbackSession(undefined);setRevision(v=>v+1);}} onBack={()=>setPanel('results')}/>:(panel==='support'||panel==='report')&&owner?<SearchSupportForm copy={g} dark={dark} owner={owner} query={effectiveQuery} kind={panel} title={words[panel]} onBack={()=>setPanel('results')}/>:(panel==='saved'||panel==='footprint')?<>
        <View style={{flexDirection:'row',alignItems:'center',padding:12,gap:12}}><Pressable accessibilityRole="button" accessibilityLabel={g.back} onPress={()=>{setPanel('results');savePreferences({savedOpen:false});}}><MaterialCommunityIcons name="arrow-left" size={22} color={tint}/></Pressable><Text style={{fontFamily:F_INTER,fontSize:14,color:dark?MAIN_DARK.ink:'#29232A'}}>{panel==='footprint'?words.footprint:words.saved}</Text>{panel==='footprint'&&owner&&marketId?<Pressable accessibilityRole="button" onPress={()=>void clearSearchFootprint(owner,marketId).then(()=>setSavedRevision(v=>v+1)).catch(()=>setSaved({key:savedKey,rows:[],error:true}))}><Text style={{fontSize:11.5,color:tint}}>{words.clear}</Text></Pressable>:null}</View>
        <ScrollView contentContainerStyle={{paddingHorizontal:8,paddingBottom:20}}>
         {offline?<Text style={{padding:8,color:dark?MAIN_DARK.muted:'#786F79'}}>{g.offline}</Text>:saved?.key!==savedKey?<ActivityIndicator color={tint}/>:saved.error?<Pressable accessibilityRole="button" onPress={()=>setSavedRevision(v=>v+1)}><Text style={{padding:8,color:tint}}>{words.retry}</Text></Pressable>:marketId&&saved.rows.length?<SearchProductResults products={saved.rows} marketId={marketId} dark={dark} words={words} list={false} shops={false} onProduct={openProduct} onShop={onOpenGeneralShop}/>:<Text style={{padding:8,color:dark?MAIN_DARK.muted:'#786F79'}}>{panel==='footprint'?words.emptyFootprint:words.emptySaved}</Text>}

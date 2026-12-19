@@ -37,14 +37,14 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const body=useRef<FlatList<FavsPost>>(null),shopRail=useRef<ScrollView>(null),filterRail=useRef<ScrollView>(null);
  const scroll=useRef(initialFollowingScroll),railY=useRef(86),heightRef=useRef(43),offset=useRef(0);
  const filterPosition=useRef(new Animated.Value(86)).current;
- const loadedFilter=useRef('');
+ const loadedFilter=useRef(''),loadedRevision=useRef(revision);
  const readAbort=useRef<AbortController|null>(null),pageCache=useRef(new Map<string,{page:FavsPage;assets:FavsAssets;time:number;more:boolean}>());
  const generation=useRef(0),loading=useRef(false),nextOffset=useRef(0),alive=useRef(true),actionPending=useRef(false),commentSequence=useRef(0),commentOperationKey=useRef('');
  const noticeTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const viewed=useRef(new Set<string>()),viewContext=useRef({active,offline,marketId,ownerId});
  viewContext.current={active,offline,marketId,ownerId};
  const canRead=!!marketId&&!!ownerId&&!offline;
- const load=async(reset:boolean,refresh=false,retain=false)=>{
+ const load=async(reset:boolean,refresh=false,retain=false,silent=false)=>{
   if(!marketId||!ownerId||offline||(!reset&&loading.current))return;
   if(reset)readAbort.current?.abort();
   const controller=new AbortController();readAbort.current=controller;
@@ -53,7 +53,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   const key=JSON.stringify([marketId,ownerId,filter,category,sellerFilter]);
   const current=()=>alive.current&&ticket===generation.current&&!controller.signal.aborted;
   loading.current=true;
-  if(reset){if(refresh)setRefreshing(true);else setStatus('loading');}else {setPaging(true);setMore(false);}
+  if(reset){if(refresh){if(!silent)setRefreshing(true);}else setStatus('loading');}else {setPaging(true);setMore(false);}
   let firstCommitted=false;
   try{
    let page=await readFavs(marketId,filter,category,sellerFilter,start,controller.signal);
@@ -90,7 +90,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    if(current()){
     if(!reset||firstCommitted)setMore(true);
     else if(!refresh)setStatus('error');
-    toast('Could not load updates. Try again.');
+    if(!silent)toast('Could not load updates. Try again.');
    }
   }finally{if(current()){loading.current=false;setRefreshing(false);setPaging(false);}}
  };
@@ -103,18 +103,22 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   return()=>{mounted=false;alive.current=false;generation.current++;readAbort.current?.abort();commentSequence.current++;subscription.remove();clearTimeout(noticeTimer.current);};
  },[]);
  useEffect(()=>{
-  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;setOverlay(null);setNotice('');setRefreshing(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}
+  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;setOverlay(null);setNotice('');setRefreshing(false);setPaging(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}
   onDepthChange(scroll.current.deep);
   const filterKey=JSON.stringify([marketId,ownerId,filter,category,sellerFilter]);
   const sameFilter=loadedFilter.current===filterKey;loadedFilter.current=filterKey;
   const cached=pageCache.current.get(filterKey);
-  const usable=!sameFilter&&cached&&Date.now()-cached.time<30000;
-  if(usable){setSnapshot(cached.page);setAssets(cached.assets);setStatus('ready');nextOffset.current=cached.page.posts.length;setMore(cached.more);}
-  void load(true,!!usable||(sameFilter&&status==='ready'),sameFilter&&status==='ready');
+  const revisionChanged=loadedRevision.current!==revision;loadedRevision.current=revision;
+  if(revisionChanged)pageCache.current.clear();
+  const usable=!revisionChanged&&cached&&Date.now()-cached.time<30000;
+  if(usable){if(!sameFilter||status!=='ready'){setSnapshot(cached.page);setAssets(cached.assets);setStatus('ready');nextOffset.current=cached.page.posts.length;setMore(cached.more);}return;}
+  const retainCurrent=sameFilter&&status==='ready';
+  if(!sameFilter){setSnapshot(emptyPage);setAssets(emptyAssets);setMore(false);nextOffset.current=0;}
+  void load(true,retainCurrent,retainCurrent,retainCurrent);
   // Every filter/market/activity change invalidates in-flight responses.
  },[active,marketId,ownerId,offline,filter,category,sellerFilter,revision]);
- useEffect(()=>{const subscription=AppState.addEventListener('change',state=>{if(state==='active'&&active&&canRead)void load(true,true,true);});return()=>subscription.remove();},[active,canRead,marketId,ownerId,filter,category,sellerFilter]);
- useEffect(()=>{if(!active||!canRead||!snapshot.posts.some(post=>post.live_url))return;const timer=setInterval(()=>{if(!loading.current&&!actionPending.current)void load(true,true,true);},60000);return()=>clearInterval(timer);},[active,canRead,snapshot.posts,filter,category,sellerFilter]);
+ useEffect(()=>{const subscription=AppState.addEventListener('change',state=>{if(state==='active'&&active&&canRead&&!loading.current&&!actionPending.current&&status==='ready')void load(true,true,true,true);});return()=>subscription.remove();},[active,canRead,marketId,ownerId,filter,category,sellerFilter,status]);
+ useEffect(()=>{if(!active||!canRead||!snapshot.posts.some(post=>post.live_url))return;const timer=setInterval(()=>{if(!loading.current&&!actionPending.current)void load(true,true,true,true);},60000);return()=>clearInterval(timer);},[active,canRead,snapshot.posts,filter,category,sellerFilter]);
  const position=(y:number)=>{
   if(!active||!Number.isFinite(y))return;
   offset.current=y;const previous=scroll.current,next=stepFollowingScroll(previous,y,railY.current,heightRef.current);scroll.current=next;
@@ -131,7 +135,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   if(!canRead||actionPending.current)return false;
   const interrupted=loading.current;
   actionPending.current=true;pageCache.current.clear();readAbort.current?.abort();generation.current++;loading.current=false;setPaging(false);setRefreshing(false);setMutating(true);
-  try{await fn();return true;}catch{toast(failure);return false;}finally{actionPending.current=false;if(alive.current){setMutating(false);const scope=viewContext.current;if(interrupted&&!loading.current&&scope.active&&!scope.offline&&scope.marketId===marketId&&scope.ownerId===ownerId)void latestLoad.current(true,true,true);}}
+  try{await fn();return true;}catch{toast(failure);return false;}finally{actionPending.current=false;if(alive.current){setMutating(false);const scope=viewContext.current;if(interrupted&&!loading.current&&scope.active&&!scope.offline&&scope.marketId===marketId&&scope.ownerId===ownerId)void latestLoad.current(true,true,true,true);}}
  };
  const cards=useMemo(()=>Object.fromEntries(Object.values(assets.products).map(product=>[product.id,asShoppingProduct(product,assets.photos[product.id]??[])])),[assets]);
  const shops=useMemo(()=>snapshot.shops.flatMap(shop=>{
@@ -150,7 +154,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const toggleLike=(post:FavsPost)=>void mutate(async()=>{
   await engageFavs(marketId!,post.id,'like',!post.liked);
   if(alive.current)setSnapshot(previous=>({...previous,posts:previous.posts.map(row=>row.id===post.id?{...row,liked:!post.liked,likes:Math.max(0,row.likes+(post.liked?-1:1))}:row)}));
-  void latestLoad.current(true,true,true);
+  void latestLoad.current(true,true,true,true);
  });
  const toggleFollow=(post:FavsPost)=>void mutate(async()=>{
   await engageFavs(marketId!,post.id,'follow',!post.following);
@@ -158,10 +162,10 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   if(!alive.current)return;
   setSnapshot(previous=>({...previous,posts:previous.posts.map(row=>row.author_key===post.author_key?{...row,following:!post.following,special:post.following?false:row.special}:row)}));
   close();toast(post.following?'Unfollowed':'Thanks for following');
-  void latestLoad.current(true,true,true);
+  void latestLoad.current(true,true,true,true);
  });
- const special=(post:FavsPost)=>void mutate(async()=>{await engageFavs(marketId!,post.id,'special',!post.special);close();toast(post.special?'Special follow removed':'Special follow set');void latestLoad.current(true,true,true);});
- const feedback=(post:FavsPost,why:FollowingFeedback)=>void mutate(async()=>{await engageFavs(marketId!,post.id,why);close();toast('We’ll show fewer updates like this');void latestLoad.current(true,true,true);});
+ const special=(post:FavsPost)=>void mutate(async()=>{await engageFavs(marketId!,post.id,'special',!post.special);close();toast(post.special?'Special follow removed':'Special follow set');void latestLoad.current(true,true,true,true);});
+ const feedback=(post:FavsPost,why:FollowingFeedback)=>void mutate(async()=>{await engageFavs(marketId!,post.id,why);close();toast('We’ll show fewer updates like this');void latestLoad.current(true,true,true,true);});
  const chooseFilter=(id:FollowingFilter)=>{
   if(id==='category'){setOverlay({kind:'categories'});return;}
   setFilter(id);setSellerFilter(undefined);body.current?.scrollToOffset({offset:0,animated:false});position(0);

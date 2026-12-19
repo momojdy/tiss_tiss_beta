@@ -2,7 +2,7 @@ import {bottomNavFullWidthAnchor} from '../../shared/ui/bottomNavigation';
 /** Wantiss Home — composition and existing host callbacks. */
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../shared/appearance/mainStyles';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, Modal, Platform, View } from 'react-native';
 import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
 import { useHomeFeatureEntry } from '../../lib/useHomeFeatureEntry';
@@ -28,6 +28,7 @@ import { useHomeSearchHistory } from '../../lib/homeSearchHistory';
 import { HomeSearchCapture } from './home/HomeSearchCapture';
 import {createHomeSearchPhotoPicker} from '../../lib/homeSearchPhotoPicker';
 import type {ImagePickerAsset} from 'expo-image-picker';
+import {LiveSearchReadCache} from '../../lib/liveSearchReadCache';
 import { HomeSearchEntry } from './home/HomeSearchEntry';
 import type {GeneralProduct} from '../../lib/generalCommerce';
 import { useHomeSearchPhotos,type SearchPhoto } from '../../lib/homeSearchEntry';
@@ -116,6 +117,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const openGeneralCart=generalReady?()=>openGeneral({kind:'cart'}):undefined;
   const openGeneralShowcase=generalReady?()=>openGeneral({kind:'showcase'}):undefined;
   const searchOwner=addressBookOwner??goodiesEntryOwner;
+  const liveSearchCache=useMemo(()=>new LiveSearchReadCache(),[searchScope,searchOwner]);
   const [photoPicker]=useState(()=>createHomeSearchPhotoPicker(Platform.OS==='web'));
   const showingMe=!!renderMe;
   useLayoutEffect(()=>{if(!showingMe||offline||meFootprintScope!==searchScope)setMeFootprintScope(undefined);},[showingMe,offline,searchScope,meFootprintScope]);
@@ -268,10 +270,10 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
      {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.initialAsset?'selected':'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}
       initialAsset={capture.initialAsset} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}
       onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:
-      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded preferences={search.preferences} onPreferencesChange={preferences=>setSearch(previous=>previous?{...previous,preferences}:previous)} guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}
+      resultsActive&&search?<HomeSearchResults readCache={liveSearchCache} key={searchScope+':'+search.query} embedded preferences={search.preferences} onPreferencesChange={preferences=>setSearch(previous=>previous?{...previous,preferences}:previous)} guide={search.guide} query={search.query} marketId={marketId} owner={searchOwner??undefined} onPhoto={openSearchLibrary} onGuideChange={visible=>setSearch(previous=>previous?{...previous,guide:visible}:previous)} registerBack={callback=>{searchResultsBack.current=callback;}} onSearch={(term,showGuide)=>openSearch(term,showGuide)}
        offline={offline} scope={scope} onMenuUniversal={onDirectoryAction?action=>{closeSearchFlow();onDirectoryAction(action);}:undefined} onMenuHome={()=>{closeSearchFlow();returnToMain();}} onMenuMessages={onMessagesPress?()=>{closeSearchFlow();onMessagesPress();}:undefined} onMenuMe={onMePress?()=>{closeSearchFlow();onMePress();}:undefined} onMenuCart={openGeneralCart?()=>{closeSearchFlow();clearTimeout(searchTransition.current);searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneralCart();},Platform.OS==='ios'?400:100);}:undefined} onMenuOrders={addressBookOwner&&!offline?()=>{closeSearchFlow();clearTimeout(searchTransition.current);searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneral({kind:'orders'});},Platform.OS==='ios'?400:100);}:undefined} onClose={closeSearch} onEditSearch={editSearch} onOpen={searchGoodies} onOpenStayz={searchStayz}
        onOpenGeneral={addressBookOwner?searchProduct:undefined} onOpenGeneralShop={addressBookOwner?product=>searchProduct(product,'shop'):undefined}/>:
-      entryActive&&searchEntry?<HomeSearchEntry key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}
+      entryActive&&searchEntry?<HomeSearchEntry readCache={liveSearchCache} key={searchScope+':'+searchEntry.query} owner={searchOwner??undefined} marketId={marketId} offline={offline}
        initialQuery={searchEntry.query} history={history} photos={photoHistory.photos} onBack={closeSearch} onSearch={openSearch} onGuide={query=>openSearch(query,true)}
        onCapture={openSearchLibrary}
        onPhoto={replayPhoto} onProduct={searchProduct} onShop={product=>searchProduct(product,'shop')} onClearHistory={()=>{clear();photoHistory.clear();}} onRemoveText={remove} onRemovePhoto={photoHistory.remove}/>:null}

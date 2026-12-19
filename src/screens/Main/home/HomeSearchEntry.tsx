@@ -1,3 +1,4 @@
+import type {LiveSearchReadCache} from '../../../lib/liveSearchReadCache';
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,FlatList,Keyboard,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -30,7 +31,7 @@ const metricNames={
  es:{popular:'Popular',best_selling:'Más vendidos',most_saved:'Más guardados',top_rated:'Mejor valorados',repeat_purchases:'Compras repetidas',newest:'Novedades',top_shops:'Mejores tiendas'},
  'zh-Hans':{popular:'热门',best_selling:'热销',most_saved:'最多收藏',top_rated:'好评',repeat_purchases:'回购',newest:'新品',top_shops:'热门店铺'},
 };
-type Props={owner?:string;marketId?:string;offline:boolean;initialQuery:string;history:readonly string[];photos:readonly SearchPhoto[];
+type Props={readCache?:LiveSearchReadCache;owner?:string;marketId?:string;offline:boolean;initialQuery:string;history:readonly string[];photos:readonly SearchPhoto[];
  onBack:()=>void;onSearch:(query:string)=>void;onGuide:(query:string)=>void;onCapture:()=>void;onPhoto:(photo:SearchPhoto)=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;
  onClearHistory:()=>void;onRemoveText:(query:string)=>void;onRemovePhoto:(id:string)=>void};
 type Palette={background:string;surface:string;soft:string;ink:string;muted:string;line:string;accent:string;rank:string;rankWash:string;board:string};
@@ -51,7 +52,7 @@ function RankTile({entry,marketId,onPress,c,rankLabel,recentLabel,shop}:{entry:S
  </Pressable>;
 }
 export function HomeSearchEntry(props:Props){
- const {owner,marketId,offline}=props,{dark}=useMainAppearance(),{locale}=useWantissLanguage(),lang=locale;
+ const {owner,marketId,offline,readCache}=props,{dark}=useMainAppearance(),{locale}=useWantissLanguage(),lang=locale;
  const voiceCopy={en:['Voice search','Use the microphone on your keyboard to dictate a search.'],fr:['Recherche vocale','Utilisez le microphone de votre clavier pour dicter votre recherche.'],ht:['Rechèch vokal','Sèvi ak mikwofòn klavye a pou dikte rechèch ou.'],es:['Búsqueda por voz','Usa el micrófono del teclado para dictar tu búsqueda.'],'zh-Hans':['语音搜索','使用键盘上的麦克风输入搜索词。']}[locale];
  const t={...words[lang],guide:GUIDE_DEFAULTS[locale].title},metrics=metricNames[lang],c=palette(dark);
  const [query,setQuery]=useState(props.initialQuery),[expanded,setExpanded]=useState(false),[preferences,setPreferences]=useState({suggestions:true,board:true});
@@ -69,6 +70,10 @@ export function HomeSearchEntry(props:Props){
  const enabled=!!owner&&!!marketId&&!offline;
  const boardScope=JSON.stringify([owner,marketId]),key=JSON.stringify([owner,marketId,department,metric]),trimmed=query.trim();
  const typedKey=JSON.stringify([owner,marketId,trimmed,matchAttempt]);
+ const suggestionKey=JSON.stringify([boardScope,suggestionOffset]);
+ const suggestionRequested=useRef({offset:suggestionOffset,attempt:suggestionAttempt});
+ suggestionRequested.current={offset:suggestionOffset,attempt:suggestionAttempt};
+ const sharedDiscovery=preferences.board&&suggestionOffset===0&&suggestionAttempt===0&&rankStatus!=='error';
  useEffect(()=>{
   if(!prefsKey)return;let alive=true;
   AsyncStorage.getItem(prefsKey).then(raw=>{
@@ -82,6 +87,8 @@ export function HomeSearchEntry(props:Props){
  };
  useEffect(()=>{
   if(!enabled||!marketId||!preferences.board||trimmed)return;
+  const warm=!offset&&!rankAttempt?readCache?.boards.get(key):undefined;
+  if(warm){const nextBoard={key,scope:boardScope,page:warm,rows:warm.entries};boardRef.current=nextBoard;setBoard(nextBoard);setRankStatus('ready');if(!offset&&suggestionRequested.current.offset===0&&suggestionRequested.current.attempt===0){setSuggestions({terms:warm.suggestions,more:warm.has_more_suggestions,tabs:warm.tabs,scope:boardScope});setSuggestionStatus('ready');}return;}
   let alive=true;const controller=new AbortController();setRankStatus('loading');
   const timer=setTimeout(()=>{controller.abort();if(alive){setRankStatus('error');paging.current=false;}},20000);
   const previous=offset&&boardRef.current?.key===key?boardRef.current.rows:[];
@@ -90,22 +97,25 @@ export function HomeSearchEntry(props:Props){
    const old=boardRef.current;
    const nextBoard={key,scope:boardScope,page,rows:offset&&old?.key===key?[...old.rows,...page.entries.filter(x=>!old.rows.some(row=>row.product.id===x.product.id))]:page.entries};
    boardRef.current=nextBoard;setBoard(nextBoard);
+   if(!offset&&suggestionRequested.current.offset===0&&suggestionRequested.current.attempt===0){setSuggestions({terms:page.suggestions,more:page.has_more_suggestions,tabs:page.tabs,scope:boardScope});setSuggestionStatus('ready');readCache?.suggestions.set(JSON.stringify([boardScope,0]),page);}
   };
   readSearchBoardPage(marketId,department,metric,offset,controller.signal,previous.map(row=>row.product.id),offset?undefined:publish).then(page=>{
-   if(!alive||controller.signal.aborted)return;publish(page);setRankStatus('ready');
+   if(!alive||controller.signal.aborted)return;publish(page);if(!offset)readCache?.boards.set(key,page);setRankStatus('ready');
   }).catch(()=>{if(alive&&!controller.signal.aborted)setRankStatus('error');}).finally(()=>{clearTimeout(timer);if(alive)paging.current=false;});
   return()=>{alive=false;controller.abort();clearTimeout(timer);paging.current=false;};
- },[enabled,marketId,department,metric,offset,rankAttempt,preferences.board,key,boardScope,!!trimmed]);
+ },[enabled,marketId,department,metric,offset,rankAttempt,preferences.board,key,boardScope,!!trimmed,readCache]);
  useEffect(()=>{
-  if(!enabled||!marketId||!preferences.suggestions||trimmed)return;
+  if(!enabled||!marketId||!preferences.suggestions||trimmed||sharedDiscovery)return;
+  const warm=!suggestionAttempt?readCache?.suggestions.get(suggestionKey):undefined;
+  if(warm){setSuggestions({terms:warm.suggestions,more:warm.has_more_suggestions,tabs:warm.tabs,scope:boardScope});setSuggestionStatus('ready');return;}
   let alive=true;const controller=new AbortController();setSuggestionStatus('loading');
   const timer=setTimeout(()=>{controller.abort();if(alive)setSuggestionStatus('error');},8000);
   readSearchDiscovery(marketId,null,'newest',0,suggestionOffset,controller.signal,1).then(page=>{
    if(!alive||controller.signal.aborted)return;
-   setSuggestions({terms:page.suggestions,more:page.has_more_suggestions,tabs:page.tabs,scope:boardScope});setSuggestionStatus('ready');
+   readCache?.suggestions.set(suggestionKey,page);setSuggestions({terms:page.suggestions,more:page.has_more_suggestions,tabs:page.tabs,scope:boardScope});setSuggestionStatus('ready');
   }).catch(()=>{if(alive&&!controller.signal.aborted)setSuggestionStatus('error');}).finally(()=>clearTimeout(timer));
   return()=>{alive=false;controller.abort();clearTimeout(timer);};
- },[enabled,marketId,suggestionOffset,suggestionAttempt,preferences.suggestions,boardScope,!!trimmed]);
+ },[enabled,marketId,suggestionOffset,suggestionAttempt,preferences.suggestions,boardScope,!!trimmed,sharedDiscovery,suggestionKey,readCache]);
  useEffect(()=>{
   if(!enabled||!marketId||trimmed)return;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
@@ -132,8 +142,10 @@ export function HomeSearchEntry(props:Props){
   },220);
   return()=>{active=false;controller.abort();clearTimeout(deadline);clearTimeout(timer);};
  },[enabled,marketId,trimmed,typedKey,props.history]);
- const current=board?.key===key?board:undefined;
- const scopedSuggestions=suggestions?.scope===boardScope?suggestions:undefined;
+ const cachedBoard=enabled&&!trimmed&&!offset&&!rankAttempt?readCache?.boards.get(key):undefined;
+ const current=board?.key===key?board:cachedBoard?{key,scope:boardScope,page:cachedBoard,rows:cachedBoard.entries}:undefined;
+ const cachedSuggestions=enabled&&!suggestionAttempt?readCache?.suggestions.get(suggestionKey)??(suggestionOffset===0?cachedBoard:undefined):undefined;
+ const scopedSuggestions=suggestions?.scope===boardScope?suggestions:cachedSuggestions?{terms:cachedSuggestions.suggestions,more:cachedSuggestions.has_more_suggestions,tabs:cachedSuggestions.tabs,scope:boardScope}:undefined;
  const trending=trendingPage?.scope===boardScope?trendingPage.terms:[];
  const tabs=board?.scope===boardScope?board.page.tabs:scopedSuggestions?.tabs??[];
  const suggestionsVisible=searchTerms([...(suggestionOffset===0?trending:[]),...(scopedSuggestions?.terms??[])]).slice(0,10);
@@ -208,7 +220,7 @@ export function HomeSearchEntry(props:Props){
   </View>:null}
  </View>;
  const footer=preferences.board&&enabled?<View style={[s.boardFooter,{backgroundColor:c.board}]}>
-  {rankStatus==='loading'?<ActivityIndicator color={c.accent} size="small"/>:rankStatus==='error'?<Pressable accessibilityRole="button" onPress={()=>setRankAttempt(v=>v+1)}><Text style={[s.secondary,{color:c.accent}]}>{t.failed} {t.retry}</Text></Pressable>:current?.page.has_more?<Pressable accessibilityRole="button" onPress={loadMore}><Text style={[s.secondary,{color:c.accent}]}>{t.more}</Text></Pressable>:!current?.rows.length?<Text style={[s.secondary,{color:c.muted}]}>{t.empty}</Text>:null}
+  {rankStatus==='loading'&&!current?<ActivityIndicator color={c.accent} size="small"/>:rankStatus==='error'?<Pressable accessibilityRole="button" onPress={()=>setRankAttempt(v=>v+1)}><Text style={[s.secondary,{color:c.accent}]}>{t.failed} {t.retry}</Text></Pressable>:current?.page.has_more?<Pressable accessibilityRole="button" onPress={loadMore}><Text style={[s.secondary,{color:c.accent}]}>{t.more}</Text></Pressable>:!current?.rows.length?<Text style={[s.secondary,{color:c.muted}]}>{t.empty}</Text>:null}
  </View>:null;
  const typed=trimmed.length>0;
  return <SafeAreaView style={{flex:1,backgroundColor:c.background}} testID="home-search-entry">

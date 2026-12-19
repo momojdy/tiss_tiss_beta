@@ -77,7 +77,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
  useEffect(()=>{activeRef.current=active;},[active]);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;sequence.current++;readAbort.current?.abort();recommendationAbort.current?.abort();selectAbort.current?.abort();if(layoutTimer.current)clearTimeout(layoutTimer.current);cache.current.clear();};},[]);
  useEffect(()=>{const timer=setTimeout(()=>setQ(old=>old.query===input.trim()?old:{...old,query:input.trim()}),300);return()=>clearTimeout(timer);},[input]);
- const load=useCallback(async(reset:boolean,refresh=false,retain=false)=>{
+ const load=useCallback(async(reset:boolean,refresh=false,retain=false,silent=false)=>{
   if(!activeRef.current||(!reset&&pending.current))return;
   if(reset)readAbort.current?.abort();
   const controller=new AbortController();readAbort.current=controller;
@@ -93,7 +93,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
   };
   const key=JSON.stringify(q);
   pending.current=true;setMoreFailure(false);
-  if(reset){setFailure(false);if(refresh)setRefreshing(true);else setLoading(true);}else setPaging(true);
+  if(reset){setFailure(false);if(refresh){if(!silent)setRefreshing(true);}else setLoading(true);}else setPaging(true);
   try{
    let next=await read(start);
    if(!current())return;
@@ -112,7 +112,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
    setPage(old=>reset?next:{...next,shops:[...new Map([...old.shops,...next.shops].map(row=>[row.business_id,row])).values()]});
    setAssets(old=>reset?data:{products:{...old.products,...data.products}});
    if(reset&&!searching){cache.current.set(key,{page:next,assets:data,offset:next.shops.length,time:Date.now()});if(cache.current.size>8)cache.current.delete(cache.current.keys().next().value!);}
-  }catch{if(current()){if(reset&&!refresh)setFailure(true);else if(reset)Alert.alert('Could not refresh shops','Your currently loaded shops are still available. Pull to retry.');else setMoreFailure(true);}}
+  }catch{if(current()){if(reset&&!refresh)setFailure(true);else if(reset&&!silent)Alert.alert('Could not refresh shops','Your currently loaded shops are still available. Pull to retry.');else if(!reset)setMoreFailure(true);}}
   finally{if(current()){pending.current=false;setLoading(false);setRefreshing(false);setPaging(false);}}
  },[marketId,q,searchMode]);
  const latestLoad=useRef(load);
@@ -127,21 +127,24 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
  useEffect(()=>{if(!active){recommendationAbort.current?.abort();return;}if(!canRecommend){recommendationAbort.current?.abort();setRecommendationState('idle');setRecommendations([]);setRecommendationAssets(noAssets);return;}void loadRecommendations();return()=>recommendationAbort.current?.abort();},[active,canRecommend,loadRecommendations,recommendationRevision]);
  const previousQuery=useRef<ShopDirectoryQuery|null>(null);
  useEffect(()=>{
-  if(!active){selectAbort.current?.abort();return;}
+  if(!active){selectAbort.current?.abort();readAbort.current?.abort();sequence.current++;pending.current=false;setRefreshing(false);setPaging(false);return;}
   const same=previousQuery.current===q;previousQuery.current=q;
   selectAbort.current?.abort();setSelectingAll(false);
   if(resumeDirectory.current?.query===q){
    const saved=resumeDirectory.current;resumeDirectory.current=null;
    setPage(saved.page);setAssets(saved.assets);setSelected(saved.selected);setFailure(false);setLoading(false);
    offset.current=saved.offset;restoreY.current=saved.scroll;scrollY.current=saved.scroll;setDeep(saved.scroll>400);
-   void load(true,true,true);return;
+   void load(true,true,true,true);return;
   }
   if(!same){
    restoreY.current=null;offset.current=0;list.current?.scrollToOffset({offset:0,animated:false});setSelected([]);setDeep(false);
    const cached=cache.current.get(JSON.stringify(q));
-   if(!searchMode&&cached&&Date.now()-cached.time<30000){setPage(cached.page);setAssets(cached.assets);setLoading(false);setFailure(false);offset.current=cached.offset;void load(true,true,true);return;}
+   if(!searchMode&&cached&&Date.now()-cached.time<30000){setPage(cached.page);setAssets(cached.assets);setLoading(false);setFailure(false);offset.current=cached.offset;queryMore.current=cached.page.total;return;}
   }
-  void load(true,same,same);
+  const cached=cache.current.get(JSON.stringify(q));
+  if(same&&!searchMode&&!failure&&!loading&&cached&&Date.now()-cached.time<30000)return;
+  const retainCurrent=same&&!loading&&!failure;
+  void load(true,retainCurrent,retainCurrent,retainCurrent);
  },[active,q,load,searchMode]);
  const closeFilters=()=>{setMenu(previousDropdown);setPreviousDropdown(null);};
  const openFilters=()=>{setPreviousDropdown(directoryDropdown(menu));setDraftFilters(q);setMenu('filters');};
@@ -180,7 +183,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
   if(mutation.current||!ids.length)return;mutation.current=true;setBusy(true);setRowMenu(null);
   try{await changeShopDirectory(marketId,ids,action);cache.current.clear();
    const saved=previousDirectory.current;if(saved){saved.selected=saved.selected.filter(id=>!ids.includes(id));if(action==='unfollow'&&saved.query.tab==='following'){const removed=saved.page.shops.filter(row=>ids.includes(row.business_id)).length;saved.page={...saved.page,shops:saved.page.shops.filter(row=>!ids.includes(row.business_id)),total:Math.max(0,saved.page.total-removed),following_count:Math.max(0,saved.page.following_count-removed)};saved.offset=Math.max(0,saved.offset-removed);}}
-   bumpRecommendations(v=>v+1);setRecommendations(old=>old.filter(r=>!ids.includes(r.business_id)));notifyGeneralPreferencesChanged(ownerId,marketId);if(alive.current){setSelected([]);void latestLoad.current(true,true,true);}}
+   bumpRecommendations(v=>v+1);setRecommendations(old=>old.filter(r=>!ids.includes(r.business_id)));notifyGeneralPreferencesChanged(ownerId,marketId);if(alive.current){setSelected([]);void latestLoad.current(true,true,true,true);}}
   catch{if(alive.current)Alert.alert('Shop preferences','Could not save your changes. Please try again.');}
   finally{mutation.current=false;if(alive.current)setBusy(false);}
  };
@@ -267,7 +270,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
     <Pressable testID={rowMenu.shop.followed_at?'favs-shop-action-unfollow':'favs-shop-action-follow'} accessibilityRole="button" disabled={busy||(!rowMenu.shop.available&&!rowMenu.shop.followed_at)} onPress={()=>{const shop=rowMenu.shop;setRowMenu(null);if(shop.followed_at)confirmUnfollow([shop.business_id]);else void act([shop.business_id],'follow');}} style={[s.rowMenuItem,rowMenu.shop.available&&styles.rowMenuDivider]}><ShopRowMenuIcon name={rowMenu.shop.followed_at?'unfollow':'follow'}/><Text style={styles.rowMenuLabel}>{rowMenu.shop.followed_at?'Unfollow':'Follow shop'}</Text></Pressable>
    </View>
   </View>:null}
-  {menu==='group'?<GeneralShopManagementSheet key="batch" marketId={marketId} ids={selected} onClose={()=>setMenu(null)} onWritingChange={writing=>{shopWriting.current=writing;}} onOrganized={close=>{cache.current.clear();if(close){setMenu(null);setSelected([]);}void latestLoad.current(true,true,true);}}/>:null}
+  {menu==='group'?<GeneralShopManagementSheet key="batch" marketId={marketId} ids={selected} onClose={()=>setMenu(null)} onWritingChange={writing=>{shopWriting.current=writing;}} onOrganized={close=>{cache.current.clear();if(close){setMenu(null);setSelected([]);}void latestLoad.current(true,true,true,true);}}/>:null}
   <PaletteQuickMenu inline visible={menu==='more'} close={()=>setMenu(null)} onAction={action=>{if(action==='dark'){void toggleMainAppearance().then(ok=>{if(!ok)Alert.alert('Appearance','Could not change appearance. Please try again.');});}else onQuickAction(action);}} p={{paper:c.surface,ink:c.ink,teal:c.accent,line:c.line,muted:c.muted,plaque:c.soft,fontFamily:F_INTER}} palette={palette} dark={dark} reducedMotion={reducedMotion} inbox={inbox} testPrefix="favs-directory" regularTypography compact/>
 
   </View>

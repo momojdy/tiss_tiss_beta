@@ -64,6 +64,8 @@ test('protected existing files are byte-reversible to the current main baseline'
  const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,record] of Object.entries(manifest.files)){
   let bytes=readFileSync(file);
+  const speed=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_LIVE_SPEED.json','utf8')).files[file];
+  if(speed){assert.equal(blob(bytes),speed.after,file);for(const [offset,len,previous] of [...speed.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);assert.equal(blob(bytes),speed.before,file);}
   const compact=density.files[file];
   if(compact){assert.equal(blob(bytes),compact.after,file);for(const [offset,len,previous] of [...compact.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);assert.equal(blob(bytes),compact.before,file);}
   const current=certification.files[file];
