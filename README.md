@@ -1970,3 +1970,5 @@ See [the server-only backfill runbook](docs/localization/general-backfill.md) fo
 
 ### General localized display values
 See [General option localization](docs/localization/general-option-localization.md) for the production variant display mapping, locale-aware reads, cart translation and admin coverage contract. Source SKU identifiers, prices and business names remain canonical. Two malformed supplier values need correction; complete localization remains in progress.
+
+Legacy imported bag option names have a separate exact-context localization map. Current coverage at this checkpoint: 316/324 structured and legacy display values; unresolved supplier content is surfaced in translation health. The protected-source regression guards retain exact reverse edits for the authorized localization changes.

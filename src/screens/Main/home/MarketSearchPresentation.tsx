@@ -183,7 +183,7 @@ export function ResultPhoto({product,marketId,dark,words,metadata,onProduct,kind
     scrollEventThrottle={32} style={{flex:1}} contentContainerStyle={{height:'100%'}}>{photos.map((_,idx)=>photoAt(idx))}</ScrollView>:photoAt(0)}
   {photos.length>0&&(total>1||!metadata&&!gallery)?<Pressable accessibilityRole="button" accessibilityLabel={failed?words.retry:words.nextPhoto} accessibilityState={{busy}} onPress={advance} hitSlop={5} style={{position:'absolute',bottom:5,alignSelf:'center',backgroundColor:'#27232A88',paddingHorizontal:5,paddingVertical:4,borderRadius:9,flexDirection:'row',gap:3,alignItems:'center'}}>
    {failed||busy?<Icon name={failed?'refresh':'dots-horizontal'} color="#FFF" size={11}/>:null}
-   {total>1?<View style={{flexDirection:'row',gap:3}}>{Array.from({length:Math.min(total,5)},(_,i)=><View key={i} style={{width:4,height:4,borderRadius:2,backgroundColor:i===Math.min(index,4)?'#FFF':'#FFFFFF80'}}/>)}</View>:<Icon name="image-multiple-outline" color="#FFF" size={11}/>}
+   {total>1?<View style={{flexDirection:'row',gap:3}}>{Array.from({length:Math.min(total,5)},(_,i)=><View key={i} testID={i===Math.min(index,4)?'search-photo-current-'+(index+1)+'-of-'+total:undefined} style={{width:4,height:4,borderRadius:2,backgroundColor:i===Math.min(index,4)?'#FFF':'#FFFFFF80'}}/>)}</View>:<Icon name="image-multiple-outline" color="#FFF" size={11}/>}
    {gallery&&total>5?<Text style={{color:'#FFF',fontSize:9}}>{index+1}/{gallery.length}</Text>:null}
   </Pressable>:null}
  </View>;

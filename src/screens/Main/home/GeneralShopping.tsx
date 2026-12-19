@@ -154,7 +154,8 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const t=(s:string,values?:Record<string,string|number>)=>generalShoppingText(s,locale,values);
  const displayLocale=useConfirmedWantissLocale();
  const localeScope=useRef({ownerId,marketId,locale:displayLocale});
- const routeSnapshot=useRef(routes);routeSnapshot.current=routes;
+ const routeSnapshot=useRef(routes);
+ useEffect(()=>{routeSnapshot.current=routes;},[routes]);
  const preferences=useGeneralShoppingPreferences(ownerId,marketId);
  const recommendation=useGeneralHiddenProducts(ownerId,marketId);
  const visibleProducts=visibleRecommendations(products,recommendation.hidden);

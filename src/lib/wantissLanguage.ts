@@ -1,4 +1,4 @@
-import {useEffect,useRef,useSyncExternalStore} from 'react';
+import {useEffect,useSyncExternalStore} from 'react';
 import {AppState} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from './supabase';
@@ -8,8 +8,9 @@ import {translateMain} from './mainLanguageCopy';
 type Snapshot={owner:string|null;locale:WantissLocale;ready:boolean;saving:boolean};
 let state:Snapshot={owner:null,locale:'en',ready:false,saving:false};
 let revision=0;
+let committedLocale:WantissLocale='en';
 const listeners=new Set<()=>void>();
-const publish=(next:Snapshot)=>{state=next;listeners.forEach(fn=>fn());};
+const publish=(next:Snapshot)=>{if(state.owner!==next.owner)committedLocale='en';if(next.ready&&!next.saving)committedLocale=next.locale;state=next;listeners.forEach(fn=>fn());};
 const subscribe=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 const getSnapshot=()=>state;
 export const wantissLanguageStore={subscribe,getSnapshot};
@@ -80,8 +81,5 @@ export function useWantissLanguage(){
 
 /** For server-localized catalogue reads, wait for the preference write to settle. */
 export function useConfirmedWantissLocale(){
- const snapshot=useSyncExternalStore(subscribe,getSnapshot,getSnapshot);
- const confirmed=useRef({owner:snapshot.owner,locale:snapshot.locale});
- if(confirmed.current.owner!==snapshot.owner||snapshot.ready&&!snapshot.saving)confirmed.current={owner:snapshot.owner,locale:snapshot.locale};
- return confirmed.current.locale;
+ return useSyncExternalStore(subscribe,()=>committedLocale,()=>committedLocale);
 }

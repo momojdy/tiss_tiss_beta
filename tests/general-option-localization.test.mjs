@@ -37,3 +37,10 @@ test('option backend exposes display metadata, never changes canonical SKU choic
  const health=fs.readFileSync('supabase/migrations/20261219134203_wantiss_general_admin_option_translation_health.sql','utf8');
  assert.match(health,/require_admin\('importer.moderation.review','view'\)/);
 });
+
+test('legacy bag option display preserves source names and restricts scope',()=>{
+ const sql=fs.readFileSync('supabase/migrations/20261219134642_wantiss_general_legacy_bag_option_display.sql','utf8');
+ assert.match(sql,/p_category in \('Backpacks','Crossbody Bags','Handbags','Shoulder Bags','Tote Bags'\)/);
+ assert.match(sql,/general_legacy_bag_sku_localizations enable row level security/);
+ assert.doesNotMatch(sql,/update wantiss_import_private.general_buyer_skus/i);
+});
