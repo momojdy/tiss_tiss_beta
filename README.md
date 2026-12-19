@@ -2063,3 +2063,8 @@ Footprints now translates browsing controls, channel names, history removal and 
 
 ### Me, Business Space and Followed Shops language coverage
 The account provider uses localized CMS content first, with bundled settings, identity, profile, QR, business dashboard and vendor account language when published fields are absent. Followed Shops uses a separate vocabulary for tags, delivery status, counts, filters and alerts. Category filters use backend display labels with original query values. Eight local checks passed across account, Me, browsing history and followed shops. Device-level rendering, unknown provider errors and all other screens still require review. See [catalogue coverage](docs/localization/general-option-localization.md).
+
+### Wallet and account language coverage
+Published localized account copy takes precedence. The bundled dictionaries now cover the remaining 24 Wallet and 12 social and profile surfaces including sizing, wishlists, membership and wardrobe. The account registry has 1,333 fields across 54 surfaces. Run `node --test tests/account-me-language.test.mjs` with Node 24 to check local fallback coverage and context. These checks do not exercise signed-in devices, operating system push messages or text outside the registry.
+
+The verified shoe display migration resolves 12 SKUs using independent size and label evidence. See [option localization](docs/localization/general-option-localization.md) for the remaining ambiguous supplier values.

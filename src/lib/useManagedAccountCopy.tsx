@@ -1,3 +1,5 @@
+import { walletAccountText } from './walletAccountText';
+import { profileExtraText } from './profileExtraText';
 import { vendorAccountText } from './vendorAccountText';
 import { accountText, hasAccountText } from './accountText';
 import React, { createContext, useContext, useEffect, useState } from 'react';
@@ -86,7 +88,13 @@ export function useManagedAccountCopy(key: string) {
       const translated = vendorAccountText(locale,fallback);
       return translated !== fallback ? translated : main(fallback);
     }
-    if (!hasAccountText(key)) return original ?? main(fallback);
+    if (!hasAccountText(key)) {
+      if (fieldsByScreen.get(key)?.get(fallback) !== field) return original ?? main(fallback);
+      const translated = key.startsWith('dictionary.account.wallet.')
+        ? walletAccountText(locale, fallback)
+        : profileExtraText(key, locale, fallback);
+      return translated !== fallback ? translated : main(fallback);
+    }
     const local = t(fallback);
     return local !== fallback || fieldsByScreen.get(key)?.get(fallback) !== field ? local : t(original ?? fallback);
   };
