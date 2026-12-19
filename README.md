@@ -1981,3 +1981,6 @@ The [translation worker](docs/localization/general-backfill.md) can check publis
 The main inbox resolves the 71 Goodies source templates using the existing reviewed copy, plus friend requests, store-message headers, selected order-code patterns and General watch titles. Wallet time and detail labels, Glowz and Stayz notice controls use the chosen locale. Unknown backend text, product names in watch bodies and shop chat messages are preserved. This does not change OS push delivery or mark-read rules. Verified with node --test tests/notification-copy.test.mjs, without an authenticated device session.
 
 The December 19 localization manifest also records the main inbox edits. Locally reversing those byte ranges restored the prior Git blob exactly. Existing protected-source hashes remain unchanged.
+
+### Merchant and courier language changes
+The merchant category picker and notification controls use the active account language. Known inbox titles resolve at render time. Goodies courier screens subscribe to confirmed language changes for the signed-in courier and keep the standalone database read. GPS tracking and assignment effects remain independent of language. The existing courier test harness includes the store dependency. Authenticated multi-device and background notification behavior still require device checks.

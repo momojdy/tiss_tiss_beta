@@ -1,3 +1,6 @@
+import {businessNoticeCopy} from './businessNoticeCopy';
+import {noticeDisplay,noticeText} from '../../lib/notificationCopy';
+import {useWantissLanguage} from '../../lib/wantissLanguage';
 import {GeneralInquiryCard} from '../../shared/messaging/GeneralInquiryCard';
 import {GeneralChatProductOverlay,type GeneralChatOverlayDestination} from '../Main/home/GeneralChatProductOverlay';
 import {decodeGeneralInquiry,generalInquiryPreview,GENERAL_INQUIRY_PREFIX} from '../../lib/generalInquiry';
@@ -26,7 +29,7 @@ import {decodeStickerMessage,encodeStickerMessage,STICKER_BODY_PREFIX} from '../
 import {ComposerIcon} from '../Main/home/discovery/PreviewChatComposerExtras';
 import {Keyboard} from 'react-native';
 
-import { FX, FM, useTheme, useS, ago, errText, rpc, useQ, useApp, useArg, Icon, Btn, Chips, Empty, Skel, ErrBox, Loading, Avatar, FIcon, Row, Divided, Pg, q } from "./BusinessSpaceShared";
+import { FX, FM, useTheme, useS, errText, rpc, useQ, useApp, useArg, Icon, Btn, Chips, Empty, Skel, ErrBox, Loading, Avatar, FIcon, Row, Divided, Pg, q } from "./BusinessSpaceShared";
 
 export function MessagesPage() {
   const app = useApp(), s = useS(), t = useTheme(), [f, setF] = useState('All'), [statusFilter, setStatusFilter] = useState('All');
@@ -108,6 +111,8 @@ export function ConversationPage() {
 
 /* ---------- notifications ---------- */
 export function NotificationsPage() {
+ const {locale}=useWantissLanguage();
+ const copy=(source:string)=>businessNoticeCopy(locale,source);
   const app = useApp(), s = useS(), t = useTheme();
   const palette=usePaletteDocument();
   const mode=app.dark?'dark':'light';
@@ -141,14 +146,14 @@ export function NotificationsPage() {
     if (l.view === 'feat' && l.arg) app.go('feature', { k: l.arg, focus: l.arg }); else if (l.view === 'wallet') app.panel('payouts'); else if (l.view === 'onboard') app.go('registration'); else if (l.view === 'promo') app.go('promotions');
   };
   return (
-    <Pg title="Notifications" onBack={app.back} refreshing={n.l && !!n.d} onRefresh={app.bump} right={n.d?.some(x => !x.read) ? <Pressable onPress={async () => { try { await q(supabase.from('notifications').update({ read: true }).eq('user_id', app.userId).contains('metadata', { business_id: app.biz.id }).eq('read', false)); app.bump(); } catch (e) { app.toast(errText(e)); } }}><Text style={s.link}>Mark all as read</Text></Pressable> : null}>
+    <Pg title={copy('Notifications')} onBack={app.back} refreshing={n.l && !!n.d} onRefresh={app.bump} right={n.d?.some(x => !x.read) ? <Pressable onPress={async () => { try { await q(supabase.from('notifications').update({ read: true }).eq('user_id', app.userId).contains('metadata', { business_id: app.biz.id }).eq('read', false)); app.bump(); } catch { app.toast(noticeText(locale,'Could not mark notifications as read.')); } }}><Text style={s.link}>{copy('Mark all as read')}</Text></Pressable> : null}>
       {n.e ? <ErrBox e={n.e} retry={n.reload} /> : n.l && !n.d ? <Loading /> : (n.d ?? []).length ? <View style={s.cardFlat}><Divided>{(n.d ?? []).map(x => {
           const origin=featureOrigin(x.feature_name??x.feature);
           const colors=featurePalette(palette,origin,mode);
           const iconKey=origin==='artslits'?'arts':origin;
-          return <Row key={x.id} onPress={() => open(x)} left={iconKey ? <FIcon k={iconKey} indicatorColor={colors.notificationIndicator??colors.primary} /> : <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="bell-outline" size={18} color={t.blue} /></View>} title={x.title} sub={ago(x.created_at)} right={!x.read ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: originIndicator(palette,origin,mode,'unreadNotificationDot',t.blue) }} /> : null} />;})}</Divided></View>
-        : <View style={s.card}><Empty icon="bell-outline" title="No notifications yet" /></View>}
-      <View style={s.row}>{page>0?<Btn label="Previous" kind="soft" disabled={n.l} onPress={()=>setPage(p=>p-1)}/>:null}{n.d?.length===80?<Btn label="Next" kind="soft" disabled={n.l} onPress={()=>setPage(p=>p+1)}/>:null}</View>
+          return <Row key={x.id} onPress={() => open(x)} left={iconKey ? <FIcon k={iconKey} indicatorColor={colors.notificationIndicator??colors.primary} /> : <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="bell-outline" size={18} color={t.blue} /></View>} title={noticeDisplay(locale,x.notification_type,String(x.title??''))} sub={new Date(x.created_at).toLocaleString(locale)} right={!x.read ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: originIndicator(palette,origin,mode,'unreadNotificationDot',t.blue) }} /> : null} />;})}</Divided></View>
+        : <View style={s.card}><Empty icon="bell-outline" title={copy('No notifications yet')} /></View>}
+      <View style={s.row}>{page>0?<Btn label={copy('Previous')} kind="soft" disabled={n.l} onPress={()=>setPage(p=>p-1)}/>:null}{n.d?.length===80?<Btn label={copy('Next')} kind="soft" disabled={n.l} onPress={()=>setPage(p=>p+1)}/>:null}</View>
     </Pg>
   );
 }

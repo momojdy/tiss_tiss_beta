@@ -1,3 +1,4 @@
+import {wantissLanguageStore} from '../../lib/wantissLanguage';
 import {label, loadContent, onContent} from "./content";
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, Text, View} from 'react-native';
@@ -79,11 +80,25 @@ export default function GoodiesCourierScreen({onSignOut}:{onSignOut:()=>void|Pro
   },[]);
   useEffect(()=>{
     if(!uid)return;
-    let active=true;
+    let active=true, revision=0;
+    const applyLanguage=(language:typeof S.lang)=>{
+      if(!active||S.lang===language)return;
+      S.lang=language;emit();refreshContent(value=>value+1);
+    };
+    const sync=()=>{
+      const state=wantissLanguageStore.getSnapshot();
+      if(state.owner!==uid||!state.ready)return;
+      if(state.saving){revision++;return;}
+      revision++;
+      applyLanguage(state.locale);
+    };
+    const stop=wantissLanguageStore.subscribe(sync);
+    sync();
+    const request=revision;
     void Promise.resolve(supabase.from('user_settings').select('language').eq('user_id',uid).maybeSingle().then(({data,error})=>{
-      if(active&&!error){S.lang=wantissLocale(data?.language);emit();refreshContent(value=>value+1);}
+      if(active&&!error&&request===revision&&owner.current===uid)applyLanguage(wantissLocale(data?.language));
     })).catch(()=>{});
-    return()=>{active=false;};
+    return()=>{active=false;stop();};
   },[uid]);
 
   const load=useCallback(async()=>{await reader.current?.refresh();},[]);
