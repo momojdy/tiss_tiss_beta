@@ -1,5 +1,5 @@
 {
-  "scope": "User-authorized General language-switch, product/variant display and accessible photo indicator verification; exact reversibility to previous main",
+  "scope": "User-authorized General language-switch, product/variant display and accessible photo indicator verification; exact reversibility to previous main and user-requested inbox language changes",
   "files": {
     "src/lib/generalCommerce.ts": {
       "before": "4976918d63d9f420957f34958915ce66e6c35e52",
@@ -412,6 +412,57 @@
           32969,
           374,
           "   {total>1?<View style={{flexDirection:'row',gap:3}}>{Array.from({length:Math.min(total,5)},(_,i)=><View key={i} style={{width:4,height:4,borderRadius:2,backgroundColor:i===Math.min(index,4)?'#FFF':'#FFFFFF80'}}/>)}</View>:<Icon name=\"image-multiple-outline\" color=\"#FFF\" size={11}/>}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainNotificationsScreen.tsx": {
+      "before": "ded580100e8997be07822a0a9734cdbdc8ce0c78",
+      "after": "ad29225612e7bd6a75599257d4891464b242c757",
+      "reverseEdits": [
+        [
+          0,
+          69,
+          ""
+        ],
+        [
+          3080,
+          60,
+          ""
+        ],
+        [
+          4251,
+          63,
+          "    if (queryError) setError(queryError.message);\n"
+        ],
+        [
+          6102,
+          86,
+          "      if (updateError) { setError(updateError.message); return; }\n"
+        ],
+        [
+          7428,
+          72,
+          "    if (updateError) setError(updateError.message);\n"
+        ],
+        [
+          7688,
+          468,
+          "      <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Back\" onPress={onBack} hitSlop={12} style={s.back}><MessageHeaderIcon name=\"back\" size={20} color={MAGENTA} /></Pressable>\n      <View style={{ flex: 1, height: 38, justifyContent: \"center\" }}><Text style={s.title}>Notifications</Text></View>\n      {unread > 0 && <Pressable onPress={markAll} style={s.markAllButton} hitSlop={8}><Text style={s.markAll}>Read all</Text></Pressable>}\n"
+        ],
+        [
+          8169,
+          662,
+          "    {embedded && unread > 0 && <Pressable onPress={markAll} style={[s.markAllButton,{alignSelf:'flex-end',marginRight:18,marginTop:12}]}><Text style={s.markAll}>Read all</Text></Pressable>}\n    {loading ? <View style={s.center}><ActivityIndicator color={MAGENTA}/><Text style={s.emptyText}>Loading your notifications…</Text></View> :\n      error ? <View style={s.center}><MaterialCommunityIcons name=\"alert-circle-outline\" size={32} color={MAGENTA}/><Text style={s.emptyText}>{error}</Text><Pressable onPress={() => { setLoading(true); void load(); }} style={s.retry}><Text style={s.retryText}>Try again</Text></Pressable></View> :\n"
+        ],
+        [
+          8881,
+          304,
+          "        {items.length === 0 ? <View style={s.center}><View style={s.emptyIcon}><MessageHeaderIcon name=\"bell\" size={30} color={MAGENTA}/></View><Text style={s.emptyTitle}>Nothing new yet</Text><Text style={s.emptyText}>Updates from your Wantiss features will appear here.</Text></View> :\n"
+        ],
+        [
+          9761,
+          560,
+          "            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{creator?creatorNoticeLabel(kind,t,n.metadata?.count,locale):n.title || 'Wantiss update'}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={dot} label=\"Unread\"/>}</View>\n              {!!n.body && <Text style={s.body}>{n.body}</Text>}\n              <Text style={s.meta}>{(n.feature_name || 'Wantiss').replace(/^./, c => c.toUpperCase())} · {new Date(n.created_at).toLocaleString()}</Text>\n"
         ]
       ]
     }
