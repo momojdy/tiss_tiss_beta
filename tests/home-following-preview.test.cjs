@@ -15,6 +15,19 @@ test('WTX-TB-003 freezes existing approved Home source, with exact authorized in
  for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file,restoreOriginalHomeSurface),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
 });
+test('Dec 19 authorized reconciliation retains original source hashes and rejects every unapproved edit',()=>{
+ const record=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_FAVS_RECONCILED.json'),'utf8'));
+ assert.deepEqual(Object.keys(record.files).sort(),[
+  'App.tsx','src/screens/Main/home/HomeSearchResults.tsx','src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx',
+  'src/screens/Main/home/discovery/PreviewFollowingPost.tsx','src/screens/Main/mainHomeScreen.tsx'
+ ].sort());
+ for(const [file,entry] of Object.entries(record.files)){
+  const current=fs.readFileSync(path.join(root,file),'utf8');
+  assert.equal(gitBlob(file,(_file,source)=>source),entry.after);
+  assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized search and Favs integration reconciliation/);
+ }
+});
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
 const historicalBlob=file=>{const source=historical(file);return crypto.createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');};
 const modules=new Map();
