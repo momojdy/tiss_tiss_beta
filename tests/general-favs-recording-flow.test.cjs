@@ -11,12 +11,16 @@ test('directory opens expanded and exposes all five tabs, then switches to compa
  assert.match(directory,/\[expanded,setExpanded\]=useState\(true\)/);
  assert.match(directory,/\['following','Followed'\].*\['recommended','Recommended'\].*\['frequent','Frequent'\].*\['purchased','Purchased'\].*\['delivery','Flash delivery'\]/);
  assert.match(directory,/setExpanded\(old=>!old\)/);
+ assert.match(directory,/Switched to compact view/);
+ assert.match(directory,/cleanupQuery.current=null;if\(prior\)setQ\(prior\)/);
  assert.match(directory,/setManage\(true\);setExpanded\(false\)/);
  assert.match(directory,/initialNumToRender=\{4\}/);
 });
 test('filter choices use server counts, and advanced filter reset does not change live query until confirm',()=>{
  assert.match(directory,/page\.status_counts/);
  assert.match(directory,/page\.category_counts/);
+ assert.match(directory,/setPreviousDropdown\(directoryDropdown\(menu\)\)/);
+ assert.match(directory,/setMenu\(previousDropdown\)/);
  assert.match(directory,/setDraftFilters\(q\);setMenu\('filters'\)/);
  assert.match(directory,/setQ\(draftFilters\);setMenu\(null\)/);
  assert.match(directory,/dropdownLayer/);
@@ -26,7 +30,9 @@ test('shop search begins with actual frequent visits and searches followed and o
  assert.match(directory,/readShopDirectory\(marketId,\{\.\.\.q,tab:'following'\}/);
  assert.match(directory,/readShopDirectory\(marketId,\{\.\.\.q,tab:'recommended'\}/);
  assert.match(directory,/queryMore\.current=Math\.max\(followed\.total,other\.total\)/);
- assert.match(directory,/previousDirectory\.current=\{query:q,input,expanded,manage,scroll:scrollY\.current,page,assets,offset:offset\.current\}/);
+ assert.match(directory,/previousDirectory\.current=\{query:q,input,expanded,manage,selected,scroll:scrollY\.current,page,assets,offset:offset\.current\}/);
+ assert.match(directory,/resumeDirectory.current=saved/);
+ assert.match(directory,/setPage\(saved.page\);setAssets\(saved.assets\);setSelected\(saved.selected\)/);
  assert.match(directory,/restoreY\.current=saved\.scroll/);
  assert.match(directory,/setQ\(saved\?\.query\?\?defaults\)/);
 });
@@ -35,7 +41,7 @@ test('batch grouping uses real special-follow and unfollow operations; no fictio
  assert.match(directory,/act\(selected,'special'\)/);
  assert.match(directory,/act\(selected,'unspecial'\)/);
  assert.match(directory,/confirmUnfollow\(selected\)/);
- assert.match(directory,/slice\(0,50\)/);
+ assert.match(directory,/selectDirectoryShops\(page.shops,page.total,SELECTION_LIMIT/);
 });
 test('quick-menu destinations dispatch host navigation and use real unread count',()=>{
  for(const action of ['messages','home','me','cart','orders','activity','saved','help','feedback','report']) assert.ok(directory.includes("['"+action+"'"));

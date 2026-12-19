@@ -12,7 +12,7 @@ test('Favs directory opens on existing navigation stack and uses the real shop, 
  assert.match(nav,/route.kind==='favShops'\?<GeneralFollowedShopsWorkspace/);
  assert.match(nav,/onShop=\{product=>toShop\(product,'catalog'\)\}/);
  assert.match(nav,/recordFavsVisit\(marketId,route.product.business_id\)/);
- assert.match(screen,/usePreviewOverlayBack\(dismiss\)/);
+ assert.match(screen,/usePreviewOverlayBack\(\(\)=>\{if\(searchMode.*Keyboard.isVisible\(\)/);
  assert.match(screen,/activeRef.current/);
  assert.match(screen,/ticket===sequence.current/);
 });
@@ -34,6 +34,12 @@ test('Directory reads market-authorized published products and authenticated, sc
 });
 test('Management uses a bounded atomic follow transaction and removes stale special follows even from other storefronts',()=>{
  assert.match(sql,/cardinality\(ids\) not between 1 and 50/);
+ const upgrade=read('supabase/migrations/20261219040907_wantiss_general_favs_batch_limit_100.sql');
+ assert.match(upgrade,/cardinality\(ids\) not between 1 and 100/);
+ assert.match(upgrade,/general_favs_actor\(\)/);
+ assert.match(upgrade,/pg_advisory_xact_lock/);
+ assert.match(upgrade,/s.market_id=m and s.buyer_id=u and s.business_id=b/);
+ assert.match(read('src/lib/generalFavsDirectoryState.ts'),/DIRECTORY_SELECTION_LIMIT=100/);
  assert.match(sql,/pg_advisory_xact_lock/);
  assert.match(sql,/wantiss_general_preference_change\(m,'follow',b/);
  assert.match(sql,/GENERAL_FOLLOW_REQUIRED/);
