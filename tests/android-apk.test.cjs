@@ -129,3 +129,36 @@ test('only the preview limits Stripe Issuing dependencies and leaves release lin
   assert.match(source, /cfg.exclude group: 'com.google.android.gms', module: 'play-services-tapandpay'/);
   assert.doesNotMatch(source, /checkReleaseBuilds|abortOnError|lintOptions|module: 'stripe-android'/);
 });
+
+test('preview builds require an available free Android slot and the existing default certificate', () => {
+  const { freeSlot, signerDigest } = require('../scripts/android-apk-capacity.cjs');
+  const plan = { used: 2, limit: 3 };
+  const account = { name: 'wantiss', plan: 'Free' };
+  const builds = { plan, android: { plan }, overage: { count: 0 } };
+  assert.equal(freeSlot({ account, builds }), true);
+  for (const change of [{ name: 'other' }, { plan: 'Starter' }]) {
+    assert.equal(freeSlot({ account: { ...account, ...change }, builds }), false);
+  }
+  const full = { used: 3, limit: 3 };
+  for (const change of [{ plan: full }, { android: { plan: full } }, { android: null },
+    { plan: {} }, { overage: { count: 1 } }]) {
+    assert.equal(freeSlot({ account, builds: { ...builds, ...change } }), false);
+  }
+  const key = { isDefault: true, androidKeystore: { sha256CertificateFingerprint: Array(32).fill('AB').join(':') } };
+  const app = { applicationIdentifier: 'com.wantiss.app', androidAppBuildCredentialsList: [key] };
+  assert.equal(signerDigest([app]), 'ab'.repeat(32));
+  assert.equal(signerDigest([{ ...app, applicationIdentifier: 'other' }]), null);
+  for (const list of [[], [key, key], [{ ...key, isDefault: false }], [{ ...key, androidKeystore: null }]]) {
+    assert.equal(signerDigest([{ ...app, androidAppBuildCredentialsList: list }]), null);
+  }
+  const workflow = readFileSync(join(__dirname, '../.github/workflows/android-apk.yml'), 'utf8');
+  assert.match(workflow, /node scripts\/android-apk-capacity\.cjs[^]*?eas build --platform android/);
+});
+
+test('Stayz category images have Android-compatible file extensions', () => {
+  const directory = join(__dirname, '../src/assets/Stayz');
+  for (const name of require('node:fs').readdirSync(directory).filter(name => /\.(png|jpe?g)$/i.test(name))) {
+    const header = readFileSync(join(directory, name)).subarray(0, 8).toString('hex');
+    assert.ok(/\.png$/i.test(name) ? header === '89504e470d0a1a0a' : header.startsWith('ffd8ff'), name);
+  }
+});

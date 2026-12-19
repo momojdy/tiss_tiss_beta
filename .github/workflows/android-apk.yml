@@ -43,6 +43,10 @@ jobs:
           set -euo pipefail
           : "${EXPO_TOKEN:?Missing EXPO_TOKEN}"
           eas env:exec preview 'node scripts/android-apk-check.cjs' --non-interactive
+      - name: Confirm free Android capacity and existing signing certificate
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: node scripts/android-apk-capacity.cjs
       - name: Require successful push checks and current main
         if: inputs.mode == 'build-with-confirmed-free-slot'
         env:
