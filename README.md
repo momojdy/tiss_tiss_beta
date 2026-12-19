@@ -1962,3 +1962,7 @@ The homepage and other application screens are untouched by this change. Exact r
 ### General shopper continuity and shopping intelligence (2026-12-19)
 
 Account/market-scoped navigation snapshots and synchronized Footprints, verified supplier-SKU seller comparison, canonical saved collection management and atomic bulk cart transfer, recommendation hiding, product/shop deep links, price/restock/promotion subscriptions and actual guide/Moment history are documented in [WTX_DEC19_SHOPPER_CONTINUITY.md](docs/homepage/WTX_DEC19_SHOPPER_CONTINUITY.md). Production schema migration `20261219120430_wantiss_general_shopper_continuity` is additive; existing rollout and payment gates remain unchanged. Native client release and two-device acceptance are separate from the rollback-only backend evidence.
+
+
+### General catalog localization backfill
+See [the server-only backfill runbook](docs/localization/general-backfill.md) for context-specific taxonomy and product translations, service-role RPCs, dry-run and optional provider activation. Full catalog and UI localization is still pending; the worker does not run in the app or schedule paid calls automatically.
