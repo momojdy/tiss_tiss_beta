@@ -12,18 +12,18 @@ export type PaletteQuickMenuVisuals = {
 type Props = {
  inline?:boolean; visible:boolean; close:()=>void; onAction:(action:QuickMenuAction)=>void;
  p:PaletteQuickMenuVisuals; palette:Palette; dark:boolean; reducedMotion:boolean;
- inbox:QuickMenuInbox; testPrefix?:string;
+ inbox:QuickMenuInbox; testPrefix?:string; regularTypography?:boolean;
 };
 
-export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedMotion,inbox,inline=false,testPrefix='arts-lits'}:Props) {
+export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedMotion,inbox,inline=false,testPrefix='arts-lits',regularTypography=false}:Props) {
  const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
  const [logoFailed,setLogoFailed]=useState(false);
  const tile=([key,label,icon]:readonly [QuickMenuAction,string,string],primary:boolean)=>{
   const count=inbox.status==='ready'?(key==='messages'?inbox.messages:key==='notifications'?inbox.notifications:0):0;
   return <Pressable key={key} testID={testPrefix+'-menu-'+key} accessibilityRole="button" accessibilityLabel={key==='dark'?(dark?'Switch to light mode':'Switch to dark mode'):label} accessibilityState={key==='dark'?{selected:dark}:undefined} accessibilityHint={count>0?count+' unread':undefined} onPress={()=>{close();onAction(key);}} style={{width:primary?'20%':76,alignItems:'center',minHeight:78,gap:8,paddingHorizontal:2}}>
-   {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:p.line,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{logoFailed?<Text style={{fontSize:22,fontWeight:'800',color:p.teal}}>W</Text>:<Image source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} style={{width:54,height:54,borderRadius:27}} resizeMode="contain" onError={()=>setLogoFailed(true)} accessible={false}/>}</View>:<ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={palette.menuIcon??p.teal}/>}
-   {count>0?<View style={{position:'absolute',top:-8,right:2,minWidth:25,height:20,borderRadius:10,paddingHorizontal:5,backgroundColor:key==='notifications'?inbox.notificationColor:inbox.messageColor,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:11,fontWeight:'700',color:contrastInk(key==='notifications'?inbox.notificationColor:inbox.messageColor)}}>{count>99?'99+':count}</Text></View>:null}
-   {key!=='home'?<Text style={{fontFamily:p.fontFamily,fontSize:10,fontWeight:'600',color:palette.menuText??p.ink,textAlign:'center'}}>{label}</Text>:null}
+   {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:p.line,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{logoFailed?<Text style={{fontSize:22,fontWeight:regularTypography?'500':'800',color:p.teal}}>W</Text>:<Image source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} style={{width:54,height:54,borderRadius:27}} resizeMode="contain" onError={()=>setLogoFailed(true)} accessible={false}/>}</View>:<ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={palette.menuIcon??p.teal}/>}
+   {count>0?<View style={{position:'absolute',top:-8,right:2,minWidth:25,height:20,borderRadius:10,paddingHorizontal:5,backgroundColor:key==='notifications'?inbox.notificationColor:inbox.messageColor,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:11,fontWeight:regularTypography?'500':'700',color:contrastInk(key==='notifications'?inbox.notificationColor:inbox.messageColor)}}>{count>99?'99+':count}</Text></View>:null}
+   {key!=='home'?<Text style={{fontFamily:p.fontFamily,fontSize:10,fontWeight:regularTypography?'400':'600',color:palette.menuText??p.ink,textAlign:'center'}}>{key==='dark'&&dark?'Light Mode':label}</Text>:null}
   </Pressable>;
  };
  if(!visible)return null;
@@ -36,7 +36,7 @@ export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedM
      {inbox.status==='unavailable'?<Pressable accessibilityRole="button" onPress={inbox.retry} style={{paddingHorizontal:16,paddingVertical:8,minHeight:44}}><Text style={{fontFamily:p.fontFamily,color:p.teal,fontSize:11}}>Unread counts unavailable · Retry</Text></Pressable>:null}
      {inbox.status==='loading'?<Text accessibilityLiveRegion="polite" style={{fontFamily:p.fontFamily,color:p.muted,fontSize:11,paddingHorizontal:16,paddingVertical:8}}>Loading unread counts…</Text>:null}
      <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={76} decelerationRate="fast" contentContainerStyle={{paddingHorizontal:12,paddingTop:12}}>{secondaryQuickActions.map(x=>tile(x,false))}</ScrollView>
-     <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={close} style={{marginHorizontal:16,marginTop:14,padding:14,minHeight:44,backgroundColor:p.plaque,borderRadius:14,alignItems:'center',borderWidth:1,borderColor:p.line}}><Text style={{fontFamily:p.fontFamily,color:palette.menuText??p.teal,fontWeight:'700'}}>Cancel</Text></Pressable>
+     <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={close} style={{marginHorizontal:16,marginTop:14,padding:14,minHeight:44,backgroundColor:p.plaque,borderRadius:14,alignItems:'center',borderWidth:1,borderColor:p.line}}><Text style={{fontFamily:p.fontFamily,color:palette.menuText??p.teal,fontWeight:regularTypography?'400':'700'}}>Cancel</Text></Pressable>
     </ScrollView>
    </View>
   </View>;

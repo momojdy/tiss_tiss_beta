@@ -90,6 +90,7 @@ export type ShopDirectoryStatus='all'|'new'|'new_today'|'offers'|'live'|'special
 export type ShopDirectorySort='recent'|'oldest'|'popular'|'activity';
 export type ShopDirectoryRow={
  business_id:string;name:string;logo_url:string|null;product_ids:string[]|null;categories:string[];
+ group_id?:string|null;group_name?:string|null;shop_note?:string|null;
  available:boolean;followed_at:string|null;new_count:number;today_count:number;offer:boolean;activity:string|null;
  seasonal:boolean;live:boolean;special:boolean;followers:number;visits:number;purchases:number;deliverable:boolean;service_status?:'open'|'closed'|'temporarily_closed'|'not_configured';fast_verified?:boolean;fast_delivery_minutes?:number|null;
 };
@@ -105,3 +106,8 @@ export async function readShopDirectoryAssets(market:string,rows:ShopDirectoryRo
  const products=cards??await readGeneralProductCards(market,ids,signal);
  return {products:Object.fromEntries(products.map(product=>[product.id,product]))};
 }
+
+export type ShopFollowGroup={id:string;name:string;shop_count:number};
+export type ShopOrganizationAction='assign'|'create_assign'|'note'|'delete_group';
+export const readShopFollowGroups=(market:string,signal?:AbortSignal)=>withShopRequestDeadline(requestSignal=>rpc<ShopFollowGroup[]>('wantiss_general_shop_groups',{m:market},requestSignal),signal,12000);
+export const organizeFollowedShops=(market:string,ids:string[],action:ShopOrganizationAction,group:string|null=null,value:string|null=null)=>rpc<boolean>('wantiss_general_shop_organize',{m:market,ids,p_action:action,p_group:group,p_text:value});

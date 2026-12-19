@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,FlatList,Image,Keyboard,Modal,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {ActivityIndicator,Alert,FlatList,Image,Keyboard,Modal,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
@@ -11,7 +11,13 @@ import {colors as baseColors} from './discovery/PreviewPrimitives';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {F_INTER} from './homeConstants';
 import {useGeneralCover} from './GeneralCoverMedia';
-import {FollowingPanel} from './discovery/PreviewFollowingActionsSheet';
+import {GeneralShopManagementSheet} from './GeneralShopManagementSheet';
+import {PaletteQuickMenu} from '../../../shared/featurePalette/PaletteQuickMenu';
+import {useFeaturePalette} from '../../../shared/featurePalette/useFeaturePalette';
+import {useUnreadSummary} from '../../../shared/inbox/useUnreadSummary';
+import {useReducedMotion} from '../../../shared/featurePalette/UnreadDot';
+import {toggleMainAppearance} from '../../../shared/appearance/useAppearance';
+import type {QuickMenuAction} from '../../../shared/quickMenu/menuContract';
 import {QUICK_MENU_DOT_SIZES} from '../../../shared/quickMenu/FloatingQuickMenuButton';
 import {PreviewReturnTopButton} from './discovery/PreviewReturnTopButton';
 
@@ -20,10 +26,10 @@ const statuses:readonly [ShopDirectoryStatus,string][]=[['all','All updates'],['
 const sorts:readonly [ShopDirectorySort,string][]=[['recent','Recently followed'],['oldest','Earliest followed'],['activity','Latest activity'],['popular','Most followed']];
 const defaults:ShopDirectoryQuery={tab:'following',query:'',category:null,status:'all',sort:'recent',seasonal:false,delivery:false,related:null};
 const empty:ShopDirectoryPage={shops:[],total:0,following_count:0,categories:[],has_address:false,status_counts:{}};
-export type FavsDirectoryAction='messages'|'home'|'me'|'cart'|'orders'|'activity'|'saved'|'help'|'feedback'|'report';
+export type FavsDirectoryAction=Exclude<QuickMenuAction,'dark'>;
 type Assets=Awaited<ReturnType<typeof readShopDirectoryAssets>>;
 const noAssets:Assets={products:{}};
-type Props={marketId:string;ownerId:string;active:boolean;onBack:()=>void;onShop:(p:GeneralProduct)=>void;onProduct:(p:GeneralProduct)=>void;onSimilar:(p:GeneralProduct)=>void;onQuickAction:(action:FavsDirectoryAction)=>void;messageCount?:number};
+type Props={marketId:string;ownerId:string;active:boolean;onBack:()=>void;onShop:(p:GeneralProduct)=>void;onProduct:(p:GeneralProduct)=>void;onSimilar:(p:GeneralProduct)=>void;onQuickAction:(action:FavsDirectoryAction)=>void};
 
 function ProductStripTile({p,marketId,onPress,onSimilar}:{p:GeneralProduct;marketId:string;onPress:()=>void;onSimilar:()=>void}){
  const {styles:s}=useCommerceTheme(styles,baseColors);
@@ -35,20 +41,21 @@ function ProductStripTile({p,marketId,onPress,onSimilar}:{p:GeneralProduct;marke
   {p.compare_at_minor&&p.compare_at_minor>p.price_minor?<Text style={s.previous}>{generalMoney(p.compare_at_minor,p.currency)}</Text>:null}
  </Pressable></View>;
 }
-export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,onShop,onProduct,onSimilar,onQuickAction,messageCount}:Props){
- const {styles:s,colors:c}=useCommerceTheme(styles,baseColors);
+export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,onShop,onProduct,onSimilar,onQuickAction}:Props){
+ const {styles:s,colors:c,dark}=useCommerceTheme(styles,baseColors);
+ const palette=useFeaturePalette('marketplace',dark),inbox=useUnreadSummary(dark),reducedMotion=useReducedMotion();
  const [q,setQ]=useState(defaults),[input,setInput]=useState(''),[page,setPage]=useState(empty),[assets,setAssets]=useState(noAssets);
- const [menu,setMenu]=useState<Menu>(null),[rowMenu,setRowMenu]=useState<string|null>(null),[expanded,setExpanded]=useState(true),[manage,setManage]=useState(false),[selected,setSelected]=useState<string[]>([]);
+ const [menu,setMenu]=useState<Menu>(null),[rowMenu,setRowMenu]=useState<ShopDirectoryRow|null>(null),[expanded,setExpanded]=useState(true),[manage,setManage]=useState(false),[selected,setSelected]=useState<string[]>([]);
  const [recommendations,setRecommendations]=useState<ShopDirectoryRow[]>([]),[recommendationAssets,setRecommendationAssets]=useState<Assets>(noAssets),[recommendationState,setRecommendationState]=useState<'idle'|'loading'|'ready'|'error'>('idle'),[deep,setDeep]=useState(false);
  const recommendationAbort=useRef<AbortController|null>(null);const [recommendationRevision,bumpRecommendations]=useState(0);
  const [searchMode,setSearchMode]=useState(false),[draftFilters,setDraftFilters]=useState<ShopDirectoryQuery>(defaults),[filterBottom,setFilterBottom]=useState(137);
  type Snapshot={query:ShopDirectoryQuery;input:string;expanded:boolean;manage:boolean;selected:string[];scroll:number;page:ShopDirectoryPage;assets:Assets;offset:number};
- const previousDirectory=useRef<Snapshot|null>(null),resumeDirectory=useRef<Snapshot|null>(null);
+ const shopWriting=useRef(false);
+ const previousDirectory=useRef<Snapshot|null>(null),resumeDirectory=useRef<Snapshot|null>(null),similarHistory=useRef<(Snapshot&{searchMode:boolean})[]>([]);
  const [previousDropdown,setPreviousDropdown]=useState<Dropdown|null>(null);const cleanupQuery=useRef<ShopDirectoryQuery|null>(null);
  const [layoutToast,setLayoutToast]=useState(''),layoutTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [selectingAll,setSelectingAll]=useState(false),selectAbort=useRef<AbortController|null>(null);
  const searchInput=useRef<TextInput>(null),queryMore=useRef(0);
- const {width}=useWindowDimensions();
  const [loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[paging,setPaging]=useState(false),[failure,setFailure]=useState(false),[moreFailure,setMoreFailure]=useState(false),[busy,setBusy]=useState(false);
  const readAbort=useRef<AbortController|null>(null),cache=useRef(new Map<string,{page:ShopDirectoryPage;assets:Assets;offset:number;time:number}>());
  const scrollY=useRef(0),restoreY=useRef<number|null>(null);
@@ -76,18 +83,18 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
   try{
    let next=await read(start);
    if(!current())return;
-   if(reset&&retain&&!searching&&next.shops.length<target){
+   if(reset&&retain&&(searching?target>20:next.shops.length<target)){
     // Refresh already-loaded pages concurrently, keeping the user's scroll in place.
-    const offsets=Array.from({length:Math.max(0,Math.ceil(Math.min(target,next.total)/20)-1)},(_,i)=>(i+1)*20);
-    for(let from=0;from<offsets.length;from+=3){
-     const extras=await Promise.all(offsets.slice(from,from+3).map(at=>readShopDirectory(marketId,q,at,controller.signal)));
+    const offsets=Array.from({length:Math.max(0,Math.ceil(Math.min(target,searching?queryMore.current:next.total)/20)-1)},(_,i)=>(i+1)*20);
+    for(let from=0;from<offsets.length;from+=(searching?2:3)){
+     const extras=await Promise.all(offsets.slice(from,from+(searching?2:3)).map(at=>read(at)));
      if(!current())return;
      for(const extra of extras)next={...next,shops:[...next.shops,...extra.shops],cards:next.cards&&extra.cards?[...next.cards,...extra.cards]:undefined};
     }
    }
    const data=await readShopDirectoryAssets(marketId,next.shops,next.cards,controller.signal);
    if(!current())return;
-   offset.current=searching?start+20:start+next.shops.length;
+   offset.current=searching?(reset&&retain?Math.max(20,Math.min(target,Math.ceil(queryMore.current/20)*20)):start+20):start+next.shops.length;
    setPage(old=>reset?next:{...next,shops:[...new Map([...old.shops,...next.shops].map(row=>[row.business_id,row])).values()]});
    setAssets(old=>reset?data:{products:{...old.products,...data.products}});
    if(reset&&!searching){cache.current.set(key,{page:next,assets:data,offset:next.shops.length,time:Date.now()});if(cache.current.size>8)cache.current.delete(cache.current.keys().next().value!);}
@@ -109,7 +116,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
   if(!active){selectAbort.current?.abort();return;}
   const same=previousQuery.current===q;previousQuery.current=q;
   selectAbort.current?.abort();setSelectingAll(false);
-  if(!searchMode&&resumeDirectory.current?.query===q){
+  if(resumeDirectory.current?.query===q){
    const saved=resumeDirectory.current;resumeDirectory.current=null;
    setPage(saved.page);setAssets(saved.assets);setSelected(saved.selected);setFailure(false);setLoading(false);
    offset.current=saved.offset;restoreY.current=saved.scroll;scrollY.current=saved.scroll;setDeep(saved.scroll>400);
@@ -127,7 +134,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
  const toggleLayout=()=>{setExpanded(old=>!old);setLayoutToast(expanded?'Switched to compact view':'Switched to expanded view');if(layoutTimer.current)clearTimeout(layoutTimer.current);layoutTimer.current=setTimeout(()=>setLayoutToast(''),1800);};
  const endManage=()=>{setManage(false);setSelected([]);selectAbort.current?.abort();setSelectingAll(false);const prior=cleanupQuery.current;cleanupQuery.current=null;if(prior)setQ(prior);};
  useEffect(()=>{
-  if(searchMode||loading||restoreY.current===null)return;
+  if(loading||restoreY.current===null)return;
   const frame=requestAnimationFrame(()=>{if(restoreY.current!==null&&list.current){const y=restoreY.current;restoreY.current=null;list.current.scrollToOffset({offset:y,animated:false});}});
   return()=>cancelAnimationFrame(frame);
  },[q,searchMode,loading,page]);
@@ -136,10 +143,11 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
   if(saved){setPage(saved.page);setAssets(saved.assets);offset.current=saved.offset;setSelected(saved.selected);setLoading(false);setFailure(false);setPaging(false);setRefreshing(false);}
   setSearchMode(false);setInput(saved?.input??'');setExpanded(saved?.expanded??true);setManage(saved?.manage??false);setQ(saved?.query??defaults);
  };
- const dismiss=()=>{if(rowMenu){setRowMenu(null);return true;}if(menu==='filters'){closeFilters();return true;}if(menu){setMenu(null);return true;}if(searchMode){exitSearch();return true;}if(manage){endManage();return true;}return false;};
- usePreviewOverlayBack(()=>{if(searchMode&&!menu&&!rowMenu&&Keyboard.isVisible()){Keyboard.dismiss();return true;}return dismiss();});
+ const exitSimilar=()=>{const saved=similarHistory.current.pop();if(!saved){change({related:null});return;}readAbort.current?.abort();sequence.current++;resumeDirectory.current=saved;setPage(saved.page);setAssets(saved.assets);setSelected(saved.selected);offset.current=saved.offset;setSearchMode(saved.searchMode);setInput(saved.input);setExpanded(saved.expanded);setManage(saved.manage);setQ(saved.query);setLoading(false);setFailure(false);setPaging(false);setRefreshing(false);};
+ const dismiss=()=>{if(shopWriting.current)return true;if(rowMenu){setRowMenu(null);return true;}if(menu==='filters'){closeFilters();return true;}if(menu){setMenu(null);return true;}if(searchMode){exitSearch();return true;}if(q.related&&similarHistory.current.length){exitSimilar();return true;}if(manage){endManage();return true;}return false;};
+ usePreviewOverlayBack(()=>{if((searchMode||rowMenu||menu==='group')&&Keyboard.isVisible()){Keyboard.dismiss();return true;}return dismiss();});
  const change=(patch:Partial<ShopDirectoryQuery>)=>{setMenu(null);setRowMenu(null);setQ(old=>({...old,...patch}));};
- const switchTab=(tab:ShopDirectoryTab)=>{cleanupQuery.current=null;setManage(false);setSelected([]);change({tab,category:null,status:'all',sort:'recent',seasonal:false,delivery:false,related:null});};
+ const switchTab=(tab:ShopDirectoryTab)=>{similarHistory.current=[];cleanupQuery.current=null;setManage(false);setSelected([]);change({tab,category:null,status:'all',sort:'recent',seasonal:false,delivery:false,related:null});};
  const toggleSelect=(id:string)=>{if(!selectingAll&&!busy)setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id].slice(0,SELECTION_LIMIT));};
  const selectTarget=Math.min(SELECTION_LIMIT,page.total);
  const allSelected=selectTarget>0&&selected.length===selectTarget;
@@ -167,8 +175,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
  const chip=(label:string,fn:()=>void,selectedChip=false,icon?:React.ComponentProps<typeof MaterialCommunityIcons>['name'])=>
   <Pressable accessibilityRole="button" accessibilityState={{selected:selectedChip}} onPress={fn} style={[s.chip,selectedChip&&{backgroundColor:c.blush,borderColor:c.accent}]}><Text numberOfLines={1} style={[s.chipText,selectedChip&&{color:c.accent}]}>{label}</Text>{icon?<MaterialCommunityIcons name={icon} size={15} color={selectedChip?c.accent:c.muted}/>:null}</Pressable>;
  const gridChoice=(label:string,checked:boolean,fn:()=>void,key=label,columns=3)=><Pressable key={key} accessibilityRole="button" accessibilityState={{selected:checked}} onPress={fn} style={[s.gridChoice,{width:columns===2?'48%':'31.5%'},checked&&{backgroundColor:c.blush,borderColor:c.accent}]}><Text style={[s.gridText,checked&&{color:c.accent}]}>{label}</Text></Pressable>;
- const choice=(label:string,checked:boolean,fn:()=>void,key=label)=><Pressable key={key} style={s.choice} accessibilityRole="button" accessibilityState={{selected:checked}} onPress={fn}><Text style={[s.text,checked&&{color:c.accent}]}>{label}</Text>{checked?<MaterialCommunityIcons name="check" size={20} color={c.accent}/>:null}</Pressable>;
- const findSimilarShop=(r:ShopDirectoryRow)=>{setExpanded(true);setManage(false);change({tab:'recommended',related:r.business_id,category:null,status:'all',seasonal:false,delivery:false,sort:'activity',query:''});setInput('');};
+ const findSimilarShop=(r:ShopDirectoryRow)=>{Keyboard.dismiss();similarHistory.current.push({query:q,input,expanded,manage,selected,scroll:scrollY.current,page,assets,offset:offset.current,searchMode});setSearchMode(false);setExpanded(true);setManage(false);change({tab:'recommended',related:r.business_id,category:null,status:'all',seasonal:false,delivery:false,sort:'activity',query:''});setInput('');};
  const renderRow=({item:r}:{item:ShopDirectoryRow},recommended=false)=>{
   const store=recommended?recommendationAssets:assets;
   const products=(r.product_ids??[]).flatMap(id=>store.products[id]?[store.products[id]]:[]),representative=products[0];
@@ -180,18 +187,12 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
     <Pressable accessibilityRole="button" accessibilityLabel={'Visit '+name} onPress={manage?()=>toggleSelect(r.business_id):visit} style={s.shopIdentity}>
      {<View style={[s.avatarWrap,r.new_count>0&&{borderColor:c.accent}]}>{r.logo_url?<Image source={{uri:r.logo_url}} style={s.avatar}/>:<View style={s.initials}><Text style={s.logoText}>{name.split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase()}</Text></View>}{r.new_count>0?<View style={[s.newBadge,{backgroundColor:c.accent}]}><Text style={s.newBadgeText}>New</Text></View>:null}</View>}
      <View style={{flex:1}}><Text numberOfLines={2} style={s.shopName}>{name}{r.special?'  ★':''}</Text>
-      {r.new_count>0?<Text numberOfLines={1} style={s.newCount}>{r.new_count} new</Text>:null}<Text numberOfLines={2} style={s.note}>{[!r.available?'Unavailable in this market':null,r.followed_at?'Followed '+favsAge(r.followed_at):null,recommended||q.tab==='recommended'||(searchMode&&!!q.query&&!r.followed_at)?r.followers+' followers':null,q.tab==='purchased'||q.tab==='delivery'&&r.purchases>0?r.purchases+' completed '+(r.purchases===1?'purchase':'purchases'):null,q.tab==='frequent'&&(!q.query||r.visits>0)?r.visits+' visit days':null,r.service_status==='open'?'Open now':r.service_status==='closed'?'Closed':r.service_status==='temporarily_closed'?'Temporarily closed':r.service_status==='not_configured'?'Hours not set':null].filter(Boolean).join(' · ')}</Text>
+      {r.new_count>0?<Text numberOfLines={1} style={s.newCount}>{r.new_count} new</Text>:null}<Text numberOfLines={2} style={s.note}>{[!r.available?'Unavailable in this market':null,r.followed_at?'Followed '+favsAge(r.followed_at):null,recommended||q.tab==='recommended'||(searchMode&&!!q.query&&!r.followed_at)?r.followers+' followers':null,q.tab==='purchased'||q.tab==='delivery'&&r.purchases>0?r.purchases+' completed '+(r.purchases===1?'purchase':'purchases'):null,q.tab==='frequent'&&(!q.query||r.visits>0)?r.visits+' visit days':null,r.service_status==='open'?'Open now':r.service_status==='closed'?'Closed':r.service_status==='temporarily_closed'?'Temporarily closed':r.service_status==='not_configured'?'Hours not set':null].filter(Boolean).join(' · ')}</Text>{r.group_name||r.shop_note?<Text numberOfLines={2} style={s.note}>{[r.group_name,r.shop_note].filter(Boolean).join(' · ')}</Text>:null}
      </View>
     </Pressable>
-    {<View style={s.actions}><Pressable accessibilityRole="button" disabled={busy||!r.available} onPress={r.followed_at?visit:()=>void act([r.business_id],'follow')} style={[s.actionButton,!r.followed_at&&{backgroundColor:c.accent,borderColor:c.accent}]}><Text style={[s.actionLabel,{color:r.followed_at?c.accent:'#fff'}]}>{r.followed_at?(r.available?'Visit shop':'Unavailable'):'+ Follow'}</Text></Pressable>{!manage?<Pressable accessibilityRole="button" accessibilityLabel={'More options for '+name} onPress={()=>{setMenu(null);setRowMenu(old=>old===r.business_id?null:r.business_id);}} hitSlop={8}><MaterialCommunityIcons name="dots-horizontal" size={24} color={c.muted}/></Pressable>:null}</View>}
+    {<View style={s.actions}><Pressable accessibilityRole="button" disabled={busy||!r.available} onPress={r.followed_at?visit:()=>void act([r.business_id],'follow')} style={[s.actionButton,!r.followed_at&&{backgroundColor:c.accent,borderColor:c.accent}]}><Text style={[s.actionLabel,{color:r.followed_at?c.accent:'#fff'}]}>{r.followed_at?(r.available?'Visit shop':'Unavailable'):'+ Follow'}</Text></Pressable>{!manage?<Pressable accessibilityRole="button" accessibilityLabel={'More options for '+name} onPress={()=>{Keyboard.dismiss();setMenu(null);setRowMenu(r);}} hitSlop={8}><MaterialCommunityIcons name="dots-horizontal" size={24} color={c.muted}/></Pressable>:null}</View>}
    </View>
    {(r.offer||r.live||r.seasonal||r.deliverable||r.fast_verified)&&<View style={s.tags}>{r.offer?<Text style={s.tag}>Offers</Text>:null}{r.live?<Text style={s.tag}>Live now</Text>:null}{r.seasonal?<Text style={s.tag}>Seasonal</Text>:null}{q.tab==='delivery'?(r.fast_delivery_minutes!=null&&r.service_status==='open'?<Text style={s.tag}>Verified within {r.fast_delivery_minutes} min in your area</Text>:<Text style={s.note}>{r.service_status==='closed'||r.service_status==='temporarily_closed'?'Currently closed':r.fast_delivery_minutes==null?'Fast delivery not verified for your address':'Delivery speed unavailable'}</Text>):r.deliverable?<Text style={s.tag}>Delivery available</Text>:null}</View>}
-   {rowMenu===r.business_id?<View style={s.rowMenu}>
-    {representative?choice('Visit shop',false,visit):null}
-    {r.followed_at?choice(r.special?'Remove special follow':'Special follow',r.special,()=>void act([r.business_id],r.special?'unspecial':'special')):null}
-    {r.available?choice('Find similar shops',false,()=>findSimilarShop(r)):null}
-    {r.followed_at?choice('Unfollow shop',false,()=>{setRowMenu(null);confirmUnfollow([r.business_id]);}):choice('Follow shop',false,()=>void act([r.business_id],'follow'))}
-   </View>:null}
    {(recommended||q.tab==='recommended')&&!manage&&r.available?<Pressable accessibilityRole="button" accessibilityLabel={'Find similar shops to '+name} onPress={()=>findSimilarShop(r)} style={{alignSelf:'flex-end',marginTop:7}}><Text style={s.similarLink}>Find similar shops</Text></Pressable>:null}
    {(expanded||recommended)&&!manage&&products.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.products}>{products.map(p=><ProductStripTile key={p.id} p={p} marketId={marketId} onPress={()=>onProduct(p)} onSimilar={()=>onSimilar(p)}/>)}</ScrollView>:null}
    {(expanded||recommended)&&!manage&&r.activity?<Text style={[s.note,{marginTop:8}]}>Updated {favsAge(r.activity)}</Text>:null}
@@ -202,7 +203,6 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
  const statusOptions=(value:ShopDirectoryQuery,apply:(patch:Partial<ShopDirectoryQuery>)=>void)=>statuses.filter(([id])=>id!=='frequent_orders'||q.tab==='delivery').map(([id,label])=>gridChoice(label+(page.status_counts?.[id]!==undefined?' '+page.status_counts[id]:''),value.status===id,()=>apply({status:id}),id));
  const categoryOptions=(value:ShopDirectoryQuery,apply:(patch:Partial<ShopDirectoryQuery>)=>void)=>[gridChoice('All',!value.category,()=>apply({category:null}),'all'),...page.categories.map(cat=>gridChoice(cat+(page.category_counts?.[cat]!==undefined?' '+page.category_counts[cat]:''),value.category===cat,()=>apply({category:cat}),cat))];
  const sortOptions=(value:ShopDirectoryQuery,apply:(patch:Partial<ShopDirectoryQuery>)=>void)=>sorts.map(([id,label])=>gridChoice(label,value.sort===id,()=>apply({sort:id}),id,2));
- const quickActions:readonly [FavsDirectoryAction,string,React.ComponentProps<typeof MaterialCommunityIcons>['name']][]=[['messages','Messages','message-outline'],['home','Home','home-outline'],['me','Me','account-circle-outline'],['cart','Cart','cart-outline'],['orders','My orders','receipt-text-outline'],['activity','Recent activity','history'],['saved','Saved','heart-outline'],['help','Help center','headset'],['feedback','Feedback','pencil-outline'],['report','Report','flag-outline']];
  const dots=(onPress:()=>void)=><Pressable accessibilityRole="button" accessibilityLabel="Wantiss quick menu" onPress={onPress} style={s.dots}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:c.ink}}/>)}</Pressable>;
  const searchBox=searchMode?<View style={[s.search,s.inlineSearch]}><MaterialCommunityIcons name="magnify" size={22} color={c.accent}/><TextInput ref={searchInput} autoFocus value={input} onChangeText={setInput} onSubmitEditing={()=>{change({query:input.trim()});Keyboard.dismiss();}} maxLength={120} returnKeyType="search" placeholder="Search shops or products" placeholderTextColor={c.muted} style={s.input}/>{input?<Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setInput('')}><MaterialCommunityIcons name="close-circle" color={c.muted} size={19}/></Pressable>:null}</View>:<Pressable testID="favs-directory-search-entry" accessibilityRole="button" accessibilityLabel="Search shops or products" onPress={beginSearch} style={s.search}><Text numberOfLines={1} style={[s.input,{color:c.muted}]}>Search shops or products</Text><MaterialCommunityIcons name="magnify" size={24} color={c.ink}/></Pressable>;
  return <SafeAreaView edges={['top','bottom']} style={s.screen} testID="general-followed-shops-workspace">
@@ -220,9 +220,9 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
    {chip(q.category??'Category',()=>setMenu(menu==='category'?null:'category'),!!q.category||menu==='category',menu==='category'?'chevron-up':'chevron-down')}
    {chip(q.sort==='recent'?'Sort':sorts.find(([id])=>id===q.sort)![1],()=>setMenu(menu==='sort'?null:'sort'),q.sort!=='recent'||menu==='sort',menu==='sort'?'chevron-up':'chevron-down')}
   </ScrollView><Pressable accessibilityRole="button" accessibilityLabel="Advanced shop filters" onPress={openFilters} style={s.filterIcon}><MaterialCommunityIcons name="filter-variant" size={23} color={q.delivery?c.accent:c.ink}/></Pressable>{!manage?<Pressable accessibilityRole="button" accessibilityLabel={expanded?'Compact shop list':'Expanded shop list'} onPress={toggleLayout} style={s.filterIcon}><MaterialCommunityIcons name={expanded?'view-list-outline':'view-grid-outline'} size={23} color={c.accent}/></Pressable>:null}</View></>:<Text style={s.searchTitle}>{q.query?'Search results':'Shops you visit often'}</Text>}
-  {q.related?<View style={s.related}><Text style={s.text}>Similar shops</Text><Pressable onPress={()=>change({related:null})}><MaterialCommunityIcons name="close" size={20} color={c.muted}/></Pressable></View>:null}
+  {q.related?<View style={s.related}><Text style={s.text}>Similar shops</Text><Pressable onPress={exitSimilar}><MaterialCommunityIcons name="close" size={20} color={c.muted}/></Pressable></View>:null}
   {q.tab==='delivery'?<Text style={[s.note,{paddingHorizontal:16,paddingVertical:6}]}>Fast delivery is verified using completed local deliveries. Address eligibility and current opening status determine availability.</Text>:null}
-  {loading?<View style={s.center}><ActivityIndicator color={c.accent}/></View>:failure?<View style={s.center}><Text style={s.text}>Could not load shops.</Text>{chip('Try again',()=>void load(true))}</View>:<FlatList ref={list} data={page.shops} initialNumToRender={4} maxToRenderPerBatch={4} windowSize={5} keyExtractor={r=>r.business_id} renderItem={item=>renderRow(item)} onScroll={event=>{scrollY.current=event.nativeEvent.contentOffset.y;setDeep(scrollY.current>400);}} onContentSizeChange={()=>{if(restoreY.current!==null&&!searchMode&&!loading){const y=restoreY.current;restoreY.current=null;list.current?.scrollToOffset({offset:y,animated:false});}}} scrollEventThrottle={64} extraData={[expanded,manage,selected,rowMenu,busy]} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:manage?25:15,flexGrow:1}} refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.accent} onRefresh={()=>void load(true,true,true)}/>} onEndReachedThreshold={0.4} onEndReached={()=>{if(!moreFailure&&offset.current<(searchMode&&q.query?queryMore.current:page.total)&&!pending.current)void load(false);}} ListEmptyComponent={<View style={s.center}><MaterialCommunityIcons name="storefront-outline" color={c.muted} size={42}/><Text style={[s.text,{textAlign:'center'}]}>{emptyMessage}</Text>{q.tab==='following'?chip('Discover shops',()=>switchTab('recommended')):null}</View>} ListFooterComponent={canRecommend?<View>{page.shops.length>0?<Text style={[s.note,{textAlign:'center',padding:14}]}>{page.total} {page.total===1?'shop':'shops'}</Text>:null}{recommendationState==='loading'?<ActivityIndicator color={c.accent} style={{margin:12}}/>:recommendationState==='error'?<View style={s.center}>{chip('Retry recommendations',()=>void loadRecommendations())}</View>:recommendations.length?<><Text style={[s.shopName,{margin:16}]}>Recommended for you</Text>{recommendations.map(row=><View key={row.business_id}>{renderRow({item:row},true)}</View>)}<View style={s.center}>{chip('More recommendations',()=>switchTab('recommended'))}</View></>:null}</View>:paging?<ActivityIndicator color={c.accent} style={{margin:12}}/>:moreFailure?<View style={s.center}>{chip('Retry loading more',()=>void load(false))}</View>:page.shops.length>=page.total&&page.total>0?<Text style={[s.note,{textAlign:'center',padding:14}]}>{page.total} {page.total===1?'shop':'shops'}</Text>:null}/>}
+  {loading?<View style={s.center}><ActivityIndicator color={c.accent}/></View>:failure?<View style={s.center}><Text style={s.text}>Could not load shops.</Text>{chip('Try again',()=>void load(true))}</View>:<FlatList ref={list} data={page.shops} initialNumToRender={4} maxToRenderPerBatch={4} windowSize={5} keyExtractor={r=>r.business_id} renderItem={item=>renderRow(item)} onScroll={event=>{scrollY.current=event.nativeEvent.contentOffset.y;setDeep(scrollY.current>400);}} onContentSizeChange={()=>{if(restoreY.current!==null&&!loading){const y=restoreY.current;restoreY.current=null;list.current?.scrollToOffset({offset:y,animated:false});}}} scrollEventThrottle={64} extraData={[expanded,manage,selected,rowMenu,busy]} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:manage?25:15,flexGrow:1}} refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.accent} onRefresh={()=>void load(true,true,true)}/>} onEndReachedThreshold={0.4} onEndReached={()=>{if(!moreFailure&&offset.current<(searchMode&&q.query?queryMore.current:page.total)&&!pending.current)void load(false);}} ListEmptyComponent={<View style={s.center}><MaterialCommunityIcons name="storefront-outline" color={c.muted} size={42}/><Text style={[s.text,{textAlign:'center'}]}>{emptyMessage}</Text>{q.tab==='following'?chip('Discover shops',()=>switchTab('recommended')):null}</View>} ListFooterComponent={canRecommend?<View>{page.shops.length>0?<Text style={[s.note,{textAlign:'center',padding:14}]}>{page.total} {page.total===1?'shop':'shops'}</Text>:null}{recommendationState==='loading'?<ActivityIndicator color={c.accent} style={{margin:12}}/>:recommendationState==='error'?<View style={s.center}>{chip('Retry recommendations',()=>void loadRecommendations())}</View>:recommendations.length?<><Text style={[s.shopName,{margin:16}]}>Recommended for you</Text>{recommendations.map(row=><View key={row.business_id}>{renderRow({item:row},true)}</View>)}<View style={s.center}>{chip('More recommendations',()=>switchTab('recommended'))}</View></>:null}</View>:paging?<ActivityIndicator color={c.accent} style={{margin:12}}/>:moreFailure?<View style={s.center}>{chip('Retry loading more',()=>void load(false))}</View>:page.shops.length>=page.total&&page.total>0?<Text style={[s.note,{textAlign:'center',padding:14}]}>{page.total} {page.total===1?'shop':'shops'}</Text>:null}/>}
   {manage?<View style={s.manageFooter}><Text style={s.limit}>Select up to {SELECTION_LIMIT} shops at a time</Text><Text style={s.manageCount}>{selected.length} selected</Text><View style={s.bottom}><Pressable accessibilityRole="checkbox" accessibilityState={{checked:allSelected?true:selected.length?'mixed':false,disabled:selectingAll||busy||loading||!selectTarget}} disabled={selectingAll||busy||loading||!selectTarget} onPress={()=>void selectAll()} style={s.selectAll}><MaterialCommunityIcons name={allSelected?'checkbox-marked-circle-outline':selected.length?'minus-circle-outline':'checkbox-blank-circle-outline'} color={c.accent} size={21}/><Text style={s.manageText}>{selectingAll?'Selecting…':'Select all'}</Text></Pressable><Pressable accessibilityRole="button" disabled={!selected.length||busy||selectingAll} style={[s.chip,{opacity:!selected.length||busy||selectingAll?0.45:1}]} onPress={()=>setMenu('group')}><Text style={s.chipText}>Set group</Text></Pressable><Pressable accessibilityRole="button" disabled={!selected.length||busy||selectingAll} style={[s.bulk,{opacity:!selected.length||busy||selectingAll?0.45:1}]} onPress={()=>confirmUnfollow(selected)}><Text style={s.bulkText}>Unfollow</Text></Pressable></View></View>:null}
   {deep&&!manage?<PreviewReturnTopButton testID="general-followed-shops-return-top" bottom={16} right={10} onPress={()=>list.current?.scrollToOffset({offset:0,animated:true})}/>:null}
   {layoutToast?<View pointerEvents="none" accessibilityLiveRegion="polite" style={s.layoutToast}><Text style={s.layoutToastText}>{layoutToast}</Text></View>:null}
@@ -234,8 +234,9 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
    <Text style={s.sectionTitle}>Sort</Text><View style={s.grid}>{sortOptions(draftFilters,patch=>setDraftFilters(old=>({...old,...patch})))}</View>
    <Text style={s.sectionTitle}>Delivery</Text><View style={s.grid}>{gridChoice('Delivers to me',draftFilters.delivery,()=>setDraftFilters(old=>({...old,delivery:!old.delivery})),'delivery',2)}</View>
    </ScrollView><View style={s.filterFooter}><Pressable accessibilityRole="button" onPress={()=>setDraftFilters(old=>({...old,category:null,status:'all',seasonal:false,delivery:false,sort:'recent',related:null}))} style={s.reset}><Text style={s.manageText}>Reset</Text></Pressable><Pressable accessibilityRole="button" onPress={()=>{setQ(draftFilters);setMenu(null);setPreviousDropdown(null);}} style={s.bulk}><Text style={s.bulkText}>Confirm</Text></Pressable></View></SafeAreaView></View></Modal>:null}
-  {menu==='group'?<FollowingPanel title="Set group" onClose={()=>setMenu(null)} testID="favs-shop-groups"><View style={{padding:16,gap:12}}>{choice('Special follows',false,()=>{setMenu(null);void act(selected,'special');})}{choice('Regular follows',false,()=>{setMenu(null);void act(selected,'unspecial');})}</View></FollowingPanel>:null}
-  {menu==='more'?<FollowingPanel title="Quick menu" onClose={()=>setMenu(null)} testID="favs-directory-quick-menu"><View style={s.quickGrid}>{quickActions.map(([action,label,icon])=><Pressable accessibilityRole="button" key={action} style={[s.quickTile,{width:(width-34)/5}]} onPress={()=>{setMenu(null);onQuickAction(action);}}><View style={s.quickIcon}><MaterialCommunityIcons name={icon} size={26} color={c.ink}/>{action==='messages'&&!!messageCount&&messageCount>0?<View style={s.messageBadge}><Text style={s.newBadgeText}>{messageCount>99?'99+':messageCount}</Text></View>:null}</View><Text style={s.quickText}>{label}</Text></Pressable>)}</View><Pressable accessibilityRole="button" onPress={()=>setMenu(null)} style={s.cancel}><Text style={s.manageText}>Cancel</Text></Pressable></FollowingPanel>:null}
+  {rowMenu||menu==='group'?<GeneralShopManagementSheet key={rowMenu?.business_id??'batch'} marketId={marketId} shop={rowMenu??undefined} ids={rowMenu?[rowMenu.business_id]:selected} onClose={()=>{setRowMenu(null);setMenu(null);}} onSimilar={()=>{if(rowMenu)findSimilarShop(rowMenu);}} onSpecial={()=>{if(rowMenu)void act([rowMenu.business_id],rowMenu.special?'unspecial':'special');}} onFollow={()=>{if(rowMenu)void act([rowMenu.business_id],'follow');}} onUnfollow={()=>{if(rowMenu){const id=rowMenu.business_id;setRowMenu(null);confirmUnfollow([id]);}}} onWritingChange={writing=>{shopWriting.current=writing;}} onOrganized={close=>{cache.current.clear();if(close){setRowMenu(null);setMenu(null);setSelected([]);}void latestLoad.current(true,true,true);}}/>:null}
+  <PaletteQuickMenu inline visible={menu==='more'} close={()=>setMenu(null)} onAction={action=>{if(action==='dark'){void toggleMainAppearance().then(ok=>{if(!ok)Alert.alert('Appearance','Could not change appearance. Please try again.');});}else onQuickAction(action);}} p={{paper:c.surface,ink:c.ink,teal:c.accent,line:c.line,muted:c.muted,plaque:c.soft,fontFamily:F_INTER}} palette={palette} dark={dark} reducedMotion={reducedMotion} inbox={inbox} testPrefix="favs-directory" regularTypography/>
+
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({
@@ -254,17 +255,16 @@ const styles=StyleSheet.create({
  fullFilterLayer:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(20,15,20,.43)'},fullFilter:{height:'90%',backgroundColor:baseColors.surface,borderTopLeftRadius:22,borderTopRightRadius:22},
  filterHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',padding:17},filterContent:{paddingHorizontal:15,paddingBottom:20,gap:12},sectionTitle:{fontFamily:F_INTER,fontSize:16,fontWeight:'500',color:baseColors.ink,marginTop:14},
  filterFooter:{flexDirection:'row',gap:10,padding:14},reset:{flex:1,backgroundColor:baseColors.soft,padding:13,borderRadius:10,alignItems:'center'},
- choice:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:12,gap:10},related:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingHorizontal:16,paddingVertical:8},searchTitle:{fontFamily:F_INTER,fontSize:17,fontWeight:'500',color:baseColors.ink,paddingHorizontal:15,paddingVertical:12},
+ related:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingHorizontal:16,paddingVertical:8},searchTitle:{fontFamily:F_INTER,fontSize:17,fontWeight:'500',color:baseColors.ink,paddingHorizontal:15,paddingVertical:12},
  shop:{paddingHorizontal:13,paddingVertical:16,borderBottomWidth:.5,borderBottomColor:baseColors.line},compactShop:{paddingVertical:10,borderBottomWidth:0},shopHead:{flexDirection:'row',alignItems:'center',gap:6},shopIdentity:{flex:1,flexDirection:'row',alignItems:'center',gap:10},
  avatarWrap:{width:49,height:49,borderRadius:12,borderWidth:1,borderColor:'transparent',alignItems:'center',justifyContent:'center'},avatar:{width:46,height:46,borderRadius:10,backgroundColor:baseColors.soft},initials:{width:46,height:46,borderRadius:10,backgroundColor:baseColors.blush,alignItems:'center',justifyContent:'center'},
  logoText:{fontFamily:F_INTER,fontSize:18,fontWeight:'400',color:baseColors.accent},newBadge:{position:'absolute',right:-4,bottom:-4,borderRadius:4,paddingHorizontal:3,paddingVertical:1},newBadgeText:{fontFamily:F_INTER,fontSize:9,fontWeight:'400',color:'#fff'},
  shopName:{fontFamily:F_INTER,fontSize:15,fontWeight:'500',color:baseColors.ink,marginBottom:2},newCount:{fontFamily:F_INTER,fontWeight:'400',fontSize:11,color:baseColors.green},check:{padding:3},
  actions:{flexDirection:'row',alignItems:'center',gap:6},actionButton:{borderRadius:8,backgroundColor:baseColors.blush,paddingVertical:9,paddingHorizontal:9},actionLabel:{fontFamily:F_INTER,fontSize:12,fontWeight:'400'},similarLink:{fontFamily:F_INTER,fontSize:11,fontWeight:'400',color:baseColors.accent},
  tags:{flexDirection:'row',flexWrap:'wrap',gap:4,marginTop:5,marginLeft:59},tag:{fontFamily:F_INTER,fontSize:11,fontWeight:'400',color:baseColors.accent,backgroundColor:baseColors.blush,paddingHorizontal:5,paddingVertical:3,borderRadius:4},
- rowMenu:{paddingHorizontal:12,borderRadius:10,backgroundColor:baseColors.soft,marginTop:10},
  products:{gap:5,paddingTop:9,paddingLeft:59},product:{width:82},photo:{width:82,height:82,borderRadius:6,backgroundColor:baseColors.soft},noPhoto:{justifyContent:'center',alignItems:'center'},
  productPrice:{fontFamily:F_INTER,fontSize:13,fontWeight:'500',color:baseColors.accent},previous:{fontFamily:F_INTER,fontSize:10,color:baseColors.muted,textDecorationLine:'line-through'},
  layoutToast:{position:'absolute',top:'48%',alignSelf:'center',backgroundColor:'rgba(36,27,34,.86)',borderRadius:9,paddingHorizontal:17,paddingVertical:11,zIndex:25},layoutToastText:{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:'#fff'},
  center:{flex:1,minHeight:120,justifyContent:'center',alignItems:'center',padding:20,gap:12},manageFooter:{borderTopWidth:1,borderTopColor:baseColors.line,backgroundColor:baseColors.surface,paddingHorizontal:12,paddingTop:6},limit:{fontFamily:F_INTER,fontSize:12,color:baseColors.muted,backgroundColor:baseColors.blush,padding:9,borderRadius:7,fontWeight:'400'},manageCount:{fontFamily:F_INTER,fontSize:14,fontWeight:'500',color:baseColors.ink,paddingTop:10},bottom:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:11},selectAll:{flexDirection:'row',alignItems:'center',gap:5},bulk:{backgroundColor:baseColors.accent,borderRadius:10,padding:12,flex:1,alignItems:'center'},bulkText:{fontFamily:F_INTER,color:'#fff',fontSize:14,fontWeight:'400'},
- quickGrid:{flexDirection:'row',flexWrap:'wrap',gap:0,paddingHorizontal:17,paddingVertical:12},quickTile:{alignItems:'center',minHeight:82,gap:6,paddingHorizontal:2},quickIcon:{width:45,height:45,borderRadius:23,backgroundColor:baseColors.soft,alignItems:'center',justifyContent:'center'},messageBadge:{position:'absolute',top:-3,right:-4,minWidth:17,minHeight:17,borderRadius:10,backgroundColor:baseColors.accent,justifyContent:'center',alignItems:'center',paddingHorizontal:3},quickText:{fontFamily:F_INTER,fontWeight:'400',fontSize:11,textAlign:'center',color:baseColors.ink},cancel:{marginHorizontal:16,marginBottom:8,borderRadius:12,backgroundColor:baseColors.soft,padding:13,alignItems:'center'},
+
 });

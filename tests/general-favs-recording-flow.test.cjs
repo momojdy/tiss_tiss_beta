@@ -36,23 +36,27 @@ test('shop search begins with actual frequent visits and searches followed and o
  assert.match(directory,/restoreY\.current=saved\.scroll/);
  assert.match(directory,/setQ\(saved\?\.query\?\?defaults\)/);
 });
-test('batch grouping uses real special-follow and unfollow operations; no fictional custom groups',()=>{
+test('batch grouping uses actual account-scoped groups separately from special follows',()=>{
+ const sheet=read('src/screens/Main/home/GeneralShopManagementSheet.tsx');
  assert.match(directory,/changeShopDirectory\(marketId,ids,action\)/);
- assert.match(directory,/act\(selected,'special'\)/);
- assert.match(directory,/act\(selected,'unspecial'\)/);
+ assert.match(directory,/rowMenu.special\?'unspecial':'special'/);
  assert.match(directory,/confirmUnfollow\(selected\)/);
  assert.match(directory,/selectDirectoryShops\(page.shops,page.total,SELECTION_LIMIT/);
+ assert.match(directory,/ids=\{rowMenu\?\[rowMenu.business_id\]:selected\}/);
+ assert.match(sheet,/organizeFollowedShops\(marketId,action==='delete_group'\?\[\]:ids,action,group,value\)/);
 });
-test('quick-menu destinations dispatch host navigation and use real unread count',()=>{
- for(const action of ['messages','home','me','cart','orders','activity','saved','help','feedback','report']) assert.ok(directory.includes("['"+action+"'"));
- assert.match(directory,/messageCount>99\?'99\+'/);
- assert.match(host,/action==='cart'\)showCart\(\)/);
+test('signature quick-menu uses the shared exact action contract and real unread summary',()=>{
+ const contract=read('src/shared/quickMenu/menuContract.ts');
+ for(const action of ['home','messages','notifications','wallet','saved','orders','activity','help','feedback','business','dark'])assert.ok(contract.includes("['"+action+"'"));
+ assert.match(directory,/<PaletteQuickMenu inline visible=\{menu==='more'\}/);
+ assert.match(directory,/inbox=useUnreadSummary\(dark\)/);
+ assert.match(directory,/toggleMainAppearance\(\)/);
  assert.match(host,/action==='orders'\)showOrders\(\)/);
  assert.match(host,/action==='saved'\)showSaved\(\)/);
- assert.match(host,/cartHost\.onMessages\(\)/);
- assert.match(host,/cartHost\.onMe\(\)/);
- assert.match(app,/setQuickMenuReturnScreen\('home'\);setBuyerScreen\('universalActivity'\)/);
- assert.match(app,/Report General shopping content/);
+ assert.match(host,/cartHost.onMessages\(\)/);
+ assert.match(app,/setQuickMenuReturnScreen\('home'\);setBuyerScreen\(action==='wallet'\?'wallet':'universalActivity'\)/);
+ assert.match(app,/setMessageHubInitialTab\(action\)/);
+ assert.match(app,/handleOpenBusinessSpace\('home'\)/);
 });
 test('Favs uses regular and medium Wantiss typography without heavy fonts or layout changes',()=>{
  assert.match(directory,/shopName:\{fontFamily:F_INTER,fontSize:15,fontWeight:'500'/);

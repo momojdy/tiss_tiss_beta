@@ -12,7 +12,7 @@ test('Favs directory opens on existing navigation stack and uses the real shop, 
  assert.match(nav,/route.kind==='favShops'\?<GeneralFollowedShopsWorkspace/);
  assert.match(nav,/onShop=\{product=>toShop\(product,'catalog'\)\}/);
  assert.match(nav,/recordFavsVisit\(marketId,route.product.business_id\)/);
- assert.match(screen,/usePreviewOverlayBack\(\(\)=>\{if\(searchMode.*Keyboard.isVisible\(\)/);
+ assert.match(screen,/usePreviewOverlayBack\(\(\)=>\{if\(\(searchMode.*Keyboard.isVisible\(\)/);
  assert.match(screen,/activeRef.current/);
  assert.match(screen,/ticket===sequence.current/);
 });

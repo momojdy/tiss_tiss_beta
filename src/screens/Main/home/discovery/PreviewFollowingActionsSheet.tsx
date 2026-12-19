@@ -10,18 +10,18 @@ import {F_INTER} from '../homeConstants';
 
 /** Contextual publication menu, NOT the global Wantiss feature Quick Menu.
  * F0870 / F1255: creator and merchant variants, with no mutation on dismissal. */
-export function FollowingPanel({title,children,onClose,reducedMotion=false,testID,commentsLayout=false}:{title:string;children:ReactNode;onClose:()=>void;reducedMotion?:boolean;testID:string;commentsLayout?:boolean}){
+export function FollowingPanel({title,children,onClose,reducedMotion=false,testID,commentsLayout=false,inline=false}:{title:string;children:ReactNode;onClose:()=>void;reducedMotion?:boolean;testID:string;commentsLayout?:boolean;inline?:boolean}){
  const {styles:s,colors}=useTheme();
  const insets=useSafeAreaInsets();
- return <Modal visible transparent animationType={reducedMotion?'none':'slide'} statusBarTranslucent onRequestClose={onClose}>
-  <KeyboardAvoidingView style={s.layer} behavior={Platform.OS==='ios'?'padding':undefined}>
+ const content=<KeyboardAvoidingView style={s.layer} behavior={Platform.OS==='ios'?'padding':undefined}>
    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss sheet" onPress={onClose} style={s.backdrop}/>
    <View testID={testID} accessibilityViewIsModal style={[s.sheet,commentsLayout&&s.commentsSheet,{paddingBottom:Math.max(commentsLayout?8:18,insets.bottom+8)}]}>
     <View style={[s.heading,commentsLayout&&s.commentsHeading]}><View style={{width:36}}/><Text accessibilityRole="header" style={[s.headingText,commentsLayout&&s.commentsHeadingText]}>{title}</Text><Pressable accessibilityRole="button" accessibilityLabel="Close" testID={testID+'-close'} onPress={onClose} style={[s.close,commentsLayout&&s.commentsClose]}><FollowingIcon name="close" color={colors.ink} size={commentsLayout?24:20}/></Pressable></View>
     {children}
    </View>
-  </KeyboardAvoidingView>
- </Modal>;
+  </KeyboardAvoidingView>;
+ if(inline)return <View style={[StyleSheet.absoluteFill,{zIndex:150,elevation:20}]}>{content}</View>;
+ return <Modal visible transparent animationType={reducedMotion?'none':'slide'} statusBarTranslucent onRequestClose={onClose}>{content}</Modal>;
 }
 export function PreviewFollowingActionsSheet({post,following,special,onClose,onSpecial,onFeedback,onFollow,reducedMotion,onReport,onWithdraw,own=false}:{post:FollowingPost;following:boolean;special:boolean;onClose:()=>void;onSpecial:()=>void;onFeedback:(reason:FollowingFeedback)=>void;onFollow:()=>void;reducedMotion:boolean;onReport?:()=>void;onWithdraw?:()=>void;own?:boolean}){
  const {styles:s,colors}=useTheme();
