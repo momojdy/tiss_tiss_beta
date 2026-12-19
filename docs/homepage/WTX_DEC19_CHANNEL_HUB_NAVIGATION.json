@@ -1,0 +1,134 @@
+{
+  "baseline": "5fb965037b99b858f7a7bd80647d94478bf5a2bc",
+  "scope": "Owner-authorized navigation-only Home hub: reversible integration boundaries, no modification of existing visual components or protected historical baselines",
+  "files": {
+    "src/lib/HomeChannelScrollView.tsx": {
+      "before": "a76496f271fa0e6b3a1df76e75cf49033e7b4c98",
+      "after": "53a66b6fa5890c6b804d3540f7d3d36a1a6bdeeb",
+      "reverseEdits": [
+        [
+          85,
+          143,
+          "import {ScrollView,type ScrollViewProps} from 'react-native';\n"
+        ],
+        [
+          446,
+          243,
+          "type Props=Pick<ScrollViewProps,'scrollEnabled'|'showsVerticalScrollIndicator'|'contentContainerStyle'> & {scope:string;channel:HomeChannelId;children:ReactNode;suspended?:boolean;topRequest?:number;onNearEnd?:()=>void};\n"
+        ],
+        [
+          1359,
+          123,
+          "function ScrollBody({scope,channel,memory,children,topRequest,onNearEnd,...props}:Props & {memory:HomeScrollMemory}){\n"
+        ],
+        [
+          1541,
+          180,
+          ""
+        ],
+        [
+          1925,
+          140,
+          "    const current=createHomeScrollActivation(memory,scope,channel,y=>ref.current?.scrollTo({x:0,y,animated:false}),fn=>{\n"
+        ],
+        [
+          2544,
+          177,
+          "  return <ScrollView {...props} testID=\"home-channel-body\" ref={ref} directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps=\"handled\" scrollEventThrottle={16}\n"
+        ],
+        [
+          2969,
+          633,
+          "    onScroll={event=>{activation.current?.scroll(event.nativeEvent.contentOffset.y);if(onNearEnd&&nearShoppingEnd(event.nativeEvent))onNearEnd();}}\n    onScrollBeginDrag={event=>activation.current?.userScroll(event.nativeEvent.contentOffset.y)}\n    onScrollEndDrag={event=>activation.current?.scroll(event.nativeEvent.contentOffset.y)}\n    onMomentumScrollEnd={event=>activation.current?.scroll(event.nativeEvent.contentOffset.y)}>\n"
+        ],
+        [
+          3634,
+          145,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "f49520c7e99b46a8fe4be99f0edb9c4463f2b251",
+      "after": "78cc3bc4d72f5f33e85750fbb0d03a0329cdc53f",
+      "reverseEdits": [
+        [
+          2984,
+          419,
+          ""
+        ],
+        [
+          6474,
+          158,
+          "  const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies);\n"
+        ],
+        [
+          9511,
+          1125,
+          ""
+        ],
+        [
+          20114,
+          2865,
+          ""
+        ],
+        [
+          23021,
+          49,
+          ""
+        ],
+        [
+          23165,
+          452,
+          "    dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut,(entry,onOpen)=>{void entryGate.press(entry,onOpen);});\n"
+        ],
+        [
+          24600,
+          264,
+          "    <View style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>\n"
+        ],
+        [
+          25983,
+          797,
+          "    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>\n"
+        ],
+        [
+          27998,
+          162,
+          "      showFeed={channel==='forYou'} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}\n"
+        ],
+        [
+          32451,
+          471,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopping.tsx": {
+      "before": "7e2ee8f9c00646c367f3f70aea31ca12a61d8f1f",
+      "after": "414d6a1f628c49486fc60d70bca1e4b59a6d8bca",
+      "reverseEdits": [
+        [
+          11719,
+          918,
+          "export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,favsHost=false,footprintsHost=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed,onExit,onRootClose,onHomeExit,onDirectoryAction}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;favsHost?:boolean;footprintsHost?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode;onExit?:()=>void;onRootClose?:()=>void;onHomeExit?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){\n"
+        ],
+        [
+          13063,
+          33,
+          ""
+        ],
+        [
+          17308,
+          287,
+          " useEffect(()=>{active.current=true;let current=true;setFlags(null);setFeedStatus('loading');setProducts([]);setPage(0);setMore(false);setCart([]);setRoutes([]);setArrivals(false);setCardParent(null);setCardKey(null);operation.current=null;setRetryReady(false);\n"
+        ],
+        [
+          24059,
+          1072,
+          ""
+        ]
+      ]
+    }
+  }
+}

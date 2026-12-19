@@ -40,6 +40,12 @@ import { MainPromoBanner } from './home/MainPromoBanner';
 import { MainPromoPopup } from './home/MainPromoPopup';
 import { HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
+import { HomeDirectoryLayer } from './home/HomeDirectoryLayer';
+import { useHomeDirectoryPreferences } from '../../lib/useHomeDirectoryPreferences';
+import { featureLabel } from '../../lib/homeDirectoryModel';
+import type { ChannelFeature } from '../../lib/homeChannelContract';
+import type { HomePullAction } from '../../lib/homePullPolicy';
+import type { QuickMenuAction } from '../../shared/quickMenu/menuContract';
 import { HomeCarouselStage } from '../../lib/HomeCarouselStage';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
 import {GeneralFeedLoading,GeneralShopping,type GeneralRequest} from './home/GeneralShopping';
@@ -61,7 +67,7 @@ export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicato
 export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
-  const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies);
+  const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies?()=>{recordDirectoryLaunch('goodies');openGoodies();}:undefined);
   const onGoodiesPress=()=>{void shortcut.press();};
   const scope=loginMarket?.scope;
   const preview=useHomeDesignPreview(JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined]),undefined,addressBookOwner);
@@ -98,6 +104,17 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const channelController=useChannelContent(channel,{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline,navigationRevision:order});
   const marketId=loginMarket?.status==='ready'?loginMarket.marketId:undefined;
   const searchScope=JSON.stringify([scope,marketId]);
+  const directoryIdentity=JSON.stringify([goodiesEntryOwner,goodiesEntryScope,marketId]);
+  const directoryPreferences=useHomeDirectoryPreferences(goodiesEntryOwner,marketId);
+  const [directoryScope,setDirectoryScope]=useState<string>();
+  const directoryOpen=directoryScope===directoryIdentity&&!!goodiesEntryOwner&&!!marketId&&!preview.enabled&&!renderMe;
+  const recordDirectoryLaunch=(feature:ChannelFeature)=>{directoryPreferences.markRecent(feature);setDirectoryScope(undefined);};
+  const [homeRefreshing,setHomeRefreshing]=useState(false);
+  const homeRefreshRequest=useRef<symbol|null>(null);
+  const [homeCataloguePending,setHomeCataloguePending]=useState(false);
+  const generalFeedRefresh=useRef<(()=>Promise<boolean>)|null>(null);
+  useLayoutEffect(()=>{setDirectoryScope(undefined);homeRefreshRequest.current=null;setHomeRefreshing(false);setHomeCataloguePending(false);return()=>{homeRefreshRequest.current=null;};},[directoryIdentity,channel,preview.enabled,renderMe]);
+  useLayoutEffect(()=>{if(offline){homeRefreshRequest.current=null;setHomeRefreshing(false);setHomeCataloguePending(false);}},[offline]);
   const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';initialAsset?:ImagePickerAsset;initialPhoto?:string}>();
   const [searchEntry,setSearchEntry]=useState<{scope:string;query:string}>();
   const [search,setSearch]=useState<{scope:string;query:string;guide?:boolean;preferences?:SearchResultsPreferences}>();
@@ -192,15 +209,51 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const entryGate=useHomeFeatureEntry(goodiesEntryOwner,goodiesEntryScope,offline,__DEV__,setUnavailableShortcut);
   useLayoutEffect(()=>setUnavailableShortcut(null),[goodiesEntryScope]);
   const closeFeatureNotice=()=>{entryGate.close();setUnavailableShortcut(null);};
+  const closeChannelHub=()=>{closeFeatureNotice();shortcut.close();setDirectoryScope(undefined);};
+  const openChannelHub=()=>{
+    if(preview.enabled||showingMe||entryActive||resultsActive||captureActive||marketEntryOpen)return;
+    if(!marketId||!goodiesEntryOwner||!goodiesEntryScope){setMarketEntryOpen(true);return;}
+    setDirectoryScope(directoryIdentity);
+  };
+  const directoryAvailable:ChannelFeature[]=[];
+  const directoryCallbacks:Partial<Record<ChannelFeature,(()=>void)|undefined>>={goodies:openGoodies,woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress};
+  for(const feature of Object.keys(directoryCallbacks) as ChannelFeature[])if(typeof directoryCallbacks[feature]==='function')directoryAvailable.push(feature);
+  const onDirectoryQuick=(action:Exclude<QuickMenuAction,'dark'>)=>{
+    closeChannelHub();
+    if(action==='home')return;
+    if(action==='orders'||action==='saved'){
+      if(generalReady)openGeneral({kind:action});else Alert.alert('General shopping','Connect to an available shopping market to continue.');
+    }else if(action==='messages'&&onMessagesPress)onMessagesPress();
+    else onDirectoryAction?.(action);
+  };
+  const onHomePull=(action:Exclude<HomePullAction,'none'>)=>{
+    if(channel!=='forYou'||preview.enabled||showingMe||directoryOpen||scrollLocked||entryActive||resultsActive||captureActive||marketEntryOpen||unavailableShortcut||entryGate.entry||shortcut.state==='loading')return;
+    if(action==='hub'){openChannelHub();return;}
+    if(offline||!marketId||!goodiesEntryOwner||homeRefreshRequest.current||activeController.retryBlocked||home.presentationStatus==='refreshing')return;
+    const refresh=generalFeedRefresh.current;
+    if(!refresh&&!activeController.refresh&&!activeController.retry)return;
+    const token=Symbol('home-pull-refresh');homeRefreshRequest.current=token;setHomeRefreshing(true);setHomeCataloguePending(true);
+    home.retryPresentation();
+    (activeController.refresh??activeController.retry)?.();
+    if(activeController!==channelController)channelController.refresh?.();
+    const task=refresh?.()??Promise.resolve(true);
+    void task.finally(()=>{if(homeRefreshRequest.current===token)setHomeCataloguePending(false);}).catch(()=>undefined);
+  };
+  useLayoutEffect(()=>{
+    if(!homeRefreshing||homeCataloguePending||home.presentationStatus==='refreshing'||home.presentationStatus==='loading'||['initialLoading','refreshing','loadingMore'].includes(activeController.resource.status))return;
+    homeRefreshRequest.current=null;setHomeRefreshing(false);
+  },[homeRefreshing,homeCataloguePending,home.presentationStatus,activeController.resource.status]);
   const onCategoryPress=(label:string)=>{
+    if(label==='More'){openChannelHub();return;}
     if(label==='Goodies'){closeFeatureNotice();onGoodiesPress();return;}
     shortcut.close();
-    dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut,(entry,onOpen)=>{void entryGate.press(entry,onOpen);});
+    dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut,(entry,onOpen)=>{void entryGate.press(entry,()=>{recordDirectoryLaunch(entry.feature);onOpen();});});
   };
   const renderHomeFeed=(catalogue?:React.ReactNode)=><HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards} catalogue={catalogue}>{goodCards}</HomeFeed>;
   return <HomeCtx.Provider value={home}><ProfilePreviewProvider scope={JSON.stringify([scope,goodiesEntryScope])} recognition={wishRecognition(preview.wishSession,WISH_ME)} wishModel={preview}>
     {renderMe?renderMe(meDock):<>
-    <View style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
+    <View style={{flex:1}}>
+    <View pointerEvents={directoryOpen?'none':'auto'} accessibilityElementsHidden={directoryOpen} importantForAccessibility={directoryOpen?'no-hide-descendants':'auto'} style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
     <StatusBar style={dark?'light':'dark'}/>
     <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)} channel={channel} onChannelPress={onChannelPress}/>
     <View testID="home-search-overlay" pointerEvents="box-none" onLayout={event=>setSearchHeaderHeight(event.nativeEvent.layout.height)} style={{paddingTop:8,zIndex:2}}>
@@ -212,7 +265,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&!preview.enabled&&!liveFollowingActive?<HomePreviewModeBar model={preview}/>:null}
     </View>
     <View testID="home-feed-under-search" style={{flex:followingActive||liveFollowingActive?0:1,minHeight:0,marginTop:-searchOverlap}}>
-    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
+    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} pull={!preview.enabled&&channel==='forYou'?{enabled:!offline&&!directoryOpen&&!scrollLocked&&!entryActive&&!resultsActive&&!captureActive&&!marketEntryOpen&&!unavailableShortcut&&!entryGate.entry&&shortcut.state!=='loading'&&!!marketId&&!!goodiesEntryOwner,refreshing:homeRefreshing,onAction:onHomePull}:undefined} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
       teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser dark={dark} p={p} copy={home.copy}/>}
@@ -223,7 +276,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:!offline&&marketId&&addressBookOwner?
     <GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
-      showFeed={channel==='forYou'} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      showFeed={channel==='forYou'} showFavorites={false} feedPager={generalFeedPager} feedRefresh={generalFeedRefresh} onSearch={record} searchHistory={history}
       onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}} onDirectoryAction={onDirectoryAction}
@@ -258,6 +311,8 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <View style={bottomNavFullWidthAnchor}>
     <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():openGeneralShowcase} onCartPress={preview.enabled?preview.openCart:openGeneralCart} previewCartCount={preview.enabled?preview.cartCount:generalCartCount}/>
     </View>
+    </View>
+    {directoryOpen&&goodiesEntryOwner?<HomeDirectoryLayer key={directoryIdentity} owner={goodiesEntryOwner} scope={directoryIdentity} offline={offline} available={directoryAvailable} preferences={directoryPreferences} onClose={closeChannelHub} onFeature={feature=>onCategoryPress(featureLabel(feature))} onQuick={onDirectoryQuick} launching={!!entryGate.entry||shortcut.state==='loading'} onCancelLaunch={()=>{closeFeatureNotice();shortcut.close();}}/>:null}
     </View>
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
     <Modal transparent visible={shortcut.state!=='idle' && shortcut.state!=='allowed' && shortcut.state!=='loading'} animationType="fade" onRequestClose={shortcut.close}>

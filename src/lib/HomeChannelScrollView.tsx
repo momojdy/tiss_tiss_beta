@@ -1,10 +1,11 @@
 import React,{useLayoutEffect,useRef,type ReactNode,type ComponentRef} from 'react';
-import {ScrollView,type ScrollViewProps} from 'react-native';
+import {ScrollView,Platform,type ScrollViewProps} from 'react-native';
+import {HomePullSurface,type HomePullBinding} from './HomePullSurface';
 import {createHomeScrollActivation,createHomeScrollMemory,type HomeScrollMemory} from './homeScrollMemory';
 import {nearShoppingEnd} from './shoppingScroll';
 import type {HomeChannelId} from './homeChannelSelection';
 
-type Props=Pick<ScrollViewProps,'scrollEnabled'|'showsVerticalScrollIndicator'|'contentContainerStyle'> & {scope:string;channel:HomeChannelId;children:ReactNode;suspended?:boolean;topRequest?:number;onNearEnd?:()=>void};
+type Props=Pick<ScrollViewProps,'scrollEnabled'|'showsVerticalScrollIndicator'|'contentContainerStyle'> & {scope:string;channel:HomeChannelId;children:ReactNode;suspended?:boolean;topRequest?:number;onNearEnd?:()=>void;pull?:HomePullBinding};
 /** Only the vertical body remounts, isolating native momentum from an outgoing channel. Header and bottom navigation remain mounted. */
 export function HomeChannelScrollView({scope,channel,children,suspended=false,...props}:Props){
   const memory=useRef<HomeScrollMemory|null>(null);
@@ -14,13 +15,15 @@ export function HomeChannelScrollView({scope,channel,children,suspended=false,..
   if(suspended)return null;
   return <ScrollBody key={JSON.stringify([scope,channel])} memory={memory.current} scope={scope} channel={channel} {...props}>{children}</ScrollBody>;
 }
-function ScrollBody({scope,channel,memory,children,topRequest,onNearEnd,...props}:Props & {memory:HomeScrollMemory}){
+function ScrollBody({scope,channel,memory,children,topRequest,onNearEnd,pull,...props}:Props & {memory:HomeScrollMemory}){
   const ref=useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset=useRef(Number.POSITIVE_INFINITY),reportOffset=useRef<((y:number)=>void)|null>(null);
+  const updateOffset=(y:number)=>{offset.current=y;reportOffset.current?.(y);};
   const activation=useRef<ReturnType<typeof createHomeScrollActivation>|null>(null);
   const metrics=useRef({viewport:0,content:-1});
   const handledTopRequest=useRef(topRequest);
   useLayoutEffect(()=>{
-    const current=createHomeScrollActivation(memory,scope,channel,y=>ref.current?.scrollTo({x:0,y,animated:false}),fn=>{
+    const current=createHomeScrollActivation(memory,scope,channel,y=>{updateOffset(y);ref.current?.scrollTo({x:0,y,animated:false});},fn=>{
       const frame=requestAnimationFrame(fn);return ()=>cancelAnimationFrame(frame);
     });
     activation.current=current;
@@ -32,13 +35,14 @@ function ScrollBody({scope,channel,memory,children,topRequest,onNearEnd,...props
     handledTopRequest.current=topRequest;
     activation.current?.returnToTop();
   },[topRequest]);
-  return <ScrollView {...props} testID="home-channel-body" ref={ref} directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
+  const body=<ScrollView {...props} testID="home-channel-body" ref={ref} directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
     onLayout={event=>{metrics.current.viewport=event.nativeEvent.layout.height;activation.current?.layout(metrics.current.viewport);}}
     onContentSizeChange={(_width,height)=>{metrics.current.content=height;activation.current?.content(height);}}
-    onScroll={event=>{activation.current?.scroll(event.nativeEvent.contentOffset.y);if(onNearEnd&&nearShoppingEnd(event.nativeEvent))onNearEnd();}}
-    onScrollBeginDrag={event=>activation.current?.userScroll(event.nativeEvent.contentOffset.y)}
-    onScrollEndDrag={event=>activation.current?.scroll(event.nativeEvent.contentOffset.y)}
-    onMomentumScrollEnd={event=>activation.current?.scroll(event.nativeEvent.contentOffset.y)}>
+    onScroll={event=>{updateOffset(event.nativeEvent.contentOffset.y);activation.current?.scroll(event.nativeEvent.contentOffset.y);if(onNearEnd&&nearShoppingEnd(event.nativeEvent))onNearEnd();}}
+    onScrollBeginDrag={event=>{updateOffset(event.nativeEvent.contentOffset.y);activation.current?.userScroll(event.nativeEvent.contentOffset.y);}}
+    onScrollEndDrag={event=>{updateOffset(event.nativeEvent.contentOffset.y);activation.current?.scroll(event.nativeEvent.contentOffset.y);}}
+    onMomentumScrollEnd={event=>{updateOffset(event.nativeEvent.contentOffset.y);activation.current?.scroll(event.nativeEvent.contentOffset.y);}}>
     {children}
   </ScrollView>;
+  return pull&&Platform.OS!=='web'?<HomePullSurface pull={pull} offsetRef={offset} reportOffsetRef={reportOffset}>{body}</HomePullSurface>:body;
 }

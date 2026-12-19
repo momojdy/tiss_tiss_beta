@@ -1,5 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),crypto=require('node:crypto');
 const read=p=>fs.readFileSync(p,'utf8');
+const {restoreLiveSpeed}=require('./restore-main-appearance.cjs');
 function load(path,modules={}){
  const out={exports:{}};
  new Function('require','module','exports',ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText)(name=>{if(!(name in modules))throw Error(name);return modules[name];},out,out.exports);
@@ -62,7 +63,7 @@ test('approved source changes are reversible, preserving protected appearance ou
  const workspace=JSON.parse(read('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json'));
  const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,record] of Object.entries(manifest.files)){
-  let bytes=Buffer.from(require("./restore-main-appearance.cjs").restoreLiveSpeed(file,read(file)));const change=workspace.files[file];
+  let bytes=Buffer.from(restoreLiveSpeed(file,read(file)));const change=workspace.files[file];
   if(change){assert.equal(blob(bytes),change.after,file);for(const [offset,length,prior] of [...change.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);assert.equal(blob(bytes),change.before,file);}
   assert.equal(blob(bytes),record.after,file);
   for(const [offset,length,prior] of [...record.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);

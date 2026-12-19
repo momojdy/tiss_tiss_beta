@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
+import restore from './restore-main-appearance.cjs';
 import {createHash} from 'node:crypto';
 import * as model from '../src/lib/footprintModel.ts';
 const {decodeFootprints,migrateLegacyFootprints,recordFootprint,removeFootprintRecords,footprintDay,groupFootprints,FOOTPRINT_LIMIT}=model;
@@ -63,9 +64,7 @@ test('protected existing files are byte-reversible to the current main baseline'
  const manifest=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json','utf8')),certification=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_GENERAL_CERTIFICATION.json','utf8')),density=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_FOOTPRINTS_DENSITY_FIX.json','utf8'));
  const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,record] of Object.entries(manifest.files)){
-  let bytes=readFileSync(file);
-  const speed=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_LIVE_SPEED.json','utf8')).files[file];
-  if(speed){assert.equal(blob(bytes),speed.after,file);for(const [offset,len,previous] of [...speed.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);assert.equal(blob(bytes),speed.before,file);}
+  let bytes=Buffer.from(restore.restoreLiveSpeed(file,readFileSync(file,'utf8')));
   const compact=density.files[file];
   if(compact){assert.equal(blob(bytes),compact.after,file);for(const [offset,len,previous] of [...compact.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);assert.equal(blob(bytes),compact.before,file);}
   const current=certification.files[file];

@@ -96,20 +96,21 @@ test('all relative Home module imports resolve and the original host still impor
   assert.match(fs.readFileSync(path.join(root,'App.tsx'),'utf8'), /['"]\.\/src\/screens\/Main\/mainHomeScreen['"]/);
 });
 
-test('actual Home dispatch preserves Goodies and all 18 host callbacks; More remains deferred',()=>{
+test('actual Home dispatch preserves gated feature callbacks; More opens the approved channel hub',()=>{
  const source=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),app=fs.readFileSync(path.join(root,'App.tsx'),'utf8');
  const ts=require('typescript'),mod={exports:{}};
  new Function('module','exports',ts.transpileModule(fs.readFileSync(path.join(root,'src/lib/homeFeatureShortcuts.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
  const handler=source.match(/const onCategoryPress=\(label:string\)=>\{([\s\S]*?)\n  \};/);assert.ok(handler);
  const names=['onGoodiesPress','onWoulibPress','onServicesPress','onKonsolissPress','onStayzPress','onFlyzPress','onHabitaPress','onRidezaPress','onFrenziesPress','onArtsLitsPress','onGatherzPress','onGlowzPress','onPrezoPress','onBidzPress'];
- const make=new Function(...names,'dispatchHomeFeatureShortcut','__DEV__','setUnavailableShortcut','entryGate','closeFeatureNotice','shortcut','label',handler[1]);
+ const make=new Function(...names,'dispatchHomeFeatureShortcut','__DEV__','setUnavailableShortcut','entryGate','closeFeatureNotice','shortcut','openChannelHub','recordDirectoryLaunch','label',handler[1]);
  const expectedNames={woulib:'onWoulibPress',services:'onServicesPress',konsoliss:'onKonsolissPress',stayz:'onStayzPress',flyz:'onFlyzPress',habita:'onHabitaPress',rideza:'onRidezaPress',frenzies:'onFrenziesPress',artsLits:'onArtsLitsPress',gatherz:'onGatherzPress',glowz:'onGlowzPress',prezo:'onPrezoPress',bidz:'onBidzPress'};
  for(const mode of ['all','release','none'])for(const label of ['Goodies',...mod.exports.HOME_FEATURE_SHORTCUTS.map(r=>r.label),'More','unknown']){
-   const calls=[],notices=[];const args=names.map(n=>mode==='none'&&n!=='onGoodiesPress'?undefined:()=>calls.push(n));
-   make(...args,mod.exports.dispatchHomeFeatureShortcut,mode==='all',r=>notices.push(r.feature),{press:(_entry,onOpen)=>onOpen()},()=>{},{close:()=>{}},label);
+   const calls=[],notices=[],recents=[];const args=names.map(n=>mode==='none'&&n!=='onGoodiesPress'?undefined:()=>calls.push(n));
+   make(...args,mod.exports.dispatchHomeFeatureShortcut,mode==='all',r=>notices.push(r.feature),{press:(_entry,onOpen)=>onOpen()},()=>{},{close:()=>{}},()=>calls.push('channelHub'),feature=>recents.push(feature),label);
    const r=mod.exports.shortcutByLabel(label),allowed=r&&r.boundary!=='missing'&&mode!=='none';
-   assert.deepEqual(calls,label==='Goodies'?['onGoodiesPress']:allowed?[expectedNames[r.feature]]:[],mode+': '+label);
+   assert.deepEqual(calls,label==='Goodies'?['onGoodiesPress']:label==='More'?['channelHub']:allowed?[expectedNames[r.feature]]:[],mode+': '+label);
    assert.deepEqual(notices,r&&!allowed?[r.feature]:[],mode+': '+label);
+   assert.deepEqual(recents,allowed?[r.feature]:[],mode+': '+label+' recents after gate');
  }
  for(const key of ['services','habita','rideza','bidz']){const prop=expectedNames[key],name=key[0].toUpperCase()+key.slice(1);assert.ok(app.includes(prop+"={() => setBuyerScreen('"+key+"')}"));assert.ok(app.includes("const "+name+"HomeScreen = require('./src/screens/"+name+"/"+name+"HomeScreen').default;"));assert.ok(!app.includes(name+"RestrictedHome"));}
  assert.ok(source.includes('onCategoryPress={onCategoryPress}'));assert.ok(source.includes('<HomeFeatureShortcutNotice'));assert.ok(source.includes('<GoodiesShortcutNotice'));
@@ -295,7 +296,7 @@ require('./home-feature-search.test.cjs');
 
 require('./home-goodies-discovery.test.cjs');
 
-test('feature carousel never presents an entry-loading modal',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(source.includes("shortcut.state!=='loading'"));assert.ok(source.includes('visible={unavailableShortcut!==null}'));assert.doesNotMatch(source,/entryGate\.entry\?\s*<HomeFeatureShortcutNotice|loading copy=\{home.copy\}/);assert.ok(source.includes('onHistory={goodiesEntryOwner'));assert.ok(source.includes('entryGate.press(entry,onOpen)'));});
+test('feature carousel never presents an entry-loading modal',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(source.includes("shortcut.state!=='loading'"));assert.ok(source.includes('visible={unavailableShortcut!==null}'));assert.doesNotMatch(source,/entryGate\.entry\?\s*<HomeFeatureShortcutNotice|loading copy=\{home.copy\}/);assert.ok(source.includes('onHistory={goodiesEntryOwner'));assert.ok(source.includes('entryGate.press(entry,()=>{recordDirectoryLaunch(entry.feature);onOpen();})'));});
 
 test('home slogan uses bundled Montserrat Regular Italic at 15 without changing input or animation',()=>{const source=fs.readFileSync(path.join(root,'src/lib/useHomeSloganStyle.ts'),'utf8'),search=fs.readFileSync(path.join(root,'src/screens/Main/home/SearchBar.tsx'),'utf8');const ts=require('typescript'),m={exports:{}},asset=123;let loaded=false;new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='expo-font'?{useFonts:fonts=>{assert.deepEqual(fonts,{Montserrat_400Regular_Italic:asset});return [loaded]}}:name==='@expo-google-fonts/montserrat'?{Montserrat_400Regular_Italic:asset}:undefined,m,m.exports);assert.equal(m.exports.useHomeSloganStyle().fontFamily,'System');loaded=true;const style=m.exports.useHomeSloganStyle();assert.equal(style.fontFamily,'Montserrat_400Regular_Italic');assert.equal(style.fontSize,15);assert.equal(style.fontWeight,'400');assert.equal(style.fontStyle,'normal');assert.match(search,/<HomeSloganCarousel slogans=/);const carousel=fs.readFileSync(path.join(root,'src/lib/HomeSloganCarousel.tsx'),'utf8');assert.match(carousel,/<Text numberOfLines=\{1\} style=\{sloganStyle\}>/);assert.match(carousel,/const DURATION = 800/);assert.match(carousel,/const INTERVAL = 3800/);assert.match(search,/inputStyle=\{\[s.searchInput,\{fontStyle:'normal'\}\]\}/);});
 
