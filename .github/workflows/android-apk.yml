@@ -1,0 +1,58 @@
+name: Android preview APK
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check Expo settings or request one APK after verifying free capacity
+        type: choice
+        options:
+          - check
+          - build-with-confirmed-free-slot
+        default: check
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: wantiss-android-apk
+  cancel-in-progress: false
+
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main' && github.repository == 'momojdy/tiss_tiss_beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - run: node --test tests/android-preview.test.cjs tests/android-apk.test.cjs
+      - run: npm install --global eas-cli@28.5.0
+      - name: Validate Expo access and preview configuration
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          FIREBASE_CLIENT: ${{ secrets.WANTISS_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          : "${EXPO_TOKEN:?Missing EXPO_TOKEN}"
+          eas env:exec preview 'node scripts/android-apk-check.cjs' --non-interactive
+      - name: Require successful push checks and current main
+        if: inputs.mode == 'build-with-confirmed-free-slot'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/android-preview-ci.cjs
+      - name: Request a single Android APK with existing signing credentials
+        if: inputs.mode == 'build-with-confirmed-free-slot' && github.run_attempt == 1
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          eas build --platform android --profile preview --freeze-credentials --non-interactive --no-wait --json |
+            node -e 'const [build] = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (!build?.id) process.exit(1); console.log("Requested EAS Android build", build.id)'

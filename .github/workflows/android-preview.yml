@@ -24,7 +24,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - run: node --test tests/android-preview.test.cjs
+      - run: node --test tests/android-preview.test.cjs tests/android-apk.test.cjs
       - name: Wait for all main push workflows including Expo and TypeScript
         env:
           GH_TOKEN: ${{ github.token }}

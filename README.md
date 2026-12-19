@@ -12,13 +12,21 @@ The `preview` EAS profile builds an internal Android release APK with its own JS
 2. In the Expo **preview** environment set `WANTISS_ANDROID_APPLICATION_ID` to the existing customer identifier, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the existing project's publishable key and `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY` to its Android-restricted key. Make these readable by EAS CLI (Sensitive or Plain text). The profile supplies `EXPO_PUBLIC_SUPABASE_URL` for `ycbirmgppwavorwudlrv` and the same flags are used for OTA. Avoid conflicting overrides. Set `GOOGLE_SERVICES_JSON` as a Secret file with the matching Android Firebase client JSON. Check the FCM credential in Expo and the Maps restriction against the signing certificate. Keep Sentry upload credentials server-side. Public client values ship in the APK. Never supply a service-role key, service account or private token as a public value.
 3. In [Actions secrets](https://github.com/momojdy/tiss_tiss_beta/settings/secrets/actions), store a narrowly scoped Expo access token with project build/read/update permissions as `EXPO_TOKEN`. Store the **same bytes** of the Firebase client file as `WANTISS_GOOGLE_SERVICES_JSON_BASE64` so the runner can reproduce the native fingerprint without logging the file. For example, from a trusted authenticated terminal run `base64 < google-services.json | tr -d '\n' | gh secret set WANTISS_GOOGLE_SERVICES_JSON_BASE64`. Keep the file out of Git. Restrict who can push to main and edit workflows. Reserve the EAS channel `preview` exclusively for this APK.
 
+### Check or request the first APK from GitHub
+
+Use [Android preview APK](.github/workflows/android-apk.yml) in Actions on `main`. The default **check** mode uses the Expo automation token to read preview settings. It tests the customer package, presence of the Firebase file variable, Maps key, public Supabase key format and profile conflicts. It also checks the Android Firebase client in GitHub when present. The preflight cannot read Expo secret file contents, prove that Google has authorized the key, or verify an installed APK. The Firebase file in Expo and the decoded GitHub copy must be identical.
+
+Verify [included usage](https://expo.dev/accounts/wantiss/settings/billing) before selecting **build-with-confirmed-free-slot**. The workflow cannot determine remaining credits. That mode requires a successful preflight, green push workflows and the current main commit. It runs EAS CLI on GitHub with the existing remote credentials frozen. No Expo GitHub App installation is needed. Only the first attempt of a manual run can request a build. Check [Expo Builds](https://expo.dev/accounts/wantiss/projects/wantiss/builds) before dispatching again to avoid duplicate requests. A green job confirms the request only. Wait for the EAS result and verify the signed APK before installation. Pushes never request an APK.
+
+The initial customer signing identity is `com.wantiss.app` in Expo. Both certificate fingerprints were registered with the matching Firebase Android app. Preserve that keystore for future releases. Use an Android-restricted Maps SDK key for this package and signing certificate. The separate development identity is unchanged. The credential setup and synthetic workflow tests do not establish cloud build, Maps, notification, device or OTA acceptance.
+
 ### Build and install
 
 From clean, current `main` after CI passes, use an authorized Expo session or a secure token. Check `npx eas-cli@28.5.0 whoami` and `npx eas-cli@28.5.0 project:info` for `@wantiss/wantiss`. Use `npx eas-cli@28.5.0 credentials -p android` to inspect the existing signer. Stop if the credentials are missing. After confirming free capacity run
 
 ```sh
 npm ci --legacy-peer-deps
-npx eas-cli@28.5.0 build --platform android --profile preview --non-interactive
+npx eas-cli@28.5.0 build --platform android --profile preview --freeze-credentials --non-interactive
 npx eas-cli@28.5.0 build:view BUILD_UUID
 ```
 
