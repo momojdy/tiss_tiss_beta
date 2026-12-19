@@ -4,7 +4,7 @@ Reference: ScreenRecording_12-19-2026 11-53-00_1.mp4, 19.4 seconds. Inspected ti
 
 | Time | Observed interaction | Wantiss implementation |
 |---|---|---|
-| 0–1s | Follow feed shortcut rail and publications | Existing live Favs rail and varied publication geometries; key labels use heavier system-native Wantiss type |
+| 0–1s | Follow feed shortcut rail and publications | Existing live Favs rail and varied publication geometries; key labels use regular/medium system-native Wantiss type |
 | 2–3s | Followed shops, products visible, five destination tabs | Live directory defaults to expanded; inline tab navigation, search entry, brand palette, compact merchant rows and actual price/product-strip data |
 | 4–5s | Category and ordering menus | Counted category/status chips and sorting options open over existing list with a dismissible dim backdrop |
 | 6–7s | Dedicated advanced filter page, reset and confirm | Draft selection, real counts, reset without request until confirmed, dismiss discards edits |
@@ -13,7 +13,7 @@ Reference: ScreenRecording_12-19-2026 11-53-00_1.mp4, 19.4 seconds. Inspected ti
 | 15–17s | Separate search, frequent-shop suggestions, keyboard and results | Search begins with recorded frequent visits, queries both followed and other discoverable stores in parallel when entered text is present, returns to cached directory state |
 | 18–19.4s | Shortcut sheet | Actual Wantiss messages, home, Me, cart, General orders, activity, saved, and support/feedback/report routes; real unread count from shared dock indicator |
 
-Font hierarchy: existing Home F_INTER (System) font family. Live directory shop names and primary headings 900, key filter/button/title labels 800, less prominent secondary labels 500–700. Favs live feed rail and filters use 800, publication author names 900, price labels 900; only live presentation is overridden, preserving design-preview media geometry and styling. No non-Wantiss design assets or unrelated theme changes.
+Font hierarchy (founder correction): use the existing Home F_INTER (System) font with regular 400 and restrained medium 500 weights only. Heavy, semibold, bold, extra-bold and black weights are not wanted. Live feed, author names, prices, and Favs sheets inherit the original preview typography. Directory sizes, colors, spacing and functionality are unchanged; color and size, not heavy weights, provide hierarchy.
 
 No new backend tables, records or gates. Actual General directory RPCs, commerce routes, preferences and merchant data remain the source of truth. "Set group" uses existing persisted Special/Regular follows; arbitrary custom named groups are not introduced. Batch selection is limited to 50 shops already loaded by the server contract, not 100 from the reference. Report opens Wantiss support with a report-specific subject, not an unimplemented action. Device-level screenshot and native tap verification are not yet performed. Existing payment and merchant-verification restrictions remain unchanged.
 

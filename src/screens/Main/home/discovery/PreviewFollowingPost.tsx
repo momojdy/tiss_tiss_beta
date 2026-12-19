@@ -60,9 +60,9 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
  const measureCaption=(key:'full'|'collapsed',height:number)=>{captionMeasurements.current[key]=height;const {full,collapsed}=captionMeasurements.current;if(full>0&&collapsed>0)setCaptionOverflow(full>collapsed+1);};
  const media=first?.images.slice(0,2)??[];
  const merchant=post.kind==='merchant';
- const title=<><Text numberOfLines={1} style={[s.authorName,liveData&&s.liveAuthorName]}>{post.authorName}</Text>{merchant?<View style={s.shopMark}><Text style={s.shopMarkText}>Shop</Text></View>:null}</>;
+ const title=<><Text numberOfLines={1} style={s.authorName}>{post.authorName}</Text>{merchant?<View style={s.shopMark}><Text style={s.shopMarkText}>Shop</Text></View>:null}</>;
  const mini=(item:PreviewProduct)=><Pressable key={item.id} testID={'following-product-'+post.id+'-'+item.id} accessibilityRole="button" accessibilityLabel={'Open '+item.title+', '+price(item)} onPress={()=>onProduct(item.id)} style={s.mini}>
-  <PreviewImage source={item.images[0]} style={s.miniImage}/><View style={{flex:1,minWidth:0,paddingHorizontal:4,paddingVertical:3}}><Text numberOfLines={1} style={[s.miniTitle,liveData&&s.liveMiniTitle]}>{item.title}</Text><Text numberOfLines={1} style={s.meta}><Text style={[s.price,liveData&&s.livePrice]}>{price(item)}</Text>{item.soldLabel?' · '+item.soldLabel:liveData?null:' · '}</Text></View>
+  <PreviewImage source={item.images[0]} style={s.miniImage}/><View style={{flex:1,minWidth:0,paddingHorizontal:4,paddingVertical:3}}><Text numberOfLines={1} style={s.miniTitle}>{item.title}</Text><Text numberOfLines={1} style={s.meta}><Text style={s.price}>{price(item)}</Text>{item.soldLabel?' · '+item.soldLabel:liveData?null:' · '}</Text></View>
  </Pressable>;
  const grid=post.layout==='mosaic2'?2:3;
  const count=post.layout==='mosaic2'?4:post.layout==='prices'?6:9;
@@ -76,7 +76,7 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
     {merchant?<Pressable onPress={onShop} accessibilityRole="button" accessibilityLabel={post.authorName+' catalogue'} style={s.authorTitle}>{title}</Pressable>:<View style={s.authorTitle}>{title}</View>}
     <Text numberOfLines={1} style={s.meta}>{post.age} · {special?'Special follow · ':''}{post.tag}</Text>
    </View>
-   {!following&&!liveData?.own?<Pressable testID={'following-follow-'+post.id} accessibilityRole="button" accessibilityLabel={'Follow '+post.authorName} onPress={onFollow} style={s.follow}><Text style={[s.followText,liveData&&s.liveFollowText]}>+ Follow</Text></Pressable>:null}
+   {!following&&!liveData?.own?<Pressable testID={'following-follow-'+post.id} accessibilityRole="button" accessibilityLabel={'Follow '+post.authorName} onPress={onFollow} style={s.follow}><Text style={s.followText}>+ Follow</Text></Pressable>:null}
    <Pressable testID={'following-more-'+post.id} accessibilityRole="button" accessibilityLabel={'More actions for '+post.authorName} onPress={onMore} style={s.more}><FollowingDots/></Pressable>
   </View>
   <View style={s.body}>
@@ -96,12 +96,12 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
    </View>:<View style={[s.grid,{width:bodyWidth}]}>
     {imageTiles.map(({p,mediaIndex},i)=><Pressable key={p.id+'-'+i} accessibilityRole="button" accessibilityLabel={'Open '+p.title} onPress={()=>onProduct(p.id)} style={{width:tileWidth,borderRadius:5,overflow:'hidden'}}>
      <PreviewImage source={p.images[mediaIndex%p.images.length]} style={{width:tileWidth,height:tileWidth}} showSkeleton/>
-     {post.layout==='prices'?<><Text numberOfLines={1} style={[s.gridPrice,liveData&&s.livePrice]}>{price(p)}</Text>{liveData&&p.originalPrice!=null&&p.originalPrice>p.price?<Text numberOfLines={1} style={s.meta}>Save {formatShoppingPrice(p,p.originalPrice-p.price)}</Text>:null}{liveData&&p.soldLabel?<Text numberOfLines={1} style={s.meta}>{p.soldLabel}</Text>:null}</>:null}
+     {post.layout==='prices'?<><Text numberOfLines={1} style={s.gridPrice}>{price(p)}</Text>{liveData&&p.originalPrice!=null&&p.originalPrice>p.price?<Text numberOfLines={1} style={s.meta}>Save {formatShoppingPrice(p,p.originalPrice-p.price)}</Text>:null}{liveData&&p.soldLabel?<Text numberOfLines={1} style={s.meta}>{p.soldLabel}</Text>:null}</>:null}
     </Pressable>)}
    </View>}
    {post.layout==='portrait'?<View style={s.miniRow}>{items.slice(0,2).map(mini)}</View>:null}
    {offerLabel?<Pressable testID={'following-offer-'+post.id} accessibilityRole="button" accessibilityLabel={'View offers from '+post.authorName} onPress={onOffer??onShop} style={s.offer}>
-    <View style={s.offerIcon}><FollowingIcon name="gift" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={[s.offerTitle,liveData&&s.liveOffer]}>{offerLabel}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={[s.offerLink,liveData&&s.liveFollowText,{color:colors.accent}]}>View offers</Text>
+    <View style={s.offerIcon}><FollowingIcon name="gift" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{offerLabel}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>
    </Pressable>:null}
    {liveProduct&&onLive&&(post.activity||showLive)?<Pressable accessibilityRole="button" accessibilityLabel={'Open live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name="play" size={13} color={colors.accent}/><Text style={s.meta}>{liveData?'Live':'Live preview'}</Text></Pressable>:null}
    <View style={s.engagement}>
@@ -120,7 +120,6 @@ const s=StyleSheet.create({
  post:{paddingHorizontal:13,paddingTop:14,paddingBottom:17,backgroundColor:colors.bg},
  header:{flexDirection:'row',alignItems:'center',gap:8,minHeight:44},
  authorTitle:{flexDirection:'row',alignItems:'center',gap:4,minWidth:0},
- liveAuthorName:{fontFamily:F_INTER,fontSize:15,fontWeight:'900'},liveFollowText:{fontFamily:F_INTER,fontSize:11,fontWeight:'800'},livePrice:{fontFamily:F_INTER,fontWeight:'900'},liveMiniTitle:{fontFamily:F_INTER,fontWeight:'700'},liveOffer:{fontFamily:F_INTER,fontWeight:'800'},
  authorName:{fontFamily:F_INTER,fontSize:15,fontWeight:'500',color:colors.ink,flexShrink:1},
  shopMark:{backgroundColor:colors.blush,borderRadius:4,paddingHorizontal:4,paddingVertical:1},
  shopMarkText:{fontFamily:F_INTER,fontSize:9,color:colors.accent,fontWeight:'400'},

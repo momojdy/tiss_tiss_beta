@@ -48,11 +48,14 @@ test('quick-menu destinations dispatch host navigation and use real unread count
  assert.match(app,/setQuickMenuReturnScreen\('home'\);setBuyerScreen\('universalActivity'\)/);
  assert.match(app,/Report General shopping content/);
 });
-test('Wantiss live labels use heavy system-native typography while preview layouts remain unchanged',()=>{
- assert.match(directory,/shopName:\{fontFamily:F_INTER,fontSize:15,fontWeight:'900'/);
- assert.match(directory,/chipText:\{fontFamily:F_INTER,fontSize:12,fontWeight:'800'/);
- assert.match(post,/liveAuthorName:\{fontFamily:F_INTER,fontSize:15,fontWeight:'900'/);
- assert.match(post,/liveData&&s\.liveAuthorName/);
- assert.match(feed,/filterText:\{\.\.\.followingFeedStyles\.filterText,fontSize:13,fontWeight:'800'/);
+test('Favs uses regular and medium Wantiss typography without heavy fonts or layout changes',()=>{
+ assert.match(directory,/shopName:\{fontFamily:F_INTER,fontSize:15,fontWeight:'500'/);
+ assert.match(directory,/chipText:\{fontFamily:F_INTER,fontSize:12,fontWeight:'400'/);
+ assert.match(post,/authorName:\{fontFamily:F_INTER,fontSize:15,fontWeight:'500'/);
+ for(const source of [directory,post,feed,read('src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx'),read('src/screens/Main/home/discovery/PreviewFollowingFeed.tsx')]){
+  assert.doesNotMatch(source,/fontWeight:\s*['"](?:600|700|800|900|bold)['"]/);
+  assert.doesNotMatch(source,/strongTypography|liveAuthorName|liveFollowingFeedStyles/);
+ }
+ assert.match(feed,/useCommerceTheme\(followingFeedStyles,baseColors\)/);
  assert.doesNotMatch(directory,/PREVIEW_PRODUCTS|FOLLOWING_POSTS|sampleShop/);
 });
