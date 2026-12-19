@@ -2060,3 +2060,6 @@ Spanish and Simplified Chinese category controls now have full copy alongside En
 
 ### Localized browsing history
 Footprints now translates browsing controls, channel names, history removal and synchronization prompts, follower counts, discounts, calendar labels, accessibility text, media errors and empty states. Search queries, IDs and business names are unchanged. The category browser and history edits are reversible against prior protected source. Local footprint-language checks passed. Device-level rendering is unverified.
+
+### Me, Business Space and Followed Shops language coverage
+The account provider uses localized CMS content first, with bundled settings, identity, profile, QR, business dashboard and vendor account language when published fields are absent. Followed Shops uses a separate vocabulary for tags, delivery status, counts, filters and alerts. Category filters use backend display labels with original query values. Eight local checks passed across account, Me, browsing history and followed shops. Device-level rendering, unknown provider errors and all other screens still require review. See [catalogue coverage](docs/localization/general-option-localization.md).

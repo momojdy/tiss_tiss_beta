@@ -1,4 +1,4 @@
-import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
+import { useAccountText, useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,6 +53,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
   embedded?: boolean; editorOnly?: boolean; deliveryOnly?: boolean; accountOwner?: string;
   onAddressSaved?: (id: string) => void; onAddressesChanged?: () => void;
 }) {
+  const tx = useAccountText();
   const accountCopy = useManagedAccountCopy("dictionary.account.me.mainaddressesscreen");
 
   const { dark } = useMainAppearance();
@@ -270,8 +271,8 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
 
   const remove = (ids: string[]) => {
     if (busy || !ids.length) return;
-    const title = ids.length === 1 ? 'Delete this address?' : 'Delete ' + ids.length + ' addresses?';
-    const message = 'Any feature using a deleted address may need a new one.';
+    const title = ids.length === 1 ? tx('Delete this address?') : tx('Delete {count} addresses?').replace('{count}', String(ids.length));
+    const message = tx('Any feature using a deleted address may need a new one.');
     const accountId = owner.current;
     const confirm = () => {
       if (owner.current !== accountId) return;
@@ -286,7 +287,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
     };
     if (Platform.OS === 'web') {
       if (window.confirm(title + '\n\n' + message)) confirm();
-    } else Alert.alert(title, message, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: confirm }]);
+    } else Alert.alert(title, message, [{ text: tx('Cancel'), style: 'cancel' }, { text: tx('Delete'), style: 'destructive', onPress: confirm }]);
   };
 
   const copy = async (address: Address) => {
@@ -327,14 +328,14 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
   const allSelected = rows.length > 0 && selectedIds.length === rows.length;
   const control = (title: string, onPress: () => void, color = ink, disabled = busy) =>
     <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} hitSlop={5} style={styles.control}>
-      <Text style={[styles.controlText, { color, opacity: disabled ? 0.5 : 1 }]}>{title}</Text>
+      <Text style={[styles.controlText, { color, opacity: disabled ? 0.5 : 1 }]}>{tx(title)}</Text>
     </Pressable>;
 
   return <View style={[styles.page, editorOnly && form && {backgroundColor:'transparent'}]} testID="wantiss-address-book">
     {(!editorOnly || !form) && <>
     {!embedded ? <>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <MainSettingsHeader title={accountCopy("copy_76179aafc43c", "Addresses")} onBack={goBack} backLabel={managing || searchOpen ? accountCopy("copy_aa7c76dcf332", "Back to addresses") : backLabel}
+      <MainSettingsHeader title={accountCopy("copy_76179aafc43c", "Addresses")} onBack={goBack} backLabel={managing || searchOpen ? accountCopy("copy_aa7c76dcf332", "Back to addresses") : tx(backLabel)}
         right={managing ? control('Done', exitManage) : <View style={styles.toolbar}>
           <Pressable accessibilityRole="button" accessibilityLabel={searchOpen ? accountCopy("copy_55656b5e434f", "Close search") : accountCopy("copy_f73d31a1a979", "Search addresses")} style={styles.iconButton}
             onPress={() => { setSearchOpen(!searchOpen); setQuery(''); }}>
@@ -355,10 +356,10 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
     {editorOnly ? control('Back',onBack) : null}
     {searchOpen ? <TextInput autoFocus accessibilityLabel={accountCopy("copy_ff869576f7f8", "Find a saved address")} value={query} onChangeText={setQuery}
       placeholder={accountCopy("copy_5d486a805877", "Search name, phone or address")} placeholderTextColor={muted} keyboardAppearance={dark ? 'dark' : 'light'} style={styles.search} /> : null}
-    {actionNotice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{actionNotice}</Text> : null}
+    {actionNotice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{tx(actionNotice)}</Text> : null}
     {tagProblem ? <View style={styles.inlineNotice}><Text style={styles.notice}>{accountCopy("copy_8fed157129ab", "Wishlist tag unavailable.")}</Text>{control('Retry', () => void load(), accent)}</View> : null}
     {loading && rows.length === 0 ? <View style={styles.empty}><ActivityIndicator color={accent} /><Text style={styles.muted}>{accountCopy("copy_c8b4371aaf72", "Loading saved addresses…")}</Text></View>
-      : loadProblem ? <View style={styles.empty}><Text accessibilityRole="alert" style={styles.muted}>{loadProblem}</Text>{control('Try again', () => void load(), accent)}</View>
+      : loadProblem ? <View style={styles.empty}><Text accessibilityRole="alert" style={styles.muted}>{tx(loadProblem)}</Text>{control('Try again', () => void load(), accent)}</View>
       : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
         {!visibleRows.length ? <View style={styles.empty}><Text style={styles.muted}>{search ? accountCopy("copy_e988e702d176", "No addresses match your search.") : accountCopy("copy_c6b9cb45e6d7", "No saved addresses yet.")}</Text>
           {embedded && !search ? control('Add address', openNew, accent) : null}</View> : null}
@@ -366,14 +367,14 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
           const isSelected = selectedIds.includes(address.id);
           return <View key={address.id} testID={'saved-address-' + address.id} style={styles.entry}>
             <View style={styles.entryTop}>
-              {managing ? <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: isSelected }} accessibilityLabel={'Select address for ' + address.recipient_name}
+              {managing ? <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: isSelected }} accessibilityLabel={tx('Select address for ') + address.recipient_name}
                 onPress={() => toggleSelected(address.id)} disabled={busy} style={styles.select}>
                 <Ionicons name={isSelected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={isSelected ? accent : muted} />
               </Pressable> : null}
               <View style={styles.address}>
                 <SavedAddressRow address={savedAddressPresentation(address,goodiesAddressId,wishlistAddressId)}
                   colors={addressColors} defaultAddress={address.is_default} onEdit={busy?undefined:()=>openEdit(address)}
-                  editLabel={'Edit address for '+address.recipient_name}/>
+                  editLabel={tx('Edit address for ')+address.recipient_name}/>
               </View>
             </View>
             {managing ? <View style={styles.manageRow}>
@@ -385,7 +386,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
           </View>;
         })}
         {!managing && !search && goodiesNumbers.length ? <View style={styles.contacts}>
-          <Text style={styles.street}>{cmsLabel('lbl.sharedAddressNumbersTitle', 'Goodies contact numbers')}</Text>
+          <Text style={styles.street}>{tx(cmsLabel('lbl.sharedAddressNumbersTitle', 'Goodies contact numbers'))}</Text>
           {goodiesNumbers.map(number => <Text key={number.id} style={styles.recipient}>{[number.label, number.phone_number].filter(Boolean).join('  ')}</Text>)}
         </View> : null}
       </ScrollView>}
@@ -397,7 +398,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
       </Pressable>
       <Pressable accessibilityRole="button" disabled={busy || selectedIds.length === 0} onPress={() => remove(selectedIds)}
         style={[styles.primary, (!selectedIds.length || busy) && styles.disabled]}><Text style={styles.primaryLabel}>
-          {selectedIds.length ? 'Delete (' + selectedIds.length + ')' : accountCopy("copy_e2d0a54968ea", "Delete")}
+          {selectedIds.length ? tx('Delete (') + selectedIds.length + ')' : accountCopy("copy_e2d0a54968ea", "Delete")}
         </Text></Pressable>
     </View> : null}
     </>}
@@ -416,8 +417,8 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
             <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
               {control(locating ? 'Getting your location…' : 'Use my current location', () => void fillCurrentAddress(), accent, locating || busy)}
               {formFields.map(([key, label]) => <View style={styles.field} key={key}>
-                <Text style={styles.fieldLabel}>{label}</Text>
-                <TextInput accessibilityLabel={label} editable={!busy && !locating} value={form.initial[key]} onChangeText={value => update(key, value)}
+                <Text style={styles.fieldLabel}>{tx(label)}</Text>
+                <TextInput accessibilityLabel={tx(label)} editable={!busy && !locating} value={form.initial[key]} onChangeText={value => update(key, value)}
                   keyboardAppearance={dark ? 'dark' : 'light'} keyboardType={key === 'phone_number' ? 'phone-pad' : 'default'}
                   style={[styles.input, key === 'delivery_notes' && styles.multiline]} multiline={key === 'delivery_notes'} />
               </View>)}
@@ -426,7 +427,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
                 <Ionicons name={form.makeDefault ? 'checkbox' : 'square-outline'} size={21} color={form.makeDefault ? accent : muted} />
                 <Text style={styles.recipient}>{accountCopy("copy_8ee4bf90e508", "Set as default address")}</Text>
               </Pressable>
-              {formProblem ? <Text accessibilityRole="alert" style={styles.notice}>{formProblem}</Text> : null}
+              {formProblem ? <Text accessibilityRole="alert" style={styles.notice}>{tx(formProblem)}</Text> : null}
               <Pressable accessibilityRole="button" disabled={busy || locating || loading || !!loadProblem} onPress={save} style={[styles.primary, styles.save]}>
                 <Text style={styles.primaryLabel}>{busy ? accountCopy("copy_23e39291d613", "Saving…") : accountCopy("copy_0cbb913f07d2", "Save address")}</Text>
               </Pressable>

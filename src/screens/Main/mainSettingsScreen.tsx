@@ -1,4 +1,4 @@
-import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
+import { useAccountText, useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { MainSettingsHeader } from './MainSettingsHeader';
 import {useWantissLanguage} from '../../lib/wantissLanguage';
 import React, { useEffect, useState } from 'react';
@@ -35,6 +35,7 @@ const SECTIONS = [
 ] as const;
 
 export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogOut, inbox, onQuickMenuAction }: Props) {
+  const tx = useAccountText();
   const accountCopy = useManagedAccountCopy("dictionary.account.me.mainsettingsscreen");
 
   const {t}=useWantissLanguage();
@@ -112,7 +113,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
                   <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
                 </Pressable>
               ))}
-              {section.title==='PREFERENCES'?<Pressable testID="main-appearance-open" onPress={openAppearance} style={styles.row} accessibilityRole="button" accessibilityLabel={'Appearance, '+(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>{accountCopy("copy_3907fa7f8072", t("Appearance"))}</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{t(appearance.dark?'Dark':'Light')}</Text><Ionicons name="chevron-forward" size={16} color={muted}/></View></Pressable>:null}
+              {section.title==='PREFERENCES'?<Pressable testID="main-appearance-open" onPress={openAppearance} style={styles.row} accessibilityRole="button" accessibilityLabel={tx('Appearance, ')+t(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>{accountCopy("copy_3907fa7f8072", t("Appearance"))}</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{t(appearance.dark?'Dark':'Light')}</Text><Ionicons name="chevron-forward" size={16} color={muted}/></View></Pressable>:null}
             </View>
           </React.Fragment>
         ))}

@@ -1,4 +1,4 @@
-import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
+import { useAccountText, useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import {DIAL_CODES,dialCode,hasVerifiedPhone,normalizedPhone} from '../../lib/verifiedPhone';
 import { MainSettingsHeader } from './MainSettingsHeader';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -31,6 +31,7 @@ const SECTIONS = [
 ];
 
 export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Settings' }: Props) {
+  const tx = useAccountText();
   const accountCopy = useManagedAccountCopy("dictionary.account.me.mainaccountsecurityscreen");
 
   const insets = useSafeAreaInsets();
@@ -72,7 +73,7 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
       const { data, error } = await supabase.auth.getUser();
       if (error) throw error;
       const user = data.user;
-      if (!user) throw new Error('Please sign in again to manage account security.');
+      if (!user) throw new Error(tx('Please sign in again to manage account security.'));
       const { data: profile } = await supabase.from('profiles')
         .select('email, phone_number')
         .eq('id', user.id)
@@ -87,7 +88,7 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
       setPhoneVerified(Boolean(user.phone_confirmed_at));
       setIdentities((user.identities ?? []).filter(identity => Boolean(identity.provider)));
     } catch (error) {
-      Alert.alert('Unable to load account', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert(tx('Unable to load account'), error instanceof Error ? tx(error.message) : tx('Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -116,21 +117,21 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
 
   const savePassword = async () => {
     if (newPassword.length < 8) {
-      Alert.alert('Password too short', 'Use at least 8 characters for your new password.');
+      Alert.alert(tx('Password too short'), tx('Use at least 8 characters for your new password.'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      Alert.alert('Passwords do not match', 'Enter the same new password in both fields.');
+      Alert.alert(tx('Passwords do not match'), tx('Enter the same new password in both fields.'));
       return;
     }
     setSaving(true);
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      Alert.alert('Password updated', 'Your login password has been changed.');
+      Alert.alert(tx('Password updated'), tx('Your login password has been changed.'));
       closeModal(true);
     } catch (error) {
-      Alert.alert('Could not update password', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert(tx('Could not update password'), error instanceof Error ? tx(error.message) : tx('Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -139,20 +140,20 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
   const saveEmail = async () => {
     const value = newEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      Alert.alert('Check your email', 'Enter a valid email address.');
+      Alert.alert(tx('Check your email'), tx('Enter a valid email address.'));
       return;
     }
     setSaving(true);
     try {
       const { data: quota, error: quotaError } = await supabase.rpc('request_account_security_action', { p_request_type: 'email_verification' });
       if (quotaError) throw quotaError;
-      if (quota?.allowed !== true) throw new Error('You have reached the limit of 5 email verification requests in 24 hours. Please try again later.');
+      if (quota?.allowed !== true) throw new Error(tx('You have reached the limit of 5 email verification requests in 24 hours. Please try again later.'));
       const { error } = await supabase.auth.updateUser({ email: value });
       if (error) throw error;
-      Alert.alert('Check your inbox', 'Supabase has been asked to send a confirmation link. Your account email changes after you confirm it.');
+      Alert.alert(tx('Check your inbox'), tx('Supabase has been asked to send a confirmation link. Your account email changes after you confirm it.'));
       closeModal(true);
     } catch (error) {
-      Alert.alert('Could not update email', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert(tx('Could not update email'), error instanceof Error ? tx(error.message) : tx('Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -160,23 +161,23 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
 
   const requestPhoneChange = async () => {
     const digits = newPhone.replace(/\D/g, '');
-    if (digits.length < 7 || digits.length > 15) { Alert.alert('Check your phone number', 'Enter a valid phone number with at least 7 digits.'); return; }
+    if (digits.length < 7 || digits.length > 15) { Alert.alert(tx('Check your phone number'), tx('Enter a valid phone number with at least 7 digits.')); return; }
     const value = dialCode(phoneCountryIso) + digits;
     setSaving(true);
     try {
       const { data: quota, error: quotaError } = await supabase.rpc('request_account_security_action', { p_request_type: 'phone_change' });
       if (quotaError) throw quotaError;
-      if (quota?.allowed !== true) throw new Error('You have reached the limit of 3 phone verification requests in 24 hours. Please try again later.');
+      if (quota?.allowed !== true) throw new Error(tx('You have reached the limit of 3 phone verification requests in 24 hours. Please try again later.'));
       const { error } = await supabase.auth.updateUser({ phone: value }); if (error) throw error;
       setPhoneTarget(value); setPhoneOtpRequested(true);
-      Alert.alert('Verification code sent', 'Enter the SMS code to verify your new phone number.');
-    } catch (error) { Alert.alert('Could not send code', error instanceof Error ? error.message : 'Please try again.'); }
+      Alert.alert(tx('Verification code sent'), tx('Enter the SMS code to verify your new phone number.'));
+    } catch (error) { Alert.alert(tx('Could not send code'), error instanceof Error ? tx(error.message) : tx('Please try again.')); }
     finally { setSaving(false); }
   };
 
   const verifyPhoneChange = async () => {
     if (!/^\d{6}$/.test(phoneOtp.trim())) {
-      Alert.alert('Invalid code', 'Enter the 6-digit code from the SMS.');
+      Alert.alert(tx('Invalid code'), tx('Enter the 6-digit code from the SMS.'));
       return;
     }
     setSaving(true);
@@ -184,7 +185,7 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
       const { error } = await supabase.auth.verifyOtp({ phone: phoneTarget, token: phoneOtp.trim(), type: 'phone_change' });
       if (error) throw error;
       const { data: current } = await supabase.auth.getUser();
-      if (!hasVerifiedPhone(current.user) || normalizedPhone(current.user?.phone) !== phoneTarget) throw new Error('The verified number could not be confirmed.');
+      if (!hasVerifiedPhone(current.user) || normalizedPhone(current.user?.phone) !== phoneTarget) throw new Error(tx('The verified number could not be confirmed.'));
       if (current.user) {
         const { error: metadataError } = await supabase.auth.updateUser({ data: { phone_country_code: dialCode(phoneCountryIso), phone_country_iso: phoneCountryIso, phone_number: phoneTarget } });
         if (metadataError) throw metadataError;
@@ -192,10 +193,10 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
         if (profileError) throw profileError;
       }
       await loadAccount();
-      Alert.alert('Phone verified', 'Your phone number has been updated.');
+      Alert.alert(tx('Phone verified'), tx('Your phone number has been updated.'));
       closeModal(true);
     } catch (error) {
-      Alert.alert('Verification failed', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert(tx('Verification failed'), error instanceof Error ? tx(error.message) : tx('Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -205,8 +206,8 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
 
   const signOutOtherDevices = () => {
     if (saving) return;
-    const title = 'Sign out other devices?';
-    const message = 'This will end your other active sessions. This device will stay signed in.';
+    const title = tx('Sign out other devices?');
+    const message = tx('This will end your other active sessions. This device will stay signed in.');
     const showResult = (resultTitle: string, resultMessage: string) => {
       if (Platform.OS === 'web') window.alert(`${resultTitle}\n\n${resultMessage}`);
       else Alert.alert(resultTitle, resultMessage);
@@ -216,9 +217,9 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
       try {
         const { error } = await supabase.auth.signOut({ scope: 'others' });
         if (error) throw error;
-        showResult('Done', 'Other sessions have been signed out where supported by your authentication provider.');
+        showResult(tx('Done'), tx('Other sessions have been signed out where supported by your authentication provider.'));
       } catch (error) {
-        showResult('Could not sign out other devices', error instanceof Error ? error.message : 'Please try again.');
+        showResult(tx('Could not sign out other devices'), error instanceof Error ? tx(error.message) : tx('Please try again.'));
       } finally {
         setSaving(false);
       }
@@ -228,8 +229,8 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
       return;
     }
     Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out other devices', style: 'destructive', onPress: () => void revokeOtherSessions() },
+      { text: tx('Cancel'), style: 'cancel' },
+      { text: tx('Sign out other devices'), style: 'destructive', onPress: () => void revokeOtherSessions() },
     ]);
   };
 
@@ -239,7 +240,7 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
       const redirectTo = Linking.createURL('auth/callback');
       const { data, error } = await supabase.auth.linkIdentity({ provider, options: { redirectTo } });
       if (error) throw error;
-      if (!data.url) throw new Error('The identity provider did not return a sign-in URL.');
+      if (!data.url) throw new Error(tx('The identity provider did not return a sign-in URL.'));
       const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
       if (result.type !== 'success' || !result.url) return;
       const parsed = Linking.parse(result.url);
@@ -249,9 +250,9 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
         if (exchangeError) throw exchangeError;
       }
       await loadAccount();
-      Alert.alert('Account connected', 'Your sign-in provider has been connected to Wantiss.');
+      Alert.alert(tx('Account connected'), tx('Your sign-in provider has been connected to Wantiss.'));
     } catch (error) {
-      Alert.alert('Could not connect account', error instanceof Error ? error.message : 'Check provider availability and try again.');
+      Alert.alert(tx('Could not connect account'), error instanceof Error ? tx(error.message) : tx('Check provider availability and try again.'));
     } finally {
       setSaving(false);
     }
@@ -259,21 +260,21 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
 
   const unlinkProvider = (identity: any) => {
     if (identities.length <= 1) {
-      Alert.alert('Keep one sign-in method', 'You must keep at least one sign-in method connected to your Wantiss account.');
+      Alert.alert(tx('Keep one sign-in method'), tx('You must keep at least one sign-in method connected to your Wantiss account.'));
       return;
     }
-    Alert.alert('Disconnect sign-in provider?', 'You will no longer be able to sign in with this provider unless you connect it again.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Disconnect', style: 'destructive', onPress: () => {
+    Alert.alert(tx('Disconnect sign-in provider?'), tx('You will no longer be able to sign in with this provider unless you connect it again.'), [
+      { text: tx('Cancel'), style: 'cancel' },
+      { text: tx('Disconnect'), style: 'destructive', onPress: () => {
         void (async () => {
           setSaving(true);
           try {
             const { error } = await supabase.auth.unlinkIdentity(identity);
             if (error) throw error;
             await loadAccount();
-            Alert.alert('Provider disconnected', 'The sign-in provider has been removed from your account.');
+            Alert.alert(tx('Provider disconnected'), tx('The sign-in provider has been removed from your account.'));
           } catch (error) {
-            Alert.alert('Could not disconnect provider', error instanceof Error ? error.message : 'Please try again.');
+            Alert.alert(tx('Could not disconnect provider'), error instanceof Error ? tx(error.message) : tx('Please try again.'));
           } finally {
             setSaving(false);
           }
@@ -283,31 +284,31 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
   };
 
   const rowValue = (label: string) => {
-    if (loading) return 'Loading…';
-    if (label === 'Account ID') return userId ? userId.slice(0, 8) + '…' : 'Unavailable';
-    if (label === 'Phone Number') return phone || 'Add phone number';
-    if (label === 'Email Address') return email || 'Add email address';
-    if (label === 'Login Password') return 'Change password';
-    if (label === 'Account Verification') return emailVerified ? 'Email verified' : 'Verification needed';
-    if (label === 'Login Devices') return 'Manage sessions';
-    if (label === 'Linked Accounts') return identities.length ? identities.map(identity => identity.provider).join(', ') : 'No linked accounts';
+    if (loading) return tx('Loading…');
+    if (label === 'Account ID') return userId ? userId.slice(0, 8) + '…' : tx('Unavailable');
+    if (label === 'Phone Number') return phone || tx('Add phone number');
+    if (label === 'Email Address') return email || tx('Add email address');
+    if (label === 'Login Password') return tx('Change password');
+    if (label === 'Account Verification') return emailVerified ? tx('Email verified') : tx('Verification needed');
+    if (label === 'Login Devices') return tx('Manage sessions');
+    if (label === 'Linked Accounts') return identities.length ? identities.map(identity => identity.provider).join(', ') : tx('No linked accounts');
     return '';
   };
 
   return (
     <View style={styles.page}>
       <StatusBarCompat barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={dark ? MAIN_DARK.surface : '#FFFFFF'} />
-      <MainSettingsHeader title={accountCopy("copy_4fc94a35be73", "Account & Security")} onBack={onBack} backLabel={backLabel} />
+      <MainSettingsHeader title={accountCopy("copy_4fc94a35be73", "Account & Security")} onBack={onBack} backLabel={tx(backLabel)} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 28) }}>
         {SECTIONS.map((section, index) => (
           <React.Fragment key={section.title}>
             {index > 0 && <View style={styles.sectionStripe} />}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <Text style={styles.sectionTitle}>{tx(section.title)}</Text>
               {section.rows.map((row, rowIndex) => (
                 <Pressable key={row.label} onPress={() => openRow(row.action)} style={[styles.row, rowIndex < section.rows.length - 1 && styles.rowDivider]} accessibilityRole="button">
                   <View style={styles.rowCopy}>
-                    <Text style={styles.rowLabel}>{row.label}</Text>
+                    <Text style={styles.rowLabel}>{tx(row.label)}</Text>
                     {row.label !== 'Deactivate or Delete Account' && <Text style={styles.rowValue} numberOfLines={1}>{rowValue(row.label)}</Text>}
                   </View>
                   <Ionicons name="chevron-forward" size={16} color={chevron} />
@@ -338,13 +339,13 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
               </>}
 
               {action === 'email' && <>
-                <Text style={styles.helper}>{accountCopy("copy_92ed6effbde6", "Current email:") + " "}{email || 'Not set'}{emailVerified ? accountCopy("copy_3bd65d5f7e27", " · verified") : accountCopy("copy_d522597b3d68", " · not verified")}</Text>
+                <Text style={styles.helper}>{accountCopy("copy_92ed6effbde6", "Current email:") + " "}{email || tx('Not set')}{emailVerified ? accountCopy("copy_3bd65d5f7e27", " · verified") : accountCopy("copy_d522597b3d68", " · not verified")}</Text>
                 <TextInput value={newEmail} onChangeText={setNewEmail} placeholder={accountCopy("copy_bb0d06f56708", "New email address")} placeholderTextColor={placeholder} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={styles.input} />
                 <Pressable disabled={saving} onPress={saveEmail} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? accountCopy("copy_b8ed5279e897", "Sending…") : accountCopy("copy_356b897bc857", "Send confirmation link")}</Text></Pressable>
               </>}
 
               {action === 'phone' && <>
-                <Text style={styles.helper}>{accountCopy("copy_75c24339a921", "Current phone:") + " "}{phone || 'Not set'}{phoneVerified ? accountCopy("copy_3bd65d5f7e27", " · verified") : accountCopy("copy_d522597b3d68", " · not verified")}{accountCopy("copy_3de1b007c4fa", ". Choose your country and enter your number.")}</Text>
+                <Text style={styles.helper}>{accountCopy("copy_75c24339a921", "Current phone:") + " "}{phone || tx('Not set')}{phoneVerified ? accountCopy("copy_3bd65d5f7e27", " · verified") : accountCopy("copy_d522597b3d68", " · not verified")}{accountCopy("copy_3de1b007c4fa", ". Choose your country and enter your number.")}</Text>
                 <View style={styles.phoneRow}>
                   <Pressable testID="main-security-phone-country" accessibilityRole="button" accessibilityLabel={`Phone country code, ${phoneCountry?.name ?? phoneCountryIso} ${dialCode(phoneCountryIso)}`.trim()} disabled={phoneOtpRequested} onPress={() => setCountryPickerOpen(true)} style={styles.countryCodeButton}>
                     <Text style={styles.countryCodeText}>{phoneCountry?.flag ?? '🌐'} {dialCode(phoneCountryIso)} ▾</Text>
@@ -356,8 +357,8 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
               </>}
 
               {action === 'verification' && <>
-                <View style={styles.verificationInfo}><View style={styles.verificationRow}><Text style={styles.verificationLabel}>{accountCopy("copy_f2488fd4ef4a", "Email address")}</Text><Text style={styles.verificationValue}>{email || 'Not set'}</Text><Text style={[styles.statusPill, emailVerified ? lightStyles.verified : lightStyles.unverified]}>{emailVerified ? accountCopy("copy_4f7838402f37", "Verified") : accountCopy("copy_151339072593", "Not verified")}</Text></View><View style={styles.verificationRow}><Text style={styles.verificationLabel}>{accountCopy("copy_306f1bb20677", "Phone number")}</Text><Text style={styles.verificationValue}>{phone || 'Not set'}</Text><Text style={[styles.statusPill, phoneVerified ? lightStyles.verified : lightStyles.unverified]}>{phoneVerified ? accountCopy("copy_4f7838402f37", "Verified") : accountCopy("copy_151339072593", "Not verified")}</Text></View></View>
-                {!emailVerified && email.length > 0 && <Pressable disabled={saving} onPress={async () => { setSaving(true); try { const { data: quota, error: quotaError } = await supabase.rpc('request_account_security_action', { p_request_type: 'email_verification' }); if (quotaError) throw quotaError; if (quota?.allowed !== true) throw new Error('You have reached the limit of 5 email verification requests in 24 hours. Please try again later.'); const { error } = await supabase.auth.resend({ type: 'signup', email }); if (error) throw error; Alert.alert('Verification email sent', 'Check your inbox and spam folder.'); } catch (error) { Alert.alert('Could not send email', error instanceof Error ? error.message : 'Please try again.'); } finally { setSaving(false); } }} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? accountCopy("copy_b8ed5279e897", "Sending…") : accountCopy("copy_900852de7cb8", "Resend verification email")}</Text></Pressable>}
+                <View style={styles.verificationInfo}><View style={styles.verificationRow}><Text style={styles.verificationLabel}>{accountCopy("copy_f2488fd4ef4a", "Email address")}</Text><Text style={styles.verificationValue}>{email || tx('Not set')}</Text><Text style={[styles.statusPill, emailVerified ? lightStyles.verified : lightStyles.unverified]}>{emailVerified ? accountCopy("copy_4f7838402f37", "Verified") : accountCopy("copy_151339072593", "Not verified")}</Text></View><View style={styles.verificationRow}><Text style={styles.verificationLabel}>{accountCopy("copy_306f1bb20677", "Phone number")}</Text><Text style={styles.verificationValue}>{phone || tx('Not set')}</Text><Text style={[styles.statusPill, phoneVerified ? lightStyles.verified : lightStyles.unverified]}>{phoneVerified ? accountCopy("copy_4f7838402f37", "Verified") : accountCopy("copy_151339072593", "Not verified")}</Text></View></View>
+                {!emailVerified && email.length > 0 && <Pressable disabled={saving} onPress={async () => { setSaving(true); try { const { data: quota, error: quotaError } = await supabase.rpc('request_account_security_action', { p_request_type: 'email_verification' }); if (quotaError) throw quotaError; if (quota?.allowed !== true) throw new Error(tx('You have reached the limit of 5 email verification requests in 24 hours. Please try again later.')); const { error } = await supabase.auth.resend({ type: 'signup', email }); if (error) throw error; Alert.alert(tx('Verification email sent'), tx('Check your inbox and spam folder.')); } catch (error) { Alert.alert(tx('Could not send email'), error instanceof Error ? tx(error.message) : tx('Please try again.')); } finally { setSaving(false); } }} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? accountCopy("copy_b8ed5279e897", "Sending…") : accountCopy("copy_900852de7cb8", "Resend verification email")}</Text></Pressable>}
                 {!phoneVerified && <Pressable onPress={() => setAction('phone')} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>{accountCopy("copy_6bb265544d12", "Verify phone number")}</Text></Pressable>}
               </>}
 
@@ -368,19 +369,19 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
 
               {action === 'linked' && <>
                 <Text style={styles.helper}>{accountCopy("copy_50c681c40e57", "Manage the sign-in methods connected to your Wantiss account. Keep at least one provider connected so you can continue to sign in.")}</Text>
-                {identities.map(identity => <View key={identity.id ?? identity.identity_id ?? identity.provider} style={styles.identityRow}><View><Text style={styles.rowLabel}>{String(identity.provider ?? 'Sign-in provider')}</Text><Text style={styles.rowValue}>{accountCopy("copy_22965568d22a", "Connected")}</Text></View><Pressable disabled={saving || identities.length <= 1} onPress={() => unlinkProvider(identity)} style={[styles.disconnectButton,(saving || identities.length <= 1)&&styles.disabledButton]}><Text style={styles.disconnectText}>{accountCopy("copy_acfc5be785a9", "Disconnect")}</Text></Pressable></View>)}
-                {(['google','apple'] as const).filter(provider => !identities.some(identity => identity.provider === provider)).map(provider => <Pressable key={provider} disabled={saving} onPress={() => void linkProvider(provider)} style={[styles.secondaryButton,saving&&styles.disabledButton]}><Text style={styles.secondaryButtonText}>{saving?accountCopy("copy_4660a983366f", "Please wait…"):'Connect '+(provider==='google'?'Google':'Apple')}</Text></Pressable>)}
+                {identities.map(identity => <View key={identity.id ?? identity.identity_id ?? identity.provider} style={styles.identityRow}><View><Text style={styles.rowLabel}>{String(identity.provider ?? tx('Sign-in provider'))}</Text><Text style={styles.rowValue}>{accountCopy("copy_22965568d22a", "Connected")}</Text></View><Pressable disabled={saving || identities.length <= 1} onPress={() => unlinkProvider(identity)} style={[styles.disconnectButton,(saving || identities.length <= 1)&&styles.disabledButton]}><Text style={styles.disconnectText}>{accountCopy("copy_acfc5be785a9", "Disconnect")}</Text></Pressable></View>)}
+                {(['google','apple'] as const).filter(provider => !identities.some(identity => identity.provider === provider)).map(provider => <Pressable key={provider} disabled={saving} onPress={() => void linkProvider(provider)} style={[styles.secondaryButton,saving&&styles.disabledButton]}><Text style={styles.secondaryButtonText}>{saving?accountCopy("copy_4660a983366f", "Please wait…"):tx('Connect ')+(provider==='google'?'Google':'Apple')}</Text></Pressable>)}
                 {identities.length === 0 && <Text style={styles.smallNote}>{accountCopy("copy_be76c8e799e6", "Connect a provider if it is enabled for Wantiss sign-in. If a provider is unavailable, use your current email and password to sign in.")}</Text>}
               </>}
               {action === 'account' && <>
                 <Text style={styles.helper}>{accountCopy("copy_919bb4cb2182", "Account ID")}</Text>
-                <Text selectable style={styles.accountId}>{userId || 'Unavailable'}</Text>
+                <Text selectable style={styles.accountId}>{userId || tx('Unavailable')}</Text>
               </>}
 
               {action === 'delete' && <>
                 <Text style={styles.helper}>{accountCopy("copy_ab3c44be51b8", "You can submit a request to permanently delete your Wantiss account. Our team reviews deletion requests to protect your account and handle records that may need to be retained by law.")}</Text>
-                <Pressable disabled={saving} onPress={() => Alert.alert('Deactivate Wantiss account?', 'You will be signed out and will not be able to sign in again until Wantiss support restores access. Your account data will be retained.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Deactivate account', style: 'destructive', onPress: () => { void (async () => { setSaving(true); try { const { data, error } = await supabase.functions.invoke('deactivate-my-account', { body: { confirm: true } }); if (error) throw error; if (data?.success !== true) throw new Error(data?.error ?? 'Account deactivation could not be confirmed.'); const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' }); if (signOutError) throw signOutError; setAction(null); Alert.alert('Account deactivated', 'Your Wantiss account has been deactivated. Contact support if you need to restore access.'); } catch (error) { Alert.alert('Could not deactivate account', error instanceof Error ? error.message : 'Please try again.'); } finally { setSaving(false); } })(); } }])} style={[styles.secondaryButton, saving && styles.disabledButton]}><Text style={styles.secondaryButtonText}>{saving ? accountCopy("copy_42074396a441", "Processing…") : accountCopy("copy_5e31b73d3d36", "Deactivate account")}</Text></Pressable>
-                <Pressable disabled={saving} onPress={() => Alert.alert('Request account deletion?', 'We will submit a secure deletion request for review. Some payment or legal records may need to be retained where required. Your account will remain active until the request is processed.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Submit request', style: 'destructive', onPress: () => { void (async () => { setSaving(true); try { const { data: { user }, error: userError } = await supabase.auth.getUser(); if (userError) throw userError; if (!user) throw new Error('Please sign in again.'); const { data: existing, error: checkError } = await supabase.from('account_deletion_requests').select('id').eq('user_id', user.id).in('status', ['requested','under_review']).maybeSingle(); if (checkError) throw checkError; if (existing) { Alert.alert('Request already submitted', 'Your account deletion request is already awaiting review.'); setAction(null); return; } const { error } = await supabase.from('account_deletion_requests').insert({ user_id: user.id, email: user.email ?? '' }); if (error) throw error; Alert.alert('Request submitted', 'Your account deletion request has been recorded. Our team will review it and contact you at your account email if further verification is needed.'); setAction(null); } catch (error) { Alert.alert('Could not submit request', error instanceof Error ? error.message : 'Please try again.'); } finally { setSaving(false); } })(); } }])} style={[styles.primaryButton, styles.dangerButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? accountCopy("copy_49195f559e4a", "Submitting…") : accountCopy("copy_6914ba38bf46", "Request account deletion")}</Text></Pressable>
+                <Pressable disabled={saving} onPress={() => Alert.alert(tx('Deactivate Wantiss account?'), tx('You will be signed out and will not be able to sign in again until Wantiss support restores access. Your account data will be retained.'), [{ text: tx('Cancel'), style: 'cancel' }, { text: tx('Deactivate account'), style: 'destructive', onPress: () => { void (async () => { setSaving(true); try { const { data, error } = await supabase.functions.invoke('deactivate-my-account', { body: { confirm: true } }); if (error) throw error; if (data?.success !== true) throw new Error(data?.error ?? tx('Account deactivation could not be confirmed.')); const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' }); if (signOutError) throw signOutError; setAction(null); Alert.alert(tx('Account deactivated'), tx('Your Wantiss account has been deactivated. Contact support if you need to restore access.')); } catch (error) { Alert.alert(tx('Could not deactivate account'), error instanceof Error ? tx(error.message) : tx('Please try again.')); } finally { setSaving(false); } })(); } }])} style={[styles.secondaryButton, saving && styles.disabledButton]}><Text style={styles.secondaryButtonText}>{saving ? accountCopy("copy_42074396a441", "Processing…") : accountCopy("copy_5e31b73d3d36", "Deactivate account")}</Text></Pressable>
+                <Pressable disabled={saving} onPress={() => Alert.alert(tx('Request account deletion?'), tx('We will submit a secure deletion request for review. Some payment or legal records may need to be retained where required. Your account will remain active until the request is processed.'), [{ text: tx('Cancel'), style: 'cancel' }, { text: tx('Submit request'), style: 'destructive', onPress: () => { void (async () => { setSaving(true); try { const { data: { user }, error: userError } = await supabase.auth.getUser(); if (userError) throw userError; if (!user) throw new Error('Please sign in again.'); const { data: existing, error: checkError } = await supabase.from('account_deletion_requests').select('id').eq('user_id', user.id).in('status', ['requested','under_review']).maybeSingle(); if (checkError) throw checkError; if (existing) { Alert.alert(tx('Request already submitted'), tx('Your account deletion request is already awaiting review.')); setAction(null); return; } const { error } = await supabase.from('account_deletion_requests').insert({ user_id: user.id, email: user.email ?? '' }); if (error) throw error; Alert.alert(tx('Request submitted'), tx('Your account deletion request has been recorded. Our team will review it and contact you at your account email if further verification is needed.')); setAction(null); } catch (error) { Alert.alert(tx('Could not submit request'), error instanceof Error ? tx(error.message) : tx('Please try again.')); } finally { setSaving(false); } })(); } }])} style={[styles.primaryButton, styles.dangerButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? accountCopy("copy_49195f559e4a", "Submitting…") : accountCopy("copy_6914ba38bf46", "Request account deletion")}</Text></Pressable>
               </>}
             </View>
           </KeyboardAvoidingView>

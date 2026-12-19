@@ -1,3 +1,5 @@
+import { vendorAccountText } from './vendorAccountText';
+import { accountText, hasAccountText } from './accountText';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import accountSurfaceRegistry from '../content/accountSurfaceCopy.json';
 import { AppState } from 'react-native';
@@ -63,11 +65,31 @@ function usable(raw: unknown) {
   return typeof raw === 'string' && raw.trim() && raw.length <= 300 ? raw : undefined;
 }
 
+export function useAccountText() {
+  const { locale, t } = useWantissLanguage();
+  return (source: string) => {
+    const local = accountText(locale, source);
+    return local === source ? t(source) : local;
+  };
+}
+
 export function useManagedAccountCopy(key: string) {
   const { english, localized } = useContext(AccountCopyContext);
-  const { t } = useWantissLanguage();
-  return (field: string, fallback: string) =>
-    usable(localized.get(key)?.[field]) ?? usable(english.get(key)?.[field]) ?? t(fallback);
+  const { locale, t: main } = useWantissLanguage();
+  const t = useAccountText();
+  return (field: string, fallback: string) => {
+    const published = usable(localized.get(key)?.[field]);
+    if (published) return published;
+    const original = usable(english.get(key)?.[field]);
+    if (locale === 'en') return original ?? fallback;
+    if (key.startsWith('dictionary.account.vendor.businessspace')) {
+      const translated = vendorAccountText(locale,fallback);
+      return translated !== fallback ? translated : main(fallback);
+    }
+    if (!hasAccountText(key)) return original ?? main(fallback);
+    const local = t(fallback);
+    return local !== fallback || fieldsByScreen.get(key)?.get(fallback) !== field ? local : t(original ?? fallback);
+  };
 }
 
 /** Resolve registered presentation labels without translating or changing model IDs. */
