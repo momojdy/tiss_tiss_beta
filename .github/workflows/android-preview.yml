@@ -47,8 +47,9 @@ jobs:
           set -euo pipefail
           : "${EXPO_TOKEN:?Missing EXPO_TOKEN}" "${FIREBASE_CLIENT:?Missing Android Firebase client file}"
           umask 077
-          export GOOGLE_SERVICES_JSON="$RUNNER_TEMP/google-services.json"
-          trap 'rm -f "$GOOGLE_SERVICES_JSON"' EXIT
-          printf '%s' "$FIREBASE_CLIENT" | base64 --decode > "$GOOGLE_SERVICES_JSON"
+          export WANTISS_FIREBASE_FILE="$RUNNER_TEMP/google-services.json"
+          trap 'rm -f "$WANTISS_FIREBASE_FILE"' EXIT
+          printf '%s' "$FIREBASE_CLIENT" | base64 --decode > "$WANTISS_FIREBASE_FILE"
           unset FIREBASE_CLIENT
-          eas env:exec preview 'node scripts/android-preview-ota.cjs' --non-interactive
+          # EAS reads app.config.js once before loading the preview application ID.
+          eas env:exec preview 'GOOGLE_SERVICES_JSON="$WANTISS_FIREBASE_FILE" node scripts/android-preview-ota.cjs' --non-interactive

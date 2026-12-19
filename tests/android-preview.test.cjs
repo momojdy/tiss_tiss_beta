@@ -5,6 +5,39 @@ const { verifyBuild } = require('../scripts/android-preview-ota.cjs');
 const { expo } = require('../app.json');
 const { build } = require('../eas.json');
 
+test('OTA loads the preview application ID before exposing Firebase to app.config.js',
+  { skip: process.platform === 'win32' }, t => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const root = path.resolve(__dirname, '..');
+    const workflow = require('js-yaml').load(fs.readFileSync(
+      path.join(root, '.github/workflows/android-preview.yml'), 'utf8'));
+    const step = workflow.jobs.preview.steps.find(step => step.env?.FIREBASE_CLIENT);
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'preview-test-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const firebase = { project_info: { project_id: 'test', project_number: '123' },
+      client: [{ client_info: { android_client_info: { package_name: 'com.wantiss.synthetic' } } }] };
+    // EAS resolves the project from local config before fetching environment variables.
+    // Substitute a config check for the publisher so this test never contacts Expo.
+    const script = step.run.replace('node scripts/android-preview-ota.cjs',
+      'node scripts/check-goodies-native-config.cjs android');
+    assert.notEqual(script, step.run);
+    const output = require('node:child_process').execFileSync('bash', ['-c', `
+      eas() {
+        [[ "$1" == env:exec && "$2" == preview && "$4" == --non-interactive ]] || return 1
+        node -e 'require("./app.config")({config:require("./app.json").expo})'
+        WANTISS_ANDROID_APPLICATION_ID=com.wantiss.synthetic sh -c "$3"
+      }
+      ${script}`], { cwd: root, env: {
+      ...build.preview.env, PATH: process.env.PATH, RUNNER_TEMP: dir, EXPO_TOKEN: 'test',
+      FIREBASE_CLIENT: Buffer.from(JSON.stringify(firebase)).toString('base64'),
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_test_value_only',
+      EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY: 'synthetic',
+    } });
+    assert.match(output.toString(), /PASS: android/);
+    assert.deepEqual(fs.readdirSync(dir), []);
+  });
+
 test('preview is a standalone customer APK with launch checks and embedded fallback', () => {
   const { preview } = build;
   assert.equal(preview.channel, 'preview');
