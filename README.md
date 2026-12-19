@@ -1966,3 +1966,7 @@ Account/market-scoped navigation snapshots and synchronized Footprints, verified
 
 ### General catalog localization backfill
 See [the server-only backfill runbook](docs/localization/general-backfill.md) for context-specific taxonomy and product translations, service-role RPCs, dry-run and optional provider activation. Full catalog and UI localization is still pending; the worker does not run in the app or schedule paid calls automatically.
+
+
+### General localized display values
+See [General option localization](docs/localization/general-option-localization.md) for the production variant display mapping, locale-aware reads, cart translation and admin coverage contract. Source SKU identifiers, prices and business names remain canonical. Two malformed supplier values need correction; complete localization remains in progress.

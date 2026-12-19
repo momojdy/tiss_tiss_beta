@@ -3,8 +3,8 @@
 import {supabase} from './supabase';
 import {withShopRequestDeadline,type GeneralShopThreadSnapshot} from './generalShopChat';
 export type GeneralCurrency='USD'|'HTG'|'DOP'|'PHP'|'CAD';
-export type GeneralSku={id:string;name:string;price_minor:number;regular_price_minor?:number;stock?:number;available:boolean;option_values?:Record<string,string>|null;shared_stock?:boolean};
-export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;saved_count?:number;view_count?:number;skus:GeneralSku[]};
+export type GeneralSku={id:string;name:string;price_minor:number;regular_price_minor?:number;stock?:number;available:boolean;option_values?:Record<string,string>|null;display_option_values?:Record<string,string>|null;display_name?:string;shared_stock?:boolean};
+export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;display_category?:string;source_title?:string;source_description?:string|null;display_locale?:string|null;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;saved_count?:number;view_count?:number;skus:GeneralSku[]};
 export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:number}[];fulfillment_method:'delivery'|'store_pickup';address_id?:string};
 export type GeneralVoucher={id:string;code:string;discount_type:'fixed'|'percent';discount_value:number;minimum_subtotal_minor:number;maximum_discount_minor:number|null;ends_at:string};
 export type GeneralVoucherChoices={merchant:Record<string,string>};

@@ -1,8 +1,8 @@
 /** Build buyer option groups from the catalogue's structured SKU metadata.
  * The resolved SKU ID is the sole identifier sent to cart/checkout.
  */
-export type GeneralOptionSku={id:string;name:string;available:boolean;stock:number;priceMinor:number;optionValues?:Record<string,string>|null;photoIndex?:number;sharedStock?:boolean};
-export type VariantChoice={id:string;label:string;skuIds:string[]};
+export type GeneralOptionSku={id:string;name:string;available:boolean;stock:number;priceMinor:number;optionValues?:Record<string,string>|null;displayOptionValues?:Record<string,string>|null;displayName?:string;photoIndex?:number;sharedStock?:boolean};
+export type VariantChoice={id:string;label:string;displayLabel?:string;skuIds:string[]};
 export type VariantGroup={id:string;label:string;visual:boolean;choices:VariantChoice[]};
 export type VariantDraft=Record<string,string>;
 const isColor=(key:string)=>/^(colou?r|colourway)$/i.test(key);
@@ -24,7 +24,7 @@ export function buildGeneralVariantGroups(skus:readonly GeneralOptionSku[]):Vari
   if(combinations.has(id))return false;
   combinations.add(id);return true;
  });
- if(!structured)return [{id:'variant',label:'Variant',visual:skus.some(s=>s.photoIndex!==undefined),choices:skus.map(s=>({id:s.id,label:s.name,skuIds:[s.id]}))}];
+ if(!structured)return [{id:'variant',label:'Variant',visual:skus.some(s=>s.photoIndex!==undefined),choices:skus.map(s=>({id:s.id,label:s.name,...(s.displayName&&s.displayName!==s.name?{displayLabel:s.displayName}:{}),skuIds:[s.id]}))}];
  const visualKeys=[...keys.filter(isDesign),...keys.filter(isColor)];
  const parts=[...(visualKeys.length?[{id:'appearance',keys:visualKeys,visual:true,label:visualKeys.some(isColor)&&visualKeys.some(isDesign)?'Design / Color':labelKey(visualKeys[0])}]:[]),
   ...keys.filter(k=>!visualKeys.includes(k)&&!isSize(k)).map(key=>({id:key,keys:[key],visual:false,label:labelKey(key)})),
@@ -35,7 +35,7 @@ export function buildGeneralVariantGroups(skus:readonly GeneralOptionSku[]):Vari
    const values=part.keys.map(key=>sku.optionValues![key]),id=JSON.stringify(values);
    const existing=choices.get(id);
    if(existing)existing.skuIds.push(sku.id);
-   else choices.set(id,{id,label:values.join(' – '),skuIds:[sku.id]});
+   else {const label=values.join(' – '),display=part.keys.map(key=>sku.displayOptionValues?.[key]??sku.optionValues![key]).join(' – ');choices.set(id,{id,label,...(display!==label?{displayLabel:display}:{}),skuIds:[sku.id]});}
   }
   const sorted=[...choices.values()].sort((a,b)=>{
    if(part.keys.length===1&&isSize(part.keys[0])){

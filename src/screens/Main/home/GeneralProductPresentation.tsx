@@ -1,3 +1,5 @@
+import {generalShoppingText} from '../../../lib/generalShoppingCopy';
+import {useConfirmedWantissLocale,useWantissLanguage} from '../../../lib/wantissLanguage';
 import {continuityKey,useContinuityValue} from '../../../lib/shopperContinuity';
 import {readShopPromotionAlerts,setShopPromotionAlerts} from '../../../lib/generalShopper';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -56,19 +58,19 @@ export function useGeneralVariantRows(product:GeneralProduct,marketId:string,pho
  return useMemo(()=>product.skus.map(sku=>{
   const index=photos?.findIndex(photo=>photo.id===links.find(row=>row.sku_id===sku.id)?.media_id)??-1;
   return {id:sku.id,name:sku.name,priceMinor:sku.price_minor,regularMinor:sku.regular_price_minor??sku.price_minor,
-   stock:sku.stock??0,available:sku.available,optionValues:sku.option_values,sharedStock:sku.shared_stock,photoIndex:index>=0?index:undefined};
+   stock:sku.stock??0,available:sku.available,optionValues:sku.option_values,displayOptionValues:sku.display_option_values,displayName:sku.display_name,sharedStock:sku.shared_stock,photoIndex:index>=0?index:undefined};
  }),[product.skus,links,photos]);
 }
 const variantPicker=(product:PreviewProduct,variants:readonly GeneralOptionSku[],disabled=false)=>
  (selection:PreviewSelection,onChange:(value:PreviewSelection)=>void)=><GeneralVariantSelector product={product} variants={variants} selection={selection} onChange={onChange} disabled={disabled}/>;
 
 export function asShoppingProduct(product:GeneralProduct,photos:readonly StoredPhoto[]=[]):PreviewProduct{
- const specs=[{label:'Collection',value:product.category}];
+ const specs=[{label:'Collection',value:product.display_category??product.category}];
  const weight=product.weight_grams;
  if(weight&&weight>0)specs.push({label:'Weight',value:weight+' g'});
  if(product.skus.length>1){
-  const groups=buildGeneralVariantGroups(product.skus.map(sku=>({id:sku.id,name:sku.name,available:sku.available,stock:sku.stock??0,priceMinor:sku.price_minor,optionValues:sku.option_values})));
-  for(const group of groups)specs.push({label:group.label,value:group.id==='variant'?group.choices.length+' variants':group.choices.length>10?group.choices.length+' options':group.choices.map(choice=>choice.label).join(' · ')});
+  const groups=buildGeneralVariantGroups(product.skus.map(sku=>({id:sku.id,name:sku.name,available:sku.available,stock:sku.stock??0,priceMinor:sku.price_minor,optionValues:sku.option_values,displayOptionValues:sku.display_option_values,displayName:sku.display_name})));
+  for(const group of groups)specs.push({label:group.label,value:group.id==='variant'?group.choices.length+' variants':group.choices.length>10?group.choices.length+' options':group.choices.map(choice=>choice.displayLabel??choice.label).join(' · ')});
  }
  specs.push({label:'Seller',value:product.merchant_name});
  const images=photos.flatMap(photo=>photo.url?[{uri:photo.url,width:photo.width,height:photo.height}]:[]);
@@ -76,7 +78,7 @@ export function asShoppingProduct(product:GeneralProduct,photos:readonly StoredP
   subtitle:product.description.split('\n')[0]??'',category:product.category,tags:[],specs,
   isNew:isGeneralJustIn(product),price:product.price_minor/100,originalPrice:product.compare_at_minor!=null?product.compare_at_minor/100:undefined,
   color:colors.cream,images,imageRatio:images[0]?.height?images[0].width/images[0].height:1,
-  sellerId:product.business_id,sellerName:product.merchant_name,sourceLabel:product.category,
+  sellerId:product.business_id,sellerName:product.merchant_name,sourceLabel:product.display_category??product.category,
   delivery:'',rating:0,reviewCount:0,soldLabel:product.delivered_units&&product.delivered_units>0?product.delivered_units+' delivered':'',options:[]};
 }
 
@@ -219,6 +221,7 @@ export function GeneralStorefront({product,marketId,ownerId,pane,cartCount,activ
  product:GeneralProduct;marketId:string;ownerId?:string;pane:'home'|'catalog';cartCount:number;active:boolean;
  preferences:GeneralShoppingPreferences;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onPrepare:(product:GeneralProduct)=>void;onMessage:()=>void;onCart:()=>void;onHome:()=>void;onSaved:()=>void;onPreferenceError:()=>void;onSave:(product:GeneralProduct)=>void;
 }){
+ const locale=useConfirmedWantissLocale();
  const cover=useCover(marketId);
  const resume=useContinuityValue<StorefrontResume|undefined>(ownerId?continuityKey(ownerId,marketId,'storefront-'+product.business_id):undefined,undefined,validStorefrontResume);
  const [shopPromotion,setShopPromotion]=useState<boolean>();
@@ -232,7 +235,7 @@ export function GeneralStorefront({product,marketId,ownerId,pane,cartCount,activ
    loaded.current.set(row.id,row);
    return {product:asShoppingProduct(row),section:row.category,day:row.first_published_at?.slice(0,10)??'',sold:0,ordinal:offset+index};
   })};
- },[marketId,product.business_id]);
+ },[marketId,product.business_id,locale]);
  if(ownerId&&!resume.ready)return <ActivityIndicator color={colors.accent} style={{flex:1}}/>;
  return <PreviewStorefrontScreen sellerId={product.business_id} initialPane={pane} initialQuery={product.title} active={active}
   favorites={preferences.saved} following={preferences.followed.includes(product.business_id)} cartCount={cartCount} onBack={onBack} onCart={onCart} onExitHome={onHome}
@@ -244,6 +247,7 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
  query:string;marketId:string;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;
  saved:readonly string[];onToggleSave?:(product:GeneralProduct)=>void;excludeId?:string;visualProductId?:string;categoryId?:string;categoryTitle?:string;
 }){
+ const locale=useConfirmedWantissLocale();
  const cover=useCover(marketId);
  const [products,setProducts]=useState<GeneralProduct[]>([]);
  const [pending,setPending]=useState(true),[more,setMore]=useState(true),[error,setError]=useState(false);
@@ -262,10 +266,10 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
   }).catch(()=>{if(version.current===request)setError(true);}).finally(()=>{
    if(version.current===request){running.current=false;setPending(false);}
   });
- },[marketId,query,excludeId,visualProductId,categoryId]);
- useEffect(()=>{load();return()=>{version.current++;running.current=false;};},[load]);
+ },[marketId,query,excludeId,visualProductId,categoryId,locale]);
+ useEffect(()=>{offset.current=0;setProducts([]);setMore(true);setIndexPending(false);load();return()=>{version.current++;running.current=false;};},[load]);
  const cards=useMemo(()=>products.map(row=>asShoppingProduct(row)),[products]);
- return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(indexPending?'Similar photos · indexing':'Similar photos'):excludeId?'Related products by text':'Results for “'+query+'”')} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
+ return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(generalShoppingText(indexPending?'Similar photos · indexing':'Similar photos',locale)):excludeId?generalShoppingText('Related products by text',locale):generalShoppingText('Results for “{query}”',locale,{query}))} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
   onProduct={id=>{const row=products.find(item=>item.id===id);if(row)onProduct(row);}}
   catalogue={{products:cards,cover,pending,more,error,fixedCategory:!!categoryId,canSave:!!onToggleSave,onMore:()=>{if(active&&(more||error))load();}}}/>;
 }
@@ -314,22 +318,26 @@ export function GeneralPurchasePreparation({product,marketId,selection,editing,p
 }
 
 export function useGeneralSavedProducts(marketId:string,ids:readonly string[]){
+ const locale=useConfirmedWantissLocale();
  const key=ids.join(';');
+ const pageKey=JSON.stringify([marketId,locale,key]);
  const [result,setResult]=useState<{key:string;products:GeneralProduct[];error?:boolean}>();
  const [attempt,setAttempt]=useState(0);
  useEffect(()=>{
   let current=true;
-  if(key)readGeneralProductCards(marketId,key.split(';')).then(products=>{if(current)setResult({key,products});})
-   .catch(()=>{if(current)setResult({key,products:[],error:true});});
+  if(key)readGeneralProductCards(marketId,key.split(';')).then(products=>{if(current)setResult({key:pageKey,products});})
+   .catch(()=>{if(current)setResult({key:pageKey,products:[],error:true});});
   return()=>{current=false;};
- },[marketId,key,attempt]);
- const page=result?.key===key?result:undefined;
+ },[marketId,key,pageKey,attempt]);
+ const page=result?.key===pageKey?result:undefined;
  return {products:page?.products??[],pending:!!key&&!page,error:!!page?.error,retry:()=>setAttempt(value=>value+1)};
 }
 
 export function GeneralSavedCatalogue({marketId,ownerId,saved,collections,onBack,onProduct,onToggleSave,onManage}:{
  marketId:string;ownerId?:string;saved:ReturnType<typeof useGeneralSavedProducts>;collections:Record<string,string[]>;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onToggleSave:(id:string)=>void;onManage?:(collection:string)=>void;
 }){
+ const {locale}=useWantissLanguage();
+ const t=(s:string)=>generalShoppingText(s,locale);
  const cover=useCover(marketId);
  const selectionMemory=useContinuityValue<string>(ownerId?continuityKey(ownerId,marketId,'saved-collection'):undefined,'',(value):value is string=>typeof value==='string'&&value.length<=40);
  const collection=selectionMemory.value,selectCollection=selectionMemory.set;
@@ -339,19 +347,19 @@ export function GeneralSavedCatalogue({marketId,ownerId,saved,collections,onBack
  const selection=names.includes(collection)?collection:'';
  const products=saved.products.filter(row=>!selection||collections[row.id]?.includes(selection)).map(row=>asShoppingProduct(row));
  return <View style={{flex:1}}>
-  <PreviewCatalogScreen title={selection||'Saved products'} favorites={products.map(row=>row.id)} onBack={onBack}
+  <PreviewCatalogScreen title={selection||t('Saved products')} favorites={products.map(row=>row.id)} onBack={onBack}
   onProduct={id=>{const row=saved.products.find(item=>item.id===id);if(row)onProduct(row);}} onToggleFavorite={onToggleSave}
   catalogue={{products,cover,pending:saved.pending,more:false,error:saved.error,onMore:saved.retry,canSave:true}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-   <Pressable accessibilityRole="button" onPress={()=>setFriends(true)} style={{paddingHorizontal:16,minHeight:44,justifyContent:'center'}}><Text style={{color:theme.accent}}>Friends’ wishlists</Text></Pressable>
-   {onManage?<Pressable accessibilityRole="button" onPress={()=>onManage(selection)} style={{paddingHorizontal:16,minHeight:44,justifyContent:'center'}}><Text style={{color:theme.accent,fontSize:13}}>Manage</Text></Pressable>:null}
+   <Pressable accessibilityRole="button" onPress={()=>setFriends(true)} style={{paddingHorizontal:16,minHeight:44,justifyContent:'center'}}><Text style={{color:theme.accent}}>{t('Friends’ wishlists')}</Text></Pressable>
+   {onManage?<Pressable accessibilityRole="button" onPress={()=>onManage(selection)} style={{paddingHorizontal:16,minHeight:44,justifyContent:'center'}}><Text style={{color:theme.accent,fontSize:13}}>{t('Manage')}</Text></Pressable>:null}
   </View>
   {friends?<GeneralFriendWishlists marketId={marketId} onClose={()=>setFriends(false)} onProduct={row=>{setFriends(false);onProduct(row);}}/>:null}
-  {names.length?<View style={{paddingHorizontal:12,paddingVertical:6}} accessibilityLabel="Saved collections">
+  {names.length?<View style={{paddingHorizontal:12,paddingVertical:6}} accessibilityLabel={t("Saved collections")}>
    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
     {['',...names].map(name=><Pressable key={name} accessibilityRole="button" accessibilityState={{selected:selection===name}}
      onPress={()=>selectCollection(name)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:12}}>
-     <Text style={{color:selection===name?colors.accent:colors.ink}}>{name||'All saved'}</Text>
+     <Text style={{color:selection===name?colors.accent:colors.ink}}>{name||t('All saved')}</Text>
     </Pressable>)}
    </ScrollView>
   </View>:null}
@@ -359,15 +367,17 @@ export function GeneralSavedCatalogue({marketId,ownerId,saved,collections,onBack
 }
 
 function GeneralFriendWishlists({marketId,onClose,onProduct}:{marketId:string;onClose:()=>void;onProduct:(product:GeneralProduct)=>void}){
+ const locale=useConfirmedWantissLocale();
+ const t=(s:string)=>generalShoppingText(s,locale);
  const {colors:theme}=useCommerceTheme({},colors),insets=useSafeAreaInsets();
  const [people,setPeople]=useState<ConnectionPerson[]>([]),[friend,setFriend]=useState<ConnectionPerson>(),[products,setProducts]=useState<GeneralProduct[]>([]),[offset,setOffset]=useState(0),[more,setMore]=useState(false),[pending,setPending]=useState(true),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const cover=useCover(marketId);
  useEffect(()=>{let valid=true;setPending(true);setFailed(false);if(friend){setProducts([]);readGeneralFriendWishlist(marketId,friend.id).then(ids=>readGeneralProductCards(marketId,ids)).then(rows=>{if(valid)setProducts(rows);}).catch(()=>{if(valid)setFailed(true);}).finally(()=>{if(valid)setPending(false);});}
- else readConnections('friends',offset).then(page=>{if(valid){setPeople(page.people);setMore(page.hasMore);}}).catch(()=>{if(valid)setFailed(true);}).finally(()=>{if(valid)setPending(false);});return()=>{valid=false;};},[marketId,friend,offset,attempt]);
+ else readConnections('friends',offset).then(page=>{if(valid){setPeople(page.people);setMore(page.hasMore);}}).catch(()=>{if(valid)setFailed(true);}).finally(()=>{if(valid)setPending(false);});return()=>{valid=false;};},[marketId,friend,offset,attempt,locale]);
  return <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}><View style={{flex:1,backgroundColor:theme.surface,paddingTop:insets.top}}>
- <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:16,borderBottomWidth:.5,borderBottomColor:theme.line}}><Text style={{color:theme.ink,fontSize:18}}>{friend?friend.name||'Friend':'Friends’ wishlists'}</Text><Pressable onPress={()=>friend?setFriend(undefined):onClose()} accessibilityRole="button"><Text style={{color:theme.accent}}>{friend?'Back':'Close'}</Text></Pressable></View>
- <ScrollView contentContainerStyle={{padding:16,paddingBottom:insets.bottom+16,gap:8}}>{pending?<Text style={{color:theme.muted}}>Loading…</Text>:failed?<Pressable onPress={()=>setAttempt(a=>a+1)}><Text style={{color:theme.muted}}>Could not load wishlist. Tap to retry.</Text></Pressable>:friend?products.length?products.map(row=><Pressable key={row.id} accessibilityRole="button" onPress={()=>onProduct(row)} style={{flexDirection:'row',gap:12,alignItems:'center',paddingVertical:8,borderBottomWidth:.5,borderBottomColor:theme.line}}>{cover(row.id,{width:56,height:56,borderRadius:6})}<View style={{flex:1}}><Text style={{color:theme.ink}} numberOfLines={2}>{row.title}</Text><Text style={{color:theme.muted}}>{formatShoppingPrice(asShoppingProduct(row))}</Text></View></Pressable>):<Text style={{color:theme.muted}}>No shared products.</Text>:<>
-  {people.length?people.map(person=><Pressable key={person.id} accessibilityRole="button" onPress={()=>setFriend(person)} style={{paddingVertical:14,borderBottomWidth:.5,borderBottomColor:theme.line}}><Text style={{color:theme.ink}}>{person.name||'Wantiss friend'}</Text></Pressable>):<Text style={{color:theme.muted}}>No friends yet.</Text>}
-  {offset>0?<Pressable onPress={()=>setOffset(v=>Math.max(0,v-40))}><Text style={{color:theme.accent,paddingVertical:10}}>Previous</Text></Pressable>:null}{more?<Pressable onPress={()=>setOffset(v=>v+40)}><Text style={{color:theme.accent,paddingVertical:10}}>Next</Text></Pressable>:null}
+ <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:16,borderBottomWidth:.5,borderBottomColor:theme.line}}><Text style={{color:theme.ink,fontSize:18}}>{friend?friend.name||t('Friend'):t('Friends’ wishlists')}</Text><Pressable onPress={()=>friend?setFriend(undefined):onClose()} accessibilityRole="button"><Text style={{color:theme.accent}}>{t(friend?'Back':'Close')}</Text></Pressable></View>
+ <ScrollView contentContainerStyle={{padding:16,paddingBottom:insets.bottom+16,gap:8}}>{pending?<Text style={{color:theme.muted}}>{t('Loading…')}</Text>:failed?<Pressable onPress={()=>setAttempt(a=>a+1)}><Text style={{color:theme.muted}}>{t('Could not load wishlist. Tap to retry.')}</Text></Pressable>:friend?products.length?products.map(row=><Pressable key={row.id} accessibilityRole="button" onPress={()=>onProduct(row)} style={{flexDirection:'row',gap:12,alignItems:'center',paddingVertical:8,borderBottomWidth:.5,borderBottomColor:theme.line}}>{cover(row.id,{width:56,height:56,borderRadius:6})}<View style={{flex:1}}><Text style={{color:theme.ink}} numberOfLines={2}>{row.title}</Text><Text style={{color:theme.muted}}>{formatShoppingPrice(asShoppingProduct(row))}</Text></View></Pressable>):<Text style={{color:theme.muted}}>{t('No shared products.')}</Text>:<>
+  {people.length?people.map(person=><Pressable key={person.id} accessibilityRole="button" onPress={()=>setFriend(person)} style={{paddingVertical:14,borderBottomWidth:.5,borderBottomColor:theme.line}}><Text style={{color:theme.ink}}>{person.name||t('Wantiss friend')}</Text></Pressable>):<Text style={{color:theme.muted}}>{t('No friends yet.')}</Text>}
+  {offset>0?<Pressable onPress={()=>setOffset(v=>Math.max(0,v-40))}><Text style={{color:theme.accent,paddingVertical:10}}>{t('Previous')}</Text></Pressable>:null}{more?<Pressable onPress={()=>setOffset(v=>v+40)}><Text style={{color:theme.accent,paddingVertical:10}}>{t('Next')}</Text></Pressable>:null}
  </>}</ScrollView></View></Modal>;
 }

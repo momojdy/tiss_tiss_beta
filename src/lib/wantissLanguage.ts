@@ -1,4 +1,4 @@
-import {useEffect,useSyncExternalStore} from 'react';
+import {useEffect,useRef,useSyncExternalStore} from 'react';
 import {AppState} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from './supabase';
@@ -76,4 +76,12 @@ export async function saveWantissLanguage(value:unknown,expectedOwner?:string):P
 export function useWantissLanguage(){
  const snapshot=useSyncExternalStore(subscribe,getSnapshot,getSnapshot);
  return {...snapshot,t:(source:string)=>translateMain(source,snapshot.locale)};
+}
+
+/** For server-localized catalogue reads, wait for the preference write to settle. */
+export function useConfirmedWantissLocale(){
+ const snapshot=useSyncExternalStore(subscribe,getSnapshot,getSnapshot);
+ const confirmed=useRef({owner:snapshot.owner,locale:snapshot.locale});
+ if(confirmed.current.owner!==snapshot.owner||snapshot.ready&&!snapshot.saving)confirmed.current={owner:snapshot.owner,locale:snapshot.locale};
+ return confirmed.current.locale;
 }
