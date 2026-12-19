@@ -193,9 +193,65 @@ test('tab layouts and the recent empty state are intentionally separate',()=>{
  const cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
  assert.match(cards,/all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86/);
  for(const part of ['CommerceResultCard','BrowseResultCard','ContentResultCard','search-shop-preview-strip','search-shop-metadata','SearchEmptyState'])assert.ok(cards.includes(part));
- assert.match(results,/recent:mode==='recent',sort:mode==='recent'\?'newest'/);assert.match(results,/filters.sort!==defaultTabFilters\(tab\).sort/);assert.match(results,/updateFilters\(defaultTabFilters\(tab\)\)/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='browse'\|\|mode==='recent'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+ assert.match(results,/recent:mode==='recent',sort:mode==='recent'\?'newest'/);assert.match(results,/filters.sort!==defaultTabFilters\(tab\).sort/);assert.match(results,/updateFilters\(defaultTabFilters\(tab\)\)/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='content'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
 });
 
+test('recent cards format authentic publication days compactly in all five locales',()=>{
+ const mod={exports:{}};
+ const src=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8');
+ new Function('require','module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(id=>id==='react'?React:id==='./homeConstants'?{F_INTER:'Inter',MAGENTA:'#BF008E'}:{},mod,mod.exports);
+ const date=mod.exports.searchArrivalDate;
+ const p={first_published_at:'2026-12-17T23:59:00Z',published_at:'2026-12-19T00:00:00Z'};
+ for(const [locale,label] of Object.entries({en:'12/17',fr:'17/12',ht:'17/12',es:'17/12','zh-Hans':'12/17'}))assert.equal(date(p,locale),label);
+ assert.equal(date({published_at:p.published_at}), '12/19');
+ for(const invalid of [undefined,'','2026-02-30','2026-12-17-invalid','not a date'])assert.equal(date({published_at:invalid}),undefined);
+ assert.match(src,/testID="search-recent-date"[^\n]+fontSize:10\.5,fontWeight:'400'/);
+});
+test('New arrivals and Browse have independently stacked Wantiss grids, selectable layouts and real product actions',()=>{
+ const mod={exports:{}},src=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8');
+ const modules={react:React,'react-native':{View:'View',Text:'Text',Pressable:'Pressable',ScrollView:'ScrollView'},'./homeConstants':{F_INTER:'Inter',MAGENTA:'#BF008E'},'../../../shared/appearance/mainStyles':{MAIN_DARK:palette},'../../../lib/generalCommerce':{generalMoney:(value,currency)=>currency+' '+(value/100).toFixed(2)},'../../../lib/marketSearch':{displayedComparison:p=>p.compare_at_minor??p.price_minor,MARKET_ATTRIBUTES:[]}};
+ new Function('require','module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(id=>modules[id]??{},mod,mod.exports);
+ const {SearchProductResults,marketSearchCopy}=mod.exports;
+ const products=Array.from({length:5},(_,i)=>({...product,id:'recent-'+i,first_published_at:'2026-12-17T00:00:00Z',is_new:true,compare_at_minor:null}));
+ const opened=[],props={products,marketId:'market',locale:'en',words:marketSearchCopy('en'),shops:false,tab:'recent',onProduct:p=>opened.push(p.id),onShop:p=>opened.push(p.business_id)};
+ for(const dark of [false,true]){
+  const grid=SearchProductResults({...props,dark,list:false});
+  assert.equal(grid.props.testID,'market-search-grid');
+  assert.equal(grid.props.style.flexDirection,'row');
+  const cols=grid.props.children;
+  assert.deepEqual(cols.map(col=>col.props.children.map(card=>card.props.product.id)),[['recent-0','recent-2','recent-4'],['recent-1','recent-3']]);
+  const component=cols[0].props.children[0],card=component.type(component.props);
+  assert.equal(card.props.style.flexDirection,'column');
+  const [photo,details]=card.props.children;
+  assert.equal(photo.props.style.width,'100%');
+  const dateBadge=photo.props.children[1];assert.equal(dateBadge.props.children.props.children,'12/17');
+  assert.equal(dateBadge.props.children.props.style.fontWeight,'400');
+  const title=details.props.children[0];assert.equal(title.props.children.props.style.fontWeight,'400');assert.equal(title.props.children.props.style.color,dark?palette.ink:'#29232A');title.props.onPress();
+  const shop=details.props.children.at(-1),shopLink=shop.type(shop.props);shopLink.props.onPress();
+  const list=SearchProductResults({...props,dark,list:true});
+  assert.equal(list.props.testID,'market-search-list');
+  const listCard=list.props.children[0];assert.equal(listCard.type(listCard.props).props.style.flexDirection,'row');
+ }
+ assert.deepEqual(opened,['recent-0',product.business_id,'recent-0',product.business_id]);
+ for(const dark of [false,true]){
+  for(const columns of [3,2]){
+   const grid=SearchProductResults({...props,dark,tab:'browse',list:true,browseColumns:columns});
+   assert.equal(grid.props.testID,'market-search-browse');assert.equal(grid.props.children.length,columns);
+   assert.deepEqual(grid.props.children.map(col=>col.props.children.map(card=>card.props.product.id)),columns===3?[['recent-0','recent-3'],['recent-1','recent-4'],['recent-2']]:[['recent-0','recent-2','recent-4'],['recent-1','recent-3']]);
+   const first=grid.props.children[0].props.children[0],card=first.type(first.props);
+   assert.equal(card.props.style.flexDirection,'column');
+   assert.equal(card.props.children[0].props.style.width,'100%');
+   const loading=mod.exports.SearchResultsLoading({dark,label:'Loading',tab:'browse',list:true,browseColumns:columns});
+   assert.equal(loading.props.children[0].props.children.length,columns);
+   const selected=[];
+   const toolbar=mod.exports.SearchFilterBar({filters:{sort:'relevance'},setFilters:()=>{},dark,words:props.words,list:false,tab:'browse',browseColumns:columns,onBrowseColumns:v=>selected.push(v),onLayout:()=>{},onFilter:()=>{},onSection:()=>{}});
+   const selector=toolbar.props.children[0].props.children[1];assert.equal(selector.props.testID,'search-browse-layout');
+   for(const option of selector.props.children){const n=Number(option.props.testID.at(-1));assert.equal(option.props.accessibilityState.selected,n===columns);option.props.onPress();}
+   assert.deepEqual(selected,[2,3]);
+  }
+ }
+
+});
 test('v5 applies price and variant filters before pagination with the same visible catalogue and currency',()=>{
  const sql=fs.readFileSync('supabase/migrations/20261219032718_wantiss_market_search_v5.sql','utf8');
  assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);

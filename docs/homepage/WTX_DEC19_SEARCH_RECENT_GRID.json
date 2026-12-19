@@ -1,0 +1,57 @@
+{
+  "scope": "Owner-requested New arrivals and Browse grid layouts, localized date and column selection, exact reversible search-host edits. No homepage source edits.",
+  "reviewedMain": "0863ed0eb72cd178b83accab3014d3ac87706c34",
+  "files": {
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "2d46edafcaaff59b8048d3a7ecebb7f291ceca9d",
+      "after": "45263a3b30eab04189adff62b9c15aafde926a55",
+      "reverseEdits": [
+        [
+          2307,
+          228,
+          "export type SearchResultsPreferences={kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};\n"
+        ],
+        [
+          3348,
+          60,
+          "const defaultList=(mode:MarketSearchTab)=>mode==='browse'||mode==='recent'||mode==='content';\n"
+        ],
+        [
+          4920,
+          271,
+          "  const [list,setList]=useState(preferences?.list??defaultList(preferences?.tab??'all')),[filterPanel,setFilterPanel]=useState<FilterSection>();\n"
+        ],
+        [
+          6837,
+          454,
+          "  useEffect(()=>{registerBack?.(()=>{if(filterPanel){setFilterPanel(undefined);return true;}if(panel==='results')return false;if(panel==='saved')onPreferencesChange?.({kind,tab,filters,list,guideMode,refinement,guideJourney,savedOpen:false});setPanel('results');return true;});return()=>registerBack?.(undefined);},[panel,filterPanel,registerBack,kind,tab,filters,list,guideMode,refinement,guideJourney,onPreferencesChange]);\n"
+        ],
+        [
+          17874,
+          196,
+          "  const savePreferences=(next:Partial<SearchResultsPreferences>)=>onPreferencesChange?.({kind,tab,filters,list,guideMode,refinement,guideJourney,savedOpen:panel==='saved',...next});\n"
+        ],
+        [
+          19121,
+          92,
+          "    const nextList=layouts.current[nextTab]??defaultList(nextTab);\n"
+        ],
+        [
+          22166,
+          631,
+          "      {generalEnabled?<SearchFilterBar {...{filters,dark,words,list}} allowLayout={!guideJourney&&tab!=='shops'&&tab!=='content'} tab={tab} guide={guideJourney} setFilters={updateFilters} onLayout={()=>{setFilterPanel(undefined);setList(!list);layouts.current[tab]=!list;savePreferences({list:!list});}} facets={facetProps.facets} colors={facetProps.colors} categories={facetProps.categories} open={filterPanel} onSection={toggleSection} onFilter={()=>setFilterPanel('all')}/>:null}\n"
+        ],
+        [
+          29030,
+          273,
+          "        {generalLoading&&marketId&&!offline?<SearchResultsLoading dark={dark} label={g.loading} tab={tab} list={list}/>:!showGeneral&&serviceLoading&&marketId&&!offline?<ActivityIndicator color={tint} size=\"small\" style={{padding:12}}/>:null}\n"
+        ],
+        [
+          30088,
+          415,
+          "        {marketId&&showGeneral?<SearchProductResults products={generalResult.rows} marketId={marketId} dark={dark} words={words} list={list} tab={tab} content={generalResult.content} metadata={generalResult.metadata} shops={kind==='merchant'} shopExamples={shopExamples?.key===key?shopExamples.rows:undefined} onProduct={openProduct} onShop={onOpenGeneralShop}/>:null}\n"
+        ]
+      ]
+    }
+  }
+}

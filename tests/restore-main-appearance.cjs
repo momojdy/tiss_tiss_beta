@@ -48,7 +48,14 @@ const generalShoppingPolish=JSON.parse(fs.readFileSync(path.join(root,'docs/home
 const homeSearchEntry=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_HOME_SEARCH_ENTRY.json'),'utf8'));
 const generalFavsLive=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_GENERAL_FAVS_LIVE.json'),'utf8'));
 const reconciledSearchFavs=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_FAVS_RECONCILED.json'),'utf8'));
+const recentSearchGrid=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_RECENT_GRID.json'),'utf8'));
+const committedLiveIntegration=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
+function restoreSearchRecentGrid(file,source){
+ source=reverseEdits(file,source,recentSearchGrid.files[file],'Owner-authorized New arrivals grid');
+ return reverseEdits(file,source,committedLiveIntegration.files[file],'Pre-existing committed General live integration');
+}
 function restoreConsumerCopy(file,source){
+ source=restoreSearchRecentGrid(file,source);
  source=reverseEdits(file,source,reconciledSearchFavs.files[file],'Owner-authorized search and Favs integration reconciliation');
  source=reverseEdits(file,source,homeSearchEntry.verifiedFilterFlow?.[file],'Authorized search toolbar, result tabs and catalogue filters');
  source=reverseEdits(file,source,reviewedDecember17.verifiedManagedMembershipAndWardrobe[file],'Verified membership and wardrobe presentation copy');
@@ -134,4 +141,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

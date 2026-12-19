@@ -1,0 +1,152 @@
+{
+  "scope": "Reconcile exact, independently committed General live integration source already present on main; this New arrivals change does not modify the homepage or any of these other live integration sources. Prior historical hashes remain enforced.",
+  "reviewedMain": "0863ed0eb72cd178b83accab3014d3ac87706c34",
+  "precedingMain": "157bde7611a151a2b24c2eecfcf5c02a85a545ba",
+  "files": {
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "f1d1d5e4b4453fdaa4fad6fdda64b8695a322cbd",
+      "after": "2d46edafcaaff59b8048d3a7ecebb7f291ceca9d",
+      "reverseEdits": [
+        [
+          0,
+          85,
+          ""
+        ],
+        [
+          2516,
+          754,
+          "type Props={onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};\n"
+        ],
+        [
+          3682,
+          329,
+          "export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart,onMenuOrders,preferences,onPreferencesChange,owner,onPhoto,onSearch,registerBack,onGuideChange,guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral,onOpenGeneralShop}:Props){\n"
+        ],
+        [
+          32476,
+          638,
+          "      {panel==='menu'?<View style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0006',justifyContent:'flex-end'}}>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "d2765156cbbca58f829d240fe5844988b8e01ede",
+      "after": "6b55f768d6248a8b6b4dc2f853ba19b1ce1b0906",
+      "reverseEdits": [
+        [
+          3534,
+          85,
+          ""
+        ],
+        [
+          25263,
+          438,
+          "      <GeneralFollowingFeed ref={liveFollowingRef} active={liveFollowingActive} marketId={marketId} ownerId={addressBookOwner} offline={offline} revision={liveFollowingRevision} onDepthChange={setLiveFollowingDeep} onRequest={request=>openGeneral(request)} onExplore={()=>onChannelPress('forYou')} onChooseMarket={()=>setMarketEntryOpen(true)}/>\n"
+        ],
+        [
+          28789,
+          942,
+          "       offline={offline} scope={scope} onMenuHome={()=>{closeSearchFlow();returnToMain();}} onMenuMessages={onMessagesPress?()=>{closeSearchFlow();onMessagesPress();}:undefined} onMenuMe={onMePress?()=>{closeSearchFlow();onMePress();}:undefined} onMenuCart={openGeneralCart?()=>{closeSearchFlow();clearTimeout(searchTransition.current);searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneralCart();},Platform.OS==='ios'?400:100);}:undefined} onMenuOrders={addressBookOwner&&!offline?()=>{closeSearchFlow();clearTimeout(searchTransition.current);searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneral({kind:'orders'});},Platform.OS==='ios'?400:100);}:undefined} onClose={closeSearch} onEditSearch={editSearch} onOpen={searchGoodies} onOpenStayz={searchStayz}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
+      "before": "f244977779904f8a3f585def2803cd907890b52b",
+      "after": "4636fd1af17240cdc03e91714f04c4cb95eca616",
+      "reverseEdits": [
+        [
+          3858,
+          29,
+          ""
+        ],
+        [
+          27805,
+          411,
+          "            <SmallAction icon=\"save\" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />\n"
+        ],
+        [
+          31690,
+          368,
+          "              {imageCount>1?<Pressable testID=\"preview-product-motion\" accessibilityRole=\"button\" accessibilityLabel=\"Open motion photo preview\" onPress={()=>setSheet('motion')} style={styles.galleryCounter}><Ionicons name=\"play-outline\" size={14} color=\"#fff\"/><Copy style={styles.galleryCounterText}>Preview</Copy></Pressable>:null}\n"
+        ],
+        [
+          60109,
+          411,
+          "            <SmallAction icon=\"save\" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": {
+      "before": "8da89eeeeead1249922b45aa1234582c3669fd07",
+      "after": "675c56af0c112fa7d26ecc7af2881b734a5b4ecd",
+      "reverseEdits": [
+        [
+          27943,
+          145,
+          "      {catalogue?<><Pressable accessibilityRole=\"button\" testID=\"preview-purchase-vouchers\" onPress={()=>setPage('vouchers')} style={s.sectionRow}><Copy style={s.section}>Vouchers</Copy><View style={s.inline}><Copy style={s.accent}>Select vouchers</Copy><Icon name=\"next\" size={15}/></View></Pressable><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{canSave?money(before):'\u2014'}</Copy></View>\n"
+        ],
+        [
+          29254,
+          254,
+          "       {!cartOnly?<><Pressable accessibilityRole=\"button\" accessibilityLabel={note?'Edit note to merchant: '+note:'Note to merchant'} testID=\"preview-purchase-note\" onPress={openRemarks} style={({pressed})=>[s.notesLink,pressed&&s.pressed]}>\n"
+        ],
+        [
+          29834,
+          26,
+          "       </Pressable>\n"
+        ],
+        [
+          31171,
+          22,
+          ""
+        ],
+        [
+          32562,
+          17,
+          ""
+        ],
+        [
+          32961,
+          806,
+          "     <View style={s.footer}>{checkoutUnavailable?<Copy style={s.footerNote}>Order review is temporarily unavailable. No order has been placed.</Copy>:null}{catalogue&&notice?<Copy style={s.notice}>{notice}</Copy>:null}<Button testID=\"preview-purchase-continue\" label={checkoutUnavailable?'Checkout unavailable':saving?'Saving\u2026':catalogue?.purchaseReview?'Review order':catalogue?.editing?'Save changes':cartOnly?'Add to cart':payment==='friend'?'Ask a friend \u00b7 '+money(totalCents):'Pay now \u00b7 '+money(totalCents)} disabled={checkoutUnavailable||quoting||quantity===0||!!catalogue&&(!canSave||saving)||(!catalogue&&!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>{catalogue?'Payment is unavailable. Review your order without paying.':'Ordering and payment are unavailable.'}</Copy>}</View>\n"
+        ],
+        [
+          37097,
+          293,
+          "      <View testID=\"preview-purchase-notes-warning\" style={s.notesWarning}><Icon name=\"info\" size={14} color={colors.muted}/><Copy style={[s.hint,s.grow]}>{catalogue?'Your note is stored in this review only. It is not sent to the merchant until ordering is supported.':'Requests outside your order aren\u2019t guaranteed, but the merchant will do their best to accommodate them.'}</Copy></View>\n"
+        ],
+        [
+          39202,
+          384,
+          "    {page==='vouchers'&&catalogue?<><View style={s.body}><Copy style={s.hint}>Voucher redemption is not available for this review. No voucher or discount has been applied.</Copy></View><View style={s.footer}><Button label=\"Done\" onPress={()=>setPage('main')}/></View></>:page==='vouchers'?<><ScrollView style={s.grow} contentContainerStyle={s.body}><VoucherChoices groups={voucherGroups} value={voucherDraft} onChange={setVoucherDraft}/></ScrollView><View style={s.footer}><Button testID=\"preview-purchase-vouchers-confirm\" label=\"Confirm\" onPress={()=>{onVoucherChoice(voucherDraft);setQuoting(true);setPage('main');}}/></View></>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": {
+      "before": "65f5baf17bee66e745a862de4df4d28b3e044ab2",
+      "after": "160e777ab44a598902be386d2dc9c6d888dcc2b5",
+      "reverseEdits": [
+        [
+          2405,
+          42,
+          ""
+        ],
+        [
+          29355,
+          466,
+          "      <ShopIcon name=\"more-horizontal\" label=\"Shop menu\" onPress={() => setMenu(true)} testID=\"preview-store-menu\"/>\n"
+        ],
+        [
+          30557,
+          492,
+          "          {catalogue?<Text style={s.meta}>No shop ratings yet</Text>:<View style={s.ratingLine}><Feather name=\"star\" size={11} color={colors.accent}/><Text style={s.rating}>{items.length ? (items.reduce((sum, item) => sum + item.product.rating, 0) / items.length).toFixed(1) : '\u2014'}</Text><Text numberOfLines={1} style={s.meta}>\u00b7 {credibility.followers.toLocaleString('en-PH')} followers</Text></View>}\n        </View>{!compact ? follow : null}\n"
+        ],
+        [
+          44850,
+          147,
+          "    {menu ? <View style={s.overlay} accessibilityViewIsModal testID=\"preview-store-menu-sheet\">\n"
+        ]
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),ts=require('typescript');
 const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
-const {restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist}=require('./restore-main-appearance.cjs');
+const {restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist}=require('./restore-main-appearance.cjs');
 function gitBlob(file,restore=restoreProtectedSurface){
  const current=fs.readFileSync(path.join(root,file),'utf8');
  const bytes=Buffer.from(restore(file,current));
@@ -23,9 +23,28 @@ test('Dec 19 authorized reconciliation retains original source hashes and reject
  ].sort());
  for(const [file,entry] of Object.entries(record.files)){
   const current=fs.readFileSync(path.join(root,file),'utf8');
-  assert.equal(gitBlob(file,(_file,source)=>source),entry.after);
+  assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.after);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized search and Favs integration reconciliation/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:search and Favs integration reconciliation|New arrivals grid)|Pre-existing committed General live integration/);
+ }
+});
+test('New arrivals grid authorization preserves the preceding exact search host and rejects other edits',()=>{
+ const record=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_RECENT_GRID.json'),'utf8'));
+ const file='src/screens/Main/home/HomeSearchResults.tsx',entry=record.files[file],current=fs.readFileSync(path.join(root,file),'utf8');
+ assert.deepEqual(Object.keys(record.files),[file]);
+ assert.equal(gitBlob(file,(_file,source)=>source),entry.after);
+ assert.equal(gitBlob(file,restoreSearchRecentGrid),JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8')).files[file].before);
+ assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
+ assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid/);
+});
+test('preceding independently committed General live integration restores exact historical source',()=>{
+ const record=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
+ assert.equal(Object.keys(record.files).length,5);
+ for(const [file,entry] of Object.entries(record.files)){
+  const current=fs.readFileSync(path.join(root,file),'utf8');
+  assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.before);
+  assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Pre-existing committed General live integration/);
  }
 });
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
