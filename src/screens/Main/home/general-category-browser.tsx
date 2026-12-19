@@ -10,9 +10,11 @@ import {MAGENTA} from './homeConstants';
 import {useGeneralCategoryArt} from '../../../lib/generalCategoryArt';
 
 const copy={
- en:{title:'Categories',search:'Search categories',all:'See all',empty:'No categories found.',retry:'Retry',error:'Categories could not load.',back:'Back',cart:'Cart',more:'Next',previous:'Previous',artError:'Images could not load.'},
- fr:{title:'Catégories',search:'Rechercher une catégorie',all:'Tout voir',empty:'Aucune catégorie trouvée.',retry:'Réessayer',error:'Impossible de charger les catégories.',back:'Retour',cart:'Panier',more:'Suivant',previous:'Précédent',artError:'Impossible de charger les images.'},
- ht:{title:'Kategori',search:'Chèche kategori',all:'Wè tout',empty:'Pa gen kategori.',retry:'Eseye ankò',error:'Kategori yo pa t chaje.',back:'Retounen',cart:'Panye',more:'Pwochen',previous:'Anvan',artError:'Imaj yo pa t chaje.'},
+ en:{clear:'Clear search',title:'Categories',search:'Search categories',all:'See all',empty:'No categories found.',retry:'Retry',error:'Categories could not load.',back:'Back',cart:'Cart',more:'Next',previous:'Previous',artError:'Images could not load.'},
+ fr:{clear:'Effacer la recherche',title:'Catégories',search:'Rechercher une catégorie',all:'Tout voir',empty:'Aucune catégorie trouvée.',retry:'Réessayer',error:'Impossible de charger les catégories.',back:'Retour',cart:'Panier',more:'Suivant',previous:'Précédent',artError:'Impossible de charger les images.'},
+ ht:{clear:'Efase rechèch la',title:'Kategori',search:'Chèche kategori',all:'Wè tout',empty:'Pa gen kategori.',retry:'Eseye ankò',error:'Kategori yo pa t chaje.',back:'Retounen',cart:'Panye',more:'Pwochen',previous:'Anvan',artError:'Imaj yo pa t chaje.'},
+ es:{clear:'Borrar búsqueda',title:'Categorías',search:'Buscar categorías',all:'Ver todo',empty:'No se encontraron categorías.',retry:'Reintentar',error:'No se pudieron cargar las categorías.',back:'Atrás',cart:'Carrito',more:'Siguiente',previous:'Anterior',artError:'No se pudieron cargar las imágenes.'},
+ 'zh-Hans':{clear:'清空搜索',title:'分类',search:'搜索分类',all:'查看全部',empty:'未找到分类。',retry:'重试',error:'无法加载分类。',back:'返回',cart:'购物车',more:'下一页',previous:'上一页',artError:'无法加载图片。'},
 };
 function Artwork({uri,color}:{uri?:string;color:string}){
  const [failed,setFailed]=useState<string>();
@@ -30,7 +32,7 @@ function TileImage({node,marketId,uri,color}:{node:GeneralCategory;marketId:stri
  return node.is_leaf&&node.cover_product_id?<Cover marketId={marketId} id={node.cover_product_id} color={color}/>:<Artwork uri={uri} color={color}/>;
 }
 export function GeneralCategoryBrowser({marketId,ownerId,dark,onBack,onCart,onResults}:{marketId:string;ownerId:string;dark:boolean;onBack:()=>void;onCart?:()=>void;onResults:(node:GeneralCategory)=>void}){
- const data=useGeneralCategories(marketId,ownerId),{locale}=useWantissLanguage(),c=copy[locale as keyof typeof copy]??copy.en;
+ const data=useGeneralCategories(marketId,ownerId),{locale}=useWantissLanguage(),c=copy[locale];
  const ink=dark?'#fff':'#242424',mut=dark?'#aaa':'#777',surface=dark?'#1c1c1c':'#fff',rail=dark?'#282828':'#f5f5f5',line=dark?'#393939':'#e8e8e8';
  const [rootId,setRootId]=useState<string>(),[nodeId,setNodeId]=useState<string>(),[query,setQuery]=useState(''),[searchPage,setSearchPage]=useState(0);
  const roots=data.index.children.get(null)??[],root=roots.find(n=>n.id===rootId)??roots[0];
@@ -59,7 +61,7 @@ export function GeneralCategoryBrowser({marketId,ownerId,dark,onBack,onCart,onRe
   <View style={{marginHorizontal:12,marginVertical:6,flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,backgroundColor:rail,borderRadius:18,minHeight:38}}>
    <MaterialCommunityIcons name="magnify" size={20} color={mut}/>
    <TextInput value={query} onChangeText={updateQuery} placeholder={c.search} placeholderTextColor={mut} accessibilityLabel={c.search} autoCorrect={false} style={{flex:1,color:ink,fontSize:13}}/>
-   {query?<Pressable onPress={()=>updateQuery('')} accessibilityLabel="Clear" accessibilityRole="button"><MaterialCommunityIcons name="close" size={18} color={mut}/></Pressable>:null}
+   {query?<Pressable onPress={()=>updateQuery('')} accessibilityLabel={c.clear} accessibilityRole="button"><MaterialCommunityIcons name="close" size={18} color={mut}/></Pressable>:null}
   </View>
   {data.loading&&!data.rows?<ActivityIndicator style={{margin:24}} color={MAGENTA}/>:null}
   {data.error?<Pressable accessibilityRole="button" onPress={data.retry} style={{padding:12}}><Text style={{color:MAGENTA}}>{c.error} {c.retry}</Text></Pressable>:null}

@@ -2050,3 +2050,6 @@ Queries of more than eight tokens are treated as one contiguous phrase in Genera
 
 ### Buyer Me page localization
 The six Me cards, compact feed heading, membership tier and account actions follow the saved Wantiss language. Me-specific copy distinguishes browsing history, shipment states and rewards. Account fields still accept published text. Personal names and live timer values are preserved. The price, savings and promotion data sources are unchanged. Run `node --experimental-strip-types --test tests/me-copy.test.mjs` for five-language label and binding checks. These checks passed locally. Native layout and authenticated device switching still require verification.
+
+### Category browser and Me checks
+Spanish and Simplified Chinese category controls now have full copy alongside English, Haitian Creole and French, including clear-search accessibility. The admin translation review RPC includes active taxonomy labels in display and search while retaining its permission check. Production readback confirmed the function and denied anonymous execution. The Me row regression harness now loads the real language helper for all five languages. Local syntax and Me copy tests passed. CI covers rendering with the repository TypeScript dependency.

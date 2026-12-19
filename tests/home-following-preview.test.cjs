@@ -351,6 +351,14 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
  const dep={'react':react,'react-native':native,'react-native-svg':{__esModule:true,default:'Svg',Path:'Path',Circle:'Circle',G:'G',Rect:'Rect'},'@expo/vector-icons':{Ionicons:'Ionicons'}};
  let dark=false;dep['../../shared/appearance/useAppearance']={useMainAppearance:()=>({dark})};dep['../../shared/appearance/mainStyles']={MAIN_DARK:{ink:'#F5EFF6'},useMainStyles:styles=>styles};
  const loadRow=name=>{const mod={exports:{}};new Function('require','module','exports',compile(read(name)))(request=>{assert.ok(request in dep,request);return dep[request];},mod,mod.exports);return mod.exports;};
+ let locale='en';
+ dep['../../lib/wantissLanguage']={useWantissLanguage:()=>({locale,t:label=>label})};
+ for(const file of ['meCopy','useMeCopy']){
+  const mod={exports:{}};
+  const source=fs.readFileSync(path.join(root,dir+file+'.ts'),'utf8');
+  new Function('require','module','exports',compile(source))(request=>{assert.ok(request in dep,request);return dep[request];},mod,mod.exports);
+  dep['./'+file]=mod.exports;
+ }
  dep['./MeActionIcon']=loadRow('MeActionIcon');
  const glyph=dep['./MeActionIcon'].MeActionIcon;
  const specs=[
@@ -375,6 +383,16 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
    paths.add(JSON.stringify(geometry.map(n=>n.props)));
   });
   assert.deepEqual(calls,items.map(([,name])=>name));
+  for(locale of ['fr','ht','es','zh-Hans']){
+   const changed=nodes(loadRow(component).default(props)).filter(n=>n.type==='Pressable'&&nodes(n).some(child=>child.type===glyph));
+   assert.equal(changed.length,items.length);
+   changed.forEach((button,index)=>{
+    const expected=dep['./meCopy'].translateMe(items[index][0],locale);
+    assert.notEqual(expected,items[index][0]);
+    assert.ok(nodes(button).find(n=>n.type==='Text').children.includes(expected));
+   });
+  }
+  locale='en';
   const record=manifest.meActionIconCorrection.files.find(x=>x.path===dir+component+'.tsx');
   const style=historical(dir+component+'.tsx').split('const styles=')[1];
   const fingerprint=source=>{let h=0xcbf29ce484222325n;for(let i=0;i<source.length;i++){h^=BigInt(source.charCodeAt(i));h=BigInt.asUintN(64,h*0x100000001b3n);}return h.toString(16).padStart(16,'0');};
