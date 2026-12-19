@@ -53,6 +53,10 @@ npx eas-cli@28.5.0 build:view BUILD_UUID
 
 The pre-install hook checks the backend URL, public key format, application ID, Firebase package and location configuration. It cannot validate provider permissions. Wait for **FINISHED**, verify the commit, Android package, preview channel, runtime and APK artifact. Check the downloaded APK with `apksigner verify --print-certs app.apk` against the trusted certificate. Open the private build installation link on Android, temporarily allow the download source to install apps and revoke that permission afterward. Check cold launch in airplane mode, then online sign-in, maps, camera, push and active-delivery location permissions on a device. Network features still need connectivity.
 
+### Verify a completed APK
+
+Run [Verify Android preview APK](.github/workflows/verify-android-apk.yml) on main with the EAS build UUID and the full Git commit SHA from the APK request. It can wait for an existing build and never requests a new one. The runner checks project, build, commit, preview channel, release package, embedded bundle and runtime. It uses Android Build Tools to verify the signature against the original customer certificate SHA-256 recorded by the Expo preflight. It does not publish the download URL or upload the APK as a GitHub artifact. After a successful check, use Install on the matching Expo build page. The workflow does not test an actual device.
+
 ### Enable, monitor and recover OTA
 
 After installation, set the [Actions repository variable](https://github.com/momojdy/tiss_tiss_beta/settings/variables/actions) `WANTISS_PREVIEW_BUILD_ID` to that installed EAS build UUID. Leave it unset to pause publishing. GitHub cannot see which APK is on the phone.

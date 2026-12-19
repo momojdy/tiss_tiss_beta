@@ -1,0 +1,86 @@
+name: Verify Android preview APK
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Existing EAS preview build UUID
+        type: string
+        required: true
+      commit:
+        description: Full main commit SHA used by this build
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'momojdy/tiss_tiss_beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - run: npm install --global eas-cli@28.5.0
+      - name: Verify existing preview metadata and retrieve APK
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_ID: ${{ inputs.build_id }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$BUILD_ID" =~ ^[0-9a-f-]{36}$ && "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$COMMIT" HEAD
+          cd "$RUNNER_TEMP"
+          trap 'rm -f build.json' EXIT
+          for attempt in {1..35}; do
+            (cd "$GITHUB_WORKSPACE" && eas build:view "$BUILD_ID" --json) > build.json
+            jq -e --arg id "$BUILD_ID" --arg commit "$COMMIT" '
+              .id == $id and .gitCommitHash == $commit and
+              .app.id == "277b862a-4581-4c6b-91b8-a7da40ced36e" and
+              .appIdentifier == "com.wantiss.app" and .platform == "ANDROID" and
+              .distribution == "INTERNAL" and .buildProfile == "preview" and
+              .updateChannel.name == "preview" and (.runtime.version | test("^[a-f0-9]{40}$"))
+            ' build.json >/dev/null
+            status=$(jq -r .status build.json)
+            echo "EAS status $status"
+            case "$status" in
+              FINISHED) break ;;
+              NEW|IN_QUEUE|IN_PROGRESS) sleep 30 ;;
+              *) exit 1 ;;
+            esac
+          done
+          [[ "$status" == FINISHED ]]
+          jq -r .runtime.version build.json > runtime.txt
+          url=$(jq -er '.artifacts.applicationArchiveUrl // .artifacts.buildUrl' build.json)
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 "$url" -o preview.apk
+      - name: Verify signature, customer certificate, package and embedded update
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          trap 'rm -f preview.apk runtime.txt' EXIT
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1 | xargs dirname)
+          signer=$("$tools/apksigner" verify --verbose --print-certs preview.apk)
+          digest=$(grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' <<< "$signer" | awk '{print $NF}')
+          [[ "$digest" == a98e512e64e4bbea9761cd05294583189a47550ef1d2d41c704cbd67af2347a5 ]]
+          echo "Verified customer certificate SHA-256 $digest"
+          "$tools/aapt2" dump badging preview.apk > badging.txt
+          grep "^package: name='com.wantiss.app'" badging.txt
+          grep -E '^(sdkVersion|targetSdkVersion|native-code):' badging.txt
+          if grep -q '^application-debuggable' badging.txt; then exit 1; fi
+          "$tools/aapt2" dump resources preview.apk > resources.txt
+          grep -F "$(cat runtime.txt)" resources.txt >/dev/null
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml preview.apk > manifest.txt
+          grep -F 'https://u.expo.dev/277b862a-4581-4c6b-91b8-a7da40ced36e' manifest.txt >/dev/null
+          grep -F 'expo-channel-name' manifest.txt | grep -F preview >/dev/null
+          unzip -Z1 preview.apk | grep -Fx assets/index.android.bundle
+          sha256sum preview.apk
