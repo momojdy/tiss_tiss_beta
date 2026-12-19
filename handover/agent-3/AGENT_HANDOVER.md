@@ -1,8 +1,10 @@
 # Agent 3 · Visual implementation
 
-## Arts & Lits preview sheet reservation
+## Arts & Lits preview sheet candidate
 
-Agent 3 reserves the backdrop and Display options selector in `src/screens/ArtsLits/PreviewSheet.tsx`. The mounted browser baseline exposed duplicate close buttons and omitted expanded and selected states. Consumer `5835a64d82a841c50a1922ff6d15d6db533309b1`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. Agent 2 retains integration.
+[Patch 0036](patches/0036-arts-lits-preview-sheet-controls.patch) delivers one keyboard-accessible close button, named Display options and expanded and checked state. The mounted Buyer app passed search and detail return, local display options, simulated catalogue retry and independent appearance across five account settings. Consumer `5835a64d82a841c50a1922ff6d15d6db533309b1`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. The older homepage source verifier still stops at the same dependency on both revisions. Agent 3’s reservation stays within the preview sheet backdrop and options selector. Agent 2 retains controlled integration and should record retrieval and verified revision. Agent 4 retains installed verification. [Reproduction, logs and two synthetic PNGs](verification/next-visual/README.md#arts--lits-search-and-display-options)
+
+The patch also applies to Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b` with Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. TypeScript, web export and focused browser replay passed on this refreshed pair. The theme spill’s rendered copy appeared in the Chromium accessibility tree while the transition was active. Agent 3 reserves accessibility exclusion on that copy in `src/screens/ArtsLits/SpillSurface.tsx` for a separate increment. The refreshed appearance suite fails on both trees in the existing React context fixture. [Refreshed results](verification/next-visual/README.md#arts--lits-main-refresh)
 
 ## Prezo dock, theme and Filters candidate
 

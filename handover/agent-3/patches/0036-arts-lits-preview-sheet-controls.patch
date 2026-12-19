@@ -1,0 +1,33 @@
+diff --git a/src/screens/ArtsLits/PreviewSheet.tsx b/src/screens/ArtsLits/PreviewSheet.tsx
+index 8c34b1f..43b228c 100644
+--- a/src/screens/ArtsLits/PreviewSheet.tsx
++++ b/src/screens/ArtsLits/PreviewSheet.tsx
+@@ -24,3 +24,22 @@ export default function PreviewSheet(props:Props){const {p,width,stack,open,clos
+   const detail=(asset:string,label:string,book=false)=><Photo p={p} asset={asset} label={label} fit="contain" style={{width:book?115:230,maxWidth:'100%',aspectRatio:artworkAspectRatio(asset)??(book?0.67:0.8),alignSelf:'center',marginVertical:12}}/>;
+-  function options<T extends string>(label:string,items:readonly (readonly [T,string])[],value:T,onChange:(v:T)=>void){return <View style={{marginTop:14}}><Body p={p} style={{fontWeight:'600',marginBottom:6}}>{label}</Body><Pressable accessibilityRole="button" accessibilityState={{expanded:expanded===label}} onPress={()=>setExpanded(v=>v===label?null:label)} style={{minHeight:44,padding:10,borderWidth:1,borderColor:p.line,backgroundColor:p.panel,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Body p={p}>{items.find(x=>x[0]===value)?.[1]??value}</Body><Icon name="chevron" color={p.ink} size={14}/></Pressable>{expanded===label&&<View style={{borderWidth:1,borderTopWidth:0,borderColor:p.line}}>{items.map(([k,v])=><Pressable key={k} accessibilityRole="radio" accessibilityState={{checked:k===value}} onPress={()=>{onChange(k);setExpanded(null)}} style={{minHeight:44,padding:10,justifyContent:'center',backgroundColor:k===value?p.panel:p.paper}}><Body p={p} style={{color:k===value?p.teal:p.ink}}>{v}</Body></Pressable>)}</View>}</View>;}
++  function options<T extends string>(label:string,items:readonly (readonly [T,string])[],value:T,onChange:(v:T)=>void){
++    const isOpen=expanded===label;
++    const selectedLabel=items.find(x=>x[0]===value)?.[1]??value;
++    return <View style={{marginTop:14}}>
++      <Body p={p} style={{fontWeight:'600',marginBottom:6}}>{label}</Body>
++      <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${selectedLabel}`}
++        accessibilityState={{expanded:isOpen}} aria-expanded={isOpen}
++        onPress={()=>setExpanded(v=>v===label?null:label)}
++        style={{minHeight:44,padding:10,borderWidth:1,borderColor:p.line,backgroundColor:p.panel,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
++        <Body p={p}>{selectedLabel}</Body><Icon name="chevron" color={p.ink} size={14}/>
++      </Pressable>
++      {isOpen&&<View accessibilityRole="radiogroup" accessibilityLabel={label} style={{borderWidth:1,borderTopWidth:0,borderColor:p.line}}>
++        {items.map(([k,v])=><Pressable key={k} accessibilityRole="radio" accessibilityState={{checked:k===value}} aria-checked={k===value}
++          onPress={()=>{onChange(k);setExpanded(null)}}
++          style={{minHeight:44,padding:10,justifyContent:'center',backgroundColor:k===value?p.panel:p.paper}}>
++          <Body p={p} style={{color:k===value?p.teal:p.ink}}>{v}</Body>
++        </Pressable>)}
++      </View>}
++    </View>;
++  }
+   function content(){if(!name)return null;
+@@ -62,3 +81,3 @@ export default function PreviewSheet(props:Props){const {p,width,stack,open,clos
+     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:'#0006',justifyContent:'flex-end',alignItems:'center'}}>
+-      <Pressable accessibilityRole="button" accessibilityLabel="Close detail" style={{flex:1,width:'100%'}} onPress={close}/>
++      <Pressable accessible={false} focusable={false} aria-hidden importantForAccessibility="no" style={{flex:1,width:'100%'}} onPress={close}/>
+       <View testID="arts-lits-detail-panel" accessibilityViewIsModal collapsable={false} onLayout={e=>{setPanelHeight(e.nativeEvent.layout.height);}} style={{width,maxHeight:'85%',backgroundColor:p.paper,borderTopWidth:3,borderTopColor:headerP.teal,paddingHorizontal:22,paddingTop:16,paddingBottom:25+insets.bottom}}>

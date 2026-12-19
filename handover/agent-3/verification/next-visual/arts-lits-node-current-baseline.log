@@ -1,0 +1,44 @@
+✔ 4.24 generic hook checks server before opening; rapid second tap ignored; a subsequent request is fresh (4.435748ms)
+✔ 4.24 registry denial, malformed result and transport error never open a route (1.794834ms)
+✔ 4.24 absent scope or offline never reaches the RPC; original home can open in both builds without release grants (0.99923ms)
+✔ 4.24 close, owner/scope change, offline, and unmount abort even non-cooperative requests without stale navigation or timer (2.17242ms)
+✔ 4.24 hard deadline and token replacement deny without opening; retry may recover (0.807111ms)
+✔ 4.24 existing vendor catalogue remains distinct from the consumer registry, no approval mapping invented (3.195516ms)
+✔ all 18 Phase 4 packages use exact canonical IDs and existing CMS slugs (2.529386ms)
+✔ each shortcut keeps the existing build boundary; no callback means visible unavailable explanation (1.207131ms)
+✔ missing destinations cannot be enabled by an injected callback; Goodies, More and unknown values stay outside scope (0.389765ms)
+✔ synchronous host error produces unavailable explanation instead of crashing Home (0.340792ms)
+✔ notice has shared CMS copy and does not grant a release (0.843697ms)
+✔ Main changes alone preserve every feature preference; no system mode (1.711088ms)
+✔ Apply to all is a one-time broadcast, then independent overrides win (1.164698ms)
+✔ Legacy choices remain independent until broadcast; malformed storage falls back safely (0.603005ms)
+✔ Local writes persist in order, restart, and a stale read cannot overwrite a tap (1.09253ms)
+✔ Failed persistence does not pretend a preference was saved (0.675514ms)
+✖ Main commerce surfaces switch together without touching feature choices or light design (77.941047ms)
+✔ Main Settings uses the existing Wantiss quick menu and local appearance control (1.174092ms)
+✔ Main quick menu toggles persisted Main only, including queued taps and restart (0.513551ms)
+✔ Main menu handles appearance directly, instead of handing it to sample or chat routes (0.989956ms)
+✔ two feature toggles from the same render apply in order and preserve Main and other features (7.932575ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 20
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 559.379603
+
+✖ failing tests:
+
+test at tests/manual-appearance.test.cjs:38:1
+✖ Main commerce surfaces switch together without touching feature choices or light design (77.941047ms)
+  TypeError [Error]: (0 , react_1.createContext) is not a function
+      at eval (eval at loadStyle (tests/manual-appearance.test.cjs:39:52), <anonymous>:53:66)
+      at loadStyle (tests/manual-appearance.test.cjs:39:274)
+      at TestContext.<anonymous> (tests/manual-appearance.test.cjs:42:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

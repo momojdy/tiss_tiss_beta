@@ -1,0 +1,30 @@
+
+verify-native-v8.cjs
+V8: 19 unique exact assets, 22 logical references, native TS/TSX syntax, profiles, access, finite paging, search and shelf verified.
+Exit 0
+
+verify-homepage-sections.cjs
+src/screens/ArtsLits/verify-homepage-sections.cjs:44
+  if(!file) throw Error('Unexpected import '+name);
+            ^
+
+Error: Unexpected import ./preferences
+    at load (src/screens/ArtsLits/verify-homepage-sections.cjs:44:19)
+    at eval (eval at load (src/screens/ArtsLits/verify-homepage-sections.cjs:48:3), <anonymous>:11:23)
+    at load (src/screens/ArtsLits/verify-homepage-sections.cjs:48:77)
+    at eval (eval at load (src/screens/ArtsLits/verify-homepage-sections.cjs:48:3), <anonymous>:8:25)
+    at load (src/screens/ArtsLits/verify-homepage-sections.cjs:48:77)
+    at Object.<anonymous> (src/screens/ArtsLits/verify-homepage-sections.cjs:50:12)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+
+Node.js v24.22.3
+Exit 1
+
+verify-native-spill.cjs
+Native spill: approved geometry at 60/90/120 Hz, 3000 ms UI clock, one completion callback and no RN frame updates.
+Native paper/mask wiring: one shared UI progress and identical contours while React remains at progress zero.
+Native scroll: vertical/horizontal offsets, pre-scrolled mounts, content readiness, reversals and overscroll translate on UI without native scroll commands.
+Exit 0

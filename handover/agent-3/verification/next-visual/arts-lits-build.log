@@ -1,0 +1,28 @@
+Consumer base 5835a64d82a841c50a1922ff6d15d6db533309b1 plus candidate 0036
+Admin main 001672a37994a0769e16a224e672c1d6169f9e72
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+node_modules/.bin/tsc --noEmit
+Exit 0
+node_modules/.bin/expo export --platform web
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: web-candidate
+ESLint src/screens/ArtsLits/PreviewSheet.tsx
+Baseline warnings
+  16:54   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+  17:28   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+  36:319  warning  Error: Cannot call impure function during render
+✖ 4 problems (0 errors, 4 warnings)
+Candidate warnings
+  16:54   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+  17:28   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+  55:319  warning  Error: Cannot call impure function during render
+✖ 4 problems (0 errors, 4 warnings)
+
+Capture times, UTC
+arts-lits-search-empty-fr-dark.png 2026-12-19 08:06:53.321762973 +0000
+arts-lits-display-options-fr-dark.png 2026-12-19 08:06:53.589767168 +0000

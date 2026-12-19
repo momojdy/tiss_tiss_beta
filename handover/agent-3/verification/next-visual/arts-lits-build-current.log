@@ -1,0 +1,16 @@
+Consumer main 88ba38e40b7dcfed02db9533c26c29e554aa9c8b plus 0036
+Admin main 62c2a2d788fe8e87055b9eb228308696b2751312
+git apply --check 0036: exit 0
+node_modules/.bin/tsc --noEmit: exit 0
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: web-current
+verify-native-v8.cjs
+V8: 19 unique exact assets, 22 logical references, native TS/TSX syntax, profiles, access, finite paging, search and shelf verified.
+verify-native-spill.cjs
+Native spill: approved geometry at 60/90/120 Hz, 3000 ms UI clock, one completion callback and no RN frame updates.
+Native paper/mask wiring: one shared UI progress and identical contours while React remains at progress zero.
+Native scroll: vertical/horizontal offsets, pre-scrolled mounts, content readiness, reversals and overscroll translate on UI without native scroll commands.

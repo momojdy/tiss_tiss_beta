@@ -275,3 +275,23 @@ node_modules/.bin/eslint src/components/prezo/navigation/PrezoTabBar.tsx src/com
 ```
 
 Set `VISUAL_MODE=light` for 390 × 844 or `dark` for 320 × 740, and set `VISUAL_LOCALE` to `en`, `ht`, `fr`, `es` or `zh-Hans`. The replay stops at the existing empty catalogue and order routes.
+
+## Arts & Lits search and Display options
+
+Use the normal Consumer web export from `5835a64d82a841c50a1922ff6d15d6db533309b1` and a second export with 0036. The existing normal export at `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` was reused for the baseline because the Arts & Lits source matches. The Buyer shortcut opens the built-in illustrative catalogue.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/arts-lits-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_ARTS_LITS_ACCESSIBILITY=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/arts-lits-visual.cjs CANDIDATE_EXPORT OUTPUT
+EXPECT_ARTS_LITS_ACCESSIBILITY=1 ARTS_LITS_ANIMATED=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/arts-lits-visual.cjs CANDIDATE_EXPORT OUTPUT
+EXPECT_ARTS_LITS_ACCESSIBILITY=1 ARTS_LITS_PREVIEW_STATES=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/arts-lits-visual.cjs CANDIDATE_EXPORT OUTPUT
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/ArtsLits/PreviewSheet.tsx
+node src/screens/ArtsLits/verify-native-v8.cjs
+node src/screens/ArtsLits/verify-native-spill.cjs
+```
+
+Use `VISUAL_MODE=light` for 390 × 844 or `dark` for 320 × 740, and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. Set `ARTS_LITS_PREVIEW_STATES=1` for `fr` or `ht` to exercise the existing local section-copy selector and simulated catalogue retry. Set `ARTS_LITS_BACKDROP=1` to verify pointer dismissal.
