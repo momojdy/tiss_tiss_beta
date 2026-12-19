@@ -31,11 +31,11 @@ test('delete by selected ids and clear do not touch other history kinds',()=>{
  assert.deepEqual(removeFootprintRecords(rows,'products'),rows.slice(2));
  assert.deepEqual(removeFootprintRecords(rows,'products',[]),rows);
 });
-test('actual storage migrates once, serializes visits and isolates account and market; clear cannot resurrect legacy',async()=>{
+test('actual offline storage migrates once, serializes visits and isolates account and market; clear cannot resurrect legacy',async()=>{
  const data=new Map([['@wantiss/search-footprint/v1/user/market','["old"]']]);
  globalThis.__footprintTestStorage={getItem:async key=>data.get(key)??null,setItem:async(key,value)=>{data.set(key,value);},removeItem:async key=>{data.delete(key);}};
  const channelModule='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync(new URL('../src/lib/footprintChannelModel.ts',import.meta.url),'utf8').replace("from './featureEntryRegistry'","from "+JSON.stringify(new URL('../src/lib/featureEntryRegistry.ts',import.meta.url).href)),{mode:'strip'})).toString('base64');
- const source=readFileSync(new URL('../src/lib/searchFootprint.ts',import.meta.url),'utf8').replace("from './footprintChannelModel'","from "+JSON.stringify(channelModule)).replace("import AsyncStorage from '@react-native-async-storage/async-storage';","const AsyncStorage=globalThis.__footprintTestStorage;").replace("from './footprintModel'","from "+JSON.stringify(new URL('../src/lib/footprintModel.ts',import.meta.url).href));
+ const source=readFileSync(new URL('../src/lib/searchFootprint.ts',import.meta.url),'utf8').replace("from './footprintChannelModel'","from "+JSON.stringify(channelModule)).replace("import AsyncStorage from '@react-native-async-storage/async-storage';","const AsyncStorage=globalThis.__footprintTestStorage;").replace("from './footprintModel'","from "+JSON.stringify(new URL('../src/lib/footprintModel.ts',import.meta.url).href)).replace("import {syncGeneralHistory,type HistoryOperation} from './generalShopper';","const syncGeneralHistory=async()=>{throw Error('offline fixture');};");
  const store=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source,{mode:'strip'})).toString('base64'));
  assert.deepEqual(await store.readSearchFootprint('user','market'),['old']);
  assert.equal(data.has('@wantiss/search-footprint/v1/user/market'),false);
