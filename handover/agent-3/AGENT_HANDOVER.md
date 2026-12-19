@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Frenzies practice reservation
+
+Agent 3 reserves dock sizing and the existing game CTA in `src/screens/Frenzies/FrenziesHomeScreen.tsx`, and accessible names and state in the practice entry and demo at `src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx` and `src/screens/Frenzies/FrenziesDemoScreen.tsx`. The mounted 320-pixel Buyer route overflowed to 365 pixels and its practice actions lacked button semantics. Consumer `6f05457fa0d01949ee2162555cd155f8a845394a`, Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. Agent 2 retains integration.
+
 ## Main manual appearance fixture candidate
 
 [Patch 0038](patches/0038-main-appearance-react-context-fixture.patch) supplies React’s context initializer to the existing test double so its original appearance assertions execute. Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b`, Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. All 21 appearance and entry checks and all 21 scoped purchase checks passed. The reservation covers the single test fixture. Agent 2 retains integration. [Commands and results](verification/next-visual/README.md#main-manual-appearance-fixture)
