@@ -109,3 +109,23 @@ test('APK request includes the Firebase client for fingerprinting and cleans up 
     fs.rmSync(dir, {recursive:true, force:true});
   }
 });
+
+test('only the preview limits Stripe Issuing dependencies and leaves release lint enabled', () => {
+  const configure = require('../app.config');
+  const plugin = './plugins/withPreviewStripeAndroid';
+  const base = require('../app.json').expo;
+  const before = process.env.WANTISS_ANDROID_PREVIEW;
+  try {
+    delete process.env.WANTISS_ANDROID_PREVIEW;
+    assert.ok(!configure({config: base}).plugins.includes(plugin));
+    process.env.WANTISS_ANDROID_PREVIEW = '1';
+    assert.ok(configure({config: base}).plugins.includes(plugin));
+  } finally {
+    if (before === undefined) delete process.env.WANTISS_ANDROID_PREVIEW;
+    else process.env.WANTISS_ANDROID_PREVIEW = before;
+  }
+  const source = readFileSync(join(__dirname, '..', plugin + '.js'), 'utf8');
+  assert.match(source, /child.name == 'stripe_stripe-react-native'/);
+  assert.match(source, /cfg.exclude group: 'com.google.android.gms', module: 'play-services-tapandpay'/);
+  assert.doesNotMatch(source, /checkReleaseBuilds|abortOnError|lintOptions|module: 'stripe-android'/);
+});

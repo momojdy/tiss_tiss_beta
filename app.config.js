@@ -56,6 +56,7 @@ module.exports = ({ config }) => {
     android,
     plugins: [
       ...(config.plugins || []),
+      ...(preview ? ['./plugins/withPreviewStripeAndroid'] : []),
       ['expo-dev-client', { addGeneratedScheme: development }],
     ],
   };

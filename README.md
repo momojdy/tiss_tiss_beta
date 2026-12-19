@@ -20,6 +20,10 @@ Preview maps require network access for uncached tiles. They use standard street
 
 Verification covered TypeScript, the configured lint command, 30 Android and Goodies regression tests, and Android export with the preview map included and the native map JS excluded. Targeted lint also flagged a ref warning in the gesture callback registration. Physical-device rendering, route updates, gestures, permission handling and OTA installation remain device checks.
 
+### Android preview release lint
+
+Stripe React Native 0.81.0 references an optional Issuing library that pulls in the private Google TapAndPay SDK during Android release lint. Wantiss does not use issued-card push provisioning. The preview-only [Expo plugin](plugins/withPreviewStripeAndroid.js) excludes just that SDK in Stripe's Gradle project. Checkout dependencies, production builds and Android lint remain enabled. Revisit this rule before adding Issuing or upgrading Stripe. Check the generated Gradle configuration and require a successful signed EAS release build. A development build alone cannot verify release lint or payments.
+
 ### Check or request the first APK from GitHub
 
 Use [Android preview APK](.github/workflows/android-apk.yml) in Actions on `main`. The default **check** mode uses the Expo automation token to read preview settings. It tests the customer package, presence of the Firebase file variable, public Supabase key format and profile conflicts. It also checks the Android Firebase client in GitHub when present. The preflight cannot read Expo secret file contents, prove that Google has authorized the key, or verify an installed APK. The Firebase file in Expo and the decoded GitHub copy must be identical.
