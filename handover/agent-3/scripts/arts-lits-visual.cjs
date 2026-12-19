@@ -14,6 +14,7 @@ const languages = { en: 'English', ht: 'Kreyòl Ayisyen', fr: 'Français', es: '
 assert(locale in languages);
 const candidate = process.env.EXPECT_ARTS_LITS_ACCESSIBILITY === '1';
 const animated = process.env.ARTS_LITS_ANIMATED === '1';
+const inertSpill = process.env.EXPECT_ARTS_LITS_SPILL_INERT === '1';
 const previewStates = process.env.ARTS_LITS_PREVIEW_STATES === '1';
 const server = serve(root);
 
@@ -59,7 +60,16 @@ async function run() {
             const transition = page.getByTestId('arts-lits-target-arts-lits-section-header');
             await transition.waitFor({ state: 'attached' });
             const activeButtons = await button('Search').count();
-            console.log(JSON.stringify({ searchButtonsDuringSpill: activeButtons }));
+            const focusProbe = await transition.evaluate(node => {
+              const overlay = node.closest('[data-testid="arts-lits-spill-ink"]');
+              const target = node.querySelector('button[aria-label="Search"]');
+              target?.focus();
+              return { inert: overlay?.inert === true, targetFocused: document.activeElement === target };
+            });
+            assert.equal(activeButtons, inertSpill ? 1 : 2);
+            assert.equal(focusProbe.inert, inertSpill);
+            assert.equal(focusProbe.targetFocused, !inertSpill);
+            console.log(JSON.stringify({ searchButtonsDuringSpill: activeButtons, ...focusProbe }));
             await transition.waitFor({ state: 'detached', timeout: 12000 });
           }
           await page.waitForFunction(node => getComputedStyle(node).color === 'rgb(240, 233, 221)', await brand.elementHandle(), { timeout: 12000 });

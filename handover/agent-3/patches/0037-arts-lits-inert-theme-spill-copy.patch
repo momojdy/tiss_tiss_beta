@@ -1,0 +1,21 @@
+diff --git a/src/screens/ArtsLits/SpillSurface.tsx b/src/screens/ArtsLits/SpillSurface.tsx
+index c9aa5b62..79cd8e2c 100644
+--- a/src/screens/ArtsLits/SpillSurface.tsx
++++ b/src/screens/ArtsLits/SpillSurface.tsx
+@@ -1,3 +1,3 @@
+ import React,{useCallback,useId,useMemo,useState} from 'react';
+-import {StyleSheet,View,type LayoutChangeEvent,type StyleProp,type ViewStyle} from 'react-native';
++import {Platform,StyleSheet,View,type LayoutChangeEvent,type StyleProp,type ViewStyle} from 'react-native';
+ import {SpillReveal} from './SpillReveal';
+@@ -10,2 +10,6 @@ type Frame={x:number;y:number;width:number;height:number};
+ type Props={wave:LiveWave|null;children:React.ReactNode;style?:StyleProp<ViewStyle>;originFromLayout?:boolean;paper?:boolean};
++function excludeSpillCopyFromWebFocus(node:View|null){
++ if(Platform.OS==='web'&&node)(node as unknown as HTMLElement).inert=true;
++}
++
+ export function SpillSurface({wave,children,style,originFromLayout=false,paper=true}:Props){
+@@ -26,3 +30,3 @@ export function SpillSurface({wave,children,style,originFromLayout=false,paper=t
+   <SpillSceneContext.Provider value={sourceScene}>{children}</SpillSceneContext.Provider>
+-  {wave&&frame.width>0&&frame.height>0&&<View testID="arts-lits-spill-ink" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" collapsable={false} style={[StyleSheet.absoluteFill,{zIndex:200,elevation:20,overflow:'hidden'}]}>
++  {wave&&frame.width>0&&frame.height>0&&<View ref={excludeSpillCopyFromWebFocus} testID="arts-lits-spill-ink" pointerEvents="none" accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" collapsable={false} style={[StyleSheet.absoluteFill,{zIndex:200,elevation:20,overflow:'hidden'}]}>
+    <SpillReveal width={frame.width} height={frame.height} waveWidth={wave.width} waveHeight={wave.height} progress={progress} clock={wave.clock} x={origin.x} y={origin.y} maskId={maskId}>

@@ -295,3 +295,18 @@ node src/screens/ArtsLits/verify-native-spill.cjs
 ```
 
 Use `VISUAL_MODE=light` for 390 × 844 or `dark` for 320 × 740, and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. Set `ARTS_LITS_PREVIEW_STATES=1` for `fr` or `ht` to exercise the existing local section-copy selector and simulated catalogue retry. Set `ARTS_LITS_BACKDROP=1` to verify pointer dismissal.
+
+## Arts & Lits theme spill focus
+
+Use a normal Buyer Expo web export at Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b` and a second export with 0037. The recorded baseline also has 0036, which changes the preview sheet only. When playing that baseline set `EXPECT_ARTS_LITS_ACCESSIBILITY=1`. Run the candidate with `EXPECT_ARTS_LITS_ACCESSIBILITY=0` when applying 0037 alone.
+
+```sh
+EXPECT_ARTS_LITS_ACCESSIBILITY=1 ARTS_LITS_ANIMATED=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/arts-lits-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_ARTS_LITS_SPILL_INERT=1 ARTS_LITS_ANIMATED=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/arts-lits-visual.cjs CANDIDATE_EXPORT OUTPUT
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/ArtsLits/SpillSurface.tsx
+node src/screens/ArtsLits/verify-native-spill.cjs
+node src/screens/ArtsLits/living-art/verify-home-handoff.cjs
+```
