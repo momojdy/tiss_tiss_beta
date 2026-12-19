@@ -30,6 +30,7 @@ type CatalogueStore={
   cover:(id:string,style:React.ComponentProps<typeof PreviewImage>['style'])=>React.ReactNode;
   load:(query:CatalogueStoreQuery,offset:number)=>Promise<CatalogueStorePage>;
   share:()=>void;
+  menu:(close:()=>void)=>React.ReactNode;
 };
 type StorePageState={items:StoreItem[];offset:number;more:boolean;pending:boolean;error:boolean};
 const EMPTY_STORE_PAGE:StorePageState={items:[],offset:0,more:true,pending:false,error:false};
@@ -450,7 +451,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
         <Pressable accessibilityRole="button" accessibilityLabel="Submit shop search" onPress={() => search(draft)} style={s.searchControl}><Feather name="search" size={18} color={colors.ink}/></Pressable>
       </View>
       {showCompact ? follow : null}
-      <ShopIcon name="more-horizontal" label="Shop menu" onPress={() => setMenu(true)} testID="preview-store-menu"/>
+      <>{catalogue?<Pressable accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={()=>setMenu(true)} testID="preview-store-menu" style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable>:<ShopIcon name="more-horizontal" label="Shop menu" onPress={() => setMenu(true)} testID="preview-store-menu"/>}</>
     </View>
     {!categoryPane ? <Animated.View testID="preview-store-expanded-identity" style={[s.identityClip, {height: collapse.interpolate({inputRange: [0, IDENTITY_HEIGHT], outputRange: [IDENTITY_HEIGHT, 0], extrapolate: 'clamp'}),
       opacity: collapse.interpolate({inputRange: [0, IDENTITY_HEIGHT], outputRange: [1, 0], extrapolate: 'clamp'})}]}
@@ -458,8 +459,8 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
       <View style={s.identity}>
         <ShopMark name={seller}/>
         <View style={s.flex}><View style={s.nameLine}><Text numberOfLines={1} style={s.sellerName}>{seller}</Text><Text style={s.shopBadge}>SHOP</Text></View>
-          {catalogue?<Text style={s.meta}>No shop ratings yet</Text>:<View style={s.ratingLine}><Feather name="star" size={11} color={colors.accent}/><Text style={s.rating}>{items.length ? (items.reduce((sum, item) => sum + item.product.rating, 0) / items.length).toFixed(1) : '—'}</Text><Text numberOfLines={1} style={s.meta}>· {credibility.followers.toLocaleString('en-PH')} followers</Text></View>}
-        </View>{!compact ? follow : null}
+          {catalogue?null:<View style={s.ratingLine}><Feather name="star" size={11} color={colors.accent}/><Text style={s.rating}>{items.length ? (items.reduce((sum, item) => sum + item.product.rating, 0) / items.length).toFixed(1) : '—'}</Text><Text numberOfLines={1} style={s.meta}>· {credibility.followers.toLocaleString('en-PH')} followers</Text></View>}
+        </View>{catalogue?<ShopIcon name="share-2" label="Share shop" onPress={catalogue.share}/>:null}{!compact ? follow : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.trust} contentContainerStyle={s.trustContent}>
         {(catalogue?[...(live.days.some(day=>day.count>0)?['New arrivals']:[]),live.count+' products']:[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' reviews', items.length+' products']).map((label, i) =>
@@ -598,7 +599,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
         })}
       </View>
     </View>
-    {menu ? <View style={s.overlay} accessibilityViewIsModal testID="preview-store-menu-sheet">
+    {menu&&catalogue?catalogue.menu(()=>setMenu(false)):menu ? <View style={s.overlay} accessibilityViewIsModal testID="preview-store-menu-sheet">
       <Pressable accessibilityRole="button" accessibilityLabel="Close shop menu" onPress={() => setMenu(false)} style={s.scrim}/>
       <View style={[s.sheet, {paddingBottom: Math.max(insets.bottom, 12)}]}>
         <View style={s.sheetHandle}/>

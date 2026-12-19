@@ -1,3 +1,4 @@
+import {GeneralSignatureMenu,type GeneralQuickAction} from './GeneralSignatureMenu';
 import React,{useEffect,useRef,useState} from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,13 +26,13 @@ import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 
 export type GuideMode='closed'|'preview'|'expanded';
 export type SearchResultsPreferences={kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};
-type Props={onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};
+type Props={onMenuUniversal?:(action:GeneralQuickAction)=>void;onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const defaultList=(mode:MarketSearchTab)=>mode==='browse'||mode==='recent'||mode==='content';
 const defaultTabFilters=(mode:MarketSearchTab):MarketSearchFilters=>({...DEFAULT_MARKET_FILTERS,recent:mode==='recent',sort:mode==='recent'?'newest':'relevance'});
 const modes:MarketSearchTab[]=['all','deals','products','browse','shops','recent','content'];
 
-export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart,onMenuOrders,preferences,onPreferencesChange,owner,onPhoto,onSearch,registerBack,onGuideChange,guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral,onOpenGeneralShop}:Props){
+export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onMenuMe,onMenuCart,onMenuOrders,preferences,onPreferencesChange,owner,onPhoto,onSearch,registerBack,onGuideChange,guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral,onOpenGeneralShop}:Props){
   const {copy}=useHome();
   const g=useShoppingGuideCopy();
   const [guideMode,setGuideMode]=useState<GuideMode>(preferences?.guideMode??(guide?'preview':'closed'));
@@ -286,7 +287,13 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
       {owner&&!offline?<Pressable accessibilityRole="button" accessibilityLabel={g.feedback} onPress={()=>openFeedback()} style={{position:'absolute',right:10,bottom:20,backgroundColor:dark?MAIN_DARK.raised:'#FFF',borderRadius:21,width:40,height:40,alignItems:'center',justifyContent:'center',borderWidth:.5,borderColor:dark?MAIN_DARK.line:'#EEE8ED',shadowColor:'#000',shadowOpacity:0.06,shadowRadius:4,elevation:2}}><MaterialCommunityIcons name="message-text-outline" size={19} color={tint}/></Pressable>:null}
       </>}
       {filterPanel==='all'?<SearchFilterPanel initial={filters} dark={dark} words={words} {...facetProps} recentLabel={g.recent} closeLabel={g.close} onClose={()=>setFilterPanel(undefined)} onApply={value=>{updateFilters(value);setFilterPanel(undefined);}}/>:null}
-      {panel==='menu'?<View style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0006',justifyContent:'flex-end'}}>
+      {panel==='menu'&&generalEnabled&&onMenuUniversal?<GeneralSignatureMenu close={()=>setPanel('results')} testPrefix="general-search" onAction={action=>{
+        if(action==='home'&&onMenuHome)onMenuHome();
+        else if(action==='messages'&&onMenuMessages)onMenuMessages();
+        else if(action==='orders'&&onMenuOrders)onMenuOrders();
+        else if(action==='saved'){setSavedRevision(v=>v+1);setPanel('saved');savePreferences({savedOpen:true});}
+        else onMenuUniversal(action);
+      }}/>:panel==='menu'?<View style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0006',justifyContent:'flex-end'}}>
        <Pressable accessibilityRole="button" accessibilityLabel={g.close} onPress={()=>setPanel('results')} style={{flex:1}}/>
        <View style={{backgroundColor:dark?MAIN_DARK.surface:'#F6F3F5',borderTopLeftRadius:18,borderTopRightRadius:18,paddingHorizontal:12,paddingTop:14,paddingBottom:20,gap:12}}>
         <View style={{width:30,height:4,backgroundColor:dark?MAIN_DARK.muted:'#C9C2C9',borderRadius:3,alignSelf:'center'}}/>

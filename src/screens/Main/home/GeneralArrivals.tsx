@@ -5,7 +5,7 @@ import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {PreviewEmpty,PreviewImage} from './discovery/PreviewPrimitives';
 import {ShoppingArrivalCard,ShoppingArrivalsLayout,useShoppingStorefrontTheme} from './discovery/PreviewStorefrontScreen';
-import {ShoppingActionMenu} from './ShoppingActionMenu';
+import {GeneralSignatureMenu} from './GeneralSignatureMenu';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {useGeneralCover} from './GeneralCoverMedia';
 
@@ -14,7 +14,7 @@ function ArrivalPhoto({market,id}:{market:string;id:string}){
  return url?<PreviewImage style={{width:'100%',height:'100%'}} contentFit="cover" source={{uri:url}} showSkeleton/>:null;
 }
 
-export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick,onSaved}:{marketId:string;active:boolean;onBack:()=>void;onCart:()=>void;onSaved?:()=>void;onProduct:(product:GeneralProduct,items:GeneralProduct[])=>void;onQuick:(product:GeneralProduct)=>void}){
+export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick}:{marketId:string;active:boolean;onBack:()=>void;onCart:()=>void;onSaved?:()=>void;onProduct:(product:GeneralProduct,items:GeneralProduct[])=>void;onQuick:(product:GeneralProduct)=>void}){
  const {styles,colors}=useShoppingStorefrontTheme();
  const [page,setPage]=useState<GeneralArrivalsPage>();
  const [days,setDays]=useState<NonNullable<GeneralArrivalsPage['days']>>([]);
@@ -67,8 +67,5 @@ export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick
     !rows.length?<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new products."
       actionLabel="See latest arrivals" onAction={latest&&latest!==selected?()=>void load(latest):undefined}/>:null}
   </>}
-  overlay={menu?<ShoppingActionMenu onClose={()=>setMenu(false)} actions={[
-   {label:'Home',icon:'home-outline',onPress:onBack},{label:'Cart',icon:'cart-outline',onPress:onCart},
-   ...(onSaved?[{label:'Saved',icon:'heart-outline' as const,onPress:onSaved}]:[]),
-  ]}/>:null}/>;
+  overlay={menu?<GeneralSignatureMenu close={()=>setMenu(false)} testPrefix="general-arrivals"/>:null}/>;
 }

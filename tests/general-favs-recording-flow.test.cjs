@@ -59,7 +59,8 @@ test('signature quick-menu uses the shared exact action contract and real unread
  assert.match(app,/handleOpenBusinessSpace\('home'\)/);
 });
 test('Favs uses regular and medium Wantiss typography without heavy fonts or layout changes',()=>{
- assert.match(directory,/shopName:\{fontFamily:F_INTER,fontSize:15,fontWeight:'500'/);
+ assert.match(directory,/shopName:\{fontFamily:F_INTER,fontSize:14,fontWeight:'400'/);
+ assert.match(directory,/avatarWrap:\{[^}]*borderWidth:0\.5/);
  assert.match(directory,/chipText:\{fontFamily:F_INTER,fontSize:12,fontWeight:'400'/);
  assert.match(post,/authorName:\{fontFamily:F_INTER,fontSize:15,fontWeight:'500'/);
  for(const source of [directory,post,feed,read('src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx'),read('src/screens/Main/home/discovery/PreviewFollowingFeed.tsx')]){

@@ -51,7 +51,7 @@ function ServicePanel({destination,dark}:{destination:Extract<GeneralChatOverlay
 }
 function ServiceRow({title,detail,icon,dark}:{title:string;detail:string;icon:React.ComponentProps<typeof MaterialCommunityIcons>['name'];dark:boolean}){
  const p=palette(dark);
- return <View style={{flexDirection:'row',alignItems:'flex-start',gap:12}}><MaterialCommunityIcons name={icon} color={p.accent} size={22}/><View style={{flex:1,gap:5}}><Text style={{color:p.ink,fontSize:15,fontWeight:'600'}}>{title}</Text><Text style={{color:p.muted,fontSize:13,lineHeight:19}}>{detail}</Text></View></View>;
+ return <View style={{flexDirection:'row',alignItems:'flex-start',gap:12}}><MaterialCommunityIcons name={icon} color={p.accent} size={22}/><View style={{flex:1,gap:5}}><Text style={{color:p.ink,fontSize:15,fontWeight:'400'}}>{title}</Text><Text style={{color:p.muted,fontSize:13,lineHeight:19}}>{detail}</Text></View></View>;
 }
 function OptionsPanel({destination,dark,onKeep}:{destination:Extract<GeneralChatOverlayDestination,{kind:'options'}>;dark:boolean;onKeep?:Props['onKeep']}){
  const p=palette(dark),product=destination.product;
@@ -68,7 +68,7 @@ function OptionsPanel({destination,dark,onKeep}:{destination:Extract<GeneralChat
    <View style={{flexDirection:'row',gap:12,alignItems:'center'}}>
     {image?<PreviewImage source={image} style={{width:84,height:84,borderRadius:6}}/>:<View style={{width:84,height:84,borderRadius:6,backgroundColor:p.outgoing,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="image-outline" size={25} color={p.muted}/></View>}
     <View style={{flex:1,gap:7}}><Text numberOfLines={2} style={{fontSize:14,color:p.ink}}>{product.title}</Text>
-     <Text style={{fontSize:20,fontWeight:'600',color:p.accent}}>{generalMoney(selected?.priceMinor??product.price_minor,product.currency)}</Text>
+     <Text style={{fontSize:17,fontWeight:'400',color:p.accent}}>{generalMoney(selected?.priceMinor??product.price_minor,product.currency)}</Text>
      <Text style={{fontSize:12,color:p.muted}}>{valid?'In stock':'Choose an available combination'}</Text></View>
    </View>
    <GeneralVariantSelector product={listing} variants={variants} selection={selection} onChange={setSelection}/>
@@ -77,13 +77,13 @@ function OptionsPanel({destination,dark,onKeep}:{destination:Extract<GeneralChat
     <Text style={{color:p.ink,minWidth:28,textAlign:'center'}}>{selection.quantity}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={!valid||selection.quantity>=(selected?.stock??0)} onPress={()=>quantity(1)} style={s.quantity}><Text style={{color:p.ink,fontSize:19}}>+</Text></Pressable></View></View>
   </ScrollView>
-  <Pressable testID="general-chat-keep-selection" accessibilityRole="button" accessibilityState={{disabled:!valid}} disabled={!valid} onPress={()=>onKeep?.({...selection,options:{sku:selection.options.sku},mediaIndex:selected?.photoIndex??selection.mediaIndex})} style={[s.primary,{opacity:valid?1:0.45}]}><Text style={{color:'#FFF',fontWeight:'600',fontSize:15}}>Keep selection</Text></Pressable>
+  <Pressable testID="general-chat-keep-selection" accessibilityRole="button" accessibilityState={{disabled:!valid}} disabled={!valid} onPress={()=>onKeep?.({...selection,options:{sku:selection.options.sku},mediaIndex:selected?.photoIndex??selection.mediaIndex})} style={[s.primary,{opacity:valid?1:0.45}]}><Text style={{color:'#FFF',fontWeight:'400',fontSize:15}}>Keep selection</Text></Pressable>
  </>;
 }
 const s=StyleSheet.create({
  overlay:{...StyleSheet.absoluteFill,zIndex:120,elevation:40,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,.42)'},
  sheet:{maxHeight:'88%',borderTopLeftRadius:15,borderTopRightRadius:15,paddingHorizontal:15,paddingTop:15,gap:13},
- header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:5},heading:{fontSize:17,fontWeight:'600'},
+ header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:5},heading:{fontSize:15,fontWeight:'400'},
  primary:{backgroundColor:'#BF008E',borderRadius:9,minHeight:44,alignItems:'center',justifyContent:'center'},
  quantity:{width:40,height:38,alignItems:'center',justifyContent:'center'}
 });

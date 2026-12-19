@@ -64,6 +64,7 @@ export type CatalogueProductBindings = {
   preferencesReady: boolean;
   busy: boolean;
   menu: (onClose:()=>void)=>React.ReactNode;
+  wishlistPrivacy?:()=>void;
 };
 
 export type PreviewProductScreenProps = {
@@ -446,7 +447,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={() => perform(visitShop)} />
-            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />
+            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />{catalogue?.wishlistPrivacy?<Pressable accessibilityRole="button" accessibilityLabel="Wishlist privacy" onPress={catalogue.wishlistPrivacy}><Text style={{fontSize:11,color:colors.muted}}>Privacy</Text></Pressable>:null}
             <SmallAction icon="support" label="Message" onPress={() => actions.onMessage(product.id)} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
@@ -477,7 +478,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             </ScrollView>
             <View pointerEvents="none" style={[styles.galleryBadge, {top: insets.top + 66}]}><Ionicons name="sparkles-outline" color={colors.ink} size={12} /><Copy style={styles.galleryBadgeText}>{product.isLocal ? 'Local finds' : product.sourceLabel}</Copy></View>
             <View style={styles.galleryTools}>
-              {imageCount>1?<Pressable testID="preview-product-motion" accessibilityRole="button" accessibilityLabel="Open motion photo preview" onPress={()=>setSheet('motion')} style={styles.galleryCounter}><Ionicons name="play-outline" size={14} color="#fff"/><Copy style={styles.galleryCounterText}>Preview</Copy></Pressable>:null}
+              {imageCount>1?<Pressable testID="preview-product-motion" accessibilityRole="button" accessibilityLabel={catalogue?"View motion photos":"Open motion photo preview"} onPress={()=>setSheet('motion')} style={styles.galleryCounter}><Ionicons name="play-outline" size={14} color="#fff"/><Copy style={styles.galleryCounterText}>Preview</Copy></Pressable>:null}
               {!catalogue&&product.category==='Style'?<Pressable testID="preview-product-try-on-entry" accessibilityRole="button" accessibilityLabel="Open try-on" onPress={()=>setSheet('tryOn')} style={styles.galleryCounter}><Ionicons name="shirt-outline" size={14} color="#fff"/><Copy style={styles.galleryCounterText}>Try on</Copy></Pressable>:null}
               {imageCount>0?<Pressable accessibilityRole="button" accessibilityLabel="Open full product gallery" onPress={() => setGalleryOpen(true)} style={styles.galleryCounter}>
                 <Ionicons name="expand-outline" size={13} color="#fff" /><Copy maxFontSizeMultiplier={1.2} style={styles.galleryCounterText}>{mediaIndex + 1} / {imageCount}</Copy>
@@ -767,7 +768,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={visitShop} />
-            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />
+            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={catalogue&&!catalogue.preferencesReady?undefined:() => actions.onToggleFavorite(product.id)} />{catalogue?.wishlistPrivacy?<Pressable accessibilityRole="button" accessibilityLabel="Wishlist privacy" onPress={catalogue.wishlistPrivacy}><Text style={{fontSize:11,color:colors.muted}}>Privacy</Text></Pressable>:null}
             <SmallAction icon="support" label="Message" onPress={() => actions.onMessage(product.id)} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>

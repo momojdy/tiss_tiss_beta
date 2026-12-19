@@ -1,4 +1,4 @@
-import {useMemo} from 'react';
+import {createContext,useContext,useMemo} from 'react';
 import {useMainAppearance} from './useAppearance';
 import {MAIN_DARK,mainDarkColor} from './mainStyles';
 
@@ -32,9 +32,20 @@ export function commercePalette<T extends Record<string,string>>(light:T,dark:bo
  if(!dark)return light;
  return {...light,background:MAIN_DARK.background,bg:MAIN_DARK.background,surface:MAIN_DARK.surface,soft:MAIN_DARK.raised,line:MAIN_DARK.line,ink:MAIN_DARK.ink,muted:MAIN_DARK.muted,pink:MAIN_DARK.pink,blush:MAIN_DARK.pink,cream:COMMERCE_DARK.amber,lavender:COMMERCE_DARK.lavender,accent:MAIN_DARK.accent,magenta:MAIN_DARK.accent,green:COMMERCE_DARK.green,danger:COMMERCE_DARK.danger,red:COMMERCE_DARK.danger} as T;
 }
+export const GeneralLiveTypographyContext=createContext(false);
+export function generalLiveTypography<S extends Record<string,object>>(styles:S):S{
+ return Object.fromEntries(Object.entries(styles).map(([name,style])=>{
+  const values=style as Record<string,unknown>;
+  const heavy=values.fontWeight==='bold'||Number(values.fontWeight)>=600;
+  if(!heavy)return [name,style];
+  const large=typeof values.fontSize==='number'&&values.fontSize>20;
+  return [name,{...values,fontWeight:'400',...(large?{fontSize:20,...(typeof values.lineHeight==='number'?{lineHeight:Math.min(values.lineHeight,26)}:{})}:{})}];
+ })) as S;
+}
 export function useCommerceTheme<S extends Record<string,object>,P extends Record<string,string>>(light:S,palette:P){
  const {dark}=useMainAppearance();
- const styles=useMemo(()=>commerceStyles(light,dark),[light,dark]);
+ const live=useContext(GeneralLiveTypographyContext);
+ const styles=useMemo(()=>{const themed=commerceStyles(light,dark);return live?generalLiveTypography(themed):themed;},[light,dark,live]);
  const colors=useMemo(()=>commercePalette(palette,dark),[palette,dark]);
  return {styles,colors,dark};
 }
