@@ -42,6 +42,7 @@ import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
 import { HomeCarouselStage } from '../../lib/HomeCarouselStage';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
 import {GeneralFeedLoading,GeneralShopping,type GeneralRequest} from './home/GeneralShopping';
+import type {FavsDirectoryAction} from './home/GeneralFollowedShopsWorkspace';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav,useHomeDockIndicators } from './home/BottomNav';
 import type {WantissDockActions,WantissDockIndicators} from '../../shared/ui/WantissBottomDock';
@@ -55,7 +56,7 @@ import {PreviewReturnTopButton} from './home/discovery/PreviewReturnTopButton';
 import {ProfilePreviewProvider} from './profilePreview/ProfilePreviewContext';
 import {wishRecognition,WISH_ME} from './home/discovery/previewWishlistModel';
 export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicators:WantissDockIndicators};
-export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
+export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
   const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies);
@@ -219,7 +220,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       showFeed={channel==='forYou'} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
       onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
-      cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
+      cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}} onDirectoryAction={onDirectoryAction}
       onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
       onRequestHandled={()=>setGeneralRequest(undefined)}
       onAvailability={enabled=>setGeneralStatus(previous=>previous?.scope===searchScope&&previous.enabled===enabled?previous:{scope:searchScope,enabled})}
@@ -234,7 +235,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       showFeed={false} showFavorites={false} favsHost feedPager={generalFeedPager} onSearch={record} searchHistory={history}
       onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);onChannelPress('forYou');}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
-      cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
+      cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}} onDirectoryAction={onDirectoryAction}
       onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
       onRequestHandled={()=>setGeneralRequest(undefined)}
       onAvailability={enabled=>setGeneralStatus(previous=>previous?.scope===searchScope&&previous.enabled===enabled?previous:{scope:searchScope,enabled})}

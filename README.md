@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+The General Favs directory follow-up uses the 19.4-second recording as a navigation reference, with expanded/compact shop layouts, counted dropdown filters, staged all-filters sheet, batch follow management, standalone frequent-shop search, live shortcut destinations, and Wantiss System typography at heavy 800–900 weights for key controls and names. All 118 General-specific regression tests passed; no demo data, payment gates or merchant authorization changes. Native-device screenshot and tap validation still required. See [recording flow correction](docs/homepage/GENERAL_FAVS_FLOW_CORRECTION_20261219.md).
+
 General Favs service completion retains the approved Wantiss publication layouts, live WalletPoints, real General discounts and merchant vouchers, and adds market-scoped merchant opening hours/temporary closure and paid-delivery evidence for Flash. The live database migration is applied; 112 General tests and TypeScript passed, Expo lint has no errors, but repository-wide tests, verified merchant availability, payment gates and device validation remain release blockers. See [Favs service completion audit](docs/homepage/GENERAL_FAVS_COMPLETION_20261219.md).
 
 The merchant editor regression fixture now uses the product editor’s scoped save contract and real draft helpers. All seven checks passed, including exact taxonomy, revision and SKU values, inline variant editing, and supplier photo rights gating for both JPEG and WebP. [Regression](tests/merchant-product-editor.test.cjs)
