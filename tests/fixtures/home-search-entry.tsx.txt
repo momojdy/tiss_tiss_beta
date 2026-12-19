@@ -38,7 +38,7 @@ const fixtureCall=(name:string,p:any)=>{
  return {data:null,error:{message:'Fixture contains only General search'}};
 };
 (supabase as any).rpc=(name:string,p:any)=>{const response=Promise.resolve(fixtureCall(name,p));return Object.assign(response,{abortSignal:()=>response});};
-Object.defineProperty(supabase,'functions',{value:{invoke:async(_name:string,{body}:any)=>({data:body.action==='buyer'?{assets:photosByProduct.map((image,i)=>({id:body.product_id+'-photo-'+i,url:image.uri,width:image.width,height:image.height}))}:{covers:Object.fromEntries((body.product_ids??[]).map((id:string)=>{const image=photosByProduct[ids.indexOf(id)%2];return [id,{id,url:image.uri,width:image.width,height:image.height}];}))},error:null})}});
+Object.defineProperty(supabase,'functions',{value:{invoke:async(_name:string,{body}:any)=>({data:body.action==='buyer'?{assets:photosByProduct.map((image,i)=>({id:body.product_id+'-photo-'+i,url:image.uri,width:image.width,height:image.height}))}:body.max_photos?{photos:Object.fromEntries((body.product_ids??[]).map((id:string)=>[id,photosByProduct.slice(0,body.max_photos).map((image,i)=>({id:id+'-photo-'+i,url:image.uri,width:image.width,height:image.height}))]))}:{covers:Object.fromEntries((body.product_ids??[]).map((id:string)=>{const image=photosByProduct[ids.indexOf(id)%2];return [id,{id,url:image.uri,width:image.width,height:image.height}];}))},error:null})}});
 function Fixture(){
  const [history,setHistory]=useState(['Canvas shoes','Cotton shirt','Running shoes','Fashion','Sneakers','Everyday clothes']),[photos,setPhotos]=useState([{id:'photo-fixture',at:1,jpeg:photo}]);
  const [action,setAction]=useState('');
