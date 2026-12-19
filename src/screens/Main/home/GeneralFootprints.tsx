@@ -4,6 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {Image} from 'expo-image';
 import {readFootprints,removeFootprints,rememberLiveFootprint} from '../../../lib/searchFootprint';
+import {loadShopFootprints} from '../../../lib/shopFootprintLoader';
 import {FOOTPRINT_KINDS,footprintDay,groupFootprints,type Footprint,type FootprintKind} from '../../../lib/footprintModel';
 import {browseGeneralStorefront,generalMoney,readGeneralProductCards,type GeneralProduct} from '../../../lib/generalCommerce';
 import {isFavsStreamUrl,watchFavsStream} from '../../../lib/generalFavs';
@@ -42,24 +43,20 @@ export function GeneralFootprints(props:Props){
   if(!active)return;
   const controller=new AbortController();let alive=true;
   setLoading(true);setError(false);
-  const timer=setTimeout(()=>{if(alive){alive=false;controller.abort();setLoading(false);setError(true);setEntries(previous=>({...previous,[kind]:undefined}));}},kind==='shops'?90000:18000);
+  const timer=setTimeout(()=>{if(alive){alive=false;controller.abort();setLoading(false);setError(true);setEntries(previous=>({...previous,[kind]:undefined}));}},18000);
   void (async()=>{
    const records=await readFootprints(ownerId,marketId),filtered=records.filter(row=>row.kind===kind);
+   if(!alive)return;
    let found:Entry[]=[];
    if(kind==='products'){
     const ids=filtered.map(x=>x.id),products=await readGeneralProductCards(marketId,ids,controller.signal),byId=new Map(products.map(p=>[p.id,p]));
     found=filtered.flatMap(entry=>{const product=byId.get(entry.id);return product?[{entry,products:[product],label:product.title}]:[];});
    }else if(kind==='shops'){
-    for(let i=0;i<filtered.length;i+=4){
-     if(!alive)return;
-     const batch=await Promise.all(filtered.slice(i,i+4).map(async entry=>{
-      const result=await browseGeneralStorefront(marketId,entry.id,0,3);
-      const products=result.filter(p=>p.business_id===entry.id).slice(0,3);
-      return products.length?{entry,products,label:products[0].merchant_name}:null;
-     }));
-     for(const row of batch)if(row)found.push(row);
-     if(alive){setHistory(records);setEntries(previous=>({...previous,[kind]:[...found]}));}
-    }
+    clearTimeout(timer);
+    const result=await loadShopFootprints(filtered,entry=>browseGeneralStorefront(marketId,entry.id,0,3,controller.signal),controller.signal,(rows,failed)=>{
+     if(alive){setHistory(records);setEntries(previous=>({...previous,[kind]:rows}));if(failed)setError(true);}
+    });
+    found=result.rows;
    }else if(kind==='channels'){
     found=filtered.flatMap(entry=>isChannel(entry.id)?[{entry,products:[],label:channelNames[entry.id]}]:[]);
    }else if(kind==='live'){
@@ -90,7 +87,7 @@ export function GeneralFootprints(props:Props){
   setBusy(true);void removeFootprints(ownerId,marketId,kind,ids).then(()=>{setSelected([]);setEntries(prev=>({...prev,[kind]:(prev[kind]??[]).filter(x=>ids&&!ids.includes(x.entry.id))}));setHistory(prev=>prev.filter(x=>x.kind!==kind||(ids&&!ids.includes(x.id))));retry();}).catch(()=>Alert.alert('Footprints','Could not remove history. Try again.')).finally(()=>setBusy(false));
  }}]);
  const open=(item:Entry)=>{
-  if(busy||loading)return;
+  if(busy||(loading&&(kind!=='shops'||managing)))return;
   if(managing){toggle([item.entry.id]);return;}
   if(item.entry.kind==='products'&&item.products[0])onProduct(item.products[0]);
   else if(item.entry.kind==='shops'&&item.products[0])onShop(item.products[0]);

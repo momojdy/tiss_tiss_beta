@@ -54,7 +54,9 @@ const liveArrivalMetadata=JSON.parse(fs.readFileSync(path.join(root,'docs/homepa
 const liveEngagementIcons=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ENGAGEMENT_ICONS.json'),'utf8'));
 const feedbackFootprints=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_FEEDBACK_FOOTPRINTS.json'),'utf8'));
 const footprintsWorkspace=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json'),'utf8'));
+const certification=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_GENERAL_CERTIFICATION.json'),'utf8'));
 function restoreFeedbackFootprints(file,source){
+ source=reverseEdits(file,source,certification.files[file],'Verified Footprints progressive loading');
  source=reverseEdits(file,source,footprintsWorkspace.files[file],'Owner-authorized Footprints workspace');
  return reverseEdits(file,source,feedbackFootprints.files[file],'Owner-authorized search feedback and footprints');
 }

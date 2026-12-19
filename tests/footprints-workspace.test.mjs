@@ -56,14 +56,17 @@ test('actual storage migrates once, serializes visits and isolates account and m
 });
 test('navigation and visual contract reuses existing eligible operations; no media or payment fabrication',()=>{
  const screen=readFileSync('src/screens/Main/home/GeneralFootprints.tsx','utf8'),host=readFileSync('src/screens/Main/home/GeneralShopping.tsx','utf8');
- for(const text of ['height:100','readGeneralProductCards(marketId,ids,controller.signal)','browseGeneralStorefront(marketId,entry.id,0,3)','GeneralSignatureMenu','usePreviewOverlayBack','removeFootprints(ownerId,marketId,kind,ids)','No media history is available yet'])assert.ok(screen.includes(text),text);
+ for(const text of ['height:100','readGeneralProductCards(marketId,ids,controller.signal)','browseGeneralStorefront(marketId,entry.id,0,3,controller.signal)','GeneralSignatureMenu','usePreviewOverlayBack','removeFootprints(ownerId,marketId,kind,ids)','No media history is available yet'])assert.ok(screen.includes(text),text);
  for(const text of ['rememberShopFootprint(ownerId,marketId,route.product.business_id)','rememberChannelFootprint(ownerId,marketId,route.kind)','onProduct={openDetails}','onSave={preferences.ready?preferences.save:undefined}','onShop={product=>toShop(product,\'catalog\')}'])assert.ok(host.includes(text),text);
 });
 test('protected existing files are byte-reversible to the current main baseline',()=>{
- const manifest=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json','utf8'));
+ const manifest=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_FOOTPRINTS_WORKSPACE.json','utf8')),certification=JSON.parse(readFileSync('docs/homepage/WTX_DEC19_GENERAL_CERTIFICATION.json','utf8'));
  const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,record] of Object.entries(manifest.files)){
-  let bytes=readFileSync(file);assert.equal(blob(bytes),record.after,file);
+  let bytes=readFileSync(file);
+  const current=certification.files[file];
+  if(current){assert.equal(blob(bytes),current.after,file);for(const [offset,len,previous] of [...current.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);assert.equal(blob(bytes),current.before,file);}
+  assert.equal(blob(bytes),record.after,file);
   for(const [offset,len,previous] of [...record.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+len)]);
   assert.equal(blob(bytes),record.before,file);
  }

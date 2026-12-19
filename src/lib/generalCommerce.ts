@@ -17,8 +17,8 @@ export const recordGeneralProductView=(marketId:string,productId:string)=>call<b
 export const browseGeneralProducts=(marketId:string,offset=0,limit=30)=>readCall<GeneralProduct[]>('wantiss_general_browse',{p_market_id:marketId,p_offset:offset,p_limit:limit});
 export const discoverGeneralProducts=(marketId:string,options:{query?:string;recent?:boolean;offset?:number}={})=>
  readCall<GeneralProduct[]>('wantiss_general_discover',{p_market_id:marketId,p_query:options.query??null,p_recent:options.recent??false,p_offset:options.offset??0});
-export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0,limit=30)=>
- readCall<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit});
+export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0,limit=30,signal?:AbortSignal)=>
+ readCall<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit},signal);
 export const quoteGeneralCart=(marketId:string,selectedGroups:GeneralCartGroup[])=>call<GeneralCartQuote>('wantiss_general_cart_quote',{p_market_id:marketId,p_groups:selectedGroups});
 export const readGeneralVouchers=(marketId:string,businessId:string,currency:GeneralCurrency,signal?:AbortSignal)=>readCall<GeneralVoucher[]>('wantiss_general_available_vouchers',{p_market_id:marketId,p_business_id:businessId,p_currency:currency},signal);
 export const quoteGeneralVouchers=(marketId:string,groups:GeneralCartGroup[],choices:GeneralVoucherChoices)=>call<GeneralCartQuote>('wantiss_general_quote_vouchers',{p_market_id:marketId,p_groups:groups,p_choices:choices});

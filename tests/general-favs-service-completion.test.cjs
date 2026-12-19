@@ -37,6 +37,6 @@ test('Favs keeps existing real media layouts, WalletPoints and factual sales',()
  assert.match(feed,/readGeneralVouchers\(/);
  for(const layout of ['portrait','mosaic2','mosaic3','prices']) assert.ok(sql.includes("'"+layout+"'"));
  assert.match(sql,/sum\(l\.quantity\).*o\.state='delivered' and o\.payment_state='paid'/);
- assert.match(read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx'),/next\.shops\.slice\(0,4\)/);
+ assert.match(read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx'),/next\.shops\.filter\(row=>!row\.followed_at\)\.slice\(0,4\)/);
  assert.doesNotMatch(sql,/insert into wantiss_import_private\.settings/);
 });
