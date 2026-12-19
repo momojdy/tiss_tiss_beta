@@ -18,3 +18,35 @@ test('structured schema requires all requested locales and permits no extras',()
  assert.equal(s.additionalProperties,false);
  assert.equal(s.properties.ht.additionalProperties,false);
 });
+
+import {run} from './general-translation-backfill.mjs';
+const env={SUPABASE_URL:'https://ycbirmgppwavorwudlrv.supabase.co', SUPABASE_SERVICE_ROLE_KEY:'local-mock', WANTISS_TRANSLATION_MODEL:'mock', WANTISS_TRANSLATION_OPENAI_KEY:'provider-mock'};
+const ok=body=>({ok:true,json:async()=>body});
+test('no pending content means no provider or write requests',async()=>{
+ let count=0;
+ await run(['--execute','--products'],env,async url=>{assert.match(url,/translation_pending$/);count++;return ok([])});
+ assert.equal(count,1);
+});
+test('only missing languages are requested and writes carry the exact source snapshot',async()=>{
+ const calls=[];
+ const row={id:'test',title:'Pantalon gason',description:'Koton 100%',category:'Trousers',taxonomy_category_id:'men-s-fashion/bottoms/trousers',missing_locales:['en']};
+ await run(['--products','--execute'],env,async(url,init)=>{
+   const body=JSON.parse(init.body);calls.push(body);
+   if(url.endsWith('_pending'))return ok([row]);
+   if(url.endsWith('/responses')){
+     assert.deepEqual(body.text.format.schema.required,['en']);
+     assert.equal(body.store,false);
+     return ok({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({en:{title:"Men’s trousers",description:"100% cotton",search_terms:["man pants","men's pants"]}})}]}]});
+   }
+   assert.match(url,/_save$/);
+   assert.equal(body.p_source_title,row.title);assert.equal(body.p_source_description,row.description);
+   assert.equal(body.p_locale,'en');assert.deepEqual(body.p_search_terms,["man pants","men's pants"]);
+   return ok(true);
+ });
+ assert.equal(calls.length,3);
+});
+test('no provider credentials fails before requests',async()=>{
+ let called=false;
+ await assert.rejects(run(['--execute'],{...env,WANTISS_TRANSLATION_OPENAI_KEY:''},async()=>{called=true}),/provider/);
+ assert.equal(called,false);
+});

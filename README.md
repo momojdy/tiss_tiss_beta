@@ -1972,3 +1972,7 @@ See [the server-only backfill runbook](docs/localization/general-backfill.md) fo
 See [General option localization](docs/localization/general-option-localization.md) for the production variant display mapping, locale-aware reads, cart translation and admin coverage contract. Source SKU identifiers, prices and business names remain canonical. Two malformed supplier values need correction; complete localization remains in progress.
 
 Legacy imported bag option names have a separate exact-context localization map. Current coverage at this checkpoint: 316/324 structured and legacy display values; unresolved supplier content is surfaced in translation health. The protected-source regression guards retain exact reverse edits for the authorized localization changes.
+
+
+### General Shopping translation processing
+The [translation worker](docs/localization/general-backfill.md) can check published products hourly for missing or stale locale records. Provider access requires explicit activation. Six local tests cover validation, the no-work path, and a simulated Creole-to-English update. No paid API or live scheduled execution was tested. On December 19 the production coverage query found 685/685 published listings with five current titles and descriptions. This measures completeness, not independent editorial review. Recurring bag descriptions use localized feature lists. Taxonomy and UI translation work continues.

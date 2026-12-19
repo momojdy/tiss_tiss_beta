@@ -1,0 +1,45 @@
+name: General catalogue translations
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/localization/**'
+      - '.github/workflows/general-translations.yml'
+permissions:
+  contents: read
+concurrency:
+  group: general-translations-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/localization/general-translation-backfill.test.mjs
+  translate:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && vars.WANTISS_AUTO_TRANSLATE_PRODUCTS == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Translate up to five new or edited published listings
+        env:
+          SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WANTISS_TRANSLATION_OPENAI_KEY: ${{ secrets.WANTISS_TRANSLATION_OPENAI_KEY }}
+          WANTISS_TRANSLATION_MODEL: ${{ vars.WANTISS_TRANSLATION_MODEL }}
+        run: node scripts/localization/general-translation-backfill.mjs --products --limit=5 --execute
