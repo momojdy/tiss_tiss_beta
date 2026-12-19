@@ -1976,3 +1976,6 @@ Legacy imported bag option names have a separate exact-context localization map.
 
 ### General Shopping translation processing
 The [translation worker](docs/localization/general-backfill.md) can check published products hourly for missing or stale locale records. Provider access requires explicit activation. Six local tests cover validation, the no-work path, and a simulated Creole-to-English update. No paid API or live scheduled execution was tested. On December 19 the production coverage query found 685/685 published listings with five current titles and descriptions. This measures completeness, not independent editorial review. Recurring bag descriptions use localized feature lists. Taxonomy and UI translation work continues.
+
+### Inbox language handling
+The main inbox resolves the 71 Goodies source templates using the existing reviewed copy, plus friend requests, store-message headers, selected order-code patterns and General watch titles. Wallet time and detail labels, Glowz and Stayz notice controls use the chosen locale. Unknown backend text, product names in watch bodies and shop chat messages are preserved. This does not change OS push delivery or mark-read rules. Verified with node --test tests/notification-copy.test.mjs, without an authenticated device session.

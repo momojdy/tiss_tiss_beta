@@ -1,3 +1,5 @@
+import {noticeText,noticeDisplay} from '../../lib/notificationCopy';
+import {useWantissLanguage} from '../../lib/wantissLanguage';
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useWalletTheme, walletForeground, WALLET_DARK } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
@@ -129,26 +131,13 @@ const isYesterday = (d: Date) => {
   return sameDay(d, new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1));
 };
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const shortDate = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}`;
-
-function formatTime(d: Date): string {
-  const diff = Date.now() - d.getTime();
-  if (diff < 60_000) return 'Now';
-  const mins = Math.floor(diff / 60_000);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(diff / 3_600_000);
-  if (hrs < 24 && isToday(d)) return `${hrs}h ago`;
-  if (isYesterday(d)) return 'Yesterday';
-  return shortDate(d);
-}
-
-function formatDateTime(d: Date): string {
-  const h = d.getHours();
-  const hour = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  const min = String(d.getMinutes()).padStart(2, '0');
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  return isToday(d) ? `Today, ${hour}:${min} ${suffix}` : `${shortDate(d)}, ${hour}:${min} ${suffix}`;
+function formatTime(d: Date, locale: string): string {
+  const minutes = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (minutes < 1) return noticeText(locale,'Now');
+  if (minutes < 60) return noticeText(locale,'{n}m ago',{n:String(minutes)});
+  if (minutes < 1440 && isToday(d)) return noticeText(locale,'{n}h ago',{n:String(Math.floor(minutes/60))});
+  if (isYesterday(d)) return noticeText(locale,'Yesterday');
+  return d.toLocaleDateString(locale,{month:'short',day:'numeric'});
 }
 
 function metaString(meta: Record<string, any>, keys: string[]): string | null {
@@ -210,6 +199,8 @@ export default function WalletNotificationsScreen({
   showMessage,
 }: WalletNotificationsProps) {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletnotificationsscreen");
+  const {locale}=useWantissLanguage();
+  const nt = (source: string) => noticeText(locale,source);
 
   const palette=usePaletteDocument();
   const {styles:s,mode,dark}=useWalletTheme(lightStyles);
@@ -341,7 +332,7 @@ export default function WalletNotificationsScreen({
 
   const accept = (n: NotificationItem) => {
     if (!n.referenceId) {
-      toast('This money request is missing its request ID.');
+      toast(nt('This money request is missing its request ID.'));
       return;
     }
     if (busyRef.current) return;
@@ -355,7 +346,7 @@ export default function WalletNotificationsScreen({
   const decline = async (n: NotificationItem) => {
     const requestId = n.referenceId;
     if (!requestId) {
-      toast('This money request is missing its request ID.');
+      toast(nt('This money request is missing its request ID.'));
       return;
     }
     if (busyRef.current) return;
@@ -369,13 +360,13 @@ export default function WalletNotificationsScreen({
       if (err) throw err;
       if (!mounted.current) return;
       if (data !== true) {
-        toast('This money request is no longer pending.');
+        toast(nt('This money request is no longer pending.'));
       } else {
-        toast('Money request declined.');
+        toast(nt('Money request declined.'));
       }
       await load(true);
     } catch {
-      toast('Unable to decline this money request.');
+      toast(nt('Unable to decline this money request.'));
     } finally {
       busyRef.current = false;
       if (mounted.current) setProcessingId(null);
@@ -402,19 +393,19 @@ export default function WalletNotificationsScreen({
 
     const lines: [string, string][] = [];
     if (n.notificationType === 'money_request') {
-      lines.push(['From', from ?? 'Wantiss user']);
+      lines.push(['From', from ?? nt('Wantiss user')]);
       lines.push(['Amount', formatMoney(amount, currency)]);
-      lines.push(['Requested', requested ?? formatDateTime(n.createdAt)]);
+      lines.push(['Requested', requested ?? n.createdAt.toLocaleString(locale)]);
     } else {
-      if (points != null) lines.push(['Points', `${points} pts`]);
+      if (points != null) lines.push(['Points', noticeText(locale,'{n} pts',{n:String(points)})]);
       if (amount != null) lines.push(['Amount', formatMoney(amount, currency)]);
       if (feature != null) lines.push(['Feature', feature]);
-      if (lines.length === 0) lines.push(['Date', formatDateTime(n.createdAt)]);
+      if (lines.length === 0) lines.push(['Date', n.createdAt.toLocaleString(locale)]);
     }
 
     return lines.map(([label, value]) => (
       <View key={label} style={s.detailLine}>
-        <Text style={s.detailLabel}>{label}</Text>
+        <Text style={s.detailLabel}>{nt(label)}</Text>
         <Text style={s.detailValue} numberOfLines={1}>{value}</Text>
       </View>
     ));
@@ -472,7 +463,7 @@ export default function WalletNotificationsScreen({
       <View key={n.id} style={s.rowOuter}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={n.title}
+          accessibilityLabel={noticeDisplay(locale,n.notificationType,n.title)}
           accessibilityState={expandable ? { expanded } : undefined}
           onPress={() => onTap(n)}
           style={[
@@ -491,11 +482,11 @@ export default function WalletNotificationsScreen({
 
             <View style={s.content}>
               <View style={s.titleRow}>
-                <Text style={s.title} numberOfLines={2}>{n.title}</Text>
-                <Text style={s.time}>{formatTime(n.createdAt)}</Text>
+                <Text style={s.title} numberOfLines={2}>{noticeDisplay(locale,n.notificationType,n.title)}</Text>
+                <Text style={s.time}>{formatTime(n.createdAt, locale)}</Text>
               </View>
               <View style={s.bodyRow}>
-                <Text style={s.body} numberOfLines={expanded ? 3 : 2}>{n.body}</Text>
+                <Text style={s.body} numberOfLines={expanded ? 3 : 2}>{noticeDisplay(locale,n.notificationType,n.body,true)}</Text>
                 {expandable ? (
                   <Feather
                     name={expanded ? 'chevron-up' : 'chevron-down'}
@@ -531,7 +522,7 @@ export default function WalletNotificationsScreen({
   const renderSection = (label: string, list: NotificationItem[]) =>
     list.length === 0 ? null : (
       <View key={label}>
-        <Text style={s.sectionLabel}>{label}</Text>
+        <Text style={s.sectionLabel}>{nt(label)}</Text>
         {list.map(renderRow)}
       </View>
     );

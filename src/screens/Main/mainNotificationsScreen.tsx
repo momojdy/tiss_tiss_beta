@@ -1,3 +1,4 @@
+import {noticeText,noticeDisplay} from '../../lib/notificationCopy';
 import {useCommerceTheme} from '../../shared/appearance/commerceStyles';
 import {MessageHeaderIcon} from '../../shared/messaging/MessageHeaderIcon';
 import {CUSTOMER_NOTIFICATION_FILTER} from '../../features/Goodies/notifications';
@@ -40,6 +41,7 @@ const destinationFor = (n: NotificationRow): string | null => {
 export default function NotificationsScreen({ onBack, onNavigate, embedded = false }: { onBack: () => void; onNavigate: (screen: string, conversationId?: string) => void; embedded?: boolean }) {
   const {styles:s,colors,dark}=useMessageTheme();
   const {t,locale}=useWantissLanguage();
+  const nt = (source: string) => noticeText(locale,source);
   const [openWork,setOpenWork]=useState<string>();
   const MAGENTA=colors.accent;
   const palette = usePaletteDocument(), mode = dark ? 'dark' : 'light';
@@ -56,7 +58,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     const { data, error: queryError } = await supabase.from('notifications')
       .select('id,title,body,read,feature_name,notification_type,destination,metadata,created_at')
       .eq('user_id', auth.user.id).or(MAIN_NOTIFICATION_FILTER).order('created_at', { ascending: false }).limit(100);
-    if (queryError) setError(queryError.message);
+    if (queryError) setError('Could not load notifications.');
     else {
       const rows = (data || []) as NotificationRow[];
       const accepted = rows.filter(n=>n.notification_type==='friend_accepted'&&typeof n.metadata?.sender_id==='string');
@@ -89,7 +91,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
   const markRead = async (n: NotificationRow) => {
     if (!n.read) {
       const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('id', n.id);
-      if (updateError) { setError(updateError.message); return; }
+      if (updateError) { setError('Could not mark notifications as read.'); return; }
       setItems(prev => prev.map(item => item.id === n.id ? { ...item, read: true } : item));
     }
     if (isCreatorNotice(n.notification_type)) {
@@ -107,7 +109,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user || unread === 0) return;
     const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('user_id', auth.user.id).eq('read', false).or(MAIN_NOTIFICATION_FILTER);
-    if (updateError) setError(updateError.message);
+    if (updateError) setError('Could not mark notifications as read.');
     else {
       setItems(prev => prev.map(n => ({ ...n, read: true })));
       notifyWorkNoticeRead();
@@ -115,15 +117,15 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
   };
   return <View style={s.root}>
     {!embedded && <View style={s.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={12} style={s.back}><MessageHeaderIcon name="back" size={20} color={MAGENTA} /></Pressable>
-      <View style={{ flex: 1, height: 38, justifyContent: "center" }}><Text style={s.title}>Notifications</Text></View>
-      {unread > 0 && <Pressable onPress={markAll} style={s.markAllButton} hitSlop={8}><Text style={s.markAll}>Read all</Text></Pressable>}
+      <Pressable accessibilityRole="button" accessibilityLabel={nt('Back')} onPress={onBack} hitSlop={12} style={s.back}><MessageHeaderIcon name="back" size={20} color={MAGENTA} /></Pressable>
+      <View style={{ flex: 1, height: 38, justifyContent: "center" }}><Text style={s.title}>{nt("Notifications")}</Text></View>
+      {unread > 0 && <Pressable onPress={markAll} style={s.markAllButton} hitSlop={8}><Text style={s.markAll}>{nt("Read all")}</Text></Pressable>}
     </View>}
-    {embedded && unread > 0 && <Pressable onPress={markAll} style={[s.markAllButton,{alignSelf:'flex-end',marginRight:18,marginTop:12}]}><Text style={s.markAll}>Read all</Text></Pressable>}
-    {loading ? <View style={s.center}><ActivityIndicator color={MAGENTA}/><Text style={s.emptyText}>Loading your notifications…</Text></View> :
-      error ? <View style={s.center}><MaterialCommunityIcons name="alert-circle-outline" size={32} color={MAGENTA}/><Text style={s.emptyText}>{error}</Text><Pressable onPress={() => { setLoading(true); void load(); }} style={s.retry}><Text style={s.retryText}>Try again</Text></Pressable></View> :
+    {embedded && unread > 0 && <Pressable onPress={markAll} style={[s.markAllButton,{alignSelf:'flex-end',marginRight:18,marginTop:12}]}><Text style={s.markAll}>{nt("Read all")}</Text></Pressable>}
+    {loading ? <View style={s.center}><ActivityIndicator color={MAGENTA}/><Text style={s.emptyText}>{nt("Loading your notifications…")}</Text></View> :
+      error ? <View style={s.center}><MaterialCommunityIcons name="alert-circle-outline" size={32} color={MAGENTA}/><Text style={s.emptyText}>{nt(error)}</Text><Pressable onPress={() => { setLoading(true); void load(); }} style={s.retry}><Text style={s.retryText}>{nt("Try again")}</Text></Pressable></View> :
       <ScrollView contentContainerStyle={s.list}>
-        {items.length === 0 ? <View style={s.center}><View style={s.emptyIcon}><MessageHeaderIcon name="bell" size={30} color={MAGENTA}/></View><Text style={s.emptyTitle}>Nothing new yet</Text><Text style={s.emptyText}>Updates from your Wantiss features will appear here.</Text></View> :
+        {items.length === 0 ? <View style={s.center}><View style={s.emptyIcon}><MessageHeaderIcon name="bell" size={30} color={MAGENTA}/></View><Text style={s.emptyTitle}>{nt("Nothing new yet")}</Text><Text style={s.emptyText}>{nt("Updates from your Wantiss features will appear here.")}</Text></View> :
           items.map(n => {
             const kind=n.notification_type;
             const creator=isCreatorNotice(kind);
@@ -131,9 +133,9 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
             const dot=creator?MAGENTA:featureColor(n.feature_name,'unreadNotificationDot');
             return <Pressable key={n.id} onPress={() => void markRead(n)} style={[s.card, !n.read && s.unreadCard]}>
             <View style={[s.featureIcon, { backgroundColor: indicator + '1B' }]}><MessageHeaderIcon name="bell" size={21} color={indicator}/></View>
-            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{creator?creatorNoticeLabel(kind,t,n.metadata?.count,locale):n.title || 'Wantiss update'}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={dot} label="Unread"/>}</View>
-              {!!n.body && <Text style={s.body}>{n.body}</Text>}
-              <Text style={s.meta}>{(n.feature_name || 'Wantiss').replace(/^./, c => c.toUpperCase())} · {new Date(n.created_at).toLocaleString()}</Text>
+            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{creator?creatorNoticeLabel(kind,t,n.metadata?.count,locale):noticeDisplay(locale,kind,n.title || 'Wantiss update')}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={dot} label={nt('Unread')}/>}</View>
+              {!!n.body && <Text style={s.body}>{noticeDisplay(locale,kind,n.body,true)}</Text>}
+              <Text style={s.meta}>{(n.feature_name || 'Wantiss').replace(/^./, c => c.toUpperCase())} · {new Date(n.created_at).toLocaleString(locale)}</Text>
               
             </View>
           </Pressable>;})}
