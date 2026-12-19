@@ -2047,3 +2047,6 @@ The merchant category picker and notification controls use the active account la
 
 ### Long multilingual product searches
 Queries of more than eight tokens are treated as one contiguous phrase in General market search v4–v6. The original visibility and 96-character market input guards remain. Run scripts/localization/check-full-title-search.sql for the read-only title check. On December 19 all 3,425 current translated titles matched the rank function within that length limit. This is not an authenticated search or market-availability test. The optional worker also adds language-specific buyer synonyms for the men's trousers subtree. Seven local worker tests passed, including a simulated Haitian Creole to English translation. No paid calls were made.
+
+### Buyer Me page localization
+The six Me cards, compact feed heading, membership tier and account actions follow the saved Wantiss language. Me-specific copy distinguishes browsing history, shipment states and rewards. Account fields still accept published text. Personal names and live timer values are preserved. The price, savings and promotion data sources are unchanged. Run `node --experimental-strip-types --test tests/me-copy.test.mjs` for five-language label and binding checks. These checks passed locally. Native layout and authenticated device switching still require verification.

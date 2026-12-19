@@ -1,3 +1,4 @@
+import { useMeCopy } from './useMeCopy';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {useMainStyles} from '../../shared/appearance/mainStyles';
 import React, { useEffect, useState } from 'react';
@@ -24,7 +25,7 @@ function format(ms: number): string {
   return `${h}:${m}:${s}`;
 }
 
-export default function MePromoBanner({ onPressClaim }: Props) {const {dark}=useMainAppearance();const styles = useMeStyles();
+export default function MePromoBanner({ onPressClaim }: Props) {const {dark}=useMainAppearance();const t = useMeCopy();const styles = useMeStyles();
   const [remaining, setRemaining] = useState(msUntilMidnight());
 
   useEffect(() => {
@@ -42,16 +43,16 @@ export default function MePromoBanner({ onPressClaim }: Props) {const {dark}=use
       <Ionicons name="mail" size={15} color="#E0115F" style={styles.icon} />
 
       <View style={styles.textWrap}>
-        <Text style={styles.text} numberOfLines={1}>
-          Tap to claim today's deals, limited time!
+        <Text style={styles.text} adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={2}>
+          {t("Tap to claim today's deals, limited time!")}
         </Text>
         <Text style={styles.timer}>
-          Ends in <Text style={styles.timerValue}>{format(remaining)}</Text>
+          {t('Ends in')} <Text style={styles.timerValue}>{format(remaining)}</Text>
         </Text>
       </View>
 
       <Pressable style={styles.button} onPress={onPressClaim}>
-        <Text style={styles.buttonText}>Claim Now</Text>
+        <Text style={styles.buttonText}>{t("Claim Now")}</Text>
       </Pressable>
     </LinearGradient>
   );
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 46,
+    minHeight: 46,
     marginHorizontal: 13,
     marginTop: 6,
     paddingHorizontal: 12,

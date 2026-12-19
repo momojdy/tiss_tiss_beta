@@ -1,3 +1,4 @@
+import { useMeCopy } from './useMeCopy';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {useMainStyles} from '../../shared/appearance/mainStyles';
 import React from 'react';
@@ -16,7 +17,7 @@ type Props = {
 export default function MeCouponCenterBanner({
   onPressCouponCenter,
   onPressClaim,
-}: Props) {const {dark}=useMainAppearance();const styles = useMeStyles();
+}: Props) {const {dark}=useMainAppearance();const t = useMeCopy();const styles = useMeStyles();
   return (
     <LinearGradient
       colors={dark?['#392336','#302432']:['#FCE8F2', '#FDF0F6']}
@@ -28,7 +29,7 @@ export default function MeCouponCenterBanner({
         <View style={styles.iconCircle}>
           <Ionicons name="ticket-outline" size={15} color="#E0358F" />
         </View>
-        <Text style={styles.title} numberOfLines={1}>Coupon Center</Text>
+        <Text style={styles.title} adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={2}>{t("Coupon Center")}</Text>
       </Pressable>
 
       <View style={styles.divider} />
@@ -36,13 +37,13 @@ export default function MeCouponCenterBanner({
       <View style={styles.offer}>
         <Text style={styles.amount}>$10</Text>
         <View style={styles.offerText}>
-          <Text style={styles.offerTitle} numberOfLines={1}>Extra Coupon</Text>
-          <Text style={styles.offerSub} numberOfLines={1}>For Digital Products</Text>
+          <Text style={styles.offerTitle} adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={2}>{t("Extra Coupon")}</Text>
+          <Text style={styles.offerSub} adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={2}>{t("For Digital Products")}</Text>
         </View>
       </View>
 
       <Pressable style={styles.button} onPress={onPressClaim}>
-        <Text style={styles.buttonText}>Claim Now</Text>
+        <Text style={styles.buttonText}>{t("Claim Now")}</Text>
       </Pressable>
     </LinearGradient>
   );

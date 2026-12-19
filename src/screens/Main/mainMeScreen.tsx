@@ -1,6 +1,6 @@
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import {bottomNavFullWidthAnchor} from '../../shared/ui/bottomNavigation';
-import {useWantissLanguage} from '../../lib/wantissLanguage';
+import { useMeCopy } from '../../components/me/useMeCopy';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {MAIN_DARK,useMainStyles} from '../../shared/appearance/mainStyles';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -25,8 +25,8 @@ const DEFAULT_AVATAR = 'https://raw.githubusercontent.com/momojdy/tiss_icons_ass
 
 type Props = { onPressBrowsingHistory?:()=>void; onHomePress?:()=>void; onShowcasePress?:()=>void; onMessagesPress?:()=>void; onCartPress?:()=>void; dockIndicators?:WantissDockIndicators; previewCartCount?:number; onBusinessSpacePress?:()=>void; onAvatarPress?:()=>void; onNamePress?:()=>void; onQRPress?:()=>void; onMembershipPress?:()=>void; onMemberCenterPress?:()=>void; onAddressPress?:()=>void; onWalletPress?:()=>void; onSettingsPress?:()=>void; onPromoPress?:()=>void };
 const useMeStyles=()=>useMainStyles(styles);
-function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){const {t}=useWantissLanguage();const styles = useMeStyles();return <Pressable accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} numberOfLines={1}>{t(label)}</Text></Pressable>}
-function FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){const {t}=useWantissLanguage();const styles = useMeStyles();return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{t(label)}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}
+function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){const t=useMeCopy();const styles = useMeStyles();return <Pressable accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1}>{t(label)}</Text></Pressable>}
+function FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){const t=useMeCopy();const styles = useMeStyles();return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{t(label)}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}
 
 const FEED_TABS=[
   {key:'forYou',label:'For You'},
@@ -39,6 +39,7 @@ function FeedTabs({activeTab,onChange}:{activeTab:'forYou'|'favorites'|'reviews'
 function feedTitle(tab:'forYou'|'favorites'|'reviews'){if(tab==='favorites')return 'My Favorites';if(tab==='reviews')return 'My Reviews';return 'For You'}
 
 function MeContent({onPressBrowsingHistory,onHomePress,onShowcasePress,onMessagesPress,onCartPress,dockIndicators,previewCartCount,onBusinessSpacePress,onAvatarPress,onNamePress,onQRPress,onMembershipPress,onMemberCenterPress,onAddressPress,onWalletPress,onSettingsPress,onPromoPress}:Props){
+  const t = useMeCopy();
   const accountCopy = useManagedAccountCopy("dictionary.account.me.mainmescreen");
 
   const insets=useSafeAreaInsets();const {dark}=useMainAppearance();const styles = useMeStyles();const ink=dark?MAIN_DARK.ink:INK,muted=dark?MAIN_DARK.muted:MUTED;
@@ -92,7 +93,7 @@ function MeContent({onPressBrowsingHistory,onHomePress,onShowcasePress,onMessage
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           <View style={styles.feedArea}>
-            <Text style={styles.feedAreaText}>{feedTitle(activeTab)}</Text>
+            <Text style={styles.feedAreaText}>{t(feedTitle(activeTab))}</Text>
           </View>
         </ScrollView>
       </View>
@@ -108,19 +109,19 @@ function MeContent({onPressBrowsingHistory,onHomePress,onShowcasePress,onMessage
               <Pressable onPress={onNamePress} style={styles.namePressable} hitSlop={4}>
                 <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_b2f55bed51f2", "My Wantiss ID")} onPress={onQRPress} hitSlop={10} style={styles.qrButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel={t(accountCopy("copy_b2f55bed51f2", "My Wantiss ID"))} onPress={onQRPress} hitSlop={10} style={styles.qrButton}>
                 <Ionicons name="qr-code-outline" size={18} color={muted}/>
               </Pressable>
             </View>
 
             <View style={styles.memberRow}>
               <Pressable onPress={onMembershipPress} style={styles.membershipBadge}>
-                <Text style={styles.membershipText}>{membershipTier}</Text>
+                <Text style={styles.membershipText}>{t(membershipTier)}</Text>
               </Pressable>
               <View style={styles.memberDivider}/>
               <Pressable onPress={onMemberCenterPress} hitSlop={6} style={styles.memberCenter}>
                 <MaterialCommunityIcons name="card-account-details-outline" size={14} color={MAGENTA}/>
-                <Text style={styles.memberCenterText} numberOfLines={1}>{accountCopy("copy_7c968fb71f50", "Member")}</Text>
+                <Text style={styles.memberCenterText} numberOfLines={1}>{t(accountCopy("copy_7c968fb71f50", "Member"))}</Text>
                 <Ionicons name="chevron-forward" size={12} color={ink}/>
               </Pressable>
             </View>
