@@ -9,7 +9,7 @@ const sql=read('supabase/migrations/'+migration),api=read('src/lib/generalFavs.t
 const screen=read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx'),feed=read('src/screens/Main/home/GeneralFollowingFeed.tsx'),nav=read('src/screens/Main/home/GeneralShopping.tsx');
 test('Favs directory opens on existing navigation stack and uses the real shop, product and similar routes',()=>{
  assert.match(feed,/onRequest\(\{kind:'favShops'\}\)/);
- assert.match(nav,/route.kind==='favShops'\?<GeneralFollowedShopsWorkspace/);
+ assert.match(nav,/route.kind==='favShops'\|\|route.kind==='similarShops'\?<GeneralFollowedShopsWorkspace/);
  assert.match(nav,/onShop=\{product=>toShop\(product,'catalog'\)\}/);
  assert.match(nav,/recordFavsVisit\(marketId,route.product.business_id\)/);
  assert.match(screen,/usePreviewOverlayBack\(\(\)=>\{if\(\(searchMode.*Keyboard.isVisible\(\)/);

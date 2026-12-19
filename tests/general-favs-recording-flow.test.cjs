@@ -39,10 +39,10 @@ test('shop search begins with actual frequent visits and searches followed and o
 test('batch grouping uses actual account-scoped groups separately from special follows',()=>{
  const sheet=read('src/screens/Main/home/GeneralShopManagementSheet.tsx');
  assert.match(directory,/changeShopDirectory\(marketId,ids,action\)/);
- assert.match(directory,/rowMenu.special\?'unspecial':'special'/);
+ assert.match(directory,/onPress=\{\(\)=>setMenu\('group'\)\}/);
  assert.match(directory,/confirmUnfollow\(selected\)/);
  assert.match(directory,/selectDirectoryShops\(page.shops,page.total,SELECTION_LIMIT/);
- assert.match(directory,/ids=\{rowMenu\?\[rowMenu.business_id\]:selected\}/);
+ assert.match(directory,/ids=\{selected\}/);
  assert.match(sheet,/organizeFollowedShops\(marketId,action==='delete_group'\?\[\]:ids,action,group,value\)/);
 });
 test('signature quick-menu uses the shared exact action contract and real unread summary',()=>{

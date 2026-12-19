@@ -11,7 +11,7 @@ import {MAGENTA} from './homeConstants';
 import {asShoppingProduct,useCover,GeneralProductPresentation,GeneralPurchasePreparation,GeneralQuickCartOptions,GeneralSavedCatalogue,useGeneralSavedProducts,GeneralSearchCatalogue,GeneralShowcase,GeneralStorefront} from './GeneralProductPresentation';
 import {GeneralOrderDetailsPanel} from '../../../components/GeneralOrderDetailsPanel';
 import {GeneralFollowedShopsWorkspace,type FavsDirectoryAction} from './GeneralFollowedShopsWorkspace';
-import {recordFavsVisit} from '../../../lib/generalFavs';
+import {recordFavsVisit,type ShopDirectoryRow} from '../../../lib/generalFavs';
 import {GeneralArrivals} from './GeneralArrivals';
 import {GeneralCategoryBrowser} from './general-category-browser';
 import {categoryName} from '../../../lib/generalCategories';
@@ -42,6 +42,7 @@ type RouteDestination=
  {kind:'detail';product:GeneralProduct;photo:number} |
  {kind:'prepare';product:GeneralProduct;selection:PreviewSelection;editing?:GeneralCartItem;quick?:boolean;buy?:boolean} |
  {kind:'cart'|'orders'|'saved'|'categories'|'favShops'} |
+ {kind:'similarShops';source:ShopDirectoryRow} |
  {kind:'categoryResults';categoryId:string;title:string} |
  {kind:'checkout';direct?:{product:GeneralProduct;selection:PreviewSelection;review?:GeneralPreparedReview}} |
  {kind:'message';product:GeneralProduct} |
@@ -386,7 +387,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    style={[StyleSheet.absoluteFill,{opacity:visible||behindSheet?1:0}]} accessibilityElementsHidden={!visible}
    importantForAccessibility={visible?'auto':'no-hide-descendants'}>
    <PreviewBackProvider register={registerBack(route.key,visible)}>
-    {route.kind==='favShops'?<GeneralFollowedShopsWorkspace marketId={marketId} ownerId={ownerId} active={visible} onBack={close} onShop={product=>toShop(product,'catalog')} onProduct={openDetails} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onQuickAction={action=>{if(action==='home')goHome();else if(action==='orders')showOrders();else if(action==='saved')showSaved();else if(action==='messages'&&cartHost?.onMessages){setRoutes([]);cartHost.onMessages();}else if(onDirectoryAction){onDirectoryAction(action);}}}/>:route.kind==='categories'?<GeneralCategoryBrowser marketId={marketId} ownerId={ownerId} dark={dark} onBack={close} onCart={state.catalogue_enabled?showCart:undefined} onResults={node=>push({kind:'categoryResults',categoryId:node.id,title:categoryName(node,locale)})}/>:
+    {route.kind==='favShops'||route.kind==='similarShops'?<GeneralFollowedShopsWorkspace relatedShop={route.kind==='similarShops'?route.source:undefined} onSimilarShop={source=>push({kind:'similarShops',source})} marketId={marketId} ownerId={ownerId} active={visible} onBack={close} onShop={product=>toShop(product,'catalog')} onProduct={openDetails} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onQuickAction={action=>{if(action==='home')goHome();else if(action==='orders')showOrders();else if(action==='saved')showSaved();else if(action==='messages'&&cartHost?.onMessages){setRoutes([]);cartHost.onMessages();}else if(onDirectoryAction){onDirectoryAction(action);}}}/>:route.kind==='categories'?<GeneralCategoryBrowser marketId={marketId} ownerId={ownerId} dark={dark} onBack={close} onCart={state.catalogue_enabled?showCart:undefined} onResults={node=>push({kind:'categoryResults',categoryId:node.id,title:categoryName(node,locale)})}/>:
      route.kind==='categoryResults'?<GeneralSearchCatalogue query="" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
      route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} products={route.offers?[route.product,...(route.items??products).filter(item=>item.id!==route.product.id)]:route.items??products}
       marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onSaved={showSaved} onSave={toggleListingSave} onBuy={reviewPurchase} onMessage={messageShop} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}

@@ -24,3 +24,13 @@ export async function selectDirectoryShops(
  }
  return current()?[...ids].slice(0,limit):null;
 }
+
+export const SHOP_MENU_WIDTH=218;
+export const SHOP_MENU_HEIGHT=92;
+type MenuBounds={x:number;y:number;width:number;height:number};
+export function floatingShopMenuPosition(anchor:MenuBounds,host:MenuBounds,height=SHOP_MENU_HEIGHT){
+ const inset=8,gap=4,width=Math.min(SHOP_MENU_WIDTH,Math.max(0,host.width-inset*2));
+ const x=anchor.x-host.x,y=anchor.y-host.y;
+ const below=y+anchor.height+gap,above=y-gap-height;
+ return {width,left:Math.max(inset,Math.min(x+anchor.width-width,host.width-width-inset)),top:Math.max(inset,Math.min(below+height<=host.height-inset?below:above,host.height-height-inset))};
+}

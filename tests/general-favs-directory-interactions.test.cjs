@@ -5,7 +5,7 @@ const ts=require('typescript');
 const compiled=ts.transpileModule(fs.readFileSync('src/lib/generalFavsDirectoryState.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
 const moduleExports={};
 new Function('exports',compiled)(moduleExports);
-const {directoryDropdown,selectDirectoryShops,DIRECTORY_SELECTION_LIMIT}=moduleExports;
+const {directoryDropdown,selectDirectoryShops,DIRECTORY_SELECTION_LIMIT,floatingShopMenuPosition}=moduleExports;
 const row=(i,followed=true)=>({business_id:String(i),followed_at:followed?'2026-12-01':null});
 const rows=Array.from({length:123},(_,i)=>row(i));
 
@@ -31,4 +31,18 @@ test('select all discards a late response after query changes or navigation',asy
 test('select all returns only actual rows when a shop disappears during paging',async()=>{
  const selected=await selectDirectoryShops(rows.slice(0,20),100,50,async()=>[],()=>true);
  assert.equal(selected.length,20);
+});
+
+test('floating menu anchors beneath row dots using measured host coordinates',()=>{
+ const host={x:10,y:60,width:390,height:750};
+ const anchor={x:360,y:180,width:24,height:24};
+ assert.deepEqual(floatingShopMenuPosition(anchor,host),{width:218,left:156,top:148});
+});
+test('floating menu flips above bottom rows and stays within a narrow viewport',()=>{
+ const host={x:0,y:44,width:190,height:580};
+ const anchor={x:165,y:560,width:24,height:24};
+ const position=floatingShopMenuPosition(anchor,host);
+ assert.equal(position.width,174);
+ assert.equal(position.left,8);
+ assert.equal(position.top,420);
 });

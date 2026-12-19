@@ -6,13 +6,24 @@ const sheet=read('src/screens/Main/home/GeneralShopManagementSheet.tsx');
 const directory=read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx');
 const api=read('src/lib/generalFavs.ts');
 const sql=read('supabase/migrations/20261219041334_wantiss_general_favs_shop_organization.sql');
-test('shop contextual sheet has five distinct actions and original Wantiss regular typography',()=>{
- for(const action of ['similar','group','special','unfollow','note'])assert.ok(sheet.includes("action('"+action+"'"));
- assert.match(sheet,/shop.followed_at\?/);
- assert.match(sheet,/FollowingPanel inline title=\{title\}/);
+test('individual shop dots use the Messages-style floating two-action dropdown, not a management sheet',()=>{
+ const popup=directory.slice(directory.indexOf('{rowMenu?<View'),directory.indexOf("{menu==='group'?<GeneralShopManagementSheet"));
+ assert.match(popup,/Find similar shops/);
+ assert.match(popup,/Unfollow/);
+ assert.doesNotMatch(popup,/Set group|Special follow|Shop note|FollowingPanel|<Modal|Cancel/);
+ assert.match(popup,/style=\{StyleSheet.absoluteFill\} onPress=\{\(\)=>setRowMenu\(null\)\}/);
+ assert.match(directory,/rowMenuBox:\{position:'absolute',backgroundColor:'#292630',borderRadius:8/);
+ assert.match(directory,/anchor.measureInWindow/);
+ assert.match(directory,/floatingShopMenuPosition/);
+ assert.match(directory,/menu==='group'\?<GeneralShopManagementSheet key="batch" marketId=\{marketId\} ids=\{selected\}/);
+ assert.doesNotMatch(sheet,/Manage shop|Special follow|Shop note|Find similar shops/);
  assert.doesNotMatch(sheet,/fontWeight:\s*['"](?:600|700|800|900|bold)['"]/);
- assert.doesNotMatch(directory,/rowMenu===r.business_id\?<View/);
- assert.match(directory,/setRowMenu\(r\)/);
+});
+test('directory does not render activity timestamps or repeated shop totals; top Followed count is retained',()=>{
+ assert.doesNotMatch(directory,/Updated \{favsAge\(r.activity\)\}/);
+ assert.doesNotMatch(directory,/\{page.total\} \{page.total===1\?'shop':'shops'\}/);
+ assert.match(directory,/\(\{page.following_count\}\)/);
+ assert.match(directory,/r.new_count>99\?'99\+':r.new_count/);
 });
 test('groups and notes persist through real RPCs, and are searchable only in current buyer market',()=>{
  assert.match(api,/rpc<ShopFollowGroup\[\]>\('wantiss_general_shop_groups'/);
@@ -29,10 +40,21 @@ test('groups and notes persist through real RPCs, and are searchable only in cur
  assert.match(sql,/revoke all on wantiss_import_private.general_favs_shop_groups,wantiss_import_private.general_favs_shop_metadata from public,anon,authenticated,service_role/);
  assert.match(sql,/grant execute on function public.wantiss_general_shop_groups\(uuid\),public.wantiss_general_shop_organize\(uuid,uuid\[\],text,uuid,text\) to authenticated/);
 });
-test('related shops preserve source directory or search state, and return to it',()=>{
- assert.match(directory,/similarHistory.current.push\(\{query:q,input,expanded,manage,selected,scroll:scrollY.current,page,assets,offset:offset.current,searchMode\}\)/);
- assert.match(directory,/setSearchMode\(false\);setExpanded\(true\);setManage\(false\);change\(\{tab:'recommended',related:r.business_id/);
- assert.match(directory,/similarHistory.current.pop\(\)/);
- assert.match(directory,/setSearchMode\(saved.searchMode\)/);
- assert.match(directory,/if\(q.related&&similarHistory.current.length\)\{exitSimilar\(\);return true;\}/);
+test('similar shops opens a separate route with selected merchant header and existing market-authorized product/merchant navigation',()=>{
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ assert.match(host,/kind:'similarShops';source:ShopDirectoryRow/);
+ assert.match(host,/onSimilarShop=\{source=>push\(\{kind:'similarShops',source\}\)\}/);
+ assert.match(host,/relatedShop=\{route.kind==='similarShops'\?route.source:undefined\}/);
+ assert.match(host,/routes.map\(\(route,index\)=>/);
+ assert.match(host,/setRoutes\(previous=>previous.slice\(0,-1\)\)/);
+ assert.match(directory,/tab:'recommended',sort:'activity',related:relatedShop.business_id/);
+ assert.match(directory,/setRowMenu\(null\);onSimilarShop\(shop\)/);
+ assert.match(directory,/accessibilityLabel="Close similar shops" onPress=\{onBack\}/);
+ assert.match(directory,/priceOnly=\{!!relatedShop\}/);
+ assert.match(directory,/relatedShop.name/);
+ assert.match(directory,/relatedShop.logo_url/);
+ assert.match(directory,/readShopDirectory\(marketId,q,at,controller.signal\)/);
+ assert.match(sql,/r.business_id<>p_related and r.categories &&/);
+ assert.match(sql,/when 'recommended' then r.available and r.followed_at is null/);
+ assert.doesNotMatch(directory,/similarHistory|exitSimilar/);
 });
