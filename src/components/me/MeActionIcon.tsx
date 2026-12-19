@@ -29,7 +29,7 @@ import Svg,{Path,Circle,G,Rect} from 'react-native-svg';
  * THE SOFTWARE.
  */
 
-export type MeActionIconName='express'|'favorites'|'followed-shops'|'history'|'to-pay'|'to-ship'|'to-receive'|'to-review'|'refund-support';
+export type MeActionIconName='express'|'favorites'|'followed-shops'|'history'|'footprints'|'to-pay'|'to-ship'|'to-receive'|'to-review'|'refund-support';
 export const ME_ACTION_STROKE=1.45;
 const IONICON_SCALE=24/512;
 // Keep the same effective stroke when using the original 512-unit geometry.
@@ -37,7 +37,7 @@ const IONICON_STROKE=ME_ACTION_STROKE/IONICON_SCALE;
 
 /** Restore the original Me silhouettes, except the two explicitly approved replacements. */
 export function MeActionIcon({name,size=22,color='#25232A'}:{name:MeActionIconName;size?:number;color?:string}){
-  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={ME_ACTION_STROKE} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={name==='footprints'?.8:ME_ACTION_STROKE} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     {name==='express'?<>
       <Path d="M3 17.1101V6.88992C3 6.65281 3.13964 6.43794 3.35632 6.34164L11.7563 2.6083C11.9115 2.53935 12.0885 2.53935 12.2437 2.6083L20.6437 6.34164C20.8604 6.43794 21 6.65281 21 6.88992V17.1101C21 17.3472 20.8604 17.5621 20.6437 17.6584L12.2437 21.3917C12.0885 21.4606 11.9115 21.4606 11.7563 21.3917L3.35632 17.6584C3.13964 17.5621 3 17.3472 3 17.1101Z"/>
       <Path d="M3 6.5 12 10.5 21 6.5M12 10.5V21.5M7.5 4.5L16.1437 8.34164C16.3604 8.43794 16.5 8.65281 16.5 8.88992V12.5"/>
@@ -46,6 +46,9 @@ export function MeActionIcon({name,size=22,color='#25232A'}:{name:MeActionIconNa
     :name==='followed-shops'?<>
       <Path d="M3 9l2-4.5h14l2 4.5v2H3zM5 11v9h14v-9M8.5 20v-5.5h3V20"/>
       <Path d="m13.5 15.4 1.5 1.5 3-3.2"/>
+    </>:name==='footprints'?<>
+      <Path d="M11.8 8.3c-2.6.4-4.6 2.3-4.6 5.1 0 1.7 1.1 2.7 1.2 4.2.1 2.3 1.2 4.1 3.4 4.1 2.1 0 3.5-1.7 3.4-3.6-.1-1.6-.9-2.6-.3-4.3.7-2.5-.5-5.9-3.1-5.5Z"/>
+      <Circle cx={8.2} cy={4.4} r={1.8}/><Circle cx={12.1} cy={3.6} r={1.25}/><Circle cx={15.1} cy={4.7} r={1.05}/><Circle cx={17.1} cy={6.7} r={.85}/><Circle cx={17.7} cy={9.1} r={.7}/>
     </>:name==='history'?<>
       <Path d="M3.2 9.3A9.1 9.1 0 1 1 4.1 17M3.2 3.7v5.6h5.6M12 7.1v5.3l3.3 2.2"/>
     </>:name==='to-pay'?

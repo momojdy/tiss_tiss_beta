@@ -56,7 +56,7 @@ import {PreviewReturnTopButton} from './home/discovery/PreviewReturnTopButton';
 
 import {ProfilePreviewProvider} from './profilePreview/ProfilePreviewContext';
 import {wishRecognition,WISH_ME} from './home/discovery/previewWishlistModel';
-export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicators:WantissDockIndicators};
+export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicators:WantissDockIndicators;onPressBrowsingHistory?:()=>void};
 export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
@@ -106,6 +106,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const searchTransition=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const currentSearchScope=useRef(searchScope);currentSearchScope.current=searchScope;
   useLayoutEffect(()=>()=>{clearTimeout(searchTransition.current);searchReturn.current=undefined;editingSearch.current=undefined;},[searchScope]);
+  const [meFootprintScope,setMeFootprintScope]=useState<string>();
   const [generalRequest,setGeneralRequest]=useState<{scope:string;value:GeneralRequest}>();
   const [generalStatus,setGeneralStatus]=useState<{scope:string;enabled:boolean}>();
   const [generalCart,setGeneralCart]=useState<{scope:string;count:number}>();
@@ -117,6 +118,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const searchOwner=addressBookOwner??goodiesEntryOwner;
   const [photoPicker]=useState(()=>createHomeSearchPhotoPicker(Platform.OS==='web'));
   const showingMe=!!renderMe;
+  useLayoutEffect(()=>{if(!showingMe||offline||meFootprintScope!==searchScope)setMeFootprintScope(undefined);},[showingMe,offline,searchScope,meFootprintScope]);
   useLayoutEffect(()=>()=>photoPicker.invalidate(),[photoPicker,searchScope,searchOwner,searchEntry,search,capture,offline,preview.enabled,showingMe]);
   const openSearchLibrary=()=>{
     if(offline||!marketId){Alert.alert('Search with a photo',offline?'Reconnect to search.':'Choose a shopping country to search.');return;}
@@ -175,6 +177,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   };
   const returnToMain=()=>{onMainHomePress?.();onHomePress();};
   const meDock:MeDockProps={onHomePress:returnToMain,onMessagesPress,
+    onPressBrowsingHistory:()=>{if(!addressBookOwner||!marketId||offline){Alert.alert('Footprints','Connect to the internet and choose a shopping country to continue.');return;}setMeFootprintScope(searchScope);openGeneral({kind:'footprints'});},
     onShowcasePress:preview.enabled?()=>preview.discover():openGeneralShowcase?()=>{returnToMain();openGeneralShowcase();}:undefined,
     onCartPress:preview.enabled?preview.openCart:openGeneralCart?()=>{returnToMain();openGeneralCart();}:undefined,
     previewCartCount:preview.enabled?preview.cartCount:generalCartCount,dockIndicators};
@@ -274,6 +277,16 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
        onPhoto={replayPhoto} onProduct={searchProduct} onShop={product=>searchProduct(product,'shop')} onClearHistory={()=>{clear();photoHistory.clear();}} onRemoveText={remove} onRemovePhoto={photoHistory.remove}/>:null}
     </Modal>:null}
     </>}
+    {showingMe&&meFootprintScope===searchScope&&!offline&&marketId&&addressBookOwner?<View style={{height:0}}>
+     <GeneralShopping key={'me-footprints:'+searchScope} marketId={marketId} ownerId={addressBookOwner} dark={dark}
+      showFeed={false} footprintsHost feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
+      onRequestHandled={()=>setGeneralRequest(undefined)}
+      onAvailability={()=>{}} onExit={()=>setMeFootprintScope(undefined)}
+      onHomeExit={()=>{setMeFootprintScope(undefined);returnToMain();}}
+      cartHost={{onMessages:onMessagesPress,onMe:()=>setMeFootprintScope(undefined),onHome:returnToMain,dockIndicators}} onDirectoryAction={onDirectoryAction}
+      renderFeed={()=>null}/>
+    </View>:null}
     <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}/>
     </ProfilePreviewProvider></HomeCtx.Provider>}
 

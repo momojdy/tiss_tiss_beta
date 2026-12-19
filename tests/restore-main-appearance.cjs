@@ -52,7 +52,10 @@ const recentSearchGrid=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/
 const committedLiveIntegration=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
 const liveArrivalMetadata=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ARRIVAL_METADATA.json'),'utf8'));
 const liveEngagementIcons=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ENGAGEMENT_ICONS.json'),'utf8'));
+const feedbackFootprints=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_FEEDBACK_FOOTPRINTS.json'),'utf8'));
+function restoreFeedbackFootprints(file,source){return reverseEdits(file,source,feedbackFootprints.files[file],'Owner-authorized search feedback and footprints');}
 function restoreGeneralEngagement(file,source){
+ source=restoreFeedbackFootprints(file,source);
  return reverseEdits(file,source,liveEngagementIcons.files[file],'Owner-authorized live engagement icons');
 }
 function restoreSearchRecentGrid(file,source){
@@ -148,4 +151,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

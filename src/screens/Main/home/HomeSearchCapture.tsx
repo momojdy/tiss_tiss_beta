@@ -11,7 +11,7 @@ import { makeGoodiesIntent,type GoodiesDiscoveryIntent } from '../../../lib/home
 import { listingPhotoSignature,parseListingScan,readHomeListingLookup,type ListingLookup } from '../../../lib/homeListingLookup';
 import type { HomeSearchPage } from '../../../lib/homeSearch';
 import { useHome } from './HomeContentContext';
-import { MAGENTA } from './homeConstants';
+import { MAGENTA,F_INTER } from './homeConstants';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
@@ -129,10 +129,10 @@ export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialA
     }
   },[mode,marketId,offline,initialPhoto,initialAsset]);
   const button=(label:string,onPress:()=>void)=><Pressable accessibilityRole="button" disabled={busy||offline||!marketId}
-    onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'600'}}>{label}</Text></Pressable>;
+    onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'400',fontFamily:F_INTER}}>{label}</Text></Pressable>;
   const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
       <Pressable accessibilityRole="button" onPress={onClose} style={{padding:12}}><Text style={{color:tint}}>Back</Text></Pressable>
-      <Text accessibilityRole="header" style={{fontWeight:'600',fontSize:18,padding:12,color:dark?MAIN_DARK.ink:undefined}}>{mode==='scan'?'Scan a listing code':'Search with a photo'}</Text>
+      <Text accessibilityRole="header" style={{fontWeight:'400',fontFamily:F_INTER,fontSize:15,padding:12,color:dark?MAIN_DARK.ink:undefined}}>{mode==='scan'?'Scan a listing code':'Search with a photo'}</Text>
       {!marketId||offline?<Text style={{padding:12,color:dark?MAIN_DARK.ink:undefined}}>{offline?'Reconnect to search.':'Choose a shopping country to search.'}</Text>:null}
       {mode==='scan'?button('Open scanner',()=>void run(async()=>{
         const grant=permission?.granted?permission:await requestPermission();
@@ -145,7 +145,7 @@ export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialA
         onBarcodeScanned={scan}/>:null}
       {busy?<ActivityIndicator color={tint}/>:null}
       {notice?<Text accessibilityLiveRegion="polite" style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{notice}</Text>:null}
-      {found||visual||visualError?<ScrollView style={{flex:1}}>{visual?<><Text style={{padding:12,color:dark?MAIN_DARK.ink:'#242424',fontWeight:'600'}}>Similar General products{visual.indexPending?' · indexing in progress':''}</Text>{visual.products.length&&marketId&&onOpenGeneral?<GeneralProductGrid marketId={marketId} products={visual.products} onProduct={product=>{onClose();onOpenGeneral(product);}}/>:<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{visual.indexPending?'No matching photos indexed yet. Try again later.':'No visually similar products found.'}</Text>}</>:null}{visualError?<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>General photo search unavailable. Choose a photo to retry.</Text>:null}{found?<GoodiesDiscoveryCards dark={dark} entries={found.page.entries} copy={copy}
+      {found||visual||visualError?<ScrollView style={{flex:1}}>{visual?<><Text style={{padding:12,color:dark?MAIN_DARK.ink:'#242424',fontWeight:'400',fontFamily:F_INTER}}>Similar General products{visual.indexPending?' · indexing in progress':''}</Text>{visual.products.length&&marketId&&onOpenGeneral?<GeneralProductGrid marketId={marketId} products={visual.products} onProduct={product=>{onClose();onOpenGeneral(product);}}/>:<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{visual.indexPending?'No matching photos indexed yet. Try again later.':'No visually similar products found.'}</Text>}</>:null}{visualError?<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>General photo search unavailable. Choose a photo to retry.</Text>:null}{found?<GoodiesDiscoveryCards dark={dark} entries={found.page.entries} copy={copy}
         onOpen={onOpen?entry=>{
           if(performance.now()>=found.deadline)return;
           const intent=makeGoodiesIntent(entry,marketId!,found.page.contextRevision);

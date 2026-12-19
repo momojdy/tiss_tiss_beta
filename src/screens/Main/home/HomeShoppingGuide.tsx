@@ -7,6 +7,7 @@ import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {fetchPublishedWantissContent} from '../../../lib/wantissCms';
 import {GUIDE_DEFAULTS,mergeGuideCopy,SHOPPING_GUIDE_KEY,guideCmsLocale,guideShareText,guideAdvice,type GuideCopy,type GuideLocale} from '../../../lib/shoppingGuideContent';
 import {readGuideFriends,shareGuideWithFriend,submitShoppingFeedback,submitSearchSupport,type GuideFriend} from '../../../lib/shoppingGuideActions';
+import {SEARCH_REASONS,searchRecommendationCopy,searchPersonalization,submitSearchRecommendationFeedback,type SearchFeedbackReason} from '../../../lib/searchRecommendation';
 import {generalOperationId,type GeneralProduct} from '../../../lib/generalCommerce';
 import {useGeneralCover} from './GeneralCoverMedia';
 import {MAGENTA,F_INTER} from './homeConstants';
@@ -76,11 +77,24 @@ export function ShoppingGuide({copy,query,dark,marketId,products,onProduct,onSea
  </View>;
 }
 
-export function GuideFeedback({copy,dark,owner,helpful,onBack}:{copy:GuideCopy;dark:boolean;owner?:string;helpful?:boolean;onBack:()=>void}){
+export function GuideFeedback({copy,dark,owner,helpful,marketId,sessionId,onPersonalizationChange,onBack}:{copy:GuideCopy;dark:boolean;owner?:string;helpful?:boolean;marketId?:string;sessionId?:string;onPersonalizationChange?:()=>void;onBack:()=>void}){
  const c=palette(dark),[rating,setRating]=useState(0),[comment,setComment]=useState(''),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState(false);
  const id=useRef(generalOperationId()),lock=useRef(false),submitted=useRef(false);
- const submit=async()=>{if(!owner||!rating||lock.current)return;lock.current=true;submitted.current=true;setBusy(true);setError(false);
-  try{await submitShoppingFeedback(owner,id.current,rating,helpful,comment);setDone(true);}catch{setError(true);}finally{lock.current=false;setBusy(false);}
+ const {locale}=useWantissLanguage(),labels=searchRecommendationCopy(locale);
+ const [reason,setReason]=useState<SearchFeedbackReason>(),[enabled,setEnabled]=useState<boolean>(),[privacyBusy,setPrivacyBusy]=useState(false),[privacyError,setPrivacyError]=useState(false),[already,setAlready]=useState(false);
+ const scoped=!!marketId&&!!sessionId&&enabled!==false;
+ useEffect(()=>{if(!marketId||!owner)return;let live=true;searchPersonalization(marketId).then(value=>{if(live)setEnabled(value);}).catch(()=>{if(live)setPrivacyError(true);});return()=>{live=false;};},[marketId,owner]);
+ const changePrivacy=async(action:'enable'|'disable'|'reset')=>{if(!marketId||privacyBusy||busy||submitted.current)return;setPrivacyBusy(true);setPrivacyError(false);
+  try{setEnabled(await searchPersonalization(marketId,action));onPersonalizationChange?.();}catch{setPrivacyError(true);}finally{setPrivacyBusy(false);}
+ };
+ const canSubmit=!!owner&&!!rating&&(!scoped||!!reason)&&!busy&&!privacyBusy&&!done;
+
+ const submit=async()=>{if(!canSubmit||!owner||lock.current)return;lock.current=true;submitted.current=true;setBusy(true);setError(false);
+  try{
+   if(scoped&&marketId&&sessionId&&reason)await submitSearchRecommendationFeedback(marketId,sessionId,id.current,rating,reason,helpful);
+   if(!scoped||comment.trim()||helpful!==undefined)await submitShoppingFeedback(owner,id.current,rating,helpful,comment);
+   setDone(true);
+  }catch(error){if((error as {message?:string})?.message?.includes('SEARCH_ALREADY_RATED'))setAlready(true);else setError(true);}finally{lock.current=false;setBusy(false);}
  };
  return <View style={{flex:1,backgroundColor:c.canvas,padding:14,gap:15}}><View style={{flexDirection:'row',alignItems:'center',gap:12}}><Pressable accessibilityRole="button" accessibilityLabel={copy.back} onPress={onBack}><Feather name="arrow-left" size={23} color={c.accent}/></Pressable><Text style={{fontSize:15,fontFamily:F_INTER,fontWeight:'400',color:c.ink,flex:1}}>{copy.surveyTitle}</Text></View>
   {done?<View style={{flex:1,alignItems:'center',justifyContent:'center',gap:12}}><Feather name="check-circle" size={42} color={c.accent}/><Text style={{fontSize:14,color:c.ink,textAlign:'center'}}>{copy.thanks}</Text><Pressable onPress={onBack}><Text style={{color:c.accent}}>{copy.back}</Text></Pressable></View>:<>
@@ -88,10 +102,15 @@ export function GuideFeedback({copy,dark,owner,helpful,onBack}:{copy:GuideCopy;d
    <Text style={{fontSize:15,fontWeight:'400',color:c.ink}}><Text style={{color:c.accent}}>* </Text>{copy.question}</Text>
    <View style={{flexDirection:'row',justifyContent:'space-between'}}>{[1,2,3,4,5].map(value=><Pressable key={value} accessibilityRole="button" accessibilityLabel={String(value)+' / 5'} accessibilityState={{selected:rating===value}} disabled={busy||submitted.current} onPress={()=>setRating(value)} style={{padding:7}}><Feather name="star" size={30} color={value<=rating?c.accent:c.muted} style={{opacity:value<=rating?1:0.55}}/></Pressable>)}</View>
    <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:c.muted,fontSize:11.5}}>{copy.low}</Text><Text style={{color:c.muted,fontSize:11.5}}>{copy.high}</Text></View>
+   {scoped?<View style={{gap:9}}><Text style={{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:c.ink}}>{labels.reason}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:7}}>{SEARCH_REASONS.map(value=><Pressable accessibilityRole="radio" accessibilityState={{selected:reason===value}} key={value} disabled={busy||submitted.current} onPress={()=>setReason(value)} style={{borderWidth:.5,borderColor:reason===value?c.accent:c.line,backgroundColor:c.soft,borderRadius:7,paddingHorizontal:9,paddingVertical:7}}><Text style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',color:reason===value?c.accent:c.ink}}>{labels[value]}</Text></Pressable>)}</View></View>:null}
    <TextInput editable={!busy&&!submitted.current} multiline maxLength={1000} value={comment} onChangeText={setComment} placeholder={copy.comment} placeholderTextColor={c.muted} style={{minHeight:95,textAlignVertical:'top',backgroundColor:c.soft,color:c.ink,fontSize:13,borderRadius:10,padding:12}}/>
+   {marketId?<View style={{gap:10,borderTopWidth:.3,borderTopColor:c.line,paddingTop:13}}><Pressable accessibilityRole="switch" accessibilityLabel={labels.personalization} accessibilityState={{checked:enabled===true,disabled:privacyBusy||enabled===undefined||submitted.current}} disabled={privacyBusy||enabled===undefined||submitted.current} onPress={()=>void changePrivacy(enabled?'disable':'enable')} style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:c.ink}}>{labels.personalization}</Text><View style={{width:34,height:20,borderRadius:10,backgroundColor:enabled?c.accent:c.line,padding:2,alignItems:enabled?'flex-end':'flex-start'}}><View style={{height:16,width:16,borderRadius:8,backgroundColor:'#fff'}}/></View></Pressable>
+    <Pressable accessibilityRole="button" disabled={privacyBusy||enabled===undefined||submitted.current} onPress={()=>Alert.alert(labels.resetConfirm,undefined,[{text:labels.cancel,style:'cancel'},{text:labels.reset,onPress:()=>void changePrivacy('reset')}])}><Text style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',color:c.accent}}>{labels.reset}</Text></Pressable>
+    {privacyError?<Pressable onPress={()=>{setPrivacyError(false);void searchPersonalization(marketId).then(setEnabled).catch(()=>setPrivacyError(true));}}><Text style={{fontSize:12,color:c.accent}}>{copy.retry}</Text></Pressable>:null}</View>:null}
+   {already?<Text style={{fontFamily:F_INTER,fontSize:12,color:c.muted}}>{labels.already}</Text>:null}
    {error?<Text accessibilityLiveRegion="polite" style={{color:c.accent,fontSize:12}}>{copy.failed}</Text>:null}
   </ScrollView>
-  <Pressable accessibilityRole="button" disabled={!rating||busy||!owner} onPress={()=>void submit()} style={{padding:14,borderRadius:11,backgroundColor:c.accent,opacity:!rating||busy||!owner?0.45:1,alignItems:'center'}}>{busy?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontWeight:'400',fontSize:14}}>{copy.submit}</Text>}</Pressable>
+  <Pressable accessibilityRole="button" disabled={!canSubmit||already} onPress={()=>void submit()} style={{padding:14,borderRadius:11,backgroundColor:c.accent,opacity:!canSubmit||already?0.45:1,alignItems:'center'}}>{busy?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontWeight:'400',fontSize:14}}>{copy.submit}</Text>}</Pressable>
   </>}
  </View>;
 }

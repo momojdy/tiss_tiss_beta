@@ -25,16 +25,33 @@ export function displayedComparison(product:GeneralProduct){
 }
 export type ProductSearchMetadata={units_30d:number;review_count:number;rating:number|null;photo_count:number;recent:boolean};
 export type SearchMetadata=Record<string,ProductSearchMetadata>;
-export type MarketSearchPage={suggestions:string[];products:GeneralProduct[];categories:string[];colors:string[];attributes:MarketFacets;priceRanges:PriceRange[];has_more:boolean;content:ShoppingContent;metadata:SearchMetadata};
+export type MarketSearchPage={suggestions:string[];products:GeneralProduct[];categories:string[];colors:string[];attributes:MarketFacets;priceRanges:PriceRange[];has_more:boolean;content:ShoppingContent;metadata:SearchMetadata;sessionId?:string};
 const clean=(rows:unknown)=>Array.isArray(rows)?[...new Set(rows.filter((value):value is string=>typeof value==='string'&&!!value.trim()&&value.length<=160))]:[];
-export async function readMarketSearch(marketId:string,query:string,signal:AbortSignal,mode:MarketSearchMode='products',filters:MarketSearchFilters=DEFAULT_MARKET_FILTERS,offset=0):Promise<MarketSearchPage>{
+export async function readMarketSearch(marketId:string,query:string,signal:AbortSignal,mode:MarketSearchMode='products',filters:MarketSearchFilters=DEFAULT_MARKET_FILTERS,offset=0,tracking?:{sessionId?:string}):Promise<MarketSearchPage>{
  if(!validHomeSearchQuery(query))throw Error('INVALID_SEARCH');
  const args={
   p_market_id:marketId,p_query:query.trim(),p_mode:mode,p_sort:filters.sort,
   p_category:filters.category,p_color:filters.color,p_stock:filters.stock,p_recent:filters.recent,p_deals:!!filters.deals,
   p_offset:offset,p_limit:mode==='suggestions'?10:MARKET_SEARCH_PAGE,
  };
- const {data,error}=await (mode==='suggestions'?supabase.rpc('wantiss_market_search_v4',args):supabase.rpc('wantiss_market_search_v5',{...args,p_attributes:filters.attributes??{},p_min_price:filters.minPrice??null,p_max_price:filters.maxPrice??null,p_currency:filters.currency??null})).abortSignal(signal);
+ const extended={...args,p_attributes:filters.attributes??{},p_min_price:filters.minPrice??null,p_max_price:filters.maxPrice??null,p_currency:filters.currency??null};
+ const primary=tracking&&!tracking.sessionId&&offset===0&&mode!=='suggestions';
+ const invokeV5=()=>supabase.rpc('wantiss_market_search_v5',extended).abortSignal(signal);
+ const invokeV6=(abort:AbortSignal)=>supabase.rpc('wantiss_market_search_v6',{...extended,p_session_id:tracking?.sessionId??null}).abortSignal(abort);
+ const firstPage=async()=>{
+  const budget=new AbortController(),cancel=()=>budget.abort();
+  if(signal.aborted)cancel();else signal.addEventListener('abort',cancel,{once:true});
+  const timer=setTimeout(cancel,3500);
+  try{
+   const result=await invokeV6(budget.signal);
+   if(!result.error&&result.data&&!budget.signal.aborted)return result;
+  }catch(error){if(signal.aborted)throw error;}
+  finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
+  if(signal.aborted)throw Error('MARKET_SEARCH_UNAVAILABLE');
+  // Keep the normal catalogue available even if the learning service is slow.
+  return invokeV5();
+ };
+ const {data,error}=await (mode==='suggestions'?supabase.rpc('wantiss_market_search_v4',args).abortSignal(signal):primary?firstPage():tracking?invokeV6(signal):invokeV5());
  if(signal.aborted||error||!data||!Array.isArray(data.products)||!Array.isArray(data.suggestions)||!Array.isArray(data.categories)||!Array.isArray(data.colors)||typeof data.has_more!=='boolean')throw error??Error('MARKET_SEARCH_UNAVAILABLE');
  if(data.products.some((p:GeneralProduct)=>!p?.id||!p.business_id||typeof p.title!=='string'||typeof p.merchant_name!=='string'||!Number.isFinite(p.price_minor)||!Array.isArray(p.skus)))throw Error('MARKET_SEARCH_INVALID');
  const content:ShoppingContent={};
@@ -52,7 +69,7 @@ export async function readMarketSearch(marketId:string,query:string,signal:Abort
  const attributes:MarketFacets={};
  for(const name of MARKET_ATTRIBUTES){const values=clean(data.attributes?.[name]);if(values.length)attributes[name]=values.slice(0,60);}
  const priceRanges:PriceRange[]=Array.isArray(data.price_ranges)?data.price_ranges.filter((v:PriceRange)=>v&&['USD','HTG','DOP','PHP','CAD'].includes(v.currency)&&Number.isSafeInteger(v.min)&&Number.isSafeInteger(v.max)&&v.min>=0&&v.max>=v.min):[];
- return {attributes,priceRanges,metadata,content,suggestions:searchTerms(data.suggestions),products:data.products,categories:clean(data.categories),colors:clean(data.colors),has_more:data.has_more};
+ return {attributes,priceRanges,metadata,content,suggestions:searchTerms(data.suggestions),products:data.products,categories:clean(data.categories),colors:clean(data.colors),has_more:data.has_more,sessionId:typeof data.search_session_id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.search_session_id)?data.search_session_id:undefined};
 }
 /** Preserve the original product spelling and accent only the typed portion. */
 export function highlightedSearchParts(term:string,query:string){

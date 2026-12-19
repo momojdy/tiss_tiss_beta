@@ -238,16 +238,17 @@ function ContentResultCard(props:CardProps&{review?:ShoppingContent[string]}){
   <View style={{flex:1}}/><MerchantLink {...props}/>
  </View></View>;
 }
-export function SearchProductResults({products,marketId,dark,words,locale,list,browseColumns=3,shops,tab,content,metadata,shopExamples,onProduct,onShop}:{products:GeneralProduct[];marketId:string;dark:boolean;words:MarketSearchCopy;locale?:WantissLocale;list:boolean;browseColumns?:2|3;shops:boolean;tab?:MarketSearchTab;content?:ShoppingContent;metadata?:SearchMetadata;shopExamples?:ShopSearchPreviews;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
+export function SearchProductResults({products,marketId,dark,words,locale,list,browseColumns=3,shops,tab,content,metadata,shopExamples,onProduct,onShop,onExposureRef,onExposureLayout}:{products:GeneralProduct[];marketId:string;dark:boolean;words:MarketSearchCopy;locale?:WantissLocale;list:boolean;browseColumns?:2|3;shops:boolean;tab?:MarketSearchTab;content?:ShoppingContent;metadata?:SearchMetadata;shopExamples?:ShopSearchPreviews;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void;onExposureRef?:(id:string,view:View|null)=>void;onExposureLayout?:()=>void}){
  const c=palette(dark),kind=tab??'all',columns=kind==='browse'?browseColumns:2;
  if(kind==='browse')list=false;
  const cards=(rows:GeneralProduct[])=>rows.map(product=>{
   const props={product,marketId,dark,words,locale,onProduct,onShop,metadata:metadata?.[product.id]};
-  return kind==='browse'?<BrowseResultCard key={product.id} {...props} list={list} compact={columns===3}/>:kind==='content'?<ContentResultCard key={product.id} {...props} review={content?.[product.id]}/>:<CommerceResultCard key={product.id} {...props} list={list} kind={kind==='shops'?'all':kind}/>;
+  const card=kind==='browse'?<BrowseResultCard key={product.id} {...props} list={list} compact={columns===3}/>:kind==='content'?<ContentResultCard key={product.id} {...props} review={content?.[product.id]}/>:<CommerceResultCard key={product.id} {...props} list={list} kind={kind==='shops'?'all':kind}/>;
+  return onExposureRef?<View key={product.id} collapsable={false} ref={view=>onExposureRef(product.id,view)} onLayout={onExposureLayout}>{card}</View>:card;
  });
  if(shops)return <View testID="market-search-list" style={{gap:3}}>{products.map(product=>{
   const profile=shopExamples?.[product.business_id];
-  return <View testID="market-search-shop-row" key={product.business_id} style={{paddingTop:8,paddingBottom:11,gap:7,borderBottomWidth:.5,borderBottomColor:c.line}}>
+  return <View ref={onExposureRef?view=>onExposureRef(product.id,view):undefined} collapsable={onExposureRef?false:undefined} onLayout={onExposureLayout} testID="market-search-shop-row" key={product.business_id} style={{paddingTop:8,paddingBottom:11,gap:7,borderBottomWidth:.5,borderBottomColor:c.line}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
     <View style={{width:35,height:35,borderRadius:8,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:F_INTER,fontSize:13,color:c.accent,fontWeight:'400'}}>{Array.from(product.merchant_name.trim())[0]?.toUpperCase()??''}</Text></View>
     <View style={{flex:1,minWidth:0,gap:3}}>
@@ -269,7 +270,7 @@ export function SearchProductResults({products,marketId,dark,words,locale,list,b
 export function SearchEmptyState({dark,words,tab,height,onRetry,filtered=false}:{dark:boolean;words:MarketSearchCopy;tab:MarketSearchTab;height:number;onRetry:()=>void;filtered?:boolean}){
  const c=palette(dark);
  return <View testID={'market-search-empty-'+tab} style={{minHeight:filtered?185:Math.max(250,height*.59),justifyContent:'center',alignItems:'center',gap:10,paddingHorizontal:24}}>
-  <View style={{width:62,height:62,borderRadius:31,backgroundColor:c.soft,justifyContent:'center',alignItems:'center'}}><Icon name={tab==='shops'?'storefront-outline':'magnify'} color={c.accent} size={31}/></View>
+  <View style={{width:62,height:62,borderRadius:31,backgroundColor:c.soft,justifyContent:'center',alignItems:'center'}}>{tab==='shops'?<GeneralShoppingLineIcon name="shop" color={c.accent} size={31}/>:<Icon name="magnify" color={c.accent} size={31}/>}</View>
   <Text style={{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:c.ink,textAlign:'center'}}>{tab==='recent'?words.emptyRecent:tab==='shops'?words.emptyShops:words.emptyProducts}</Text>
   {filtered?<Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted,textAlign:'center'}}>{words.adjust}</Text>:null}
   <Pressable accessibilityRole="button" onPress={onRetry} style={{backgroundColor:c.soft,borderRadius:9,paddingHorizontal:14,paddingVertical:8}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.accent}}>{filtered?words.reset:words.refresh}</Text></Pressable>

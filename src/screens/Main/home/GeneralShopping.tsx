@@ -14,6 +14,8 @@ import {asShoppingProduct,useCover,GeneralProductPresentation,GeneralPurchasePre
 import {GeneralOrderDetailsPanel} from '../../../components/GeneralOrderDetailsPanel';
 import {GeneralFollowedShopsWorkspace,type FavsDirectoryAction} from './GeneralFollowedShopsWorkspace';
 import {recordFavsVisit,type ShopDirectoryRow} from '../../../lib/generalFavs';
+import {GeneralFootprints} from './GeneralFootprints';
+import {rememberSearchProduct} from '../../../lib/searchFootprint';
 import {GeneralArrivals} from './GeneralArrivals';
 import {GeneralCategoryBrowser} from './general-category-browser';
 import {categoryName} from '../../../lib/generalCategories';
@@ -38,12 +40,12 @@ import {useShoppingFeedTheme} from './discovery/DiscoveryPreviewFeed';
 import {PreviewBackProvider,usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 import {PreviewSearchScreen} from './discovery/PreviewBrowseScreens';
 import {PreviewCartSearchScreen} from './discovery/PreviewCartSearchScreen';
-export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'|'orders'|'saved'|'favShops'}|{kind:'product'|'shop'|'shopCatalogue';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
+export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'|'orders'|'saved'|'favShops'|'footprints'}|{kind:'product'|'shop'|'shopCatalogue';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};
 type RouteDestination=
  {kind:'showcase';product:GeneralProduct;items?:GeneralProduct[];offers?:boolean} |
  {kind:'detail';product:GeneralProduct;photo:number} |
  {kind:'prepare';product:GeneralProduct;selection:PreviewSelection;editing?:GeneralCartItem;quick?:boolean;buy?:boolean} |
- {kind:'cart'|'orders'|'saved'|'categories'|'favShops'} |
+ {kind:'cart'|'orders'|'saved'|'categories'|'favShops'|'footprints'} |
  {kind:'similarShops';source:ShopDirectoryRow} |
  {kind:'categoryResults';categoryId:string;title:string} |
  {kind:'checkout';direct?:{product:GeneralProduct;selection:PreviewSelection;review?:GeneralPreparedReview}} |
@@ -127,11 +129,11 @@ export function GeneralFeedLoading(){
  </View>;
 }
 
-export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,favsHost=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed,onExit,onRootClose,onHomeExit,onDirectoryAction}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;favsHost?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode;onExit?:()=>void;onRootClose?:()=>void;onHomeExit?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){
+export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,favsHost=false,footprintsHost=false,request,onRequestHandled,onAvailability,feedPager,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed,onExit,onRootClose,onHomeExit,onDirectoryAction}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;favsHost?:boolean;footprintsHost?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode;onExit?:()=>void;onRootClose?:()=>void;onHomeExit?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){
  const c=colors(dark),[flags,setFlags]=useState<GeneralCatalogueState|null>(null),[products,setProducts]=useState<GeneralProduct[]>([]),[cart,setCart]=useState<GeneralCartItem[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0),[more,setMore]=useState(false);
  const [feedStatus,setFeedStatus]=useState<'loading'|'ready'|'error'>('loading');
  const [attempt,setAttempt]=useState(0);
- const state=flags??(products.length||favsHost?{catalogue_enabled:true,checkout_enabled:false,wallet_enabled:false,card_enabled:false}:null);
+ const state=flags??(products.length||favsHost||footprintsHost?{catalogue_enabled:true,checkout_enabled:false,wallet_enabled:false,card_enabled:false}:null);
  const [routes,setRoutes]=useState<ShoppingRoute[]>([]);
  const [arrivals,setArrivals]=useState(false);
  const cover=useCover(marketId);
@@ -161,9 +163,10 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  useEffect(()=>{if(!cartNotice)return;const timer=setTimeout(()=>setCartNotice(''),2600);return()=>clearTimeout(timer);},[cartNotice]);
  const sequence=useRef(0),backHandlers=useRef(new Map<number,()=>boolean>());
  const handled=useRef<GeneralRequest|undefined>(undefined);
- const push=(route:RouteDestination)=>{if(route.kind==='shop')void recordFavsVisit(marketId,route.product.business_id).catch(()=>undefined);const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};
+ const push=(route:RouteDestination)=>{if(route.kind==='detail'||route.kind==='showcase')void rememberSearchProduct(ownerId,marketId,route.product.id);if(route.kind==='shop')void recordFavsVisit(marketId,route.product.business_id).catch(()=>undefined);const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};
  const goHome=()=>{setRoutes([]);setArrivals(false);setError('');onHomeExit?.();onExit?.();};
  const currentRoute=routes.at(-1);
+ useEffect(()=>{if(footprintsHost&&flags&&!flags.catalogue_enabled){Alert.alert('Footprints','Shopping is unavailable in this market.');onExit?.();}},[footprintsHost,flags?.catalogue_enabled]);
  const [voucherChoices,setVoucherChoices]=useState<GeneralVoucherChoices>({merchant:{}});
  const quotedVouchers=useRef<GeneralVoucherChoices|undefined>(undefined);
  useEffect(()=>{setVoucherChoices({merchant:{}});},[currentRoute?.key]);
@@ -181,7 +184,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const storageKey=pendingGeneralKey('checkout',ownerId,marketId),[retryReady,setRetryReady]=useState(false);
  useEffect(()=>{active.current=true;let current=true;setFlags(null);setFeedStatus('loading');setProducts([]);setPage(0);setMore(false);setCart([]);setRoutes([]);setArrivals(false);setCardParent(null);setCardKey(null);operation.current=null;setRetryReady(false);
   readGeneralPending<PendingCheckout>(storageKey).then(saved=>{if(current){operation.current=saved;setRetryReady(true);}}).catch(()=>{if(current)setError('Checkout retry storage is unavailable. Payment is disabled.');});
-  if(!favsHost)browseGeneralProducts(marketId).then(rows=>{
+  if(!favsHost&&!footprintsHost)browseGeneralProducts(marketId).then(rows=>{
    if(current){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}
   }).catch(()=>{if(current)setFeedStatus('error');});else setFeedStatus('ready');
   const initialCartRead=++cartRevision.current;
@@ -194,7 +197,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
     if(current&&data?.enabled&&typeof data.publishable_key==='string')setCardKey(data.publishable_key);
    }
   }).catch(()=>{});
-  return()=>{current=false;active.current=false;};},[marketId,ownerId,storageKey,attempt,favsHost]);
+  return()=>{current=false;active.current=false;};},[marketId,ownerId,storageKey,attempt,favsHost,footprintsHost]);
  const actualAvailability=flags?.catalogue_enabled??(products.length>0);
  useEffect(()=>{onAvailability(actualAvailability);},[actualAvailability,onAvailability]);
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){if(active.current)setError(msg(e));}finally{lock.current=false;if(active.current)setBusy(false);}};
@@ -240,11 +243,12 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const openProduct=(product:GeneralProduct,items?:GeneralProduct[],offers=true)=>push({kind:'showcase',product,items,offers});
  useEffect(()=>{
   if(!request||!state||handled.current===request)return;
-  if(!state.catalogue_enabled&&(request.kind==='categories'||request.kind==='inquiry'||request.kind==='shop'||request.kind==='shopCatalogue'||request.kind==='saved')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
+  if(!state.catalogue_enabled&&(request.kind==='categories'||request.kind==='inquiry'||request.kind==='shop'||request.kind==='shopCatalogue'||request.kind==='saved'||request.kind==='footprints')){handled.current=request;onRequestHandled();Alert.alert('General shopping','The General catalogue is unavailable in this market.');onExit?.();return;}
   if(!state.catalogue_enabled&&request.kind!=='arrivals'&&request.kind!=='orders'&&request.kind!=='favShops')return;
   handled.current=request;
   if(request.kind==='arrivals'){setArrivals(true);setRoutes([]);}
   else if(request.kind==='favShops')push({kind:'favShops'});
+  else if(request.kind==='footprints')push({kind:'footprints'});
   else if(request.kind==='categories')push({kind:'categories'});
   else if(request.kind==='cart')void showCart();
   else if(request.kind==='orders')showOrders();
@@ -391,7 +395,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    importantForAccessibility={visible?'auto':'no-hide-descendants'}>
    <PreviewBackProvider register={registerBack(route.key,visible)}>
     {route.kind==='favShops'||route.kind==='similarShops'?<GeneralFollowedShopsWorkspace relatedShop={route.kind==='similarShops'?route.source:undefined} onSimilarShop={source=>push({kind:'similarShops',source})} marketId={marketId} ownerId={ownerId} active={visible} onBack={close} onShop={product=>toShop(product,'catalog')} onProduct={openDetails} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onQuickAction={generalQuickAction}/>:route.kind==='categories'?<GeneralCategoryBrowser marketId={marketId} ownerId={ownerId} dark={dark} onBack={close} onCart={state.catalogue_enabled?showCart:undefined} onResults={node=>push({kind:'categoryResults',categoryId:node.id,title:categoryName(node,locale)})}/>:
-     route.kind==='categoryResults'?<GeneralSearchCatalogue query="" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
+     route.kind==='footprints'?<GeneralFootprints ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} renderProducts={rows=><GeneralProductGrid marketId={marketId} products={rows} onProduct={openDetails}/>}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query="" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:
      route.kind==='showcase'?<GeneralShowcase initialProduct={route.product} products={route.offers?[route.product,...(route.items??products).filter(item=>item.id!==route.product.id)]:route.items??products}
       marketId={marketId} active={visible} cartCount={cartCount} preferences={preferences} offers={route.offers} onSaved={showSaved} onSave={toggleListingSave} onBuy={reviewPurchase} onMessage={messageShop} onPreferenceError={preferenceError} onBack={close} onDetails={(product,photo,adding)=>adding?prepare(product,photo):openDetails(product,photo)}
       onStore={toShop} onCart={showCart} onHome={goHome} onMore={!route.items&&more&&!busy&&!error?loadMoreProducts:undefined}/>:

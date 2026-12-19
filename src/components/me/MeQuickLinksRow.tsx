@@ -10,7 +10,7 @@ export default function MeQuickLinksRow({ onPressExpress, onPressFavorites, onPr
   const items = [
     { icon: 'favorites' as const, label: 'Favorites', onPress: onPressFavorites },
     { icon: 'followed-shops' as const, label: 'Followed Shops', onPress: onPressFollowedShops },
-    { icon: 'history' as const, label: 'History', onPress: onPressBrowsingHistory },
+    { icon: 'footprints' as const, label: 'Footprints', onPress: onPressBrowsingHistory },
   ];
   return <View style={styles.container}><Pressable style={styles.item} onPress={onPressExpress} hitSlop={6}><MeActionIcon name="express" size={22} color={dark?MAIN_DARK.ink:'#25232A'}/><Text style={styles.label} numberOfLines={1}>Express</Text></Pressable>{items.map(item => <Pressable key={item.label} style={styles.item} onPress={item.onPress} hitSlop={6}><MeActionIcon name={item.icon} size={22} color={dark?MAIN_DARK.ink:'#25232A'}/><Text style={styles.label} numberOfLines={1}>{item.label}</Text></Pressable>)}</View>;
 }

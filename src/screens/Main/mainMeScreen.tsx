@@ -23,7 +23,7 @@ const INK = '#1E1B3A';
 const MUTED = '#73728A';
 const DEFAULT_AVATAR = 'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/MainDefaultAvatar.PNG';
 
-type Props = { onHomePress?:()=>void; onShowcasePress?:()=>void; onMessagesPress?:()=>void; onCartPress?:()=>void; dockIndicators?:WantissDockIndicators; previewCartCount?:number; onBusinessSpacePress?:()=>void; onAvatarPress?:()=>void; onNamePress?:()=>void; onQRPress?:()=>void; onMembershipPress?:()=>void; onMemberCenterPress?:()=>void; onAddressPress?:()=>void; onWalletPress?:()=>void; onSettingsPress?:()=>void; onPromoPress?:()=>void };
+type Props = { onPressBrowsingHistory?:()=>void; onHomePress?:()=>void; onShowcasePress?:()=>void; onMessagesPress?:()=>void; onCartPress?:()=>void; dockIndicators?:WantissDockIndicators; previewCartCount?:number; onBusinessSpacePress?:()=>void; onAvatarPress?:()=>void; onNamePress?:()=>void; onQRPress?:()=>void; onMembershipPress?:()=>void; onMemberCenterPress?:()=>void; onAddressPress?:()=>void; onWalletPress?:()=>void; onSettingsPress?:()=>void; onPromoPress?:()=>void };
 const useMeStyles=()=>useMainStyles(styles);
 function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){const {t}=useWantissLanguage();const styles = useMeStyles();return <Pressable accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} numberOfLines={1}>{t(label)}</Text></Pressable>}
 function FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){const {t}=useWantissLanguage();const styles = useMeStyles();return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{t(label)}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}
@@ -38,7 +38,7 @@ function FeedTabs({activeTab,onChange}:{activeTab:'forYou'|'favorites'|'reviews'
 
 function feedTitle(tab:'forYou'|'favorites'|'reviews'){if(tab==='favorites')return 'My Favorites';if(tab==='reviews')return 'My Reviews';return 'For You'}
 
-function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dockIndicators,previewCartCount,onBusinessSpacePress,onAvatarPress,onNamePress,onQRPress,onMembershipPress,onMemberCenterPress,onAddressPress,onWalletPress,onSettingsPress,onPromoPress}:Props){
+function MeContent({onPressBrowsingHistory,onHomePress,onShowcasePress,onMessagesPress,onCartPress,dockIndicators,previewCartCount,onBusinessSpacePress,onAvatarPress,onNamePress,onQRPress,onMembershipPress,onMemberCenterPress,onAddressPress,onWalletPress,onSettingsPress,onPromoPress}:Props){
   const accountCopy = useManagedAccountCopy("dictionary.account.me.mainmescreen");
 
   const insets=useSafeAreaInsets();const {dark}=useMainAppearance();const styles = useMeStyles();const ink=dark?MAIN_DARK.ink:INK,muted=dark?MAIN_DARK.muted:MUTED;
@@ -135,7 +135,7 @@ function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dock
 
         <MeSavingsCard totalSavings={0} onPressSavings={()=>{}} onPressMemberCenter={onMemberCenterPress} onPressRedeemCard={()=>{}}/>
         <MePromoBanner onPressClaim={onPromoPress}/>
-        <MeQuickLinksRow/>
+        <MeQuickLinksRow onPressBrowsingHistory={onPressBrowsingHistory}/>
         <MeOrdersCard/>
         <MeServicesRow/>
         <MeCouponCenter/>

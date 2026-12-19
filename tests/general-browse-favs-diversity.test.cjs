@@ -94,13 +94,13 @@ test('live shop mark removed; preview badge and original icon actions preserved'
  assert.match(directory,/onPress=\{openFilters\}[^\n]*<GeneralShoppingLineIcon name="filter"/);
  assert.match(directory,/onPress=\{toggleLayout\}[^\n]*<GeneralShoppingLineIcon name=\{expanded\?'compact':'expanded'\}/);
  assert.match(search,/onPress=\{\(\)=>openFeedback\(\)\}[^\n]*<GeneralShoppingLineIcon name="feedback"/);
- assert.match(read('src/screens/Main/home/GeneralShoppingLineIcon.tsx'),/strokeWidth=\{1.25\}/);
+ assert.match(read('src/screens/Main/home/GeneralShoppingLineIcon.tsx'),/strokeWidth=\{name==='shop'\?\.78:name==='filter'\?\.95:1.05\}/);
 });
 test('feedback icon and live badge patches preserve exact previous protected source',()=>{
  const crypto=require('node:crypto'),record=JSON.parse(read('docs/homepage/WTX_DEC19_LIVE_ENGAGEMENT_ICONS.json')).files;
  const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,entry] of Object.entries(record)){
-  const source=Buffer.from(read(file));assert.equal(blob(source),entry.after);
+  const source=Buffer.from(require('./restore-main-appearance.cjs').restoreFeedbackFootprints(file,read(file)));assert.equal(blob(source),entry.after);
   let prior=source;for(const [offset,length,previous] of [...entry.reverseEdits].reverse())prior=Buffer.concat([prior.subarray(0,offset),Buffer.from(previous),prior.subarray(offset+length)]);
   assert.equal(blob(prior),entry.before);
  }

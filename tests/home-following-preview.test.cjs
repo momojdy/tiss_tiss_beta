@@ -25,7 +25,7 @@ test('Dec 19 authorized reconciliation retains original source hashes and reject
   const current=fs.readFileSync(path.join(root,file),'utf8');
   assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.after);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:search and Favs integration reconciliation|New arrivals grid|live engagement icons)|Pre-existing committed General live integration/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:search and Favs integration reconciliation|New arrivals grid|live engagement icons|search feedback and footprints)|Pre-existing committed General live integration/);
  }
 });
 test('New arrivals grid authorization preserves the preceding exact search host and rejects other edits',()=>{
@@ -35,7 +35,7 @@ test('New arrivals grid authorization preserves the preceding exact search host 
  assert.equal(gitBlob(file,restoreGeneralEngagement),entry.after);
  assert.equal(gitBlob(file,restoreSearchRecentGrid),JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8')).files[file].before);
  assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
- assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Owner-authorized live engagement icons/);
+ assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints/);
 });
 test('preceding independently committed General live integration restores exact historical source',()=>{
  const record=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
@@ -44,7 +44,7 @@ test('preceding independently committed General live integration restores exact 
   const current=fs.readFileSync(path.join(root,file),'utf8');
   assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.before);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints/);
  }
 });
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
@@ -354,7 +354,7 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
  dep['./MeActionIcon']=loadRow('MeActionIcon');
  const glyph=dep['./MeActionIcon'].MeActionIcon;
  const specs=[
-  ['MeQuickLinksRow',[['Express','express','onPressExpress'],['Favorites','favorites','onPressFavorites'],['Followed Shops','followed-shops','onPressFollowedShops'],['History','history','onPressBrowsingHistory']]],
+  ['MeQuickLinksRow',[['Express','express','onPressExpress'],['Favorites','favorites','onPressFavorites'],['Followed Shops','followed-shops','onPressFollowedShops'],['Footprints','footprints','onPressBrowsingHistory']]],
   ['MeOrdersCard',[['To Pay','to-pay','onPressToPay'],['To Ship','to-ship','onPressToShip'],['To Receive','to-receive','onPressToReceive'],['To Review','to-review','onPressToReview'],['Refund / Support','refund-support','onPressRefund']]]
  ];
  const paths=new Set();
@@ -366,7 +366,7 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
    const [label,name]=items[index],icon=nodes(button).find(n=>n.type===glyph),text=nodes(button).find(n=>n.type==='Text');
    assert.ok(text.children.includes(label));assert.equal(icon.props.name,name);assert.equal(icon.props.size,22);assert.equal(icon.props.color,'#25232A');
    button.props.onPress();
-   const svg=glyph(icon.props);assert.equal(svg.type,'Svg');assert.equal(svg.props.width,22);assert.equal(svg.props.height,22);assert.equal(svg.props.viewBox,'0 0 24 24');assert.equal(svg.props.strokeWidth,1.45);assert.equal(svg.props.fill,'none');assert.equal(svg.props.stroke,'#25232A');assert.equal(svg.props.strokeLinecap,'round');assert.equal(svg.props.strokeLinejoin,'round');
+   const svg=glyph(icon.props);assert.equal(svg.type,'Svg');assert.equal(svg.props.width,22);assert.equal(svg.props.height,22);assert.equal(svg.props.viewBox,'0 0 24 24');assert.equal(svg.props.strokeWidth,name==='footprints'?.8:1.45);assert.equal(svg.props.fill,'none');assert.equal(svg.props.stroke,'#25232A');assert.equal(svg.props.strokeLinecap,'round');assert.equal(svg.props.strokeLinejoin,'round');
    const geometry=nodes(svg).filter(n=>['Path','Circle','Rect'].includes(n.type));assert.ok(geometry.length);
    const dots=geometry.filter(n=>n.props.fill!==undefined&&n.props.fill!=='none');
    assert.equal(dots.length,name==='to-pay'?1:name==='to-review'?3:0);
@@ -390,7 +390,7 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
  assert.match(shape('refund-support'),/M288,193/);
  assert.match(shape('to-receive'),/M6\.65 5\.25h10\.3/);
  assert.match(shape('followed-shops'),/m13\.5 15\.4 1\.5 1\.5 3-3\.2/);
- assert.equal(shape('history'),'M3.2 9.3A9.1 9.1 0 1 1 4.1 17M3.2 3.7v5.6h5.6M12 7.1v5.3l3.3 2.2');
+ assert.match(shape('footprints'),/M11\.8 8\.3c/);assert.equal(nodes(glyph({name:'footprints'})).filter(n=>n.type==='Circle').length,5);
  assert.equal(gitBlob(dir+'MeActionIcon.tsx'),manifest.meIconBalanceCorrection.after);
 });
 
