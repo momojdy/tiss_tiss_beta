@@ -20,9 +20,11 @@ Preview maps require network access for uncached tiles. They use standard street
 
 Verification covered TypeScript, the configured lint command, 30 Android and Goodies regression tests, and Android export with the preview map included and the native map JS excluded. Targeted lint also flagged a ref warning in the gesture callback registration. Physical-device rendering, route updates, gestures, permission handling and OTA installation remain device checks.
 
-### Android preview release lint
+### Android preview release lint and optimization
 
 Stripe React Native 0.81.0 references an optional Issuing library that pulls in the private Google TapAndPay SDK during Android release lint. Wantiss does not use issued-card push provisioning. The preview-only [Expo plugin](plugins/withPreviewStripeAndroid.js) excludes just that SDK in Stripe's Gradle project. Checkout dependencies, production builds and Android lint remain enabled. Revisit this rule before adding Issuing or upgrading Stripe. Check the generated Gradle configuration and require a successful signed EAS release build. A development build alone cannot verify release lint or payments.
+
+The Stripe bridge also references five classes from that optional Issuing dependency during R8 optimization. The preview plugin adds one `-dontwarn` rule for each missing class reported by [the release build](https://expo.dev/accounts/wantiss/projects/wantiss/builds/579f2534-e1b3-4849-bc22-173ef9c14542). The SDK checks for the dependency before starting card provisioning. Keep this feature disabled unless the full Issuing SDK is installed. Android prebuild verified the five rules in the generated app ProGuard file. Verify R8 and the final signature on the next EAS build.
 
 ### Android resource validation
 

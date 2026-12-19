@@ -128,6 +128,18 @@ test('only the preview limits Stripe Issuing dependencies and leaves release lin
   assert.match(source, /child.name == 'stripe_stripe-react-native'/);
   assert.match(source, /cfg.exclude group: 'com.google.android.gms', module: 'play-services-tapandpay'/);
   assert.doesNotMatch(source, /checkReleaseBuilds|abortOnError|lintOptions|module: 'stripe-android'/);
+  const mod = { exports: {} };
+  const requirePlugin = name => {
+    if (name === 'expo-build-properties') return { withBuildProperties: (_, props) => props };
+    if (name === 'expo/config-plugins') return { withProjectBuildGradle: config => config };
+    throw Error('Unexpected plugin dependency');
+  };
+  require('node:vm').runInNewContext(source, { module: mod, require: requirePlugin });
+  const { android } = mod.exports({});
+  const expected = ['Activity$f', 'ActivityStarter', 'ActivityStarter$Args', 'ActivityStarter$Error',
+    'EphemeralKeyProvider'].map(name => '-dontwarn com.stripe.android.pushProvisioning.PushProvisioning' + name);
+  assert.deepEqual(android.extraProguardRules.split('\n'), expected);
+  assert.equal(android.enableMinifyInReleaseBuilds, undefined);
 });
 
 test('preview builds require an available free Android slot and the existing default certificate', () => {
