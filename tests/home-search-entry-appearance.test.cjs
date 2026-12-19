@@ -94,11 +94,16 @@ test('live autocomplete uses a bounded dedicated RPC, preserves matching text, a
  payload={...payload,products:[{...product,skus:[]}],has_more:true,metadata:{[product.id]:{units_30d:3,review_count:1,rating:5,photo_count:2,recent:true},unscoped:{units_30d:999}}};
  const page=await api.readMarketSearch('market','Tote',signal,'shops',{sort:'sales',category:'Bags',color:'Pink',stock:true,recent:true},24);
  assert.equal(page.products[0].id,product.id);assert.deepEqual(page.metadata,{[product.id]:{units_30d:3,review_count:1,rating:5,photo_count:2,recent:true}});assert.deepEqual(page.colors,['Pink']);assert.equal(page.has_more,true);
- assert.deepEqual(calls[1][1],{p_market_id:'market',p_query:'Tote',p_mode:'shops',p_sort:'sales',p_category:'Bags',p_color:'Pink',p_stock:true,p_recent:true,p_deals:false,p_offset:24,p_limit:24});
+ assert.deepEqual(calls[1][1],{p_market_id:'market',p_query:'Tote',p_mode:'shops',p_sort:'sales',p_category:'Bags',p_color:'Pink',p_stock:true,p_recent:true,p_deals:false,p_offset:24,p_limit:24,p_attributes:{},p_min_price:null,p_max_price:null,p_currency:null});
+ payload={...payload,attributes:{size:['Standard','Standard'],material:['Canvas'],unknown:['ignored']},price_ranges:[{currency:'USD',min:100,max:200},{currency:'bad',min:0,max:300}]};
+ const priced=await api.readMarketSearch('market','Tote',signal,'products',{...api.DEFAULT_MARKET_FILTERS,sort:'price_asc',attributes:{size:'Standard'},minPrice:100,maxPrice:200,currency:'USD'});
+ assert.deepEqual(priced.attributes,{size:['Standard'],material:['Canvas']});
+ assert.deepEqual(priced.priceRanges,[{currency:'USD',min:100,max:200}]);
+ assert.deepEqual(calls.at(-1)[1].p_attributes,{size:'Standard'});assert.equal(calls.at(-1)[1].p_min_price,100);assert.equal(calls.at(-1)[1].p_max_price,200);
  for(const mode of ['deals','browse','content']){
   payload={...payload,content:{[product.id]:{rating:5,body:'Approved review'},other:{rating:5,body:'Unscoped review'}}};
   const page=await api.readMarketSearch('market','Tote',signal,mode);
-  assert.equal(calls.at(-1)[0],'wantiss_market_search_v4');assert.equal(calls.at(-1)[1].p_mode,mode);
+  assert.equal(calls.at(-1)[0],'wantiss_market_search_v5');assert.equal(calls.at(-1)[1].p_mode,mode);
   assert.deepEqual(page.content,mode==='content'?{[product.id]:{rating:5,body:'Approved review'}}:{});
  }
  assert.equal(api.displayedComparison({...product,compare_at_minor:null,price_minor:100,skus:[{price_minor:100,regular_price_minor:160,available:true}]}),160);
@@ -187,5 +192,18 @@ test('tab layouts and the recent empty state are intentionally separate',()=>{
  const cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
  assert.match(cards,/all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86/);
  for(const part of ['CommerceResultCard','BrowseResultCard','ContentResultCard','search-shop-preview-strip','search-shop-metadata','SearchEmptyState'])assert.ok(cards.includes(part));
- assert.match(results,/recent,sort:'relevance'/);assert.match(results,/setList\(false\);savePreferences\(/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+ assert.match(results,/recent,sort:'relevance'/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list\}\)/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+});
+
+test('v5 applies price and variant filters before pagination with the same visible catalogue and currency',()=>{
+ const sql=fs.readFileSync('supabase/migrations/20261219032718_wantiss_market_search_v5.sql','utf8');
+ assert.match(sql,/catalogue_visible\(c.id,p_market_id,u\)/);
+ assert.match(sql,/av.sku_id=v.sku_id and av.key=a.key and av.value=a.value/);
+ assert.match(sql,/pr.price>=p_min_price/);assert.match(sql,/pr.price<=p_max_price/);
+ assert.match(sql,/x.currency=p_currency/);assert.match(sql,/price_asc.*price end asc/);
+ assert.match(sql,/general_price\(x.id,k.price_minor/);assert.match(sql,/security invoker set search_path=''/);
+ assert.match(sql,/revoke all on function public.wantiss_market_search_v5.*from public,anon,authenticated,service_role/);
+ const ui=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8');
+ assert.match(ui,/search-inline-/);assert.match(ui,/search-full-filter/);
+ assert.match(ui,/return list\|\|kind==='content'/);
 });

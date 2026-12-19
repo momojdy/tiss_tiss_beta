@@ -3,8 +3,13 @@ import type {GeneralProduct} from './generalCommerce';
 import {validHomeSearchQuery} from './homeSearch';
 import {searchTerms} from './homeSearchEntry';
 
-export type MarketSearchSort='relevance'|'sales'|'newest';
-export type MarketSearchFilters={sort:MarketSearchSort;category:string|null;color:string|null;stock:boolean;recent:boolean;deals?:boolean};
+export type MarketSearchSort='relevance'|'sales'|'newest'|'price_asc'|'price_desc';
+export const MARKET_ATTRIBUTES=['size','design','material','occasion','style','audience','structure'] as const;
+export type MarketAttribute=typeof MARKET_ATTRIBUTES[number];
+export type MarketAttributes=Partial<Record<MarketAttribute,string>>;
+export type MarketFacets=Partial<Record<MarketAttribute,string[]>>;
+export type PriceRange={currency:string;min:number;max:number};
+export type MarketSearchFilters={sort:MarketSearchSort;category:string|null;color:string|null;stock:boolean;recent:boolean;deals?:boolean;attributes?:MarketAttributes;minPrice?:number;maxPrice?:number;currency?:string};
 export const DEFAULT_MARKET_FILTERS:MarketSearchFilters={sort:'relevance',category:null,color:null,stock:false,recent:false,deals:false};
 export const MARKET_SEARCH_PAGE=24;
 export type MarketSearchMode='suggestions'|'products'|'shops'|'deals'|'browse'|'content';
@@ -20,15 +25,16 @@ export function displayedComparison(product:GeneralProduct){
 }
 export type ProductSearchMetadata={units_30d:number;review_count:number;rating:number|null;photo_count:number;recent:boolean};
 export type SearchMetadata=Record<string,ProductSearchMetadata>;
-export type MarketSearchPage={suggestions:string[];products:GeneralProduct[];categories:string[];colors:string[];has_more:boolean;content:ShoppingContent;metadata:SearchMetadata};
+export type MarketSearchPage={suggestions:string[];products:GeneralProduct[];categories:string[];colors:string[];attributes:MarketFacets;priceRanges:PriceRange[];has_more:boolean;content:ShoppingContent;metadata:SearchMetadata};
 const clean=(rows:unknown)=>Array.isArray(rows)?[...new Set(rows.filter((value):value is string=>typeof value==='string'&&!!value.trim()&&value.length<=160))]:[];
 export async function readMarketSearch(marketId:string,query:string,signal:AbortSignal,mode:MarketSearchMode='products',filters:MarketSearchFilters=DEFAULT_MARKET_FILTERS,offset=0):Promise<MarketSearchPage>{
  if(!validHomeSearchQuery(query))throw Error('INVALID_SEARCH');
- const {data,error}=await supabase.rpc('wantiss_market_search_v4',{
+ const args={
   p_market_id:marketId,p_query:query.trim(),p_mode:mode,p_sort:filters.sort,
   p_category:filters.category,p_color:filters.color,p_stock:filters.stock,p_recent:filters.recent,p_deals:!!filters.deals,
   p_offset:offset,p_limit:mode==='suggestions'?10:MARKET_SEARCH_PAGE,
- }).abortSignal(signal);
+ };
+ const {data,error}=await (mode==='suggestions'?supabase.rpc('wantiss_market_search_v4',args):supabase.rpc('wantiss_market_search_v5',{...args,p_attributes:filters.attributes??{},p_min_price:filters.minPrice??null,p_max_price:filters.maxPrice??null,p_currency:filters.currency??null})).abortSignal(signal);
  if(signal.aborted||error||!data||!Array.isArray(data.products)||!Array.isArray(data.suggestions)||!Array.isArray(data.categories)||!Array.isArray(data.colors)||typeof data.has_more!=='boolean')throw error??Error('MARKET_SEARCH_UNAVAILABLE');
  if(data.products.some((p:GeneralProduct)=>!p?.id||!p.business_id||typeof p.title!=='string'||typeof p.merchant_name!=='string'||!Number.isFinite(p.price_minor)||!Array.isArray(p.skus)))throw Error('MARKET_SEARCH_INVALID');
  const content:ShoppingContent={};
@@ -43,7 +49,10 @@ export async function readMarketSearch(marketId:string,query:string,signal:Abort
   const m=data.metadata?.[p.id];
   if(m&&[m.units_30d,m.review_count,m.photo_count].every(v=>Number.isSafeInteger(v)&&v>=0)&&(m.rating===null||Number.isFinite(m.rating)&&m.rating>=1&&m.rating<=5)&&typeof m.recent==='boolean')metadata[p.id]=m;
  }
- return {metadata,content,suggestions:searchTerms(data.suggestions),products:data.products,categories:clean(data.categories),colors:clean(data.colors),has_more:data.has_more};
+ const attributes:MarketFacets={};
+ for(const name of MARKET_ATTRIBUTES){const values=clean(data.attributes?.[name]);if(values.length)attributes[name]=values.slice(0,60);}
+ const priceRanges:PriceRange[]=Array.isArray(data.price_ranges)?data.price_ranges.filter((v:PriceRange)=>v&&['USD','HTG','DOP','PHP','CAD'].includes(v.currency)&&Number.isSafeInteger(v.min)&&Number.isSafeInteger(v.max)&&v.min>=0&&v.max>=v.min):[];
+ return {attributes,priceRanges,metadata,content,suggestions:searchTerms(data.suggestions),products:data.products,categories:clean(data.categories),colors:clean(data.colors),has_more:data.has_more};
 }
 /** Preserve the original product spelling and accent only the typed portion. */
 export function highlightedSearchParts(term:string,query:string){
@@ -100,8 +109,9 @@ export async function readMarketShopExamples(marketId:string,query:string,repres
     const products=[representative,...data.products.filter((p:GeneralProduct)=>{
      if(!p?.id||p.business_id!==id||unique.has(p.id)||!Array.isArray(p.skus)||!Number.isFinite(p.price_minor)||filters.category&&p.category!==filters.category)return false;
      if(filters.deals&&!p.skus.some(s=>s.available&&((p.compare_at_minor??0)>s.price_minor||typeof s.regular_price_minor==='number'&&s.regular_price_minor>s.price_minor)))return false;
-     if(filters.stock||filters.color){
-      if(!p.skus.some(s=>(!filters.stock||s.available)&&(!filters.color||Object.entries(s.option_values??{}).some(([k,v])=>['color','colour','couleur','koulè','颜色','色','cor'].includes(k.toLowerCase())&&v===filters.color))))return false;
+     if(filters.currency&&p.currency!==filters.currency||filters.minPrice!==undefined&&p.price_minor<filters.minPrice||filters.maxPrice!==undefined&&p.price_minor>filters.maxPrice)return false;
+     if(filters.stock||filters.color||Object.keys(filters.attributes??{}).length){
+      if(!p.skus.some(s=>(!filters.stock||s.available)&&(!filters.color||Object.entries(s.option_values??{}).some(([k,v])=>['color','colour','couleur','koulè','颜色','色','cor'].includes(k.toLowerCase())&&v===filters.color))&&Object.entries(filters.attributes??{}).every(([key,value])=>Object.entries(s.option_values??{}).some(([k,v])=>k.toLowerCase()===key&&v===value))))return false;
      }
      unique.add(p.id);return true;
     }).slice(0,2)];
