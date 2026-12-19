@@ -29,8 +29,23 @@ module.exports = ({ config }) => {
     android.googleServicesFile = googleServicesFile;
   }
 
+  const preview = process.env.WANTISS_ANDROID_PREVIEW === '1';
+  if (preview) {
+    if (development || extra.eas.projectId !== config.extra.eas.projectId) {
+      throw new Error('Android preview must use the linked customer project.');
+    }
+    android.runtimeVersion = { policy: 'fingerprint' };
+  }
+
   return {
     ...config,
+    ...(preview ? {
+      updates: {
+        url: `https://u.expo.dev/${extra.eas.projectId}`,
+        checkAutomatically: 'ON_LOAD',
+        fallbackToCacheTimeout: 0,
+      },
+    } : {}),
     ios,
     extra,
     ...(development

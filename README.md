@@ -1,5 +1,38 @@
 # Wantiss app (Expo + React Native)
 
+## Personal Android APK and automatic preview updates
+
+The `preview` EAS profile builds an internal Android release APK with its own JS bundle. It runs without Expo Go, Metro or Uppcoder. It uses the customer package, production feature settings and **live Supabase data**. Treat orders and payments as real. No store submission, backend migration, signing change or homepage edit is part of this workflow.
+
+### One-time setup
+
+1. Check remaining included EAS Build and Update usage before starting. Leave OTA disabled if usage might incur charges. In [Wantiss on Expo](https://expo.dev/accounts/wantiss/projects/wantiss), check the project link, existing Android package and remote keystore certificate against the last installed customer APK. Never regenerate the key to fix an installation error. If the package matches a store install with a different signer, stop. Uninstalling can erase local data.
+2. In the Expo **preview** environment set `WANTISS_ANDROID_APPLICATION_ID` to the existing customer identifier, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the existing project's publishable key and `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY` to its Android-restricted key. Make these readable by EAS CLI (Sensitive or Plain text). The profile supplies `EXPO_PUBLIC_SUPABASE_URL` for `ycbirmgppwavorwudlrv` and the same flags are used for OTA. Avoid conflicting overrides. Set `GOOGLE_SERVICES_JSON` as a Secret file with the matching Android Firebase client JSON. Check the FCM credential in Expo and the Maps restriction against the signing certificate. Keep Sentry upload credentials server-side. Public client values ship in the APK. Never supply a service-role key, service account or private token as a public value.
+3. In [Actions secrets](https://github.com/momojdy/tiss_tiss_beta/settings/secrets/actions), store a narrowly scoped Expo access token with project build/read/update permissions as `EXPO_TOKEN`. Store the **same bytes** of the Firebase client file as `WANTISS_GOOGLE_SERVICES_JSON_BASE64` so the runner can reproduce the native fingerprint without logging the file. For example, from a trusted authenticated terminal run `base64 < google-services.json | tr -d '\n' | gh secret set WANTISS_GOOGLE_SERVICES_JSON_BASE64`. Keep the file out of Git. Restrict who can push to main and edit workflows. Reserve the EAS channel `preview` exclusively for this APK.
+
+### Build and install
+
+From clean, current `main` after CI passes, use an authorized Expo session or a secure token. Check `npx eas-cli@28.5.0 whoami` and `npx eas-cli@28.5.0 project:info` for `@wantiss/wantiss`. Use `npx eas-cli@28.5.0 credentials -p android` to inspect the existing signer. Stop if the credentials are missing. After confirming free capacity run
+
+```sh
+npm ci --legacy-peer-deps
+npx eas-cli@28.5.0 build --platform android --profile preview --non-interactive
+npx eas-cli@28.5.0 build:view BUILD_UUID
+```
+
+The pre-install hook checks the backend URL, public key format, application ID, Maps, Firebase package and location configuration. It cannot validate provider permissions. Wait for **FINISHED**, verify the commit, Android package, preview channel, runtime and APK artifact. Check the downloaded APK with `apksigner verify --print-certs app.apk` against the trusted certificate. Open the private build installation link on Android, temporarily allow the download source to install apps and revoke that permission afterward. Check cold launch in airplane mode, then online sign-in, maps, camera, push and active-delivery location permissions on a device. Network features still need connectivity.
+
+### Enable, monitor and recover OTA
+
+After installation, set the [Actions repository variable](https://github.com/momojdy/tiss_tiss_beta/settings/variables/actions) `WANTISS_PREVIEW_BUILD_ID` to that installed EAS build UUID. Leave it unset to pause publishing. GitHub cannot see which APK is on the phone.
+
+* Every main push runs [Android preview OTA](.github/workflows/android-preview.yml). It tests the guards, waits for Expo validation, TypeScript and Expo build checks, the design guard and all other triggered main push workflows for that SHA. Missing core checks, failed or cancelled runs, timeouts and superseded commits block publication. Inspect the Actions logs for the blocking check. Re-run after fixing infrastructure or push the correction to main.
+* With a build ID set, the job loads Expo preview values, checks the finished build's project, package, platform, distribution, profile and channel and compares the SDK's Android runtime fingerprint. Only a match proceeds to Android-only `eas update` on `preview`. Native modules, SDK, plugins, permissions or config changes can change the fingerprint. On a mismatch check environment parity first, then build and install a new APK and replace the UUID. No native build starts automatically.
+* Launch checks run in the background with zero startup wait. The embedded or cached app opens immediately. Fully close and reopen after download to use the update. Expo's normal error recovery remains enabled. CI cannot guarantee runtime behavior. Smoke-test the installed version after each change.
+* To recover, remove the build ID, stop any active publish job and inspect `npx eas-cli@28.5.0 update:list --all --platform android`. Republish a known good group with the **same Android runtime** using `npx eas-cli@28.5.0 update:republish --group GROUP_UUID --destination-channel preview --platform android`, or use `npx eas-cli@28.5.0 update:roll-back-to-embedded --channel preview --platform android --runtime-version RUNTIME`. Reopen twice online and verify recovery. Correct main before restoring the build ID. A rollback cannot undo server-side writes.
+
+**Verification boundary** — Local tests use synthetic Android credentials. Prebuild, Expo Doctor and JS export do not verify remote signing, EAS environment values, device installation or OTA delivery. Check the GitHub and Expo run records before considering a release verified.
+
 **19 December 2026 — General product localization and search.** Production now stores current-source localized product titles, descriptions and search phrases, returns account-locale product text on buyer paths, and matches all locales in market search v4–v6 without changing product identity or visibility. Six real products/30 locale rows verified, 679 products pending; no external provider activated. Authorized Admin review and coverage RPCs deployed. [Implementation and limitations](docs/localization/20261219-product-localization.md). Footprints offline fixture fixed; full remote CI/native verification pending.
 
 **19 December 2026 — CI reconciliation.** Updated existing regression assertions to verify durable account/market scroll isolation, recommendation-filtered General product grids, and the precise shopper-continuity rejection message, retaining source hashes and negative tests. Targeted syntax checks completed; full remote CI verification pending.

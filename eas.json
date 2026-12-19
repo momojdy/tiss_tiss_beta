@@ -72,6 +72,25 @@
       "ios": {
         "simulator": true
       }
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "developmentClient": false,
+      "environment": "preview",
+      "credentialsSource": "remote",
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_SENTRY_ENVIRONMENT": "preview",
+        "EXPO_PUBLIC_GOODIES_SHARED_PAYMENTS_RELEASED": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co",
+        "EXPO_PUBLIC_KONSOLISS_DEMO": "0",
+        "EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW": "0",
+        "WANTISS_ANDROID_PREVIEW": "1"
+      },
+      "android": {
+        "buildType": "apk"
+      }
     }
   }
 }

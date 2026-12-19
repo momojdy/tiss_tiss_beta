@@ -8,6 +8,13 @@ catch{console.error('NOT VERIFIED: Native client configuration could not load. C
 const android=platform!=='ios',ios=platform!=='android',missing=[];
 if(process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/$/,'')!=='https://ycbirmgppwavorwudlrv.supabase.co')missing.push('Existing Wantiss Supabase runtime URL (EXPO_PUBLIC_SUPABASE_URL)');
 if(!process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY)missing.push('Public Supabase runtime key (EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY)');
+if (process.env.WANTISS_ANDROID_PREVIEW === '1') {
+  if (!/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '') ||
+      process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.includes('offline_verification')) {
+    missing.push('Valid Supabase publishable client key');
+  }
+  if (!android || config.android?.package === 'com.wantiss.app.development') missing.push('Customer Android package');
+}
 if(android&&!config.android?.package)missing.push('Android application ID (WANTISS_ANDROID_APPLICATION_ID)');
 if(ios&&!config.ios?.bundleIdentifier)missing.push('iOS bundle ID (WANTISS_IOS_BUNDLE_ID)');
 if(!config.extra?.eas?.projectId)missing.push('Existing Expo/EAS project link (WANTISS_EAS_PROJECT_ID)');

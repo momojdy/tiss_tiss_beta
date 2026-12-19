@@ -1,0 +1,54 @@
+name: Android preview OTA
+on:
+  push:
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: wantiss-android-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - run: node --test tests/android-preview.test.cjs
+      - name: Wait for all main push workflows including Expo and TypeScript
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/android-preview-ci.cjs --wait
+      - name: Report missing installed APK
+        if: vars.WANTISS_PREVIEW_BUILD_ID == ''
+        run: echo "::warning::OTA paused. Install the preview APK and set WANTISS_PREVIEW_BUILD_ID."
+      - name: Install EAS CLI
+        if: vars.WANTISS_PREVIEW_BUILD_ID != ''
+        run: npm install --global eas-cli@28.5.0
+      - name: Check installed runtime and publish Android preview
+        if: vars.WANTISS_PREVIEW_BUILD_ID != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          FIREBASE_CLIENT: ${{ secrets.WANTISS_GOOGLE_SERVICES_JSON_BASE64 }}
+          WANTISS_PREVIEW_BUILD_ID: ${{ vars.WANTISS_PREVIEW_BUILD_ID }}
+          NODE_ENV: production
+        run: |
+          set -euo pipefail
+          : "${EXPO_TOKEN:?Missing EXPO_TOKEN}" "${FIREBASE_CLIENT:?Missing Android Firebase client file}"
+          umask 077
+          export GOOGLE_SERVICES_JSON="$RUNNER_TEMP/google-services.json"
+          trap 'rm -f "$GOOGLE_SERVICES_JSON"' EXIT
+          printf '%s' "$FIREBASE_CLIENT" | base64 --decode > "$GOOGLE_SERVICES_JSON"
+          unset FIREBASE_CLIENT
+          eas env:exec preview 'node scripts/android-preview-ota.cjs' --non-interactive
