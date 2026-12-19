@@ -32,7 +32,6 @@ test('OTA loads the preview application ID before exposing Firebase to app.confi
       ...build.preview.env, PATH: process.env.PATH, RUNNER_TEMP: dir, EXPO_TOKEN: 'test',
       FIREBASE_CLIENT: Buffer.from(JSON.stringify(firebase)).toString('base64'),
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_test_value_only',
-      EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY: 'synthetic',
     } });
     assert.match(output.toString(), /PASS: android/);
     assert.deepEqual(fs.readdirSync(dir), []);

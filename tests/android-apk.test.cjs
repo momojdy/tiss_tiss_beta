@@ -8,7 +8,6 @@ test('require customer configuration without leaking variable values', () => {
   const valid = {
     WANTISS_ANDROID_APPLICATION_ID: 'com.wantiss.app',
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_test_value_only',
-    EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY: 'synthetic',
   };
   const listing = 'GOOGLE_SERVICES_JSON=hidden';
   assert.deepEqual(problems(valid, listing), []);
@@ -31,4 +30,50 @@ test('APK workflow defaults to checks and cannot submit or replace credentials',
   assert.match(source, /if: inputs.mode == 'build-with-confirmed-free-slot' && github.run_attempt == 1\n        env:[^]*?eas build --platform android --profile preview --freeze-credentials --non-interactive --no-wait/);
   assert.ok(source.indexOf('android-preview-ci.cjs') > source.indexOf('android-apk-check.cjs'));
   assert.ok(source.indexOf('eas build') > source.indexOf('android-preview-ci.cjs'));
+});
+
+test('Android preview and preview updates use OpenStreetMap while other builds keep the native provider', () => {
+  const vm = require('node:vm');
+  const root = join(__dirname, '..');
+  const port = () => ({ getSentryExpoConfig: () => ({resolver:{assetExts:[]}}) });
+  port.resolve = name => require.resolve(join(root, name));
+  const mod = {};
+  const env = {...require('../eas.json').build.preview.env, EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY:'not-used-in-preview'};
+  vm.runInNewContext(readFileSync(join(root,'metro.config.js'),'utf8'), {module:mod,require:port,process:{env},__dirname:root});
+  const resolve = (platform, name='react-native-maps') => mod.exports.resolver.resolveRequest({resolveRequest:()=>({filePath:'standard'})},name,platform).filePath;
+  assert.equal(resolve('android'),join(root,'src/components/previewMap/OpenStreetMap.tsx'));
+  assert.equal(resolve('android','react-native-svg'),'standard');
+  assert.equal(resolve('ios'),'standard');
+  assert.match(resolve('web'),/NativeMap\.web\.tsx$/);
+  const config = JSON.parse(require('node:child_process').execFileSync(process.execPath,
+    ['-e','console.log(JSON.stringify(require("./app.config")({config:require("./app.json").expo})))'], {cwd:root,env}));
+  assert.equal(config.android.config?.googleMaps,undefined);
+  delete env.WANTISS_ANDROID_PREVIEW;
+  assert.equal(resolve('android'),'standard');
+});
+
+test('preview map projects real locations, fits padded routes and limits requests to visible map tiles', () => {
+  const ts = require('typescript');
+  const source = readFileSync(join(__dirname,'../src/components/previewMap/projection.ts'),'utf8');
+  const code = ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
+  const map = {};
+  require('node:vm').runInNewContext(code,{exports:map});
+  const size = {width:375,height:490};
+  const places = [{latitude:18.54,longitude:-72.33},{latitude:18.58,longitude:-72.29}];
+  assert.equal(map.fit([],size),null);
+  const camera=map.fit(places,size,{top:30,bottom:150,left:45,right:45});
+  for (const place of places) {
+    const pt=map.screen(place,camera,size);
+    assert.ok(pt.x >= 44.99 && pt.x <= 330.01 && pt.y >= 29.99 && pt.y <= 340.01);
+    const ll=map.coordinate(pt,camera,size);
+    assert.ok(Math.abs(ll.latitude-place.latitude)<1e-8 && Math.abs(ll.longitude-place.longitude)<1e-8);
+  }
+  for (const center of [...places,{latitude:84,longitude:179.99}]) {
+    const tiles=map.visibleTiles({center,zoom:12},size);
+    assert.ok(tiles.length>0 && tiles.length<=9);
+    for (const t of tiles) {
+      assert.match(t.uri,/^https:\/\/tile\.openstreetmap\.org\/12\/\d+\/\d+\.png$/);
+      assert.ok(t.left < size.width && t.top < size.height && t.left+t.side>0 && t.top+t.side>0);
+    }
+  }
 });

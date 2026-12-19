@@ -86,7 +86,8 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co",
         "EXPO_PUBLIC_KONSOLISS_DEMO": "0",
         "EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW": "0",
-        "WANTISS_ANDROID_PREVIEW": "1"
+        "WANTISS_ANDROID_PREVIEW": "1",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       },
       "android": {
         "buildType": "apk"

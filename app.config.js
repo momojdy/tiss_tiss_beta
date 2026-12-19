@@ -5,8 +5,9 @@ module.exports = ({ config }) => {
   const android = { ...config.android, ...(process.env.WANTISS_ANDROID_APPLICATION_ID ? {package: process.env.WANTISS_ANDROID_APPLICATION_ID} : {}), ...(development ? { package: 'com.wantiss.app.development' } : {}) };
   const ios = {...config.ios, ...(process.env.WANTISS_IOS_BUNDLE_ID ? {bundleIdentifier: process.env.WANTISS_IOS_BUNDLE_ID} : {}), ...(development ? {bundleIdentifier: 'com.wantiss.app.development'} : {})};
   const extra = {...config.extra, ...(process.env.WANTISS_EAS_PROJECT_ID ? {eas: {...config.extra?.eas, projectId: process.env.WANTISS_EAS_PROJECT_ID}} : {})};
+  const preview = process.env.WANTISS_ANDROID_PREVIEW === '1';
   const mapsKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY;
-  if (mapsKey) android.config = {
+  if (!preview && mapsKey) android.config = {
     ...config.android?.config,
     googleMaps: { ...config.android?.config?.googleMaps, apiKey: mapsKey },
   };
@@ -29,7 +30,6 @@ module.exports = ({ config }) => {
     android.googleServicesFile = googleServicesFile;
   }
 
-  const preview = process.env.WANTISS_ANDROID_PREVIEW === '1';
   if (preview) {
     if (development || extra.eas.projectId !== config.extra.eas.projectId) {
       throw new Error('Android preview must use the linked customer project.');

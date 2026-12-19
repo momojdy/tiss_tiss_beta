@@ -8,7 +8,7 @@ function problems(env, listing) {
   const missing = [];
   if (env.WANTISS_ANDROID_APPLICATION_ID !== 'com.wantiss.app') missing.push('WANTISS_ANDROID_APPLICATION_ID must match the customer app');
   if (!/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '')) missing.push('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
-  if (!env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY?.trim()) missing.push('EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY');
+  if (profile.env.WANTISS_ANDROID_PREVIEW !== '1') missing.push('Android preview map configuration');
   if (!/\bGOOGLE_SERVICES_JSON\b/.test(listing)) missing.push('GOOGLE_SERVICES_JSON in Expo preview');
   for (const [name, value] of Object.entries(profile.env)) {
     if (env[name] !== undefined && env[name] !== value) missing.push('Conflicting preview variable ' + name);
