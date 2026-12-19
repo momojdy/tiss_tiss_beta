@@ -81,14 +81,19 @@ jobs:
           echo "Verified customer certificate SHA-256 $digest"
           "$tools/aapt2" dump badging preview.apk > badging.txt
           grep "^package: name='com.wantiss.app'" badging.txt
-          grep -E '^(sdkVersion|targetSdkVersion|native-code):' badging.txt
+          grep -E '^(sdkVersion|minSdkVersion|targetSdkVersion|native-code):' badging.txt
           if grep -q '^application-debuggable' badging.txt; then exit 1; fi
           "$tools/aapt2" dump resources preview.apk > resources.txt
           echo "Checking embedded runtime $(cat runtime.txt)"
-          grep -F "$(cat runtime.txt)" resources.txt >/dev/null
+          grep -F 'file:fingerprint' resources.txt >/dev/null
+          unzip -p preview.apk assets/fingerprint > embedded-runtime.txt
+          [[ "$(cat embedded-runtime.txt)" == "$(cat runtime.txt)" ]]
+          echo "Verified Android runtime fingerprint"
           "$tools/aapt2" dump xmltree --file AndroidManifest.xml preview.apk > manifest.txt
           echo "Checking embedded Expo update endpoint and channel"
           grep -F 'https://u.expo.dev/277b862a-4581-4c6b-91b8-a7da40ced36e' manifest.txt >/dev/null
-          grep -F 'expo-channel-name' manifest.txt | grep -F preview >/dev/null
+          echo "Checking the preview request header"
+          grep -hF 'expo-channel-name' manifest.txt resources.txt | grep -F preview >/dev/null
+          echo "Checking the embedded JS bundle"
           unzip -Z1 preview.apk | grep -Fx assets/index.android.bundle
           sha256sum preview.apk
