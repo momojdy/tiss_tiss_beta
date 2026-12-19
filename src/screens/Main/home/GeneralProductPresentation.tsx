@@ -74,7 +74,7 @@ export function asShoppingProduct(product:GeneralProduct,photos:readonly StoredP
   isNew:isGeneralJustIn(product),price:product.price_minor/100,originalPrice:product.compare_at_minor!=null?product.compare_at_minor/100:undefined,
   color:colors.cream,images,imageRatio:images[0]?.height?images[0].width/images[0].height:1,
   sellerId:product.business_id,sellerName:product.merchant_name,sourceLabel:product.category,
-  delivery:'',rating:0,reviewCount:0,soldLabel:'',options:[]};
+  delivery:'',rating:0,reviewCount:0,soldLabel:product.delivered_units&&product.delivered_units>0?product.delivered_units+' delivered':'',options:[]};
 }
 
 function GeneralCover({marketId,productId,style}:{marketId:string;productId:string;style:StyleProp<ImageStyle>}){

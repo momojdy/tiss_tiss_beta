@@ -4,9 +4,11 @@ import {supabase} from './supabase';
 import {withShopRequestDeadline,type GeneralShopThreadSnapshot} from './generalShopChat';
 export type GeneralCurrency='USD'|'HTG'|'DOP'|'PHP'|'CAD';
 export type GeneralSku={id:string;name:string;price_minor:number;regular_price_minor?:number;stock?:number;available:boolean;option_values?:Record<string,string>|null;shared_stock?:boolean};
-export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;skus:GeneralSku[]};
+export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;skus:GeneralSku[]};
 export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:number}[];fulfillment_method:'delivery'|'store_pickup';address_id?:string};
-export type GeneralCartQuote={market_id:string;currency:GeneralCurrency;subtotal_minor:number;shipping_minor:number;tax_minor:number;total_minor:number;merchants:{business_id:string;total_minor:number;fulfillment_method:'delivery'|'store_pickup'}[];payment_methods:('wallet'|'card')[]};
+export type GeneralVoucher={id:string;code:string;discount_type:'fixed'|'percent';discount_value:number;minimum_subtotal_minor:number;maximum_discount_minor:number|null;ends_at:string};
+export type GeneralVoucherChoices={merchant:Record<string,string>};
+export type GeneralCartQuote={merchant_coupon_minor?:number;platform_coupon_minor?:number;market_id:string;currency:GeneralCurrency;subtotal_minor:number;shipping_minor:number;tax_minor:number;total_minor:number;merchants:{business_id:string;total_minor:number;fulfillment_method:'delivery'|'store_pickup'}[];payment_methods:('wallet'|'card')[]};
 async function call<T>(name:string,args:Record<string,unknown>,signal?:AbortSignal):Promise<T>{const request=supabase.rpc(name,args);const{data,error}=await (signal?request.abortSignal(signal):request);if(error)throw error;return data as T;}
 async function readCall<T>(name:string,args:Record<string,unknown>,parent?:AbortSignal):Promise<T>{
  return withShopRequestDeadline(signal=>call<T>(name,args,signal),parent,12000);
@@ -17,6 +19,8 @@ export const discoverGeneralProducts=(marketId:string,options:{query?:string;rec
 export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0,limit=30)=>
  readCall<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit});
 export const quoteGeneralCart=(marketId:string,selectedGroups:GeneralCartGroup[])=>call<GeneralCartQuote>('wantiss_general_cart_quote',{p_market_id:marketId,p_groups:selectedGroups});
+export const readGeneralVouchers=(marketId:string,businessId:string,currency:GeneralCurrency,signal?:AbortSignal)=>readCall<GeneralVoucher[]>('wantiss_general_available_vouchers',{p_market_id:marketId,p_business_id:businessId,p_currency:currency},signal);
+export const quoteGeneralVouchers=(marketId:string,groups:GeneralCartGroup[],choices:GeneralVoucherChoices)=>call<GeneralCartQuote>('wantiss_general_quote_vouchers',{p_market_id:marketId,p_groups:groups,p_choices:choices});
 export async function getPublishedGeneralImages(marketId:string,productId:string,coverOnly=false){
  const{data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer',market_id:marketId,product_id:productId,cover_only:coverOnly},timeout:10000});
  if(error||!Array.isArray(data?.assets))throw error??new Error('GENERAL_MEDIA_UNAVAILABLE');
@@ -66,6 +70,7 @@ export type GeneralCheckout={id:string;payment_state:string;total_minor:number;c
 export const generalCatalogueState=(marketId:string)=>readCall<GeneralCatalogueState>('wantiss_general_catalogue_state',{p_market_id:marketId});
 export const readGeneralCart=(marketId:string)=>readCall<GeneralCartItem[]>('wantiss_general_cart',{p_market_id:marketId});
 export const setGeneralCart=(marketId:string,skuId:string,quantity:number,selected:boolean)=>call<GeneralCartItem[]>('wantiss_general_cart_set',{p_market_id:marketId,p_sku_id:skuId,p_quantity:quantity,p_selected:selected});
+export const beginGeneralVoucherCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote,choices:GeneralVoucherChoices)=>call<GeneralCheckout>('wantiss_general_begin_voucher_checkout',{p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,p_expected_total:quote.total_minor,p_expected_currency:quote.currency,p_choices:choices});
 export const beginGeneralCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote)=>call<GeneralCheckout>('wantiss_general_begin_checkout',{p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,p_expected_total:quote.total_minor,p_expected_currency:quote.currency});
 export const listGeneralOrders=(businessId:string|null=null,offset=0)=>call<GeneralOrder[]>('wantiss_general_orders',{p_business_id:businessId,p_offset:offset,p_limit:30});
 export const generalOrderAction=(orderId:string,action:string,reason:string|null=null,reference:string|null=null)=>call<GeneralOrder>('wantiss_general_order_action',{p_order_id:orderId,p_action:action,p_reason:reason,p_reference:reference});

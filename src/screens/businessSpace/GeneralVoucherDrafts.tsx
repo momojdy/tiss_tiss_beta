@@ -1,7 +1,7 @@
 import React,{useRef,useState} from 'react';
 import {Pressable,Text,View} from 'react-native';
 import {Btn,ErrBox,Field,Row,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
-type Voucher={id:string;code:string;currency:string;discount_type:'fixed'|'percent';discount_value:number;state:'draft'|'archived';ends_at:string};
+type Voucher={id:string;code:string;currency:string;discount_type:'fixed'|'percent';discount_value:number;state:'draft'|'active'|'archived';ends_at:string};
 const money=(s:string)=>/^\d{1,9}(\.\d{1,2})?$/.test(s.trim())?Math.round(Number(s)*100):NaN;
 export function GeneralVoucherDrafts(){
  const app=useApp(),s=useS(),t=useTheme(),business=app.biz.id;
@@ -18,8 +18,8 @@ export function GeneralVoucherDrafts(){
   void run(async()=>{await rpc('wantiss_general_create_voucher_draft',{p_business_id:business,p_market_id:market,p_currency:currency,p_code:code,p_discount_type:type,p_discount_value:amount,p_minimum_subtotal_minor:min,p_maximum_discount_minor:max,p_redemption_limit:n,p_per_buyer_limit:per,p_starts_at:start.toISOString(),p_ends_at:new Date(start.getTime()+duration*86400000).toISOString(),p_reason:null});setCode('');setValue('');});
  };
  const select=(id:string,label:string,active:boolean,fn:()=>void)=><Pressable key={id} accessibilityRole="radio" accessibilityState={{checked:active}} onPress={fn} style={{padding:9,borderRadius:7,backgroundColor:active?t.soft:t.chip}}><Text style={{color:active?t.blue:t.ink}}>{label}</Text></Pressable>;
- return <View style={{paddingVertical:5,gap:6}}><Row title="Vouchers" sub="Create discount campaign drafts" onPress={()=>setOpen(v=>!v)}/>
- {open?<><Text style={s.mut}>Drafts only. Buyer redemption is not available yet.</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:null}
+ return <View style={{paddingVertical:5,gap:6}}><Row title="Vouchers" sub="Manage discount campaigns" onPress={()=>setOpen(v=>!v)}/>
+ {open?<><Text style={s.mut}>Create and activate merchant-funded vouchers. Buyers can redeem active vouchers only when General checkout and voucher redemption are enabled.</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:null}
  <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{(markets.d??[]).map(m=>select(m.id,m.name,market===m.id,()=>setMarket(m.id)))}</View>
  <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{['USD','HTG','DOP','PHP','CAD'].map(c=>select(c,c,currency===c,()=>setCurrency(c)))}</View>
  <View style={{flexDirection:'row',gap:6}}>{(['percent','fixed'] as const).map(k=>select(k,k==='percent'?'Percentage':'Fixed amount',type===k,()=>{setType(k);setValue('');}))}</View>
@@ -29,7 +29,7 @@ export function GeneralVoucherDrafts(){
  {type==='percent'?<Field label="Maximum discount" value={cap} onChangeText={setCap} keyboardType="decimal-pad"/>:null}
  <Field label="Total redemptions" value={limit} onChangeText={setLimit} keyboardType="number-pad"/><Field label="Redemptions per buyer" value={perBuyer} onChangeText={setPerBuyer} keyboardType="number-pad"/><Field label="Days active" value={days} onChangeText={setDays} keyboardType="number-pad"/>
  <Btn label="Save voucher draft" disabled={busy} onPress={create}/>
- {(drafts.d??[]).map(d=><View key={d.id} style={s.row}><View style={s.g}><Text style={s.rt}>{d.code}</Text><Text style={s.mut}>{d.discount_type==='percent'?d.discount_value/100+'%':d.currency+' '+(d.discount_value/100).toFixed(2)} · {d.state}</Text></View>{d.state==='draft'?<Btn small kind="text" label="Archive" disabled={busy} onPress={()=>void run(()=>rpc('wantiss_general_archive_voucher_draft',{p_id:d.id,p_reason:null}))}/>:null}</View>)}
+ {(drafts.d??[]).map(d=><View key={d.id} style={s.row}><View style={s.g}><Text style={s.rt}>{d.code}</Text><Text style={s.mut}>{d.discount_type==='percent'?d.discount_value/100+'%':d.currency+' '+(d.discount_value/100).toFixed(2)} · {d.state}</Text></View>{d.state==='draft'&&Date.parse(d.ends_at)>Date.now()?<Btn small label="Activate" disabled={busy} onPress={()=>void run(()=>rpc('wantiss_general_activate_voucher',{p_id:d.id,p_reason:null}))}/>:null}{d.state!=='archived'?<Btn small kind="text" label="Archive" disabled={busy} onPress={()=>void run(()=>rpc('wantiss_general_archive_voucher_draft',{p_id:d.id,p_reason:null}))}/>:null}</View>)}
  {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:null}
  <View style={s.row}>{page>0?<Btn small kind="text" label="Previous" onPress={()=>setPage(v=>v-1)}/>:null}{drafts.d?.length===30?<Btn small kind="text" label="Next" onPress={()=>setPage(v=>v+1)}/>:null}</View>
  {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}</>:null}</View>;

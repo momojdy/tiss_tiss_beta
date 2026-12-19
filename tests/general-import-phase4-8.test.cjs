@@ -195,7 +195,7 @@ test('General purchase sheet displays saved addresses and server prices and pres
  assert.match(host,/if\(!quick\)void loadAddresses\(\)/);
  assert.match(adapter,/delivery=\{accountDelivery\} onDelivery=\{onDelivery\}/);
  assert.match(sheet,/selectedAddress&&!selectedPickup\?<SavedAddressRow/);
- assert.match(sheet,/liveSum\('regularMinor'\)/);
+ assert.match(sheet,/generalReviewSubtotal\(allSelections,catalogue.variants,'regularMinor'\)/);
  assert.match(sheet,/Items after discounts/);
  assert.match(sheet,/Product photos are shared across variants/);
  assert.match(host,/generalReviewRows\(direct.product,direct.review\?\.selections/);

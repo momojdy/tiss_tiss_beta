@@ -32,7 +32,7 @@ export function FollowingAvatar({product,creator=false,size=42,identity}:{produc
  </View>;
 }
 export type LiveFollowingPresentation={products:readonly PreviewProduct[];avatar?:string|null;likes:number;offerLabel?:string;own?:boolean;commentAuthor?:string};
-type Props={post:FollowingPost;liveData?:LiveFollowingPresentation;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onProduct:(id:string)=>void;onLive?:(id:string)=>void};
+type Props={post:FollowingPost;liveData?:LiveFollowingPresentation;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onOffer?:()=>void;onProduct:(id:string)=>void;onLive?:(id:string)=>void};
 // Live grids never cycle a cover photo to fill an empty cell. Show a real cover
 // for every product first, then use distinct real gallery angles when available.
 function realImageTiles(items:readonly PreviewProduct[],layout:FollowingPost['layout'],count:number){
@@ -48,7 +48,7 @@ function realImageTiles(items:readonly PreviewProduct[],layout:FollowingPost['la
  }
  return tiles;
 }
-export function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,liveData,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){
+export function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,liveData,onFollow,onMore,onLike,onComments,onShop,onOffer,onProduct,onLive}:Props){
  const {styles:s,colors}=useTheme();
  const {width}=useWindowDimensions();
  const items=liveData?liveData.products:followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);
@@ -96,11 +96,11 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
    </View>:<View style={[s.grid,{width:bodyWidth}]}>
     {imageTiles.map(({p,mediaIndex},i)=><Pressable key={p.id+'-'+i} accessibilityRole="button" accessibilityLabel={'Open '+p.title} onPress={()=>onProduct(p.id)} style={{width:tileWidth,borderRadius:5,overflow:'hidden'}}>
      <PreviewImage source={p.images[mediaIndex%p.images.length]} style={{width:tileWidth,height:tileWidth}} showSkeleton/>
-     {post.layout==='prices'?<Text numberOfLines={1} style={s.gridPrice}>{price(p)}</Text>:null}
+     {post.layout==='prices'?<><Text numberOfLines={1} style={s.gridPrice}>{price(p)}</Text>{liveData&&p.originalPrice!=null&&p.originalPrice>p.price?<Text numberOfLines={1} style={s.meta}>Save {formatShoppingPrice(p,p.originalPrice-p.price)}</Text>:null}{liveData&&p.soldLabel?<Text numberOfLines={1} style={s.meta}>{p.soldLabel}</Text>:null}</>:null}
     </Pressable>)}
    </View>}
    {post.layout==='portrait'?<View style={s.miniRow}>{items.slice(0,2).map(mini)}</View>:null}
-   {offerLabel?<Pressable testID={'following-offer-'+post.id} accessibilityRole="button" accessibilityLabel={'View offers from '+post.authorName} onPress={onShop} style={s.offer}>
+   {offerLabel?<Pressable testID={'following-offer-'+post.id} accessibilityRole="button" accessibilityLabel={'View offers from '+post.authorName} onPress={onOffer??onShop} style={s.offer}>
     <View style={s.offerIcon}><FollowingIcon name="gift" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{offerLabel}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>
    </Pressable>:null}
    {liveProduct&&onLive&&(post.activity||showLive)?<Pressable accessibilityRole="button" accessibilityLabel={'Open live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name="play" size={13} color={colors.accent}/><Text style={s.meta}>{liveData?'Live':'Live preview'}</Text></Pressable>:null}

@@ -1,5 +1,6 @@
 import React,{useRef,useState} from 'react';
 import {Pressable,Text,View} from 'react-native';
+import {GeneralShopServiceSettings} from './GeneralShopServiceSettings';
 import {Btn,ErrBox,Field,Section,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
 type Market={id:string;name:string;country_code:string};
 type Area={market_id:string;currency:string;department:string;city:string;fee_minor:number;enabled:boolean};
@@ -25,6 +26,7 @@ export function GeneralFulfillmentSettings(){
  <Field label="Delivery fee (0 for free delivery)" value={fee} onChangeText={setFee} editable={!busy} keyboardType="decimal-pad"/>
  <Btn label="Save delivery area" disabled={busy} onPress={add}/>
  {(settings.d?.areas??[]).map(a=><View key={[a.market_id,a.currency,a.department,a.city].join(':')} style={s.row}><View style={s.g}><Text style={s.rt}>{a.city}, {a.department}</Text><Text style={s.mut}>{markets.d?.find(m=>m.id===a.market_id)?.name??'Market'} · {a.currency} {(a.fee_minor/100).toFixed(2)} · {a.enabled?'Enabled':'Disabled'}</Text></View><Btn small kind="soft" label="Edit fee" disabled={busy} onPress={()=>{setMarket(a.market_id);setCurrency(a.currency);setDepartment(a.department);setCity(a.city);setFee((a.fee_minor/100).toFixed(2));}}/><Btn small kind="soft" label={a.enabled?'Disable':'Enable'} disabled={busy} onPress={()=>save({...a,enabled:!a.enabled})}/></View>)}
+ {market?<GeneralShopServiceSettings key={app.userId+':'+b+':'+market} marketId={market}/>:null}
  {market?<Btn kind="soft" disabled={busy} label={settings.d?.pickup.some(p=>p.market_id===market&&p.enabled)?'Disable store pickup':'Enable store pickup'} onPress={()=>run(()=>rpc('wantiss_general_set_store_pickup',{p_business_id:b,p_market_id:market,p_enabled:!settings.d?.pickup.some(p=>p.market_id===market&&p.enabled)}))}/>:null}
  <Text style={s.mut}>Store pickup uses your registered business address. Wantiss collection points are not available yet.</Text>
  {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}

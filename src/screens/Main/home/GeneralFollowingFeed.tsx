@@ -2,7 +2,7 @@ import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} 
 import {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import WalletPoints from '../../../components/wallet/WalletPoints';
-import {generalOperationId,type GeneralProduct} from '../../../lib/generalCommerce';
+import {generalMoney,generalOperationId,readGeneralVouchers,type GeneralCurrency,type GeneralVoucher,type GeneralProduct} from '../../../lib/generalCommerce';
 import {notifyGeneralPreferencesChanged} from '../../../lib/generalShoppingPreferences';
 import {actOnFavsComment,addFavsComment,engageFavs,favsCommentPresentation,favsDisplayProducts,favsPostPresentation,isFavsStreamUrl,readFavs,readFavsAssets,readFavsComments,recordFavsViews,reportFavs,watchFavsStream,withdrawFavs,type FavsAssets,type FavsComment,type FavsPage,type FavsPost} from '../../../lib/generalFavs';
 import {asShoppingProduct} from './GeneralProductPresentation';
@@ -17,7 +17,7 @@ import {FOLLOWING_FILTERS,initialFollowingScroll,stepFollowingScroll,type Follow
 import {formatShoppingPrice,type PreviewProduct} from './discovery/previewTypes';
 
 type Props={marketId?:string;ownerId?:string|null;offline:boolean;active:boolean;revision:number;onDepthChange:(value:boolean)=>void;onRequest:(request:GeneralRequest)=>void;onExplore:()=>void;onChooseMarket:()=>void};
-type Overlay={kind:'actions'|'comments';postId:string}|{kind:'report';postId:string;targetId:string;targetKind:'post'|'comment'}|{kind:'categories'|'rewards'|'options'|'compose'|'myPosts'|'moderation'};
+type Overlay={kind:'actions'|'comments'|'offers';postId:string}|{kind:'report';postId:string;targetId:string;targetKind:'post'|'comment'}|{kind:'categories'|'rewards'|'options'|'compose'|'myPosts'|'moderation'};
 type Status='loading'|'ready'|'error';
 const emptyPage:FavsPage={posts:[],shops:[],categories:[],moderator:false};
 const emptyAssets:FavsAssets={products:{},photos:{}};
@@ -208,10 +208,10 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const offerLabel=(post:FavsPost,items:readonly PreviewProduct[])=>{
   if(!post.offer)return undefined;
   for(const item of items){if(!post.product_ids.includes(item.id))continue;const product=assets.products[item.id];if(!product)continue;
-   const discount=product.skus.map(sku=>(sku.regular_price_minor??sku.price_minor)-sku.price_minor).reduce((max,value)=>Math.max(max,value),0);
+   const discount=Math.max(0,(product.compare_at_minor??product.price_minor)-product.price_minor,...product.skus.map(sku=>(sku.regular_price_minor??sku.price_minor)-sku.price_minor));
    if(discount>0)return 'Save up to '+formatShoppingPrice(item,discount/100);
   }
-  return undefined;
+  return post.voucher_offer?'Shop vouchers available':undefined;
  };
  const railShop=(shop:PreviewProduct)=>{
   const data=snapshot.shops.find(row=>row.business_id===shop.sellerId);
@@ -249,7 +249,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     const watch=post.live_url&&isFavsStreamUrl(post.live_url)?()=>{if(!marketId)return;void watchFavsStream(marketId,post.id).then(url=>{if(!isFavsStreamUrl(url))throw Error('Invalid broadcast');return Linking.openURL(url);}).catch(()=>{toast('This broadcast is unavailable or has ended.');void load(true,true);});}:undefined;
     return <PreviewFollowingPost post={favsPostPresentation(post)} liveData={{products,avatar:post.avatar_url,likes:post.likes,own:!!post.own,commentAuthor:post.latest_comment?.author,offerLabel:offerLabel(post,products)}} following={post.following} special={post.following&&post.special} liked={post.liked} commentCount={post.comments} lastComment={post.latest_comment?.body}
       onFollow={()=>toggleFollow(post)} onMore={()=>setOverlay({kind:'actions',postId:post.id})} onLike={()=>toggleLike(post)} onComments={()=>openComments(post.id)}
-      onShop={()=>goShop(post.business_id)} onProduct={openProduct} onLive={watch}/>;
+      onShop={()=>goShop(post.business_id)} onOffer={()=>setOverlay({kind:'offers',postId:post.id})} onProduct={openProduct} onLive={watch}/>;
    }}
    ListFooterComponent={<View style={s.end}>{canRead&&status==='ready'?(paging?<ActivityIndicator color={colors.accent}/>:more?<Pressable onPress={()=>void load(false)}><Text style={s.link}>Load more</Text></Pressable>:<Text style={s.previewText}>You’re up to date.</Text>):null}<View style={{flexDirection:'row',gap:14,flexWrap:'wrap',justifyContent:'center'}}><Pressable accessibilityRole="button" onPress={refresh}><Text style={s.link}>Refresh feed</Text></Pressable><Pressable accessibilityRole="button" onPress={resetFeed}><Text style={s.link}>Reset filters</Text></Pressable><Pressable accessibilityRole="button" onPress={onExplore}><Text style={s.link}>Explore shopping</Text></Pressable></View></View>}
   />
@@ -263,6 +263,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     own={!!overlayPost.own} onFollow={()=>toggleFollow(overlayPost)} onSpecial={()=>special(overlayPost)} onFeedback={why=>feedback(overlayPost,why)} onReport={()=>openReport(overlayPost.id,overlayPost.id,'post')} onWithdraw={overlayPost.own?()=>withdraw(overlayPost):undefined}/>:null}
   {active&&overlay?.kind==='comments'&&overlayPost?(comments!==null&&!commentError?<PreviewFollowingComments key={overlayPost.id} post={favsPostPresentation(overlayPost)} comments={[]} liveRows={comments.map(favsCommentPresentation)} liveProducts={productsFor(overlayPost)} likedIds={comments.filter(row=>row.liked).map(row=>row.id)} onAdd={(text,parent)=>addComment(overlayPost,text,parent)} onLike={id=>likeComment(overlayPost,id)} onDelete={id=>deleteComment(overlayPost,id)} onReport={id=>openReport(overlayPost.id,id,'comment')} onClose={close} reducedMotion={reducedMotion} hasMore={commentMore} onMore={()=>void readComments(overlayPost.id,true)} busy={mutating}/>:<FollowingPanel title="Comments" onClose={close} reducedMotion={reducedMotion} commentsLayout testID="following-comment-loading">{commentError?<Pressable onPress={()=>void readComments(overlayPost.id)}><Text style={s.info}>Could not load comments. Tap to retry.</Text></Pressable>:<ActivityIndicator color={colors.accent}/>}</FollowingPanel>):null}
   {active&&overlay?.kind==='categories'?<PreviewFollowingCategories categories={snapshot.categories.filter(value=>value!=='All')} selected={category} onSelect={value=>{setCategory(value);setFilter('category');setSellerFilter(undefined);close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} onClose={close} reducedMotion={reducedMotion}/>:null}
+  {active&&marketId&&overlay?.kind==='offers'&&overlayPost?<FollowingPanel title="Shop offers" onClose={close} reducedMotion={reducedMotion} testID="general-favs-offers"><GeneralFavsOffers marketId={marketId} post={overlayPost} products={productsFor(overlayPost).flatMap(item=>assets.products[item.id]?[assets.products[item.id]]:[])} onProduct={id=>{close();openProduct(id);}} onShop={()=>{close();goShop(overlayPost.business_id);}}/></FollowingPanel>:null}
   {active&&overlay?.kind==='rewards'?<FollowingPanel title="Rewards" onClose={close} reducedMotion={reducedMotion} testID="following-rewards-sheet"><View style={{padding:16}}><WalletPoints strict/></View></FollowingPanel>:null}
   {active&&overlay?.kind==='options'?<FollowingPanel title="Display options" onClose={close} reducedMotion={reducedMotion} testID="general-favs-options">{sheetAction('Refresh feed',()=>{close();refresh();})}{sheetAction('Reset filters',()=>{close();resetFeed();})}{sheetAction('Create publication',()=>setOverlay({kind:'compose'}))}{sheetAction('My publications',()=>setOverlay({kind:'myPosts'}))}{snapshot.moderator?sheetAction('Moderate publications',()=>setOverlay({kind:'moderation'})):null}</FollowingPanel>:null}
   {active&&marketId&&overlay?.kind==='compose'?<GeneralPublicationComposer marketId={marketId} onClose={close} onChanged={()=>{toast('Publication submitted for review');void load(true,true);}} reducedMotion={reducedMotion}/>:null}
@@ -271,3 +272,22 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   {active&&overlay?.kind==='report'?<FollowingPanel title="Report" onClose={close} reducedMotion={reducedMotion} testID="general-favs-report"><View style={{padding:16,gap:10}}><TextInput accessibilityLabel="Report reason" value={reason} onChangeText={setReason} maxLength={200} multiline style={{borderWidth:.5,borderColor:colors.line,padding:10,borderRadius:5,minHeight:62,color:colors.ink}}/><Pressable disabled={mutating||reason.trim().length<3} onPress={submitReport} style={[s.filter,s.selectedFilter]}><Text style={s.filterText}>Submit report</Text></Pressable></View></FollowingPanel>:null}
  </View>;
 });
+
+function GeneralFavsOffers({marketId,post,products,onProduct,onShop}:{marketId:string;post:FavsPost;products:GeneralProduct[];onProduct:(id:string)=>void;onShop:()=>void}){
+ const {styles:s,colors}=useCommerceTheme(followingFeedStyles,baseColors);
+ const currencies=[...new Set(products.filter(p=>p.business_id===post.business_id).map(p=>p.currency))].sort();
+ const currencyKey=currencies.join(',');
+ const [vouchers,setVouchers]=useState<{currency:GeneralCurrency;voucher:GeneralVoucher}[]|null>(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+ useEffect(()=>{const controller=new AbortController();setVouchers(null);setFailed(false);
+  if(!post.voucher_offer){setVouchers([]);return;}
+  void Promise.all((currencyKey.split(',').filter(Boolean) as GeneralCurrency[]).map(async currency=>(await readGeneralVouchers(marketId,post.business_id,currency,controller.signal)).map(voucher=>({currency,voucher})))).then(rows=>{if(!controller.signal.aborted)setVouchers(rows.flat());}).catch(()=>{if(!controller.signal.aborted)setFailed(true);});return()=>controller.abort();
+ },[marketId,post.business_id,post.voucher_offer,currencyKey,attempt]);
+ const discounts=products.filter(p=>p.business_id===post.business_id).map(p=>({p,discount:Math.max(0,(p.compare_at_minor??p.price_minor)-p.price_minor,...p.skus.map(k=>(k.regular_price_minor??k.price_minor)-k.price_minor))})).filter(row=>row.discount>0);
+ return <ScrollView style={{maxHeight:400}} contentContainerStyle={{padding:16,gap:12}}>
+  {discounts.map(({p,discount})=><Pressable key={p.id} accessibilityRole="button" onPress={()=>onProduct(p.id)}><Text style={s.info}>{p.title}</Text><Text style={{color:colors.accent}}>Save up to {generalMoney(discount,p.currency)} · From {generalMoney(p.price_minor,p.currency)}</Text></Pressable>)}
+  {failed?<Pressable accessibilityRole="button" onPress={()=>setAttempt(v=>v+1)}><Text style={s.info}>Could not load vouchers. Tap to retry.</Text></Pressable>:vouchers===null?<ActivityIndicator color={colors.accent}/>:vouchers.map(({currency,voucher:v})=><View key={v.id}><Text style={[s.info,{color:colors.accent}]}>{v.discount_type==='percent'?v.discount_value/100+'% off':generalMoney(v.discount_value,currency)+' off'} · {v.code}</Text><Text style={s.previewText}>Minimum {generalMoney(v.minimum_subtotal_minor,currency)}{v.maximum_discount_minor!=null?' · Up to '+generalMoney(v.maximum_discount_minor,currency):''} · Ends {new Date(v.ends_at).toLocaleDateString()}</Text></View>)}
+  {vouchers?.length?<Text style={s.previewText}>Select an eligible voucher during checkout. The server confirms the final discount.</Text>:null}
+  {vouchers?.length===0&&!discounts.length?<Text style={s.info}>No offers currently available.</Text>:null}
+  <Pressable accessibilityRole="button" onPress={onShop}><Text style={s.link}>Visit shop</Text></Pressable>
+ </ScrollView>;
+}

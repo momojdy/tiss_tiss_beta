@@ -4,7 +4,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {supabase} from '../../../lib/supabase';
 import {readSavedAddresses,savedAddressPresentation,type SavedAddress} from '../../../lib/savedAddresses';
-import {beginGeneralCheckout,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,openGeneralShopThread,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
+import {beginGeneralCheckout,beginGeneralVoucherCheckout,quoteGeneralVouchers,type GeneralVoucherChoices,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,openGeneralShopThread,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
 import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPending} from '../../../lib/generalPending';
 import type {CardPaymentProps} from './GeneralCardPayment';
 import {MAGENTA} from './homeConstants';
@@ -48,10 +48,10 @@ type RouteDestination=
  {kind:'shop';product:GeneralProduct;pane:'home'|'catalog'} |
  {kind:'search'|'results';query:string;fromCart?:boolean;excludeId?:string;visualProductId?:string};
 type ShoppingRoute=RouteDestination & {key:number};
-type PendingCheckout={hash:string;key:string;rail:'wallet'|'card';groups:GeneralCartGroup[];quote:GeneralCartQuote};
+type PendingCheckout={hash:string;key:string;rail:'wallet'|'card';groups:GeneralCartGroup[];quote:GeneralCartQuote;vouchers?:GeneralVoucherChoices};
 type Palette={bg:string;ink:string;mut:string;line:string;accent:string};
 const colors=(dark:boolean):Palette=>({bg:dark?'#141414':'#fff',ink:dark?'#fff':'#242424',mut:dark?'#aaa':'#777',line:dark?'#383838':'#e4e4e4',accent:'#A74053'});
-const msg=(e:unknown)=>{const m=e&&typeof e==='object'&&'message'in e?String(e.message):'';if(m.includes('GENERAL_SELF_PURCHASE'))return 'You cannot purchase products from your own business.';if(m.includes('GENERAL_CHECKOUT_DISABLED'))return 'Checkout is not available for this market or listing.';if(m.includes('GENERAL_ITEM_UNAVAILABLE'))return 'This item is no longer available for the selected quantity.';if(m.includes('GENERAL_RESUME_PENDING_CARD'))return 'Open General Orders and resume or check your pending card payment before starting another checkout.';if(m.includes('GENERAL_DELIVERY_AREA_UNAVAILABLE'))return 'A merchant does not deliver to that area or accept the selected pickup method. Change the fulfillment method.';if(m.includes('GENERAL_MIXED_CURRENCY'))return 'These products cannot yet be combined across currencies.';if(m.includes('GENERAL_QUOTE_CHANGED')||m.includes('GENERAL_STOCK'))return 'Price or stock changed. Refresh your cart and request a new quote.';return 'Could not confirm. Refresh and retry the same operation before making a new payment.';};
+const msg=(e:unknown)=>{const m=e&&typeof e==='object'&&'message'in e?String(e.message):'';if(m.includes('GENERAL_VOUCHER'))return 'Voucher unavailable or conditions not met. Review the voucher or remove it and get a new quote.';if(m.includes('GENERAL_SELF_PURCHASE'))return 'You cannot purchase products from your own business.';if(m.includes('GENERAL_CHECKOUT_DISABLED'))return 'Checkout is not available for this market or listing.';if(m.includes('GENERAL_ITEM_UNAVAILABLE'))return 'This item is no longer available for the selected quantity.';if(m.includes('GENERAL_RESUME_PENDING_CARD'))return 'Open General Orders and resume or check your pending card payment before starting another checkout.';if(m.includes('GENERAL_DELIVERY_AREA_UNAVAILABLE'))return 'A merchant does not deliver to that area or accept the selected pickup method. Change the fulfillment method.';if(m.includes('GENERAL_MIXED_CURRENCY'))return 'These products cannot yet be combined across currencies.';if(m.includes('GENERAL_QUOTE_CHANGED')||m.includes('GENERAL_STOCK'))return 'Price or stock changed. Refresh your cart and request a new quote.';return 'Could not confirm. Refresh and retry the same operation before making a new payment.';};
 function Action({label,onPress,c,disabled=false,primary=false}:{label:string;onPress:()=>void;c:Palette;disabled?:boolean;primary?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{opacity:disabled ? 0.5 : 1,borderWidth:1,borderColor:primary?c.accent:c.line,borderRadius:9,paddingHorizontal:12,paddingVertical:8,backgroundColor:primary?c.accent:c.bg}}><Text style={{color:primary?'#fff':c.ink,fontSize:13,textAlign:'center'}}>{label}</Text></Pressable>;}
 function CatalogueProductTile({product,marketId,pink,onOpen}:{product:GeneralProduct;marketId:string;pink:boolean;onOpen:()=>void}){
  const url=useGeneralCover(marketId,product.id)?.url;
@@ -161,6 +161,9 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const push=(route:RouteDestination)=>{if(route.kind==='shop')void recordFavsVisit(marketId,route.product.business_id).catch(()=>undefined);const key=++sequence.current;setRoutes(previous=>[...previous,{...route,key}]);setError('');};
  const goHome=()=>{setRoutes([]);setArrivals(false);setError('');onHomeExit?.();onExit?.();};
  const currentRoute=routes.at(-1);
+ const [voucherChoices,setVoucherChoices]=useState<GeneralVoucherChoices>({merchant:{}});
+ const quotedVouchers=useRef<GeneralVoucherChoices|undefined>(undefined);
+ useEffect(()=>{setVoucherChoices({merchant:{}});},[currentRoute?.key]);
  const arrivalsVisible=arrivals&&!currentRoute;
  const arrivalsBehindSheet=currentRoute?.kind==='prepare'&&routes.length===1;
  const registerBack=(key:number,visible:boolean)=>(handler:()=>boolean)=>{
@@ -192,7 +195,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const actualAvailability=flags?.catalogue_enabled??(products.length>0);
  useEffect(()=>{onAvailability(actualAvailability);},[actualAvailability,onAvailability]);
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){if(active.current)setError(msg(e));}finally{lock.current=false;if(active.current)setBusy(false);}};
- const invalidate=()=>{setQuote(null);quotedGroups.current=[];};
+ const invalidate=()=>{setQuote(null);quotedGroups.current=[];quotedVouchers.current=undefined;};
  const update=async(changes:GeneralCartChange[])=>{
   if(lock.current||operation.current)throw Error('GENERAL_CART_BUSY');
   ++cartRevision.current;lock.current=true;setBusy(true);
@@ -283,17 +286,17 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  // draft that would lose merchant notes or additional selections.
  const reviewOnly=!!direct?.review&&(!!direct.review.note||direct.review.selections.length!==1||direct.review.addons.length>0)||!generalReviewPaymentEnabled(state,selected,directSku);
  const merchants=[...new Set(selected.map(x=>x.business_id))];
- const quoteCart=()=>run(async()=>{if(reviewOnly||!state?.checkout_enabled)throw Error('GENERAL_CHECKOUT_DISABLED');if(operation.current)throw Error('PENDING_PAYMENT');const groups:GeneralCartGroup[]=merchants.map(id=>({business_id:id,items:selected.filter(i=>i.business_id===id).map(i=>({sku_id:i.sku_id,quantity:i.quantity})),fulfillment_method:methods[id]??'delivery',...((methods[id]??'delivery')==='delivery'?{address_id:addressIds[id]??delivery.selectedId??addresses[0]?.id}: {})}));const q=await quoteGeneralCart(marketId,groups);quotedGroups.current=groups;setQuote(q);});
+ const quoteCart=()=>run(async()=>{if(reviewOnly||!state?.checkout_enabled)throw Error('GENERAL_CHECKOUT_DISABLED');if(operation.current)throw Error('PENDING_PAYMENT');const groups:GeneralCartGroup[]=merchants.map(id=>({business_id:id,items:selected.filter(i=>i.business_id===id).map(i=>({sku_id:i.sku_id,quantity:i.quantity})),fulfillment_method:methods[id]??'delivery',...((methods[id]??'delivery')==='delivery'?{address_id:addressIds[id]??delivery.selectedId??addresses[0]?.id}: {})}));const choices:GeneralVoucherChoices={merchant:Object.fromEntries(Object.entries(voucherChoices.merchant).filter(([id])=>merchants.includes(id)))};const vouchers=Object.keys(choices.merchant).length?choices:undefined;const q=vouchers?await quoteGeneralVouchers(marketId,groups,vouchers):await quoteGeneralCart(marketId,groups);quotedGroups.current=groups;quotedVouchers.current=vouchers;setQuote(q);});
  const executePayment=async(pending:PendingCheckout)=>{if(!retryReady)throw Error('RETRY_STORAGE_UNAVAILABLE');
   await writeGeneralPending(storageKey,pending);operation.current=pending;
   let p:GeneralCheckout;
-  try{p=await beginGeneralCheckout(marketId,pending.groups,pending.rail,pending.key,pending.quote);}
-  catch(e){const m=e&&typeof e==='object'&&'message'in e?String(e.message):'';if(/GENERAL_QUOTE_CHANGED|GENERAL_STOCK_CHANGED|GENERAL_ITEM_UNAVAILABLE|GENERAL_RESUME_PENDING_CARD/.test(m)){await clearGeneralPending(storageKey);operation.current=null;invalidate();}throw e;}
+  try{p=pending.vouchers?await beginGeneralVoucherCheckout(marketId,pending.groups,pending.rail,pending.key,pending.quote,pending.vouchers):await beginGeneralCheckout(marketId,pending.groups,pending.rail,pending.key,pending.quote);}
+  catch(e){const m=e&&typeof e==='object'&&'message'in e?String(e.message):'';if(/GENERAL_QUOTE_CHANGED|GENERAL_STOCK_CHANGED|GENERAL_ITEM_UNAVAILABLE|GENERAL_RESUME_PENDING_CARD|GENERAL_VOUCHER_(UNAVAILABLE|LIMIT|MINIMUM|NO_VALUE|CHECKOUT_DISABLED)/.test(m)){await clearGeneralPending(storageKey);operation.current=null;invalidate();}throw e;}
   if(pending.rail==='card'&&p.payment_state==='unpaid'&&!p.cancelled){setCardParent(p.id);setRoutes(previous=>[...previous.slice(0,-1),{kind:'orders',key:++sequence.current}]);setOrders(await listGeneralOrders());return;}
   await clearGeneralPending(storageKey);operation.current=null;invalidate();setCart(await readGeneralCart(marketId));setOrders(await listGeneralOrders());setRoutes(previous=>[...previous.slice(0,-1),{kind:'orders',key:++sequence.current}]);
  };
  const confirmPayment=(pending:PendingCheckout)=>Alert.alert('Confirm checkout',generalMoney(pending.quote.total_minor,pending.quote.currency)+' · '+pending.rail,[{text:'Cancel',style:'cancel'},{text:'Confirm',onPress:()=>void run(()=>executePayment(pending))}]);
- const pay=(rail:'wallet'|'card')=>{if(reviewOnly||!state?.checkout_enabled||!quote||!retryReady||!quote.payment_methods.includes(rail)||(rail==='card'&&!cardKey))return;const q=quote,groups=quotedGroups.current,hash=JSON.stringify([marketId,groups,rail,q.total_minor,q.currency]);if(operation.current&&operation.current.hash!==hash){setError('Resume the previously confirmed checkout first.');return;}confirmPayment(operation.current??{hash,key:generalOperationId(),rail,groups,quote:q});};
+ const pay=(rail:'wallet'|'card')=>{if(reviewOnly||!state?.checkout_enabled||!quote||!retryReady||!quote.payment_methods.includes(rail)||(rail==='card'&&!cardKey))return;const q=quote,groups=quotedGroups.current,vouchers=quotedVouchers.current,hash=JSON.stringify([marketId,groups,rail,q.total_minor,q.currency,...(vouchers?[vouchers]:[])]);if(operation.current&&operation.current.hash!==hash){setError('Resume the previously confirmed checkout first.');return;}confirmPayment(operation.current??{hash,key:generalOperationId(),rail,groups,quote:q,...(vouchers?{vouchers}: {})});};
  const cardDone=()=>{setCardParent(null);void run(async()=>{await clearGeneralPending(storageKey);operation.current=null;invalidate();setCart(await readGeneralCart(marketId));setOrders(await listGeneralOrders());setRoutes(previous=>[...previous.slice(0,-1),{kind:'orders',key:++sequence.current}]);});};
  const unavailableFeed=showFeed&&feedStatus==='loading'?<GeneralFeedLoading/>:
   showFeed&&feedStatus==='error'?<PreviewEmpty title="Products could not load" message="Try again to load products in this market." actionLabel="Retry" onAction={()=>setAttempt(value=>value+1)}/>:undefined;
@@ -342,7 +345,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const cards=showFavorites?saved.products:products;
  const renderOrderPanel=(panel:'checkout'|'orders')=>panel==='checkout'?<GeneralCheckoutWorkspace marketId={marketId} items={selected} delivery={delivery} initialNotes={direct?.review?.note?{[direct.product.business_id]:direct.review.note}:undefined} addonIds={direct?.review?.addons.map(row=>row.sku_id)}
   methods={methods} addressIds={addressIds} fallbackAddressId={addresses[0]?.id} quote={quote} busy={busy} locked={!!operation.current} retryReady={retryReady}
-  cardAvailable={!!cardKey} paymentEnabled={!reviewOnly&&state.checkout_enabled} error={error} onBack={close} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}}
+  voucherChoices={voucherChoices} onVoucherChoices={value=>{if(!busy&&!operation.current){setVoucherChoices(value);invalidate();}}} cardAvailable={!!cardKey} paymentEnabled={!reviewOnly&&state.checkout_enabled} error={error} onBack={close} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}}
   onMerchantAddress={(id,value)=>{if(value.selectedId){setAddressIds(previous=>({...previous,[id]:value.selectedId!}));invalidate();}}}
   onMethod={(id,value)=>{setMethods(previous=>({...previous,[id]:value}));invalidate();}} onQuote={quoteCart} onPay={pay}
   onResume={operation.current&&retryReady&&!busy&&!cardParent?()=>{if(operation.current)confirmPayment(operation.current);}:undefined}/>:

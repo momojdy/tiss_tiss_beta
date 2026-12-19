@@ -1,9 +1,9 @@
-import React,{useRef,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {Pressable,ScrollView,TextInput,View,type LayoutChangeEvent,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {SavedAddressRow} from '../../../shared/addresses/SavedAddressRow';
-import {generalMoney,readGeneralFulfillmentPreview,type GeneralCartItem,type GeneralCartQuote} from '../../../lib/generalCommerce';
+import {generalMoney,readGeneralFulfillmentPreview,readGeneralVouchers,type GeneralVoucher,type GeneralVoucherChoices,type GeneralCartItem,type GeneralCartQuote} from '../../../lib/generalCommerce';
 import {CartAction,CartAddressSheet,CartButton,CartCheck,CartDisclosure,CartHeader,CartIcon,CartSheet,CartText,cartUI} from './discovery/PreviewCartControls';
 import {useCheckoutTheme} from './discovery/PreviewCartCheckoutScreen';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
@@ -18,7 +18,7 @@ type Method='delivery'|'store_pickup';
 type Rail='wallet'|'card';
 type Props={
  marketId:string;items:GeneralCartItem[];initialNotes?:Record<string,string>;addonIds?:readonly string[];delivery:DemoDelivery;methods:Record<string,Method>;addressIds:Record<string,string>;
- quote:GeneralCartQuote|null;busy:boolean;locked:boolean;retryReady:boolean;cardAvailable:boolean;paymentEnabled:boolean;loadFulfillment?:typeof readGeneralFulfillmentPreview;fallbackAddressId?:string;error:string;
+ voucherChoices?:GeneralVoucherChoices;onVoucherChoices?:(value:GeneralVoucherChoices)=>void;quote:GeneralCartQuote|null;busy:boolean;locked:boolean;retryReady:boolean;cardAvailable:boolean;paymentEnabled:boolean;loadFulfillment?:typeof readGeneralFulfillmentPreview;fallbackAddressId?:string;error:string;
  onBack:()=>void;onDelivery:(value:DemoDelivery)=>void;onMerchantAddress:(id:string,value:DemoDelivery)=>void;
  onMethod:(id:string,value:Method)=>void;onQuote:()=>void;onPay:(rail:Rail)=>void;onResume?:()=>void;
 };
@@ -54,7 +54,8 @@ export function GeneralCheckoutWorkspace(p:Props){
  const openAddress=(id?:string)=>{if(disabled)return;setMerchantAddress(id);setPanel('address');};
  const selectedAddress=(id:string)=>p.addressIds[id]??p.delivery.selectedId??p.fallbackAddressId??null;
  const amountRow=(label:string,value:string)=><View style={s.amountRow}><CartText style={u.hint}>{label}</CartText><CartText>{value}</CartText></View>;
- const amounts=<>{amountRow('Merchandise total',p.quote?quoteMoney(p.quote.subtotal_minor):money(subtotal))}
+ const amounts=<>{amountRow('Merchandise total',p.quote?quoteMoney(p.quote.subtotal_minor+(p.quote.merchant_coupon_minor??0)):money(subtotal))}
+  {p.quote?.merchant_coupon_minor?amountRow('Shop vouchers','−'+quoteMoney(p.quote.merchant_coupon_minor)):null}
   {amountRow('Delivery',p.quote?quoteMoney(p.quote.shipping_minor):'Calculated at checkout')}
   {amountRow('Tax',p.quote?quoteMoney(p.quote.tax_minor):'Calculated at checkout')}
   <View style={u.line}/><View style={u.between}><CartText>{p.quote?'Amount payable':'Subtotal'}</CartText><CartText style={u.price}>{p.quote?quoteMoney(p.quote.total_minor):money(subtotal)}</CartText></View></>;
@@ -85,7 +86,7 @@ export function GeneralCheckoutWorkspace(p:Props){
      })}
     </View>
     <View style={s.block} onLayout={event=>remember('Details',event)}>
-     <Pressable style={u.between} accessibilityRole="button" onPress={()=>setPanel('vouchers')}><CartText>Vouchers</CartText><CartText style={u.accent}>Select vouchers</CartText><CartIcon name="next" size={14} color={colors.muted}/></Pressable>
+     <Pressable style={u.between} accessibilityRole="button" disabled={disabled} onPress={()=>setPanel('vouchers')}><CartText>Vouchers</CartText><CartText style={u.accent}>{Object.keys(p.voucherChoices?.merchant??{}).length?Object.keys(p.voucherChoices?.merchant??{}).length+' selected':'Select vouchers'}</CartText><CartIcon name="next" size={14} color={colors.muted}/></Pressable>
      <Pressable style={u.between} accessibilityRole="button" onPress={()=>setPanel('amount')}><CartText>Amount details</CartText><CartIcon name="next" size={14} color={colors.muted}/></Pressable>{amounts}
     </View>
     <View style={s.block} onLayout={event=>remember('Payment',event)}>
@@ -100,7 +101,7 @@ export function GeneralCheckoutWorkspace(p:Props){
   </View>
   {panel==='address'?<CartAddressSheet delivery={merchantAddress?{...p.delivery,selectedId:selectedAddress(merchantAddress)}:p.delivery} onChange={value=>merchantAddress?p.onMerchantAddress(merchantAddress,value):p.onDelivery(value)} onClose={close} backRef={childBack}/>:null}
   {panel==='note'?<CartSheet title="Note to merchant" onClose={close} footer={<CartButton label="Confirm" onPress={()=>{if(noteMerchant)setNotes(old=>({...old,[noteMerchant]:noteDraft.trim()}));close();}}/>}><CartText style={u.hint}>Saved in this review only. Not sent to the merchant.</CartText><TextInput accessibilityLabel="Note to merchant" multiline maxLength={200} value={noteDraft} onChangeText={setNoteDraft} placeholder="Add a note for the merchant" placeholderTextColor={colors.muted} style={{minHeight:80,borderWidth:1,borderColor:colors.line,color:colors.ink,padding:10,borderRadius:6}}/><CartText style={u.hint}>{noteDraft.length}/200</CartText></CartSheet>:null}
-  {panel==='vouchers'?<CartSheet title="Vouchers" onClose={close} footer={<CartButton label="Done" secondary onPress={close}/>}><CartText style={u.hint}>Voucher redemption is not supported in this order review. No voucher has been applied.</CartText></CartSheet>:null}
+  {panel==='vouchers'?<CartSheet title="Vouchers" onClose={close} footer={<CartButton label="Done" secondary onPress={close}/>}>{p.paymentEnabled&&p.onVoucherChoices?<>{merchants.map(id=>{const rows=p.items.filter(row=>row.business_id===id);return <MerchantVoucherSelection key={id+':'+rows[0].currency} marketId={p.marketId} items={rows} choice={p.voucherChoices?.merchant[id]} disabled={disabled} onChange={code=>{const next={...(p.voucherChoices?.merchant??{})};if(code)next[id]=code;else delete next[id];p.onVoucherChoices?.({merchant:next});}}/>;})}<CartText style={u.hint}>Discounts and availability are confirmed by the server when you get a new checkout total.</CartText></>:<CartText style={u.hint}>Voucher redemption is not available for this order review. No voucher has been applied.</CartText>}</CartSheet>:null}
   {panel==='amount'?<CartSheet title="Amount details" onClose={close} footer={<CartButton label="Done" secondary onPress={close}/>}>{amounts}</CartSheet>:null}
  </View>;
 }
@@ -115,4 +116,15 @@ function FulfillmentStatus({marketId,productId,addressId,method,disabled,load,on
  </View>)}
  {options?.pickup?<CartText>Pickup: {options.pickup.address}, {options.pickup.city}, {options.pickup.country}</CartText>:null}
  {options===null?<CartAction label="Retry delivery check" onPress={retry}/>:null}</View>;
+}
+
+function MerchantVoucherSelection({marketId,items,choice,disabled,onChange}:{marketId:string;items:GeneralCartItem[];choice?:string;disabled:boolean;onChange:(code?:string)=>void}){
+ const {styles:u}=useCommerceTheme(cartUI,{}),first=items[0],currency=first.currency,business=first.business_id;
+ const [rows,setRows]=useState<GeneralVoucher[]|null>(null),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
+ useEffect(()=>{const controller=new AbortController();setRows(null);setError(false);void readGeneralVouchers(marketId,business,currency,controller.signal).then(value=>{if(!controller.signal.aborted)setRows(value);}).catch(()=>{if(!controller.signal.aborted)setError(true);});return()=>controller.abort();},[marketId,business,currency,attempt]);
+ const subtotal=items.reduce((sum,row)=>sum+row.price_minor*row.quantity,0);
+ return <View style={{gap:8,paddingVertical:6}}><CartText>{first.merchant_name}</CartText>
+ {choice?<CartAction label={'Remove '+choice} onPress={()=>onChange(undefined)}/>:null}
+ {error?<CartAction label="Could not load vouchers · Retry" onPress={()=>setAttempt(v=>v+1)}/>:rows===null?<CartText style={u.hint}>Loading vouchers…</CartText>:!rows.length?<CartText style={u.hint}>No redeemable shop vouchers.</CartText>:rows.map(v=><Pressable key={v.id} disabled={disabled||subtotal<v.minimum_subtotal_minor} accessibilityRole="radio" accessibilityState={{checked:choice===v.code,disabled:disabled||subtotal<v.minimum_subtotal_minor}} onPress={()=>onChange(choice===v.code?undefined:v.code)} style={u.row}><CartCheck checked={choice===v.code} disabled={disabled||subtotal<v.minimum_subtotal_minor} label={v.code} onPress={()=>onChange(choice===v.code?undefined:v.code)}/><View style={u.flex}><CartText>{v.discount_type==='percent'?v.discount_value/100+'% off':generalMoney(v.discount_value,currency)+' off'} · {v.code}</CartText><CartText style={u.hint}>Minimum {generalMoney(v.minimum_subtotal_minor,currency)}{v.maximum_discount_minor!=null?' · Up to '+generalMoney(v.maximum_discount_minor,currency):''}</CartText></View></Pressable>)}
+ </View>;
 }

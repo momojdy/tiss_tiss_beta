@@ -8,7 +8,7 @@ export type FavsPost={
  id:string;business_id:string;author_id:string|null;author_key:string;author_name:string;avatar_url:string|null;live_url:string|null;
  kind:PublicationKind;layout:PublicationLayout;caption:string;product_ids:string[];published_at:string;seasonal:boolean;teaser:boolean;
  display_layout?:PublicationLayout;display_product_ids?:string[];
- authored:boolean;category:string;following:boolean;special:boolean;offer:boolean;purchased:boolean;frequent:boolean;
+ authored:boolean;category:string;following:boolean;special:boolean;offer:boolean;voucher_offer?:boolean;purchased:boolean;frequent:boolean;
  views:number;likes:number;liked:boolean;comments:number;own:boolean|null;latest_comment?:{author:string;body:string}|null;
 };
 export type FavsShop={business_id:string;name:string;logo_url:string|null;product_id:string;new_count:number;live:boolean};
@@ -86,14 +86,14 @@ export async function readFavsAssets(market:string,page:FavsPage,ownerId:string,
 }
 
 export type ShopDirectoryTab='following'|'recommended'|'frequent'|'purchased'|'delivery';
-export type ShopDirectoryStatus='all'|'new'|'new_today'|'offers'|'live'|'special'|'unavailable'|'frequent_orders';
+export type ShopDirectoryStatus='all'|'new'|'new_today'|'offers'|'live'|'special'|'unavailable'|'frequent_orders'|'open'|'closed'|'temporarily_closed'|'not_configured';
 export type ShopDirectorySort='recent'|'oldest'|'popular'|'activity';
 export type ShopDirectoryRow={
  business_id:string;name:string;logo_url:string|null;product_ids:string[]|null;categories:string[];
  available:boolean;followed_at:string|null;new_count:number;today_count:number;offer:boolean;activity:string|null;
- seasonal:boolean;live:boolean;special:boolean;followers:number;visits:number;purchases:number;deliverable:boolean;
+ seasonal:boolean;live:boolean;special:boolean;followers:number;visits:number;purchases:number;deliverable:boolean;service_status?:'open'|'closed'|'temporarily_closed'|'not_configured';fast_verified?:boolean;fast_delivery_minutes?:number|null;
 };
-export type ShopDirectoryPage={shops:ShopDirectoryRow[];total:number;following_count:number;categories:string[];has_address:boolean;status_counts:Partial<Record<ShopDirectoryStatus,number>>;cards?:GeneralProduct[]};
+export type ShopDirectoryPage={shops:ShopDirectoryRow[];total:number;following_count:number;categories:string[];category_counts?:Record<string,number>;has_address:boolean;status_counts:Partial<Record<ShopDirectoryStatus,number>>;cards?:GeneralProduct[]};
 export type ShopDirectoryQuery={tab:ShopDirectoryTab;query:string;category:string|null;status:ShopDirectoryStatus;sort:ShopDirectorySort;seasonal:boolean;delivery:boolean;related:string|null};
 export const readShopDirectory=(market:string,q:ShopDirectoryQuery,offset=0,signal?:AbortSignal)=>withShopRequestDeadline(requestSignal=>rpc<ShopDirectoryPage>('wantiss_general_shop_directory',{
  m:market,p_tab:q.tab,p_query:q.query,p_category:q.category,p_status:q.status,p_sort:q.sort,p_seasonal:q.seasonal,p_delivery:q.delivery,p_offset:offset,p_related:q.related
