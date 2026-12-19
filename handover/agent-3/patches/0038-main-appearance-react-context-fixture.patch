@@ -1,0 +1,9 @@
+diff --git a/tests/manual-appearance.test.cjs b/tests/manual-appearance.test.cjs
+index b0d71c3e..0f7191e8 100644
+--- a/tests/manual-appearance.test.cjs
++++ b/tests/manual-appearance.test.cjs
+@@ -39,3 +39,3 @@ test('Main commerce surfaces switch together without touching feature choices or
+  const loadStyle=(file,req)=>{const m={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync(path.join(root,'src/shared/appearance',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(req,m,m.exports);return m.exports;};
+- const react={useMemo:f=>f()},appearance={useMainAppearance:()=>({dark:true})};
++ const react={createContext:require('react').createContext,useMemo:f=>f()},appearance={useMainAppearance:()=>({dark:true})};
+  const main=loadStyle('mainStyles.ts',n=>n==='react'?react:n==='./useAppearance'?appearance:assert.fail(n));

@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Main manual appearance test reservation
+## Main manual appearance fixture candidate
 
-Agent 3 reserves the React dependency map in the single Main commerce case in `tests/manual-appearance.test.cjs`. Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b` fails before evaluating its appearance assertions because the fixture omits React’s context initializer. Agent 2 retains integration.
+[Patch 0038](patches/0038-main-appearance-react-context-fixture.patch) supplies React’s context initializer to the existing test double so its original appearance assertions execute. Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b`, Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. All 21 appearance and entry checks and all 21 scoped purchase checks passed. The reservation covers the single test fixture. Agent 2 retains integration. [Commands and results](verification/next-visual/README.md#main-manual-appearance-fixture)
 
 ## Arts & Lits theme spill candidate
 

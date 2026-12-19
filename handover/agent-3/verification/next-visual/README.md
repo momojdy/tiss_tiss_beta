@@ -275,3 +275,14 @@ During the existing animated theme transition, Chromium exposed two Search butto
 [Patch 0037](../../patches/0037-arts-lits-inert-theme-spill-copy.patch) marks the visual copy hidden from accessibility and makes the browser container inert while it is mounted. The original animation, layer, artwork and feature appearance commit remain intact. The candidate was tested in isolation at Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b`, paired with Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. Patch 0036 applies independently.
 
 The mounted English and French cases found only one accessible Search button during the transition. They could focus and use Search after the handoff, and the saved appearance persisted after reload while Main retained its original setting. Reduced motion passed the same navigation and persistence checks. The plain Web export and TypeScript passed, and scoped ESLint reported zero errors. The spill and artwork source checks verified the existing 3000 ms clock, geometry and 154 original frames. Installed-platform animation and accessibility verification remain open. This increment reuses the preview sheet evidence above. [French animated](arts-lits-spill-candidate-fr-dark.log) · [English animated](arts-lits-spill-candidate-en-light.log) · [Reduced motion](arts-lits-spill-candidate-reduced.log) · [Build and source checks](arts-lits-spill-build.log)
+
+## Main manual appearance fixture
+
+Clean Consumer `88ba38e40b7dcfed02db9533c26c29e554aa9c8b` passed 20 of 21 focused checks. The Main commerce style test crashed during module initialization because its React test double omitted the context initializer used by the new typography module. [Clean main](arts-lits-node-current-baseline.log)
+
+[Patch 0038](../../patches/0038-main-appearance-react-context-fixture.patch) supplies React’s existing `createContext` to the test loader. The original light identity, dark colors, accent preservation and independent feature assertions run unchanged. The patch contains only the test dependency map in `tests/manual-appearance.test.cjs`. Admin main was `62c2a2d788fe8e87055b9eb228308696b2751312`. Appearance and entry passed 21 of 21, and the scoped purchase guard passed 21 of 21. Agent 2 retains integration. [Appearance and entry](main-appearance-context-candidate.log) · [Purchase guard](main-appearance-context-purchase.log)
+
+```sh
+node --test tests/manual-appearance.test.cjs tests/home-feature-entry-hook.test.cjs tests/home-feature-shortcuts.test.cjs
+node --test --test-name-pattern='WTX-TB-001' tests/home-design-preview.test.cjs
+```

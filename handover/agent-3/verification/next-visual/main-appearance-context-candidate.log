@@ -1,0 +1,29 @@
+✔ 4.24 generic hook checks server before opening; rapid second tap ignored; a subsequent request is fresh (2.459361ms)
+✔ 4.24 registry denial, malformed result and transport error never open a route (1.174633ms)
+✔ 4.24 absent scope or offline never reaches the RPC; original home can open in both builds without release grants (0.735714ms)
+✔ 4.24 close, owner/scope change, offline, and unmount abort even non-cooperative requests without stale navigation or timer (1.26618ms)
+✔ 4.24 hard deadline and token replacement deny without opening; retry may recover (3.209507ms)
+✔ 4.24 existing vendor catalogue remains distinct from the consumer registry, no approval mapping invented (1.578189ms)
+✔ all 18 Phase 4 packages use exact canonical IDs and existing CMS slugs (1.846821ms)
+✔ each shortcut keeps the existing build boundary; no callback means visible unavailable explanation (0.761673ms)
+✔ missing destinations cannot be enabled by an injected callback; Goodies, More and unknown values stay outside scope (0.269294ms)
+✔ synchronous host error produces unavailable explanation instead of crashing Home (0.316385ms)
+✔ notice has shared CMS copy and does not grant a release (0.702545ms)
+✔ Main changes alone preserve every feature preference; no system mode (1.004918ms)
+✔ Apply to all is a one-time broadcast, then independent overrides win (0.650807ms)
+✔ Legacy choices remain independent until broadcast; malformed storage falls back safely (0.352369ms)
+✔ Local writes persist in order, restart, and a stale read cannot overwrite a tap (0.477647ms)
+✔ Failed persistence does not pretend a preference was saved (0.320471ms)
+✔ Main commerce surfaces switch together without touching feature choices or light design (38.803267ms)
+✔ Main Settings uses the existing Wantiss quick menu and local appearance control (0.68607ms)
+✔ Main quick menu toggles persisted Main only, including queued taps and restart (0.37975ms)
+✔ Main menu handles appearance directly, instead of handing it to sample or chat routes (0.437226ms)
+✔ two feature toggles from the same render apply in order and preserve Main and other features (4.998441ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 468.68987
