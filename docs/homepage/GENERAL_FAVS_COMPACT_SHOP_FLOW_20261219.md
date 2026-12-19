@@ -6,3 +6,5 @@
 - Use existing authorized market-scoped recommendation and relationship APIs; never populate the screen with demo merchants or products. Group and note persistence remain unchanged.
 
 Verification: 129 General regression tests and full TypeScript passed before synchronization. Expo lint reported zero errors and existing warnings. The live related-shop query returned a legitimate empty state for sampled accounts and denied anonymous execution; a non-empty live recommendation and native-device rendering/tap-through still require verification. No migration or application release is included.
+
+Icon refinement: the row menu uses 19 px unfilled search and heart-minus/plus outlines with the same 1.25 stroke as Messages. Menu layout, labels, actions and backend behavior are unchanged. All 22 focused regression tests passed; Expo lint reported zero errors. Native-device visual verification remains outstanding.

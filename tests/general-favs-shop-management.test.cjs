@@ -19,6 +19,16 @@ test('individual shop dots use the Messages-style floating two-action dropdown, 
  assert.doesNotMatch(sheet,/Manage shop|Special follow|Shop note|Find similar shops/);
  assert.doesNotMatch(sheet,/fontWeight:\s*['"](?:600|700|800|900|bold)['"]/);
 });
+test('shop menu retains search and heart action icons with the thin Messages outline weight',()=>{
+ const icon=directory.slice(directory.indexOf('function ShopRowMenuIcon'),directory.indexOf('function ShopRowDots'));
+ const popup=directory.slice(directory.indexOf('{rowMenu?<View'),directory.indexOf("{menu==='group'?<GeneralShopManagementSheet"));
+ assert.match(icon,/width=\{19\} height=\{19\}/);
+ assert.match(icon,/fill="none" stroke="#fff" strokeWidth=\{1\.25\}/);
+ assert.match(icon,/strokeLinecap="round" strokeLinejoin="round"/);
+ assert.match(popup,/<ShopRowMenuIcon name="search"\/>/);
+ assert.match(popup,/<ShopRowMenuIcon name=\{rowMenu.shop.followed_at\?'unfollow':'follow'\}\/>/);
+ assert.doesNotMatch(popup,/MaterialCommunityIcons/);
+});
 test('directory does not render activity timestamps or repeated shop totals; top Followed count is retained',()=>{
  assert.doesNotMatch(directory,/Updated \{favsAge\(r.activity\)\}/);
  assert.doesNotMatch(directory,/\{page.total\} \{page.total===1\?'shop':'shops'\}/);

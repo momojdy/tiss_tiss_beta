@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,FlatList,Image,Keyboard,Modal,Pressable,RefreshControl,ScrollView,StatusBar,StyleSheet,Text,TextInput,View} from 'react-native';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
+import Svg,{Path} from 'react-native-svg';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {generalMoney,type GeneralProduct} from '../../../lib/generalCommerce';
 import {changeShopDirectory,favsAge,readShopDirectory,readShopDirectoryAssets,type ShopDirectoryPage,type ShopDirectoryQuery,type ShopDirectoryRow,type ShopDirectorySort,type ShopDirectoryStatus,type ShopDirectoryTab} from '../../../lib/generalFavs';
@@ -32,6 +33,11 @@ const noAssets:Assets={products:{}};
 type Props={relatedShop?:ShopDirectoryRow;onSimilarShop:(shop:ShopDirectoryRow)=>void;marketId:string;ownerId:string;active:boolean;onBack:()=>void;onShop:(p:GeneralProduct)=>void;onProduct:(p:GeneralProduct)=>void;onSimilar:(p:GeneralProduct)=>void;onQuickAction:(action:FavsDirectoryAction)=>void};
 
 type RowMenu={shop:ShopDirectoryRow;position:ReturnType<typeof floatingShopMenuPosition>};
+function ShopRowMenuIcon({name}:{name:'search'|'unfollow'|'follow'}){
+ return <Svg accessible={false} width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round">
+  {name==='search'?<Path d="M15.5 15.5 21 21M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/>:<><Path d="M11 20 3.7 12a5 5 0 0 1 7-7l1.3 1.5L13.3 5a5 5 0 0 1 7.7 5.8M14 17h8"/>{name==='follow'?<Path d="M18 13v8"/>:null}</>}
+ </Svg>;
+}
 function ShopRowDots({shop,onOpen,color}:{shop:ShopDirectoryRow;onOpen:(shop:ShopDirectoryRow,anchor:View)=>void;color:string}){
  const anchor=useRef<View>(null);
  return <View ref={anchor} collapsable={false}><Pressable accessibilityRole="button" accessibilityLabel={'More options for '+shop.name} onPress={()=>{if(anchor.current)onOpen(shop,anchor.current);}} hitSlop={8}><MaterialCommunityIcons name="dots-horizontal" size={24} color={color}/></Pressable></View>;
@@ -257,8 +263,8 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
   {rowMenu?<View accessibilityViewIsModal style={s.rowMenuLayer} testID="favs-shop-dropdown">
    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss shop actions" style={StyleSheet.absoluteFill} onPress={()=>setRowMenu(null)}/>
    <View style={[styles.rowMenuBox,rowMenu.position]}>
-    {rowMenu.shop.available?<Pressable testID="favs-shop-action-similar" accessibilityRole="button" onPress={()=>findSimilarShop(rowMenu.shop)} style={s.rowMenuItem}><MaterialCommunityIcons name="magnify" size={19} color="#fff"/><Text style={styles.rowMenuLabel}>Find similar shops</Text></Pressable>:null}
-    <Pressable testID={rowMenu.shop.followed_at?'favs-shop-action-unfollow':'favs-shop-action-follow'} accessibilityRole="button" disabled={busy||(!rowMenu.shop.available&&!rowMenu.shop.followed_at)} onPress={()=>{const shop=rowMenu.shop;setRowMenu(null);if(shop.followed_at)confirmUnfollow([shop.business_id]);else void act([shop.business_id],'follow');}} style={[s.rowMenuItem,rowMenu.shop.available&&styles.rowMenuDivider]}><MaterialCommunityIcons name={rowMenu.shop.followed_at?'heart-minus-outline':'heart-plus-outline'} size={19} color="#fff"/><Text style={styles.rowMenuLabel}>{rowMenu.shop.followed_at?'Unfollow':'Follow shop'}</Text></Pressable>
+    {rowMenu.shop.available?<Pressable testID="favs-shop-action-similar" accessibilityRole="button" onPress={()=>findSimilarShop(rowMenu.shop)} style={s.rowMenuItem}><ShopRowMenuIcon name="search"/><Text style={styles.rowMenuLabel}>Find similar shops</Text></Pressable>:null}
+    <Pressable testID={rowMenu.shop.followed_at?'favs-shop-action-unfollow':'favs-shop-action-follow'} accessibilityRole="button" disabled={busy||(!rowMenu.shop.available&&!rowMenu.shop.followed_at)} onPress={()=>{const shop=rowMenu.shop;setRowMenu(null);if(shop.followed_at)confirmUnfollow([shop.business_id]);else void act([shop.business_id],'follow');}} style={[s.rowMenuItem,rowMenu.shop.available&&styles.rowMenuDivider]}><ShopRowMenuIcon name={rowMenu.shop.followed_at?'unfollow':'follow'}/><Text style={styles.rowMenuLabel}>{rowMenu.shop.followed_at?'Unfollow':'Follow shop'}</Text></Pressable>
    </View>
   </View>:null}
   {menu==='group'?<GeneralShopManagementSheet key="batch" marketId={marketId} ids={selected} onClose={()=>setMenu(null)} onWritingChange={writing=>{shopWriting.current=writing;}} onOrganized={close=>{cache.current.clear();if(close){setMenu(null);setSelected([]);}void latestLoad.current(true,true,true);}}/>:null}
