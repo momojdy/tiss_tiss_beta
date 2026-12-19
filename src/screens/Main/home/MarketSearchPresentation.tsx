@@ -23,7 +23,7 @@ export type MarketSearchCopy=typeof copy.en;
 const palette=(dark:boolean)=>({ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',soft:dark?MAIN_DARK.raised:'#F5F0F4',bg:dark?MAIN_DARK.background:'#FFF',accent:dark?MAIN_DARK.accent:MAGENTA,line:dark?MAIN_DARK.line:'#EEE8ED'});
 export type FilterSection='all'|'color'|'category'|'sort'|MarketAttribute;
 const selectedAttributes=(filters:MarketSearchFilters)=>Object.keys(filters.attributes??{}).length>0;
-export function SearchFilterBar({filters,setFilters,dark,words,list,allowLayout=true,tab,guide=false,facets={},open,onLayout,onFilter,onSection}:{filters:MarketSearchFilters;setFilters:(f:MarketSearchFilters)=>void;dark:boolean;words:MarketSearchCopy;list:boolean;allowLayout?:boolean;tab?:MarketSearchTab;guide?:boolean;facets?:MarketFacets;open?:FilterSection;onLayout:()=>void;onFilter:()=>void;onSection:(section:FilterSection)=>void}){
+export function SearchFilterBar({filters,setFilters,dark,words,list,allowLayout=true,tab,guide=false,facets={},colors=[],categories=[],open,onLayout,onFilter,onSection}:{filters:MarketSearchFilters;setFilters:(f:MarketSearchFilters)=>void;dark:boolean;words:MarketSearchCopy;list:boolean;allowLayout?:boolean;tab?:MarketSearchTab;guide?:boolean;facets?:MarketFacets;colors?:string[];categories?:string[];open?:FilterSection;onLayout:()=>void;onFilter:()=>void;onSection:(section:FilterSection)=>void}){
  const c=palette(dark);
  const chip=(label:string,active:boolean,press:()=>void,section?:FilterSection)=><Pressable key={section??label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active,expanded:section?open===section:undefined}} onPress={press} style={{flexDirection:'row',gap:3,alignItems:'center',paddingHorizontal:6,paddingVertical:8}}><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400',color:active||open===section&&section?c.accent:c.muted,maxWidth:130}}>{label}</Text>{section?<Icon name={open===section?'chevron-up':'chevron-down'} size={14} color={active||open===section?c.accent:c.muted}/>:null}</Pressable>;
  const dealToggle=()=>setFilters({...filters,deals:!filters.deals});
@@ -35,7 +35,7 @@ export function SearchFilterBar({filters,setFilters,dark,words,list,allowLayout=
  return <View testID={guide?'guide-filter-bar':'market-filter-bar'} style={{paddingHorizontal:5,borderBottomWidth:0.5,borderBottomColor:c.line}}>
   <View style={{flexDirection:'row',alignItems:'center'}}>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flex:1,flexGrow:1}} contentContainerStyle={{alignItems:'center'}}>
-    {sortChip}{salesChip}{tab!=='shops'&&tab!=='content'?<>{tab==='all'||guide?chip(words.newOnly,filters.recent,recentToggle):null}{chip(filters.color??words.color,!!filters.color,()=>onSection('color'),'color')}{chip(filters.category??words.category,!!filters.category,()=>onSection('category'),'category')}{attributeChips}{chip(words.dealsOnly,!!filters.deals,dealToggle)}</>:null}
+    {sortChip}{salesChip}{tab!=='shops'&&tab!=='content'?<>{tab==='all'||guide?chip(words.newOnly,filters.recent,recentToggle):null}{colors.length||filters.color?chip(filters.color??words.color,!!filters.color,()=>onSection('color'),'color'):null}{categories.length||filters.category?chip(filters.category??words.category,!!filters.category,()=>onSection('category'),'category'):null}{attributeChips}{chip(words.dealsOnly,!!filters.deals,dealToggle)}</>:null}
    </ScrollView>
    {allowLayout?<Pressable accessibilityRole="button" accessibilityLabel={list?words.grid:words.list} onPress={onLayout} hitSlop={5} style={{padding:7}}><Icon name={list?'view-grid-outline':'view-list-outline'} size={20} color={c.muted}/></Pressable>:null}
    {tab!=='content'?<Pressable accessibilityRole="button" accessibilityLabel={words.filter} onPress={onFilter} hitSlop={5} style={{padding:7}}><Icon name="filter-variant" size={21} color={filters.color||filters.category||filters.stock||filters.recent||filters.deals||selectedAttributes(filters)||filters.currency?c.accent:c.muted}/></Pressable>:null}
@@ -59,14 +59,15 @@ function chooseSort(filters:MarketSearchFilters,sort:MarketSearchSort,ranges:Pri
 export function SearchInlineFilter(props:FacetProps&{section:Exclude<FilterSection,'all'>;filters:MarketSearchFilters;dark:boolean;words:MarketSearchCopy;onApply:(v:MarketSearchFilters)=>void}){
  const {section,filters,dark,words,onApply}=props,c=palette(dark);
  const options=section==='sort'?sortOptions(filters,props.priceRanges).map(sort=>({label:words[sort],active:filters.sort===sort,action:()=>onApply(chooseSort(filters,sort,props.priceRanges))})): [{label:words.all,active:getFacet(filters,section)===null,action:()=>onApply(setFacet(filters,section,null))},...valuesFor(props,section).map(value=>({label:value,active:getFacet(filters,section)===value,action:()=>onApply(setFacet(filters,section,value))}))];
- return <ScrollView testID={'search-inline-'+section} nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{maxHeight:310,backgroundColor:c.bg,borderBottomWidth:.5,borderBottomColor:c.line}} contentContainerStyle={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:9,paddingVertical:4}}>
-  {options.map(({label,active,action})=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} onPress={action} style={{width:section==='sort'?'100%':'50%',minHeight:39,justifyContent:'center',paddingHorizontal:5,borderBottomWidth:section==='sort'?.5:0,borderBottomColor:c.line}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:active?c.accent:c.ink}}>{label}</Text></Pressable>)}
+ return <ScrollView testID={'search-inline-'+section} nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{maxHeight:290,backgroundColor:c.bg,borderBottomWidth:.5,borderBottomColor:c.line}} contentContainerStyle={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:9,paddingVertical:4}}>
+  {options.map(({label,active,action})=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} onPress={action} style={{width:section==='sort'?'100%':'50%',minHeight:43,justifyContent:'center',paddingHorizontal:5,borderBottomWidth:section==='sort'?.5:0,borderBottomColor:c.line}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:active?c.accent:c.ink}}>{label}</Text></Pressable>)}
   {section!=='sort'&&options.length===1?<Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted,padding:8}}>{words.noFacet}</Text>:null}
  </ScrollView>;
 }
 export function SearchFilterPanel(props:FacetProps&{initial:MarketSearchFilters;dark:boolean;words:MarketSearchCopy;recentLabel:string;closeLabel:string;onClose:()=>void;onApply:(value:MarketSearchFilters)=>void}){
  const {initial,dark,words,recentLabel,closeLabel,onClose,onApply}=props,c=palette(dark),[draft,setDraft]=React.useState(initial);
- const [section,setSection]=React.useState<'availability'|'price'|'other'>('availability');
+ const sections=['availability','price',...(props.colors.length||initial.color?['color'] as const:[]),...(props.categories.length||initial.category?['category'] as const:[]),...MARKET_ATTRIBUTES.filter(key=>valuesFor(props,key).length||getFacet(initial,key))] as const;
+ const [section,setSection]=React.useState<(typeof sections)[number]>('availability');
  const [min,setMin]=React.useState(initial.minPrice===undefined?'':String(initial.minPrice/100)),[max,setMax]=React.useState(initial.maxPrice===undefined?'':String(initial.maxPrice/100));
  const currency=draft.currency??(props.priceRanges.length===1?props.priceRanges[0].currency:undefined),range=props.priceRanges.find(r=>r.currency===currency);
  const amount=(val:string)=>val.trim()===''?undefined:/^\d{1,8}([.,]\d{1,2})?$/.test(val.trim())?Math.round(Number(val.replace(',','.'))*100):NaN;
@@ -75,17 +76,17 @@ export function SearchFilterPanel(props:FacetProps&{initial:MarketSearchFilters;
  const group=(key:'color'|'category'|MarketAttribute)=><View key={key} style={{gap:7}}><Text style={{fontFamily:F_INTER,fontSize:12,color:c.ink}}>{words[key]}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{option(words.all,getFacet(draft,key)===null,()=>setDraft(setFacet(draft,key,null)))}{valuesFor(props,key).map(v=>option(v,getFacet(draft,key)===v,()=>setDraft(setFacet(draft,key,v))))}</View></View>;
  return <View style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0005',justifyContent:'flex-end'}}>
   <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={{flex:1}}/>
-  <View testID="search-full-filter" style={{height:'80%',backgroundColor:c.bg,borderTopLeftRadius:16,borderTopRightRadius:16,padding:10,gap:10}}>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',minHeight:34}}><Text style={{fontFamily:F_INTER,fontSize:14,fontWeight:'400',color:c.ink}}>{words.filter}</Text><Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={{position:'absolute',right:4}}><Icon name="close" size={21} color={c.ink}/></Pressable></View>
+  <View testID="search-full-filter" style={{height:'81%',backgroundColor:c.bg,borderTopLeftRadius:14,borderTopRightRadius:14,padding:10,gap:10}}>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',minHeight:38}}><Text style={{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:c.ink}}>{words.filter}</Text><Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={{position:'absolute',right:4}}><Icon name="close" size={21} color={c.ink}/></Pressable></View>
    <View style={{flex:1,flexDirection:'row',gap:8}}>
-    <View style={{width:91,backgroundColor:c.soft,borderRadius:7}}>{(['availability','price','other'] as const).map(key=><Pressable key={key} accessibilityRole="button" accessibilityState={{selected:section===key}} onPress={()=>setSection(key)} style={{paddingHorizontal:7,paddingVertical:14,backgroundColor:section===key?c.bg:c.soft}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:section===key?c.accent:c.muted}}>{words[key]}</Text></Pressable>)}</View>
+    <ScrollView style={{width:88,flexGrow:0,backgroundColor:c.soft,borderRadius:7}} contentContainerStyle={{paddingBottom:6}}>{sections.map(key=><Pressable key={key} accessibilityRole="button" accessibilityState={{selected:section===key}} onPress={()=>setSection(key)} style={{paddingHorizontal:7,paddingVertical:14,backgroundColor:section===key?c.bg:c.soft}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:section===key?c.accent:c.muted}}>{words[key]}</Text></Pressable>)}</ScrollView>
     <ScrollView keyboardShouldPersistTaps="handled" style={{flex:1}} contentContainerStyle={{gap:14,paddingBottom:12}}>
      {section==='availability'?<><Text style={{fontFamily:F_INTER,color:c.ink,fontSize:12}}>{words.availability}</Text><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{option(words.stock,draft.stock,()=>setDraft({...draft,stock:!draft.stock}))}{option(recentLabel,draft.recent,()=>setDraft({...draft,recent:!draft.recent}))}{option(words.deals,!!draft.deals,()=>setDraft({...draft,deals:!draft.deals}))}</View></>:section==='price'?<>
       {props.priceRanges.length>1?<View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{props.priceRanges.map(r=>option(r.currency,currency===r.currency,()=>{setDraft({...draft,currency:r.currency});setMin('');setMax('');}))}</View>:null}
       {range?<Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted}}>{generalMoney(range.min,range.currency)} – {generalMoney(range.max,range.currency)}</Text>:null}
       {range&&range.max>range.min?<View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{Array.from({length:3},(_,i)=>{const lo=Math.floor(range.min+(range.max-range.min)*i/3),hi=Math.floor(range.min+(range.max-range.min)*(i+1)/3);return option((lo/100).toFixed(2)+' – '+(hi/100).toFixed(2),minPrice===lo&&maxPrice===hi,()=>{setMin(String(lo/100));setMax(String(hi/100));});})}</View>:null}
       <View style={{flexDirection:'row',gap:5}}>{([[words.minPrice,min,setMin],[words.maxPrice,max,setMax]] as const).map(([label,value,set])=><TextInput key={label} accessibilityLabel={label} placeholder={label} placeholderTextColor={c.muted} keyboardType="decimal-pad" value={value} onChangeText={set} style={{flex:1,minWidth:0,backgroundColor:c.soft,borderRadius:6,padding:8,color:c.ink,fontFamily:F_INTER,fontSize:11.5}}/>)}</View>
-     </>:<>{group('color')}{group('category')}{MARKET_ATTRIBUTES.filter(key=>valuesFor(props,key).length||getFacet(draft,key)).map(group)}</>}
+     </>:group(section)}
     </ScrollView>
    </View>
    <View style={{flexDirection:'row',gap:8}}><Pressable accessibilityRole="button" onPress={()=>{setDraft(DEFAULT_MARKET_FILTERS);setMin('');setMax('');}} style={{flex:1,backgroundColor:c.soft,borderRadius:8,padding:12,alignItems:'center'}}><Text style={{fontFamily:F_INTER,fontSize:12,color:c.ink}}>{words.reset}</Text></Pressable><Pressable accessibilityRole="button" disabled={!valid} accessibilityState={{disabled:!valid}} onPress={()=>onApply({...draft,currency:draft.currency??(minPrice!==undefined||maxPrice!==undefined?currency:undefined),minPrice,maxPrice})} style={{flex:1,backgroundColor:c.accent,opacity:valid?1:.5,borderRadius:8,padding:12,alignItems:'center'}}><Text style={{fontFamily:F_INTER,fontSize:12,color:c.bg}}>{words.apply}</Text></Pressable></View>
@@ -103,7 +104,7 @@ function ShopPreviewPhoto({product,marketId,dark,onProduct}:{product:GeneralProd
 type CardProps={product:GeneralProduct;marketId:string;dark:boolean;words:MarketSearchCopy;metadata?:ProductSearchMetadata;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void};
 type CardKind='all'|'products'|'deals'|'recent'|'browse'|'content';
 const photoRatio:Record<CardKind,number>={all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86};
-const textMeta={fontFamily:F_INTER,fontSize:10.5,fontWeight:'400' as const};
+const textMeta={fontFamily:F_INTER,fontSize:11,fontWeight:'400' as const};
 function ResultPhoto({product,marketId,dark,words,metadata,onProduct,kind}:CardProps&{kind:CardKind}){
  const c=palette(dark),cover=useGeneralCover(marketId,product.id),readGallery=useGeneralGalleryReader(marketId);
  const [gallery,setGallery]=React.useState<Awaited<ReturnType<typeof readGallery>>>();
@@ -140,16 +141,18 @@ function MerchantLink({product,dark,words,onShop,pill=true}:{product:GeneralProd
 function CommerceResultCard(props:CardProps&{kind:'all'|'products'|'deals'|'recent';list?:boolean}){
  const {product,dark,words,metadata,onProduct,kind}=props,c=palette(dark),comparison=displayedComparison(product),saving=Math.max(0,comparison-product.price_minor);
  const fresh=metadata?.recent===true||product.is_new===true;
- return <View testID={'search-card-'+kind} style={{gap:6,marginBottom:12,minWidth:0,flexDirection:props.list?'row':'column'}}>
-  <View style={{width:props.list?'38%':'100%'}}><ResultPhoto {...props}/></View>
-  <View style={{paddingHorizontal:2,gap:4,flex:props.list?1:undefined,minWidth:0}}>
+ const date=product.first_published_at??product.published_at;
+ const published=kind==='recent'&&fresh&&typeof date==='string'&&/^\d{4}-\d{2}-\d{2}/.test(date)?date.slice(0,10):undefined;
+ return <View testID={'search-card-'+kind} style={{gap:props.list?9:4,marginBottom:props.list?9:11,minWidth:0,flexDirection:props.list?'row':'column'}}>
+  <View style={{width:props.list?'38%':'100%'}}><ResultPhoto {...props}/>{published?<View testID="search-recent-date" style={{position:'absolute',top:0,left:0,borderBottomRightRadius:5,borderTopLeftRadius:7,paddingHorizontal:6,paddingVertical:4,backgroundColor:'#29232AB8'}}><Text style={{fontFamily:F_INTER,color:'#FFF',fontSize:10.5}}>{published}</Text></View>:null}</View>
+  <View style={{paddingHorizontal:2,gap:3,flex:props.list?1:undefined,minWidth:0,justifyContent:props.list?'space-between':'flex-start'}}>
    <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',lineHeight:16,color:c.ink}}>{saving>0?<Text style={{...textMeta,color:c.accent}}>{words.deals} · </Text>:null}{product.title}</Text></Pressable>
    {fresh||metadata&&metadata.review_count>0&&metadata.rating!==null?<View style={{flexDirection:'row',gap:5,flexWrap:'wrap',alignItems:'center'}}>
-    {fresh?<Text style={{...textMeta,color:c.accent}}>{words.newArrival}{kind==='recent'&&product.first_published_at?' · '+product.first_published_at.slice(0,10):''}</Text>:null}
+    {fresh&&kind!=='recent'?<Text style={{...textMeta,color:c.accent}}>{words.newArrival}</Text>:null}
     {metadata&&metadata.review_count>0&&metadata.rating!==null?<Text style={{...textMeta,color:c.muted}}>★ {metadata.rating.toFixed(1)} · {metadata.review_count} {words.ratings}</Text>:null}
    </View>:null}
    <View style={{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',gap:4}}>
-    <Text style={{fontFamily:F_INTER,fontSize:15,fontWeight:'500',color:c.accent}}>{generalMoney(product.price_minor,product.currency)}</Text>
+    <Text style={{fontFamily:F_INTER,fontSize:14,fontWeight:'400',color:c.accent}}>{generalMoney(product.price_minor,product.currency)}</Text>
     {metadata&&metadata.units_30d>0?<Text style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}
    </View>
    {saving>0?<View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:5}}><Text style={{...textMeta,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text><Text style={{...textMeta,textDecorationLine:'line-through',color:c.muted}}>{generalMoney(comparison,product.currency)}</Text></View>:null}
@@ -158,11 +161,14 @@ function CommerceResultCard(props:CardProps&{kind:'all'|'products'|'deals'|'rece
  </View>;
 }
 function BrowseResultCard(props:CardProps&{list:boolean}){
- const {product,dark,onProduct}=props,c=palette(dark);
+ const {product,dark,onProduct,metadata,words}=props,c=palette(dark),saving=Math.max(0,displayedComparison(product)-product.price_minor);
  return <View testID="search-card-browse" style={{gap:7,marginBottom:11,minWidth:0,flexDirection:props.list?'row':'column'}}>
-  <View style={{width:props.list?112:'100%'}}><ResultPhoto {...props} kind="browse"/></View><View style={{flex:props.list?1:undefined,gap:4,minWidth:0}}>
+  <View style={{width:props.list?'38%':'100%'}}><ResultPhoto {...props} kind="browse"/></View><View style={{flex:props.list?1:undefined,gap:4,minWidth:0}}>
   <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:12,lineHeight:16,color:c.ink}}>{product.title}</Text></Pressable>
-  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4,flexWrap:'wrap'}}><MerchantLink {...props} pill={false}/><Text style={{fontFamily:F_INTER,fontSize:13,color:c.accent,fontWeight:'500'}}>{generalMoney(product.price_minor,product.currency)}</Text></View>
+  <View style={{flex:props.list?1:undefined}}/>
+  <View style={{flexDirection:'row',alignItems:'baseline',gap:5,flexWrap:'wrap'}}><Text style={{fontFamily:F_INTER,fontSize:14,color:c.accent,fontWeight:'400'}}>{generalMoney(product.price_minor,product.currency)}</Text>{metadata&&metadata.units_30d>0?<Text style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}</View>
+  {saving>0?<Text style={{...textMeta,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text>:null}
+  <MerchantLink {...props}/>
  </View></View>;
 }
 function ContentResultCard(props:CardProps&{review?:ShoppingContent[string]}){
@@ -173,7 +179,7 @@ function ContentResultCard(props:CardProps&{review?:ShoppingContent[string]}){
   {review?<View style={{backgroundColor:c.soft,padding:6,borderRadius:6,gap:3}}><Text style={{...textMeta,color:c.muted}}>{words.review} · {review.rating}/5</Text>{review.body?<Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:11.5,color:c.ink}}>{review.body}</Text>:null}</View>:null}
   <Pressable accessibilityRole="button" onPress={()=>onProduct(product)} style={{backgroundColor:c.soft,borderRadius:6,padding:4,flexDirection:'row',gap:5,alignItems:'center'}}>
    {cover?.url?<Image source={{uri:cover.url}} contentFit="cover" style={{width:30,height:30,borderRadius:4}}/>:null}
-   <View style={{flex:1,minWidth:0,gap:2}}><Text numberOfLines={1} style={{...textMeta,color:c.ink}}>{product.title}</Text><View style={{flexDirection:'row',alignItems:'baseline',gap:4,flexWrap:'wrap'}}><Text style={{fontFamily:F_INTER,fontSize:12,color:c.accent,fontWeight:'500'}}>{generalMoney(product.price_minor,product.currency)}</Text>{metadata&&metadata.units_30d>0?<Text numberOfLines={1} style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}</View></View>
+   <View style={{flex:1,minWidth:0,gap:2}}><Text numberOfLines={1} style={{...textMeta,color:c.ink}}>{product.title}</Text><View style={{flexDirection:'row',alignItems:'baseline',gap:4,flexWrap:'wrap'}}><Text style={{fontFamily:F_INTER,fontSize:12,color:c.accent,fontWeight:'400'}}>{generalMoney(product.price_minor,product.currency)}</Text>{metadata&&metadata.units_30d>0?<Text numberOfLines={1} style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}</View></View>
   </Pressable>
   <View style={{flex:1}}/><MerchantLink {...props}/>
  </View></View>;
@@ -188,7 +194,7 @@ export function SearchProductResults({products,marketId,dark,words,list,shops,ta
   const profile=shopExamples?.[product.business_id];
   return <View testID="market-search-shop-row" key={product.business_id} style={{paddingTop:8,paddingBottom:11,gap:7,borderBottomWidth:.5,borderBottomColor:c.line}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
-    <View style={{width:35,height:35,borderRadius:8,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:F_INTER,fontSize:14,color:c.accent,fontWeight:'500'}}>{Array.from(product.merchant_name.trim())[0]?.toUpperCase()??''}</Text></View>
+    <View style={{width:35,height:35,borderRadius:8,backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}><Text style={{fontFamily:F_INTER,fontSize:13,color:c.accent,fontWeight:'400'}}>{Array.from(product.merchant_name.trim())[0]?.toUpperCase()??''}</Text></View>
     <View style={{flex:1,minWidth:0,gap:3}}>
      <Pressable accessibilityRole="button" onPress={()=>onShop?.(product)} disabled={!onShop}><Text numberOfLines={1} style={{fontFamily:F_INTER,fontSize:12.5,color:c.ink,fontWeight:'400'}}>{product.merchant_name}</Text></Pressable>
      {profile&&(profile.sellerRating!==undefined||profile.listingCount!==undefined)?<View testID="search-shop-metadata" style={{flexDirection:'row',gap:6,alignItems:'center',flexWrap:'wrap'}}>
@@ -210,13 +216,13 @@ export function SearchEmptyState({dark,words,tab,height,onRetry,filtered=false}:
  return <View testID={'market-search-empty-'+tab} style={{minHeight:filtered?185:Math.max(250,height*.59),justifyContent:'center',alignItems:'center',gap:10,paddingHorizontal:24}}>
   <View style={{width:62,height:62,borderRadius:31,backgroundColor:c.soft,justifyContent:'center',alignItems:'center'}}><Icon name={tab==='shops'?'storefront-outline':'magnify'} color={c.accent} size={31}/></View>
   <Text style={{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:c.ink,textAlign:'center'}}>{tab==='recent'?words.emptyRecent:tab==='shops'?words.emptyShops:words.emptyProducts}</Text>
-  <Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted,textAlign:'center'}}>{filtered?words.adjust:words.emptyHint}</Text>
+  {filtered?<Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.muted,textAlign:'center'}}>{words.adjust}</Text>:null}
   <Pressable accessibilityRole="button" onPress={onRetry} style={{backgroundColor:c.soft,borderRadius:9,paddingHorizontal:14,paddingVertical:8}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:c.accent}}>{filtered?words.reset:words.refresh}</Text></Pressable>
  </View>;
 }
-export function SearchResultsLoading({dark,label,tab}:{dark:boolean;label:string;tab:MarketSearchTab}){
+export function SearchResultsLoading({dark,label,tab,list=false}:{dark:boolean;label:string;tab:MarketSearchTab;list?:boolean}){
  const c=palette(dark),shops=tab==='shops';
  return <View testID="search-results-loading" accessibilityRole="progressbar" accessibilityLabel={label} style={{gap:12,paddingTop:5}}>
-  {[0,1,2].map(row=>shops?<View key={row} style={{gap:7}}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><View style={{width:35,height:35,borderRadius:8,backgroundColor:c.soft}}/><View style={{height:10,width:'55%',borderRadius:4,backgroundColor:c.soft}}/></View><View style={{flexDirection:'row',gap:5}}>{[0,1,2].map(col=><View key={col} style={{flex:1,aspectRatio:1,borderRadius:6,backgroundColor:c.soft}}/>)}</View></View>:<View key={row} style={{flexDirection:'row',gap:6}}>{[0,1].map(col=><View key={col} style={{flex:1,gap:5}}><View style={{aspectRatio:photoRatio[tab],borderRadius:7,backgroundColor:c.soft}}/><View style={{height:10,width:'85%',backgroundColor:c.soft,borderRadius:4}}/><View style={{height:9,width:'50%',backgroundColor:c.soft,borderRadius:4}}/></View>)}</View>)}
+  {[0,1,2].map(row=>shops?<View key={row} style={{gap:7}}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><View style={{width:35,height:35,borderRadius:8,backgroundColor:c.soft}}/><View style={{height:10,width:'55%',borderRadius:4,backgroundColor:c.soft}}/></View><View style={{flexDirection:'row',gap:5}}>{[0,1,2].map(col=><View key={col} style={{flex:1,aspectRatio:1,borderRadius:6,backgroundColor:c.soft}}/>)}</View></View>:list||tab==='content'?<View key={row} style={{flexDirection:'row',gap:8}}><View style={{width:'38%',aspectRatio:photoRatio[tab],borderRadius:7,backgroundColor:c.soft}}/><View style={{flex:1,gap:9,paddingTop:4}}>{[90,65,40].map(width=><View key={width} style={{width:(width+'%') as `${number}%`,height:10,borderRadius:4,backgroundColor:c.soft}}/>)}</View></View>:<View key={row} style={{flexDirection:'row',gap:6}}>{[0,1].map(col=><View key={col} style={{flex:1,gap:5}}><View style={{aspectRatio:photoRatio[tab],borderRadius:7,backgroundColor:c.soft}}/><View style={{height:10,width:'85%',backgroundColor:c.soft,borderRadius:4}}/><View style={{height:9,width:'50%',backgroundColor:c.soft,borderRadius:4}}/></View>)}</View>)}
  </View>;
 }

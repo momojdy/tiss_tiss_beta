@@ -17,11 +17,11 @@ import {MAGENTA,F_INTER} from './homeConstants';
 import {GUIDE_DEFAULTS} from '../../../lib/shoppingGuideContent';
 
 const words={
- en:{placeholder:'Search products and more',search:'Search',photo:'Search with a photo',history:'Search history',emptyHistory:'Your recent searches will appear here.',recent:'Discover',noRanks:'No verified ranks yet. Explore recent listings below.',moreListings:'Also explore recent listings',clear:'Clear history',clearPrompt:'Remove text and photo search history from this device?',cancel:'Cancel',remove:'Remove',expand:'Show more',collapse:'Show less',suggested:'You might search',refresh:'Refresh suggestions',hide:'Hide suggestions',show:'Show suggestions',trending:'Trending searches',board:'Wantiss rankings',all:'All',hideBoard:'Hide rankings',showBoard:'Show rankings',failed:'Could not load. Try again.',retry:'Retry',empty:'No ranked products yet.',noSuggestions:'No suggestions available yet.',offline:'Connect to the internet to search.',market:'Choose a shopping country.',typed:'Search suggestions',for:'Search for',more:'Load more',invalid:'Enter a search of up to 96 characters and eight distinct words.',close:'Back',noMatch:'No matching suggestions.',rank:'Rank',guide:'Shopping guide'},
- fr:{placeholder:'Rechercher des produits',search:'Rechercher',photo:'Rechercher par photo',history:'Historique de recherche',emptyHistory:'Vos recherches récentes apparaîtront ici.',recent:'À découvrir',noRanks:'Aucun classement vérifié. Découvrez les produits récents.',moreListings:'Découvrez aussi les produits récents',clear:'Effacer l’historique',clearPrompt:'Supprimer les recherches texte et photo de cet appareil ?',cancel:'Annuler',remove:'Supprimer',expand:'Voir plus',collapse:'Voir moins',suggested:'Idées de recherche',refresh:'Actualiser les suggestions',hide:'Masquer les suggestions',show:'Afficher les suggestions',trending:'Recherches populaires',board:'Classements Wantiss',all:'Tout',hideBoard:'Masquer les classements',showBoard:'Afficher les classements',failed:'Chargement impossible. Réessayez.',retry:'Réessayer',empty:'Aucun produit classé.',noSuggestions:'Aucune suggestion pour le moment.',offline:'Connectez-vous à Internet pour rechercher.',market:'Choisissez un pays d’achat.',typed:'Suggestions',for:'Rechercher',more:'Voir plus',invalid:'Saisissez au plus 96 caractères et huit mots distincts.',close:'Retour',noMatch:'Aucune suggestion correspondante.',rank:'Rang',guide:'Guide d’achat'},
- ht:{placeholder:'Chèche pwodwi ak plis',search:'Chèche',photo:'Chèche ak yon foto',history:'Istorik rechèch',emptyHistory:'Dènye rechèch ou yo ap parèt isit la.',recent:'Dekouvri',noRanks:'Pa gen klasman verifye. Dekouvri pwodwi resan yo.',moreListings:'Dekouvri lòt pwodwi resan yo',clear:'Efase istorik',clearPrompt:'Efase rechèch tèks ak foto sou aparèy sa a?',cancel:'Anile',remove:'Retire',expand:'Wè plis',collapse:'Wè mwens',suggested:'Ide rechèch',refresh:'Rafrechi sijesyon',hide:'Kache sijesyon',show:'Montre sijesyon',trending:'Rechèch popilè',board:'Klasman Wantiss',all:'Tout',hideBoard:'Kache klasman',showBoard:'Montre klasman',failed:'Li pa t chaje. Eseye ankò.',retry:'Eseye ankò',empty:'Pa gen pwodwi nan klasman an.',noSuggestions:'Pa gen sijesyon kounye a.',offline:'Konekte sou entènèt pou chèche.',market:'Chwazi yon peyi pou achte.',typed:'Sijesyon rechèch',for:'Chèche',more:'Chaje plis',invalid:'Antre jiska 96 karaktè ak uit mo diferan.',close:'Retounen',noMatch:'Pa gen sijesyon ki koresponn.',rank:'Klas',guide:'Gid acha'},
- es:{placeholder:'Buscar productos y más',search:'Buscar',photo:'Buscar con una foto',history:'Historial de búsqueda',emptyHistory:'Tus búsquedas recientes aparecerán aquí.',recent:'Descubrir',noRanks:'Aún no hay clasificaciones verificadas. Explora los artículos recientes.',moreListings:'Explorar también los artículos recientes',clear:'Borrar historial',clearPrompt:'¿Borrar el historial de texto y fotos de este dispositivo?',cancel:'Cancelar',remove:'Eliminar',expand:'Ver más',collapse:'Ver menos',suggested:'Quizá quieras buscar',refresh:'Actualizar sugerencias',hide:'Ocultar sugerencias',show:'Mostrar sugerencias',trending:'Búsquedas populares',board:'Clasificaciones Wantiss',all:'Todo',hideBoard:'Ocultar clasificaciones',showBoard:'Mostrar clasificaciones',failed:'No se pudo cargar. Inténtalo de nuevo.',retry:'Reintentar',empty:'Aún no hay productos clasificados.',noSuggestions:'Aún no hay sugerencias.',offline:'Conéctate a Internet para buscar.',market:'Elige un país de compra.',typed:'Sugerencias de búsqueda',for:'Buscar',more:'Cargar más',invalid:'Introduce hasta 96 caracteres y ocho palabras distintas.',close:'Atrás',noMatch:'No hay sugerencias coincidentes.',rank:'Puesto',guide:'Guía de compras'},
- 'zh-Hans':{placeholder:'搜索商品及更多内容',search:'搜索',photo:'图片搜索',history:'搜索历史',emptyHistory:'最近的搜索将显示在这里。',recent:'发现',noRanks:'暂无已验证的榜单，看看近期上架的商品。',moreListings:'探索近期上架的商品',clear:'清除历史',clearPrompt:'删除此设备上的文字和图片搜索历史？',cancel:'取消',remove:'移除',expand:'展开',collapse:'收起',suggested:'你可能想搜',refresh:'刷新建议',hide:'隐藏建议',show:'显示建议',trending:'热门搜索',board:'Wantiss 排行榜',all:'全部',hideBoard:'隐藏榜单',showBoard:'显示榜单',failed:'加载失败，请重试。',retry:'重试',empty:'暂无上榜商品。',noSuggestions:'暂无搜索建议。',offline:'联网后即可搜索。',market:'请选择购物国家。',typed:'搜索建议',for:'搜索',more:'加载更多',invalid:'请输入不超过 96 个字符且最多八个不同词语。',close:'返回',noMatch:'暂无匹配的建议。',rank:'排名',guide:'购物指南'},
+ en:{placeholder:'Search products and more',search:'Search',photo:'Search with a photo',history:'Search history',emptyHistory:'No recent searches',recent:'Discover',noRanks:'Recent listings',moreListings:'Recent listings',clear:'Clear history',clearPrompt:'Remove text and photo search history from this device?',cancel:'Cancel',remove:'Remove',expand:'Show more',collapse:'Show less',suggested:'You might search',refresh:'Refresh suggestions',hide:'Hide suggestions',show:'Show suggestions',trending:'Trending searches',board:'Wantiss rankings',all:'All',hideBoard:'Hide rankings',showBoard:'Show rankings',failed:'Could not load. Try again.',retry:'Retry',empty:'No ranked products yet.',noSuggestions:'No suggestions available yet.',offline:'Connect to the internet to search.',market:'Choose a shopping country.',typed:'Search suggestions',for:'Search for',more:'Load more',invalid:'Enter a search of up to 96 characters and eight distinct words.',close:'Back',noMatch:'No matching suggestions.',rank:'Rank',guide:'Shopping guide'},
+ fr:{placeholder:'Rechercher des produits',search:'Rechercher',photo:'Rechercher par photo',history:'Historique de recherche',emptyHistory:'Aucune recherche récente',recent:'À découvrir',noRanks:'Articles récents',moreListings:'Articles récents',clear:'Effacer l’historique',clearPrompt:'Supprimer les recherches texte et photo de cet appareil ?',cancel:'Annuler',remove:'Supprimer',expand:'Voir plus',collapse:'Voir moins',suggested:'Idées de recherche',refresh:'Actualiser les suggestions',hide:'Masquer les suggestions',show:'Afficher les suggestions',trending:'Recherches populaires',board:'Classements Wantiss',all:'Tout',hideBoard:'Masquer les classements',showBoard:'Afficher les classements',failed:'Chargement impossible. Réessayez.',retry:'Réessayer',empty:'Aucun produit classé.',noSuggestions:'Aucune suggestion pour le moment.',offline:'Connectez-vous à Internet pour rechercher.',market:'Choisissez un pays d’achat.',typed:'Suggestions',for:'Rechercher',more:'Voir plus',invalid:'Saisissez au plus 96 caractères et huit mots distincts.',close:'Retour',noMatch:'Aucune suggestion correspondante.',rank:'Rang',guide:'Guide d’achat'},
+ ht:{placeholder:'Chèche pwodwi ak plis',search:'Chèche',photo:'Chèche ak yon foto',history:'Istorik rechèch',emptyHistory:'Pa gen rechèch resan',recent:'Dekouvri',noRanks:'Atik resan',moreListings:'Atik resan',clear:'Efase istorik',clearPrompt:'Efase rechèch tèks ak foto sou aparèy sa a?',cancel:'Anile',remove:'Retire',expand:'Wè plis',collapse:'Wè mwens',suggested:'Ide rechèch',refresh:'Rafrechi sijesyon',hide:'Kache sijesyon',show:'Montre sijesyon',trending:'Rechèch popilè',board:'Klasman Wantiss',all:'Tout',hideBoard:'Kache klasman',showBoard:'Montre klasman',failed:'Li pa t chaje. Eseye ankò.',retry:'Eseye ankò',empty:'Pa gen pwodwi nan klasman an.',noSuggestions:'Pa gen sijesyon kounye a.',offline:'Konekte sou entènèt pou chèche.',market:'Chwazi yon peyi pou achte.',typed:'Sijesyon rechèch',for:'Chèche',more:'Chaje plis',invalid:'Antre jiska 96 karaktè ak uit mo diferan.',close:'Retounen',noMatch:'Pa gen sijesyon ki koresponn.',rank:'Klas',guide:'Gid acha'},
+ es:{placeholder:'Buscar productos y más',search:'Buscar',photo:'Buscar con una foto',history:'Historial de búsqueda',emptyHistory:'Sin búsquedas recientes',recent:'Descubrir',noRanks:'Artículos recientes',moreListings:'Artículos recientes',clear:'Borrar historial',clearPrompt:'¿Borrar el historial de texto y fotos de este dispositivo?',cancel:'Cancelar',remove:'Eliminar',expand:'Ver más',collapse:'Ver menos',suggested:'Quizá quieras buscar',refresh:'Actualizar sugerencias',hide:'Ocultar sugerencias',show:'Mostrar sugerencias',trending:'Búsquedas populares',board:'Clasificaciones Wantiss',all:'Todo',hideBoard:'Ocultar clasificaciones',showBoard:'Mostrar clasificaciones',failed:'No se pudo cargar. Inténtalo de nuevo.',retry:'Reintentar',empty:'Aún no hay productos clasificados.',noSuggestions:'Aún no hay sugerencias.',offline:'Conéctate a Internet para buscar.',market:'Elige un país de compra.',typed:'Sugerencias de búsqueda',for:'Buscar',more:'Cargar más',invalid:'Introduce hasta 96 caracteres y ocho palabras distintas.',close:'Atrás',noMatch:'No hay sugerencias coincidentes.',rank:'Puesto',guide:'Guía de compras'},
+ 'zh-Hans':{placeholder:'搜索商品及更多内容',search:'搜索',photo:'图片搜索',history:'搜索历史',emptyHistory:'暂无搜索记录',recent:'发现',noRanks:'近期上架',moreListings:'近期上架',clear:'清除历史',clearPrompt:'删除此设备上的文字和图片搜索历史？',cancel:'取消',remove:'移除',expand:'展开',collapse:'收起',suggested:'你可能想搜',refresh:'刷新建议',hide:'隐藏建议',show:'显示建议',trending:'热门搜索',board:'Wantiss 排行榜',all:'全部',hideBoard:'隐藏榜单',showBoard:'显示榜单',failed:'加载失败，请重试。',retry:'重试',empty:'暂无上榜商品。',noSuggestions:'暂无搜索建议。',offline:'联网后即可搜索。',market:'请选择购物国家。',typed:'搜索建议',for:'搜索',more:'加载更多',invalid:'请输入不超过 96 个字符且最多八个不同词语。',close:'返回',noMatch:'暂无匹配的建议。',rank:'排名',guide:'购物指南'},
 };
 const metricNames={
  en:{popular:'Popular',best_selling:'Best sellers',most_saved:'Most saved',top_rated:'Top rated',repeat_purchases:'Repeat buys',newest:'Newest listings',top_shops:'Top shops'},
@@ -44,9 +44,10 @@ function RankTile({entry,marketId,onPress,c,rankLabel,recentLabel,shop}:{entry:S
  const title=shop?entry.product.merchant_name:entry.product.title,ranked=entry.rank!==null;
  return <Pressable testID="home-search-rank-tile" accessibilityRole="button" accessibilityLabel={(ranked?rankLabel+' '+entry.rank:recentLabel)+' · '+title} onPress={onPress} style={[s.tile,{backgroundColor:c.surface}]}>
   <View style={[s.tilePhoto,{backgroundColor:c.soft}]}>{cover?<Image source={{uri:cover}} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={entry.product.id}/>:<Icon name="image" color={c.muted} size={20}/>}
-   <View style={[s.rankChip,{backgroundColor:ranked?c.rankWash:c.surface}]}><Text numberOfLines={1} style={[s.rankText,{color:ranked?c.rank:c.muted}]}>{ranked?'#'+entry.rank:recentLabel}</Text></View>
+   {ranked?<View style={[s.rankChip,{backgroundColor:c.rankWash}]}><Text numberOfLines={1} style={[s.rankText,{color:c.rank}]}>#{entry.rank}</Text></View>:null}
   </View>
   <Text numberOfLines={1} ellipsizeMode="tail" style={[s.productTitle,{color:c.ink}]}>{title}</Text>
+  {!ranked?<Text style={[s.discoveryLabel,{color:c.muted}]}>{recentLabel}</Text>:null}
  </Pressable>;
 }
 export function HomeSearchEntry(props:Props){
@@ -61,6 +62,7 @@ export function HomeSearchEntry(props:Props){
  const [trendingPage,setTrending]=useState<{scope:string;terms:string[]}>();
  const [matches,setMatches]=useState<{key:string;terms:string[];pending:number;success:boolean}>(),[matchAttempt,setMatchAttempt]=useState(0);
  const [notice,setNotice]=useState('');
+ const [metricOpen,setMetricOpen]=useState(false);
  const input=useRef<TextInput>(null),paging=useRef(false);
  const boardRef=useRef(board);
  const prefsKey=owner?'@wantiss/search-entry-visibility/v1/'+owner:null;
@@ -142,7 +144,7 @@ export function HomeSearchEntry(props:Props){
   Keyboard.dismiss();setNotice('');props.onSearch(next);
  };
  const submitInput=()=>trimmed?submit(trimmed):placeholder!==t.placeholder?submit(placeholder):input.current?.focus();
- const resetBoard=(newDepartment:string|null,newMetric:SearchMetric)=>{paging.current=false;setDepartment(newDepartment);setMetric(newMetric);setOffset(null);setRankAttempt(v=>v+1);};
+ const resetBoard=(newDepartment:string|null,newMetric:SearchMetric)=>{paging.current=false;setDepartment(newDepartment);setMetric(newMetric);setMetricOpen(false);setOffset(null);setRankAttempt(v=>v+1);};
  const loadMore=()=>{
   if(!enabled||!preferences.board||rankStatus!=='ready'||paging.current||!current?.page.next)return;
   paging.current=true;setOffset(current.page.next);
@@ -153,7 +155,7 @@ export function HomeSearchEntry(props:Props){
  const deletePhoto=(photo:SearchPhoto)=>Alert.alert(t.remove,t.photo,[{text:t.cancel,style:'cancel'},{text:t.remove,style:'destructive',onPress:()=>props.onRemovePhoto(photo.id)}]);
  const header=<View style={[s.header,{backgroundColor:c.background}]}>
   <View style={s.headerRow}>
-   <ButtonIcon name="chevron-left" label={t.close} color={c.ink} size={24} onPress={()=>{Keyboard.dismiss();props.onBack();}}/>
+   <ButtonIcon name="arrow-left" label={t.close} color={c.ink} size={24} onPress={()=>{Keyboard.dismiss();props.onBack();}}/>
    <View style={[s.field,{backgroundColor:c.soft}]}>
     <TextInput ref={input} testID="home-search-entry-input" accessibilityLabel={t.placeholder} value={query} onChangeText={value=>{setQuery(value);setNotice('');}} placeholder={placeholder} placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="search" autoFocus={Platform.OS!=='web'||!!props.initialQuery} maxLength={HOME_QUERY_LIMIT} onSubmitEditing={event=>event.nativeEvent.text.trim()?submit(event.nativeEvent.text):submitInput()} style={[s.input,{color:c.ink}]}/>
     {!!query?<ButtonIcon name="x" label={t.remove} color={c.muted} size={16} onPress={()=>{setQuery('');input.current?.focus();}}/>:null}
@@ -186,19 +188,23 @@ export function HomeSearchEntry(props:Props){
    </View>
   </View>
   {preferences.board?<View style={[s.boardHeader,{backgroundColor:c.board}]}>
-   <View style={s.boardTitleRow}><Text accessibilityRole="header" style={[s.boardHeading,{color:c.ink}]}>{t.board}</Text>
+   <View style={s.boardTitleRow}><Icon name="trending-up" size={15} color={c.rank}/><Text accessibilityRole="header" style={[s.boardHeading,{color:c.ink}]}>{t.board}</Text>
+    <Pressable testID="home-search-metric-toggle" accessibilityRole="button" accessibilityLabel={metrics[metric]} accessibilityState={{expanded:metricOpen}} onPress={()=>setMetricOpen(v=>!v)} style={s.metricToggle}>
+     <Text numberOfLines={1} style={[s.metricText,{color:c.accent}]}>{metrics[metric]}</Text><Icon name={metricOpen?'chevron-up':'chevron-down'} color={c.accent} size={14}/>
+    </Pressable>
+   </View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.departmentScroll} contentContainerStyle={s.departmentRow}>
     {[{id:null,name_en:t.all,name_fr:null,name_ht:null},...tabs].map(tab=><Pressable key={tab.id??'all'} accessibilityRole="button" accessibilityState={{selected:department===tab.id}} onPress={()=>resetBoard(tab.id,metric)} style={s.departmentTab}>
      <Text numberOfLines={1} style={[s.departmentText,{color:department===tab.id?c.accent:c.muted}]}>{(lang==='fr'?tab.name_fr:lang==='ht'?tab.name_ht:null)||tab.name_en}</Text>
      {department===tab.id?<View style={[s.tabIndicator,{backgroundColor:c.accent}]}/>:null}
     </Pressable>)}
-   </ScrollView></View>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.metricRow}>
-    {SEARCH_METRICS.map(m=><Pressable key={m} accessibilityRole="button" accessibilityState={{selected:metric===m}} onPress={()=>resetBoard(department,m)} style={[s.metricTab,metric===m&&{backgroundColor:c.surface}]}>
-     <Text numberOfLines={1} style={[s.metricText,{color:metric===m?c.ink:c.muted}]}>{metrics[m]}</Text>
-    </Pressable>)}
    </ScrollView>
-   {current?.rows.length&&(metric==='popular'||current.rows.some(row=>row.rank===null))?<Text style={[s.basisText,{color:c.muted}]}>{current.rows.some(row=>row.rank!==null)?(metric==='popular'?metrics[current.page.basis]:'')+(current.rows.some(row=>row.rank===null)?(metric==='popular'?' · ':'')+t.moreListings:''):t.noRanks}</Text>:null}
+   {metricOpen?<View testID="home-search-metric-options" style={s.metricRow}>
+    {SEARCH_METRICS.map(m=><Pressable key={m} accessibilityRole="button" accessibilityState={{selected:metric===m}} onPress={()=>resetBoard(department,m)} style={[s.metricTab,metric===m&&{backgroundColor:c.surface}]}>
+     <Text numberOfLines={1} style={[s.metricText,{color:metric===m?c.accent:c.ink}]}>{metrics[m]}</Text>
+    </Pressable>)}
+   </View>:null}
+   {!!current?.rows.length&&(metric==='popular'||current.rows.every(row=>row.rank===null))?<Text style={[s.basisText,{color:c.muted}]}>{current.rows.some(row=>row.rank!==null)?metrics[current.page.basis]:t.noRanks}</Text>:null}
   </View>:null}
  </View>;
  const footer=preferences.board&&enabled?<View style={[s.boardFooter,{backgroundColor:c.board}]}>
@@ -208,12 +214,12 @@ export function HomeSearchEntry(props:Props){
  return <SafeAreaView style={{flex:1,backgroundColor:c.background}} testID="home-search-entry">
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    {header}
-   {typed?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{paddingBottom:16}}>
+   {typed?<ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{paddingBottom:Platform.OS==='web'?16:64}}>
     {matches?.key===typedKey?matches.terms.map(term=><View key={term} style={[s.match,{borderColor:c.line}]}>
      <Pressable testID="home-search-autocomplete-row" accessibilityRole="button" accessibilityLabel={term} onPress={()=>submit(term)} style={[s.row,{flex:1,minHeight:44}]}><Icon name="search" color={c.muted} size={18}/><Text numberOfLines={1} style={{flex:1,fontSize:12,fontWeight:'400',fontFamily:F_INTER,color:c.ink}}>{highlightedSearchParts(term,trimmed).map((part,index)=><Text key={index} style={{color:part.match?c.accent:c.ink}}>{part.text}</Text>)}</Text></Pressable>
     </View>):null}
     {(!matches||matches.key!==typedKey||!matches.terms.length)?<Pressable testID="home-search-exact-query" accessibilityRole="button" accessibilityLabel={t.for+' '+trimmed} style={[s.match,{borderColor:c.line}]} onPress={()=>submit(trimmed)}><Icon name="search" size={18} color={c.muted}/><Text style={{flex:1,color:c.ink,fontSize:12,fontFamily:F_INTER}}><Text style={{color:c.accent}}>{trimmed}</Text></Text></Pressable>:null}
-    {enabled&&validHomeSearchQuery(trimmed)?matches?.key!==typedKey||(matches.pending>0&&!matches.terms.length)?<ActivityIndicator color={c.accent} size="small" style={{margin:10}}/>:!matches.success?<Pressable accessibilityRole="button" onPress={()=>setMatchAttempt(v=>v+1)} style={{paddingVertical:12,paddingHorizontal:13}}><Text style={{color:c.muted,fontSize:11.5}}>{t.retry} · {t.typed}</Text></Pressable>:matches.terms.length===0?<Text style={{color:c.muted,paddingVertical:12,paddingHorizontal:13,fontSize:11.5}}>{t.noMatch}</Text>:null:<Text style={{color:c.muted,paddingVertical:12,paddingHorizontal:13,fontSize:11.5}}>{enabled?t.invalid:offline?t.offline:t.market}</Text>}
+    {enabled&&validHomeSearchQuery(trimmed)?matches?.key!==typedKey||(matches.pending>0&&!matches.terms.length)?<ActivityIndicator color={c.accent} size="small" style={{margin:10}}/>:!matches.success?<Pressable accessibilityRole="button" onPress={()=>setMatchAttempt(v=>v+1)} style={{paddingVertical:12,paddingHorizontal:13}}><Text style={{color:c.muted,fontSize:11.5}}>{t.retry} · {t.typed}</Text></Pressable>:null:<Text style={{color:c.muted,paddingVertical:12,paddingHorizontal:13,fontSize:11.5}}>{enabled?t.invalid:offline?t.offline:t.market}</Text>}
    </ScrollView>:<GeneralCoverMedia marketId={marketId??''} ownerId={owner??''}>
     <FlatList data={enabled&&preferences.board?(current?.rows??[]):[]} numColumns={3} keyExtractor={x=>x.product.id} ListHeaderComponent={sections} ListFooterComponent={footer} onEndReached={loadMore} onEndReachedThreshold={0.35}
       keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={s.scrollContent} columnWrapperStyle={[s.columns,{backgroundColor:c.board}]}
@@ -240,12 +246,12 @@ const s=StyleSheet.create({
  notice:{fontFamily:F_INTER,fontSize:11,paddingHorizontal:4},
  discovery:{paddingHorizontal:13,paddingTop:8,paddingBottom:11,gap:12},
  sectionHead:{flexDirection:'row',alignItems:'center',gap:5,minHeight:31},
- heading:{fontFamily:F_INTER,fontSize:12.5,fontWeight:'500',flex:1},
+ heading:{fontFamily:F_INTER,fontSize:12,fontWeight:'400',flex:1},
  historySection:{gap:3},suggestionsSection:{gap:4},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:5,alignItems:'center'},
- chip:{paddingHorizontal:9,minHeight:32,borderRadius:8,maxWidth:'52%',justifyContent:'center'},
- chipText:{fontFamily:F_INTER,fontSize:12,fontWeight:'400'},
- historyPhoto:{width:32,height:32,borderRadius:8,overflow:'hidden'},
+ chip:{paddingHorizontal:9,minHeight:30,borderRadius:7,maxWidth:'50%',justifyContent:'center'},
+ chipText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
+ historyPhoto:{width:30,height:30,borderRadius:8,overflow:'hidden'},
  expandChip:{width:32,height:30,borderRadius:6,alignItems:'center',justifyContent:'center'},
  suggestionGrid:{flexDirection:'row',flexWrap:'wrap',rowGap:3},
  suggestionCell:{width:'50%',paddingRight:10,minWidth:0,minHeight:29,paddingBottom:2},
@@ -255,14 +261,15 @@ const s=StyleSheet.create({
  guideText:{fontFamily:F_INTER,fontSize:11,fontWeight:'400'},
  secondary:{fontFamily:F_INTER,fontSize:12,fontWeight:'400'},
  boardHeader:{paddingTop:7,paddingBottom:5,marginHorizontal:9,borderTopLeftRadius:12,borderTopRightRadius:12},
- boardTitleRow:{flexDirection:'row',alignItems:'center',gap:8,paddingLeft:9},
- boardHeading:{fontFamily:F_INTER,fontSize:12.5,fontWeight:'500'},
- departmentScroll:{flex:1,minWidth:0},
+ boardTitleRow:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:9,minHeight:29},
+ boardHeading:{fontFamily:F_INTER,fontSize:12,fontWeight:'400',flex:1},
+ departmentScroll:{flexGrow:0,minWidth:0,marginHorizontal:8},
  departmentRow:{paddingRight:9,gap:13,alignItems:'center'},
  departmentTab:{minHeight:29,justifyContent:'center',position:'relative',paddingBottom:3},
  departmentText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
  tabIndicator:{height:1.5,width:15,borderRadius:2,position:'absolute',bottom:1,left:0},
- metricRow:{paddingHorizontal:10,gap:4,paddingTop:3,alignItems:'center'},
+ metricToggle:{flexDirection:'row',alignItems:'center',gap:3,maxWidth:'46%',minHeight:30},
+ metricRow:{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:9,gap:4,paddingTop:3,alignItems:'center'},
  metricTab:{paddingHorizontal:8,minHeight:26,borderRadius:6,justifyContent:'center'},
  metricText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
  basisText:{fontFamily:F_INTER,fontSize:11,fontWeight:'400',paddingHorizontal:13,paddingTop:5},
@@ -271,10 +278,11 @@ const s=StyleSheet.create({
  tile:{flex:1,maxWidth:'32%',minWidth:0,gap:5,marginBottom:7,borderRadius:9,overflow:'hidden',padding:4},
  tilePhoto:{width:'100%',aspectRatio:1,borderRadius:7,overflow:'hidden',alignItems:'center',justifyContent:'center'},
  rankChip:{position:'absolute',alignSelf:'center',bottom:4,maxWidth:'94%',borderRadius:5,paddingVertical:3,paddingHorizontal:6},
- rankText:{fontSize:10.5,fontFamily:F_INTER,fontWeight:'500'},
+ rankText:{fontSize:11,fontFamily:F_INTER,fontWeight:'400'},
+ discoveryLabel:{fontSize:10.5,fontFamily:F_INTER,fontWeight:'400',paddingHorizontal:2},
  productTitle:{fontSize:11,lineHeight:15,fontFamily:F_INTER,fontWeight:'400',paddingHorizontal:2,paddingBottom:3},
  boardFooter:{marginHorizontal:9,paddingVertical:9,alignItems:'center',borderBottomLeftRadius:12,borderBottomRightRadius:12},
- match:{flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:13,minHeight:44,borderBottomWidth:StyleSheet.hairlineWidth},
+ match:{flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:13,minHeight:43,borderBottomWidth:StyleSheet.hairlineWidth},
  floatingRankings:{position:'absolute',bottom:7,left:12,flexDirection:'row',alignItems:'center',gap:6,borderWidth:StyleSheet.hairlineWidth,borderRadius:20,paddingHorizontal:10,minHeight:34,shadowColor:'#000',shadowOpacity:0.06,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
  floatingText:{fontFamily:F_INTER,fontSize:11.5,fontWeight:'400'},
 });

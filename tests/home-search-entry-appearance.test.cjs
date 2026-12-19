@@ -52,6 +52,7 @@ test('existing photo, history, suggestion, guide and product actions remain reac
 });
 test('all seven ranking controls still work, shop tiles open storefronts, pagination retained',()=>{
  const f=fixture();let nodes=f.tree();
+ assert.equal(byId(nodes,'home-search-metric-options'),undefined);byId(nodes,'home-search-metric-toggle').props.onPress();nodes=f.tree();
  for(const label of ['Popular','Best sellers','Most saved','Top rated','Repeat buys','Newest listings','Top shops'])assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children===label),label);
  const tab=nodes.find(n=>n.type==='Pressable'&&n.props.children?.props?.children==='Top shops');tab.props.onPress();f.seedBoard('top_shops','top_shops');nodes=f.tree();byId(nodes,'home-search-rank-tile').props.onPress();assert.deepEqual(f.calls.at(-1),['shop',product.business_id]);
  list(nodes).props.onEndReached();assert.deepEqual(f.state[5],page.next);
@@ -66,15 +67,15 @@ test('same compact design and floating hide label work in dark mode, French and 
 test('empty history remains visible without invented searches and clear is disabled',()=>{
  const f=fixture();f.props.history=[];f.props.photos=[];const nodes=f.tree();
  assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children==='Search history'));
- assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children==='Your recent searches will appear here.'));
+ assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children==='No recent searches'));
  assert.equal(byLabel(nodes,'Clear history').props.disabled,true);
  assert.equal(byId(nodes,'home-search-entry-add-photo'),undefined);
 });
 test('unranked products are honestly labelled and open details even on the shop board',()=>{
- const f=fixture();let nodes=f.tree();const tab=nodes.find(n=>n.type==='Pressable'&&n.props.children?.props?.children==='Top shops');tab.props.onPress();
+ const f=fixture();let nodes=f.tree();byId(nodes,'home-search-metric-toggle').props.onPress();nodes=f.tree();const tab=nodes.find(n=>n.type==='Pressable'&&n.props.children?.props?.children==='Top shops');tab.props.onPress();
  f.seedBoard('top_shops','top_shops');f.state[9].rows=[{rank:null,product}];nodes=f.tree();
  assert.ok(byLabel(nodes,'Discover · '+product.title));
- assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children==='No verified ranks yet. Explore recent listings below.'));
+ assert.ok(nodes.some(n=>n.type==='Text'&&n.props.children==='Recent listings'));
  byId(nodes,'home-search-rank-tile').props.onPress();assert.deepEqual(f.calls.at(-1),['product',product.id]);
  assert.equal(nodes.some(n=>n.type==='Text'&&n.props.children==='#null'),false);
 });
@@ -192,7 +193,7 @@ test('tab layouts and the recent empty state are intentionally separate',()=>{
  const cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
  assert.match(cards,/all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86/);
  for(const part of ['CommerceResultCard','BrowseResultCard','ContentResultCard','search-shop-preview-strip','search-shop-metadata','SearchEmptyState'])assert.ok(cards.includes(part));
- assert.match(results,/recent,sort:'relevance'/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list\}\)/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+ assert.match(results,/recent,sort:recent\?'newest'/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='browse'\|\|mode==='recent'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
 });
 
 test('v5 applies price and variant filters before pagination with the same visible catalogue and currency',()=>{
