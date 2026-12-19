@@ -11,6 +11,8 @@ import {GeneralMyPublications,GeneralPublicationComposer,GeneralPublicationModer
 import {colors as baseColors,PreviewEmpty} from './discovery/PreviewPrimitives';
 import {FollowingIcon,PreviewFollowingPost} from './discovery/PreviewFollowingPost';
 import {PreviewFollowingShopAvatar} from './discovery/PreviewFollowingShopAvatar';
+import {GeneralFollowingGradientShopAvatar} from './GeneralFollowingGradientShopAvatar';
+import {generalFollowingShopMedia} from '../../../lib/generalFavsShopMedia';
 import {FollowingPanel,PreviewFollowingActionsSheet,PreviewFollowingCategories,PreviewFollowingComments} from './discovery/PreviewFollowingActionsSheet';
 import {followingFeedStyles,type PreviewFollowingHandle} from './discovery/PreviewFollowingFeed';
 import {FOLLOWING_FILTERS,initialFollowingScroll,stepFollowingScroll,type FollowingFilter,type FollowingFeedback} from './discovery/previewFollowingModel';
@@ -215,8 +217,9 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  };
  const railShop=(shop:PreviewProduct)=>{
   const data=snapshot.shops.find(row=>row.business_id===shop.sellerId);
+  const media=generalFollowingShopMedia(data),identity={name:shop.sellerName,uri:data?.logo_url};
   return <Pressable key={shop.sellerId} testID={'following-rail-shop-'+shop.sellerId} accessibilityRole="button" accessibilityLabel={'Open '+shop.sellerName+' products'} onPress={()=>goShop(shop.sellerId)} style={s.railItem}>
-   <View style={s.avatarWrap}><PreviewFollowingShopAvatar shop={shop} media={data?.live?'live':'none'} identity={{name:shop.sellerName,uri:data?.logo_url}}/>{data&&(data.live||data.new_count>0)?<View style={[s.badge,data.live&&s.liveBadge]}><Text numberOfLines={1} style={s.badgeText}>{data.live?'Live':data.new_count+' new'}</Text></View>:null}</View>
+   <View style={s.avatarWrap}>{media==='both'?<GeneralFollowingGradientShopAvatar shop={shop} identity={identity}/>:<PreviewFollowingShopAvatar shop={shop} media={media} identity={identity}/>}{data&&(data.live||data.new_count>0)?<View style={[s.badge,data.live&&s.liveBadge]}><Text numberOfLines={1} style={s.badgeText}>{data.live?'Live':data.new_count+' new'}</Text></View>:null}</View>
    <Text numberOfLines={1} style={s.railLabel}>{shop.sellerName}</Text>
   </Pressable>;
  };

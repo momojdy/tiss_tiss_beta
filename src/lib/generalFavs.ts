@@ -11,7 +11,7 @@ export type FavsPost={
  authored:boolean;category:string;following:boolean;special:boolean;offer:boolean;voucher_offer?:boolean;purchased:boolean;frequent:boolean;
  views:number;likes:number;liked:boolean;comments:number;own:boolean|null;latest_comment?:{author:string;body:string}|null;
 };
-export type FavsShop={business_id:string;name:string;logo_url:string|null;product_id:string;new_count:number;live:boolean};
+export type FavsShop={business_id:string;name:string;logo_url:string|null;product_id:string;new_count:number;live:boolean;photo_motion?:boolean};
 export type FavsPage={posts:FavsPost[];shops:FavsShop[];categories:string[];moderator:boolean};
 export type FavsComment={id:string;body:string;created_at:string;own:boolean;author:string;purchased:boolean;reply_to:string|null;liked:boolean};
 export type FavsOwnPost={id:string;caption:string;kind:PublicationKind;state:'pending'|'approved'|'rejected';created_at:string;moderation_reason:string|null;live_url:string|null;live_active:boolean};
