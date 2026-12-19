@@ -1,0 +1,16 @@
+{
+  "scope": "Owner-requested General live arrivals card metadata; existing preview defaults remain unchanged.",
+  "files": {
+    "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": {
+      "before": "160e777ab44a598902be386d2dc9c6d888dcc2b5",
+      "after": "c602e4b75e48202631b2b81ce917c8882d776eca",
+      "reverseEdits": [
+        [
+          7635,
+          1685,
+          "export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQuick,quickUnavailable=false}:{\n id:string;title:string;price:string;merch:string;photo:React.ReactNode;isNew:boolean;onOpen:()=>void;onQuick:()=>void;quickUnavailable?:boolean;\n}){\n const {styles:s,colors}=useTheme();\n return <View style={[s.product,s.gridProduct]}>\n  <Pressable accessibilityRole=\"button\" accessibilityLabel={title+', '+price} testID={'preview-store-product-'+id}\n   onPress={onOpen} style={({pressed})=>[s.productMain,s.gridMain,s.arrivalProductMain,pressed&&{opacity:.74}]}>\n   <View style={[s.photo,s.gridPhoto]}>\n    {photo}\n    {isNew?<View style={s.photoLabel}><Text style={s.photoLabelText}>NEW</Text></View>:null}\n   </View>\n   <View style={[s.gridCopy,s.arrivalProductCopy]}>\n    <Text numberOfLines={1} style={s.productTitle}>{title}</Text>\n    <Text numberOfLines={1} style={s.merch}>{merch}</Text>\n    <View style={[s.priceArea,s.arrivalPriceArea]}><View style={s.priceLine}><Text style={s.price}>{price}</Text></View></View>\n   </View>\n  </Pressable>\n  <Pressable accessibilityRole=\"button\" accessibilityLabel={quickUnavailable?'View availability for '+title:'Choose options for '+title}\n   hitSlop={5} testID={'preview-store-action-'+id} onPress={onQuick} style={s.productAction}>\n   <Feather name=\"shopping-cart\" size={16} color={colors.accent}/>\n  </Pressable>\n </View>;\n}\n"
+        ]
+      ]
+    }
+  }
+}

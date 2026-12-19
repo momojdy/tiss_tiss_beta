@@ -22,5 +22,5 @@ export function GeneralSignatureMenu({close,onAction,testPrefix='general'}:{clos
  return <PaletteQuickMenu inline visible close={close} onAction={action=>{
   if(action==='dark'){void toggleMainAppearance().then(ok=>{if(!ok)Alert.alert('Appearance','Could not change appearance. Please try again.');});}
   else dispatch(action);
- }} p={{paper:c.surface,ink:c.ink,teal:c.accent,line:c.line,muted:c.muted,plaque:c.soft,fontFamily:F_INTER}} palette={palette} dark={dark} reducedMotion={reducedMotion} inbox={inbox} testPrefix={testPrefix} regularTypography/>;
+ }} p={{paper:c.surface,ink:c.ink,teal:c.accent,line:c.line,muted:c.muted,plaque:c.soft,fontFamily:F_INTER}} palette={palette} dark={dark} reducedMotion={reducedMotion} inbox={inbox} testPrefix={testPrefix} regularTypography compact/>;
 }

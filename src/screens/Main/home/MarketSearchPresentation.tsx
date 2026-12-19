@@ -4,10 +4,11 @@ import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
 import {Image} from 'expo-image';
 import type {GeneralProduct} from '../../../lib/generalCommerce';
 import {generalMoney} from '../../../lib/generalCommerce';
+import {generalCardTitle,generalCardFacts} from '../../../lib/generalCardFacts';
 import type {MarketSearchFilters,MarketSearchSort,MarketSearchTab,ShoppingContent,SearchMetadata,ProductSearchMetadata,ShopSearchPreviews,MarketAttribute,MarketFacets,PriceRange} from '../../../lib/marketSearch';
 import {DEFAULT_MARKET_FILTERS,displayedComparison,MARKET_ATTRIBUTES} from '../../../lib/marketSearch';
 import type {WantissLocale} from '../../../lib/locales';
-import {useGeneralCover,useGeneralGalleryReader} from './GeneralCoverMedia';
+import {useGeneralCover,useGeneralGalleryReader,useGeneralPreviewPhotos} from './GeneralCoverMedia';
 import {MAGENTA,F_INTER} from './homeConstants';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
@@ -107,6 +108,22 @@ type CardProps={product:GeneralProduct;marketId:string;dark:boolean;words:Market
 type CardKind='all'|'products'|'deals'|'recent'|'browse'|'content';
 const photoRatio:Record<CardKind,number>={all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86};
 const textMeta={fontFamily:F_INTER,fontSize:11,fontWeight:'400' as const};
+const optionWord:Record<WantissLocale,string>={en:'options',fr:'options',ht:'opsyon',es:'opciones','zh-Hans':'款可选'};
+const stockWord:Record<WantissLocale,string>={en:'In stock',fr:'En stock',ht:'Disponib',es:'En stock','zh-Hans':'有货'};
+const outOfStockWord:Record<WantissLocale,string>={en:'Out of stock',fr:'Épuisé',ht:'Pa disponib',es:'Agotado','zh-Hans':'缺货'};
+function ResultFacts({product,dark,words,metadata,locale='en',compact=false,includeReviews=true}:{product:GeneralProduct;dark:boolean;words:MarketSearchCopy;metadata?:ProductSearchMetadata;locale?:WantissLocale;compact?:boolean;includeReviews?:boolean}){
+ const c=palette(dark),facts=generalCardFacts(product),comparison=displayedComparison(product),saving=Math.max(0,comparison-product.price_minor),size=compact?10:11;
+ return <View testID="search-card-facts" style={{gap:3}}>
+  {includeReviews&&metadata&&metadata.review_count>0&&metadata.rating!==null?<Text numberOfLines={1} style={{...textMeta,fontSize:size,color:c.muted}}>★ {metadata.rating.toFixed(1)} · {metadata.review_count} {words.ratings}</Text>:null}
+  {saving>0?<View style={{flexDirection:'row',gap:4,flexWrap:'wrap',alignItems:'baseline'}}><Text style={{...textMeta,fontSize:size,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text><Text style={{...textMeta,fontSize:size,color:c.muted,textDecorationLine:'line-through'}}>{generalMoney(comparison,product.currency)}</Text></View>:null}
+  <View style={{flexDirection:'row',alignItems:'center',gap:4,flexWrap:'wrap'}}>
+   <Text style={{...textMeta,fontSize:size,color:facts.inStock?c.muted:c.accent}}>{facts.inStock?stockWord[locale]:outOfStockWord[locale]}</Text>
+   {facts.availableOptions>1?<Text style={{...textMeta,fontSize:size,color:c.muted}}>· {facts.availableOptions} {optionWord[locale]}</Text>:null}
+  </View>
+  {(facts.colors.length||facts.optionLabels.length)>0?<Text numberOfLines={1} style={{...textMeta,fontSize:size,color:c.muted}}>{(facts.colors.length?facts.colors:facts.optionLabels).join(' · ')}</Text>:null}
+ </View>;
+}
+
 /** Format the recorded publication day, never the product's most recent edit date. */
 export function searchArrivalDate(product:Pick<GeneralProduct,'first_published_at'|'published_at'>,locale:WantissLocale='en'){
  const value=product.first_published_at??product.published_at;
@@ -119,31 +136,46 @@ export function searchArrivalDate(product:Pick<GeneralProduct,'first_published_a
  return new Intl.DateTimeFormat(locale==='ht'?'fr-HT':locale,{month:'2-digit',day:'2-digit',timeZone:'UTC'}).format(date);
 }
 
-function ResultPhoto({product,marketId,dark,words,metadata,onProduct,kind}:CardProps&{kind:CardKind}){
- const c=palette(dark),cover=useGeneralCover(marketId,product.id),readGallery=useGeneralGalleryReader(marketId);
+/** Native horizontal paging; first two photos are signed in the cover batch.
+ * Later photos are loaded on actual interaction, never one full gallery per grid card. */
+export function ResultPhoto({product,marketId,dark,words,metadata,onProduct,kind}:CardProps&{kind:CardKind}){
+ const c=palette(dark),previews=useGeneralPreviewPhotos(marketId,product.id),readGallery=useGeneralGalleryReader(marketId);
  const [gallery,setGallery]=React.useState<Awaited<ReturnType<typeof readGallery>>>();
- const [index,setIndex]=React.useState(0),[busy,setBusy]=React.useState(false),[failed,setFailed]=React.useState(false);
- const active=React.useRef(true);
- const touch=React.useRef<number|undefined>(undefined);
- const swiped=React.useRef(false);
- const photo=gallery?.[index]??cover;
+ const [width,setWidth]=React.useState(0),[index,setIndex]=React.useState(0),[busy,setBusy]=React.useState(false),[failed,setFailed]=React.useState(false);
+ const active=React.useRef(true),pending=React.useRef(false),pager=React.useRef<ScrollView>(null),target=React.useRef<number|undefined>(undefined);
+ const photos=gallery??previews,total=gallery?.length??Math.max(previews.length,metadata?.photo_count??0);
  React.useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
- const advance=async()=>{
-  if(busy)return;
-  if(gallery){setIndex(i=>(i+1)%gallery.length);return;}
-  setBusy(true);setFailed(false);
-  try{const rows=(await readGallery(product.id)).filter(row=>!!row.url);if(!active.current)return;if(rows.length){setGallery(rows);setIndex(rows.length>1?1:0);}else setFailed(true);}
-  catch{if(active.current)setFailed(true);}finally{if(active.current)setBusy(false);}
+ const loadGallery=async()=>{
+  if(gallery||pending.current)return;
+  pending.current=true;setBusy(true);setFailed(false);
+  try{const rows=(await readGallery(product.id)).filter(row=>!!row.url);if(!active.current)return;if(rows.length)setGallery(rows);else{target.current=undefined;setFailed(true);}}
+  catch{target.current=undefined;if(active.current)setFailed(true);}finally{pending.current=false;if(active.current)setBusy(false);}
  };
- const total=gallery?.length??metadata?.photo_count??0;
- return <View testID={'search-photo-'+kind} style={{position:'relative',aspectRatio:photoRatio[kind],borderRadius:7,overflow:'hidden',backgroundColor:c.soft}}>
-  <Pressable accessibilityRole="button" accessibilityLabel={product.title} onTouchStart={event=>{touch.current=event.nativeEvent.pageX;swiped.current=false;}} onTouchEnd={event=>{if(touch.current!==undefined&&Math.abs(event.nativeEvent.pageX-touch.current)>35){swiped.current=true;void advance();}touch.current=undefined;}} onPress={()=>{if(swiped.current){swiped.current=false;return;}onProduct(product);}} style={{flex:1,justifyContent:'center',alignItems:'center'}}>
-   {photo?.url?<Image source={{uri:photo.url}} contentFit="cover" recyclingKey={photo.id} style={{width:'100%',height:'100%'}}/>:<Icon name="image-outline" accessibilityLabel={words.imageUnavailable} size={23} color={c.muted}/>}
-  </Pressable>
-  {photo?.url&&(total>1||!metadata&&!gallery)?<Pressable accessibilityRole="button" accessibilityLabel={failed?words.retry:words.nextPhoto} accessibilityState={{busy}} onPress={()=>void advance()} hitSlop={5} style={{position:'absolute',bottom:6,alignSelf:kind==='browse'?'flex-end':'center',marginRight:kind==='browse'?5:0,backgroundColor:'#27232A88',paddingHorizontal:6,paddingVertical:5,borderRadius:12,flexDirection:'row',gap:4,alignItems:'center'}}>
-   {kind==='browse'||!total||busy||failed?<Icon name={failed?'refresh':busy?'dots-horizontal':'image-multiple-outline'} color="#FFF" size={12}/>:null}
-   {total>1?<View style={{flexDirection:'row',gap:4}}>{Array.from({length:Math.min(total,5)},(_,i)=><View key={i} style={{width:4,height:4,borderRadius:2,backgroundColor:i===Math.min(index,4)?'#FFF':'#FFFFFF80'}}/>)}</View>:null}
-   {gallery?<Text style={{color:'#FFF',fontSize:9}}>{index+1}/{gallery.length}</Text>:null}
+ React.useEffect(()=>{
+  if(target.current===undefined||!width||!photos.length)return;
+  if(!gallery&&target.current>=photos.length)return;
+  const next=target.current%photos.length;
+  target.current=undefined;pager.current?.scrollTo({x:next*width,y:0,animated:true});
+  setIndex(next);
+ },[gallery,width,photos.length]);
+ const advance=()=>{
+  if(!photos.length||busy)return;
+  const next=gallery?(index+1)%gallery.length:index+1;
+  if(next<photos.length&&width){pager.current?.scrollTo({x:next*width,y:0,animated:true});setIndex(next);if(!gallery)void loadGallery();}
+  else{target.current=next;void loadGallery();}
+ };
+ const photoAt=(idx:number)=><Pressable key={photos[idx]?.id??'unavailable'} accessibilityRole="button" accessibilityLabel={product.title} onPress={()=>onProduct(product)} style={{width:width||'100%',height:'100%',justifyContent:'center',alignItems:'center'}}>
+  {photos[idx]?.url&&Math.abs(index-idx)<=1?<Image source={{uri:photos[idx].url}} contentFit="cover" recyclingKey={photos[idx].id} style={{width:'100%',height:'100%'}}/>:!photos[idx]?.url?<Icon name="image-outline" accessibilityLabel={words.imageUnavailable} size={23} color={c.muted}/>:null}
+ </Pressable>;
+ return <View testID={'search-photo-'+kind} onLayout={event=>setWidth(event.nativeEvent.layout.width)} style={{position:'relative',aspectRatio:photoRatio[kind],borderRadius:7,overflow:'hidden',backgroundColor:c.soft}}>
+  {width>0&&photos.length>0?<ScrollView ref={pager} testID={'search-photo-pager-'+product.id} horizontal pagingEnabled nestedScrollEnabled directionalLockEnabled showsHorizontalScrollIndicator={false} bounces={false} scrollEnabled={photos.length>1}
+    onScrollBeginDrag={()=>{if(!gallery)void loadGallery();}}
+    onScroll={event=>{const page=Math.max(0,Math.min(photos.length-1,Math.round(event.nativeEvent.contentOffset.x/width)));setIndex(current=>current===page?current:page);}}
+    scrollEventThrottle={32} style={{flex:1}} contentContainerStyle={{height:'100%'}}>{photos.map((_,idx)=>photoAt(idx))}</ScrollView>:photoAt(0)}
+  {photos.length>0&&(total>1||!metadata&&!gallery)?<Pressable accessibilityRole="button" accessibilityLabel={failed?words.retry:words.nextPhoto} accessibilityState={{busy}} onPress={advance} hitSlop={5} style={{position:'absolute',bottom:5,alignSelf:'center',backgroundColor:'#27232A88',paddingHorizontal:5,paddingVertical:4,borderRadius:9,flexDirection:'row',gap:3,alignItems:'center'}}>
+   {failed||busy?<Icon name={failed?'refresh':'dots-horizontal'} color="#FFF" size={11}/>:null}
+   {total>1?<View style={{flexDirection:'row',gap:3}}>{Array.from({length:Math.min(total,5)},(_,i)=><View key={i} style={{width:4,height:4,borderRadius:2,backgroundColor:i===Math.min(index,4)?'#FFF':'#FFFFFF80'}}/>)}</View>:<Icon name="image-multiple-outline" color="#FFF" size={11}/>}
+   {gallery&&total>5?<Text style={{color:'#FFF',fontSize:9}}>{index+1}/{gallery.length}</Text>:null}
   </Pressable>:null}
  </View>;
 }
@@ -159,7 +191,7 @@ function CommerceResultCard(props:CardProps&{kind:'all'|'products'|'deals'|'rece
  return <View testID={'search-card-'+kind} style={{gap:props.list?9:4,marginBottom:props.list?9:11,minWidth:0,flexDirection:props.list?'row':'column'}}>
   <View style={{width:props.list?'38%':'100%'}}><ResultPhoto {...props}/>{published?<View testID="search-recent-date" pointerEvents="none" accessibilityLabel={words.newArrival+': '+published} style={{position:'absolute',top:0,left:0,borderBottomRightRadius:5,borderTopLeftRadius:7,paddingHorizontal:5,paddingVertical:3,backgroundColor:'#29232AB8'}}><Text style={{fontFamily:F_INTER,color:'#FFF',fontSize:10.5,fontWeight:'400'}}>{published}</Text></View>:null}</View>
   <View style={{paddingHorizontal:2,gap:3,flex:props.list?1:undefined,minWidth:0,justifyContent:props.list?'space-between':'flex-start'}}>
-   <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',lineHeight:16,color:c.ink}}>{saving>0?<Text style={{...textMeta,color:c.accent}}>{words.deals} · </Text>:null}{product.title}</Text></Pressable>
+   <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',lineHeight:16,color:c.ink}}>{saving>0?<Text style={{...textMeta,color:c.accent}}>{words.deals} · </Text>:null}{kind==='recent'?generalCardTitle(product):product.title}</Text></Pressable>
    {(fresh&&kind!=='recent')||(metadata&&metadata.review_count>0&&metadata.rating!==null)?<View style={{flexDirection:'row',gap:5,flexWrap:'wrap',alignItems:'center'}}>
     {fresh&&kind!=='recent'?<Text style={{...textMeta,color:c.accent}}>{words.newArrival}</Text>:null}
     {metadata&&metadata.review_count>0&&metadata.rating!==null?<Text style={{...textMeta,color:c.muted}}>★ {metadata.rating.toFixed(1)} · {metadata.review_count} {words.ratings}</Text>:null}
@@ -168,19 +200,19 @@ function CommerceResultCard(props:CardProps&{kind:'all'|'products'|'deals'|'rece
     <Text style={{fontFamily:F_INTER,fontSize:14,fontWeight:'400',color:c.accent}}>{generalMoney(product.price_minor,product.currency)}</Text>
     {metadata&&metadata.units_30d>0?<Text style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}
    </View>
-   {saving>0?<View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:5}}><Text style={{...textMeta,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text><Text style={{...textMeta,textDecorationLine:'line-through',color:c.muted}}>{generalMoney(comparison,product.currency)}</Text></View>:null}
+   {kind==='recent'?<ResultFacts {...props} includeReviews={false}/>:saving>0?<View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:5}}><Text style={{...textMeta,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text><Text style={{...textMeta,textDecorationLine:'line-through',color:c.muted}}>{generalMoney(comparison,product.currency)}</Text></View>:null}
    <MerchantLink {...props}/>
   </View>
  </View>;
 }
 function BrowseResultCard(props:CardProps&{list:boolean;compact?:boolean}){
- const {product,dark,onProduct,metadata,words}=props,c=palette(dark),saving=Math.max(0,displayedComparison(product)-product.price_minor);
+ const {product,dark,onProduct,metadata,words}=props,c=palette(dark);
  return <View testID="search-card-browse" style={{gap:props.compact?4:7,marginBottom:props.compact?9:11,minWidth:0,flexDirection:props.list?'row':'column'}}>
   <View style={{width:props.list?'38%':'100%'}}><ResultPhoto {...props} kind="browse"/></View><View style={{flex:props.list?1:undefined,gap:4,minWidth:0}}>
-  <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:props.compact?11.5:12,lineHeight:props.compact?15:16,fontWeight:'400',color:c.ink}}>{product.title}</Text></Pressable>
-  <View style={{flex:props.list?1:undefined}}/>
+  <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:props.compact?11.5:12,lineHeight:props.compact?15:16,fontWeight:'400',color:c.ink}}>{generalCardTitle(product)}</Text></Pressable>
+
   <View style={{flexDirection:'row',alignItems:'baseline',gap:5,flexWrap:'wrap'}}><Text style={{fontFamily:F_INTER,fontSize:props.compact?12.5:14,color:c.accent,fontWeight:'400'}}>{generalMoney(product.price_minor,product.currency)}</Text>{metadata&&metadata.units_30d>0?<Text style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}</View>
-  {saving>0?<Text style={{...textMeta,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text>:null}
+  <ResultFacts {...props}/>
   <MerchantLink {...props}/>
  </View></View>;
 }

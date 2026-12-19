@@ -267,7 +267,7 @@ export function GeneralFollowedShopsWorkspace({marketId,ownerId,active,onBack,on
    </View>
   </View>:null}
   {menu==='group'?<GeneralShopManagementSheet key="batch" marketId={marketId} ids={selected} onClose={()=>setMenu(null)} onWritingChange={writing=>{shopWriting.current=writing;}} onOrganized={close=>{cache.current.clear();if(close){setMenu(null);setSelected([]);}void latestLoad.current(true,true,true);}}/>:null}
-  <PaletteQuickMenu inline visible={menu==='more'} close={()=>setMenu(null)} onAction={action=>{if(action==='dark'){void toggleMainAppearance().then(ok=>{if(!ok)Alert.alert('Appearance','Could not change appearance. Please try again.');});}else onQuickAction(action);}} p={{paper:c.surface,ink:c.ink,teal:c.accent,line:c.line,muted:c.muted,plaque:c.soft,fontFamily:F_INTER}} palette={palette} dark={dark} reducedMotion={reducedMotion} inbox={inbox} testPrefix="favs-directory" regularTypography/>
+  <PaletteQuickMenu inline visible={menu==='more'} close={()=>setMenu(null)} onAction={action=>{if(action==='dark'){void toggleMainAppearance().then(ok=>{if(!ok)Alert.alert('Appearance','Could not change appearance. Please try again.');});}else onQuickAction(action);}} p={{paper:c.surface,ink:c.ink,teal:c.accent,line:c.line,muted:c.muted,plaque:c.soft,fontFamily:F_INTER}} palette={palette} dark={dark} reducedMotion={reducedMotion} inbox={inbox} testPrefix="favs-directory" regularTypography compact/>
 
   </View>
  </SafeAreaView>;

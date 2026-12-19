@@ -5,7 +5,7 @@ import {getPublishedGeneralImages} from '../../../lib/generalCommerce';
 import {getGeneralPreviewMediaReader} from '../../../lib/generalPreviewMediaCache';
 
 type Cover=Awaited<ReturnType<typeof getPublishedGeneralImages>>[number];
-type ReadCover=((id:string)=>Promise<Cover|undefined>) & {marketId:string;peek:(id:string)=>Cover|undefined;gallery:(id:string)=>Promise<Cover[]>};
+type ReadCover=((id:string)=>Promise<Cover|undefined>) & {marketId:string;peek:(id:string)=>Cover|undefined;previews:(id:string)=>Promise<Cover[]>;peekPreviews:(id:string)=>Cover[]|undefined;gallery:(id:string)=>Promise<Cover[]>};
 const CoverContext=createContext<ReadCover|undefined>(undefined);
 function coverReader(marketId:string,ownerId:string):ReadCover{
  const previews=getGeneralPreviewMediaReader(ownerId,marketId);
@@ -26,7 +26,7 @@ function coverReader(marketId:string,ownerId:string):ReadCover{
   }).finally(()=>galleryPending.delete(id));
   galleryPending.set(id,task);return task;
  };
- return Object.assign(read,{marketId,peek,gallery});
+ return Object.assign(read,{marketId,peek,previews:(id:string)=>previews.read(id),peekPreviews:(id:string)=>previews.peek(id),gallery});
 }
 
 export function GeneralCoverMedia({marketId,ownerId,children}:{marketId:string;ownerId:string;children:ReactNode}){
@@ -51,4 +51,19 @@ export function useGeneralGalleryReader(marketId:string){
  const context=useContext(CoverContext);
  const read=context?.marketId===marketId?context:undefined;
  return useMemo(()=>read?.gallery??((id:string)=>getPublishedGeneralImages(marketId,id)),[read,marketId]);
+}
+
+/** The same account/market-scoped batch as cover images, at most two photos.
+ * Full galleries are requested only when a shopper interacts with the card. */
+export function useGeneralPreviewPhotos(marketId:string,id:string){
+ const context=useContext(CoverContext);
+ const read=context?.marketId===marketId?context:undefined;
+ const [entry,setEntry]=useState<{id:string;marketId:string;read:typeof read;photos:Cover[]}>();
+ useEffect(()=>{
+  let active=true;
+  const request=read?read.previews(id):getPublishedGeneralImages(marketId,id,true);
+  request.then(photos=>{if(active)setEntry({id,marketId,read,photos:photos.filter(photo=>!!photo.url)});}).catch(()=>{});
+  return()=>{active=false;};
+ },[id,marketId,read]);
+ return read?.peekPreviews(id)??(entry?.id===id&&entry.marketId===marketId&&entry.read===read?entry.photos:[]);
 }

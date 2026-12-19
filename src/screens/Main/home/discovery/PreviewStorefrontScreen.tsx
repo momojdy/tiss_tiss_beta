@@ -128,8 +128,8 @@ function ShopMark({name, compact = false}: {name: string; compact?: boolean}) {
 }
 export function useShoppingStorefrontTheme(){return useTheme();}
 
-export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQuick,quickUnavailable=false}:{
- id:string;title:string;price:string;merch:string;photo:React.ReactNode;isNew:boolean;onOpen:()=>void;onQuick:()=>void;quickUnavailable?:boolean;
+export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQuick,quickUnavailable=false,liveDetails,publishedLabel}:{
+ id:string;title:string;price:string;merch:string;photo:React.ReactNode;isNew:boolean;onOpen:()=>void;onQuick:()=>void;quickUnavailable?:boolean;liveDetails?:React.ReactNode;publishedLabel?:string;
 }){
  const {styles:s,colors}=useTheme();
  return <View style={[s.product,s.gridProduct]}>
@@ -137,12 +137,13 @@ export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQ
    onPress={onOpen} style={({pressed})=>[s.productMain,s.gridMain,s.arrivalProductMain,pressed&&{opacity:.74}]}>
    <View style={[s.photo,s.gridPhoto]}>
     {photo}
-    {isNew?<View style={s.photoLabel}><Text style={s.photoLabelText}>NEW</Text></View>:null}
+    {isNew?<View style={[s.photoLabel,!!liveDetails&&{backgroundColor:'#29232AB8'}]}><Text style={[s.photoLabelText,!!liveDetails&&{fontWeight:'400'}]}>{publishedLabel??'NEW'}</Text></View>:null}
    </View>
    <View style={[s.gridCopy,s.arrivalProductCopy]}>
-    <Text numberOfLines={1} style={s.productTitle}>{title}</Text>
+    <Text numberOfLines={liveDetails?2:1} style={[s.productTitle,!!liveDetails&&{fontWeight:'400'}]}>{title}</Text>
     <Text numberOfLines={1} style={s.merch}>{merch}</Text>
-    <View style={[s.priceArea,s.arrivalPriceArea]}><View style={s.priceLine}><Text style={s.price}>{price}</Text></View></View>
+    <View style={[s.priceArea,s.arrivalPriceArea]}><View style={s.priceLine}><Text style={[s.price,!!liveDetails&&{fontWeight:'400',fontSize:14}]}>{price}</Text></View></View>
+    {liveDetails}
    </View>
   </Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel={quickUnavailable?'View availability for '+title:'Choose options for '+title}

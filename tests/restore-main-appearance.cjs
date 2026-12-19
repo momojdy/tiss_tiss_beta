@@ -50,7 +50,9 @@ const generalFavsLive=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/W
 const reconciledSearchFavs=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_FAVS_RECONCILED.json'),'utf8'));
 const recentSearchGrid=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_RECENT_GRID.json'),'utf8'));
 const committedLiveIntegration=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
+const liveArrivalMetadata=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ARRIVAL_METADATA.json'),'utf8'));
 function restoreSearchRecentGrid(file,source){
+ source=reverseEdits(file,source,liveArrivalMetadata.files[file],'Owner-authorized live arrivals metadata');
  source=reverseEdits(file,source,recentSearchGrid.files[file],'Owner-authorized New arrivals grid');
  return reverseEdits(file,source,committedLiveIntegration.files[file],'Pre-existing committed General live integration');
 }

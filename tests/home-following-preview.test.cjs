@@ -44,7 +44,7 @@ test('preceding independently committed General live integration restores exact 
   const current=fs.readFileSync(path.join(root,file),'utf8');
   assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.before);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Pre-existing committed General live integration/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata/);
  }
 });
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));

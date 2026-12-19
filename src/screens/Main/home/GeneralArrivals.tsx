@@ -1,7 +1,10 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,View} from 'react-native';
+import {ActivityIndicator,Text,View} from 'react-native';
 import {generalMoney,readGeneralArrivals,type GeneralProduct,type GeneralArrivalsPage} from '../../../lib/generalCommerce';
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
+import {generalCardFacts,generalCardTitle} from '../../../lib/generalCardFacts';
+import {displayedComparison} from '../../../lib/marketSearch';
+import {searchArrivalDate} from './MarketSearchPresentation';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {PreviewEmpty,PreviewImage} from './discovery/PreviewPrimitives';
 import {ShoppingArrivalCard,ShoppingArrivalsLayout,useShoppingStorefrontTheme} from './discovery/PreviewStorefrontScreen';
@@ -12,6 +15,16 @@ import {useGeneralCover} from './GeneralCoverMedia';
 function ArrivalPhoto({market,id}:{market:string;id:string}){
  const url=useGeneralCover(market,id)?.url;
  return url?<PreviewImage style={{width:'100%',height:'100%'}} contentFit="cover" source={{uri:url}} showSkeleton/>:null;
+}
+
+function ArrivalFacts({product}:{product:GeneralProduct}){
+ const {colors}=useShoppingStorefrontTheme(),facts=generalCardFacts(product);
+ const saving=Math.max(0,displayedComparison(product)-product.price_minor);
+ return <View style={{gap:2}}>
+  {saving>0?<Text style={{fontSize:10,fontWeight:'400',color:colors.accent}}>Save {generalMoney(saving,product.currency)}</Text>:null}
+  <Text style={{fontSize:10,fontWeight:'400',color:colors.muted}}>{facts.inStock?'In stock':'Out of stock'}{facts.availableOptions>1?' · '+facts.availableOptions+' options':''}</Text>
+  {facts.optionLabels.length>0?<Text numberOfLines={1} style={{fontSize:10,fontWeight:'400',color:colors.muted}}>{(facts.colors.length?facts.colors:facts.optionLabels).join(' · ')}</Text>:null}
+ </View>;
 }
 
 export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick}:{marketId:string;active:boolean;onBack:()=>void;onCart:()=>void;onSaved?:()=>void;onProduct:(product:GeneralProduct,items:GeneralProduct[])=>void;onQuick:(product:GeneralProduct)=>void}){
@@ -59,7 +72,8 @@ export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick
   onScroll={event=>{if(active&&more&&!failure&&nearShoppingEnd(event.nativeEvent))void load(selected,true);}}
   content={<>
    {rows.length?<View style={styles.grid}>{rows.map(product=><ShoppingArrivalCard key={product.id} id={product.id}
-    title={product.title} price={generalMoney(product.price_minor,product.currency)} merch="New arrival"
+    title={generalCardTitle(product)} price={generalMoney(product.price_minor,product.currency)} merch={product.merchant_name}
+    publishedLabel={searchArrivalDate(product)} liveDetails={<ArrivalFacts product={product}/>}
     isNew={isGeneralJustIn(product)} photo={<ArrivalPhoto id={product.id} market={marketId}/>}
     onOpen={()=>onProduct(product,rows)} onQuick={()=>onQuick(product)} quickUnavailable={!product.skus.some(sku=>sku.available)}/>)}</View>:null}
    {loading?<ActivityIndicator color={colors.accent}/>:failure?
