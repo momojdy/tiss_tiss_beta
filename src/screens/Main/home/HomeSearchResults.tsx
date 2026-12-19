@@ -28,6 +28,7 @@ export type SearchResultsPreferences={kind:SearchKind|undefined;tab?:MarketSearc
 type Props={onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const defaultList=(mode:MarketSearchTab)=>mode==='browse'||mode==='recent'||mode==='content';
+const defaultTabFilters=(mode:MarketSearchTab):MarketSearchFilters=>({...DEFAULT_MARKET_FILTERS,recent:mode==='recent',sort:mode==='recent'?'newest':'relevance'});
 const modes:MarketSearchTab[]=['all','deals','products','browse','shops','recent','content'];
 
 export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart,onMenuOrders,preferences,onPreferencesChange,owner,onPhoto,onSearch,registerBack,onGuideChange,guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral,onOpenGeneralShop}:Props){
@@ -184,7 +185,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   const serviceLoading=serviceEnabled&&state==='loading';
   const noMatches=!generalLoading&&!serviceLoading&&!showGeneral&&!showServices&&!showStays;
   const [alternatives,setAlternatives]=useState<{key:string;rows:GeneralProduct[];metadata:SearchMetadata}>();
-  const hasChangedFilters=filters.sort!=='relevance'||!!filters.color||!!filters.category||!!filters.stock||!!filters.deals||!!filters.currency||Object.keys(filters.attributes??{}).length>0||(filters.recent&&tab!=='recent');
+  const hasChangedFilters=filters.sort!==defaultTabFilters(tab).sort||!!filters.color||!!filters.category||!!filters.stock||!!filters.deals||!!filters.currency||filters.minPrice!==undefined||filters.maxPrice!==undefined||Object.keys(filters.attributes??{}).length>0||(filters.recent&&tab!=='recent');
   const emptyCatalogue=noMatches&&!!generalResult&&!generalResult.error&&!offline&&!!marketId;
   useEffect(()=>{
     if(!emptyCatalogue||!hasChangedFilters||!marketId||tab==='shops'||tab==='content')return;
@@ -206,8 +207,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
   const chooseMode=(nextTab:MarketSearchTab)=>{
     if(nextTab===tab)return;
     const value=nextTab==='all'?undefined:nextTab==='shops'?'merchant':'product';
-    const recent=nextTab==='recent';
-    const next={...DEFAULT_MARKET_FILTERS,recent,sort:recent?'newest' as const:'relevance' as const};
+    const next=defaultTabFilters(nextTab);
     layouts.current[tab]=list;
     const nextList=layouts.current[nextTab]??defaultList(nextTab);
     setFilterPanel(undefined);setTab(nextTab);setKind(value);setFilters(next);setList(nextList);savePreferences({kind:value,tab:nextTab,filters:next,list:nextList});
@@ -262,7 +262,7 @@ export function HomeSearchResults({onMenuHome,onMenuMessages,onMenuMe,onMenuCart
         <View style={{paddingHorizontal:7,paddingTop:6}}>
 
         {generalLoading&&marketId&&!offline?<SearchResultsLoading dark={dark} label={g.loading} tab={tab} list={list}/>:!showGeneral&&serviceLoading&&marketId&&!offline?<ActivityIndicator color={tint} size="small" style={{padding:12}}/>:null}
-        {emptyCatalogue?<SearchEmptyState {...{dark,words,tab,height}} filtered={hasChangedFilters} onRetry={hasChangedFilters?()=>updateFilters(DEFAULT_MARKET_FILTERS):retry}/>:message?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}
+        {emptyCatalogue?<SearchEmptyState {...{dark,words,tab,height}} filtered={hasChangedFilters} onRetry={hasChangedFilters?()=>updateFilters(defaultTabFilters(tab)):retry}/>:message?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}
         {marketId&&emptyCatalogue&&hasChangedFilters&&alternatives?.key===key&&alternatives.rows.length?<View style={{gap:8}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:dark?MAIN_DARK.muted:'#786F79',textAlign:'center'}}>{words.alternatives}</Text><SearchProductResults products={alternatives.rows} metadata={alternatives.metadata} marketId={marketId} dark={dark} words={words} list={list} shops={false} onProduct={openProduct} onShop={onOpenGeneralShop}/></View>:null}
         {marketId&&showGeneral?<SearchProductResults products={generalResult.rows} marketId={marketId} dark={dark} words={words} list={list} tab={tab} content={generalResult.content} metadata={generalResult.metadata} shops={kind==='merchant'} shopExamples={shopExamples?.key===key?shopExamples.rows:undefined} onProduct={openProduct} onShop={onOpenGeneralShop}/>:null}
         {generalPaging===key?<ActivityIndicator color={tint}/>:null}

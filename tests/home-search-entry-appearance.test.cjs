@@ -193,7 +193,7 @@ test('tab layouts and the recent empty state are intentionally separate',()=>{
  const cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
  assert.match(cards,/all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86/);
  for(const part of ['CommerceResultCard','BrowseResultCard','ContentResultCard','search-shop-preview-strip','search-shop-metadata','SearchEmptyState'])assert.ok(cards.includes(part));
- assert.match(results,/recent,sort:recent\?'newest'/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='browse'\|\|mode==='recent'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+ assert.match(results,/recent:mode==='recent',sort:mode==='recent'\?'newest'/);assert.match(results,/filters.sort!==defaultTabFilters\(tab\).sort/);assert.match(results,/updateFilters\(defaultTabFilters\(tab\)\)/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='browse'\|\|mode==='recent'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
 });
 
 test('v5 applies price and variant filters before pagination with the same visible catalogue and currency',()=>{
