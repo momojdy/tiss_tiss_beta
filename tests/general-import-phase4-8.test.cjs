@@ -44,7 +44,8 @@ test('General production cart and merchant workspace are gated and use canonical
 test('Published General products replace the neutral For you mosaic with the two-column shopping grid',()=>{
  const feed=read('src/screens/Main/home/HomeFeed.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx');
  assert.match(feed,/if \(catalogue\) \{\s*return <HomeStateSurface[^>]+state="ready"[^>]+>\{catalogue\}\{children\}\{additionalResults\}/);
- assert.match(shop,/renderFeed\(showFeed&&products.length>0\?<\>[\s\S]*?<GeneralProductGrid products=\{products\}/);
+ assert.match(shop,/renderFeed\(showFeed&&visibleProducts.length>0\?<\>[\s\S]*?<GeneralProductGrid products=\{visibleProducts\}/);
+ assert.match(shop,/showFeed&&products.length>0&&recommendation.ready/);
  assert.match(shop,/columns\[index%2\]/);
  assert.match(shop,/useGeneralCover\(marketId,product\.id\)/);
  assert.match(read('supabase/functions/wantiss-general-media/index.ts'),/!isReview&&input.cover_only===true\?data.slice\(0,1\):data/);
