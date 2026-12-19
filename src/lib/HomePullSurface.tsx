@@ -1,5 +1,8 @@
 import React,{useCallback,useLayoutEffect,useMemo,useRef,type ReactElement,type ReactNode,type MutableRefObject} from 'react';
 import {Image,Text,View,StyleSheet} from 'react-native';
+import {Feather} from '@expo/vector-icons';
+import {LinearGradient} from 'expo-linear-gradient';
+import Svg,{Path} from 'react-native-svg';
 import {Gesture,GestureDetector} from 'react-native-gesture-handler';
 import Animated,{cancelAnimation,useAnimatedStyle,useSharedValue,withSpring,type SharedValue} from 'react-native-reanimated';
 import {scheduleOnRN} from 'react-native-worklets';
@@ -8,7 +11,8 @@ import {useReducedMotion} from '../shared/featurePalette/UnreadDot';
 import {MAIN_DARK} from '../shared/appearance/mainStyles';
 import {useMainAppearance} from '../shared/appearance/useAppearance';
 import {useWantissLanguage} from './wantissLanguage';
-import {directoryCopy} from './homeDirectoryModel';
+import {directoryCopy,directoryPullHint} from './homeDirectoryModel';
+import {HOME_PULL_COLORS,HOME_PULL_CURVE_DEPTH,homePullPanelGeometry} from './homePullPresentation';
 import {F_INTER} from '../screens/Main/home/homeConstants';
 
 export type HomePullMotion={reveal:SharedValue<number>;phase:SharedValue<HomePullStage>;limit:SharedValue<number>};
@@ -90,26 +94,32 @@ export function HomePullSurface({children,overlay,pull,offsetRef,reportOffsetRef
  </View>;
 }
 
-function PullIndicator({motion,curtain=false}:{motion:HomePullMotion;curtain?:boolean}){
- const {dark}=useMainAppearance(),{locale}=useWantissLanguage(),copy=directoryCopy(locale);
- const {phase}=motion;
- const pull=useAnimatedStyle(()=>({opacity:phase.get()==='pulling'?1:0}));
+function PullIndicator({motion,curtain=false,full=1,header=0}:{motion:HomePullMotion;curtain?:boolean;full?:number;header?:number}){
+ const {dark}=useMainAppearance(),{locale}=useWantissLanguage(),copy=directoryCopy(locale),hintCopy=directoryPullHint(locale);
+ const {phase,reveal}=motion;
+ const pulling=useAnimatedStyle(()=>({opacity:phase.get()==='pulling'?1:0}));
  const armed=useAnimatedStyle(()=>({opacity:phase.get()==='refreshArmed'?1:0}));
+ const refreshing=useAnimatedStyle(()=>({opacity:phase.get()==='refreshing'?1:0}));
+ const brand=useAnimatedStyle(()=>({opacity:phase.get()==='pulling'||phase.get()==='refreshArmed'||phase.get()==='refreshing'?1:0}));
  const hint=useAnimatedStyle(()=>({opacity:phase.get()==='hubHint'?1:0}));
  const hub=useAnimatedStyle(()=>({opacity:phase.get()==='hubArmed'?1:0}));
- const refreshing=useAnimatedStyle(()=>({opacity:phase.get()==='refreshing'?1:0}));
- const brand=useAnimatedStyle(()=>({opacity:phase.get()==='hubHint'||phase.get()==='hubArmed'||phase.get()==='opened'?0:1}));
- const visible=useAnimatedStyle(()=>({opacity:phase.get()==='opened'?0:1}));
+ const visible=useAnimatedStyle(()=>({opacity:phase.get()==='opened'||phase.get()==='idle'?0:1,transform:[{translateY:curtain?homePullPanelGeometry(reveal.get(),full,header).indicatorShift:0}]}));
  const ink=curtain?'#fff':dark?MAIN_DARK.ink:'#4B3C49';
- return <Animated.View pointerEvents="none" style={[styles.indicator,visible]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-  <Animated.View style={brand}><Image source={require('../assets/icon.png')} style={{width:28,height:28,borderRadius:7}} resizeMode="contain"/></Animated.View>
-  <View style={{height:20,width:'100%',alignItems:'center',justifyContent:'center'}}>
-   <Animated.Text numberOfLines={1} style={[styles.label,{color:ink},pull]}>{copy.pullRefresh}</Animated.Text>
-<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},armed]}>{copy.releaseRefresh}</Animated.Text>
-<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},hint]}>{copy.pullFurther}</Animated.Text>
-<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},hub]}>{copy.releaseHub}</Animated.Text>
-<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},refreshing]}>{copy.refreshing}</Animated.Text>
-  </View>
+ return <Animated.View pointerEvents="none" style={[styles.indicator,curtain&&styles.curtainIndicator,visible]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+  <Animated.View style={[styles.brand,brand]}>
+   <Image source={require('../assets/wantiss-pull-logo.png')} style={curtain?styles.curtainLogo:styles.inlineLogo} resizeMode="contain"/>
+   <View style={styles.labels}>
+    <Animated.Text style={[styles.label,{color:ink},pulling]}>{copy.pullRefresh}</Animated.Text>
+    <Animated.Text style={[styles.label,{color:ink},armed]}>{copy.releaseRefresh}</Animated.Text>
+    <Animated.Text style={[styles.label,{color:ink},refreshing]}>{copy.refreshing}</Animated.Text>
+   </View>
+  </Animated.View>
+  {curtain?<><Animated.View style={[styles.secondStage,hint]}>
+   <Text style={[styles.hintTitle,{color:ink}]}>{hintCopy}</Text>
+   <View style={styles.hintRow}><Text style={[styles.hintText,{color:ink}]}>{copy.pullFurther}</Text><Feather name="chevrons-down" size={15} color={ink}/></View>
+  </Animated.View><Animated.View style={[styles.secondStage,hub]}>
+   <Feather name="chevrons-down" size={20} color={ink}/><Text style={[styles.hintTitle,{color:ink}]}>{copy.releaseHub}</Text>
+  </Animated.View></>:null}
  </Animated.View>;
 }
 function InlinePullFeedback({motion}:{motion:HomePullMotion}){
@@ -135,20 +145,44 @@ export function HomePullCurtain({motion,open,height,headerHeight,children}:{moti
   prior.current=open;
  },[open,full,header,phase,reveal,reduced]);
  const clip=useAnimatedStyle(()=>{
-  const shown=reveal.get()>0?Math.min(full,header+reveal.get()):0;
+  const {shown}=homePullPanelGeometry(reveal.get(),full,header,reduced);
   return {transform:[{translateY:shown-full}],opacity:shown>0?1:0};
  });
  const counter=useAnimatedStyle(()=>{
-  const shown=reveal.get()>0?Math.min(full,header+reveal.get()):0;
+  const {shown}=homePullPanelGeometry(reveal.get(),full,header,reduced);
   return {transform:[{translateY:full-shown}]};
  });
- const shade=useAnimatedStyle(()=>{
-  const p=phase.get();
-  return {opacity:p==='opened'?0:p==='idle'?.9:p==='hubArmed'?.28:p==='hubHint'?.64:.91};
+ const preview=useAnimatedStyle(()=>{
+  const {previewScale,previewOpacity,previewShift}=homePullPanelGeometry(reveal.get(),full,header,reduced);
+  return {opacity:previewOpacity,transform:[{translateY:previewShift},{scale:previewScale}]};
  });
- return <Animated.View pointerEvents={open?'auto':'none'} accessibilityElementsHidden={!open} importantForAccessibility={open?'auto':'no-hide-descendants'} style={[{position:'absolute',top:0,left:0,right:0,height:full,zIndex:100,elevation:24,overflow:'hidden',backgroundColor:dark?MAIN_DARK.background:'#fff'},clip]}>
-  <Animated.View style={[{height:full},counter]}>{children}<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:'#392539'},shade]}/></Animated.View>
-  <PullIndicator motion={motion} curtain/>
+ const curve=useAnimatedStyle(()=>{
+  const {depth}=homePullPanelGeometry(reveal.get(),full,header,reduced);
+  return {opacity:depth>0?1:0,transform:[{translateY:(HOME_PULL_CURVE_DEPTH-depth)/2},{scaleY:depth/HOME_PULL_CURVE_DEPTH}]};
+ });
+ return <Animated.View pointerEvents={open?'auto':'none'} accessibilityElementsHidden={!open} importantForAccessibility={open?'auto':'no-hide-descendants'} style={[{position:'absolute',top:0,left:0,right:0,height:full,zIndex:100,overflow:'hidden'},clip]}>
+  <Animated.View style={[{height:full},counter]}>
+   <LinearGradient colors={HOME_PULL_COLORS} start={{x:0,y:0}} end={{x:1,y:0}} style={StyleSheet.absoluteFill}/>
+   <Animated.View style={[StyleSheet.absoluteFill,preview]}>{children}</Animated.View>
+  </Animated.View>
+  <Animated.View pointerEvents="none" style={[styles.curve,curve]}>
+   <Svg width="100%" height={HOME_PULL_CURVE_DEPTH} viewBox="0 0 375 18" preserveAspectRatio="none">
+    <Path d="M0 0 Q187.5 36 375 0 V18 H0 Z" fill={dark?MAIN_DARK.background:'#fff'}/>
+   </Svg>
+  </Animated.View>
+  <PullIndicator motion={motion} curtain full={full} header={header}/>
  </Animated.View>;
 }
-const styles=StyleSheet.create({indicator:{position:'absolute',bottom:6,left:0,right:0,height:54,justifyContent:'flex-end',alignItems:'center',gap:2},label:{position:'absolute',left:8,right:8,textAlign:'center',fontSize:12,fontFamily:F_INTER,fontWeight:'400'}});
+const styles=StyleSheet.create({
+ indicator:{position:'absolute',bottom:3,left:0,right:0,height:53,alignItems:'center',justifyContent:'center'},
+ curtainIndicator:{height:66,bottom:0},
+ brand:{width:'100%',height:'100%',alignItems:'center',justifyContent:'flex-end',gap:4},
+ curtainLogo:{width:42,height:30},inlineLogo:{width:30,height:22},
+ labels:{height:22,width:'100%',justifyContent:'center'},
+ label:{position:'absolute',left:12,right:12,textAlign:'center',fontSize:12,fontFamily:F_INTER,fontWeight:'400'},
+ secondStage:{...StyleSheet.absoluteFill,alignItems:'center',justifyContent:'center',paddingHorizontal:16,gap:5},
+ hintTitle:{fontSize:13,fontFamily:F_INTER,fontWeight:'400',textAlign:'center'},
+ hintText:{fontSize:12,fontFamily:F_INTER,fontWeight:'400',textAlign:'center',flexShrink:1},
+ hintRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},
+ curve:{position:'absolute',bottom:0,left:0,right:0,height:HOME_PULL_CURVE_DEPTH},
+});

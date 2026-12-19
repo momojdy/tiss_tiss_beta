@@ -62,7 +62,10 @@ const correctedPullRefresh=JSON.parse(fs.readFileSync(path.join(root,'docs/homep
 const shopperContinuity=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SHOPPER_CONTINUITY.json'),'utf8'));
 const generalLocalization=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_GENERAL_LOCALIZATION.json'),'utf8'));
 function restoreLocalization(file,source){return reverseEdits(file,source,generalLocalization.files[file],'Owner-authorized General localization');}
-function restoreCorrectedPullRefresh(file,source){source=restoreLocalization(file,source);source=reverseEdits(file,source,shopperContinuity.files[file],'Owner-authorized shopper functional continuity');return reverseEdits(file,source,correctedPullRefresh.files[file],'Owner-authorized pull refresh correction');}
+const pullPresentation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_PRESENTATION_FIX.json'),'utf8'));
+function restorePullPresentation(file,source){return reverseEdits(file,source,pullPresentation.files[file],'Owner-authorized pull presentation correction');}
+function restoreBeforePullRefresh(file,source){source=restorePullPresentation(file,source);source=restoreLocalization(file,source);return reverseEdits(file,source,shopperContinuity.files[file],'Owner-authorized shopper functional continuity');}
+function restoreCorrectedPullRefresh(file,source){return reverseEdits(file,restoreBeforePullRefresh(file,source),correctedPullRefresh.files[file],'Owner-authorized pull refresh correction');}
 function restoreChannelHubNavigation(file,source){
  source=restoreCorrectedPullRefresh(file,source);
  source=reverseEdits(file,source,footprintFeatureChannels.files[file],'Owner-authorized Footprints feature Channels navigation');
@@ -174,4 +177,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restorePullPresentation,restoreBeforePullRefresh,restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

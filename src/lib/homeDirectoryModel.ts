@@ -33,3 +33,13 @@ const localized:Record<WantissLocale,Copy>={
  'zh-Hans':{hub:'频道',all:'全部频道',recent:'最近使用',emptyRecent:'打开过的频道将在此显示。',my:'我的频道',emptyPins:'添加频道以便快速访问。',add:'添加频道',remove:'从我的频道移除',pin:'添加到我的频道',up:'向前移动',down:'向后移动',manage:'管理频道',done:'完成',home:'返回首页',back:'返回',menu:'打开快捷菜单',search:'搜索频道',empty:'暂无可用频道',retry:'重试',loading:'正在加载频道…',unavailable:'无法加载频道',shopping:'购物',services:'旅行和服务',community:'社区和生活',discover:'发现',logistics:'集运',mobility:'出行',travel:'旅行及住宿',everyday:'日常服务',entertainment:'娱乐和活动',lifestyle:'生活方式',pullRefresh:'下拉刷新',releaseRefresh:'松开刷新',pullFurther:'继续下拉查看频道',releaseHub:'松开打开频道',refreshing:'正在刷新…',refreshFailed:'刷新失败，请重试。',offline:'请联网后打开频道。',clear:'清除搜索'},
 };
 export const directoryCopy=(locale:WantissLocale)=>localized[locale]??en;
+
+const pullHints:Record<WantissLocale,string>={en:'Your channels are one pull away',fr:'Vos canaux à portée de geste',ht:'Chanèl ou yo toupre',es:'Tus canales a un gesto de distancia','zh-Hans':'常用频道随手可达'};
+export const directoryPullHint=(locale:WantissLocale)=>pullHints[locale]??pullHints.en;
+
+const quickAccess:Record<WantissLocale,string>={en:'Quick access',fr:'Accès rapide',ht:'Aksè rapid',es:'Acceso rápido','zh-Hans':'快捷访问'};
+export const directoryQuickAccess=(locale:WantissLocale)=>quickAccess[locale]??quickAccess.en;
+export function directoryShortcuts(recent:readonly ChannelFeature[],suggested:readonly ChannelFeature[]){
+ const usesHistory=recent.length>=5;
+ return {usesHistory,features:[...new Set(usesHistory?recent:[...recent,...suggested])].slice(0,10)};
+}

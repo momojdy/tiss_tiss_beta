@@ -34,6 +34,16 @@ test('recents are deduplicated, bounded and stable; locale strings provided for 
  assert.equal(model.recordDirectoryRecent(Array.from({length:20},(_,i)=>'x'+i),'goodies').length,10);
  for(const locale of ['en','fr','ht','es','zh-Hans'])for(const label of Object.values(model.directoryCopy(locale)))assert.ok(typeof label==='string'&&label.trim());
 });
+test('quick access fills sparse history only with real eligible channels and never labels suggestions as recents',()=>{
+ const suggested=['goodies','woulib','services','konsoliss','stayz','flyz'];
+ assert.deepEqual(model.directoryShortcuts(['goodies'],suggested),{usesHistory:false,features:suggested});
+ assert.deepEqual(model.directoryShortcuts(suggested,suggested),{usesHistory:true,features:suggested});
+ assert.deepEqual(model.directoryShortcuts([],[]),{usesHistory:false,features:[]});
+ for(const locale of ['en','fr','ht','es','zh-Hans']){
+  assert.ok(model.directoryQuickAccess(locale).trim());
+  assert.ok(model.directoryPullHint(locale).trim());
+ }
+});
 test('integration keeps locked components and routes nested Back and existing gates only',()=>{
  const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),layer=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeDirectoryLayer.tsx'),'utf8'),scroll=fs.readFileSync(path.join(root,'src/lib/HomePullSurface.tsx'),'utf8'),preferences=fs.readFileSync(path.join(root,'src/lib/useHomeDirectoryPreferences.ts'),'utf8'),read=fs.readFileSync(path.join(root,'src/lib/useHomeDirectoryRegistry.ts'),'utf8');
  assert.match(home,/channel==='forYou'\?\{enabled:/);

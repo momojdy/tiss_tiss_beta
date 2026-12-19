@@ -5,7 +5,7 @@ import {Feather} from '@expo/vector-icons';
 import {HomeCategoryIcon} from '../../../lib/HomeCategoryIcon';
 import {CATEGORY_BRANDS} from '../../../lib/homeCarouselContract';
 import {homeCategorySlug} from '../../../lib/wantissHomeContent';
-import {activeDirectorySection,directoryCopy,directorySections,featureLabel,type DirectoryGroupId,type DirectorySectionId} from '../../../lib/homeDirectoryModel';
+import {activeDirectorySection,directoryCopy,directoryQuickAccess,directorySections,directoryShortcuts,featureLabel,type DirectoryGroupId,type DirectorySectionId} from '../../../lib/homeDirectoryModel';
 import type {ChannelFeature} from '../../../lib/homeChannelContract';
 import type {useHomeDirectoryRegistry} from '../../../lib/useHomeDirectoryRegistry';
 import type {useHomeDirectoryPreferences} from '../../../lib/useHomeDirectoryPreferences';
@@ -34,7 +34,7 @@ export function HomeDirectoryLayer({visible,registry,offline,available,preferenc
  const allowed=new Set(groups.flatMap(group=>group.features));
  const recent=preferences.value.recent.filter(id=>allowed.has(id)),pinned=preferences.value.pinned.filter(id=>allowed.has(id));
  const suggested=groups.flatMap(group=>group.features).slice(0,10);
- const shortcuts=recent.length?recent:suggested;
+ const shortcuts=directoryShortcuts(recent,suggested);
  const [screen,setScreen]=useState<'hub'|'directory'>('hub'),[visited,setVisited]=useState(false),[menu,setMenu]=useState(false),[managing,setManaging]=useState(false),[query,setQuery]=useState('');
  const input=useRef<TextInput>(null);
  const {copy:homeCopy}=useHome();
@@ -84,8 +84,8 @@ export function HomeDirectoryLayer({visible,registry,offline,available,preferenc
     {header(copy.hub)}
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:16}}>
      {search(true)}
-     {heading(recent.length?copy.recent:copy.discover,{label:copy.all,press:()=>openDirectory()})}
-     {status??(shortcuts.length?<View style={styles.grid}>{shortcuts.map(feature=><View key={feature} style={{width:'20%'}}>{tile(feature)}</View>)}</View>:<Text style={[styles.note,{color:c.muted}]}>{copy.empty}</Text>)}
+     {heading(shortcuts.usesHistory?copy.recent:directoryQuickAccess(locale),{label:copy.all,press:()=>openDirectory()})}
+     {status??(shortcuts.features.length?<View style={styles.grid}>{shortcuts.features.map(feature=><View key={feature} style={{width:'20%'}}>{tile(feature)}</View>)}</View>:<Text style={[styles.note,{color:c.muted}]}>{copy.empty}</Text>)}
      {heading(copy.my,{label:copy.manage,press:()=>openDirectory(true)})}
      <View style={[styles.grid,{marginHorizontal:14,paddingVertical:8,backgroundColor:c.soft,borderRadius:8}]}>{pinned.map((feature,index)=><View key={feature} style={{width:'25%'}}><DirectoryTile feature={feature} c={c} disabled={launching} editing={false} onPress={()=>launch(feature)}/><View style={{flexDirection:'row',justifyContent:'center'}}>
        {index>0?<Pressable accessibilityRole="button" accessibilityLabel={copy.up+' '+featureLabel(feature)} onPress={()=>preferences.move(feature,-1)} style={styles.smallHit}><Feather name="chevron-left" size={16} color={c.muted}/></Pressable>:null}

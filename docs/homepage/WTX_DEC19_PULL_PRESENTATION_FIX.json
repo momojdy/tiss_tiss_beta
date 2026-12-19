@@ -1,0 +1,98 @@
+{
+  "baseline": "52e0bd5f3f3fb11a2e2479cdc7798cae51f5c103",
+  "files": {
+    "src/lib/HomePullSurface.tsx": {
+      "before": "97b5bd6f5a6fdada13c03c729edd771e6145b2c9",
+      "after": "11c418d178e5642afc0cab1e396c843a1371900d",
+      "reverseEdits": [
+        [
+          184,
+          140,
+          ""
+        ],
+        [
+          956,
+          171,
+          "import {directoryCopy} from './homeDirectoryModel';\n"
+        ],
+        [
+          6146,
+          368,
+          "function PullIndicator({motion,curtain=false}:{motion:HomePullMotion;curtain?:boolean}){\n const {dark}=useMainAppearance(),{locale}=useWantissLanguage(),copy=directoryCopy(locale);\n const {phase}=motion;\n const pull=useAnimatedStyle(()=>({opacity:phase.get()==='pulling'?1:0}));\n"
+        ],
+        [
+          6595,
+          218,
+          ""
+        ],
+        [
+          6963,
+          197,
+          " const refreshing=useAnimatedStyle(()=>({opacity:phase.get()==='refreshing'?1:0}));\n const brand=useAnimatedStyle(()=>({opacity:phase.get()==='hubHint'||phase.get()==='hubArmed'||phase.get()==='opened'?0:1}));\n const visible=useAnimatedStyle(()=>({opacity:phase.get()==='opened'?0:1}));\n"
+        ],
+        [
+          7216,
+          1242,
+          " return <Animated.View pointerEvents=\"none\" style={[styles.indicator,visible]} accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\">\n  <Animated.View style={brand}><Image source={require('../assets/icon.png')} style={{width:28,height:28,borderRadius:7}} resizeMode=\"contain\"/></Animated.View>\n  <View style={{height:20,width:'100%',alignItems:'center',justifyContent:'center'}}>\n   <Animated.Text numberOfLines={1} style={[styles.label,{color:ink},pull]}>{copy.pullRefresh}</Animated.Text>\n<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},armed]}>{copy.releaseRefresh}</Animated.Text>\n<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},hint]}>{copy.pullFurther}</Animated.Text>\n<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},hub]}>{copy.releaseHub}</Animated.Text>\n<Animated.Text numberOfLines={1} style={[styles.label,{color:ink},refreshing]}>{copy.refreshing}</Animated.Text>\n  </View>\n"
+        ],
+        [
+          10022,
+          73,
+          "  const shown=reveal.get()>0?Math.min(full,header+reveal.get()):0;\n"
+        ],
+        [
+          10206,
+          73,
+          "  const shown=reveal.get()>0?Math.min(full,header+reveal.get()):0;\n"
+        ],
+        [
+          10332,
+          240,
+          " const shade=useAnimatedStyle(()=>{\n  const p=phase.get();\n  return {opacity:p==='opened'?0:p==='idle'?.9:p==='hubArmed'?.28:p==='hubHint'?.64:.91};\n"
+        ],
+        [
+          10577,
+          1120,
+          " return <Animated.View pointerEvents={open?'auto':'none'} accessibilityElementsHidden={!open} importantForAccessibility={open?'auto':'no-hide-descendants'} style={[{position:'absolute',top:0,left:0,right:0,height:full,zIndex:100,elevation:24,overflow:'hidden',backgroundColor:dark?MAIN_DARK.background:'#fff'},clip]}>\n  <Animated.View style={[{height:full},counter]}>{children}<Animated.View pointerEvents=\"none\" style={[StyleSheet.absoluteFill,{backgroundColor:'#392539'},shade]}/></Animated.View>\n  <PullIndicator motion={motion} curtain/>\n"
+        ],
+        [
+          11718,
+          970,
+          "const styles=StyleSheet.create({indicator:{position:'absolute',bottom:6,left:0,right:0,height:54,justifyContent:'flex-end',alignItems:'center',gap:2},label:{position:'absolute',left:8,right:8,textAlign:'center',fontSize:12,fontFamily:F_INTER,fontWeight:'400'}});\n"
+        ]
+      ]
+    },
+    "src/lib/homeDirectoryModel.ts": {
+      "before": "a4927f34b43701d72d0ec374c0f8f4cc3268551d",
+      "after": "4e1f9274d6579bc9bfd3beffbec912082857af83",
+      "reverseEdits": [
+        [
+          8128,
+          806,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeDirectoryLayer.tsx": {
+      "before": "8c2752aef18a9a79ef0de449e02068b2e74e5bc7",
+      "after": "d475a990948724c9971bd86b2600a10fb7c3e4f3",
+      "reverseEdits": [
+        [
+          534,
+          203,
+          "import {activeDirectorySection,directoryCopy,directorySections,featureLabel,type DirectoryGroupId,type DirectorySectionId} from '../../../lib/homeDirectoryModel';\n"
+        ],
+        [
+          3216,
+          55,
+          " const shortcuts=recent.length?recent:suggested;\n"
+        ],
+        [
+          9321,
+          362,
+          "     {heading(recent.length?copy.recent:copy.discover,{label:copy.all,press:()=>openDirectory()})}\n     {status??(shortcuts.length?<View style={styles.grid}>{shortcuts.map(feature=><View key={feature} style={{width:'20%'}}>{tile(feature)}</View>)}</View>:<Text style={[styles.note,{color:c.muted}]}>{copy.empty}</Text>)}\n"
+        ]
+      ]
+    }
+  }
+}

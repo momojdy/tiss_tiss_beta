@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+**19 December 2026 — two-stage pull presentation correction.** Home shows distinguishable short refresh and deeper channel-discovery feedback with the real local Wantiss logo, a compact eligible-channel preview and a curved join; Favs remains refresh-only and uses the same real logo. The resting homepage and backend remain untouched. 54 focused tests passed on the integrated main; 759/770 broader checks passed (11 failures reproduced before this correction). The native-device visual and gesture check is outstanding. [Implementation and limitations](docs/homepage/PULL_PRESENTATION_FIX_20261219.md).
+
 ## Personal Android APK and automatic preview updates
 
 The `preview` EAS profile builds an internal Android release APK with its own JS bundle. It runs without Expo Go, Metro or Uppcoder. It uses the customer package, production feature settings and **live Supabase data**. Treat orders and payments as real. No store submission, backend migration, signing change or homepage edit is part of this workflow.
