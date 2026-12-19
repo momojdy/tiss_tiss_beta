@@ -48,6 +48,7 @@ const generalShoppingPolish=JSON.parse(fs.readFileSync(path.join(root,'docs/home
 const homeSearchEntry=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_HOME_SEARCH_ENTRY.json'),'utf8'));
 const generalFavsLive=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_GENERAL_FAVS_LIVE.json'),'utf8'));
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,homeSearchEntry.verifiedFilterFlow?.[file],'Authorized search toolbar, result tabs and catalogue filters');
  source=reverseEdits(file,source,reviewedDecember17.verifiedManagedMembershipAndWardrobe[file],'Verified membership and wardrobe presentation copy');
  source=reverseEdits(file,source,generalFavsLive.verifiedHostClose[file],'Verified Favs performance host and scoped search return');
  source=reverseEdits(file,source,generalFavsLive.files[file],'Approved live General Favs integration');

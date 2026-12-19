@@ -495,5 +495,88 @@
         ]
       ]
     }
+  },
+  "verifiedFilterFlow": {
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "b14f35131b22f3b181176f98813cf41d5b1bf233",
+      "after": "bee3384cc9ec4eab8794793b9559b5ebfed89956",
+      "reverseEdits": [
+        [
+          1139,
+          303,
+          "import {DEFAULT_MARKET_FILTERS,MARKET_SEARCH_PAGE,readMarketSearch,readMarketSuggestions,readMarketShopExamples,modeForTab,type MarketSearchFilters,type MarketSearchTab,type ShoppingContent,type SearchMetadata,type ShopSearchPreviews} from '../../../lib/marketSearch';\n"
+        ],
+        [
+          1507,
+          192,
+          "import {marketSearchCopy,SearchFilterBar,SearchFilterPanel,SearchProductResults,SearchResultsLoading,SearchEmptyState} from './MarketSearchPresentation';\n"
+        ],
+        [
+          4525,
+          114,
+          "  const [list,setList]=useState(preferences?.list??false),[filterPanel,setFilterPanel]=useState<'all'|'color'|'category'|'sort'>();\n"
+        ],
+        [
+          5629,
+          196,
+          "  const filtered=filters.sort!=='relevance'||!!filters.color||!!filters.category||filters.stock||filters.recent||!!filters.deals;\n"
+        ],
+        [
+          6952,
+          248,
+          "  const [general,setGeneral]=useState<{key:string;rows:GeneralProduct[];categories:string[];colors:string[];content?:ShoppingContent;metadata?:SearchMetadata;nextOffset?:number;error?:boolean}>();\n"
+        ],
+        [
+          8154,
+          282,
+          "      if(active&&!controller.signal.aborted)setGeneral({key,rows:page.products,categories:page.categories,colors:page.colors,content:page.content,metadata:page.metadata,nextOffset:page.has_more?MARKET_SEARCH_PAGE:undefined});\n"
+        ],
+        [
+          15416,
+          336,
+          ""
+        ],
+        [
+          15847,
+          588,
+          ""
+        ],
+        [
+          17359,
+          250,
+          "  const updateFilters=(value:MarketSearchFilters)=>{const next=tab==='recent'?{...value,recent:true}:value;setFilters(next);savePreferences({filters:next});scroll.current?.scrollTo({y:guideHeight.current,animated:false});};\n"
+        ],
+        [
+          17882,
+          139,
+          "    setTab(nextTab);setKind(value);setFilters(next);setList(false);savePreferences({kind:value,tab:nextTab,filters:next,list:false});\n"
+        ],
+        [
+          18400,
+          277,
+          ""
+        ],
+        [
+          20873,
+          550,
+          "      {generalEnabled?<SearchFilterBar {...{filters,dark,words,list}} allowLayout={!guideJourney&&tab!=='shops'&&tab!=='browse'} tab={tab} guide={guideJourney} setFilters={updateFilters} onLayout={()=>{setList(!list);savePreferences({list:!list});}} onSort={()=>setFilterPanel('sort')} onFilter={()=>setFilterPanel('all')} onColor={()=>setFilterPanel('color')} onCategory={()=>setFilterPanel('category')}/>:null}\n"
+        ],
+        [
+          28239,
+          785,
+          "        {emptyCatalogue?<SearchEmptyState {...{dark,words,tab,height}} onRetry={retry}/>:message?<Text accessibilityLiveRegion=\"polite\" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}\n"
+        ],
+        [
+          30703,
+          241,
+          ""
+        ],
+        [
+          31503,
+          265,
+          "      {filterPanel?<SearchFilterPanel initial={filters} dark={dark} words={words} section={filterPanel} colors={generalResult?.colors??[]} categories={generalResult?.categories??[]} recentLabel={g.recent} closeLabel={g.close} onClose={()=>setFilterPanel(undefined)} onApply={value=>{updateFilters(value);setFilterPanel(undefined);}}/>:null}\n"
+        ]
+      ]
+    }
   }
 }
