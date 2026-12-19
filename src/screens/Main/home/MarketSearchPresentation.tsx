@@ -1,10 +1,11 @@
+import {GeneralShoppingLineIcon} from './GeneralShoppingLineIcon';
 import React from 'react';
 import {Pressable,ScrollView,Text,TextInput,View} from 'react-native';
 import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
 import {Image} from 'expo-image';
 import type {GeneralProduct} from '../../../lib/generalCommerce';
 import {generalMoney} from '../../../lib/generalCommerce';
-import {generalCardTitle,generalCardFacts} from '../../../lib/generalCardFacts';
+import {generalCardTitle,generalCardFacts,generalCardEngagement} from '../../../lib/generalCardFacts';
 import type {MarketSearchFilters,MarketSearchSort,MarketSearchTab,ShoppingContent,SearchMetadata,ProductSearchMetadata,ShopSearchPreviews,MarketAttribute,MarketFacets,PriceRange} from '../../../lib/marketSearch';
 import {DEFAULT_MARKET_FILTERS,displayedComparison,MARKET_ATTRIBUTES} from '../../../lib/marketSearch';
 import type {WantissLocale} from '../../../lib/locales';
@@ -40,8 +41,8 @@ export function SearchFilterBar({filters,setFilters,dark,words,list,browseColumn
    </ScrollView>
    {allowLayout&&tab==='browse'&&onBrowseColumns?<View testID="search-browse-layout" style={{flexDirection:'row',alignItems:'center',gap:2}}>
     {([2,3] as const).map(columns=><Pressable key={columns} testID={'search-browse-columns-'+columns} accessibilityRole="button" accessibilityLabel={columns===2?words.twoColumns:words.threeColumns} accessibilityState={{selected:browseColumns===columns}} onPress={()=>onBrowseColumns(columns)} hitSlop={3} style={{minWidth:26,minHeight:32,alignItems:'center',justifyContent:'center',borderRadius:6,backgroundColor:browseColumns===columns?c.soft:'transparent'}}><Text style={{fontFamily:F_INTER,fontSize:12,fontWeight:'400',color:browseColumns===columns?c.accent:c.muted}}>{columns}</Text></Pressable>)}
-   </View>:allowLayout?<Pressable accessibilityRole="button" accessibilityLabel={list?words.grid:words.list} onPress={onLayout} hitSlop={5} style={{padding:7}}><Icon name={list?'view-grid-outline':'view-list-outline'} size={20} color={c.muted}/></Pressable>:null}
-   {tab!=='content'?<Pressable accessibilityRole="button" accessibilityLabel={words.filter} onPress={onFilter} hitSlop={5} style={{padding:7}}><Icon name="filter-variant" size={21} color={filters.color||filters.category||filters.stock||filters.recent||filters.deals||selectedAttributes(filters)||filters.currency?c.accent:c.muted}/></Pressable>:null}
+   </View>:allowLayout?<Pressable accessibilityRole="button" accessibilityLabel={list?words.grid:words.list} onPress={onLayout} hitSlop={5} style={{padding:7}}><GeneralShoppingLineIcon name={list?'grid':'compact'} size={20} color={c.muted}/></Pressable>:null}
+   {tab!=='content'?<Pressable accessibilityRole="button" accessibilityLabel={words.filter} onPress={onFilter} hitSlop={5} style={{padding:7}}><GeneralShoppingLineIcon name="filter" size={21} color={filters.color||filters.category||filters.stock||filters.recent||filters.deals||selectedAttributes(filters)||filters.currency?c.accent:c.muted}/></Pressable>:null}
   </View>
   {!guide&&tab==='shops'?<Pressable testID="shop-deals-filter" accessibilityRole="button" accessibilityLabel={words.shopDeals} accessibilityState={{selected:!!filters.deals}} onPress={dealToggle} style={{marginHorizontal:6,marginBottom:5,borderWidth:.5,borderColor:c.accent,borderRadius:12,backgroundColor:filters.deals?c.accent:c.bg,paddingVertical:6,alignItems:'center'}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:filters.deals?c.bg:c.accent}}>{words.shopDeals}</Text></Pressable>:null}
  </View>;
@@ -109,17 +110,25 @@ type CardKind='all'|'products'|'deals'|'recent'|'browse'|'content';
 const photoRatio:Record<CardKind,number>={all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86};
 const textMeta={fontFamily:F_INTER,fontSize:11,fontWeight:'400' as const};
 const optionWord:Record<WantissLocale,string>={en:'options',fr:'options',ht:'opsyon',es:'opciones','zh-Hans':'款可选'};
-const stockWord:Record<WantissLocale,string>={en:'In stock',fr:'En stock',ht:'Disponib',es:'En stock','zh-Hans':'有货'};
-const outOfStockWord:Record<WantissLocale,string>={en:'Out of stock',fr:'Épuisé',ht:'Pa disponib',es:'Agotado','zh-Hans':'缺货'};
+const engagementWords:Record<WantissLocale,Record<'sold'|'saved'|'views',string>>={
+ en:{sold:'sold',saved:'saved',views:'views'},fr:{sold:'vendus',saved:'enregistrements',views:'vues'},ht:{sold:'vann',saved:'anrejistre',views:'vizit'},es:{sold:'vendidos',saved:'guardados',views:'vistas'},'zh-Hans':{sold:'件已售',saved:'人收藏',views:'次浏览'}
+};
+export function generalEngagementLabel(product:GeneralProduct,locale:WantissLocale='en'){
+ const engagement=generalCardEngagement(product);
+ if(!engagement)return undefined;
+ const singular:Partial<Record<WantissLocale,Partial<Record<'sold'|'saved'|'views',string>>>>={en:{views:'view'},fr:{sold:'vendu',saved:'enregistrement',views:'vue'},es:{sold:'vendido',saved:'guardado',views:'vista'}};
+ const word=engagement.count===1?singular[locale]?.[engagement.kind]??engagementWords[locale][engagement.kind]:engagementWords[locale][engagement.kind];
+ return engagement.count.toLocaleString(locale==='ht'?'fr-HT':locale)+' '+word;
+}
 function ResultFacts({product,dark,words,metadata,locale='en',compact=false,includeReviews=true}:{product:GeneralProduct;dark:boolean;words:MarketSearchCopy;metadata?:ProductSearchMetadata;locale?:WantissLocale;compact?:boolean;includeReviews?:boolean}){
- const c=palette(dark),facts=generalCardFacts(product),comparison=displayedComparison(product),saving=Math.max(0,comparison-product.price_minor),size=compact?10:11;
+ const c=palette(dark),facts=generalCardFacts(product),comparison=displayedComparison(product),saving=Math.max(0,comparison-product.price_minor),size=compact?10:11,engagement=generalEngagementLabel(product,locale);
  return <View testID="search-card-facts" style={{gap:3}}>
   {includeReviews&&metadata&&metadata.review_count>0&&metadata.rating!==null?<Text numberOfLines={1} style={{...textMeta,fontSize:size,color:c.muted}}>★ {metadata.rating.toFixed(1)} · {metadata.review_count} {words.ratings}</Text>:null}
   {saving>0?<View style={{flexDirection:'row',gap:4,flexWrap:'wrap',alignItems:'baseline'}}><Text style={{...textMeta,fontSize:size,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text><Text style={{...textMeta,fontSize:size,color:c.muted,textDecorationLine:'line-through'}}>{generalMoney(comparison,product.currency)}</Text></View>:null}
-  <View style={{flexDirection:'row',alignItems:'center',gap:4,flexWrap:'wrap'}}>
-   <Text style={{...textMeta,fontSize:size,color:facts.inStock?c.muted:c.accent}}>{facts.inStock?stockWord[locale]:outOfStockWord[locale]}</Text>
-   {facts.availableOptions>1?<Text style={{...textMeta,fontSize:size,color:c.muted}}>· {facts.availableOptions} {optionWord[locale]}</Text>:null}
-  </View>
+  {engagement||facts.availableOptions>1?<View style={{flexDirection:'row',alignItems:'center',gap:4,flexWrap:'wrap'}}>
+   {engagement?<Text style={{...textMeta,fontSize:size,color:c.muted}}>{engagement}</Text>:null}
+   {facts.availableOptions>1?<Text style={{...textMeta,fontSize:size,color:c.muted}}>{engagement?'· ':''}{facts.availableOptions} {optionWord[locale]}</Text>:null}
+  </View>:null}
   {(facts.colors.length||facts.optionLabels.length)>0?<Text numberOfLines={1} style={{...textMeta,fontSize:size,color:c.muted}}>{(facts.colors.length?facts.colors:facts.optionLabels).join(' · ')}</Text>:null}
  </View>;
 }
@@ -198,7 +207,7 @@ function CommerceResultCard(props:CardProps&{kind:'all'|'products'|'deals'|'rece
    </View>:null}
    <View style={{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',gap:4}}>
     <Text style={{fontFamily:F_INTER,fontSize:14,fontWeight:'400',color:c.accent}}>{generalMoney(product.price_minor,product.currency)}</Text>
-    {metadata&&metadata.units_30d>0?<Text style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}
+    {kind!=='recent'&&metadata&&metadata.units_30d>0?<Text style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}
    </View>
    {kind==='recent'?<ResultFacts {...props} includeReviews={false}/>:saving>0?<View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:5}}><Text style={{...textMeta,color:c.accent}}>{words.saveAmount} {generalMoney(saving,product.currency)}</Text><Text style={{...textMeta,textDecorationLine:'line-through',color:c.muted}}>{generalMoney(comparison,product.currency)}</Text></View>:null}
    <MerchantLink {...props}/>
@@ -206,12 +215,12 @@ function CommerceResultCard(props:CardProps&{kind:'all'|'products'|'deals'|'rece
  </View>;
 }
 function BrowseResultCard(props:CardProps&{list:boolean;compact?:boolean}){
- const {product,dark,onProduct,metadata,words}=props,c=palette(dark);
+ const {product,dark,onProduct}=props,c=palette(dark);
  return <View testID="search-card-browse" style={{gap:props.compact?4:7,marginBottom:props.compact?9:11,minWidth:0,flexDirection:props.list?'row':'column'}}>
   <View style={{width:props.list?'38%':'100%'}}><ResultPhoto {...props} kind="browse"/></View><View style={{flex:props.list?1:undefined,gap:4,minWidth:0}}>
   <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,fontSize:props.compact?11.5:12,lineHeight:props.compact?15:16,fontWeight:'400',color:c.ink}}>{generalCardTitle(product)}</Text></Pressable>
 
-  <View style={{flexDirection:'row',alignItems:'baseline',gap:5,flexWrap:'wrap'}}><Text style={{fontFamily:F_INTER,fontSize:props.compact?12.5:14,color:c.accent,fontWeight:'400'}}>{generalMoney(product.price_minor,product.currency)}</Text>{metadata&&metadata.units_30d>0?<Text style={{...textMeta,color:c.muted}}>{metadata.units_30d} {words.sold}</Text>:null}</View>
+  <View style={{flexDirection:'row',alignItems:'baseline',gap:5,flexWrap:'wrap'}}><Text style={{fontFamily:F_INTER,fontSize:props.compact?12.5:14,color:c.accent,fontWeight:'400'}}>{generalMoney(product.price_minor,product.currency)}</Text></View>
   <ResultFacts {...props}/>
   <MerchantLink {...props}/>
  </View></View>;

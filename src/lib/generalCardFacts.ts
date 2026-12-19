@@ -21,3 +21,14 @@ export function generalCardFacts(product:Pick<GeneralProduct,'skus'>){
  const optionLabels=[...new Set(available.map(sku=>typeof sku.name==='string'?normalize(sku.name):'').filter(name=>name&&!/^(?:default(?: variant)?|one size|standard)$/i.test(name)))];
  return {inStock:available.length>0,availableOptions:available.length,colors,optionLabels};
 }
+
+export type GeneralCardEngagement={kind:'sold'|'saved'|'views';count:number};
+export function generalCardEngagement(product:Pick<GeneralProduct,'delivered_units'|'saved_count'|'view_count'>):GeneralCardEngagement|undefined{
+ const count=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
+ if(count(product.delivered_units)&&product.delivered_units>0)return {kind:'sold',count:product.delivered_units};
+ if(product.delivered_units!==0)return undefined;
+ if(count(product.saved_count)&&product.saved_count>0)return {kind:'saved',count:product.saved_count};
+ if(product.saved_count!==0)return undefined;
+ if(count(product.view_count))return {kind:'views',count:product.view_count};
+ return undefined;
+}

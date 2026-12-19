@@ -1,3 +1,4 @@
+import {GeneralShoppingLineIcon} from './GeneralShoppingLineIcon';
 import {GeneralSignatureMenu,type GeneralQuickAction} from './GeneralSignatureMenu';
 import React,{useEffect,useRef,useState} from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
@@ -285,7 +286,7 @@ export function HomeSearchResults({onMenuUniversal,onMenuHome,onMenuMessages,onM
         {filterPanel&&filterPanel!=='all'?<Pressable accessibilityRole="button" accessibilityLabel={g.close} onPress={()=>setFilterPanel(undefined)} style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0005'}}/>:null}
         </View>
       </ScrollView>
-      {owner&&!offline?<Pressable accessibilityRole="button" accessibilityLabel={g.feedback} onPress={()=>openFeedback()} style={{position:'absolute',right:10,bottom:20,backgroundColor:dark?MAIN_DARK.raised:'#FFF',borderRadius:21,width:40,height:40,alignItems:'center',justifyContent:'center',borderWidth:.5,borderColor:dark?MAIN_DARK.line:'#EEE8ED',shadowColor:'#000',shadowOpacity:0.06,shadowRadius:4,elevation:2}}><MaterialCommunityIcons name="message-text-outline" size={19} color={tint}/></Pressable>:null}
+      {owner&&!offline?<Pressable accessibilityRole="button" accessibilityLabel={g.feedback} onPress={()=>openFeedback()} style={{position:'absolute',right:10,bottom:20,backgroundColor:dark?MAIN_DARK.raised:'#FFF',borderRadius:21,width:40,height:40,alignItems:'center',justifyContent:'center',borderWidth:.5,borderColor:dark?MAIN_DARK.line:'#EEE8ED',shadowColor:'#000',shadowOpacity:0.06,shadowRadius:4,elevation:2}}><GeneralShoppingLineIcon name="feedback" size={20} color={tint}/></Pressable>:null}
       </>}
       {filterPanel==='all'?<SearchFilterPanel initial={filters} dark={dark} words={words} {...facetProps} recentLabel={g.recent} closeLabel={g.close} onClose={()=>setFilterPanel(undefined)} onApply={value=>{updateFilters(value);setFilterPanel(undefined);}}/>:null}
       {panel==='menu'&&generalEnabled&&onMenuUniversal?<GeneralSignatureMenu close={()=>setPanel('results')} testPrefix="general-search" onAction={action=>{

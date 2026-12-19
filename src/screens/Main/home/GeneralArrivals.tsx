@@ -4,7 +4,7 @@ import {generalMoney,readGeneralArrivals,type GeneralProduct,type GeneralArrival
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {generalCardFacts,generalCardTitle} from '../../../lib/generalCardFacts';
 import {displayedComparison} from '../../../lib/marketSearch';
-import {searchArrivalDate} from './MarketSearchPresentation';
+import {searchArrivalDate,generalEngagementLabel} from './MarketSearchPresentation';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {PreviewEmpty,PreviewImage} from './discovery/PreviewPrimitives';
 import {ShoppingArrivalCard,ShoppingArrivalsLayout,useShoppingStorefrontTheme} from './discovery/PreviewStorefrontScreen';
@@ -19,10 +19,10 @@ function ArrivalPhoto({market,id}:{market:string;id:string}){
 
 function ArrivalFacts({product}:{product:GeneralProduct}){
  const {colors}=useShoppingStorefrontTheme(),facts=generalCardFacts(product);
- const saving=Math.max(0,displayedComparison(product)-product.price_minor);
+ const saving=Math.max(0,displayedComparison(product)-product.price_minor),engagement=generalEngagementLabel(product);
  return <View style={{gap:2}}>
   {saving>0?<Text style={{fontSize:10,fontWeight:'400',color:colors.accent}}>Save {generalMoney(saving,product.currency)}</Text>:null}
-  <Text style={{fontSize:10,fontWeight:'400',color:colors.muted}}>{facts.inStock?'In stock':'Out of stock'}{facts.availableOptions>1?' · '+facts.availableOptions+' options':''}</Text>
+  {engagement||facts.availableOptions>1?<Text style={{fontSize:10,fontWeight:'400',color:colors.muted}}>{engagement??''}{facts.availableOptions>1?(engagement?' · ':'')+facts.availableOptions+' options':''}</Text>:null}
   {facts.optionLabels.length>0?<Text numberOfLines={1} style={{fontSize:10,fontWeight:'400',color:colors.muted}}>{(facts.colors.length?facts.colors:facts.optionLabels).join(' · ')}</Text>:null}
  </View>;
 }

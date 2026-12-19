@@ -1,0 +1,32 @@
+{
+  "scope": "Owner-approved live Favs badge suppression and thin search feedback icon. Existing protected UI outside these edits is unchanged.",
+  "files": {
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "45263a3b30eab04189adff62b9c15aafde926a55",
+      "after": "a594bc8142dac65a41ed57da3e263015be2ed80e",
+      "reverseEdits": [
+        [
+          0,
+          67,
+          ""
+        ],
+        [
+          32157,
+          501,
+          "      {owner&&!offline?<Pressable accessibilityRole=\"button\" accessibilityLabel={g.feedback} onPress={()=>openFeedback()} style={{position:'absolute',right:10,bottom:20,backgroundColor:dark?MAIN_DARK.raised:'#FFF',borderRadius:21,width:40,height:40,alignItems:'center',justifyContent:'center',borderWidth:.5,borderColor:dark?MAIN_DARK.line:'#EEE8ED',shadowColor:'#000',shadowOpacity:0.06,shadowRadius:4,elevation:2}}><MaterialCommunityIcons name=\"message-text-outline\" size={19} color={tint}/></Pressable>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingPost.tsx": {
+      "before": "44259ccd0f0ec1bf213e54393d373866d0cf175d",
+      "after": "ad0a4cc97b28d0d88069c07f84101a2f9de4c70d",
+      "reverseEdits": [
+        [
+          5871,
+          188,
+          " const title=<><Text numberOfLines={1} style={s.authorName}>{post.authorName}</Text>{merchant?<View style={s.shopMark}><Text style={s.shopMarkText}>Shop</Text></View>:null}</>;\n"
+        ]
+      ]
+    }
+  }
+}

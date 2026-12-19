@@ -51,7 +51,12 @@ const reconciledSearchFavs=JSON.parse(fs.readFileSync(path.join(root,'docs/homep
 const recentSearchGrid=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SEARCH_RECENT_GRID.json'),'utf8'));
 const committedLiveIntegration=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
 const liveArrivalMetadata=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ARRIVAL_METADATA.json'),'utf8'));
+const liveEngagementIcons=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_ENGAGEMENT_ICONS.json'),'utf8'));
+function restoreGeneralEngagement(file,source){
+ return reverseEdits(file,source,liveEngagementIcons.files[file],'Owner-authorized live engagement icons');
+}
 function restoreSearchRecentGrid(file,source){
+ source=restoreGeneralEngagement(file,source);
  source=reverseEdits(file,source,liveArrivalMetadata.files[file],'Owner-authorized live arrivals metadata');
  source=reverseEdits(file,source,recentSearchGrid.files[file],'Owner-authorized New arrivals grid');
  return reverseEdits(file,source,committedLiveIntegration.files[file],'Pre-existing committed General live integration');
@@ -143,4 +148,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

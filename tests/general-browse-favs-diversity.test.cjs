@@ -60,3 +60,50 @@ test('the live arrival enhancement reverses to the exact previously approved pre
  assert.equal(blob(prior),entry.before);
  assert.equal(entry.before,JSON.parse(read('docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json')).files[file].after);
 });
+test('card engagement uses exactly one real metric, sales first, then saves, then views',()=>{
+ const {generalCardEngagement}=mod.exports;
+ assert.deepEqual(generalCardEngagement({delivered_units:9,saved_count:12,view_count:100}),{kind:'sold',count:9});
+ assert.deepEqual(generalCardEngagement({delivered_units:0,saved_count:3,view_count:100}),{kind:'saved',count:3});
+ assert.deepEqual(generalCardEngagement({delivered_units:0,saved_count:0,view_count:22}),{kind:'views',count:22});
+ assert.deepEqual(generalCardEngagement({delivered_units:0,saved_count:0,view_count:0}),{kind:'views',count:0});
+ assert.equal(generalCardEngagement({view_count:22}),undefined);
+ assert.equal(generalCardEngagement({delivered_units:0,saved_count:0,view_count:-1}),undefined);
+ const market=read('src/screens/Main/home/MarketSearchPresentation.tsx'),arrivals=read('src/screens/Main/home/GeneralArrivals.tsx');
+ assert.doesNotMatch(market.slice(market.indexOf('function ResultFacts'),market.indexOf('export function searchArrivalDate')),/stockWord|outOfStockWord|facts.inStock/);
+ assert.match(arrivals,/generalEngagementLabel\(product\)/);
+ assert.doesNotMatch(arrivals,/Out of stock/);
+});
+test('new recommendation fallback is server scoped, and followed footer never repeats followed rows',()=>{
+ const sql=read('supabase/migrations/'+fs.readdirSync('supabase/migrations').find(p=>p.endsWith('_wantiss_general_card_engagement_recommendations.sql')));
+ assert.match(sql,/r\.followed_at is null or \(p_related is null/);
+ assert.match(sql,/other\.available and other\.followed_at is null/);
+ assert.match(sql,/general_member\(other\.business_id,u\)/);
+ assert.match(read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx'),/next\.shops\.filter\(row=>!row\.followed_at\)/);
+ assert.match(sql,/primary key\(market_id,product_id,viewer_id\)/);
+ assert.match(sql,/general_visible_catalogue_ids\(p_market_id,u,array\[p_product_id\],null\)/);
+ assert.match(sql,/on conflict do nothing/);
+ assert.match(sql,/o\.state='delivered' and o\.payment_state='paid'/);
+ assert.match(sql,/general_saved_products s where s.market_id=p_market_id/);
+ assert.match(sql,/general_product_detail_views v where v.market_id=p_market_id/);
+ assert.match(read('src/screens/Main/home/GeneralProductPresentation.tsx'),/if\(active\)void recordGeneralProductView/);
+});
+test('live shop mark removed; preview badge and original icon actions preserved',()=>{
+ const post=read('src/screens/Main/home/discovery/PreviewFollowingPost.tsx');
+ assert.match(post,/merchant&&!liveData\?<View style=\{s.shopMark\}/);
+ const directory=read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
+ assert.match(directory,/onPress=\{openFilters\}[^\n]*<GeneralShoppingLineIcon name="filter"/);
+ assert.match(directory,/onPress=\{toggleLayout\}[^\n]*<GeneralShoppingLineIcon name=\{expanded\?'compact':'expanded'\}/);
+ assert.match(search,/onPress=\{\(\)=>openFeedback\(\)\}[^\n]*<GeneralShoppingLineIcon name="feedback"/);
+ assert.match(read('src/screens/Main/home/GeneralShoppingLineIcon.tsx'),/strokeWidth=\{1.25\}/);
+});
+test('feedback icon and live badge patches preserve exact previous protected source',()=>{
+ const crypto=require('node:crypto'),record=JSON.parse(read('docs/homepage/WTX_DEC19_LIVE_ENGAGEMENT_ICONS.json')).files;
+ const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+ for(const [file,entry] of Object.entries(record)){
+  const source=Buffer.from(read(file));assert.equal(blob(source),entry.after);
+  let prior=source;for(const [offset,length,previous] of [...entry.reverseEdits].reverse())prior=Buffer.concat([prior.subarray(0,offset),Buffer.from(previous),prior.subarray(offset+length)]);
+  assert.equal(blob(prior),entry.before);
+ }
+ assert.equal(record['src/screens/Main/home/HomeSearchResults.tsx'].before,JSON.parse(read('docs/homepage/WTX_DEC19_SEARCH_RECENT_GRID.json')).files['src/screens/Main/home/HomeSearchResults.tsx'].after);
+ assert.equal(record['src/screens/Main/home/discovery/PreviewFollowingPost.tsx'].before,JSON.parse(read('docs/homepage/WTX_DEC19_SEARCH_FAVS_RECONCILED.json')).files['src/screens/Main/home/discovery/PreviewFollowingPost.tsx'].after);
+});

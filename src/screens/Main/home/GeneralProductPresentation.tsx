@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Alert,Modal,Pressable,ScrollView,Share,Text,View,type ImageStyle,type StyleProp} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
+import {browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,recordGeneralProductView,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
 import {findGeneralSimilar,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
 import {readGeneralCategoryProducts} from '../../../lib/generalCategories';
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
@@ -116,6 +116,9 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
  onSave:()=>void;onBuy:(selection:PreviewSelection)=>void;onMessage:()=>void;
  onProduct:(product:GeneralProduct)=>void;onSearch:(query:string)=>void;onHome:()=>void;onSaved:()=>void;onOffers:()=>void;onPreferenceError:()=>void;
 }){
+ useEffect(()=>{
+  if(active)void recordGeneralProductView(marketId,product.id).catch(()=>{});
+ },[active,marketId,product.id]);
  const photos=useProductGallery(marketId,product.id);
  const variants=useGeneralVariantRows(product,marketId,photos);
  const cover=useCover(marketId);

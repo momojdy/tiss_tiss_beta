@@ -4,7 +4,7 @@ import {supabase} from './supabase';
 import {withShopRequestDeadline,type GeneralShopThreadSnapshot} from './generalShopChat';
 export type GeneralCurrency='USD'|'HTG'|'DOP'|'PHP'|'CAD';
 export type GeneralSku={id:string;name:string;price_minor:number;regular_price_minor?:number;stock?:number;available:boolean;option_values?:Record<string,string>|null;shared_stock?:boolean};
-export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;skus:GeneralSku[]};
+export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;saved_count?:number;view_count?:number;skus:GeneralSku[]};
 export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:number}[];fulfillment_method:'delivery'|'store_pickup';address_id?:string};
 export type GeneralVoucher={id:string;code:string;discount_type:'fixed'|'percent';discount_value:number;minimum_subtotal_minor:number;maximum_discount_minor:number|null;ends_at:string};
 export type GeneralVoucherChoices={merchant:Record<string,string>};
@@ -13,6 +13,7 @@ async function call<T>(name:string,args:Record<string,unknown>,signal?:AbortSign
 async function readCall<T>(name:string,args:Record<string,unknown>,parent?:AbortSignal):Promise<T>{
  return withShopRequestDeadline(signal=>call<T>(name,args,signal),parent,12000);
 }
+export const recordGeneralProductView=(marketId:string,productId:string)=>call<boolean>('wantiss_general_record_product_view',{p_market_id:marketId,p_product_id:productId});
 export const browseGeneralProducts=(marketId:string,offset=0,limit=30)=>readCall<GeneralProduct[]>('wantiss_general_browse',{p_market_id:marketId,p_offset:offset,p_limit:limit});
 export const discoverGeneralProducts=(marketId:string,options:{query?:string;recent?:boolean;offset?:number}={})=>
  readCall<GeneralProduct[]>('wantiss_general_discover',{p_market_id:marketId,p_query:options.query??null,p_recent:options.recent??false,p_offset:options.offset??0});

@@ -60,7 +60,7 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
  const measureCaption=(key:'full'|'collapsed',height:number)=>{captionMeasurements.current[key]=height;const {full,collapsed}=captionMeasurements.current;if(full>0&&collapsed>0)setCaptionOverflow(full>collapsed+1);};
  const media=first?.images.slice(0,2)??[];
  const merchant=post.kind==='merchant';
- const title=<><Text numberOfLines={1} style={s.authorName}>{post.authorName}</Text>{merchant?<View style={s.shopMark}><Text style={s.shopMarkText}>Shop</Text></View>:null}</>;
+ const title=<><Text numberOfLines={1} style={s.authorName}>{post.authorName}</Text>{merchant&&!liveData?<View style={s.shopMark}><Text style={s.shopMarkText}>Shop</Text></View>:null}</>;
  const mini=(item:PreviewProduct)=><Pressable key={item.id} testID={'following-product-'+post.id+'-'+item.id} accessibilityRole="button" accessibilityLabel={'Open '+item.title+', '+price(item)} onPress={()=>onProduct(item.id)} style={s.mini}>
   <PreviewImage source={item.images[0]} style={s.miniImage}/><View style={{flex:1,minWidth:0,paddingHorizontal:4,paddingVertical:3}}><Text numberOfLines={1} style={s.miniTitle}>{item.title}</Text><Text numberOfLines={1} style={s.meta}><Text style={s.price}>{price(item)}</Text>{item.soldLabel?' · '+item.soldLabel:liveData?null:' · '}</Text></View>
  </Pressable>;
