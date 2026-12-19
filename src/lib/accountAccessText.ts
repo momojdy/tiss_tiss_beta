@@ -16,7 +16,7 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
   ["Saved offers","Offres enregistrées","Òf ou anrejistre","Ofertas guardadas","收藏的优惠"],
   ["Deals worth keeping","Bons plans à conserver","Bon afè pou w konsève","Ofertas que vale la pena guardar","值得收藏的优惠"],
   ["Open {feature}","Ouvrir {feature}","Louvri {feature}","Abrir {feature}","打开{feature}"],
-  ["Saved: {count}","Enregistrements : {count}","Kantite ou anrejistre : {count}","Guardados: {count}","已收藏 {count} 项"],
+  ["{count} saved","Enregistrements : {count}","Kantite ou anrejistre : {count}","Guardados: {count}","已收藏 {count} 项"],
   ["Go back","Retour","Retounen","Volver","返回"],
   ["Enter your email address.","Saisissez votre adresse e-mail.","Antre adrès imèl ou.","Introduce tu correo electrónico.","请输入电子邮箱地址。"],
   ["Enter a valid email address.","Saisissez une adresse e-mail valide.","Antre yon adrès imèl ki valab.","Introduce un correo electrónico válido.","请输入有效的电子邮箱地址。"],

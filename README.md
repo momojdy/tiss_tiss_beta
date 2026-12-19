@@ -2075,3 +2075,5 @@ Signed-out access and recovery screens use the supported device language reporte
 Conversation controls, attachment and payment prompts, friend requests and presence labels use the viewer's language. Chat bodies, identifiers, navigation keys and merchant names stay intact. Run `node --test tests/account-access-language.test.mjs tests/conversation-language.test.mjs` with Node 24. These tests do not cover every server error or native push notification.
 
 The December 19 localization manifest records the conversation screen edits. Reversing them restores the exact prior shopper continuity source, and the existing shopper continuity edits still restore its original baseline.
+
+Saved collections preserve the English “0 saved” format for an empty Stayz collection. Each other language places the count according to its own template.
