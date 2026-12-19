@@ -26,15 +26,18 @@ Use [Android preview APK](.github/workflows/android-apk.yml) in Actions on `main
 
 Verify [included usage](https://expo.dev/accounts/wantiss/settings/billing) before selecting **build-with-confirmed-free-slot**. The workflow cannot determine remaining credits. That mode requires a successful preflight, green push workflows and the current main commit. It runs EAS CLI on GitHub with the existing remote credentials frozen. No Expo GitHub App installation is needed. Only the first attempt of a manual run can request a build. Check [Expo Builds](https://expo.dev/accounts/wantiss/projects/wantiss/builds) before dispatching again to avoid duplicate requests. A green job confirms the request only. Wait for the EAS result and verify the signed APK before installation. Pushes never request an APK.
 
+The APK request and OTA workflow both need the same Firebase Android client file as the Expo worker. The build request reconstructs it outside the checkout with owner-only access and removes it on exit. The customer package is set before the first EAS config read. Without the file, the runner computes a different native fingerprint and Expo rejects the build. Keep fingerprint validation enabled.
+
 The initial customer signing identity is `com.wantiss.app` in Expo. Both certificate fingerprints were registered with the matching Firebase Android app. Preserve that keystore for future releases. The separate development identity is unchanged. The credential setup and synthetic workflow tests do not establish cloud build, Maps, notification, device or OTA acceptance.
 
 ### Build and install
 
-From clean, current `main` after CI passes, use an authorized Expo session or a secure token. Check `npx eas-cli@28.5.0 whoami` and `npx eas-cli@28.5.0 project:info` for `@wantiss/wantiss`. Use `npx eas-cli@28.5.0 credentials -p android` to inspect the existing signer. Stop if the credentials are missing. After confirming free capacity run
+From clean, current `main` after CI passes, use an authorized Expo session or a secure token. Check `npx eas-cli@28.5.0 whoami` and `npx eas-cli@28.5.0 project:info` for `@wantiss/wantiss`. Use `npx eas-cli@28.5.0 credentials -p android` to inspect the existing signer. Stop if the credentials are missing. For a manual CLI build, first set `WANTISS_FIREBASE_FILE` to the absolute path of the matching Firebase Android client file outside the checkout. After confirming free capacity run
 
 ```sh
 npm ci --legacy-peer-deps
-npx eas-cli@28.5.0 build --platform android --profile preview --freeze-credentials --non-interactive
+WANTISS_ANDROID_APPLICATION_ID=com.wantiss.app GOOGLE_SERVICES_JSON="${WANTISS_FIREBASE_FILE:?Missing Firebase file}" \
+  npx eas-cli@28.5.0 build --platform android --profile preview --freeze-credentials --non-interactive
 npx eas-cli@28.5.0 build:view BUILD_UUID
 ```
 

@@ -52,7 +52,15 @@ jobs:
         if: inputs.mode == 'build-with-confirmed-free-slot' && github.run_attempt == 1
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          FIREBASE_CLIENT: ${{ secrets.WANTISS_GOOGLE_SERVICES_JSON_BASE64 }}
+          WANTISS_ANDROID_APPLICATION_ID: com.wantiss.app
         run: |
           set -euo pipefail
+          : "${FIREBASE_CLIENT:?Missing Android Firebase client file}"
+          umask 077
+          export GOOGLE_SERVICES_JSON="$RUNNER_TEMP/google-services.json"
+          trap 'rm -f "$GOOGLE_SERVICES_JSON"' EXIT
+          printf '%s' "$FIREBASE_CLIENT" | base64 --decode > "$GOOGLE_SERVICES_JSON"
+          unset FIREBASE_CLIENT
           eas build --platform android --profile preview --freeze-credentials --non-interactive --no-wait --json |
             node -e 'const [build] = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (!build?.id) process.exit(1); console.log("Requested EAS Android build", build.id)'

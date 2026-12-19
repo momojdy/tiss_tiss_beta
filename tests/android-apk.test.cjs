@@ -77,3 +77,35 @@ test('preview map projects real locations, fits padded routes and limits request
     }
   }
 });
+
+test('APK request includes the Firebase client for fingerprinting and cleans up even if EAS fails', () => {
+  const fs = require('node:fs');
+  const { spawnSync } = require('node:child_process');
+  const workflow = readFileSync(join(__dirname, '../.github/workflows/android-apk.yml'), 'utf8');
+  const step = workflow.split('Request a single Android APK')[1];
+  assert.match(step, /FIREBASE_CLIENT: \$\{\{ secrets.WANTISS_GOOGLE_SERVICES_JSON_BASE64 \}\}/);
+  const packageName = step.match(/WANTISS_ANDROID_APPLICATION_ID: (\S+)/)[1];
+  const script = step.split('run: |\n')[1];
+  const dir = fs.mkdtempSync(join(require('node:os').tmpdir(), 'apk-check-'));
+  try {
+    const client = Buffer.from('{"test":"client"}\n').toString('base64');
+    const stub = `eas() {
+      [[ "$WANTISS_ANDROID_APPLICATION_ID" == com.wantiss.app && -z "\${FIREBASE_CLIENT-}" ]] || return 8
+      [[ "$(stat -c %a "$GOOGLE_SERVICES_JSON")" == 600 ]] || return 9
+      [[ "$(base64 < "$GOOGLE_SERVICES_JSON")" == "${client}" ]] || return 10
+      printf '[{"id":"test"}]'
+      return "$RESULT"
+    }`;
+    for (const code of [0, 7]) {
+      const result = spawnSync('bash', ['-c', stub + '\n' + script], {encoding:'utf8', env:{
+        PATH: process.env.PATH, RUNNER_TEMP: dir, WANTISS_ANDROID_APPLICATION_ID: packageName,
+        FIREBASE_CLIENT: client, RESULT: String(code),
+      }});
+      assert.equal(result.status, code, result.stderr);
+      assert.doesNotMatch(result.stdout + result.stderr, /client/);
+      assert.deepEqual(fs.readdirSync(dir), []);
+    }
+  } finally {
+    fs.rmSync(dir, {recursive:true, force:true});
+  }
+});
