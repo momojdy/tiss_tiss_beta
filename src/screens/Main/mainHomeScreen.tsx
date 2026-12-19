@@ -3,7 +3,7 @@ import {bottomNavFullWidthAnchor} from '../../shared/ui/bottomNavigation';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../shared/appearance/mainStyles';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Modal, Platform, View } from 'react-native';
+import { Alert, Animated, Modal, Platform, View, useWindowDimensions } from 'react-native';
 import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
 import { useHomeFeatureEntry } from '../../lib/useHomeFeatureEntry';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
@@ -40,6 +40,8 @@ import { MainPromoBanner } from './home/MainPromoBanner';
 import { MainPromoPopup } from './home/MainPromoPopup';
 import { HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
+import {HomePullCurtain,useHomePullMotion} from '../../lib/HomePullSurface';
+import {useHomeDirectoryRegistry} from '../../lib/useHomeDirectoryRegistry';
 import { HomeDirectoryLayer } from './home/HomeDirectoryLayer';
 import { useHomeDirectoryPreferences } from '../../lib/useHomeDirectoryPreferences';
 import { featureLabel } from '../../lib/homeDirectoryModel';
@@ -107,6 +109,11 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const searchScope=JSON.stringify([scope,marketId]);
   const directoryIdentity=JSON.stringify([goodiesEntryOwner,goodiesEntryScope,marketId]);
   const directoryPreferences=useHomeDirectoryPreferences(goodiesEntryOwner,marketId);
+  const directoryEligible=!!goodiesEntryOwner&&!!marketId&&!preview.enabled&&!renderMe;
+  const directoryRegistry=useHomeDirectoryRegistry(goodiesEntryOwner,directoryIdentity,directoryEligible,offline);
+  const homePullMotion=useHomePullMotion();
+  const {height:windowHeight}=useWindowDimensions();
+  const [homeHeight,setHomeHeight]=useState(windowHeight);
   const [directoryScope,setDirectoryScope]=useState<string>();
   const directoryOpen=directoryScope===directoryIdentity&&!!goodiesEntryOwner&&!!marketId&&!preview.enabled&&!renderMe;
   const recordDirectoryLaunch=(feature:ChannelFeature)=>{directoryPreferences.markRecent(feature);setDirectoryScope(undefined);};
@@ -114,7 +121,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const homeRefreshRequest=useRef<symbol|null>(null);
   const [homeCataloguePending,setHomeCataloguePending]=useState(false);
   const generalFeedRefresh=useRef<(()=>Promise<boolean>)|null>(null);
-  useLayoutEffect(()=>{setDirectoryScope(undefined);homeRefreshRequest.current=null;setHomeRefreshing(false);setHomeCataloguePending(false);return()=>{homeRefreshRequest.current=null;};},[directoryIdentity,channel,preview.enabled,renderMe]);
+  useLayoutEffect(()=>{setDirectoryScope(undefined);homePullMotion.phase.set('idle');homePullMotion.reveal.set(0);homeRefreshRequest.current=null;setHomeRefreshing(false);setHomeCataloguePending(false);return()=>{homeRefreshRequest.current=null;};},[directoryIdentity,channel,preview.enabled,renderMe]);
   useLayoutEffect(()=>{if(offline){homeRefreshRequest.current=null;setHomeRefreshing(false);setHomeCataloguePending(false);}},[offline]);
   const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';initialAsset?:ImagePickerAsset;initialPhoto?:string}>();
   const [searchEntry,setSearchEntry]=useState<{scope:string;query:string}>();
@@ -233,18 +240,19 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     }else if(action==='messages'&&onMessagesPress)onMessagesPress();
     else onDirectoryAction?.(action);
   };
-  const onHomePull=(action:Exclude<HomePullAction,'none'>)=>{
-    if(channel!=='forYou'||preview.enabled||showingMe||directoryOpen||scrollLocked||entryActive||resultsActive||captureActive||marketEntryOpen||unavailableShortcut||entryGate.entry||shortcut.state==='loading')return;
-    if(action==='hub'){openChannelHub();return;}
-    if(offline||!marketId||!goodiesEntryOwner||homeRefreshRequest.current||activeController.retryBlocked||home.presentationStatus==='refreshing')return;
+  const onHomePull=(action:Exclude<HomePullAction,'none'>):boolean=>{
+    if(channel!=='forYou'||preview.enabled||showingMe||directoryOpen||scrollLocked||entryActive||resultsActive||captureActive||marketEntryOpen||unavailableShortcut||entryGate.entry||shortcut.state==='loading')return false;
+    if(action==='hub'){openChannelHub();return !!marketId&&!!goodiesEntryOwner&&!!goodiesEntryScope;}
+    if(offline||!marketId||!goodiesEntryOwner||homeRefreshRequest.current||activeController.retryBlocked||home.presentationStatus==='refreshing')return false;
     const refresh=generalFeedRefresh.current;
-    if(!refresh&&!activeController.refresh&&!activeController.retry)return;
+    if(!refresh&&!activeController.refresh&&!activeController.retry)return false;
     const token=Symbol('home-pull-refresh');homeRefreshRequest.current=token;setHomeRefreshing(true);setHomeCataloguePending(true);
     home.retryPresentation();
     (activeController.refresh??activeController.retry)?.();
     if(activeController!==channelController)channelController.refresh?.();
     const task=refresh?.()??Promise.resolve(true);
     void task.finally(()=>{if(homeRefreshRequest.current===token)setHomeCataloguePending(false);}).catch(()=>undefined);
+    return true;
   };
   useLayoutEffect(()=>{
     if(!homeRefreshing||homeCataloguePending||home.presentationStatus==='refreshing'||home.presentationStatus==='loading'||['initialLoading','refreshing','loadingMore'].includes(activeController.resource.status))return;
@@ -259,7 +267,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const renderHomeFeed=(catalogue?:React.ReactNode)=><HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards} catalogue={catalogue}>{goodCards}</HomeFeed>;
   return <HomeCtx.Provider value={home}><ProfilePreviewProvider scope={JSON.stringify([scope,goodiesEntryScope])} recognition={wishRecognition(preview.wishSession,WISH_ME)} wishModel={preview}>
     {renderMe?renderMe(meDock):<>
-    <View style={{flex:1}}>
+    <View style={{flex:1}} onLayout={event=>setHomeHeight(event.nativeEvent.layout.height)}>
     <View pointerEvents={directoryOpen?'none':'auto'} accessibilityElementsHidden={directoryOpen} importantForAccessibility={directoryOpen?'no-hide-descendants':'auto'} style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
     <StatusBar style={dark?'light':'dark'}/>
     <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)} channel={channel} onChannelPress={onChannelPress}/>
@@ -272,7 +280,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&!preview.enabled&&!liveFollowingActive?<HomePreviewModeBar model={preview}/>:null}
     </View>
     <View testID="home-feed-under-search" style={{flex:followingActive||liveFollowingActive?0:1,minHeight:0,marginTop:-searchOverlap}}>
-    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} pull={!preview.enabled&&channel==='forYou'?{enabled:!offline&&!directoryOpen&&!scrollLocked&&!entryActive&&!resultsActive&&!captureActive&&!marketEntryOpen&&!unavailableShortcut&&!entryGate.entry&&shortcut.state!=='loading'&&!!marketId&&!!goodiesEntryOwner,refreshing:homeRefreshing,onAction:onHomePull}:undefined} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
+    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} pull={!preview.enabled&&channel==='forYou'?{enabled:!offline&&!directoryOpen&&!scrollLocked&&!entryActive&&!resultsActive&&!captureActive&&!marketEntryOpen&&!unavailableShortcut&&!entryGate.entry&&shortcut.state!=='loading'&&!!marketId&&!!goodiesEntryOwner&&!!goodiesEntryScope,refreshing:homeRefreshing,onAction:onHomePull,motion:homePullMotion,externalCurtain:true}:undefined} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
       teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser dark={dark} p={p} copy={home.copy}/>}
@@ -319,7 +327,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():openGeneralShowcase} onCartPress={preview.enabled?preview.openCart:openGeneralCart} previewCartCount={preview.enabled?preview.cartCount:generalCartCount}/>
     </View>
     </View>
-    {directoryOpen&&goodiesEntryOwner?<HomeDirectoryLayer key={directoryIdentity} owner={goodiesEntryOwner} scope={directoryIdentity} offline={offline} available={directoryAvailable} preferences={directoryPreferences} onClose={closeChannelHub} onFeature={feature=>onCategoryPress(featureLabel(feature))} onQuick={onDirectoryQuick} launching={!!entryGate.entry||shortcut.state==='loading'} onCancelLaunch={()=>{closeFeatureNotice();shortcut.close();}}/>:null}
+    {directoryEligible&&(channel==='forYou'||directoryOpen)?<HomePullCurtain motion={homePullMotion} open={directoryOpen} height={homeHeight} headerHeight={100+searchHeaderHeight}><HomeDirectoryLayer key={directoryIdentity} visible={directoryOpen} registry={directoryRegistry} offline={offline} available={directoryAvailable} preferences={directoryPreferences} onClose={closeChannelHub} onFeature={feature=>onCategoryPress(featureLabel(feature))} onQuick={onDirectoryQuick} launching={!!entryGate.entry||shortcut.state==='loading'} onCancelLaunch={()=>{closeFeatureNotice();shortcut.close();}}/></HomePullCurtain>:null}
     </View>
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
     <Modal transparent visible={shortcut.state!=='idle' && shortcut.state!=='allowed' && shortcut.state!=='loading'} animationType="fade" onRequestClose={shortcut.close}>

@@ -4,6 +4,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {supabase} from '../../../lib/supabase';
 import {readSavedAddresses,savedAddressPresentation,type SavedAddress} from '../../../lib/savedAddresses';
+import {refreshedDiscoveryRows} from '../../../lib/discoveryRefreshOrder';
 import {beginGeneralCheckout,beginGeneralVoucherCheckout,quoteGeneralVouchers,type GeneralVoucherChoices,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,openGeneralShopThread,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
 import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPending} from '../../../lib/generalPending';
 import type {CardPaymentProps} from './GeneralCardPayment';
@@ -295,7 +296,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    try{
     const rows=await browseGeneralProducts(marketId);
     if(!active.current||feedGeneration.current!==generation)return false;
-    setProducts(rows);setPage(0);setMore(rows.length===30);setFeedStatus('ready');return true;
+    setProducts(previous=>refreshedDiscoveryRows(rows,previous));setPage(0);setMore(rows.length===30);setFeedStatus('ready');return true;
    }catch{
     if(active.current&&feedGeneration.current===generation){if(!products.length)setFeedStatus('error');else setError('Could not refresh products. Pull to retry.');}
     return false;

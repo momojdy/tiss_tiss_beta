@@ -3,10 +3,10 @@ const root=path.resolve(__dirname,'..'),cache=new Map();
 const load=file=>{const resolved=path.join(root,'src/lib',file+'.ts');if(cache.has(file))return cache.get(file).exports;const m={exports:{}};cache.set(file,m);new Function('require','module','exports',ts.transpileModule(fs.readFileSync(resolved,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>load(name.replace('./','')),m,m.exports);return m.exports;};
 const pull=load('homePullPolicy'),model=load('homeDirectoryModel'),registry=load('featureEntryRegistry');
 test('two pull thresholds release exclusively into refresh or hub and reversing cancels',()=>{
- for(const [d,stage,action] of [[0,'idle','none'],[10,'pulling','none'],[63,'pulling','none'],[64,'refreshArmed','refresh'],[155,'refreshArmed','refresh'],[156,'hubArmed','hub'],[400,'hubArmed','hub']]){
+ for(const [d,stage,action] of [[0,'idle','none'],[10,'pulling','none'],[63,'pulling','none'],[64,'refreshArmed','refresh'],[143,'refreshArmed','refresh'],[144,'hubHint','refresh'],[239,'hubHint','refresh'],[240,'hubArmed','hub'],[400,'hubArmed','hub']]){
   assert.equal(pull.homePullStage(d),stage);assert.equal(pull.homePullAction(d,true),action);assert.equal(pull.homePullAction(d,false),'none');
  }
- assert.equal(pull.homePullAction(30,true),'none');assert.equal(pull.homePullAction(NaN,true),'none');assert.equal(pull.homePullReveal(1000),126);
+ assert.equal(pull.homePullAction(30,true),'none');assert.equal(pull.homePullAction(NaN,true),'none');assert.equal(pull.homePullReveal(1000),600);
 });
 test('pull claims only a single downward predominantly vertical contact starting at top',()=>{
  for(const [dx,dy,touches,offset,enabled,expected] of [[0,0,1,0,true,'wait'],[1,11,1,0,true,'claim'],[24,4,1,0,true,'reject'],[15,11,1,0,true,'reject'],[0,-12,1,0,true,'reject'],[0,20,2,0,true,'reject'],[0,20,1,100,true,'reject'],[0,20,1,0,false,'reject'],[0,20,1,Infinity,true,'reject'],[0,20,1,-10,true,'claim']])assert.equal(pull.homePullIntent(dx,dy,touches,offset,enabled),expected);

@@ -58,7 +58,10 @@ const certification=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX
 const footprintDensity=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_DENSITY_FIX.json'),'utf8'));
 const channelHubNavigation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_CHANNEL_HUB_NAVIGATION.json'),'utf8'));
 const footprintFeatureChannels=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_FEATURE_CHANNELS.json'),'utf8'));
+const correctedPullRefresh=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_REFRESH_CORRECTION.json'),'utf8'));
+function restoreCorrectedPullRefresh(file,source){return reverseEdits(file,source,correctedPullRefresh.files[file],'Owner-authorized pull refresh correction');}
 function restoreChannelHubNavigation(file,source){
+ source=restoreCorrectedPullRefresh(file,source);
  source=reverseEdits(file,source,footprintFeatureChannels.files[file],'Owner-authorized Footprints feature Channels navigation');
  return reverseEdits(file,source,channelHubNavigation.files[file],'Owner-authorized channel hub navigation boundary');
 }
@@ -168,4 +171,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

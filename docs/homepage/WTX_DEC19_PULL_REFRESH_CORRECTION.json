@@ -1,0 +1,413 @@
+{
+  "baseline": "7298499485742c2386afb3a738f69fabb1b895ea",
+  "scope": "Owner-requested correction of two-stage pull, channel hub and Favs discovery refresh only",
+  "files": {
+    "src/lib/HomeChannelScrollView.tsx": {
+      "before": "53a66b6fa5890c6b804d3540f7d3d36a1a6bdeeb",
+      "after": "f2d68256a29e874a9bddfcb01d29e75d0b989a86",
+      "reverseEdits": [
+        [
+          2544,
+          230,
+          "  const body=<ScrollView {...props} testID=\"home-channel-body\" ref={ref} directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps=\"handled\" scrollEventThrottle={16}\n"
+        ]
+      ]
+    },
+    "src/lib/HomePullSurface.tsx": {
+      "before": "b7d173b23a3adf7a847691a8d838e2a7a6ba53cd",
+      "after": "97b5bd6f5a6fdada13c03c729edd771e6145b2c9",
+      "reverseEdits": [
+        [
+          0,
+          184,
+          "import React,{useCallback,useLayoutEffect,useMemo,useRef,useState,type ReactElement,type MutableRefObject} from 'react';\nimport {Text,View,StyleSheet} from 'react-native';\n"
+        ],
+        [
+          254,
+          178,
+          "import Animated,{runOnJS,useAnimatedStyle,useSharedValue,withTiming} from 'react-native-reanimated';\n"
+        ],
+        [
+          868,
+          60,
+          ""
+        ],
+        [
+          929,
+          987,
+          "export type HomePullBinding={enabled:boolean;refreshing:boolean;onAction:(action:Exclude<HomePullAction,'none'>)=>void};\nexport function HomePullSurface({children,pull,offsetRef,reportOffsetRef}:{children:ReactElement;pull:HomePullBinding;offsetRef:MutableRefObject<number>;reportOffsetRef:MutableRefObject<((y:number)=>void)|null>}){\n const {dark}=useMainAppearance(),reduced=useReducedMotion(),{locale}=useWantissLanguage(),copy=directoryCopy(locale);\n const [stage,setStage]=useState<HomePullStage>('idle');\n"
+        ],
+        [
+          1995,
+          57,
+          " const mounted=useRef(true);\n"
+        ],
+        [
+          2186,
+          450,
+          " const claimed=useSharedValue(false),valid=useSharedValue(false),phase=useSharedValue<HomePullStage>('idle');\n const commit=useCallback((action:HomePullAction)=>{if(mounted.current&&latest.current.enabled&&action!=='none'&&(action==='hub'||!latest.current.refreshing))latest.current.onAction(action);},[]);\n const changeStage=useCallback((value:HomePullStage)=>{if(mounted.current)setStage(value);},[]);\n"
+        ],
+        [
+          2935,
+          182,
+          ""
+        ],
+        [
+          3186,
+          134,
+          ""
+        ],
+        [
+          3488,
+          172,
+          "   if(e.numberOfTouches!==1||scrollY.get()>2||!Number.isFinite(scrollY.get())){valid.set(false);manager.fail();return;}\n"
+        ],
+        [
+          3726,
+          132,
+          "   valid.set(true);claimed.set(false);startX.set(point.absoluteX);startY.set(point.absoluteY);distance.set(0);phase.set('idle');\n"
+        ],
+        [
+          4308,
+          66,
+          "    claimed.set(true);manager.activate();\n"
+        ],
+        [
+          4503,
+          122,
+          "   const next=homePullStage(distance.get());if(next!==phase.get()){phase.set(next);runOnJS(changeStage)(next);}\n"
+        ],
+        [
+          4751,
+          379,
+          "   const action=homePullAction(distance.get(),success&&valid.get()&&claimed.get());\n   if(action!=='none')runOnJS(commit)(action);\n"
+        ],
+        [
+          5155,
+          719,
+          "   'worklet';valid.set(false);claimed.set(false);phase.set('idle');\n   distance.set(reduced?0:withTiming(0,{duration:180}));runOnJS(changeStage)('idle');\n  }),[enabled,native,scrollY,distance,startX,startY,claimed,valid,phase,commit,changeStage,reduced]);\n const bodyMotion=useAnimatedStyle(()=>({transform:[{translateY:reduced?0:homePullReveal(distance.get())}]}));\n const previewMotion=useAnimatedStyle(()=>({opacity:distance.get()>0?1:0,height:reduced&&distance.get()>0?56:homePullReveal(distance.get())}));\n const background=dark?MAIN_DARK.background:'#fff',ink=dark?MAIN_DARK.ink:'#242424',accent=dark?MAIN_DARK.accent:'#BF008E';\n return <View style={{flex:1,overflow:'hidden',backgroundColor:background}}>\n  <Animated.View pointerEvents=\"none\" style={[{position:'absolute',left:0,right:0,top:0,alignItems:'center',justifyContent:'center',overflow:'hidden',backgroundColor:dark?MAIN_DARK.surface:'#FBEAF0',zIndex:reduced?2:0},previewMotion]}>\n   <Text style={{fontSize:13,color:accent,fontWeight:'400'}}>{stage==='hubArmed'?copy.releaseHub:stage==='refreshArmed'?copy.releaseRefresh:copy.pullRefresh}</Text>\n   {stage==='refreshArmed'?<Text style={{fontSize:11,color:ink,marginTop:4}}>{copy.pullFurther}</Text>:null}\n  </Animated.View>\n  <GestureDetector gesture={pan}><Animated.View collapsable={false} style={[{flex:1,backgroundColor:background},bodyMotion]}><GestureDetector gesture={native}>{children}</GestureDetector></Animated.View></GestureDetector>\n  {pull.refreshing?<View pointerEvents=\"none\" accessibilityLiveRegion=\"polite\" style={[styles.refresh,{backgroundColor:background}]}><Text style={{fontSize:12,color:accent,fontWeight:'400'}}>{copy.refreshing}</Text></View>:null}\n"
+        ],
+        [
+          5886,
+          4658,
+          "const styles=StyleSheet.create({refresh:{position:'absolute',top:0,left:0,right:0,paddingVertical:8,alignItems:'center'}});\n"
+        ]
+      ]
+    },
+    "src/lib/homePullPolicy.ts": {
+      "before": "990a6d388bd89894788e6f5463402ee3eedcad25",
+      "after": "b000518f51552abc006e18de7dc49ce039abcbc6",
+      "reverseEdits": [
+        [
+          0,
+          260,
+          "export const HOME_PULL_THRESHOLDS = { claim: 10, refresh: 64, hub: 156, top: 2, maxReveal: 126 } as const;\nexport type HomePullStage = 'idle'|'pulling'|'refreshArmed'|'hubArmed';\nexport type HomePullAction = 'none'|'refresh'|'hub';\n"
+        ],
+        [
+          719,
+          76,
+          "export function homePullStage(distance:number):HomePullStage{\n"
+        ],
+        [
+          866,
+          212,
+          " if(distance>=HOME_PULL_THRESHOLDS.hub)return 'hubArmed';\n if(distance>=HOME_PULL_THRESHOLDS.refresh)return 'refreshArmed';\n return 'pulling';\n"
+        ],
+        [
+          1080,
+          92,
+          "export function homePullAction(distance:number,valid:boolean):HomePullAction{\n"
+        ],
+        [
+          1210,
+          140,
+          " const stage=homePullStage(distance);\n return stage==='hubArmed'?'hub':stage==='refreshArmed'?'refresh':'none';\n"
+        ],
+        [
+          1352,
+          73,
+          "export function homePullReveal(distance:number){\n"
+        ],
+        [
+          1437,
+          588,
+          " return Number.isFinite(distance)?Math.min(HOME_PULL_THRESHOLDS.maxReveal,Math.max(0,distance)*.55):0;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeDirectoryLayer.tsx": {
+      "before": "d5d4d34974a3ca15bf7be8696fde22af52c08cb1",
+      "after": "8c2752aef18a9a79ef0de449e02068b2e74e5bc7",
+      "reverseEdits": [
+        [
+          71,
+          161,
+          "import {ActivityIndicator,Alert,Animated,BackHandler,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions,type LayoutChangeEvent} from 'react-native';\n"
+        ],
+        [
+          767,
+          85,
+          "import {useHomeDirectoryRegistry} from '../../../lib/useHomeDirectoryRegistry';\n"
+        ],
+        [
+          1810,
+          314,
+          "type Props={owner:string;scope:string;offline:boolean;available:readonly ChannelFeature[];preferences:Preferences;onClose:()=>void;onFeature:(feature:ChannelFeature)=>void;onQuick:(action:Exclude<QuickMenuAction,'dark'>)=>void;launching:boolean;onCancelLaunch:()=>void};\n"
+        ],
+        [
+          2269,
+          143,
+          "export function HomeDirectoryLayer({owner,scope,offline,available,preferences,onClose,onFeature,onQuick,launching,onCancelLaunch}:Props){\n"
+        ],
+        [
+          2855,
+          0,
+          " const registry=useHomeDirectoryRegistry(owner,scope,true,offline);\n"
+        ],
+        [
+          3108,
+          117,
+          ""
+        ],
+        [
+          3496,
+          86,
+          " const {width,height}=useWindowDimensions(),[entry]=useState(()=>new Animated.Value(reduced?0:-height)),[slide]=useState(()=>new Animated.Value(width));\n"
+        ],
+        [
+          3695,
+          399,
+          " useLayoutEffect(()=>{alive.current=true;Animated.timing(entry,{toValue:0,duration:reduced?0:280,useNativeDriver:true}).start();return()=>{alive.current=false;entry.stopAnimation();slide.stopAnimation();};},[entry,slide,reduced]);\n const close=()=>{\n  if(closing.current)return;closing.current=true;\n  Animated.timing(entry,{toValue:-height,duration:reduced?0:240,useNativeDriver:true}).start(({finished})=>{if(finished&&alive.current)onClose();});\n };\n"
+        ],
+        [
+          4990,
+          313,
+          " useEffect(()=>{const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{backRef.current();return true;});return()=>subscription.remove();},[]);\n const launch=(feature:ChannelFeature)=>{if(!launching&&!closing.current&&allowed.has(feature))onFeature(feature);};\n"
+        ],
+        [
+          5771,
+          533,
+          " const status=registry.status==='loading'?<View style={styles.status}><ActivityIndicator color={c.accent}/><Text style={{color:c.muted,fontFamily:F_INTER,fontSize:13}}>{copy.loading}</Text></View>:registry.status==='error'?<View style={styles.status}><Text style={{color:c.muted,fontFamily:F_INTER,fontSize:13,textAlign:'center'}}>{offline?copy.offline:copy.unavailable}</Text>{!offline?<Pressable accessibilityRole=\"button\" onPress={registry.retry} style={styles.hit}><Text style={{color:c.accent,fontFamily:F_INTER}}>{copy.retry}</Text></Pressable>:null}</View>:null;\n"
+        ],
+        [
+          8646,
+          164,
+          " return <Animated.View testID=\"home-channel-layer\" accessibilityViewIsModal onAccessibilityEscape={back} style={[StyleSheet.absoluteFill,{zIndex:100,elevation:24,backgroundColor:c.bg,transform:[{translateY:entry}]}]}>\n"
+        ],
+        [
+          9275,
+          321,
+          "     {heading(copy.recent,{label:copy.all,press:()=>openDirectory()})}\n     {status??(recent.length?<View style={styles.grid}>{recent.map(feature=><View key={feature} style={{width:'25%'}}>{tile(feature)}</View>)}</View>:<Text style={[styles.note,{color:c.muted}]}>{copy.emptyRecent}</Text>)}\n"
+        ],
+        [
+          9670,
+          350,
+          "     <View style={styles.grid}>{pinned.map((feature,index)=><View key={feature} style={{width:'25%'}}><DirectoryTile feature={feature} c={c} disabled={launching} editing={false} onPress={()=>launch(feature)}/><View style={{flexDirection:'row',justifyContent:'center'}}>\n"
+        ],
+        [
+          10926,
+          1,
+          "     {!pinned.length?<Text style={[styles.note,{color:c.muted}]}>{copy.emptyPins}</Text>:null}\n     <Pressable accessibilityRole=\"button\" testID=\"home-directory-open-all\" onPress={()=>openDirectory()} style={[styles.allLink,{borderColor:c.line}]}><Text style={[styles.section,{color:c.accent}]}>{copy.all}</Text><Feather name=\"chevron-right\" size={19} color={c.accent}/></Pressable>\n"
+        ],
+        [
+          10945,
+          287,
+          ""
+        ],
+        [
+          13039,
+          10,
+          " </Animated.View>;\n"
+        ],
+        [
+          19765,
+          229,
+          " title:{flex:1,fontFamily:F_INTER,fontSize:17,fontWeight:'400',textAlign:'center'},\n search:{marginHorizontal:14,marginVertical:8,minHeight:44,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:10,borderRadius:10},\n"
+        ],
+        [
+          20059,
+          98,
+          " tile:{width:'25%',minHeight:84,padding:4,alignItems:'center',justifyContent:'flex-start',gap:4},\n"
+        ],
+        [
+          20234,
+          176,
+          " heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,marginTop:10},\n section:{fontFamily:F_INTER,fontSize:15,fontWeight:'400'},\n"
+        ],
+        [
+          20931,
+          143,
+          " return:{minHeight:48,flexDirection:'row',gap:7,alignItems:'center',justifyContent:'center',marginHorizontal:12,marginBottom:8,borderRadius:8},\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "3ca1eb19d80b9c1ac5aca1778ec4675a8f7459c1",
+      "after": "52a0ba964df1a516fd70122fcb9d04936d2fa29c",
+      "reverseEdits": [
+        [
+          350,
+          92,
+          "import { Alert, Animated, Modal, Platform, View } from 'react-native';\n"
+        ],
+        [
+          3005,
+          154,
+          ""
+        ],
+        [
+          10131,
+          359,
+          ""
+        ],
+        [
+          11059,
+          304,
+          "  useLayoutEffect(()=>{setDirectoryScope(undefined);homeRefreshRequest.current=null;setHomeRefreshing(false);setHomeCataloguePending(false);return()=>{homeRefreshRequest.current=null;};},[directoryIdentity,channel,preview.enabled,renderMe]);\n"
+        ],
+        [
+          22779,
+          554,
+          "  const onHomePull=(action:Exclude<HomePullAction,'none'>)=>{\n    if(channel!=='forYou'||preview.enabled||showingMe||directoryOpen||scrollLocked||entryActive||resultsActive||captureActive||marketEntryOpen||unavailableShortcut||entryGate.entry||shortcut.state==='loading')return;\n    if(action==='hub'){openChannelHub();return;}\n    if(offline||!marketId||!goodiesEntryOwner||homeRefreshRequest.current||activeController.retryBlocked||home.presentationStatus==='refreshing')return;\n"
+        ],
+        [
+          23379,
+          82,
+          "    if(!refresh&&!activeController.refresh&&!activeController.retry)return;\n"
+        ],
+        [
+          23930,
+          17,
+          ""
+        ],
+        [
+          25980,
+          93,
+          "    <View style={{flex:1}}>\n"
+        ],
+        [
+          27428,
+          861,
+          "    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} pull={!preview.enabled&&channel==='forYou'?{enabled:!offline&&!directoryOpen&&!scrollLocked&&!entryActive&&!resultsActive&&!captureActive&&!marketEntryOpen&&!unavailableShortcut&&!entryGate.entry&&shortcut.state!=='loading'&&!!marketId&&!!goodiesEntryOwner,refreshing:homeRefreshing,onAction:onHomePull}:undefined} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>\n"
+        ],
+        [
+          33960,
+          620,
+          "    {directoryOpen&&goodiesEntryOwner?<HomeDirectoryLayer key={directoryIdentity} owner={goodiesEntryOwner} scope={directoryIdentity} offline={offline} available={directoryAvailable} preferences={directoryPreferences} onClose={closeChannelHub} onFeature={feature=>onCategoryPress(featureLabel(feature))} onQuick={onDirectoryQuick} launching={!!entryGate.entry||shortcut.state==='loading'} onCancelLaunch={()=>{closeFeatureNotice();shortcut.close();}}/>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFollowingFeed.tsx": {
+      "before": "13ce28f4a2b9777454cad87081fc9c2b0107fe9a",
+      "after": "a34c4ece6e40741068102f898d79dd5213893d79",
+      "reverseEdits": [
+        [
+          68,
+          522,
+          "import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react';\nimport {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';\n"
+        ],
+        [
+          4831,
+          230,
+          ""
+        ],
+        [
+          5515,
+          89,
+          " const load=async(reset:boolean,refresh=false,retain=false,silent=false)=>{\n"
+        ],
+        [
+          5845,
+          82,
+          ""
+        ],
+        [
+          7135,
+          90,
+          "   const head=await readFavsAssets(marketId,first,ownerId,controller.signal);\n"
+        ],
+        [
+          7757,
+          96,
+          "   const tail=await readFavsAssets(marketId,rest,ownerId,controller.signal);\n"
+        ],
+        [
+          7979,
+          710,
+          ""
+        ],
+        [
+          9283,
+          59,
+          "    else if(!refresh)setStatus('error');\n"
+        ],
+        [
+          9407,
+          118,
+          "  }finally{if(current()){loading.current=false;setRefreshing(false);setPaging(false);}}\n"
+        ],
+        [
+          10080,
+          333,
+          "  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;setOverlay(null);setNotice('');setRefreshing(false);setPaging(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}\n"
+        ],
+        [
+          12117,
+          169,
+          "  offset.current=y;const previous=scroll.current,next=stepFollowingScroll(previous,y,railY.current,heightRef.current);scroll.current=next;\n"
+        ],
+        [
+          13230,
+          212,
+          "  actionPending.current=true;pageCache.current.clear();readAbort.current?.abort();generation.current++;loading.current=false;setPaging(false);setRefreshing(false);setMutating(true);\n"
+        ],
+        [
+          16579,
+          192,
+          " const refresh=()=>{if(active&&!loading.current)void load(true,true);};\n"
+        ],
+        [
+          22921,
+          123,
+          " return <View style={s.root} testID=\"general-following-live\">\n  <FlatList ref={body} style={s.list} testID=\"following-vertical-feed\" data={status==='ready'&&canRead?posts:[]}\n"
+        ],
+        [
+          23199,
+          213,
+          "   directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false} scrollEnabled={active} scrollEventThrottle={16}\n"
+        ],
+        [
+          23703,
+          274,
+          "   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} enabled={active&&canRead} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface}/>}\n"
+        ],
+        [
+          28559,
+          434,
+          "  />\n  <Animated.View pointerEvents={filterVisible?'auto':'none'} accessibilityElementsHidden={!filterVisible} importantForAccessibility={filterVisible?'auto':'no-hide-descendants'} onLayout={event=>{const h=Math.max(43,event.nativeEvent.layout.height);if(h!==heightRef.current){heightRef.current=h;setFilterHeight(h);position(offset.current);}}} style={[s.filterLayer,{transform:[{translateY:filterPosition}]}]}>\n"
+        ],
+        [
+          29890,
+          368,
+          "  </Animated.View>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopping.tsx": {
+      "before": "e30b0226ff129b94a717c560ee0ba3f0aea8e6eb",
+      "after": "b0e40d01d352b0c3f99c6367d964381113e9a092",
+      "reverseEdits": [
+        [
+          463,
+          75,
+          ""
+        ],
+        [
+          24784,
+          138,
+          "    setProducts(rows);setPage(0);setMore(rows.length===30);setFeedStatus('ready');return true;\n"
+        ]
+      ]
+    }
+  }
+}

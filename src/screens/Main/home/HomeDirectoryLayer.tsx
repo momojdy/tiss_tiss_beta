@@ -1,5 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Animated,BackHandler,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions,type LayoutChangeEvent} from 'react-native';
+import {Alert,Animated,BackHandler,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions,type LayoutChangeEvent} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Feather} from '@expo/vector-icons';
 import {HomeCategoryIcon} from '../../../lib/HomeCategoryIcon';
@@ -7,7 +7,7 @@ import {CATEGORY_BRANDS} from '../../../lib/homeCarouselContract';
 import {homeCategorySlug} from '../../../lib/wantissHomeContent';
 import {activeDirectorySection,directoryCopy,directorySections,featureLabel,type DirectoryGroupId,type DirectorySectionId} from '../../../lib/homeDirectoryModel';
 import type {ChannelFeature} from '../../../lib/homeChannelContract';
-import {useHomeDirectoryRegistry} from '../../../lib/useHomeDirectoryRegistry';
+import type {useHomeDirectoryRegistry} from '../../../lib/useHomeDirectoryRegistry';
 import type {useHomeDirectoryPreferences} from '../../../lib/useHomeDirectoryPreferences';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useMainAppearance,toggleMainAppearance} from '../../../shared/appearance/useAppearance';
@@ -22,28 +22,27 @@ import {useHome} from './HomeContentContext';
 import {F_INTER,MAGENTA} from './homeConstants';
 
 type Preferences=ReturnType<typeof useHomeDirectoryPreferences>;
-type Props={owner:string;scope:string;offline:boolean;available:readonly ChannelFeature[];preferences:Preferences;onClose:()=>void;onFeature:(feature:ChannelFeature)=>void;onQuick:(action:Exclude<QuickMenuAction,'dark'>)=>void;launching:boolean;onCancelLaunch:()=>void};
+type Props={visible:boolean;registry:ReturnType<typeof useHomeDirectoryRegistry>;offline:boolean;available:readonly ChannelFeature[];preferences:Preferences;onClose:()=>void;onFeature:(feature:ChannelFeature)=>void;onQuick:(action:Exclude<QuickMenuAction,'dark'>)=>void;launching:boolean;onCancelLaunch:()=>void};
 type Group=ReturnType<typeof directorySections>[number];
 type Colors={bg:string;ink:string;muted:string;line:string;soft:string;accent:string};
 
-export function HomeDirectoryLayer({owner,scope,offline,available,preferences,onClose,onFeature,onQuick,launching,onCancelLaunch}:Props){
+export function HomeDirectoryLayer({visible,registry,offline,available,preferences,onClose,onFeature,onQuick,launching,onCancelLaunch}:Props){
  const {dark}=useMainAppearance(),{locale}=useWantissLanguage(),copy=directoryCopy(locale),reduced=useReducedMotion();
  const c:Colors=dark?{bg:MAIN_DARK.background,ink:MAIN_DARK.ink,muted:MAIN_DARK.muted,line:MAIN_DARK.line,soft:MAIN_DARK.raised,accent:MAIN_DARK.accent}:{bg:'#fff',ink:'#242424',muted:'#77727b',line:'#e3dee3',soft:'#f5f3f5',accent:MAGENTA};
  const palette=useFeaturePalette('marketplace',dark),inbox=useUnreadSummary(dark);
- const registry=useHomeDirectoryRegistry(owner,scope,true,offline);
  const groups=directorySections(registry.registry,available);
  const allowed=new Set(groups.flatMap(group=>group.features));
  const recent=preferences.value.recent.filter(id=>allowed.has(id)),pinned=preferences.value.pinned.filter(id=>allowed.has(id));
+ const suggested=groups.flatMap(group=>group.features).slice(0,10);
+ const shortcuts=recent.length?recent:suggested;
  const [screen,setScreen]=useState<'hub'|'directory'>('hub'),[visited,setVisited]=useState(false),[menu,setMenu]=useState(false),[managing,setManaging]=useState(false),[query,setQuery]=useState('');
  const input=useRef<TextInput>(null);
  const {copy:homeCopy}=useHome();
- const {width,height}=useWindowDimensions(),[entry]=useState(()=>new Animated.Value(reduced?0:-height)),[slide]=useState(()=>new Animated.Value(width));
+ const {width}=useWindowDimensions(),[slide]=useState(()=>new Animated.Value(width));
  const closing=useRef(false),alive=useRef(true),directoryClosing=useRef(false),backRef=useRef<()=>void>(()=>{});
- useLayoutEffect(()=>{alive.current=true;Animated.timing(entry,{toValue:0,duration:reduced?0:280,useNativeDriver:true}).start();return()=>{alive.current=false;entry.stopAnimation();slide.stopAnimation();};},[entry,slide,reduced]);
- const close=()=>{
-  if(closing.current)return;closing.current=true;
-  Animated.timing(entry,{toValue:-height,duration:reduced?0:240,useNativeDriver:true}).start(({finished})=>{if(finished&&alive.current)onClose();});
- };
+ useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false;slide.stopAnimation();};},[slide]);
+ useLayoutEffect(()=>{if(!visible){closing.current=false;directoryClosing.current=false;slide.stopAnimation();setScreen('hub');setVisited(false);setMenu(false);setManaging(false);setQuery('');}},[visible,slide]);
+ const close=()=>{if(closing.current)return;closing.current=true;onClose();};
  const openDirectory=(edit=false,focus=false)=>{
   if(closing.current||directoryClosing.current)return;
   setManaging(edit);setVisited(true);setScreen('directory');
@@ -63,10 +62,10 @@ export function HomeDirectoryLayer({owner,scope,offline,available,preferences,on
   close();
  };
  useLayoutEffect(()=>{backRef.current=back;});
- useEffect(()=>{const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{backRef.current();return true;});return()=>subscription.remove();},[]);
- const launch=(feature:ChannelFeature)=>{if(!launching&&!closing.current&&allowed.has(feature))onFeature(feature);};
+ useEffect(()=>{if(!visible)return;const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{backRef.current();return true;});return()=>subscription.remove();},[visible]);
+ const launch=(feature:ChannelFeature)=>{if(visible&&!launching&&!closing.current&&allowed.has(feature))onFeature(feature);};
  const visibleGroups=groups.map(group=>{const sections=group.sections.map(section=>({...section,features:section.features.filter(feature=>[featureLabel(feature),homeCopy['cat_'+homeCategorySlug(featureLabel(feature))]].some(label=>label?.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))})).filter(section=>section.features.length);return {...group,sections,features:sections.flatMap(section=>section.features)};}).filter(group=>group.features.length);
- const status=registry.status==='loading'?<View style={styles.status}><ActivityIndicator color={c.accent}/><Text style={{color:c.muted,fontFamily:F_INTER,fontSize:13}}>{copy.loading}</Text></View>:registry.status==='error'?<View style={styles.status}><Text style={{color:c.muted,fontFamily:F_INTER,fontSize:13,textAlign:'center'}}>{offline?copy.offline:copy.unavailable}</Text>{!offline?<Pressable accessibilityRole="button" onPress={registry.retry} style={styles.hit}><Text style={{color:c.accent,fontFamily:F_INTER}}>{copy.retry}</Text></Pressable>:null}</View>:null;
+ const status=registry.status==='loading'?<View style={styles.status}><Text style={{color:c.muted,fontFamily:F_INTER,fontSize:13}}>{copy.loading}</Text></View>:registry.status==='error'?<View style={styles.status}><Text style={{color:c.muted,fontFamily:F_INTER,fontSize:13,textAlign:'center'}}>{offline?copy.offline:copy.unavailable}</Text>{!offline?<Pressable accessibilityRole="button" onPress={registry.retry} style={styles.hit}><Text style={{color:c.accent,fontFamily:F_INTER}}>{copy.retry}</Text></Pressable>:null}</View>:null;
  const tile=(feature:ChannelFeature,edit=false)=> <DirectoryTile key={feature} feature={feature} c={c} disabled={launching||edit&&!preferences.ready} selected={edit&&pinned.includes(feature)} editing={edit} pinLabel={pinned.includes(feature)?copy.remove:copy.pin} onPress={()=>edit?preferences.toggle(feature):launch(feature)}/>;
  const heading=(title:string,action?:{label:string;press:()=>void})=><View style={styles.heading}><Text style={[styles.section,{color:c.ink}]}>{title}</Text>{action?<Pressable accessibilityRole="button" onPress={action.press} style={styles.hit}><Text style={{color:c.accent,fontFamily:F_INTER,fontSize:12}}>{action.label}</Text></Pressable>:null}</View>;
  const header=(title:string)=><View style={styles.header}>
@@ -79,24 +78,24 @@ export function HomeDirectoryLayer({owner,scope,offline,available,preferences,on
  </Pressable>:<View style={[styles.search,{backgroundColor:c.soft}]}>
   <Feather name="search" size={18} color={c.muted}/><TextInput ref={input} testID="home-directory-search" accessibilityLabel={copy.search} value={query} onChangeText={setQuery} placeholder={copy.search} placeholderTextColor={c.muted} style={{flex:1,color:c.ink,fontSize:14,fontFamily:F_INTER,padding:0}} autoCorrect={false}/>{query?<Pressable accessibilityRole="button" accessibilityLabel={copy.clear} onPress={()=>setQuery('')} style={styles.iconHit}><Feather name="x" size={18} color={c.muted}/></Pressable>:null}
  </View>;
- return <Animated.View testID="home-channel-layer" accessibilityViewIsModal onAccessibilityEscape={back} style={[StyleSheet.absoluteFill,{zIndex:100,elevation:24,backgroundColor:c.bg,transform:[{translateY:entry}]}]}>
+ return <View testID="home-channel-layer" accessibilityViewIsModal={visible} onAccessibilityEscape={back} style={[StyleSheet.absoluteFill,{backgroundColor:c.bg}]}>
   <SafeAreaView style={{flex:1,backgroundColor:c.bg}} edges={['top','bottom']}>
    <View pointerEvents={screen==='hub'&&!menu?'auto':'none'} accessibilityElementsHidden={screen!=='hub'||menu} importantForAccessibility={screen==='hub'&&!menu?'auto':'no-hide-descendants'} style={{flex:1}}>
     {header(copy.hub)}
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:16}}>
      {search(true)}
-     {heading(copy.recent,{label:copy.all,press:()=>openDirectory()})}
-     {status??(recent.length?<View style={styles.grid}>{recent.map(feature=><View key={feature} style={{width:'25%'}}>{tile(feature)}</View>)}</View>:<Text style={[styles.note,{color:c.muted}]}>{copy.emptyRecent}</Text>)}
+     {heading(recent.length?copy.recent:copy.discover,{label:copy.all,press:()=>openDirectory()})}
+     {status??(shortcuts.length?<View style={styles.grid}>{shortcuts.map(feature=><View key={feature} style={{width:'20%'}}>{tile(feature)}</View>)}</View>:<Text style={[styles.note,{color:c.muted}]}>{copy.empty}</Text>)}
      {heading(copy.my,{label:copy.manage,press:()=>openDirectory(true)})}
-     <View style={styles.grid}>{pinned.map((feature,index)=><View key={feature} style={{width:'25%'}}><DirectoryTile feature={feature} c={c} disabled={launching} editing={false} onPress={()=>launch(feature)}/><View style={{flexDirection:'row',justifyContent:'center'}}>
+     <View style={[styles.grid,{marginHorizontal:14,paddingVertical:8,backgroundColor:c.soft,borderRadius:8}]}>{pinned.map((feature,index)=><View key={feature} style={{width:'25%'}}><DirectoryTile feature={feature} c={c} disabled={launching} editing={false} onPress={()=>launch(feature)}/><View style={{flexDirection:'row',justifyContent:'center'}}>
        {index>0?<Pressable accessibilityRole="button" accessibilityLabel={copy.up+' '+featureLabel(feature)} onPress={()=>preferences.move(feature,-1)} style={styles.smallHit}><Feather name="chevron-left" size={16} color={c.muted}/></Pressable>:null}
        {index<pinned.length-1?<Pressable accessibilityRole="button" accessibilityLabel={copy.down+' '+featureLabel(feature)} onPress={()=>preferences.move(feature,1)} style={styles.smallHit}><Feather name="chevron-right" size={16} color={c.muted}/></Pressable>:null}
        </View></View>)}
        <Pressable accessibilityRole="button" accessibilityLabel={copy.add} testID="home-directory-add" onPress={()=>openDirectory(true)} style={[styles.tile,{minHeight:87}]}><View style={[styles.plus,{borderColor:c.line}]}><Feather name="plus" size={24} color={c.muted}/></View><Text style={[styles.label,{color:c.ink}]}>{copy.add}</Text></Pressable>
      </View>
-     {!pinned.length?<Text style={[styles.note,{color:c.muted}]}>{copy.emptyPins}</Text>:null}
-     <Pressable accessibilityRole="button" testID="home-directory-open-all" onPress={()=>openDirectory()} style={[styles.allLink,{borderColor:c.line}]}><Text style={[styles.section,{color:c.accent}]}>{copy.all}</Text><Feather name="chevron-right" size={19} color={c.accent}/></Pressable>
+
     </ScrollView>
+    <Pressable accessibilityRole="button" testID="home-directory-open-all" onPress={()=>openDirectory()} style={[styles.allLink,{borderColor:c.line}]}><Text style={[styles.section,{color:c.accent}]}>{copy.all}</Text><Feather name="chevron-right" size={19} color={c.accent}/></Pressable>
     <Pressable accessibilityRole="button" testID="home-directory-return-home" onPress={close} style={[styles.return,{backgroundColor:c.soft}]}><Feather name="chevron-up" size={18} color={c.ink}/><Text style={{fontFamily:F_INTER,fontSize:14,color:c.ink}}>{copy.home}</Text></Pressable>
    </View>
    {visited?<Animated.View pointerEvents={screen==='directory'&&!menu?'auto':'none'} accessibilityElementsHidden={screen!=='directory'||menu} importantForAccessibility={screen==='directory'&&!menu?'auto':'no-hide-descendants'} style={[StyleSheet.absoluteFill,{backgroundColor:c.bg,transform:[{translateX:slide}],opacity:screen==='directory'?1:0}]}><SafeAreaView style={{flex:1,backgroundColor:c.bg}} edges={['top','bottom']}>
@@ -107,7 +106,7 @@ export function HomeDirectoryLayer({owner,scope,offline,available,preferences,on
    </SafeAreaView></Animated.View>:null}
   </SafeAreaView>
   <PaletteQuickMenu inline visible={menu} close={()=>setMenu(false)} onAction={action=>{if(action==='dark'){void toggleMainAppearance().then(ok=>{if(!ok)Alert.alert('Appearance','Could not change appearance. Please try again.');});}else onQuick(action);}} p={{paper:c.bg,ink:c.ink,teal:c.accent,line:c.line,muted:c.muted,plaque:c.soft,fontFamily:F_INTER}} palette={palette} dark={dark} reducedMotion={reduced} inbox={inbox} testPrefix="home-directory" regularTypography compact/>
- </Animated.View>;
+ </View>;
 }
 
 function DirectoryTile({feature,c,disabled,editing,selected,pinLabel,onPress}:{feature:ChannelFeature;c:Colors;disabled:boolean;editing:boolean;selected?:boolean;pinLabel?:string;onPress:()=>void}){
@@ -158,19 +157,19 @@ function DirectoryList({groups,recent,c,label,status,empty,tile,recentTitle}:{gr
 const styles=StyleSheet.create({
  header:{height:48,flexDirection:'row',alignItems:'center',paddingHorizontal:4},
  iconHit:{width:44,minHeight:44,alignItems:'center',justifyContent:'center'},
- title:{flex:1,fontFamily:F_INTER,fontSize:17,fontWeight:'400',textAlign:'center'},
- search:{marginHorizontal:14,marginVertical:8,minHeight:44,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:10,borderRadius:10},
+ title:{flex:1,fontFamily:F_INTER,fontSize:14,fontWeight:'400',textAlign:'center'},
+ search:{marginHorizontal:14,marginVertical:5,minHeight:40,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:10,borderRadius:10},
  grid:{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:8},
- tile:{width:'25%',minHeight:84,padding:4,alignItems:'center',justifyContent:'flex-start',gap:4},
+ tile:{width:'25%',minHeight:76,padding:3,alignItems:'center',justifyContent:'flex-start',gap:4},
  label:{fontFamily:F_INTER,fontSize:11,fontWeight:'400',textAlign:'center'},
- heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,marginTop:10},
- section:{fontFamily:F_INTER,fontSize:15,fontWeight:'400'},
+ heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,marginTop:4},
+ section:{fontFamily:F_INTER,fontSize:14,fontWeight:'400'},
  hit:{minHeight:44,justifyContent:'center'},
  smallHit:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},
  plus:{width:52,height:52,borderRadius:26,borderWidth:StyleSheet.hairlineWidth,alignItems:'center',justifyContent:'center'},
  note:{fontFamily:F_INTER,fontSize:12,lineHeight:18,paddingHorizontal:16,paddingVertical:12},
  allLink:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginHorizontal:16,marginTop:20,paddingVertical:15,borderTopWidth:StyleSheet.hairlineWidth},
- return:{minHeight:48,flexDirection:'row',gap:7,alignItems:'center',justifyContent:'center',marginHorizontal:12,marginBottom:8,borderRadius:8},
+ return:{minHeight:42,flexDirection:'row',gap:7,alignItems:'center',justifyContent:'center',marginHorizontal:0,marginBottom:0,borderRadius:0},
  status:{padding:20,alignItems:'center',gap:10},
  tab:{paddingHorizontal:10,minHeight:44,justifyContent:'center',borderBottomWidth:1},
  subTab:{paddingHorizontal:10,minHeight:38,justifyContent:'center'},

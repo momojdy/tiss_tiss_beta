@@ -24,6 +24,6 @@ test('automatic refreshes retain content without spinning, explicit refresh and 
  const favs=read('src/screens/Main/home/GeneralFollowingFeed.tsx'),shops=read('src/screens/Main/home/GeneralFollowedShopsWorkspace.tsx');
  for(const screen of [favs,shops]){assert.match(screen,/if\(refresh\)\{if\(!silent\)setRefreshing\(true\);\}/);assert.match(screen,/Date\.now\(\)-cached\.time<30000/);assert.match(screen,/readAbort\.current\?\.abort\(\)/);}
  assert.match(favs,/if\(revisionChanged\)pageCache\.current\.clear/);
- assert.match(favs,/const refresh=\(\)=>\{if\(active&&!loading\.current\)void load\(true,true\);/);
+ assert.match(favs,/explicitRefresh\.current=true;void load\(true,true,false,false,true\);return true/);
  assert.match(shops,/onRefresh=\{\(\)=>void load\(true,true,true\)\}/);
 });

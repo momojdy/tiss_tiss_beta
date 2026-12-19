@@ -1,6 +1,8 @@
 import {rememberLiveFootprint} from '../../../lib/searchFootprint';
-import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react';
-import {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';
+import React,{forwardRef,useEffect,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Platform,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';
+import {HomePullSurface,useHomePullMotion} from '../../../lib/HomePullSurface';
+import {refreshedDiscoveryRows,retainDiscoveryOrder} from '../../../lib/discoveryRefreshOrder';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import WalletPoints from '../../../components/wallet/WalletPoints';
 import {generalMoney,generalOperationId,readGeneralVouchers,type GeneralCurrency,type GeneralVoucher,type GeneralProduct} from '../../../lib/generalCommerce';
@@ -39,16 +41,21 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const filterPosition=useRef(new Animated.Value(86)).current;
  const loadedFilter=useRef(''),loadedRevision=useRef(revision);
  const readAbort=useRef<AbortController|null>(null),pageCache=useRef(new Map<string,{page:FavsPage;assets:FavsAssets;time:number;more:boolean}>());
+ const explicitRefresh=useRef(false),previousPage=useRef(emptyPage);
+ const pullMotion=useHomePullMotion(),reportPullOffset=useRef<((y:number)=>void)|null>(null);
+ useLayoutEffect(()=>{previousPage.current=snapshot;},[snapshot]);
  const generation=useRef(0),loading=useRef(false),nextOffset=useRef(0),alive=useRef(true),actionPending=useRef(false),commentSequence=useRef(0),commentOperationKey=useRef('');
  const noticeTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const viewed=useRef(new Set<string>()),viewContext=useRef({active,offline,marketId,ownerId});
  viewContext.current={active,offline,marketId,ownerId};
  const canRead=!!marketId&&!!ownerId&&!offline;
- const load=async(reset:boolean,refresh=false,retain=false,silent=false)=>{
+ const load=async(reset:boolean,refresh=false,retain=false,silent=false,manual=false)=>{
   if(!marketId||!ownerId||offline||(!reset&&loading.current))return;
   if(reset)readAbort.current?.abort();
   const controller=new AbortController();readAbort.current=controller;
   const ticket=reset?++generation.current:generation.current;
+  if(reset)explicitRefresh.current=manual;
+  const previous=previousPage.current;
   const start=reset?0:nextOffset.current,target=retain?Math.max(20,nextOffset.current):20;
   const key=JSON.stringify([marketId,ownerId,filter,category,sellerFilter]);
   const current=()=>alive.current&&ticket===generation.current&&!controller.signal.aborted;
@@ -68,7 +75,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     }
    }
    const first={...page,posts:page.posts.slice(0,4),shops:page.shops.slice(0,8)};
-   const head=await readFavsAssets(marketId,first,ownerId,controller.signal);
+   const head=await readFavsAssets(marketId,manual?page:first,ownerId,controller.signal);
    if(!current())return;
    if(!refresh){
     nextOffset.current=start+first.posts.length;
@@ -78,9 +85,18 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    }
    // Render the first visible cards and rail before signing the remaining page.
    const rest={...page,posts:page.posts.slice(4),shops:page.shops.slice(8)};
-   const tail=await readFavsAssets(marketId,rest,ownerId,controller.signal);
+   const tail=manual?emptyAssets:await readFavsAssets(marketId,rest,ownerId,controller.signal);
    if(!current())return;
    const data={products:{...head.products,...tail.products},photos:{...head.photos,...tail.photos}};
+   // Rotate only the unfiltered discovery feed using the newly read, market-authorized
+   // rows. Keep the raw server count for pagination; never shuffle a sorted filter.
+   const discovery=filter==='all'&&category==='All'&&!sellerFilter;
+   const visible=(post:FavsPost)=>post.product_ids.some(id=>!!data.products[id]&&!!data.photos[id]?.some(photo=>!!photo.url));
+   if(reset&&refresh&&discovery){
+    const ordered=manual?refreshedDiscoveryRows(page.posts,previous.posts,visible):retain?retainDiscoveryOrder(page.posts,previous.posts):page.posts;
+    page={...page,posts:ordered};
+   }
+   if(manual&&page.posts.filter(visible)[0]?.id===previous.posts.filter(visible)[0]?.id)toast('You’re up to date.');
    nextOffset.current=start+page.posts.length;
    setSnapshot(previous=>reset?page:{...previous,posts:unique([...previous.posts,...page.posts])});
    setAssets(previous=>reset?data:{products:{...previous.products,...data.products},photos:{...previous.photos,...data.photos}});
@@ -89,10 +105,10 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   }catch{
    if(current()){
     if(!reset||firstCommitted)setMore(true);
-    else if(!refresh)setStatus('error');
+    else if(!refresh||status!=='ready')setStatus('error');
     if(!silent)toast('Could not load updates. Try again.');
    }
-  }finally{if(current()){loading.current=false;setRefreshing(false);setPaging(false);}}
+  }finally{if(current()){loading.current=false;explicitRefresh.current=false;setRefreshing(false);setPaging(false);}}
  };
  const latestLoad=useRef(load);
  useEffect(()=>{latestLoad.current=load;});
@@ -103,7 +119,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   return()=>{mounted=false;alive.current=false;generation.current++;readAbort.current?.abort();commentSequence.current++;subscription.remove();clearTimeout(noticeTimer.current);};
  },[]);
  useEffect(()=>{
-  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;setOverlay(null);setNotice('');setRefreshing(false);setPaging(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}
+  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;explicitRefresh.current=false;setOverlay(null);setNotice('');setRefreshing(false);setPaging(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}
   onDepthChange(scroll.current.deep);
   const filterKey=JSON.stringify([marketId,ownerId,filter,category,sellerFilter]);
   const sameFilter=loadedFilter.current===filterKey;loadedFilter.current=filterKey;
@@ -121,7 +137,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  useEffect(()=>{if(!active||!canRead||!snapshot.posts.some(post=>post.live_url))return;const timer=setInterval(()=>{if(!loading.current&&!actionPending.current)void load(true,true,true,true);},60000);return()=>clearInterval(timer);},[active,canRead,snapshot.posts,filter,category,sellerFilter]);
  const position=(y:number)=>{
   if(!active||!Number.isFinite(y))return;
-  offset.current=y;const previous=scroll.current,next=stepFollowingScroll(previous,y,railY.current,heightRef.current);scroll.current=next;
+  offset.current=y;reportPullOffset.current?.(y);const previous=scroll.current,next=stepFollowingScroll(previous,y,railY.current,heightRef.current);scroll.current=next;
   if(previous.filterY!==next.filterY)filterPosition.setValue(next.filterY);
   if(previous.filterVisible!==next.filterVisible)setFilterVisible(next.filterVisible);
   if(previous.deep!==next.deep)onDepthChange(next.deep);
@@ -134,7 +150,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const mutate=async(fn:()=>Promise<void>,failure='Could not save this change. Try again.')=>{
   if(!canRead||actionPending.current)return false;
   const interrupted=loading.current;
-  actionPending.current=true;pageCache.current.clear();readAbort.current?.abort();generation.current++;loading.current=false;setPaging(false);setRefreshing(false);setMutating(true);
+  actionPending.current=true;pageCache.current.clear();readAbort.current?.abort();generation.current++;loading.current=false;explicitRefresh.current=false;setPaging(false);setRefreshing(false);setMutating(true);
   try{await fn();return true;}catch{toast(failure);return false;}finally{actionPending.current=false;if(alive.current){setMutating(false);const scope=viewContext.current;if(interrupted&&!loading.current&&scope.active&&!scope.offline&&scope.marketId===marketId&&scope.ownerId===ownerId)void latestLoad.current(true,true,true,true);}}
  };
  const cards=useMemo(()=>Object.fromEntries(Object.values(assets.products).map(product=>[product.id,asShoppingProduct(product,assets.photos[product.id]??[])])),[assets]);
@@ -170,7 +186,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   if(id==='category'){setOverlay({kind:'categories'});return;}
   setFilter(id);setSellerFilter(undefined);body.current?.scrollToOffset({offset:0,animated:false});position(0);
  };
- const refresh=()=>{if(active&&!loading.current)void load(true,true);};
+ const refresh=():boolean=>{if(!active||!canRead||explicitRefresh.current||actionPending.current)return false;explicitRefresh.current=true;void load(true,true,false,false,true);return true;};
  const resetFeed=()=>{setFilter('all');setCategory('All');setSellerFilter(undefined);returnToTop();if(filter==='all'&&category==='All'&&!sellerFilter)refresh();};
  const readComments=async(id:string,append=false)=>{
   if(!marketId)return;
@@ -230,14 +246,13 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  };
  const guarded=(action:()=>void)=>{if(canRead)action();else if(!marketId)onChooseMarket();else toast(offline?'Reconnect to continue.':'Sign in to continue.');};
  const sheetAction=(label:string,action:()=>void)=><Pressable accessibilityRole="button" onPress={action} style={s.state}><Text style={s.filterText}>{label}</Text></Pressable>;
- return <View style={s.root} testID="general-following-live">
-  <FlatList ref={body} style={s.list} testID="following-vertical-feed" data={status==='ready'&&canRead?posts:[]}
+ const list=<FlatList ref={body} style={s.list} testID="following-vertical-feed" data={status==='ready'&&canRead?posts:[]}
    keyExtractor={post=>post.id} initialNumToRender={2} maxToRenderPerBatch={4} windowSize={5} removeClippedSubviews={false} updateCellsBatchingPeriod={50}
-   directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false} scrollEnabled={active} scrollEventThrottle={16}
+   directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false} bounces={Platform.OS==='web'} overScrollMode={Platform.OS==='web'?'auto':'never'} scrollEnabled={active} scrollEventThrottle={16}
    onScroll={(event:NativeSyntheticEvent<NativeScrollEvent>)=>position(event.nativeEvent.contentOffset.y)}
    onViewableItemsChanged={viewsCallback} viewabilityConfig={viewabilityConfig}
    onEndReachedThreshold={0.5} onEndReached={()=>{if(active&&more&&!loading.current)void load(false);}}
-   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} enabled={active&&canRead} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface}/>}
+   contentContainerStyle={{paddingBottom:106}} refreshControl={Platform.OS==='web'?<RefreshControl refreshing={refreshing} onRefresh={refresh} enabled={active&&canRead} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface}/>:undefined}
    ListHeaderComponent={<>
     <View onLayout={e=>{if(e.nativeEvent.layout.height>0){const next=e.nativeEvent.layout.y+e.nativeEvent.layout.height;if(railY.current!==next){railY.current=next;position(offset.current);}}}}>
      <ScrollView horizontal ref={shopRail} testID="following-shop-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopRail}>
@@ -260,12 +275,14 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
       onShop={()=>goShop(post.business_id)} onOffer={()=>setOverlay({kind:'offers',postId:post.id})} onProduct={openProduct} onLive={watch}/>;
    }}
    ListFooterComponent={<View style={s.end}>{canRead&&status==='ready'?(paging?<ActivityIndicator color={colors.accent}/>:more?<Pressable onPress={()=>void load(false)}><Text style={s.link}>Load more</Text></Pressable>:<Text style={s.previewText}>You’re up to date.</Text>):null}<View style={{flexDirection:'row',gap:14,flexWrap:'wrap',justifyContent:'center'}}><Pressable accessibilityRole="button" onPress={refresh}><Text style={s.link}>Refresh feed</Text></Pressable><Pressable accessibilityRole="button" onPress={resetFeed}><Text style={s.link}>Reset filters</Text></Pressable><Pressable accessibilityRole="button" onPress={onExplore}><Text style={s.link}>Explore shopping</Text></Pressable></View></View>}
-  />
-  <Animated.View pointerEvents={filterVisible?'auto':'none'} accessibilityElementsHidden={!filterVisible} importantForAccessibility={filterVisible?'auto':'no-hide-descendants'} onLayout={event=>{const h=Math.max(43,event.nativeEvent.layout.height);if(h!==heightRef.current){heightRef.current=h;setFilterHeight(h);position(offset.current);}}} style={[s.filterLayer,{transform:[{translateY:filterPosition}]}]}>
+  />;
+ const filterOverlay=<Animated.View pointerEvents={filterVisible?'auto':'none'} accessibilityElementsHidden={!filterVisible} importantForAccessibility={filterVisible?'auto':'no-hide-descendants'} onLayout={event=>{const h=Math.max(43,event.nativeEvent.layout.height);if(h!==heightRef.current){heightRef.current=h;setFilterHeight(h);position(offset.current);}}} style={[s.filterLayer,{transform:[{translateY:filterPosition}]}]}>
    <ScrollView horizontal ref={filterRail} testID="following-filter-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.filterRail}>
     {FOLLOWING_FILTERS.map(item=>({...item,label:item.id==='preview'?'Upcoming':item.label})).map(item=><Pressable key={item.id} testID={'following-filter-'+item.id} accessibilityRole="button" accessibilityState={{selected:filter===item.id}} accessibilityLabel={item.label} onPress={()=>guarded(()=>chooseFilter(item.id))} style={[s.filter,filter===item.id&&s.selectedFilter]}><Text numberOfLines={1} style={[s.filterText,filter===item.id&&{color:colors.accent}]}>{item.id==='category'&&filter==='category'&&category!=='All'?category:item.label}</Text>{item.id==='category'?<FollowingIcon name="down" size={12} color={filter==='category'?colors.accent:colors.ink}/>:null}</Pressable>)}
    </ScrollView>
-  </Animated.View>
+  </Animated.View>;
+ return <View style={s.root} testID="general-following-live">
+  {Platform.OS==='web'?<>{list}{filterOverlay}</>:<HomePullSurface overlay={filterOverlay} pull={{enabled:active&&canRead&&!overlay&&!mutating,refreshing,onAction:refresh,motion:pullMotion,allowHub:false}} offsetRef={offset} reportOffsetRef={reportPullOffset}>{list}</HomePullSurface>}
   {notice&&active?<View pointerEvents="none" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.toast}><Text style={s.toastText}>{notice}</Text></View>:null}
   {active&&overlay?.kind==='actions'&&overlayPost?<PreviewFollowingActionsSheet post={favsPostPresentation(overlayPost)} following={overlayPost.following} special={overlayPost.special} reducedMotion={reducedMotion} onClose={close}
     own={!!overlayPost.own} onFollow={()=>toggleFollow(overlayPost)} onSpecial={()=>special(overlayPost)} onFeedback={why=>feedback(overlayPost,why)} onReport={()=>openReport(overlayPost.id,overlayPost.id,'post')} onWithdraw={overlayPost.own?()=>withdraw(overlayPost):undefined}/>:null}

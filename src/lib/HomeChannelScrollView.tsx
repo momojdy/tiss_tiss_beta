@@ -35,7 +35,7 @@ function ScrollBody({scope,channel,memory,children,topRequest,onNearEnd,pull,...
     handledTopRequest.current=topRequest;
     activation.current?.returnToTop();
   },[topRequest]);
-  const body=<ScrollView {...props} testID="home-channel-body" ref={ref} directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
+  const body=<ScrollView {...props} testID="home-channel-body" ref={ref} bounces={!pull} overScrollMode={pull?'never':'auto'} directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
     onLayout={event=>{metrics.current.viewport=event.nativeEvent.layout.height;activation.current?.layout(metrics.current.viewport);}}
     onContentSizeChange={(_width,height)=>{metrics.current.content=height;activation.current?.content(height);}}
     onScroll={event=>{updateOffset(event.nativeEvent.contentOffset.y);activation.current?.scroll(event.nativeEvent.contentOffset.y);if(onNearEnd&&nearShoppingEnd(event.nativeEvent))onNearEnd();}}

@@ -43,7 +43,8 @@ test('failed signing is retriable and not cached as a successful empty response'
 });
 test('feed first-window commit precedes tail signing and directory reads its embedded cards',()=>{
  const feed=read('src/screens/Main/home/GeneralFollowingFeed.tsx'),api=read('src/lib/generalFavs.ts');
- assert.ok(feed.indexOf("setStatus('ready');firstCommitted=true")<feed.indexOf('const tail=await readFavsAssets'));
+ const head=feed.indexOf("setStatus('ready');firstCommitted=true"),tail=feed.indexOf('await readFavsAssets(marketId,rest,ownerId,controller.signal)');
+ assert.ok(head>=0&&tail>head);
  assert.match(feed,/ticket===generation.current&&!controller.signal.aborted/);
  assert.match(api,/cards\?\?await readGeneralProductCards\(market,ids,signal\)/);
  const sql=read('supabase/migrations/20261218201843_wantiss_general_favs_fast_reads.sql');
