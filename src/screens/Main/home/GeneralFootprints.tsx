@@ -1,9 +1,9 @@
-import React,{useCallback,useEffect,useMemo,useState} from 'react';
+import React,{useCallback,useEffect,useMemo,useRef,useLayoutEffect,useState} from 'react';
 import {ActivityIndicator,Alert,FlatList,Linking,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg,{Circle,Path,Rect} from 'react-native-svg';
 import {Image} from 'expo-image';
-import {readFootprints,removeFootprints,rememberLiveFootprint} from '../../../lib/searchFootprint';
+import {readFootprints,readChannelFootprints,removeFootprints,rememberLiveFootprint} from '../../../lib/searchFootprint';
 import {loadShopFootprints} from '../../../lib/shopFootprintLoader';
 import {FOOTPRINT_KINDS,footprintDay,groupFootprints,type Footprint,type FootprintKind} from '../../../lib/footprintModel';
 import {browseGeneralStorefront,generalMoney,readGeneralProductCards,type GeneralProduct} from '../../../lib/generalCommerce';
@@ -13,12 +13,23 @@ import {F_INTER,MAGENTA} from './homeConstants';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 import {useGeneralCover} from './GeneralCoverMedia';
 import {GeneralSignatureMenu,type GeneralQuickAction} from './GeneralSignatureMenu';
+import {featureLabel,directorySections,directoryCopy} from '../../../lib/homeDirectoryModel';
+import {footprintFeature,type FootprintFeature} from '../../../lib/footprintChannelModel';
+import {useHomeDirectoryRegistry} from '../../../lib/useHomeDirectoryRegistry';
+import {useHomeFeatureEntry} from '../../../lib/useHomeFeatureEntry';
+import {useGoodiesShortcut} from '../../../lib/useGoodiesShortcut';
+import {shortcutByLabel} from '../../../lib/homeFeatureShortcuts';
+import {HomeCategoryIcon} from '../../../lib/HomeCategoryIcon';
+import {CATEGORY_BRANDS} from '../../../lib/homeCarouselContract';
+import {homeCategorySlug} from '../../../lib/wantissHomeContent';
+import {useHome} from './HomeContentContext';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 
 type Channel='categories'|'favShops'|'saved';
 type Entry={entry:Footprint;products:GeneralProduct[];label:string};
 type Row={key:string;day?:string;heading?:boolean;items:Entry[]};
-type Props={ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onChannel:(channel:Channel)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void};
+export type FootprintFeatureChannels={scope:string;offline:boolean;available:readonly FootprintFeature[];onLaunch:(feature:FootprintFeature)=>void};
+type Props={initialTab?:'channels';featureChannels?:FootprintFeatureChannels;ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onChannel:(channel:Channel)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void};
 const channelNames:Record<Channel,string>={categories:'Categories',favShops:'Followed shops',saved:'Saved products'};
 const tabNames={en:['Products','Shops','Channels','Live','Articles','Videos'],fr:['Produits','Boutiques','Rubriques','Direct','Articles','Vidéos'],ht:['Pwodwi','Boutik','Seksyon','An dirèk','Atik','Videyo'],es:['Productos','Tiendas','Secciones','En vivo','Artículos','Videos'],'zh-Hans':['商品','店铺','频道','直播','图文','视频']};
 const localDate=(day:string)=>new Date(day+'T12:00:00');
@@ -44,6 +55,10 @@ function FootIcon({name,color,size=19}:{name:FootIconName;color:string;size?:num
    <><Circle cx="12" cy="12" r="9"/><Path d="m10 7.5 6 4.5-6 4.5z"/></>}
  </Svg>;
 }
+function FeatureChannelIcon({feature,dark}:{feature:FootprintFeature;dark:boolean}){
+ const {images}=useHome(),name=featureLabel(feature),brand=CATEGORY_BRANDS.find(item=>item.label===name),slug=homeCategorySlug(name);
+ return <View style={{width:36,height:36,alignItems:'center',justifyContent:'center'}}>{brand?<View style={{width:52,height:52,transform:[{scale:36/52}]}}><HomeCategoryIcon item={brand} override={images['cat_'+slug+'_asset_key']} darkOverride={images['cat_'+slug+'_dark_asset_key']} dark={dark}/></View>:null}</View>;
+}
 const channelIcons:Record<Channel,FootIconName>={categories:'grid',favShops:'shop',saved:'saved'};
 const priceReduction=(product:GeneralProduct)=>product.compare_at_minor&&product.compare_at_minor>product.price_minor?Math.round(100*(product.compare_at_minor-product.price_minor)/product.compare_at_minor):0;
 function Cover({product,marketId,background,muted}:{product:GeneralProduct;marketId:string;background:string;muted:string}){
@@ -55,8 +70,24 @@ function Cover({product,marketId,background,muted}:{product:GeneralProduct;marke
 export function GeneralFootprints(props:Props){
  const {ownerId,marketId,dark,active,onBack,onProduct,onShop,onChannel,onSimilar,onSave,onQuickAction}=props;
  const {locale}=useWantissLanguage(),insets=useSafeAreaInsets(),{width,fontScale}=useWindowDimensions();
- const [kind,setKind]=useState<FootprintKind>('products'),[entries,setEntries]=useState<Partial<Record<FootprintKind,Entry[]>>>({}),[history,setHistory]=useState<Footprint[]>([]),[error,setError]=useState(false),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);
+ const [kind,setKind]=useState<FootprintKind>(props.initialTab??'products'),[entries,setEntries]=useState<Partial<Record<FootprintKind,Entry[]>>>({}),[history,setHistory]=useState<Footprint[]>([]),[error,setError]=useState(false),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);
  const [managing,setManaging]=useState(false),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[searching,setSearching]=useState(false),[query,setQuery]=useState(''),[calendar,setCalendar]=useState(false),[day,setDay]=useState<string>(),[month,setMonth]=useState(()=>monthStart(new Date())),[menu,setMenu]=useState(false);
+ const featureChannels=props.featureChannels;
+ const channelActive=active&&kind==='channels'&&!!featureChannels;
+ const channelScope=channelActive?featureChannels?.scope:undefined;
+ const channelRegistry=useHomeDirectoryRegistry(ownerId,channelScope??'',channelActive,featureChannels?.offline??false);
+ const allowedFeatures=new Set(directorySections(channelRegistry.registry,featureChannels?.available??[]).flatMap(group=>group.features));
+ const pendingFeature=useRef<FootprintFeature|null>(null);
+ useLayoutEffect(()=>()=>{pendingFeature.current=null;},[channelScope,featureChannels?.offline]);
+ const featureGate=useHomeFeatureEntry(ownerId,channelScope,featureChannels?.offline??false,false,()=>{pendingFeature.current=null;Alert.alert('Channels','This channel is unavailable. Please try again.');});
+ const goodiesGate=useGoodiesShortcut(ownerId,channelScope,featureChannels?.offline??false,featureChannels?()=>{if(pendingFeature.current==='goodies')featureChannels.onLaunch('goodies');}:undefined);
+ useEffect(()=>{
+  if(channelActive&&(goodiesGate.state==='restricted'||goodiesGate.state==='error')){
+   pendingFeature.current=null;Alert.alert('Goodies',goodiesGate.state==='restricted'?'Goodies is not available for this account.':'Could not open Goodies. Please try again.');
+   goodiesGate.close();
+  }
+ },[channelActive,goodiesGate.state]);
+ const featureLaunching=!!featureGate.entry||goodiesGate.state==='loading';
  const [shopMeta,setShopMeta]=useState<{owner:string;market:string;rows:Record<string,ShopDirectoryRow>}>();
  const ink=dark?MAIN_DARK.ink:'#242124',bg=dark?MAIN_DARK.background:'#fff',muted=dark?MAIN_DARK.muted:'#716C73',line=dark?MAIN_DARK.line:'#EEE9ED',soft=dark?MAIN_DARK.pink:'#FBE8EF',neutral=dark?MAIN_DARK.raised:'#F5F3F5',accent=dark?MAIN_DARK.accent:MAGENTA;
  const ts={fontFamily:F_INTER,color:ink,fontWeight:'400' as const},label={...ts,fontSize:12},retry=()=>setAttempt(n=>n+1);
@@ -67,7 +98,7 @@ export function GeneralFootprints(props:Props){
   setLoading(true);setError(false);
   const timer=setTimeout(()=>{if(alive){alive=false;controller.abort();setLoading(false);setError(true);setEntries(previous=>({...previous,[kind]:undefined}));}},18000);
   void (async()=>{
-   const records=await readFootprints(ownerId,marketId),filtered=records.filter(row=>row.kind===kind);
+   const records=await (kind==='channels'?readChannelFootprints(ownerId,marketId):readFootprints(ownerId,marketId)),filtered=records.filter(row=>row.kind===kind);
    if(!alive)return;
    let found:Entry[]=[];
    if(kind==='products'){
@@ -85,7 +116,10 @@ export function GeneralFootprints(props:Props){
     });
     found=result.rows;
    }else if(kind==='channels'){
-    found=filtered.flatMap(entry=>isChannel(entry.id)?[{entry,products:[],label:channelNames[entry.id]}]:[]);
+    found=filtered.flatMap(entry=>{
+     const feature=footprintFeature(entry.id);
+     return isChannel(entry.id)?[{entry,products:[],label:channelNames[entry.id]}]:feature?[{entry,products:[],label:featureLabel(feature)}]:[];
+    });
    }else if(kind==='live'){
     // Do not persist a signed stream URL or display an unvalidated seller identity.
     found=filtered.map(entry=>({entry,products:[],label:'Previously watched broadcast'}));
@@ -98,9 +132,10 @@ export function GeneralFootprints(props:Props){
   if(menu){setMenu(false);return true;}if(calendar){setCalendar(false);return true;}if(searching){setSearching(false);setQuery('');return true;}if(managing){if(!busy){setManaging(false);setSelected([]);}return true;}return false;
  },[menu,calendar,searching,managing,busy]);
  usePreviewOverlayBack(closeLayer);
- const switchTab=(next:FootprintKind)=>{if(busy||next===kind)return;setKind(next);setSelected([]);setManaging(false);setQuery('');setSearching(false);setCalendar(false);setDay(undefined);setError(false);setLoading(true);};
+ const switchTab=(next:FootprintKind)=>{if(busy||next===kind)return;if(kind==='channels'){pendingFeature.current=null;featureGate.close();goodiesGate.close();}setKind(next);setSelected([]);setManaging(false);setQuery('');setSearching(false);setCalendar(false);setDay(undefined);setError(false);setLoading(true);};
  const dates=useMemo(()=>new Set(history.filter(x=>x.kind===kind&&x.viewedAt!==null).map(x=>footprintDay(x.viewedAt))),[history,kind]);
- const visible=useMemo(()=>(entries[kind]??[]).filter(row=>(!day||footprintDay(row.entry.viewedAt)===day)&&(!query.trim()||(row.label+' '+row.products.map(p=>p.merchant_name+' '+p.category).join(' ')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[entries,kind,day,query]);
+ const eligibleKey=[...allowedFeatures].sort().join(',');
+ const visible=useMemo(()=>(entries[kind]??[]).filter(row=>(kind!=='channels'||isChannel(row.entry.id)||eligibleKey.split(',').includes(footprintFeature(row.entry.id)??''))&&(!day||footprintDay(row.entry.viewedAt)===day)&&(!query.trim()||(row.label+' '+row.products.map(p=>p.merchant_name+' '+p.category).join(' ')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[entries,kind,day,query,eligibleKey]);
  const rows=useMemo(()=>{
   const result:Row[]=[];
   if(kind==='channels'){
@@ -125,6 +160,13 @@ export function GeneralFootprints(props:Props){
   if(item.entry.kind==='products'&&item.products[0])onProduct(item.products[0]);
   else if(item.entry.kind==='shops'&&item.products[0])onShop(item.products[0]);
   else if(item.entry.kind==='channels'&&isChannel(item.entry.id))onChannel(item.entry.id);
+  else if(item.entry.kind==='channels'){
+   const feature=footprintFeature(item.entry.id);
+   if(!feature||!featureChannels||!allowedFeatures.has(feature)||featureLaunching||pendingFeature.current)return;
+   if(feature==='goodies'){pendingFeature.current=feature;void goodiesGate.press();return;}
+   const entry=shortcutByLabel(featureLabel(feature));
+   if(entry&&entry.feature===feature){pendingFeature.current=feature;void featureGate.press(entry,()=>{if(pendingFeature.current===feature)featureChannels.onLaunch(feature);});}
+  }
   else if(item.entry.kind==='live'&&!busy){
    setBusy(true);void watchFavsStream(marketId,item.entry.id).then(url=>{if(!isFavsStreamUrl(url))throw Error('Invalid stream');return Linking.openURL(url);}).then(()=>rememberLiveFootprint(ownerId,marketId,item.entry.id)).then(retry).catch(()=>Alert.alert('Broadcast unavailable','This broadcast may have ended.')).finally(()=>setBusy(false));
   }
@@ -180,8 +222,8 @@ export function GeneralFootprints(props:Props){
     </View>
    </View>;
   }
-  if(kind==='channels')return <View style={{flexDirection:'row',paddingHorizontal:9,paddingVertical:8,gap:3}}>{item.items.map(row=><Pressable key={row.entry.id} accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked:selection.has(row.entry.id)}:undefined} onPress={()=>open(row)} style={{flex:1,minWidth:0,alignItems:'center',gap:6,minHeight:65}}>
-   <View style={{width:36,height:36,borderRadius:18,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}>{managing?tick(selection.has(row.entry.id)):<FootIcon name={isChannel(row.entry.id)?channelIcons[row.entry.id]:'grid'} color={accent} size={20}/>}</View>
+  if(kind==='channels')return <View style={{flexDirection:'row',paddingHorizontal:9,paddingVertical:8,gap:3}}>{item.items.map(row=><Pressable key={row.entry.id} testID={'footprints-channel-'+row.entry.id} accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked:selection.has(row.entry.id)}:{disabled:featureLaunching}} disabled={featureLaunching} onPress={()=>open(row)} style={{flex:1,minWidth:0,alignItems:'center',gap:6,minHeight:65}}>
+   {footprintFeature(row.entry.id)&&!managing?<FeatureChannelIcon feature={footprintFeature(row.entry.id)!} dark={dark}/>:<View style={{width:36,height:36,borderRadius:18,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}>{managing?tick(selection.has(row.entry.id)):<FootIcon name={isChannel(row.entry.id)?channelIcons[row.entry.id]:'grid'} color={accent} size={20}/>}</View>}
    <Text numberOfLines={2} style={{...ts,fontSize:11,textAlign:'center',color:muted}}>{row.label}</Text>
   </Pressable>)}{Array.from({length:5-item.items.length},(_,i)=><View key={'channel-space'+i} style={{flex:1}}/>)}</View>;
   const row=item.items[0],checked=selection.has(row.entry.id);
@@ -198,7 +240,7 @@ export function GeneralFootprints(props:Props){
  return <View style={{flex:1,backgroundColor:bg,paddingBottom:insets.bottom}}>
   <View testID="footprints-header" style={{height:100,paddingTop:insets.top,paddingBottom:Math.max(0,Math.min(8,100-insets.top-42)),justifyContent:'flex-end',backgroundColor:bg}}>
    <View style={{height:42,flexDirection:'row',alignItems:'center',paddingHorizontal:9,gap:1}}>
-    {icon('back','Back',()=>{if(!closeLayer())onBack();},19)}
+    {icon('back','Back',()=>{if(!closeLayer()){pendingFeature.current=null;featureGate.close();goodiesGate.close();onBack();}},19)}
     <Text accessibilityRole="header" numberOfLines={1} style={{...ts,flex:1,fontSize:16,letterSpacing:-.2}}>Footprints{total>0&&<Text style={{...ts,fontSize:13}}> ({total})</Text>}</Text>
     {icon('search','Search history',()=>{setSearching(s=>!s);setQuery('');setCalendar(false);},19)}
     <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setManaging(m=>!m);setSelected([]);setCalendar(false);}} hitSlop={4} style={{height:42,paddingHorizontal:6,justifyContent:'center'}}><Text style={{...ts,fontSize:13}}>{managing?'Done':'Manage'}</Text></Pressable>
@@ -211,6 +253,9 @@ export function GeneralFootprints(props:Props){
    {hasDateFilter?<Pressable testID="footprints-date-filter" accessibilityRole="button" accessibilityLabel="Filter by date" accessibilityState={{expanded:calendar}} onPress={()=>{setCalendar(s=>!s);setMenu(false);}} hitSlop={4} style={{backgroundColor:calendar||day?soft:neutral,minHeight:34,borderRadius:6,paddingHorizontal:10,flexDirection:'row',alignItems:'center',gap:5}}><Text style={{...ts,fontSize:12,color:calendar||day?accent:ink}}>{datesButtonLabel}</Text><FootIcon name={calendar?'up':'down'} color={calendar||day?accent:muted} size={13}/></Pressable>:<View/>}
    {managing?<Pressable accessibilityRole="button" disabled={busy||loading||!history.some(x=>x.kind===kind)} onPress={()=>deleteSelected()} hitSlop={6} style={{paddingVertical:8}}><Text style={{...label,color:history.some(x=>x.kind===kind)&&!loading&&!busy?muted:line}}>Clear history</Text></Pressable>:day?<Pressable accessibilityRole="button" accessibilityLabel="Show all dates" onPress={()=>setDay(undefined)} hitSlop={6} style={{paddingVertical:8}}><Text style={{...label,color:muted}}>All dates</Text></Pressable>:null}
   </View>}
+  {channelActive&&channelRegistry.status==='loading'&&<ActivityIndicator accessibilityLabel="Loading channels" color={accent} size="small" style={{paddingVertical:5}}/>}
+  {channelActive&&channelRegistry.status==='error'&&<View style={{paddingHorizontal:16,paddingVertical:6,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{...label,flex:1,color:muted}}>{directoryCopy(locale).unavailable}</Text><Pressable accessibilityRole="button" onPress={channelRegistry.retry}><Text style={{...label,color:accent}}>{directoryCopy(locale).retry}</Text></Pressable></View>}
+  {channelActive&&featureLaunching&&<ActivityIndicator accessibilityLabel="Opening channel" color={accent} size="small" style={{paddingVertical:5}}/>}
   {error&&<View style={{paddingHorizontal:16,paddingVertical:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:soft}}><Text style={{...label,flex:1}}>Could not refresh footprints.</Text><Pressable accessibilityRole="button" onPress={retry} hitSlop={6}><Text style={{...label,color:accent}}>Retry</Text></Pressable></View>}
   <View style={{flex:1}}>
    <FlatList key={kind} data={rows} keyExtractor={item=>item.key} renderItem={renderItem} contentContainerStyle={{flexGrow:1,paddingBottom:10}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} refreshing={loading&&!!entries[kind]&&kind!=='shops'} onRefresh={retry} initialNumToRender={8} windowSize={7} ListFooterComponent={loading&&rows.length>0?<ActivityIndicator style={{padding:12}} size="small" color={accent}/>:null} ListEmptyComponent={loading?skeleton:<View style={{alignItems:'center',paddingHorizontal:28,paddingTop:Math.max(70,Math.min(130,width*.3)),gap:9}}><View style={{width:43,height:43,borderRadius:22,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}><FootIcon name="history" size={23} color={accent}/></View><Text style={{...ts,fontSize:13,color:muted,textAlign:'center'}}>{error?'History could not load':query||day?'No matching footprints':kind==='articles'||kind==='videos'?'No media history is available yet':'No footprints yet'}</Text>{!error&&!query&&!day&&(kind==='articles'||kind==='videos')&&<Text style={{...label,color:muted,textAlign:'center'}}>Wantiss does not currently record visits for this media type.</Text>}</View>}/>

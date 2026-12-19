@@ -34,7 +34,8 @@ test('delete by selected ids and clear do not touch other history kinds',()=>{
 test('actual storage migrates once, serializes visits and isolates account and market; clear cannot resurrect legacy',async()=>{
  const data=new Map([['@wantiss/search-footprint/v1/user/market','["old"]']]);
  globalThis.__footprintTestStorage={getItem:async key=>data.get(key)??null,setItem:async(key,value)=>{data.set(key,value);},removeItem:async key=>{data.delete(key);}};
- const source=readFileSync(new URL('../src/lib/searchFootprint.ts',import.meta.url),'utf8').replace("import AsyncStorage from '@react-native-async-storage/async-storage';","const AsyncStorage=globalThis.__footprintTestStorage;").replace("from './footprintModel'","from "+JSON.stringify(new URL('../src/lib/footprintModel.ts',import.meta.url).href));
+ const channelModule='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync(new URL('../src/lib/footprintChannelModel.ts',import.meta.url),'utf8').replace("from './featureEntryRegistry'","from "+JSON.stringify(new URL('../src/lib/featureEntryRegistry.ts',import.meta.url).href)),{mode:'strip'})).toString('base64');
+ const source=readFileSync(new URL('../src/lib/searchFootprint.ts',import.meta.url),'utf8').replace("from './footprintChannelModel'","from "+JSON.stringify(channelModule)).replace("import AsyncStorage from '@react-native-async-storage/async-storage';","const AsyncStorage=globalThis.__footprintTestStorage;").replace("from './footprintModel'","from "+JSON.stringify(new URL('../src/lib/footprintModel.ts',import.meta.url).href));
  const store=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source,{mode:'strip'})).toString('base64'));
  assert.deepEqual(await store.readSearchFootprint('user','market'),['old']);
  assert.equal(data.has('@wantiss/search-footprint/v1/user/market'),false);
@@ -53,6 +54,17 @@ test('actual storage migrates once, serializes visits and isolates account and m
  assert.deepEqual((await store.readFootprints('user','market')).map(x=>x.id),['shop']);
  await store.removeFootprints('user','market','shops');
  assert.deepEqual(await store.readFootprints('user','market'),[]);
+ // Prior Home hub visits migrate once, scoped to the same owner and market.
+ data.set('wantiss.home.channels.v1:'+JSON.stringify(['user','market']),JSON.stringify({recent:['goodies','stayz','goodies','globiz'],pinned:['woulib']}));
+ await store.rememberChannelFootprint('user','market','feature:bidz');
+ assert.deepEqual((await store.readChannelFootprints('user','market')).map(r=>r.id),['feature:bidz','feature:goodies','feature:stayz']);
+ assert.equal((await store.readChannelFootprints('user','market'))[1].viewedAt,null);
+ assert.equal((await store.readChannelFootprints('another','market')).some(r=>r.id.startsWith('feature:')),false);
+ assert.equal((await store.readChannelFootprints('user','different')).some(r=>r.id.startsWith('feature:')),false);
+ await store.removeFootprints('user','market','channels',['feature:goodies']);
+ assert.deepEqual((await store.readChannelFootprints('user','market')).map(r=>r.id),['feature:bidz','feature:stayz']);
+ await store.removeFootprints('user','market','channels');
+ assert.deepEqual(await store.readChannelFootprints('user','market'),[]);
  delete globalThis.__footprintTestStorage;
 });
 test('navigation and visual contract reuses existing eligible operations; no media or payment fabrication',()=>{

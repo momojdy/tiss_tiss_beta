@@ -1,0 +1,245 @@
+{
+  "authorization": "Owner requested cross-feature Footprints Channels with existing artwork and return navigation; preserve all other surfaces.",
+  "files": {
+    "App.tsx": {
+      "before": "42477d77b218ba522cf5b922475193f17d4f8ceb",
+      "after": "d8f9b7bd72f10dc81afd2fa8579d9815079c31cb",
+      "reverseEdits": [
+        [
+          899,
+          223,
+          ""
+        ],
+        [
+          23196,
+          1580,
+          ""
+        ],
+        [
+          43479,
+          112,
+          "      if (buyerScreen === 'woulib') return <WoulibFlow onExit={() => setBuyerScreen('home')} />;\n"
+        ],
+        [
+          43728,
+          200,
+          "        return <ServicesHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{\n"
+        ],
+        [
+          45014,
+          196,
+          "        return <RidezaHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{\n"
+        ],
+        [
+          46264,
+          192,
+          "        return <BidzHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{\n"
+        ],
+        [
+          47494,
+          178,
+          "        return <HabitaHomeScreen onBack={()=>setBuyerScreen('home')} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuAction)=>{\n"
+        ],
+        [
+          48605,
+          223,
+          "      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen key={shoppingOwner?.key} memberUserId={shoppingOwner?.userId} onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={action=>{\n"
+        ],
+        [
+          49769,
+          259,
+          "      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} onBack={() => setBuyerScreen('home')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{\n"
+        ],
+        [
+          50784,
+          511,
+          "      if (buyerScreen === 'goodies') return <GoodiesHomeScreen initialRoute={goodiesInitialRoute} discoveryIntent={goodiesDiscoveryIntent} onInitialRouteConsumed={() => {setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined);}} onBack={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined);setBuyerScreen(goodiesReturnScreen); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={(action) => {\n"
+        ],
+        [
+          52168,
+          1089,
+          "      if (buyerScreen === 'glowz') return <GlowzEntry storage={AsyncStorage} onExit={() => setBuyerScreen('home')} />;\n       if (buyerScreen === 'prezo') return <PrezoStandaloneEntry addressOwner={shoppingOwner?.userId} onExitRequested={() => setBuyerScreen('home')} />;\n      if (buyerScreen === 'gatherz' || buyerScreen === 'gatherzSaved') return <GatherzStandaloneEntry initialRoute={buyerScreen === 'gatherzSaved' ? 'favorites' : 'home'} onExit={() => setBuyerScreen(buyerScreen === 'gatherzSaved' ? 'saved' : 'home')} onWalletPress={() => setBuyerScreen('wallet')} onRecentActivityPress={() => setBuyerScreen('universalActivity')} onMainHomePress={() => setBuyerScreen('home')} onMessagesPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('messages'); }} onNotificationsPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('notifications'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onBusinessSpacePress={() => { void handleOpenBusinessSpace(); }} />;\n"
+        ],
+        [
+          53384,
+          188,
+          "      if (buyerScreen === 'stayz') return <StayzGuestScreen initialPropertyId={stayzPropertyId} onBack={() => { setStayzPropertyId(undefined); setBuyerScreen('home'); }} />;\n"
+        ],
+        [
+          54724,
+          709,
+          "      if (buyerScreen === 'flyz') return <FlyzHomeScreen onMomentsPress={() => setBuyerScreen('flyzMoments')} onBack={() => setBuyerScreen('home')} onWalletPress={() => setBuyerScreen('wallet')} onNotificationsPress={() => setBuyerScreen('notifications')} onMyTripsPress={() => setBuyerScreen('flyzMyTrips')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} onDestinationPress={(city, code, price) => { setFlyzDestination({ city, code, price }); setBuyerScreen('flyzDestination'); }} onSearch={(data) => { setFlyzSearch({ ...data, departDate: data.departDate.toLocaleDateString(), returnDate: data.returnDate?.toLocaleDateString() }); setBuyerScreen('flyzResults'); }} />;\n"
+        ],
+        [
+          58186,
+          556,
+          "      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { setBuyerScreen(frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;\n"
+        ],
+        [
+          73548,
+          2697,
+          "      return <PreviewShopMessagingContext.Provider value={shopMessagingScope?shopMessaging:undefined}><HomeScreen renderMe={renderMe} onDirectoryAction={(action:import('./src/screens/Main/home/GeneralFollowedShopsWorkspace').FavsDirectoryAction)=>{if(action==='activity'||action==='wallet'){setQuickMenuReturnScreen('home');setBuyerScreen(action==='wallet'?'wallet':'universalActivity');}else if(action==='messages'||action==='notifications'){setMessageHubInitialTab(action);setBuyerScreen('messageHub');}else if(action==='help'||action==='feedback'){setChatHelp(null);setSettingsFeedback(false);setDirectorySupportSubject(action==='feedback'?'General shopping feedback':'General shopping help');setSettingsDetailReturn('home');setSettingsDetail('help');setBuyerScreen('settingsDetail');}else if(action==='business'){void handleOpenBusinessSpace('home');}}} onMainHomePress={()=>setBuyerScreen('home')} goodiesEntryOwner={shoppingOwner?.userId} addressBookOwner={shoppingOwner?.userId??null} goodiesEntryScope={shoppingOwner?.key} loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => {setMessageHubInitialTab('messages');setBuyerScreen('messageHub');}} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesHistoryPress={()=>{setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => { setStayzPropertyId(undefined); setBuyerScreen('stayz'); }} onStayzDiscoveryPress={(id: string) => { setStayzPropertyId(id); setBuyerScreen('stayz'); }} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={() => setBuyerScreen('habita')} onBidzPress={() => setBuyerScreen('bidz')} onServicesPress={() => setBuyerScreen('services')} onRidezaPress={() => setBuyerScreen('rideza')} /></PreviewShopMessagingContext.Provider>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "78cc3bc4d72f5f33e85750fbb0d03a0329cdc53f",
+      "after": "3ca1eb19d80b9c1ac5aca1778ec4675a8f7459c1",
+      "reverseEdits": [
+        [
+          3194,
+          90,
+          ""
+        ],
+        [
+          4953,
+          1590,
+          "export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){const network=useNetInfo();const {dark}=useMainAppearance();\n"
+        ],
+        [
+          13153,
+          419,
+          ""
+        ],
+        [
+          37717,
+          368,
+          "      showFeed={false} footprintsHost feedPager={generalFeedPager} onSearch={record} searchHistory={history}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopping.tsx": {
+      "before": "414d6a1f628c49486fc60d70bca1e4b59a6d8bca",
+      "after": "e30b0226ff129b94a717c560ee0ba3f0aea8e6eb",
+      "reverseEdits": [
+        [
+          1892,
+          85,
+          "import {GeneralFootprints} from './GeneralFootprints';\n"
+        ],
+        [
+          3917,
+          300,
+          "export type GeneralRequest={kind:'cart'|'showcase'|'arrivals'|'categories'|'orders'|'saved'|'favShops'|'footprints'}|{kind:'product'|'shop'|'shopCatalogue';product:GeneralProduct}|{kind:'inquiry';product:GeneralProduct;action:InquiryAction;selection?:PreviewSelection};\n"
+        ],
+        [
+          4502,
+          103,
+          " {kind:'cart'|'orders'|'saved'|'categories'|'favShops'|'footprints'} |\n"
+        ],
+        [
+          11811,
+          976,
+          "export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=false,favsHost=false,footprintsHost=false,request,onRequestHandled,onAvailability,feedPager,feedRefresh,onSearch,searchHistory=[],cartHost,onCartCount,renderFeed,onExit,onRootClose,onHomeExit,onDirectoryAction}:{marketId:string;ownerId:string;dark:boolean;showFeed:boolean;showFavorites?:boolean;favsHost?:boolean;footprintsHost?:boolean;feedPager:React.MutableRefObject<(() => void)|null>;feedRefresh?:React.MutableRefObject<(()=>Promise<boolean>)|null>;onSearch:(query:string)=>void;searchHistory?:readonly string[];cartHost?:HostNavigation;onCartCount?:(value:number)=>void;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode;onExit?:()=>void;onRootClose?:()=>void;onHomeExit?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){\n"
+        ],
+        [
+          22026,
+          95,
+          "  else if(request.kind==='footprints')push({kind:'footprints'});\n"
+        ],
+        [
+          40959,
+          891,
+          "     route.kind==='footprints'?<GeneralFootprints ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} onProduct={openDetails} onShop={product=>toShop(product,'catalog')} onChannel={kind=>push({kind})} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onSave={preferences.ready?preferences.save:undefined} onQuickAction={action=>{if(footprintsHost&&action!=='home'&&action!=='orders'&&action!=='saved')onExit?.();generalQuickAction(action);}}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query=\"\" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFootprints.tsx": {
+      "before": "a7cb3829918c097eb5e9a024baff7e7e49886e14",
+      "after": "f17efea4191de11b69123072518c06429592dcb5",
+      "reverseEdits": [
+        [
+          0,
+          91,
+          "import React,{useCallback,useEffect,useMemo,useState} from 'react';\n"
+        ],
+        [
+          378,
+          122,
+          "import {readFootprints,removeFootprints,rememberLiveFootprint} from '../../../lib/searchFootprint';\n"
+        ],
+        [
+          1251,
+          713,
+          ""
+        ],
+        [
+          2222,
+          556,
+          "type Props={ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onChannel:(channel:Channel)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void};\n"
+        ],
+        [
+          5475,
+          539,
+          ""
+        ],
+        [
+          7099,
+          300,
+          " const [kind,setKind]=useState<FootprintKind>('products'),[entries,setEntries]=useState<Partial<Record<FootprintKind,Entry[]>>>({}),[history,setHistory]=useState<Footprint[]>([]),[error,setError]=useState(false),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);\n"
+        ],
+        [
+          7750,
+          1429,
+          ""
+        ],
+        [
+          10118,
+          163,
+          "   const records=await readFootprints(ownerId,marketId),filtered=records.filter(row=>row.kind===kind);\n"
+        ],
+        [
+          11549,
+          236,
+          "    found=filtered.flatMap(entry=>isChannel(entry.id)?[{entry,products:[],label:channelNames[entry.id]}]:[]);\n"
+        ],
+        [
+          12779,
+          314,
+          " const switchTab=(next:FootprintKind)=>{if(busy||next===kind)return;setKind(next);setSelected([]);setManaging(false);setQuery('');setSearching(false);setCalendar(false);setDay(undefined);setError(false);setLoading(true);};\n"
+        ],
+        [
+          13229,
+          478,
+          " const visible=useMemo(()=>(entries[kind]??[]).filter(row=>(!day||footprintDay(row.entry.viewedAt)===day)&&(!query.trim()||(row.label+' '+row.products.map(p=>p.merchant_name+' '+p.category).join(' ')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[entries,kind,day,query]);\n"
+        ],
+        [
+          15763,
+          534,
+          ""
+        ],
+        [
+          23739,
+          863,
+          "  if(kind==='channels')return <View style={{flexDirection:'row',paddingHorizontal:9,paddingVertical:8,gap:3}}>{item.items.map(row=><Pressable key={row.entry.id} accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked:selection.has(row.entry.id)}:undefined} onPress={()=>open(row)} style={{flex:1,minWidth:0,alignItems:'center',gap:6,minHeight:65}}>\n   <View style={{width:36,height:36,borderRadius:18,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}>{managing?tick(selection.has(row.entry.id)):<FootIcon name={isChannel(row.entry.id)?channelIcons[row.entry.id]:'grid'} color={accent} size={20}/>}</View>\n"
+        ],
+        [
+          27557,
+          132,
+          "    {icon('back','Back',()=>{if(!closeLayer())onBack();},19)}\n"
+        ],
+        [
+          30374,
+          750,
+          ""
+        ]
+      ]
+    },
+    "src/lib/searchFootprint.ts": {
+      "before": "748c37fbafc691dfecd3524a7af237be9423e113",
+      "after": "eef6094ece9a554681a408ec2a58b78028cc5347",
+      "reverseEdits": [
+        [
+          203,
+          63,
+          ""
+        ],
+        [
+          1292,
+          560,
+          ""
+        ]
+      ]
+    }
+  }
+}

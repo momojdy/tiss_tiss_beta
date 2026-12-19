@@ -43,6 +43,7 @@ import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
 import { HomeDirectoryLayer } from './home/HomeDirectoryLayer';
 import { useHomeDirectoryPreferences } from '../../lib/useHomeDirectoryPreferences';
 import { featureLabel } from '../../lib/homeDirectoryModel';
+import {isFootprintFeature,type FootprintFeature} from '../../lib/footprintChannelModel';
 import type { ChannelFeature } from '../../lib/homeChannelContract';
 import type { HomePullAction } from '../../lib/homePullPolicy';
 import type { QuickMenuAction } from '../../shared/quickMenu/menuContract';
@@ -64,7 +65,7 @@ import {PreviewReturnTopButton} from './home/discovery/PreviewReturnTopButton';
 import {ProfilePreviewProvider} from './profilePreview/ProfilePreviewContext';
 import {wishRecognition,WISH_ME} from './home/discovery/previewWishlistModel';
 export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicators:WantissDockIndicators;onPressBrowsingHistory?:()=>void};
-export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
+export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,onFootprintsFeatureLaunch,resumeFootprints,onFootprintsResumed,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void;onFootprintsFeatureLaunch?:(feature:FootprintFeature)=>void;resumeFootprints?:boolean;onFootprintsResumed?:()=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
   const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies?()=>{recordDirectoryLaunch('goodies');openGoodies();}:undefined);
@@ -138,6 +139,12 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const [photoPicker]=useState(()=>createHomeSearchPhotoPicker(Platform.OS==='web'));
   const showingMe=!!renderMe;
   useLayoutEffect(()=>{if(!showingMe||offline||meFootprintScope!==searchScope)setMeFootprintScope(undefined);},[showingMe,offline,searchScope,meFootprintScope]);
+  useLayoutEffect(()=>{
+    if(!resumeFootprints||!showingMe)return;
+    if(!offline&&addressBookOwner&&marketId){setMeFootprintScope(searchScope);openGeneral({kind:'footprints',initialTab:'channels'});}
+    else Alert.alert('Footprints','Connect to the internet and choose a shopping country to continue.');
+    onFootprintsResumed?.();
+  },[resumeFootprints,showingMe,offline,addressBookOwner,marketId,searchScope]);
   useLayoutEffect(()=>()=>photoPicker.invalidate(),[photoPicker,searchScope,searchOwner,searchEntry,search,capture,offline,preview.enabled,showingMe]);
   const openSearchLibrary=()=>{
     if(offline||!marketId){Alert.alert('Search with a photo',offline?'Reconnect to search.':'Choose a shopping country to search.');return;}
@@ -336,7 +343,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     </>}
     {showingMe&&meFootprintScope===searchScope&&!offline&&marketId&&addressBookOwner?<View style={{height:0}}>
      <GeneralShopping key={'me-footprints:'+searchScope} marketId={marketId} ownerId={addressBookOwner} dark={dark}
-      showFeed={false} footprintsHost feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      showFeed={false} footprintsHost featureChannels={{scope:directoryIdentity,offline,available:directoryAvailable.filter(isFootprintFeature),onLaunch:feature=>{const open=directoryCallbacks[feature];if(!open)return;onFootprintsFeatureLaunch?.(feature);recordDirectoryLaunch(feature);open();}}} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       onRequestHandled={()=>setGeneralRequest(undefined)}
       onAvailability={()=>{}} onExit={()=>setMeFootprintScope(undefined)}

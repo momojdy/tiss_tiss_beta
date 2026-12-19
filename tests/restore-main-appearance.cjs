@@ -57,7 +57,11 @@ const footprintsWorkspace=JSON.parse(fs.readFileSync(path.join(root,'docs/homepa
 const certification=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_GENERAL_CERTIFICATION.json'),'utf8'));
 const footprintDensity=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_DENSITY_FIX.json'),'utf8'));
 const channelHubNavigation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_CHANNEL_HUB_NAVIGATION.json'),'utf8'));
-function restoreChannelHubNavigation(file,source){return reverseEdits(file,source,channelHubNavigation.files[file],'Owner-authorized channel hub navigation boundary');}
+const footprintFeatureChannels=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_FOOTPRINTS_FEATURE_CHANNELS.json'),'utf8'));
+function restoreChannelHubNavigation(file,source){
+ source=reverseEdits(file,source,footprintFeatureChannels.files[file],'Owner-authorized Footprints feature Channels navigation');
+ return reverseEdits(file,source,channelHubNavigation.files[file],'Owner-authorized channel hub navigation boundary');
+}
 const liveSpeed=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_LIVE_SPEED.json'),'utf8'));
 function restoreLiveSpeed(file,source){return reverseEdits(file,restoreChannelHubNavigation(file,source),liveSpeed.files[file],'Owner-authorized live read latency improvements');}
 function restoreFeedbackFootprints(file,source){

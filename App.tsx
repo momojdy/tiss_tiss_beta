@@ -9,6 +9,8 @@ import type {QuickMenuAction} from './src/shared/quickMenu/menuContract';
 import {toggleMainAppearance,useMainAppearance} from './src/shared/appearance/useAppearance';
 import { MAIN_DARK } from './src/shared/appearance/mainStyles';
 import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
+import {featureFootprintId,isFootprintFeature,shouldReturnToFootprints,type FootprintFeature,type FootprintReturn} from './src/lib/footprintChannelModel';
+import {rememberChannelFootprint} from './src/lib/searchFootprint';
 import type {MeDockProps} from './src/screens/Main/mainHomeScreen';
 import {PreviewShopMessagingContext} from './src/screens/Main/home/discovery/PreviewShopMessagingContext';
 import {createScopedPreviewShopMessaging,effectivePreviewShopMessaging,reduceScopedPreviewShopMessaging,type PreviewShopMessagingAction,type PreviewShopMessagingBridge} from './src/screens/Main/home/discovery/previewShopNotificationPreferences';
@@ -329,6 +331,33 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [walletMoneyRequest, setWalletMoneyRequest] = useState<string | null>(null);
   const [walletActivity, setWalletActivity] = useState<WalletActivityLink | null>(null);
   const [buyerScreen, setBuyerScreen] = useState<BuyerScreen>('home');
+  const footprintsScope=shopping.market?.status==='ready'&&shopping.market.marketId?shopMessagingScope:null;
+  const [footprintsReturn,setFootprintsReturn]=useState<FootprintReturn|null>(null);
+  const lastFootprintScreen=useRef<BuyerScreen>('home');
+  useLayoutEffect(()=>{
+    setFootprintsReturn(previous=>previous&&previous.scope!==footprintsScope?null:previous);
+  },[footprintsScope]);
+  useLayoutEffect(()=>{
+    setFootprintsReturn(previous=>{
+      if(!previous)return null;
+      if(buyerScreen==='home'||(buyerScreen==='me'&&previous.stage!=='resume')||(isFootprintFeature(buyerScreen)&&buyerScreen!==previous.feature))return null;
+      return previous;
+    });
+    if(lastFootprintScreen.current!==buyerScreen){
+      lastFootprintScreen.current=buyerScreen;
+      if(footprintsScope&&shoppingOwner&&shopping.market?.status==='ready'&&shopping.market.marketId&&isFootprintFeature(buyerScreen)){
+        void rememberChannelFootprint(shoppingOwner.userId,shopping.market.marketId,featureFootprintId(buyerScreen));
+      }
+    }
+  },[buyerScreen,footprintsScope,shoppingOwner,shopping.market]);
+  const beginFootprintsFeature=(feature:FootprintFeature)=>{
+    if(footprintsScope)setFootprintsReturn({scope:footprintsScope,feature,stage:'feature'});
+  };
+  const returnFromFootprintsFeature=(feature:FootprintFeature,fallback:BuyerScreen='home')=>{
+    if(shouldReturnToFootprints(footprintsReturn,footprintsScope,feature)&&footprintsReturn){
+      setFootprintsReturn({...footprintsReturn,stage:'resume'});setBuyerScreen('me');
+    }else setBuyerScreen(fallback);
+  };
   // Each feature entry starts a fresh lifecycle notice for the currently assigned stage.
   const [konsolissVisitId, setKonsolissVisitId] = useState(0);
   const [notificationConversationId, setNotificationConversationId] = useState<string | undefined>(undefined);
@@ -491,10 +520,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'flyzDestination') return <FlyzDestinationScreen city={flyzDestination.city} code={flyzDestination.code} price={flyzDestination.price} onBack={() => setBuyerScreen('flyz')} />;
       if (buyerScreen === 'flyzMyTrips') return <FlyzMyTripsScreen onBack={() => setBuyerScreen('flyz')} onHomePress={() => setBuyerScreen('flyz')} onWalletPress={() => setBuyerScreen('wallet')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} />;
       if (buyerScreen === 'flyzDeals') return <FlyzDealsScreen onBack={() => setBuyerScreen('flyz')} onHomePress={() => setBuyerScreen('flyz')} onTripsPress={() => setBuyerScreen('flyzMyTrips')} onMorePress={() => setBuyerScreen('me')} />;
-      if (buyerScreen === 'woulib') return <WoulibFlow onExit={() => setBuyerScreen('home')} />;
+      if (buyerScreen === 'woulib') return <WoulibFlow onExit={() => returnFromFootprintsFeature('woulib')} />;
       if (buyerScreen === 'services') {
         const ServicesHomeScreen = require('./src/screens/Services/ServicesHomeScreen').default;
-        return <ServicesHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
+        return <ServicesHomeScreen onBack={()=>returnFromFootprintsFeature('services')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('services');setBuyerScreen(action);}
           else if(action==='wallet'){setQuickMenuReturnScreen('services');setBuyerScreen('wallet');}
@@ -506,7 +535,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'servicesHelp'||buyerScreen==='servicesFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='servicesFeedback'?'Services feedback':'Services — '} onBack={()=>setBuyerScreen('services')}/>;
       if (buyerScreen === 'rideza') {
         const RidezaHomeScreen = require('./src/screens/Rideza/RidezaHomeScreen').default;
-        return <RidezaHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
+        return <RidezaHomeScreen onBack={()=>returnFromFootprintsFeature('rideza')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('rideza');setBuyerScreen(action);}
           else if(action==='wallet'){setQuickMenuReturnScreen('rideza');setBuyerScreen('wallet');}
@@ -518,7 +547,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'ridezaHelp'||buyerScreen==='ridezaFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='ridezaFeedback'?'Rideza feedback':'Rideza — '} onBack={()=>setBuyerScreen('rideza')}/>;
       if (buyerScreen === 'bidz') {
         const BidzHomeScreen = require('./src/screens/Bidz/BidzHomeScreen').default;
-        return <BidzHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
+        return <BidzHomeScreen onBack={()=>returnFromFootprintsFeature('bidz')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('bidz');setBuyerScreen(action);}
           else if(action==='wallet'){setQuickMenuReturnScreen('bidz');setBuyerScreen('wallet');}
@@ -530,7 +559,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'bidzHelp'||buyerScreen==='bidzFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='bidzFeedback'?'Bidz feedback':'Bidz — '} onBack={()=>setBuyerScreen('bidz')}/>;
       if (buyerScreen === 'habita') {
         const HabitaHomeScreen = require('./src/screens/Habita/HabitaHomeScreen').default;
-        return <HabitaHomeScreen onBack={()=>setBuyerScreen('home')} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuAction)=>{
+        return <HabitaHomeScreen onBack={()=>returnFromFootprintsFeature('habita')} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('habita');setBuyerScreen(action);}
           else if(action==='wallet'){setQuickMenuReturnScreen('habita');setBuyerScreen('wallet');}
@@ -540,7 +569,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         }}/>;
       }
       if (buyerScreen === 'habitaHelp'||buyerScreen==='habitaFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='habitaFeedback'?'Habita feedback':'Habita — '} onBack={()=>setBuyerScreen('habita')}/>;
-      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen key={shoppingOwner?.key} memberUserId={shoppingOwner?.userId} onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={action=>{
+      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen key={shoppingOwner?.key} memberUserId={shoppingOwner?.userId} onBack={()=>returnFromFootprintsFeature('artsLits')} inbox={inbox} onUniversalAction={action=>{
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('artsLits');setBuyerScreen(action);}
         else if(action==='wallet'){setQuickMenuReturnScreen('artsLits');setBuyerScreen('wallet');}
@@ -549,7 +578,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         else if(action==='help'||action==='feedback')setBuyerScreen(action==='help'?'artsLitsHelp':'artsLitsFeedback');
       }}/>;
       if (buyerScreen === 'artsLitsHelp'||buyerScreen==='artsLitsFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='artsLitsFeedback'?'Arts & Lits feedback':'Arts & Lits — '} onBack={()=>setBuyerScreen('artsLits')}/>;
-      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} onBack={() => setBuyerScreen('home')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{
+      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} onBack={() => returnFromFootprintsFeature('konsoliss')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){setInboxReturnScreen('konsoliss');setBuyerScreen(action);}
         else if(action==='wallet'){setQuickMenuReturnScreen('konsoliss');setBuyerScreen('wallet');}
@@ -558,7 +587,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         else if(action==='business')void handleOpenBusinessSpace();
         else if(action==='help'||action==='feedback'){setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute(action==='help'?'help':'contact');setBuyerScreen('goodies');}
       }} />;
-      if (buyerScreen === 'goodies') return <GoodiesHomeScreen initialRoute={goodiesInitialRoute} discoveryIntent={goodiesDiscoveryIntent} onInitialRouteConsumed={() => {setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined);}} onBack={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined);setBuyerScreen(goodiesReturnScreen); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={(action) => {
+      if (buyerScreen === 'goodies') return <GoodiesHomeScreen initialRoute={goodiesInitialRoute} discoveryIntent={goodiesDiscoveryIntent} onInitialRouteConsumed={() => {setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined);}} onBack={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined);returnFromFootprintsFeature('goodies',goodiesReturnScreen); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={(action) => {
         if (action === 'home') setBuyerScreen('home');
         else if (action === 'messages' || action === 'notifications') { setInboxReturnScreen('goodies'); setBuyerScreen(action); }
         else if (action === 'wallet') { setQuickMenuReturnScreen('goodies'); setBuyerScreen('wallet'); }
@@ -568,16 +597,16 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         else if (action === 'orders') { const A = require('./src/features/Goodies/actions'); A.tab('orders'); }
         else if (action === 'help' || action === 'feedback') { const A = require('./src/features/Goodies/actions'); A.go(action === 'help' ? 'help' : 'contact'); }
       }} />;
-      if (buyerScreen === 'glowz') return <GlowzEntry storage={AsyncStorage} onExit={() => setBuyerScreen('home')} />;
-       if (buyerScreen === 'prezo') return <PrezoStandaloneEntry addressOwner={shoppingOwner?.userId} onExitRequested={() => setBuyerScreen('home')} />;
-      if (buyerScreen === 'gatherz' || buyerScreen === 'gatherzSaved') return <GatherzStandaloneEntry initialRoute={buyerScreen === 'gatherzSaved' ? 'favorites' : 'home'} onExit={() => setBuyerScreen(buyerScreen === 'gatherzSaved' ? 'saved' : 'home')} onWalletPress={() => setBuyerScreen('wallet')} onRecentActivityPress={() => setBuyerScreen('universalActivity')} onMainHomePress={() => setBuyerScreen('home')} onMessagesPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('messages'); }} onNotificationsPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('notifications'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onBusinessSpacePress={() => { void handleOpenBusinessSpace(); }} />;
+      if (buyerScreen === 'glowz') return <GlowzEntry storage={AsyncStorage} onExit={() => returnFromFootprintsFeature('glowz')} />;
+       if (buyerScreen === 'prezo') return <PrezoStandaloneEntry addressOwner={shoppingOwner?.userId} onExitRequested={() => returnFromFootprintsFeature('prezo')} />;
+      if (buyerScreen === 'gatherz' || buyerScreen === 'gatherzSaved') return <GatherzStandaloneEntry initialRoute={buyerScreen === 'gatherzSaved' ? 'favorites' : 'home'} onExit={() => buyerScreen === 'gatherzSaved' ? setBuyerScreen('saved') : returnFromFootprintsFeature('gatherz')} onWalletPress={() => setBuyerScreen('wallet')} onRecentActivityPress={() => setBuyerScreen('universalActivity')} onMainHomePress={() => setBuyerScreen('home')} onMessagesPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('messages'); }} onNotificationsPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('notifications'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onBusinessSpacePress={() => { void handleOpenBusinessSpace(); }} />;
       if (buyerScreen === 'stayzSaved') return <StayzGuestScreen initialTab="Saved" onBack={() => setBuyerScreen('saved')} />;
-      if (buyerScreen === 'stayz') return <StayzGuestScreen initialPropertyId={stayzPropertyId} onBack={() => { setStayzPropertyId(undefined); setBuyerScreen('home'); }} />;
+      if (buyerScreen === 'stayz') return <StayzGuestScreen initialPropertyId={stayzPropertyId} onBack={() => { setStayzPropertyId(undefined); returnFromFootprintsFeature('stayz'); }} />;
       if (buyerScreen === 'walletHelpPay') return walletHelpPayId?<WalletHelpPayScreen requestId={walletHelpPayId} onBack={()=>{setWalletHelpPayId(null);setBuyerScreen(chatPayReturn?'messages':'wallet');setChatPayReturn(false);}}/>:<WalletHomeScreen onBack={()=>setBuyerScreen('home')}/>;
       if (buyerScreen === 'walletQrRecipient') return walletQrRecipient ? <WalletQRRecipientScreen token={walletQrRecipient.token} recipient={walletQrRecipient.recipient} onBack={() => { setWalletQrRecipient(null); setBuyerScreen(walletQrReturnScreen); }} /> : <AppError title="Wallet recipient unavailable" error="Scan the wallet QR again." />;
       if (buyerScreen === 'profilePrivacy') return <ProfilePrivacyScreen onBack={() => setBuyerScreen(privacyReturnScreen)} />;
       if (buyerScreen === 'flyzMoments') return <FlyzMomentsScreen onBack={() => setBuyerScreen('flyz')} onPrivacyPress={() => { setPrivacyReturnScreen('flyzMoments'); setBuyerScreen('profilePrivacy'); }} onHomePress={() => setBuyerScreen('flyz')} onDealsPress={() => setBuyerScreen('flyzDeals')} onWalletPress={() => setBuyerScreen('wallet')} onMorePress={() => setBuyerScreen('me')} />;
-      if (buyerScreen === 'flyz') return <FlyzHomeScreen onMomentsPress={() => setBuyerScreen('flyzMoments')} onBack={() => setBuyerScreen('home')} onWalletPress={() => setBuyerScreen('wallet')} onNotificationsPress={() => setBuyerScreen('notifications')} onMyTripsPress={() => setBuyerScreen('flyzMyTrips')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} onDestinationPress={(city, code, price) => { setFlyzDestination({ city, code, price }); setBuyerScreen('flyzDestination'); }} onSearch={(data) => { setFlyzSearch({ ...data, departDate: data.departDate.toLocaleDateString(), returnDate: data.returnDate?.toLocaleDateString() }); setBuyerScreen('flyzResults'); }} />;
+      if (buyerScreen === 'flyz') return <FlyzHomeScreen onMomentsPress={() => setBuyerScreen('flyzMoments')} onBack={() => returnFromFootprintsFeature('flyz')} onWalletPress={() => setBuyerScreen('wallet')} onNotificationsPress={() => setBuyerScreen('notifications')} onMyTripsPress={() => setBuyerScreen('flyzMyTrips')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} onDestinationPress={(city, code, price) => { setFlyzDestination({ city, code, price }); setBuyerScreen('flyzDestination'); }} onSearch={(data) => { setFlyzSearch({ ...data, departDate: data.departDate.toLocaleDateString(), returnDate: data.returnDate?.toLocaleDateString() }); setBuyerScreen('flyzResults'); }} />;
       if (buyerScreen === 'frenziesRpsLobby') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesRpsLobbyScreen onBack={() => setBuyerScreen('frenzies')} onDemoPress={() => setBuyerScreen('frenziesDemo')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'frenziesDemo') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesDemoScreen onBack={() => setBuyerScreen('frenziesRpsLobby')} onViewOnlinePlayers={() => setBuyerScreen('frenziesOnlinePlayers')} onPlayRps={() => setBuyerScreen('frenziesRpsGame')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'frenziesRpsGame') return <FrenziesRpsGameScreen onBack={() => setBuyerScreen('frenziesDemo')} />;
@@ -589,7 +618,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'frenziesStreakShield') return <FrenziesStreakShieldScreen onBack={() => setBuyerScreen('frenzies')} onGetShield={() => setBuyerScreen('frenziesGetStreakShield')} />;
       if (buyerScreen === 'frenziesGetStreakShield') return <FrenziesGetStreakShieldScreen onBack={() => setBuyerScreen('frenziesStreakShield')} onCheckout={(quantity, total) => { setShieldCheckout({ quantity, total }); setBuyerScreen('frenziesShieldCheckout'); }} />;
       if (buyerScreen === 'frenziesShieldCheckout') return <FrenziesStreakShieldCheckoutScreen quantity={shieldCheckout.quantity} total={shieldCheckout.total} onBack={() => setBuyerScreen('frenziesGetStreakShield')} />;
-      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { setBuyerScreen(frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
+      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { returnFromFootprintsFeature('frenzies',frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'vendorShop') return <VendorShopScreen shopName={publicShop.shopName} vendorId={publicShop.vendorId} onBack={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen(publicProfileReturn)} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;
       const openWalletActivity = (from: 'wallet' | 'walletInsights' | 'walletRewards') => {
@@ -742,7 +771,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       // Home and Me share one scoped preview owner. Only the active body is mounted.
       const renderMe=buyerScreen==='me'?(dock:MeDockProps)=>{const MeScreen=require('./src/screens/Main/mainMeScreen').default;const ProfileEntry=require('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default as typeof import('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default;return <ProfileEntry key={shoppingOwner?.key} onHome={dock.onHomePress} memberUserId={shoppingOwner?.userId} memberQrNavigation={buyerQrNavigation}>{(open,openMembership)=><MeScreen {...dock} onAvatarPress={open} onNamePress={open} onMembershipPress={openMembership} onMemberCenterPress={openMembership} onQRPress={()=>{setQrLaunchToken(null);setQrAutoScan(false);setQrKind('buyer_identity');setBuyerScreen('qrIdentity');}} onWalletPress={()=>setBuyerScreen('wallet')} onSettingsPress={()=>setBuyerScreen('settings')} onAddressPress={()=>{setAddressReturnScreen('me');setBuyerScreen('addresses');}} onBusinessSpacePress={()=>handleOpenBusinessSpace()}/>}</ProfileEntry>;}:undefined;
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
-      return <PreviewShopMessagingContext.Provider value={shopMessagingScope?shopMessaging:undefined}><HomeScreen renderMe={renderMe} onDirectoryAction={(action:import('./src/screens/Main/home/GeneralFollowedShopsWorkspace').FavsDirectoryAction)=>{if(action==='activity'||action==='wallet'){setQuickMenuReturnScreen('home');setBuyerScreen(action==='wallet'?'wallet':'universalActivity');}else if(action==='messages'||action==='notifications'){setMessageHubInitialTab(action);setBuyerScreen('messageHub');}else if(action==='help'||action==='feedback'){setChatHelp(null);setSettingsFeedback(false);setDirectorySupportSubject(action==='feedback'?'General shopping feedback':'General shopping help');setSettingsDetailReturn('home');setSettingsDetail('help');setBuyerScreen('settingsDetail');}else if(action==='business'){void handleOpenBusinessSpace('home');}}} onMainHomePress={()=>setBuyerScreen('home')} goodiesEntryOwner={shoppingOwner?.userId} addressBookOwner={shoppingOwner?.userId??null} goodiesEntryScope={shoppingOwner?.key} loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => {setMessageHubInitialTab('messages');setBuyerScreen('messageHub');}} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesHistoryPress={()=>{setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => { setStayzPropertyId(undefined); setBuyerScreen('stayz'); }} onStayzDiscoveryPress={(id: string) => { setStayzPropertyId(id); setBuyerScreen('stayz'); }} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={() => setBuyerScreen('habita')} onBidzPress={() => setBuyerScreen('bidz')} onServicesPress={() => setBuyerScreen('services')} onRidezaPress={() => setBuyerScreen('rideza')} /></PreviewShopMessagingContext.Provider>;
+      return <PreviewShopMessagingContext.Provider value={shopMessagingScope?shopMessaging:undefined}><HomeScreen renderMe={renderMe} onFootprintsFeatureLaunch={beginFootprintsFeature} resumeFootprints={footprintsReturn?.stage==='resume'&&footprintsReturn.scope===footprintsScope} onFootprintsResumed={()=>setFootprintsReturn(null)} onDirectoryAction={(action:import('./src/screens/Main/home/GeneralFollowedShopsWorkspace').FavsDirectoryAction)=>{if(action==='activity'||action==='wallet'){setQuickMenuReturnScreen('home');setBuyerScreen(action==='wallet'?'wallet':'universalActivity');}else if(action==='messages'||action==='notifications'){setMessageHubInitialTab(action);setBuyerScreen('messageHub');}else if(action==='help'||action==='feedback'){setChatHelp(null);setSettingsFeedback(false);setDirectorySupportSubject(action==='feedback'?'General shopping feedback':'General shopping help');setSettingsDetailReturn('home');setSettingsDetail('help');setBuyerScreen('settingsDetail');}else if(action==='business'){void handleOpenBusinessSpace('home');}}} onMainHomePress={()=>setBuyerScreen('home')} goodiesEntryOwner={shoppingOwner?.userId} addressBookOwner={shoppingOwner?.userId??null} goodiesEntryScope={shoppingOwner?.key} loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => {setMessageHubInitialTab('messages');setBuyerScreen('messageHub');}} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesHistoryPress={()=>{setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => { setStayzPropertyId(undefined); setBuyerScreen('stayz'); }} onStayzDiscoveryPress={(id: string) => { setStayzPropertyId(id); setBuyerScreen('stayz'); }} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={() => setBuyerScreen('habita')} onBidzPress={() => setBuyerScreen('bidz')} onServicesPress={() => setBuyerScreen('services')} onRidezaPress={() => setBuyerScreen('rideza')} /></PreviewShopMessagingContext.Provider>;
     } catch (error) { return <AppError title="Home could not load" error={error} />; }
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;
