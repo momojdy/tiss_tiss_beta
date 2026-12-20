@@ -86,3 +86,7 @@ verify_jwt = false
 
 [functions.wantiss-general-preview-media]
 verify_jwt = false
+
+# Only service-side, one-time jobs can select a device.
+[functions.preview-inbox]
+verify_jwt = true

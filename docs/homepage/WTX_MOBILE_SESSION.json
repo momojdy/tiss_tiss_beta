@@ -1,5 +1,5 @@
 {
-  "scope": "Restore only the mobile sign-in edits to App.tsx before checking the unchanged protected Home sources.",
+  "scope": "Reverse the mobile sign-in and Android notification settings edits before checking the unchanged protected Home sources.",
   "files": {
     "App.tsx": {
       "before": "c503a8c10ae00d89a7c071af787bc97624e77a16",
@@ -69,6 +69,22 @@
           81565,
           42,
           "      await routeAuthenticatedUser(requestedMode);\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainSettingsDetailScreen.tsx": {
+      "before": "6b29c890a941a6abdac040396b94a52ade0c4cd6",
+      "after": "aa3b2ee734e8110bc070c8327835d28fcfcff333",
+      "reverseEdits": [
+        [
+          0,
+          59,
+          ""
+        ],
+        [
+          18596,
+          63,
+          ""
         ]
       ]
     }
