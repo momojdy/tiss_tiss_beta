@@ -1,0 +1,76 @@
+{
+  "scope": "Restore only the mobile sign-in edits to App.tsx before checking the unchanged protected Home sources.",
+  "files": {
+    "App.tsx": {
+      "before": "c503a8c10ae00d89a7c071af787bc97624e77a16",
+      "after": "863feebf1f39334ca28c58775c58eb217d4388b6",
+      "reverseEdits": [
+        [
+          0,
+          102,
+          ""
+        ],
+        [
+          16846,
+          109,
+          "  const routeAuthenticatedUser = async (requestedMode: RequestedMode = 'buyer') => {\n"
+        ],
+        [
+          17193,
+          131,
+          "    if (!user) throw new Error('Your session has expired. Please sign in again.');\n"
+        ],
+        [
+          18216,
+          101,
+          ""
+        ],
+        [
+          18453,
+          50,
+          "      await signOutAccount();\n"
+        ],
+        [
+          18776,
+          0,
+          "    if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');\n"
+        ],
+        [
+          19187,
+          484,
+          ""
+        ],
+        [
+          21869,
+          756,
+          "    // Always show Auth first when Expo starts. Supabase still hydrates its persisted\n    // session internally, but an existing session must not skip the explicit Auth screen.\n    void supabase.auth.getSession().then(({ error }) => {\n      if (error) console.error('Unable to read saved Wantiss session:', error);\n    }).catch(error => {\n      console.error('Unable to read saved Wantiss session:', error);\n"
+        ],
+        [
+          22809,
+          369,
+          ""
+        ],
+        [
+          23581,
+          30,
+          ""
+        ],
+        [
+          80102,
+          42,
+          "      await routeAuthenticatedUser(requestedMode);\n"
+        ],
+        [
+          80246,
+          691,
+          "  }} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; try { await routeAuthenticatedUser(requestedMode); } catch (routingError) { await supabase.auth.signOut({ scope: 'local' }); throw routingError; } }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {\n"
+        ],
+        [
+          81565,
+          42,
+          "      await routeAuthenticatedUser(requestedMode);\n"
+        ]
+      ]
+    }
+  }
+}

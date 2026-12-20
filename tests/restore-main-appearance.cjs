@@ -64,7 +64,10 @@ const generalLocalization=JSON.parse(fs.readFileSync(path.join(root,'docs/homepa
 function restoreLocalization(file,source){return reverseEdits(file,source,generalLocalization.files[file],'Owner-authorized General localization');}
 const pullPresentation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_PRESENTATION_FIX.json'),'utf8'));
 function restorePullPresentation(file,source){return reverseEdits(file,source,pullPresentation.files[file],'Owner-authorized pull presentation correction');}
-function restoreBeforePullRefresh(file,source){source=restorePullPresentation(file,source);source=restoreLocalization(file,source);return reverseEdits(file,source,shopperContinuity.files[file],'Owner-authorized shopper functional continuity');}
+const mobileSession=require('../docs/homepage/WTX_MOBILE_SESSION.json');
+function restoreBeforePullRefresh(file,source){
+ source=reverseEdits(file,source,mobileSession.files[file],'Owner-authorized shopper functional continuity (mobile sign-in)');
+ source=restorePullPresentation(file,source);source=restoreLocalization(file,source);return reverseEdits(file,source,shopperContinuity.files[file],'Owner-authorized shopper functional continuity');}
 function restoreCorrectedPullRefresh(file,source){return reverseEdits(file,restoreBeforePullRefresh(file,source),correctedPullRefresh.files[file],'Owner-authorized pull refresh correction');}
 function restoreChannelHubNavigation(file,source){
  source=restoreCorrectedPullRefresh(file,source);
