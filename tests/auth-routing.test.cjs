@@ -22,3 +22,75 @@ test('email accounts with a shared contact number can sign in before phone verif
     assert.equal(account.events.find(event=>event[0]==='shoppingOwner')[1].userId,options.userId);
   }
 });
+
+function rememberedFixture() {
+  const module = { exports: {} };
+  const source = fs.readFileSync('src/auth/rememberedSession.ts', 'utf8');
+  vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ES2022 } }).outputText, { module, exports: module.exports, require, TextDecoder });
+  const memory = new Map();
+  const storage = {
+    getItem: async k => memory.get(k), setItem: async (k,v) => memory.set(k,v),
+    removeItem: async k => memory.delete(k),
+  };
+  const session = (id, rotation) => ({ user: { id: 'verified-user' },
+    access_token: 'header.' + Buffer.from(JSON.stringify({session_id:id,rotation})).toString('base64url') + '.synthetic' });
+  return { ...module.exports, storage, memory, session };
+}
+
+test('a completed native login survives cold launch and token refresh, never another session or logout', async () => {
+  const f = rememberedFixture();
+  const id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+  const original = f.session(id, 1);
+  assert.equal(await f.rememberedMode(f.storage, original), null);
+  assert.equal(f.sessionId(original), id);
+  for (const mode of ['buyer', 'business']) {
+    await f.rememberLogin(f.storage, id, mode);
+    assert.deepEqual(JSON.parse([...f.memory.values()][0]), {id, mode});
+    assert.equal(await rememberedFixture().rememberedMode(f.storage, f.session(id, 2)), mode);
+    assert.equal(await f.rememberedMode(f.storage, f.session(id.replace('a', 'b'), 1)), null);
+    assert.equal(await f.rememberedMode(f.storage, {access_token:'invalid'}), null);
+    await f.forgetLogin(f.storage);
+    assert.equal(await f.rememberedMode(f.storage, original), null);
+  }
+});
+
+test('restoring a saved session still requires matching identity and current server approval', async () => {
+  for (const mode of ['buyer', 'business']) {
+    const approved = fixture({business:true});
+    await approved.run()(mode, 'verified-user');
+    assert.ok(approved.events.some(([k,v]) => k === 'authenticated' && v));
+    const wrong = fixture({business:true});
+    await assert.rejects(wrong.run()(mode, 'different-user'));
+    assert.equal(wrong.events.length, 0);
+    const denied = fixture({buyer:false});
+    await assert.rejects(denied.run()(mode, 'verified-user'));
+    assert.equal(denied.events.length, 0);
+  }
+});
+
+test('cold startup restores a completed login only after verification and skips recovery links', async () => {
+  const f = fixture({business:true});
+  const saved = rememberedFixture();
+  const id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+  const session = saved.session(id, 1);
+  const ctx = { ...f.context, ...saved, mounted: true, Platform: {OS:'android'},
+    INTERNAL_GOODIES_PREVIEW_MODE:false, AsyncStorage:saved.storage,
+    Linking: {getInitialURL: async () => null}, routeAuthenticatedUser: f.run() };
+  ctx.supabase.auth.getSession = async () => ({data:{session}});
+  const restore = () => extract('App.tsx','restore',ctx)();
+  await restore();
+  assert.equal(f.events.length,0);
+  await saved.rememberLogin(saved.storage,id,'business');
+  ctx.Linking.getInitialURL = async () => 'wantiss://reset-password?code=test';
+  await restore();
+  assert.equal(f.events.length,0);
+  ctx.Linking.getInitialURL = async () => null;
+  await restore();
+  assert.ok(f.events.some(([k,v]) => k === 'mode' && v === 'vendor'));
+  assert.ok(f.events.some(([k,v]) => k === 'authenticated' && v));
+  f.events.length = 0;
+  ctx.supabase.auth.getUser = async () => ({data:{user:null},error:new Error('revoked')});
+  await assert.rejects(restore(), /revoked/);
+  assert.equal(f.events.length,0);
+});

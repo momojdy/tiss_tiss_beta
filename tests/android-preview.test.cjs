@@ -85,3 +85,19 @@ test('wait for core and path-specific workflows and reject incomplete or unsucce
   }
   assert.throws(() => ready({ workflow_runs: runs, total_count: 101 }, '99'));
 });
+
+test('only publish with confirmed free update users and bandwidth remaining', () => {
+  const { freeUpdateAvailable } = require('../scripts/android-preview-ota.cjs');
+  const usage = { account: { name: 'wantiss', plan: 'Free' }, updates: {
+    uniqueUpdaters: { plan: { used: 1, limit: 3 }, overage: { count: 0 } },
+    bandwidth: { plan: { usedBytes: 2, limitBytes: 4 }, overage: { usedBytes: 0 } },
+  } };
+  assert.equal(freeUpdateAvailable(usage), true);
+  assert.equal(freeUpdateAvailable({}), false);
+  assert.equal(freeUpdateAvailable({ ...usage, account: { name: 'wantiss', plan: 'Starter' } }), false);
+  usage.updates.uniqueUpdaters.plan.used = 3;
+  assert.equal(freeUpdateAvailable(usage), false);
+  usage.updates.uniqueUpdaters.plan.used = 1;
+  usage.updates.bandwidth.plan.usedBytes = 4;
+  assert.equal(freeUpdateAvailable(usage), false);
+});

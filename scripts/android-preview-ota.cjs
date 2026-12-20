@@ -14,6 +14,15 @@ function verifyBuild(build, id, packageName, runtime) {
   }
 }
 
+function freeUpdateAvailable({ account, updates }) {
+  const available = (used, limit) => Number.isFinite(used) && used >= 0 && Number.isFinite(limit) && used < limit;
+  const users = updates?.uniqueUpdaters;
+  const traffic = updates?.bandwidth;
+  return account?.name === 'wantiss' && account.plan === 'Free' &&
+    available(users?.plan?.used, users?.plan?.limit) && users.overage?.count === 0 &&
+    available(traffic?.plan?.usedBytes, traffic?.plan?.limitBytes) && traffic.overage?.usedBytes === 0;
+}
+
 function publish() {
   const env = process.env;
   const id = env.WANTISS_PREVIEW_BUILD_ID;
@@ -29,10 +38,12 @@ function publish() {
   const { runtimeVersion } = json('node_modules/.bin/expo-updates',
     ['runtimeversion:resolve', '--platform', 'android', '--workflow', 'managed']);
   verifyBuild(build, id, env.WANTISS_ANDROID_APPLICATION_ID, runtimeVersion);
+  const usage = json('eas', ['account:usage', 'wantiss', '--json', '--non-interactive']);
+  if (!freeUpdateAvailable(usage)) throw Error('Could not confirm free EAS Update capacity.');
   run('node', ['scripts/android-preview-ci.cjs']);
   run('eas', ['update', '--channel', 'preview', '--platform', 'android', '--environment',
     'preview', '--non-interactive', '--message', `main ${env.GITHUB_SHA}`]);
 }
 
 if (require.main === module) publish();
-module.exports = { verifyBuild };
+module.exports = { verifyBuild, freeUpdateAvailable };

@@ -15,6 +15,8 @@ jobs:
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 65
+    env:
+      WANTISS_PREVIEW_BUILD_ID: ${{ vars.WANTISS_PREVIEW_BUILD_ID || '215f6339-854a-43fd-bb0a-315e2664b3ed' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,24 +26,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - run: node --test tests/android-preview.test.cjs tests/android-apk.test.cjs
+      - run: node --test tests/android-preview.test.cjs tests/android-apk.test.cjs tests/auth*.test.cjs
       - name: Wait for all main push workflows including Expo and TypeScript
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/android-preview-ci.cjs --wait
-      - name: Report missing installed APK
-        if: vars.WANTISS_PREVIEW_BUILD_ID == ''
-        run: echo "::warning::OTA paused. Install the preview APK and set WANTISS_PREVIEW_BUILD_ID."
+      - name: Report paused updates
+        if: env.WANTISS_PREVIEW_BUILD_ID == 'paused'
+        run: echo "::warning::OTA paused by WANTISS_PREVIEW_BUILD_ID."
       - name: Install EAS CLI
-        if: vars.WANTISS_PREVIEW_BUILD_ID != ''
+        if: env.WANTISS_PREVIEW_BUILD_ID != 'paused'
         run: npm install --global eas-cli@28.5.0
       - name: Check installed runtime and publish Android preview
-        if: vars.WANTISS_PREVIEW_BUILD_ID != ''
+        if: env.WANTISS_PREVIEW_BUILD_ID != 'paused'
         env:
           GH_TOKEN: ${{ github.token }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           FIREBASE_CLIENT: ${{ secrets.WANTISS_GOOGLE_SERVICES_JSON_BASE64 }}
-          WANTISS_PREVIEW_BUILD_ID: ${{ vars.WANTISS_PREVIEW_BUILD_ID }}
           NODE_ENV: production
         run: |
           set -euo pipefail

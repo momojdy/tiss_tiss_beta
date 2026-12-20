@@ -1,3 +1,4 @@
+import { forgetLogin, rememberLogin, rememberedMode, sessionId } from './src/auth/rememberedSession';
 import { ManagedAccountCopyProvider } from './src/lib/useManagedAccountCopy';
 import {useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
 import { signInWithGoogle } from './src/auth/googleSignIn';
@@ -195,12 +196,12 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     return supabase.auth.signOut();
   };
   const [authInitialMode, setAuthInitialMode] = useState<RequestedMode>('buyer');
-  const routeAuthenticatedUser = async (requestedMode: RequestedMode = 'buyer') => {
+  const routeAuthenticatedUser = async (requestedMode: RequestedMode = 'buyer', restoringUser?: string) => {
     const epoch = authEpoch.current;
     const { data: userResult, error: userError } = await withAuthRequestTimeout(supabase.auth.getUser(), 'Checking your session');
     if (userError) throw userError;
     const user = userResult.user;
-    if (!user) throw new Error('Your session has expired. Please sign in again.');
+    if (!user || (restoringUser && user.id !== restoringUser)) throw new Error('Your session has expired. Please sign in again.');
     if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
 
     const {data: courierAccess, error: courierAccessError} = await withAuthRequestTimeout(supabase.from('goodies_courier_roster').select('courier_id').eq('courier_id',user.id).eq('is_approved',true).maybeSingle(),'Checking Goodies courier access');
@@ -216,15 +217,15 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     }
     const { data: modes, error: modesError } = await withAuthRequestTimeout(supabase.rpc('get_my_account_modes'), 'Checking your account access');
     if (modesError) throw modesError;
+    if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
     const hasRequestedMode = requestedMode === 'buyer' ? modes?.buyer === true : modes?.business === true;
     if (!hasRequestedMode) {
-      await signOutAccount();
+      if (!restoringUser) await signOutAccount();
       throw new Error(requestedMode === 'buyer'
         ? 'This Wantiss account is not registered in Buyer mode yet. Choose Register with Buyer selected.'
         : 'This Wantiss account is not registered in B&P 2P mode yet. Choose Register with B&P 2P selected.');
     }
 
-    if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
     setShoppingOwner({ userId: user.id, key: user.id + ':' + epoch });
     setBuyerScreen('home');
     if (requestedMode === 'buyer') {
@@ -236,6 +237,17 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     }
     setAuthenticated(true);
     setScreen('auth');
+  };
+
+  const completeLogin = async (mode: RequestedMode) => {
+    const epoch = authEpoch.current;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session || epoch !== authEpoch.current) throw new Error('Please sign in again.');
+    await routeAuthenticatedUser(mode);
+    const id = sessionId(session);
+    if (Platform.OS !== 'web' && id && epoch === authEpoch.current) {
+      await rememberLogin(AsyncStorage, id, mode).catch(() => undefined);
+    }
   };
 
   const walletOpenedFromBusiness = useRef(false);
@@ -288,17 +300,35 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
 
   useEffect(() => {
     let mounted = true;
-    // Always show Auth first when Expo starts. Supabase still hydrates its persisted
-    // session internally, but an existing session must not skip the explicit Auth screen.
-    void supabase.auth.getSession().then(({ error }) => {
-      if (error) console.error('Unable to read saved Wantiss session:', error);
-    }).catch(error => {
-      console.error('Unable to read saved Wantiss session:', error);
+    let activeId: string | null = null;
+    const restore = async () => {
+      if (Platform.OS === 'web' || INTERNAL_GOODIES_PREVIEW_MODE) return;
+      const epoch = authEpoch.current;
+      const [url, result] = await Promise.all([Linking.getInitialURL(), supabase.auth.getSession()]);
+      const session = result.data.session;
+      if (result.error || !session || (url && /reset-password|auth-callback/i.test(url))) return;
+      const mode = await rememberedMode(AsyncStorage, session);
+      if (mode && mounted && epoch === authEpoch.current) {
+        await routeAuthenticatedUser(mode, session.user.id);
+      }
+    };
+    void restore().catch(() => {
+      // Offline or expired sessions cannot grant access. Leave refresh retries to Supabase.
     }).finally(() => {
       if (mounted) setAuthReady(true);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
+      const nextId = sessionId(session);
+      if (activeId && session && activeId !== nextId) {
+        authEpoch.current += 1;
+        setAuthenticated(false);
+        setShoppingOwner(null);
+      }
+      activeId = nextId;
+      if (_event === 'SIGNED_OUT' || _event === 'PASSWORD_RECOVERY') {
+        void forgetLogin(AsyncStorage).catch(() => undefined);
+      }
       setShoppingOwner(previous => previous?.userId === session?.user.id ? previous : null);
       if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT') invalidatePreviewMode();
       if (!session) {
@@ -310,6 +340,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     });
     return () => {
       mounted = false;
+      authEpoch.current += 1;
       listener.subscription.unsubscribe();
     };
   }, []);
@@ -790,12 +821,12 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         const { error: modeError } = await supabase.rpc('register_my_account_mode', { p_mode: requestedMode });
         if (modeError) throw new Error('Your selected account mode could not be registered. Please try again.');
       }
-      await routeAuthenticatedUser(requestedMode);
+      await completeLogin(requestedMode);
     } catch (error) {
       await supabase.auth.signOut({ scope: 'local' });
       throw error;
     }
-  }} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; try { await routeAuthenticatedUser(requestedMode); } catch (routingError) { await supabase.auth.signOut({ scope: 'local' }); throw routingError; } }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
+  }} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; try { await completeLogin(requestedMode); } catch (routingError) { await supabase.auth.signOut({ scope: 'local' }); throw routingError; } }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
     const wantsBusiness = ['vendor', 'business', 'seller', 'merchant'].includes(String(role).trim().toLowerCase());
     const requestedMode = wantsBusiness ? 'business' : 'buyer';
     const openRegisteredAccount = async () => {
@@ -804,7 +835,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         // request can be retried from Business Space after entering the account.
         await withAuthRequestTimeout(supabase.rpc('submit_business_application', { p_business_name: businessName.trim() }), 'Saving your business application').catch(() => undefined);
       }
-      await routeAuthenticatedUser(requestedMode);
+      await completeLogin(requestedMode);
     };
     const { data, error } = await supabase.auth.signUp({
       email,
