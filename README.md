@@ -6,7 +6,7 @@
 
 Sign in once after receiving this update. Subsequent cold starts use the existing Supabase session and recheck the user, courier roster and account mode online. A local preference records the session ID and approved login mode only. No password, extra token copy or device fingerprint is needed. Logout clears the preference. A different session, unfinished sign-in or password recovery cannot use the previous preference. If verification fails, the account remains closed. Web and the internal Goodies verification host still require explicit sign-in.
 
-The [mobile sign-in record](docs/homepage/WTX_MOBILE_SESSION.json) reverses only the authentication changes in App.tsx before checking the existing Home baselines. Run `node --test tests/auth*.test.cjs tests/android-*.test.cjs`. On a phone, sign in, close Wantiss completely and reopen online. Check the expected account, sign out, and repeat the cold start to confirm it stays signed out. Local tests simulate the server and device storage. Physical-device acceptance is pending.
+The [mobile sign-in record](docs/homepage/WTX_MOBILE_SESSION.json) reverses only the authentication changes in App.tsx before checking both the existing Home and shopper continuity baselines. Run `node --test tests/auth*.test.cjs tests/android-*.test.cjs`. On a phone, sign in, close Wantiss completely and reopen online. Check the expected account, sign out, and repeat the cold start to confirm it stays signed out. Local tests simulate the server and device storage. Physical-device acceptance is pending.
 
 ## Personal Android APK and automatic preview updates
 

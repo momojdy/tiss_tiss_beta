@@ -65,8 +65,11 @@ function restoreLocalization(file,source){return reverseEdits(file,source,genera
 const pullPresentation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_PRESENTATION_FIX.json'),'utf8'));
 function restorePullPresentation(file,source){return reverseEdits(file,source,pullPresentation.files[file],'Owner-authorized pull presentation correction');}
 const mobileSession=require('../docs/homepage/WTX_MOBILE_SESSION.json');
+function restoreMobileSession(file,source){
+ return reverseEdits(file,source,mobileSession.files[file],'Owner-authorized shopper functional continuity (mobile sign-in)');
+}
 function restoreBeforePullRefresh(file,source){
- source=reverseEdits(file,source,mobileSession.files[file],'Owner-authorized shopper functional continuity (mobile sign-in)');
+ source=restoreMobileSession(file,source);
  source=restorePullPresentation(file,source);source=restoreLocalization(file,source);return reverseEdits(file,source,shopperContinuity.files[file],'Owner-authorized shopper functional continuity');}
 function restoreCorrectedPullRefresh(file,source){return reverseEdits(file,restoreBeforePullRefresh(file,source),correctedPullRefresh.files[file],'Owner-authorized pull refresh correction');}
 function restoreChannelHubNavigation(file,source){
@@ -180,4 +183,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restorePullPresentation,restoreBeforePullRefresh,restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restoreMobileSession,restorePullPresentation,restoreBeforePullRefresh,restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

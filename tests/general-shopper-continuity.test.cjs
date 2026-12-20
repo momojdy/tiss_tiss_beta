@@ -38,7 +38,8 @@ test('authorized functional changes can be reversed to byte-exact preexisting ap
  const manifest=JSON.parse(read('docs/homepage/WTX_DEC19_SHOPPER_CONTINUITY.json'));
  const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
  for(const [file,r] of Object.entries(manifest.files)){
-  let bytes=Buffer.from(require('./restore-main-appearance.cjs').restoreLocalization(file,read(file)));assert.equal(blob(bytes),r.after,file);
+  const {restoreMobileSession,restoreLocalization}=require('./restore-main-appearance.cjs');
+  let bytes=Buffer.from(restoreLocalization(file,restoreMobileSession(file,read(file))));assert.equal(blob(bytes),r.after,file);
   for(const [offset,length,prior] of [...r.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);
   assert.equal(blob(bytes),r.before,file);
  }
