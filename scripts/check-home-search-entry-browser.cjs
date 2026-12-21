@@ -115,6 +115,11 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   await similar.getByTestId('visual-crop-frame').waitFor({timeout:45000});
   await similar.getByTestId('preview-screenshot-result-fixture-product-2').waitFor({state:'attached'});
   await cameraPage.screenshot({path:path.join(out,'similar-crop-390.png')});
+  const corner=await similar.getByTestId('visual-crop-nw').boundingBox();assert.ok(corner,'resize control');
+  await cameraPage.mouse.move(corner.x+corner.width/2,corner.y+corner.height/2);await cameraPage.mouse.down();
+  await cameraPage.mouse.move(corner.x+corner.width/2+35,corner.y+corner.height/2+35,{steps:10});await cameraPage.mouse.up();
+  await cameraPage.waitForFunction(()=>{try{return JSON.parse(document.querySelector('[data-testid="fixture-crop-action"]')?.textContent??'{}').crop?.width<.99;}catch{return false;}},{},{timeout:10000});
+  await cameraPage.screenshot({path:path.join(out,'similar-resized-crop-390.png')});
   const grip=similar.getByTestId('visual-sheet-drag-handle'),before=await grip.boundingBox();
   assert.ok(before,'drag handle exists');
   await cameraPage.mouse.move(before.x+before.width/2,before.y+before.height/2);
@@ -148,6 +153,6 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   await cameraPage.screenshot({path:path.join(out,'visual-photo-camera-390.png')});
   assert.equal(await cameraPage.getByTestId('visual-results-search-row').count(),0);
   report.visual={scope:'Actual React Native Web camera, scan and result components; virtual camera and fixture results, not an authenticated native-device run',status:'PASS'};
- }finally{await cameraPage.close();}
+ }catch(error){report.errors.push(String(error));await cameraPage.screenshot({path:path.join(out,'visual-verification-failed-390.png')}).catch(()=>{});throw error;}finally{await cameraPage.close();}
  assert.deepEqual(report.errors,[]);
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();server.closeAllConnections();server.close();});
