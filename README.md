@@ -2203,3 +2203,5 @@ Verification: 98 focused search/crop/quota/protection tests and 23 targeted gall
 - Focused message, Goodies and design-guard checks, CMS coverage, TypeScript and Expo validation are kept separate from the older historical preview expectations. A fresh Android preview APK must be built and installed for the native runtime change before the existing OTA guard can pass; it is not bypassed.
 
 - CI follow-up: Help Pay opened from embedded Goodies chat uses the existing wallet screen within the Goodies host. The protected App.tsx router is restored byte-for-byte, and the chat-theme regression asserts the replacement recorder/playback use the existing interaction tone.
+
+- Voice chat protection: the new exact reversible record covers only the two authorized live chat screens. It restores their prior Git blobs and rejects any other edit; the homepage and root router have no protection exceptions added.

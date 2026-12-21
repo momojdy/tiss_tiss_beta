@@ -51,3 +51,15 @@ test('Goodies Help Pay opens the real account-scoped wallet screen inside its ow
  assert.match(host,/<WalletHelpPayScreen[^>]*requestId=\{chatPayment.id\}/);
  assert.match(host,/onOpenHelpPay=\{id=>\{if\(S.accountId\)setChatPayment/);
 });
+
+test('voice reconciliation authorizes only exact chat-source changes, not homepage or root router',()=>{
+ const record=JSON.parse(source('docs/homepage/WTX_DEC22_VOICE_CHAT_KEYBOARD.json'));
+ const prior=JSON.parse(source('docs/homepage/WTX_DEC21_MESSAGE_INTERACTIONS.json'));
+ assert.deepEqual(Object.keys(record.files).sort(),['src/screens/Main/mainMessagesScreen.tsx','src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx'].sort());
+ const {restoreMobileSession}=require('./restore-main-appearance.cjs');
+ for(const [file,entry] of Object.entries(record.files)){
+  assert.equal(entry.before,prior.files[file].after);
+  assert.throws(()=>restoreMobileSession(file,source(file)+'\n// unauthorized change'),/Owner-authorized voice chat and keyboard/);
+  assert.ok(restoreMobileSession(file,source(file)).length>0);
+ }
+});

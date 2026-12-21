@@ -1,0 +1,102 @@
+{
+  "scope": "Owner-authorized live buyer/vendor voice messaging and chat keyboard handling; restore only the two exact prior chat sources, never the homepage or root router",
+  "files": {
+    "src/screens/Main/mainMessagesScreen.tsx": {
+      "before": "cfc2f3dbd8d566a66a38f1bbc54bbb2359039704",
+      "after": "525918972fdf587aabf94d7c88eaec806e3b6801",
+      "reverseEdits": [
+        [
+          3718,
+          0,
+          "VoiceComposer,"
+        ],
+        [
+          6395,
+          155,
+          ""
+        ],
+        [
+          12710,
+          792,
+          "}:{onBack:()=>void;onOpenShop?:(storeId:string)=>void;onOpenHelpPay?:(requestId:string,conversationId?:string)=>void;initialConversationId?:string;threadOnly?:boolean;initialFriendId?:string;connectionProfileId?:string;onOpenProfileQr?:()=>void;onOpenProfilePrivacy?:()=>void;onOpenProfileMenu?:()=>void;registerConnectionBack?:(handler:()=>boolean)=>(()=>void);embedded?:boolean;onHeaderActions?:(actions:{contacts:()=>void;search:()=>void;menu:()=>void})=>void;onDetailChange?:(open:boolean)=>void;onUniversalAction?:(action:QuickMenuAction,conversationId:string)=>void;onOpenGoodiesRoute?:(route:string,conversationId:string)=>void;inbox?:QuickMenuInbox;generalInquiry?:GeneralInquiryContext;initialGeneralThread?:GeneralShopThreadSnapshot"
+        ],
+        [
+          79840,
+          31,
+          ""
+        ],
+        [
+          96422,
+          9,
+          "'height'"
+        ],
+        [
+          98043,
+          50,
+          ""
+        ],
+        [
+          123869,
+          91,
+          ""
+        ],
+        [
+          127731,
+          490,
+          "<AttachmentMessage body={m.body} onLongPress={e=>openMessageMenu(m,e)} onOpenShop={id=>openWantissLink('wantiss://goodies/store/'+id)} onOpenHelpPay={id=>onOpenHelpPay?.(id,activeConversation.id)} onOpenWantissLink={openWantissLink} onOpenContact={(id,name,avatar)=>openChatProfile(id,'contact',{name,avatar})}/>"
+        ],
+        [
+          138395,
+          650,
+          "value={draft} onChangeText={updateDraft} onFocus={()=>{setComposerSurface(null);setAttachmentMenu(false);}} maxLength={activeConversation.feature==='goodies'?2000:undefined} placeholder={msg(\"Message...\")} placeholderTextColor={MUTED} multiline style={conversationVisuals.input}/><Pressable accessibilityRole=\"button\" accessibilityLabel={msg(\"Emoji\")} onPress={()=>toggleComposerSurface('emoji')} style={conversationVisuals.inputAction}><ComposerIcon color={INK} name={composerSurface==='emoji'?'keyboard':'smile'} size={21}/></Pressable></View>\n {draft.trim()&&composerSurface!=='emoji"
+        ],
+        [
+          140212,
+          827,
+          "Composer dark={dark} disabled={false} liveUnavailable onText={()=>{}} onVoice={()=>{"
+        ]
+      ]
+    },
+    "src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx": {
+      "before": "7eef88300150705a89f2179a5a03bb29e9b76b0a",
+      "after": "90cd0ff8cbea3696222a4de697e929ad7b6c1a9e",
+      "reverseEdits": [
+        [
+          3227,
+          155,
+          ""
+        ],
+        [
+          7593,
+          41,
+          ""
+        ],
+        [
+          9284,
+          20,
+          ""
+        ],
+        [
+          14184,
+          31,
+          ""
+        ],
+        [
+          18408,
+          177,
+          ""
+        ],
+        [
+          20774,
+          20,
+          ""
+        ],
+        [
+          21417,
+          1765,
+          "TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder=\"Write a reply\" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType=\"send\" /><Pressable accessibilityRole=\"button\" accessibilityLabel={stickersOpen?\"Phone keyboard\":\"Wantiss stickers\"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?\"keyboard\":\"smile\"} color={t.ink}/></Pressable><Btn label=\"Send\" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>"
+        ]
+      ]
+    }
+  }
+}
