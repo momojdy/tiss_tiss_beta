@@ -1,0 +1,15 @@
+[
+  {
+    "exact_versions": 0,
+    "ledger_markers": 0,
+    "staged_signatures": 0,
+    "legacy_signatures": 3,
+    "rls_off": 0,
+    "no_policy": 166,
+    "anon_definers": 9,
+    "authenticated_definers": 484,
+    "public_extensions": "{pg_net}",
+    "legacy_merchant": 0,
+    "legacy_bucket": false
+  }
+]

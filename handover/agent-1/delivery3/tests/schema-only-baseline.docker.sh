@@ -33,6 +33,19 @@ base_psql=("${docker_cmd[@]}" exec -i "$container" psql -X -U postgres -v ON_ERR
 create schema private;
 create schema stayz_private;
 create schema wantiss_discovery_private;
+create schema wantiss_achievement_private;
+create table wantiss_achievement_private.probe(id integer primary key);
+alter table wantiss_achievement_private.probe enable row level security;
+create schema wantiss_import_private;
+create table wantiss_import_private.probe(id integer primary key);
+alter table wantiss_import_private.probe enable row level security;
+create schema wantiss_journey_private;
+create table wantiss_journey_private.probe(id integer primary key);
+alter table wantiss_journey_private.probe enable row level security;
+create schema wantiss_search_private;
+create table wantiss_search_private.probe(id integer primary key);
+alter table wantiss_search_private.probe enable row level security;
+
 create schema storage;
 create schema auth;
 create schema supabase_migrations;
@@ -92,3 +105,19 @@ fi
 readback=$("${base_psql[@]}" -d restored -At -c "select count(*) from public.fixture_wallet; select relrowsecurity and has_table_privilege('authenticated',oid,'SELECT') from pg_class where oid='public.fixture_wallet'::regclass;")
 [[ $readback == $'0\nt' ]]
 echo 'PASS: one read-only snapshot for the dump and both manifests, no operational data, dependency-preserving restore, RLS and grant readback.'
+"${base_psql[@]}" -d restored <<'SQL'
+do $$begin
+ if (select count(*) from pg_class where relname='probe' and relrowsecurity and not has_table_privilege('authenticated',oid,'select'))<>4 then raise exception 'Missing private probes or leaked grant'; end if;
+end$$;
+begin;
+alter table wantiss_import_private.probe add column journey integer references wantiss_journey_private.probe;
+grant select on wantiss_import_private.probe to authenticated;
+do $$begin
+ if not has_table_privilege('authenticated','wantiss_import_private.probe','select') then raise exception 'Missing upgrade'; end if;
+end$$;
+rollback;
+do $$begin
+ if has_table_privilege('authenticated','wantiss_import_private.probe','select') or exists(select from pg_attribute where attrelid='wantiss_import_private.probe'::regclass and attname='journey') then raise exception 'Rollback failed'; end if;
+end$$;
+SQL
+echo 'PASS four additional private schemas, cross-schema FK upgrade, ACL and DDL rollback'

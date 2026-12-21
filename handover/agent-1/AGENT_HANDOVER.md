@@ -1,5 +1,9 @@
 # Agent 1 backend handover
 
+## December 21 convergence
+
+[Current register delta, test commands and evidence](dec21/README.md). Earlier dated delivery statuses below are historical. Wallet cursor, quote lock, Finance review and inbox candidates have tracked versions. Hosted parity and release remain open.
+
 December 17, 2026. Exact verification and patch bases are in [BASE_REVISIONS.txt](BASE_REVISIONS.txt). This Consumer directory is the authoritative Agent 1 delivery. Agent 2 owns application integration and migration reservations. Agent 4 owns shared CI and exact-revision acceptance. Agent 3 retains client presentation verification. Agent 5 owns merchant and Admin authority mapping.
 
 Verify this directory before use with `(cd handover/agent-1 && sha256sum -c SHA256SUMS)`. Apply candidates only in an isolated checkout until Agent 2 confirms an integration revision and exact migration reservations. The repository handover includes public-safe patches, test scripts, synthetic fixtures and sanitized evidence. The original full baseline, captured hosted definitions, and raw operational archives require an authorized private source. No documented repository checkpoint authorizes a hosted migration or deployment.

@@ -1,0 +1,18 @@
+PASS: one read-only snapshot for the dump and both manifests, no operational data, dependency-preserving restore, RLS and grant readback.
+PASS four additional private schemas, cross-schema FK upgrade, ACL and DDL rollback
+PASS: dropping and recreating the managed public schema is detected as an effective-grant change.
+PASS: schema-only rebuild matches 18 catalog and effective-privilege sections, with zero restored operational rows.
+PASS: comparator rejects an unexpected anonymous column grant and owner-policy expansion.
+PASS: rollback restores the clean catalog and effective grants.
+PASS: an incomplete migration ledger snapshot cannot pass as a match.
+PASS: five currencies at the published rate, expiry after lock wait, USD cents, card and Wallet races, verified capture, refunds and rollback.
+✔ approved quotes stay exact across Wallet debit, card capture, retries and uncredited refunds (1482.624167ms)
+PASS: scoped Finance access, open exception states, stable pagination, provider privacy, revoked grant and non-destructive rollback.
+✔ Wallet finance reviewers see only authorized unresolved card exceptions with stable pagination (1332.818325ms)
+✔ Wallet paging binds the account, filter and lossless cursor to its next request (2.37514ms)
+✔ A missing cursor routine falls back once to the real legacy offset endpoint (0.951212ms)
+✔ Permission and mid-list routine errors never switch to the legacy endpoint (1.012243ms)
+✔ A changing account prevents both delayed results and a legacy fallback from exposing a previous page (4.744451ms)
+ℹ pass 6
+ℹ fail 0
+PASS: exact Wallet values, stable cursor, five filters, original offset duplication, account isolation, denial and retry, and additive rollback.

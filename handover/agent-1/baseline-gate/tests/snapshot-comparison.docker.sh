@@ -53,6 +53,19 @@ done
 create schema private;
 create schema stayz_private;
 create schema wantiss_discovery_private;
+create schema wantiss_achievement_private;
+create table wantiss_achievement_private.probe(id integer primary key);
+alter table wantiss_achievement_private.probe enable row level security;
+create schema wantiss_import_private;
+create table wantiss_import_private.probe(id integer primary key);
+alter table wantiss_import_private.probe enable row level security;
+create schema wantiss_journey_private;
+create table wantiss_journey_private.probe(id integer primary key);
+alter table wantiss_journey_private.probe enable row level security;
+create schema wantiss_search_private;
+create table wantiss_search_private.probe(id integer primary key);
+alter table wantiss_search_private.probe enable row level security;
+
 create table public.fixture_cases(id uuid primary key, owner_id uuid not null references auth.users(id), notes text);
 alter table public.fixture_cases enable row level security;
 create policy fixture_owner on public.fixture_cases for select to authenticated using (owner_id=auth.uid());
@@ -66,7 +79,7 @@ insert into public.fixture_cases values ('00000000-0000-4000-8000-000000000011',
 SQL
 
 "${docker_cmd[@]}" exec "$container" pg_dump -U postgres -d snapshot_source --schema-only --format=custom \
-  --schema=public --schema=private --schema=stayz_private --schema=wantiss_discovery_private > "$state/application-schema.dump"
+  --schema=public --schema=private --schema=stayz_private --schema=wantiss_discovery_private --schema=wantiss_achievement_private --schema=wantiss_import_private --schema=wantiss_journey_private --schema=wantiss_search_private > "$state/application-schema.dump"
 "${docker_cmd[@]}" exec -i "$container" pg_restore -l < "$state/application-schema.dump" > "$state/toc"
 if grep -Eq 'TABLE DATA|SEQUENCE SET' "$state/toc"; then exit 1; fi
 "${db[@]}" -d snapshot_dropped_public -c 'drop schema public'
@@ -93,7 +106,7 @@ snapshot() {
 
 compare() {
   python3 "$root/baseline/compare-snapshots.py" "$state/reference" "$state/$1" \
-    --expect-tables 1 --expect-routines 1
+    --expect-tables 5 --expect-routines 1
 }
 
 snapshot snapshot_source reference

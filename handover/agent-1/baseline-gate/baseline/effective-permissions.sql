@@ -1,7 +1,7 @@
 begin read only;
 set local search_path = pg_catalog;
 with scope(name) as (
-  values ('public'),('private'),('stayz_private'),('wantiss_discovery_private'),
+  values ('public'),('private'),('stayz_private'),('wantiss_discovery_private'), ('wantiss_achievement_private'), ('wantiss_import_private'), ('wantiss_journey_private'), ('wantiss_search_private'),
          ('auth'),('storage'),('realtime')
 ), namespaces as (
   select n.oid,n.nspname from pg_namespace n join scope s on s.name=n.nspname
@@ -22,7 +22,7 @@ select jsonb_build_object(
   'memberships', (select coalesce(jsonb_agg(jsonb_build_object(
     'role',pg_get_userbyid(m.roleid),'member',pg_get_userbyid(m.member),
     'grantor',pg_get_userbyid(m.grantor),'admin',m.admin_option,'inherit',m.inherit_option,
-    'set',m.set_option) order by m.roleid,m.member,m.grantor),'[]')
+    'set',m.set_option) order by pg_get_userbyid(m.roleid),pg_get_userbyid(m.member),pg_get_userbyid(m.grantor)),'[]')
     from pg_auth_members m where m.roleid in (select oid from roles) or m.member in (select oid from roles)),
   'schemas', (select coalesce(jsonb_agg(jsonb_build_object(
     'schema',n.nspname,'role',r.rolname,'usage',has_schema_privilege(r.oid,n.oid,'USAGE'),

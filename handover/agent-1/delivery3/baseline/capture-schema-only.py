@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-SCHEMAS = ("public", "private", "stayz_private", "wantiss_discovery_private")
+SCHEMAS = ("public", "private", "stayz_private", "wantiss_discovery_private", "wantiss_achievement_private", "wantiss_import_private", "wantiss_journey_private", "wantiss_search_private")
 
 
 def query_body(file):

@@ -1,6 +1,6 @@
 begin read only;
 with app_schemas(name) as (
-  values ('public'), ('private'), ('stayz_private'), ('wantiss_discovery_private')
+  values ('public'), ('private'), ('stayz_private'), ('wantiss_discovery_private'), ('wantiss_achievement_private'), ('wantiss_import_private'), ('wantiss_journey_private'), ('wantiss_search_private')
 ), app_relations as (
   select c.oid, n.nspname, c.relname, c.relkind, c.relrowsecurity, c.relforcerowsecurity,
          c.relreplident, c.relacl, c.relowner
