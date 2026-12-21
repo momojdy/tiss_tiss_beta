@@ -544,7 +544,7 @@ export function Pg({ title, onBack, right, toolbar, footer, children, scroll = t
       </View>
       {toolbar}
       {scroll ? (
-        <ScrollView style={{flex:1}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingTop: 12, paddingBottom: footer?16:ins.bottom + 24, gap: 12 }} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.blue} /> : undefined}>{children}</ScrollView>
+        <ScrollView style={{flex:1}} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingTop: 12, paddingBottom: footer?16:ins.bottom + 24, gap: 12 }} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.blue} /> : undefined}>{children}</ScrollView>
       ) : <View style={{ flex: 1, padding: 16 }}>{children}</View>}
       {footer?<View style={{paddingHorizontal:16,paddingTop:10,paddingBottom:Math.max(ins.bottom,12),borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line}}>{footer}</View>:null}
     </View>

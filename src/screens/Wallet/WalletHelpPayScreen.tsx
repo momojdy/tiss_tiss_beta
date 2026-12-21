@@ -76,7 +76,7 @@ export default function WalletHelpPayScreen({requestId,onBack}:Props){
  return <View style={s.page}>
    <WalletPageHeader title={label("lbl.sharedPay.4e60343ccd34", "Help Pay · Goodies")} onBack={onBack}
      backLabel={label("lbl.sharedPay.76900f1bfd16", "Back")} />
-   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+   <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
      <View style={s.hero}>
        <View style={s.icon}><Feather name="users" size={27} color={walletForeground(GREEN,dark)}/></View>
        <Text style={s.title}>{label("lbl.sharedPay.aeca45af88a6", "Help pay a Goodies bill")}</Text>

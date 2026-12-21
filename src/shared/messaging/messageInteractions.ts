@@ -27,6 +27,7 @@ export function messageQuoteText(row:MessageInteractionRow|undefined,translate:(
  const inquiry=decodeGeneralInquiry(row.body);
  if(inquiry)return inquiry.title;
  if(row.body.startsWith(GENERAL_INQUIRY_PREFIX))return translate('Product inquiry unavailable');
+ if(row.body.startsWith('[wantiss-voice-v1]'))return translate('Voice message');
  if(row.body.startsWith(ATTACHMENT_PREFIX)){
   try{
    const item=JSON.parse(row.body.slice(ATTACHMENT_PREFIX.length));

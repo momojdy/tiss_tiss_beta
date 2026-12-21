@@ -31,7 +31,7 @@ const TABS = ['home', 'cats', 'orders', 'cart'];
 const NOCB = ['cart', 'checkout', 'help-pay', 'confirm', 'track', 'notifs', 'storechat', 'grouporder', 'settings', 'payments', 'help', 'contact', 'supdone', 'profile', 'addresses', 'product', 'wantiss', 'ndetail', 'policies', 'policy', 'byo'];
 const FOOTED = ['product', 'checkout'];
 
-export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNotifications = 0, unreadMessages = 0, initialRoute, discoveryIntent}: {onExit?: () => void; embedded?: boolean; onUniversalAction?: (action:GoodiesMenuAction)=>void; unreadNotifications?:number; unreadMessages?:number; initialRoute?:string;discoveryIntent?:GoodiesDiscoveryIntent}) {
+export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNotifications = 0, unreadMessages = 0, initialRoute, discoveryIntent,onOpenHelpPay}: {onExit?: () => void; embedded?: boolean; onUniversalAction?: (action:GoodiesMenuAction)=>void; unreadNotifications?:number; unreadMessages?:number; initialRoute?:string;discoveryIntent?:GoodiesDiscoveryIntent;onOpenHelpPay?:(id:string,conversationId?:string)=>void}) {
   // Resolve Saved shortcuts before the first frame; never show an empty transition screen.
   const initialDestination = useRef(false);
   if (!initialDestination.current) {
@@ -222,7 +222,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     case 'favs': body = <Favs onBack={handleBack} />; break;
     case 'byo': body = <ByoScreen p={c.p} />; break;
     case 'help': body = <Help />; break;
-    default: body = <Account r={r} p={c.p} onOpenWallet={onUniversalAction?()=>onUniversalAction('wallet'):undefined} />;
+    default: body = <Account r={r} p={c.p} onOpenQuickMenu={()=>setQuickMenuOpen(true)} onOpenHelpPay={onOpenHelpPay} onOpenWallet={onUniversalAction?()=>onUniversalAction('wallet'):undefined} />;
   }
   const startupFailure = startupError ? <View style={{padding:20}}><Ttl>{label('lbl.startupFailed', 'Goodies could not load')}</Ttl><T>{label('lbl.catalogRetryHint', 'Check your connection and try again.')}</T><Cta label={label('lbl.retry', 'Try again')} onPress={()=>setStartupAttempt(n=>n+1)} />{ordinaryHomeEntry && onExit ? <Cta ghost label={label('lbl.interface.back','Back')} onPress={onExit} /> : null}</View> : null;
   if (startupError) body = startupFailure;
@@ -275,7 +275,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   // Do not render the previous Goodies route while an incoming deep link is loading.
   // The destination is applied after load() restores persisted navigation state.
   return (
-    <KeyboardAvoidingView style={{flex: 1, backgroundColor: th.bg}} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} {...pan.panHandlers}>
+    <KeyboardAvoidingView style={{flex: 1, backgroundColor: th.bg}} enabled={r!=='storechat'} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={0} {...pan.panHandlers}>
       <StatusBar barStyle={th.dark ? 'light-content' : 'dark-content'} />
       <SafeAreaView style={{flex: 1}} edges={[]}>
         {r === 'byo' || r === 'storechat' ? <View style={{flex: 1}}>{body}</View> : <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={e => {c.sy = e.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} showsVerticalScrollIndicator={false} refreshControl={['home','cats','orders','explore','search','catlist','store','flashdeals'].includes(r) ? <RefreshControl refreshing={refreshing} onRefresh={() => {if (refreshing) return; setRefreshing(true); void Promise.all([loadContent(), refreshLiveSchedules(), refreshGoodiesOrders()]).finally(() => setRefreshing(false));}} /> : undefined} contentContainerStyle={{paddingBottom: showTabs ? 170 : footed ? 120 : 110}}>
@@ -301,7 +301,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
       ) : null}
 
       {showTabs ? <BottomNav r={r} /> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={label("lbl.cms.94924a30e5ac", "Open Goodies quick menu")} onPress={() => setQuickMenuOpen(true)} style={{position:'absolute',top:ins.top+42,right:12,width:49,height:42,alignItems:'center',justifyContent:'center',flexDirection: 'row',gap:3,backgroundColor:th.bg,borderRadius:22,zIndex:45}}><View style={{width:5,height:5,borderRadius:3,backgroundColor:th.ink}}/><View style={{width:7,height:7,borderRadius:4,backgroundColor:th.ink}}/><View style={{width:10,height:10,borderRadius:5,backgroundColor:th.ink}}/>{goodiesUnreadCount>0?<View style={{position:'absolute',right:-3,top:-7,minWidth:19,height:19,borderRadius:10,paddingHorizontal:4,backgroundColor:th.br,alignItems:'center',justifyContent:'center'}}><Text style={{color:'#FFF',fontSize:10,fontWeight:'600'}}>{goodiesUnreadCount>99?'99+':goodiesUnreadCount}</Text></View>:null}</Pressable>
+      {r!=='storechat'?<Pressable accessibilityRole="button" accessibilityLabel={label("lbl.cms.94924a30e5ac", "Open Goodies quick menu")} onPress={() => setQuickMenuOpen(true)} style={{position:'absolute',top:ins.top+42,right:12,width:49,height:42,alignItems:'center',justifyContent:'center',flexDirection: 'row',gap:3,backgroundColor:th.bg,borderRadius:22,zIndex:45}}><View style={{width:5,height:5,borderRadius:3,backgroundColor:th.ink}}/><View style={{width:7,height:7,borderRadius:4,backgroundColor:th.ink}}/><View style={{width:10,height:10,borderRadius:5,backgroundColor:th.ink}}/>{goodiesUnreadCount>0?<View style={{position:'absolute',right:-3,top:-7,minWidth:19,height:19,borderRadius:10,paddingHorizontal:4,backgroundColor:th.br,alignItems:'center',justifyContent:'center'}}><Text style={{color:'#FFF',fontSize:10,fontWeight:'600'}}>{goodiesUnreadCount>99?'99+':goodiesUnreadCount}</Text></View>:null}</Pressable>:null}
       <GoodiesQuickMenu visible={quickMenuOpen} close={() => setQuickMenuOpen(false)} onUniversalAction={onUniversalAction} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} />
       <Sheets sheet={sheet} close={() => setSheet(null)} />
       {toastTxt ? <View pointerEvents="none" style={{position: 'absolute', left: 0, right: 0, bottom: 150, alignItems: 'center', zIndex: 30}}><View style={{backgroundColor: '#1B1B1F', borderRadius: 22, paddingHorizontal: 18, paddingVertical: 11, maxWidth: '86%'}}><T size={13.5} weight="600" color="#fff" align="center">{toastTxt}</T></View></View> : null}

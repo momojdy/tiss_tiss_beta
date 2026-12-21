@@ -220,7 +220,7 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
         onQuery={setTopupQuery} onFilter={() => setFiltersOpen(true)}
         onCategory={category => setTopupFilters(previous => previous.category === category ? previous : { ...previous, category, methods: [] })}
         onReset={() => { topupScrollMemory.current = {}; setTopupQuery(''); setTopupFilters(defaultTopupFilters); }}
-        guideOpen={helpOpen} onGuideClose={() => setHelpOpen(false)} scrollMemory={topupScrollMemory} registerBack={registerDirectoryBack} /> : <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        guideOpen={helpOpen} onGuideClose={() => setHelpOpen(false)} scrollMemory={topupScrollMemory} registerBack={registerDirectoryBack} /> : <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {methodId === 'limits' ? (
           <WalletWithdrawalLimit pricing={pricingReady ? pricing : null} />
         ) : method ? (

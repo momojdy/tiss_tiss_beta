@@ -56,7 +56,7 @@ export default function BusinessRegistrationScreen({ onBack, onComplete }: Props
     finally { setBusy(false); }
   };
   const field = { backgroundColor: '#FBE8EF', borderRadius: 13, minHeight: 54, paddingHorizontal: 16, color: '#392450', fontSize: 15 } as const;
-  return <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: '#FFF' }} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 58, paddingBottom: 48 }}>
+  return <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: '#FFF' }} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 58, paddingBottom: 48 }}>
     <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to Buyer" style={{ alignSelf: 'flex-start', paddingVertical: 12, paddingRight: 20 }}><Text style={{ fontSize: 25, color: '#BF008E', fontWeight: '300' }}>‹</Text></Pressable>
     <Text style={{ fontSize: 25, fontWeight: '400', color: '#29212D', marginTop: 24, marginBottom: 30 }}>Register B&P 2P</Text>
     {loading ? <ActivityIndicator color="#BF008E" /> : <>

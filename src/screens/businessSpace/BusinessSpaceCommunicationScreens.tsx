@@ -36,6 +36,8 @@ import {MessageActionMenu,QuotePreview,RecalledMessage,MessageSelectionToggle,Me
 import {reportMessageToSupport} from '../../shared/messaging/reportMessage';
 import {ConversationSharePicker} from '../../shared/messaging/ConversationSharePicker';
 import {useShopConversationRating} from '../../shared/messaging/useShopConversationRating';
+import {VoiceRecorder,VoiceMessage} from '../../shared/messaging/VoiceNote';
+import {sendVoiceNote,VOICE_PREFIX} from '../../shared/messaging/voiceNotes';
 
 import { FX, FM, useTheme, useS, errText, rpc, useQ, useApp, useArg, Icon, Btn, Chips, Empty, Skel, ErrBox, Loading, Avatar, FIcon, Row, Divided, Pg, q } from "./BusinessSpaceShared";
 
@@ -78,7 +80,7 @@ export function ConversationPage() {
   const [text, setText] = useState(''), [sending, setSending] = useState(false), ref = useRef<ScrollView>(null);
   const {locale}=useWantissLanguage();
   const msg=(source:string)=>conversationText(locale,source);
-  const [stickersOpen,setStickersOpen]=useState(false);
+  const [stickersOpen,setStickersOpen]=useState(false),[voiceOpen,setVoiceOpen]=useState(false);
   const [menu,setMenu]=useState<MessageInteractionRow|null>(null);
   const [anchor,setAnchor]=useState<MessageMenuAnchor>();
   const [share,setShare]=useState<MessageInteractionRow|null>(null);
@@ -100,7 +102,7 @@ export function ConversationPage() {
   const tone={ink:t.ink,muted:t.mute,surface:t.chip,accent:t.blue};
   const [inquiryPanel,setInquiryPanel]=useState<GeneralChatOverlayDestination>();
   const sendingRef=useRef(false),input=useRef<TextInput>(null);
-  useEffect(()=>{setStickersOpen(false);setText('');setInquiryPanel(undefined);setMenu(null);setReply(null);setShare(null);setSelectedIds(null);},[id,app.userId]);
+  useEffect(()=>{setStickersOpen(false);setVoiceOpen(false);setText('');setInquiryPanel(undefined);setMenu(null);setReply(null);setShare(null);setSelectedIds(null);},[id,app.userId]);
   const conv = useQ(() => q<any>(supabase.from('conversations').select('*').eq('id', id).single()), [id,app.tick]);
   const ms = useQ(() => q<MessageInteractionRow[]>(supabase.rpc('wantiss_secure_messages_v2',{p_conversation_id:id})), [id, app.tick]);
   const [hidden,setHidden]=useState<{id:string;ids:string[]}>({id,ids:[]});
@@ -154,7 +156,7 @@ export function ConversationPage() {
   },[id,lastUnread,conv.d?.id,conv.d?.unread_business,conv.d?.business_id,app.biz.id,app.bump,foreground,ms.l,ms.e,ms.d]);
   const send = async (stickerKey?:string):Promise<boolean> => {
     const body = stickerKey?encodeStickerMessage(stickerKey):text.trim(); if (!body || sending || sendingRef.current || !c || c.status==='closed' || c.business_id!==app.biz.id) return false;
-    if(!stickerKey&&(body.startsWith(STICKER_BODY_PREFIX)||body.startsWith(GENERAL_INQUIRY_PREFIX))){app.toast('Use the sticker picker to send Wantiss stickers.');return false;}
+    if(!stickerKey&&(body.startsWith(STICKER_BODY_PREFIX)||body.startsWith(GENERAL_INQUIRY_PREFIX)||body.startsWith(VOICE_PREFIX))){app.toast('Use the sticker picker to send Wantiss stickers.');return false;}
     sendingRef.current=true;setSending(true);
     try {
       const target=reply?.conversationId===id?reply.id:undefined;
@@ -185,7 +187,7 @@ export function ConversationPage() {
               <View pointerEvents={selectedIds!==null?'none':'auto'} style={{maxWidth:inquiry?'100%':selectedIds!==null?'70%':'78%',gap:4}}>
               {inquiry?<Pressable ref={node=>{messageTargets.current[m.id]=node;}} onLongPress={event=>openMenu(m,event)} delayLongPress={350}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></Pressable>:
                <Pressable ref={node=>{messageTargets.current[m.id]=node;}} accessibilityRole="button" accessibilityHint={msg('Hold for message actions')} onLongPress={event=>openMenu(m,event)} delayLongPress={350} accessibilityActions={[{name:'longpress',label:msg('Message actions')}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==='longpress')openMenu(m);}} style={{backgroundColor:decodeStickerMessage(m.body)?'transparent':mine?t.blue:t.chip,borderRadius:14,paddingHorizontal:13,paddingVertical:10}}>
-                {decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{color:mine?'#fff':t.ink,fontSize:13,fontWeight:'400'}}>{m.body}</Text>}
+                {m.body.startsWith(VOICE_PREFIX)?<VoiceMessage body={m.body} conversationId={id} senderId={m.sender_id} messageId={m.id} tone={{...tone,ink:mine?'#fff':t.ink}} translate={msg}/>:decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{color:mine?'#fff':t.ink,fontSize:13,fontWeight:'400'}}>{m.body}</Text>}
                </Pressable>}
               {m.reply_to_id?<View style={{minWidth:150}}><QuotePreview tone={tone} translate={msg} name={quoted?nameFor(quoted):undefined} body={messageQuoteText(quoted,msg)} onJump={quoted?()=>jumpTo(quoted.id):undefined}/></View>:null}
               {mine&&['general','goodies'].includes(c?.feature)?<Text style={{color:m.read_at?t.mute:t.blue,fontSize:10,fontWeight:'400',textAlign:'right'}}>{msg(m.read_at?'Read':'Unread')}</Text>:null}
@@ -199,11 +201,15 @@ export function ConversationPage() {
          onReply={!selected.recalled_at?()=>{setReply({conversationId:id,id:selected.id});setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}:undefined}
          onShare={canForwardMessage(selected,app.userId)?()=>{Keyboard.dismiss();requestAnimationFrame(()=>setShare(selected));}:undefined}
          onReport={!selected.recalled_at&&selected.sender_id!==app.userId?()=>Alert.alert(msg('Report this message?'),msg('This sends the selected message to Wantiss support for review.'),[{text:msg('Cancel'),style:'cancel'},{text:msg('Report'),onPress:()=>{void reportMessageToSupport(selected).then(code=>Alert.alert(msg('Report submitted'),code)).catch(()=>Alert.alert(msg('Could not submit report'),msg('Please try again.')));}}]):undefined}
-         onDelete={()=>hideMessages([selected.id])} onBulkDelete={()=>{Keyboard.dismiss();setStickersOpen(false);setSelectedIds([selected.id]);}}
+         onDelete={()=>hideMessages([selected.id])} onBulkDelete={()=>{Keyboard.dismiss();setStickersOpen(false);setVoiceOpen(false);setSelectedIds([selected.id]);}}
          onCopy={canCopyMessage(selected)?()=>{void Clipboard.setStringAsync(selected.body).catch(()=>app.toast(msg('Could not copy message')));}:undefined}
          onRecall={canRecallMessage(selected,app.userId)?()=>recall(selected):undefined}/>:null}
         {share&&share.conversation_id===id?<ConversationSharePicker source={share} ownerId={app.userId} businessId={app.biz.id} tone={tone} translate={msg} onClose={()=>setShare(null)} onSent={()=>{ms.reload();app.bump();}}/>:null}
-        <View style={{display:selectedIds===null?'flex':'none'}}><View style={[s.row, { paddingTop: 8 }]}><TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder="Write a reply" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType="send" /><Pressable accessibilityRole="button" accessibilityLabel={stickersOpen?"Phone keyboard":"Wantiss stickers"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?"keyboard":"smile"} color={t.ink}/></Pressable><Btn label="Send" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>
+        <View style={{display:selectedIds===null?'flex':'none'}}><View style={[s.row, { paddingTop: 8 }]}><Pressable accessibilityRole="button" accessibilityLabel="Voice input" onPress={()=>{Keyboard.dismiss();setStickersOpen(false);setVoiceOpen(v=>!v);}} style={{padding:8}}><ComposerIcon name={voiceOpen?"keyboard":"mic"} color={t.ink}/></Pressable><TextInput ref={input} editable={!voiceOpen} onFocus={()=>{setStickersOpen(false);setVoiceOpen(false);}} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder="Write a reply" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType="send" /><Pressable accessibilityRole="button" accessibilityLabel={stickersOpen?"Phone keyboard":"Wantiss stickers"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setVoiceOpen(false);setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?"keyboard":"smile"} color={t.ink}/></Pressable><Btn label="Send" small busy={sending} disabled={voiceOpen || !text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>
+        {voiceOpen&&selectedIds===null?<VoiceRecorder key={id+':'+app.userId} tone={tone} translate={msg} disabled={sending||!c||c.status==='closed'} onClose={()=>setVoiceOpen(false)} onSend={async note=>{
+ if(!c||c.business_id!==app.biz.id||c.status==='closed'||threadRef.current!==id||sendingRef.current)return false;
+ sendingRef.current=true;setSending(true);try{await sendVoiceNote(id,app.userId,note,reply?.conversationId===id?reply.id:undefined);if(threadRef.current===id){setReply(null);ms.reload();conv.reload();app.bump();}return true;}catch{return false;}finally{sendingRef.current=false;setSending(false);}
+ }}/>:null}
         {stickersOpen?<WantissStickerPicker key={id+':'+app.userId} owner={app.userId} disabled={sending||!c||c.status==='closed'} onSend={send} onKeyboard={()=>{setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}} ink={t.ink} surface={t.chip} muted={t.mute}/>:null}
         </View>
         {inquiryPanel?<GeneralChatProductOverlay destination={inquiryPanel} dark={app.dark} onClose={()=>setInquiryPanel(undefined)}/>:null}

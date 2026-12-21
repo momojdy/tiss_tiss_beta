@@ -196,7 +196,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
    {text(tx('subtitle','China warehouse → Your destination'),11,muted)}</View>
    <Pressable accessibilityRole="button" accessibilityLabel="Close Book Space" onPress={onClose}>{text('×',26,ink)}</Pressable>
   </View>
-  <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:18}}>
+  <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:18}}>
    {step==='edit'?<>
     {pill(btn('LCL · Shared space',true,mode==='LCL',()=>{setMode('LCL');bump()}),btn('FCL · Full container',true,mode==='FCL',()=>{setMode('FCL');bump()}))}
     <View style={{marginTop:10}}>{heading(tx('destination','Destination'))}

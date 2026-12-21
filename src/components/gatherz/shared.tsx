@@ -44,7 +44,7 @@ export function IconButton({ name, label, onPress }: { name: React.ComponentProp
 }
 export function Page({ children }: { children: React.ReactNode }) {
   const t = useGatherzTheme(); const ins = useSafeAreaInsets(); const { root } = useGatherz();
-  return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingTop: 0, paddingBottom: (root ? NAV_HEIGHT + ins.bottom : ins.bottom) + 24 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+  return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingTop: 0, paddingBottom: (root ? NAV_HEIGHT + ins.bottom : ins.bottom) + 24 }} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">{children}</ScrollView>;
 }
 export function Art({ index, style, children }: { index: number; style?: object; children?: React.ReactNode }) {
   const g = artGradients[index % artGradients.length];

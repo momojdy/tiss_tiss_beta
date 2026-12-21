@@ -92,7 +92,7 @@ export function WalletQRContent({
         resetScanner();
         onBack();
       }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {paste ? <>
           {linkInput()}
           {reading && <ActivityIndicator color={styles.title.color} />}

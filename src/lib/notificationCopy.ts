@@ -668,6 +668,7 @@ export function noticeText(locale: string, source: string, values: Record<string
 }
 
 export function noticeDisplay(locale: string, kind: string | null | undefined, source: string, body = false) {
+  if (body && source.startsWith('[wantiss-voice-v1]'))return ({fr:"Message vocal",ht:"Mesaj vwa",es:"Mensaje de voz","zh-Hans":"语音消息"} as Record<string,string>)[locale]||"Voice message";
   if (kind === 'store_message') {
     if (body || !source.startsWith('New message from ')) return source;
     return noticeText(locale, 'New message from {name}', {name: source.slice('New message from '.length)});

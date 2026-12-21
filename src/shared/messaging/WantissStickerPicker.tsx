@@ -19,7 +19,7 @@ export function StickerArtwork({assetKey,label='Wantiss sticker',size=132}:{asse
 export function StickerMessage({body}:{body:string}){
  const key=decodeStickerMessage(body);return key?<StickerArtwork assetKey={key}/>:null;
 }
-export function stickerMessagePreview(body:string){return decodeStickerMessage(body)?'Sticker':body;}
+export function stickerMessagePreview(body:string){return body.startsWith('[wantiss-voice-v1]')?'Voice message':decodeStickerMessage(body)?'Sticker':body;}
 
 export function WantissStickerPicker({owner,disabled,onSend,renderEmoji,onKeyboard,ink='#302631',surface='#FFFFFF',muted='#827783',dark=false}:{dark?:boolean;owner:string;disabled:boolean;onSend:(assetKey:string)=>Promise<boolean>;renderEmoji?:()=>ReactNode;onKeyboard?:()=>void;ink?:string;surface?:string;muted?:string}){
  const accent=dark?'#F485D2':'#BF008E';

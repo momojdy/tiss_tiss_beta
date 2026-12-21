@@ -71,7 +71,7 @@ export function ConversationSharePicker({source,ownerId,businessId,tone,translat
  const filtered=(creating?friends:rows).filter(r=>r.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  const close=()=>{if(!lock.current)creating?(setCreating(false),setQuery('')):onClose();};
  return <Modal visible animationType="slide" onRequestClose={close}>
-  <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={{flex:1,backgroundColor:tone.surface,paddingTop:insets.top,paddingBottom:Math.max(insets.bottom,8)}}>
+  <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:tone.surface,paddingTop:insets.top,paddingBottom:Math.max(insets.bottom,8)}}>
    <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:14,minHeight:52,gap:8}}>
     <Pressable accessibilityRole="button" onPress={close} disabled={busy} style={{paddingVertical:10}}><Text style={{color:tone.accent,fontSize:14,fontWeight:'400'}}>{translate(creating?'Back':'Cancel')}</Text></Pressable>
     <Text style={{flex:1,color:tone.ink,fontSize:17,fontWeight:'400',textAlign:'center'}}>{translate(creating?'Choose a friend':'Share to chat')}</Text>

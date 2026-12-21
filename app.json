@@ -91,7 +91,8 @@
         {
           "defaultChannel": "goodies"
         }
-      ]
+      ],
+      ["expo-audio", {"microphonePermission": "Allow Wantiss to record voice messages when you choose to record.", "enableBackgroundRecording": false, "enableBackgroundPlayback": false}]
     ]
   }
 }

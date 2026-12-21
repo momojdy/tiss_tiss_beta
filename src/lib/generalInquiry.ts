@@ -13,6 +13,7 @@ export function decodeGeneralInquiry(body:string):GeneralInquiry|null{
  }catch{return null;}
 }
 export const generalInquiryPreview=(body:string)=>{
+ if(body.startsWith('[wantiss-voice-v1]'))return 'Voice message';
  const item=decodeGeneralInquiry(body);
  return item?'Product inquiry: '+item.title:body.startsWith(GENERAL_INQUIRY_PREFIX)?'Product inquiry unavailable':body;
 };

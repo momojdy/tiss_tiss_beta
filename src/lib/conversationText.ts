@@ -1,6 +1,22 @@
 import type {WantissLocale} from './locales';
 
 const rows: readonly (readonly [string,string,string,string,string])[] = [
+  ["Voice message","Message vocal","Mesaj vwa","Mensaje de voz","语音消息"],
+  ["Record voice message","Enregistrer un message vocal","Anrejistre mesaj vwa","Grabar mensaje de voz","录制语音消息"],
+  ["Tap to record","Touchez pour enregistrer","Peze pou anrejistre","Toca para grabar","点击录音"],
+  ["Stop recording","Arrêter l’enregistrement","Sispann anrejistreman","Detener grabación","停止录音"],
+  ["Cancel recording","Annuler l’enregistrement","Anile anrejistreman","Cancelar grabación","取消录音"],
+  ["Send voice message","Envoyer un message vocal","Voye mesaj vwa","Enviar mensaje de voz","发送语音消息"],
+  ["Play voice message","Écouter le message vocal","Tande mesaj vwa","Reproducir mensaje de voz","播放语音消息"],
+  ["Pause voice message","Mettre en pause","Kanpe mesaj vwa a","Pausar mensaje de voz","暂停语音消息"],
+  ["Loading voice message…","Chargement du message vocal…","Ap chaje mesaj vwa…","Cargando mensaje de voz…","正在加载语音消息…"],
+  ["Voice message unavailable · Retry","Message vocal indisponible · Réessayer","Mesaj vwa pa disponib · Eseye ankò","Mensaje de voz no disponible · Reintentar","语音消息不可用 · 重试"],
+  ["Voice message unavailable","Message vocal indisponible","Mesaj vwa pa disponib","Mensaje de voz no disponible","语音消息不可用"],
+  ["Voice input","Entrée vocale","Mesaj vwa","Entrada de voz","语音输入"],
+  ["Recording too short. Try again.","Enregistrement trop court. Réessayez.","Anrejistreman twò kout. Eseye ankò.","Grabación demasiado corta. Inténtalo de nuevo.","录音太短，请重试。"],
+  ["Opening microphone…","Activation du microphone…","Ap louvri mikwofòn…","Abriendo micrófono…","正在打开麦克风…"],
+  ["Saving recording…","Enregistrement en cours…","Ap sove anrejistreman…","Guardando grabación…","正在保存录音…"],
+  ["Voice message not confirmed. Retry to send the same recording.","Envoi non confirmé. Réessayez avec le même enregistrement.","Mesaj vwa a pa konfime. Eseye voye menm anrejistreman an ankò.","Envío no confirmado. Reintenta con la misma grabación.","语音消息尚未确认，请重试发送同一录音。"],
   ["Dismiss message actions","Fermer les actions","Fèmen opsyon mesaj","Cerrar acciones","关闭消息操作"],
   ["Report","Signaler","Rapòte","Denunciar","举报"],
   ["Report this message?","Signaler ce message ?","Rapòte mesaj sa a?","¿Denunciar este mensaje?","举报此消息？"],

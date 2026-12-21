@@ -227,7 +227,7 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
    <Text accessibilityRole="alert" style={styles.intro}>{accountCopy("copy_ed9c827a46f7", t('Could not load settings'))}</Text>
    <Pressable testID="main-settings-retry" accessibilityRole="button" style={[styles.outlineButton,{paddingHorizontal:18}]} onPress={()=>void load()}><Text style={styles.outlineText}>{accountCopy("copy_942087cc2d41", t('Retry'))}</Text></Pressable>
   </View>
- ):<ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+ ):<ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
  {screen==='language'&&<><Text style={styles.intro}>{accountCopy("copy_b8352b44a588", t("App language"))}</Text><Text style={styles.helper}>{accountCopy("copy_0c41c4da04fb", t("Choose your preferred language. This preference is saved to your Wantiss account."))}</Text>{LANGUAGES.map(item=><Pressable key={item.code} disabled={!ready||!owner||languageSaving} accessibilityRole="radio" accessibilityLabel={item.label} aria-checked={locale===item.code} accessibilityState={{checked:locale===item.code,disabled:!ready||!owner||languageSaving}} onPress={()=>void chooseLanguage(item.code)} style={styles.choice}><Text style={styles.label}>{item.label}</Text><Ionicons name={locale===item.code?'radio-button-on':'radio-button-off'} size={21} color={locale===item.code?ink:unselected}/></Pressable>)}</>}
  {screen==='regionCurrency'&&<>
   <Text style={styles.intro}>{accountCopy("copy_6c98072d5287", t('Regional settings'))}</Text>

@@ -5,7 +5,7 @@ import * as Location from 'expo-location';
 import {Icon} from '../components/Icon';
 import {T, Bar, Cta, Card, Row, Badge, Ttl, Empty, Switch, Input, Chip, useTheme, Tile} from '../components/ui';
 import {S, defAddr, money, emit, save, toast, ui, push, reset, STB, refreshUserAddresses} from '../store';
-import {back, go, tab, togglePref} from '../actions';
+import {back, go, tab, togglePref,openProduct} from '../actions';
 import {setTheme} from '../store';
 import {t as tr} from '../i18n';
 import {Home} from './Browse';
@@ -15,6 +15,15 @@ import {writeSavedAddress} from '../../../lib/savedAddresses';
 import {GoodiesAddressRow} from '../components/GoodiesAddressRow';
 import {legalDoc, supportTopics, label} from '../content';
 import {friendlyError} from '../friendlyError';
+import MessagesScreen from '../../../screens/Main/mainMessagesScreen';
+import {notifyInboxReadChanged,subscribeInboxCursorRefresh} from '../../../services/inboxReadState';
+import {messageQuoteText,type MessageInteractionRow} from '../../../shared/messaging/messageInteractions';
+import {AppState,Keyboard} from 'react-native';
+import {VoiceRecorder,VoiceMessage} from '../../../shared/messaging/VoiceNote';
+import {sendVoiceNote,VOICE_PREFIX} from '../../../shared/messaging/voiceNotes';
+import {ComposerIcon} from '../../../screens/Main/home/discovery/PreviewChatComposerExtras';
+import {useWantissLanguage} from '../../../lib/wantissLanguage';
+import {conversationText} from '../../../lib/conversationText';
 
 const POL: Record<string, [string, string]> = {
   terms: ['Terms of use', 'legal.terms'],
@@ -216,11 +225,14 @@ function Addresses() {
   </View>);
 }
 
-function StoreChat({id}: {id: string}) {
+function StoreChat({id,onOpenQuickMenu,onOpenHelpPay}: {id: string;onOpenQuickMenu?:()=>void;onOpenHelpPay?:(id:string,conversationId?:string)=>void}) {
   const th = useTheme(), store = STB[id], listRef = useRef<ScrollView>(null), userIdRef = useRef('');
+  const {locale}=useWantissLanguage();const msg=(source:string)=>conversationText(locale,source);
+  const tone={ink:th.ink,muted:th.mut,surface:th.soft,accent:th.br};
+  const [voiceOpen,setVoiceOpen]=useState(false);
   const [userId, setUserId] = useState(''), [conversationId, setConversationId] = useState(''), [messages, setMessages] = useState<any[]>([]);
   const [draft, setDraft] = useState(''), [loading, setLoading] = useState(true), [sending, setSending] = useState(false), [problem, setProblem] = useState(''), [attempt, setAttempt] = useState(0);
-  const [hasOlder,setHasOlder]=useState(false),[loadingOlder,setLoadingOlder]=useState(false);
+  const [hasOlder,setHasOlder]=useState(false),[loadingOlder,setLoadingOlder]=useState(false),[threadStatus,setThreadStatus]=useState<string|null>(null);
   const accountId=S.accountId,chatAlive=useRef(true),sendLock=useRef(false),olderLock=useRef(false),messageGeneration=useRef(0),messageCursor=useRef<{time:string;id:string}|null>(null);
   const currentChat=()=>chatAlive.current&&S.accountId===accountId;
   useEffect(()=>{chatAlive.current=true;return()=>{chatAlive.current=false;messageGeneration.current++;};},[accountId,id]);
@@ -230,16 +242,17 @@ function StoreChat({id}: {id: string}) {
     if(older){olderLock.current=true;setLoadingOlder(true);}
     try{
       const cursor=older?messageCursor.current:null;
-      let query=supabase.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',cid);
+      let query=supabase.rpc('wantiss_secure_messages_v2',{p_conversation_id:cid});
       if(cursor)query=query.or('created_at.lt.'+cursor.time+',and(created_at.eq.'+cursor.time+',id.lt.'+cursor.id+')');
-      const {data,error}=await query.order('created_at',{ascending:false}).order('id',{ascending:false}).limit(50);
+      const [{data,error},{data:thread,error:threadError}]=await Promise.all([query.order('created_at',{ascending:false}).order('id',{ascending:false}).limit(50),supabase.from('conversations').select('status,vendor_replied_at').eq('id',cid).single()]);
       if(!currentChat()||generation!==messageGeneration.current)return;
-      if(error)throw error;if(!Array.isArray(data))throw new Error('Messages unavailable');
+      if(error||threadError)throw error||threadError;
+      setThreadStatus(thread?.status==='closed'?'closed':thread?.vendor_replied_at?'active':thread?.status??null);if(!Array.isArray(data))throw new Error('Messages unavailable');
       const rows=[...data].reverse();
       setMessages((previous:any[])=>older?[...rows,...previous.filter(old=>!rows.some(row=>row.id===old.id))]:rows);
       messageCursor.current=rows.length?{time:rows[0].created_at,id:rows[0].id}:cursor;
       setHasOlder(data.length===50);setProblem('');
-      if(data.some((m:any)=>m.sender_id!==userIdRef.current))void Promise.resolve(supabase.rpc('mark_conversation_read',{p_conv:cid})).then(({error})=>{if(error&&currentChat())setProblem(label('lbl.chatErrRefresh','Could not refresh messages.'));}).catch(()=>{if(currentChat())setProblem(label('lbl.chatErrRefresh','Could not refresh messages.'));});
+      if(AppState.currentState==='active'&&data.some((m:any)=>m.sender_id!==userIdRef.current&&!m.read_at))void Promise.resolve(supabase.rpc('mark_conversation_read',{p_conv:cid})).then(({error})=>{if(!currentChat())return;if(error)setProblem(label('lbl.chatErrRefresh','Could not refresh messages.'));else notifyInboxReadChanged(userIdRef.current);}).catch(()=>{if(currentChat())setProblem(label('lbl.chatErrRefresh','Could not refresh messages.'));});
     }finally{if(older){olderLock.current=false;if(currentChat())setLoadingOlder(false);}}
   };
   useEffect(() => {
@@ -266,13 +279,16 @@ function StoreChat({id}: {id: string}) {
     })();
     return () => { active = false; };
   }, [id, attempt]);
+  const useSharedChat=(threadStatus==='active'||threadStatus==='closed')&&!!conversationId&&!draft.trim()&&!sending&&!voiceOpen;
   useEffect(() => {
-    if (!conversationId) return;
-    const channel = supabase.channel('goodies-store-chat-' + conversationId).on('postgres_changes', {event: '*', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + conversationId}, () => { loadMessages(conversationId).catch(e => setProblem(friendlyError(e, label('lbl.chatErrRefresh', 'Could not refresh messages.')))); }).subscribe();
-    return () => { void supabase.removeChannel(channel); };
-  }, [conversationId]);
+    if (!conversationId||useSharedChat) return;
+    const refresh=()=>{if(AppState.currentState==='active')void loadMessages(conversationId).catch(e=>{if(currentChat())setProblem(friendlyError(e,label('lbl.chatErrRefresh','Could not refresh messages.')));});};
+    const channel = supabase.channel('goodies-store-chat-' + conversationId).on('postgres_changes', {event: '*', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + conversationId}, refresh).on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversations',filter:'id=eq.'+conversationId},refresh).subscribe();
+    const timer=setInterval(refresh,5000);const unsubscribe=subscribeInboxCursorRefresh(userId,refresh);
+    return () => {clearInterval(timer);unsubscribe();void supabase.removeChannel(channel);};
+  }, [conversationId,userId,useSharedChat]);
   const send = async () => {
-    const body = draft.trim(); if (!body || !conversationId || !userId || sendLock.current||!currentChat()) return;
+    const body = draft.trim(); if (!body || !conversationId || !userId || threadStatus==='closed'||body.startsWith('[wantiss-')||sendLock.current||!currentChat()) return;
     sendLock.current=true;setSending(true);
     try {
       const {data:messageId,error} = await supabase.rpc('goodies_send_store_message', {p_conversation_id: conversationId, p_body: body});
@@ -285,25 +301,37 @@ function StoreChat({id}: {id: string}) {
     } catch (e: any) { if(currentChat())setProblem(friendlyError(e, label('lbl.chatErrSend', 'Message could not be sent.'))); }
     finally { sendLock.current=false;if(currentChat())setSending(false); }
   };
-  const chatActivated = messages.some(m => m.sender_id !== userId);
+  const chatActivated = threadStatus==='active'||threadStatus==='closed';
   const customerMessages = messages.filter(m => m.sender_id === userId);
+  // Preserve a pending draft while the store sends its first reply. Once activated,
+  // use the real shared conversation UI, not a second incompatible chat implementation.
+  if(useSharedChat)return <MessagesScreen key={accountId+':'+conversationId} initialConversationId={conversationId} threadOnly onBack={back} onOpenSignatureMenu={onOpenQuickMenu} onOpenHelpPay={onOpenHelpPay} onOpenGoodiesRoute={route=>{
+    if(route.startsWith('product:'))openProduct(route.slice(8));else if(route.startsWith('store:'))go('store',route.slice(6));else if(route.startsWith('groupinvite:')){(S as any).pendingGroupInviteCode=route.slice(12);go('grouporder');}
+  }} onOpenShop={storeId=>go('store',storeId)}/>;
   return (
-    <View style={{flex: 1, minHeight: 430}}>
-      <Bar title={store ? store.n : label('lbl.chatTitle', 'Message store')} onBack={back} />
+    <View style={{flex: 1, minHeight: 0}}>
+      <Bar title={store ? store.n : label('lbl.chatTitle', 'Message store')} onBack={back} right={onOpenQuickMenu?<Pressable accessibilityRole="button" accessibilityLabel={label("lbl.cms.94924a30e5ac", "Open Goodies quick menu")} onPress={onOpenQuickMenu} style={{width:44,height:40,flexDirection:'row',gap:3,alignItems:'center',justifyContent:'center'}}>{[5,7,10].map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:th.ink}}/>)}</Pressable>:null}/>
       {store ? <View style={{paddingHorizontal: 16, paddingBottom: 10}}><Card style={{overflow: 'hidden', padding: 0}}><View style={{padding: 12}}><Row style={{gap: 10, alignItems: 'center'}}><Tile e={store.e} bg={store.bg} size={42} photo={store.thumbnail || store.logo || store.cover} /><View style={{flex: 1}}><T weight="600">{store.n}</T><T size={12} color={th.mut}>{chatActivated ? label('lbl.chatActive', 'Chat with the store') : label('lbl.chatTitle', 'Message store')}</T></View><Badge label={label("lbl.accountAuto1AABD31", "Goodies")} /></Row></View></Card></View> : null}
       {problem ? <View style={{marginHorizontal: 16, marginBottom: 8}}><Card style={{borderColor: th.red}}><T size={13} color={th.red}>{problem}</T><Pressable onPress={() => {setProblem(''); setLoading(true); setConversationId(''); setAttempt(v => v + 1);}}><T size={13} weight="600" color={th.br} style={{marginTop: 8}}>{label('lbl.chatTryAgain', 'Try again')}</T></Pressable></Card></View> : null}
       {loading ? <View style={{padding: 24, alignItems: 'center'}}><T color={th.mut}>{label('lbl.chatOpening', 'Opening conversation…')}</T></View> : <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView ref={listRef} style={{flex: 1}} contentContainerStyle={{paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexGrow: 1, justifyContent: chatActivated && messages.length ? 'flex-end' : 'flex-start'}} keyboardShouldPersistTaps="handled" onContentSizeChange={() => listRef.current?.scrollToEnd({animated: true})}>
+        <ScrollView ref={listRef} style={{flex: 1}} contentContainerStyle={{paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexGrow: 1, justifyContent: chatActivated && messages.length ? 'flex-end' : 'flex-start'}} keyboardShouldPersistTaps="handled" onLayout={()=>listRef.current?.scrollToEnd({animated:false})} onContentSizeChange={() => {if(!loadingOlder)listRef.current?.scrollToEnd({animated: true});}}>
           {hasOlder?<Cta small ghost disabled={loadingOlder} label={label('lbl.loadMore','Load more')} onPress={()=>void loadMessages(conversationId,true).catch(error=>{if(currentChat())setProblem(friendlyError(error,label('lbl.chatErrRefresh','Could not refresh messages.')));})}/>:null}
-          {chatActivated ? messages.map(m => {const mine = m.sender_id === userId; return <View key={m.id} style={{maxWidth: '82%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? th.br : th.soft, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 10}}><T size={14} color={mine ? '#FFFFFF' : th.ink}>{m.body}</T><T size={10} color={mine ? '#FFFFFF' : th.mut} style={{marginTop: 4}}>{new Date(m.created_at).toLocaleString()}</T></View>;}) : <View style={{paddingVertical: 16, gap: 10}}>
+          {chatActivated ? messages.map(m => {const mine = m.sender_id === userId; return <View key={m.id} style={{maxWidth: '82%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? th.br : th.soft, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 10}}>{m.body.startsWith(VOICE_PREFIX)?<VoiceMessage body={m.body} conversationId={conversationId} senderId={m.sender_id} messageId={m.id} tone={{...tone,ink:mine?'#fff':th.ink}} translate={msg}/>:<T size={14} color={mine ? '#FFFFFF' : th.ink}>{messageQuoteText(m as MessageInteractionRow,msg)}</T>}<T size={10} color={mine ? '#FFFFFF' : th.mut} style={{marginTop: 4}}>{new Date(m.created_at).toLocaleString()}</T></View>;}) : <View style={{paddingVertical: 16, gap: 10}}>
             <View style={{alignItems: 'center', padding: 18}}><Text style={{fontSize: 42}}>✉️</Text><T weight="600" style={{marginTop: 6}}>{label('lbl.chatContactStore', 'Contact the store')}</T><T size={13} color={th.mut} align="center" style={{marginTop: 5}}>{label('lbl.chatFirstMessageHint', 'Send your message below. Your messages are delivered to the store; the chat conversation will activate here when the store replies.')}</T></View>
-            {customerMessages.length ? <Card><T size={12.5} color={th.mut} style={{marginBottom:6}}>{label('lbl.chatWaitingStore', 'Waiting for the store to reply. The chat opens here as soon as they respond.')}</T><T size={13} weight="600">{label('lbl.chatMessagesSent', 'Messages sent')}</T>{customerMessages.map(m => <View key={m.id} style={{paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: th.line}}><T size={13.5}>{m.body}</T><T size={10.5} color={th.mut} style={{marginTop: 3}}>{new Date(m.created_at).toLocaleString()}</T></View>)}</Card> : null}
+            {customerMessages.length ? <Card><T size={12.5} color={th.mut} style={{marginBottom:6}}>{label('lbl.chatWaitingStore', 'Waiting for the store to reply. The chat opens here as soon as they respond.')}</T><T size={13} weight="600">{label('lbl.chatMessagesSent', 'Messages sent')}</T>{customerMessages.map(m => <View key={m.id} style={{paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: th.line}}>{m.body.startsWith(VOICE_PREFIX)?<VoiceMessage body={m.body} conversationId={conversationId} senderId={m.sender_id} messageId={m.id} tone={tone} translate={msg}/>:<T size={13.5}>{messageQuoteText(m as MessageInteractionRow,msg)}</T>}<T size={10.5} color={th.mut} style={{marginTop: 3}}>{new Date(m.created_at).toLocaleString()}</T></View>)}</Card> : null}
           </View>}
         </ScrollView>
         <View style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: th.line}}>
-          <TextInput value={draft} onChangeText={setDraft} multiline placeholder={label('lbl.chatComposer', 'Write a message…')} placeholderTextColor={th.mut} style={{flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10, color: th.ink, backgroundColor: th.soft, textAlignVertical: 'top'}} />
-          <Pressable accessibilityRole="button" accessibilityLabel={label('lbl.chatSend', 'Send message')} disabled={!draft.trim() || !conversationId || sending} onPress={send} style={{height: 44, minWidth: 58, paddingHorizontal: 13, borderRadius: 14, backgroundColor: !draft.trim() || !conversationId || sending ? th.line : th.br, alignItems: 'center', justifyContent: 'center'}}><T size={13} weight="600" color="#fff">{sending ? '…' : label('lbl.chatSend', 'Send')}</T></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={msg('Voice input')} disabled={!conversationId||sending||threadStatus==='closed'} onPress={()=>{Keyboard.dismiss();setVoiceOpen(v=>!v);}} style={{padding:8}}><ComposerIcon name={voiceOpen?'keyboard':'mic'} color={th.ink}/></Pressable>
+          <TextInput editable={!voiceOpen} value={draft} onChangeText={setDraft} onFocus={()=>setVoiceOpen(false)} maxLength={2000} multiline placeholder={label('lbl.chatComposer', 'Write a message…')} placeholderTextColor={th.mut} style={{flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10, color: th.ink, backgroundColor: th.soft, textAlignVertical: 'top'}} />
+          <Pressable accessibilityRole="button" accessibilityLabel={label('lbl.chatSend', 'Send message')} disabled={voiceOpen || !draft.trim() || !conversationId || sending} onPress={send} style={{height: 44, minWidth: 58, paddingHorizontal: 13, borderRadius: 14, backgroundColor: voiceOpen || !draft.trim() || !conversationId || sending ? th.line : th.br, alignItems: 'center', justifyContent: 'center'}}><T size={13} weight="600" color="#fff">{sending ? '…' : label('lbl.chatSend', 'Send')}</T></Pressable>
         </View>
+        {voiceOpen?<VoiceRecorder key={conversationId+':'+userId} tone={tone} translate={msg} disabled={!conversationId||sending||threadStatus==='closed'} onClose={()=>setVoiceOpen(false)} onSend={async note=>{
+          if(!currentChat()||sendLock.current||!conversationId||!userId||threadStatus==='closed')return false;
+          sendLock.current=true;setSending(true);
+          try{await sendVoiceNote(conversationId,userId,note);if(currentChat())void loadMessages(conversationId).catch(()=>{});return true;}catch{return false;}
+          finally{sendLock.current=false;if(currentChat())setSending(false);}
+        }}/>:null}
       </KeyboardAvoidingView>}
     </View>
   );
@@ -389,7 +417,7 @@ function Contact({p}: {p: any}) {
   </View>);
 }
 
-export function Account({r, p,onOpenWallet}: {r: string; p: any;onOpenWallet?:()=>void}): any {
+export function Account({r, p,onOpenWallet,onOpenQuickMenu,onOpenHelpPay}: {r: string; p: any;onOpenWallet?:()=>void;onOpenQuickMenu?:()=>void;onOpenHelpPay?:(id:string,conversationId?:string)=>void}): any {
   const th = useTheme();
   switch (r) {
     case 'settings': return <Settings />;
@@ -397,7 +425,7 @@ export function Account({r, p,onOpenWallet}: {r: string; p: any;onOpenWallet?:()
     case 'addresses': return <Addresses key={S.accountId||'signed-out'} />;
     case 'payments': return <LivePayments key={S.accountId||'signed-out'} onOpenWallet={onOpenWallet} />;
     case 'contact': return <Contact key={String(S.accountId)+':'+JSON.stringify(p||null)} p={p} />;
-    case 'storechat': return <StoreChat key={String(S.accountId)+':'+String(p||'')} id={String(p || '')} />;
+    case 'storechat': return <StoreChat key={String(S.accountId)+':'+String(p||'')} id={String(p || '')} onOpenQuickMenu={onOpenQuickMenu} onOpenHelpPay={onOpenHelpPay} />;
     case 'supdone': { const result = p && typeof p === 'object' ? p : {ticket: p}; const store = result.storeId ? STB[result.storeId] : null; return <View style={{padding: 16, paddingTop: 50, alignItems: 'center'}}><Text style={{fontSize: 64}}>💬</Text><T size={22} weight="600" style={{marginTop: 10}}>{label('lbl.accountSupportSentTitle', 'Message sent')}</T><T color={th.mut} align="center" style={{marginVertical: 8, marginBottom: 20}}>{store ? label('lbl.accountStoreTicketSent', 'Ticket {ticket} was sent to {store}. You can return to this conversation to see the store reply.').replace('{ticket}', String(result.ticket)).replace('{store}', store.n) : label('lbl.accountSupportTicketSent', 'Your support request {ticket} has been sent. Keep this reference if you contact us again.').replace('{ticket}', String(result.ticket))}</T><View style={{alignSelf: 'stretch'}}>{store ? <><Cta label={label('lbl.accountOpenStoreConversation', 'Open store conversation')} onPress={() => go('storechat', result.storeId)} /><View style={{height: 10}} /></> : null}<Cta ghost label={label('lbl.accountBackGoodies', 'Back to Goodies')} onPress={() => tab('home')} /></View></View>; }
     case 'policies': return <View><Bar title={label('lbl.profilePolicies', 'Terms and policies')} onBack={back} /><View style={{paddingHorizontal: 16}}>{Object.keys(POL).map(k => <LRow key={k} icon="help" title={label(POL_LABELS[k][0], POL[k][0])} onPress={() => go('policy', k)} />)}</View></View>;
     case 'policy': { const policy = POL[p]; const publishedText = policy ? legalDoc(policy[1]) : null; return policy ? <View><Bar title={label(POL_LABELS[p][0], policy[0])} onBack={back} /><View style={{paddingHorizontal: 16}}>{publishedText ? <Card><T size={14.5} style={{lineHeight: 23}}>{publishedText}</T></Card> : <Card><T weight="600">{label('lbl.legalUnavailableTitle', 'This policy is not available yet')}</T><T size={13} color={th.mut} style={{lineHeight: 21, marginTop: 6}}>{label('lbl.legalUnavailableBody', 'An approved, published version of this policy is not currently available. Please check back later or contact support if you need help.')}</T></Card>}</View></View> : <View><Bar title={label('lbl.legalPolicyTitle', 'Policy')} onBack={back} /><Empty emoji="📄" title={label('lbl.accountPageNotFound', 'Page not found')} button={label('lbl.accountBack', 'Back')} onPress={() => tab('home')} /></View>; }
