@@ -1,3 +1,5 @@
+import {freshDiscovery,discoveryPage} from '../../../lib/personalizedDiscovery';
+import {useDiscoveryReturn} from './useDiscoveryReturn';
 import {cropSearchPhoto} from '../../../lib/cropSearchPhoto';
 import {isFullVisualCrop,cropsClose,FULL_VISUAL_CROP,type VisualCrop} from '../../../lib/visualCrop';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
@@ -7,9 +9,8 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Modal,Pressable,ScrollView,Share,Text,View,type ImageStyle,type StyleProp} from 'react-native';
 import {generalShareLink} from '../../../lib/generalShare';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,recordGeneralProductView,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
+import {browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,recordGeneralProductView,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
 import {findGeneralSimilar,findGeneralPhoto,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
-import {readGeneralCategoryProducts} from '../../../lib/generalCategories';
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {GeneralVariantSelector} from './GeneralVariantSelector';
 import {buildGeneralVariantGroups,readVariantDraft,chooseGeneralVariant,type GeneralOptionSku} from '../../../lib/generalVariantOptions';
@@ -171,7 +172,7 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
     if(crop&&!isFullVisualCrop(crop)){
    const fresh=(await getPublishedGeneralImages(marketId,product.id)).find(photo=>photo.id===media.id);
    if(!fresh?.url)throw Error('GENERAL_VISUAL_SOURCE_UNAVAILABLE');
-     return findGeneralPhoto(marketId,await cropSearchPhoto(fresh.url,crop));
+     return findGeneralPhoto(marketId,await cropSearchPhoto(fresh.url,crop),product.id);
     }
     return findGeneralSimilar(marketId,product.id,media.id);
    })();
@@ -181,8 +182,9 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
   }
   const result=await entry.request;
   const {indexPending}=result,rows=result.products.filter(row=>row.id!==product.id);
-  for(const row of rows)similarRows.current.set(row.id,row);
-  return {products:rows.map(row=>asShoppingProduct(row)),indexPending};
+  const otherSellers=(result.otherSellers??rows).filter(row=>row.id!==product.id&&row.business_id!==product.business_id);
+  for(const row of [...rows,...otherSellers])similarRows.current.set(row.id,row);
+  return {products:rows.map(row=>asShoppingProduct(row)),otherSellers:otherSellers.map(row=>asShoppingProduct(row)),indexPending};
  },[marketId,product.id,photos]);
  const fulfillment=useGeneralFulfillmentPreview(marketId,product.id,accountDelivery.selectedId);
  const delivery=fulfillmentCopy(fulfillment.options);
@@ -213,6 +215,7 @@ export function GeneralShowcase({products,initialProduct,marketId,active,onBack,
 }){
  const startup=useRef(resumeProductId??initialProduct.id);
  const current=useRef(startup.current);
+ useEffect(()=>{if(active)void recordGeneralProductView(marketId,current.current).catch(()=>{});},[active,marketId]);
  const positions=useRef(new Map<string,number>([[startup.current,resumePhoto??0]]));
  const entries=useMemo(()=>products.some(product=>product.id===initialProduct.id)?products:[initialProduct,...products],[products,initialProduct]);
  const cards=useMemo(()=>entries.map(product=>asShoppingProduct(product)),[entries]);
@@ -226,7 +229,7 @@ export function GeneralShowcase({products,initialProduct,marketId,active,onBack,
  return <PreviewDiscoveryScreen initialProductId={startup.current} mode={mode} screenActive={active} favorites={preferences.saved} followedSellerIds={preferences.followed} cartCount={cartCount}
   onBack={onBack} onShop={shop} onCart={onCart} onProduct={id=>open(id)} onQuickAdd={id=>open(id,true)} onExitHome={onHome}
   onGroupBuy={none} onMessage={id=>withListing(id,onMessage)} onQuickBuy={id=>withListing(id,product=>onBuy(product,undefined,positions.current.get(id)))} onToggleFavorite={id=>withListing(id,onSave)} onToggleFollow={id=>void preferences.toggleFollow(id).catch(onPreferenceError)} onCompareOffers={none} onLive={none}
-  catalogue={{products:cards,loadPhotos,onMore,preferencesReady:preferences.ready,onShop:openListingShop,initialPhoto:id=>positions.current.get(id)??0,onPhoto:(id,index)=>{positions.current.set(id,index);if(active&&current.current===id)onRemember?.(id,index);},onCurrentProduct:id=>{if(current.current!==id){current.current=id;onRemember?.(id,positions.current.get(id)??0);}},
+  catalogue={{products:cards,loadPhotos,onMore,preferencesReady:preferences.ready,onShop:openListingShop,initialPhoto:id=>positions.current.get(id)??0,onPhoto:(id,index)=>{positions.current.set(id,index);if(active&&current.current===id)onRemember?.(id,index);},onCurrentProduct:id=>{if(current.current!==id){current.current=id;if(active)void recordGeneralProductView(marketId,id).catch(()=>{});onRemember?.(id,positions.current.get(id)??0);}},
    canAdd:id=>entries.some(product=>product.id===id),
    menu:(listing,close)=><GeneralSignatureMenu close={close} testPrefix="general-showcase" contextActions={[
      ...(onHide?[{label:'Not interested',onPress:()=>withListing(listing.id,onHide)}]:[]),
@@ -266,22 +269,30 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
  const cover=useCover(marketId);
  const [products,setProducts]=useState<GeneralProduct[]>([]);
  const [pending,setPending]=useState(true),[more,setMore]=useState(true),[error,setError]=useState(false);
- const offset=useRef(0),running=useRef(false),version=useRef(0);
+ const offset=useRef(0),running=useRef(false),version=useRef(0),categoryOrder=useRef<string[]|undefined>(undefined);
  const load=useCallback(()=>{
   if(running.current)return;
   running.current=true;
   const request=version.current;
   setPending(true);setError(false);
-  (visualProductId?findGeneralSimilar(marketId,visualProductId).then(result=>result.products):categoryId?readGeneralCategoryProducts(marketId,categoryId,offset.current):discoverGeneralProducts(marketId,{query,offset:offset.current})).then(rows=>{
+  (async()=>{
+   if(categoryId&&!visualProductId){
+    const result=categoryOrder.current?await discoveryPage(marketId,categoryOrder.current,offset.current):await freshDiscovery(marketId,categoryId);
+    if(version.current===request){if('ids' in result&&Array.isArray(result.ids))categoryOrder.current=result.ids;offset.current=result.next;setMore(result.more);}
+    return result.rows;
+   }
+   return visualProductId?(await findGeneralSimilar(marketId,visualProductId)).products:discoverGeneralProducts(marketId,{query,offset:offset.current});
+  })().then(rows=>{
    if(version.current!==request)return;
-   offset.current+=rows.length;
+   if(!categoryId||visualProductId)offset.current+=rows.length;
    setProducts(previous=>visualProductId?rows.filter(row=>row.id!==excludeId):[...previous,...rows.filter(row=>row.id!==excludeId&&!previous.some(item=>item.id===row.id))]);
-   setMore(!visualProductId&&rows.length===30);
+   if(!categoryId||visualProductId)setMore(!visualProductId&&rows.length===30);
   }).catch(()=>{if(version.current===request)setError(true);}).finally(()=>{
    if(version.current===request){running.current=false;setPending(false);}
   });
  },[marketId,query,excludeId,visualProductId,categoryId,locale]);
- useEffect(()=>{offset.current=0;setProducts([]);setMore(true);load();return()=>{version.current++;running.current=false;};},[load]);
+ useEffect(()=>{offset.current=0;categoryOrder.current=undefined;setProducts([]);setMore(true);load();return()=>{version.current++;running.current=false;};},[load]);
+ useDiscoveryReturn(active&&!!categoryId&&!visualProductId,()=>{version.current++;running.current=false;categoryOrder.current=undefined;offset.current=0;setProducts([]);setMore(true);load();});
  const cards=useMemo(()=>products.map(row=>asShoppingProduct(row)),[products]);
  return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(generalShoppingText('Similar photos',locale)):excludeId?generalShoppingText('Related products by text',locale):generalShoppingText('Results for “{query}”',locale,{query}))} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
   onProduct={id=>{const row=products.find(item=>item.id===id);if(row)onProduct(row);}}
@@ -316,7 +327,7 @@ export function GeneralPurchasePreparation({product,marketId,selection,editing,p
  useEffect(()=>{
   if(!purchaseReview)return;
   let current=true;setAddonsLoading(true);setAddonsError(false);
-  browseGeneralProducts(marketId,0,30).then(async rows=>{
+  freshDiscovery(marketId).then(async ({rows})=>{
    const eligible=rows.filter(row=>row.id!==product.id&&row.currency===product.currency&&row.skus.length===1&&row.skus[0].available&&(row.skus[0].stock??0)>0).slice(0,12);
    const result=await Promise.all(eligible.map(async row=>{
     const item=generalReviewRows(row,[{options:{sku:row.skus[0].id},quantity:1,mediaIndex:0}])[0];

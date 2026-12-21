@@ -27,13 +27,14 @@ Deno.serve(async req=>{
   finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
   const input=JSON.parse(body);if(!uuid(input.market_id))return reply({error:'INPUT'},400);
   if(typeof input.image_base64==='string'){
+   if(input.product_id!==undefined&&!uuid(input.product_id))return reply({error:'INPUT'},400);
    if(input.image_base64.length>700000||!(/^[A-Za-z0-9+/]+={0,2}$/).test(input.image_base64))return reply({error:'SIZE'},413);
    const permit=await db.rpc('wantiss_general_visual_upload_permit',{p_actor:user.id,p_market_id:input.market_id});
    if(permit.error||permit.data!==true)return searchUnavailable(permit.error);
    const bytes=Uint8Array.from(atob(input.image_base64),c=>c.charCodeAt(0));
    const f=jpegFingerprint(bytes,true);
    // The query photo stays in memory and is not stored or sent to a third party.
-   const result=await db.rpc('wantiss_general_visual_query',{p_actor:user.id,p_market_id:input.market_id,p_fingerprint:f.fingerprint,p_red:f.red,p_green:f.green,p_blue:f.blue,p_product_id:null});
+   const result=await db.rpc('wantiss_general_visual_query',{p_actor:user.id,p_market_id:input.market_id,p_fingerprint:f.fingerprint,p_red:f.red,p_green:f.green,p_blue:f.blue,p_product_id:input.product_id??null});
    if(result.error)return searchUnavailable(result.error);
    return reply(result.data);
   }

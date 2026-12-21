@@ -10,6 +10,8 @@ on:
       - 'src/lib/homeSearchEntry.ts'
       - 'tests/home-search-entry*.test.cjs'
       - 'tests/visual-search-quota.test.cjs'
+      - 'tests/personalized-discovery.test.cjs'
+      - 'src/lib/personalizedDiscovery.ts'
       - 'tests/fixtures/home-search-entry.tsx.txt'
       - 'scripts/check-home-search-entry-browser.cjs'
       - 'scripts/export-home-design-preview.cjs'
@@ -27,7 +29,7 @@ jobs:
           cache: npm
       - run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Check search actions, typography and ranking visibility
-        run: node --test tests/home-search-entry.test.cjs tests/home-search-entry-appearance.test.cjs tests/home-search-input.test.cjs tests/visual-crop-workspace.test.cjs tests/visual-search-quota.test.cjs
+        run: node --test tests/home-search-entry.test.cjs tests/home-search-entry-appearance.test.cjs tests/home-search-input.test.cjs tests/visual-crop-workspace.test.cjs tests/visual-search-quota.test.cjs tests/personalized-discovery.test.cjs
       - name: Export the isolated actual search screen
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co

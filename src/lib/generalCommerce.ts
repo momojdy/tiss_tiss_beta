@@ -123,19 +123,20 @@ export const readGeneralPreferences=(marketId:string)=>readCall<GeneralPreferenc
 export const changeGeneralPreference=(marketId:string,kind:'save'|'follow'|'collection'|'share',id:string,enabled:boolean,collection:string|null=null)=>call<GeneralPreferences>('wantiss_general_preference_change',{p_market_id:marketId,p_kind:kind,p_id:id,p_enabled:enabled,p_collection:collection});
 export const readGeneralFriendWishlist=(marketId:string,friendId:string)=>readCall<string[]>('wantiss_general_friend_wishlist',{p_market_id:marketId,p_friend_id:friendId});
 
-export type GeneralVisualResults={products:GeneralProduct[];indexPending:boolean};
-async function findGeneralVisual(marketId:string,input:{product_id:string;media_id?:string}|{image_base64:string}):Promise<GeneralVisualResults>{
+export type GeneralVisualResults={products:GeneralProduct[];otherSellers?:GeneralProduct[];indexPending:boolean};
+async function findGeneralVisual(marketId:string,input:{product_id:string;media_id?:string}|{image_base64:string;product_id?:string}):Promise<GeneralVisualResults>{
  const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,...input},timeout:15000});
  if(error)throw await decodeVisualSearchError(error);
  if(!Array.isArray(data?.product_ids))throw Error('GENERAL_VISUAL_UNAVAILABLE');
  const ids=[...new Set<string>(data.product_ids.filter((id:unknown):id is string=>typeof id==='string'))].slice(0,30);
- const cards=await readGeneralProductCards(marketId,ids);
+ const sellerIds:Array<string>|undefined=Array.isArray(data.other_seller_product_ids)?[...new Set<string>(data.other_seller_product_ids.filter((id:unknown):id is string=>typeof id==='string'))].slice(0,30):undefined;
+ const cards=await readGeneralProductCards(marketId,[...new Set([...ids,...(sellerIds??[])])]);
  const byId=new Map(cards.map(row=>[row.id,row]));
  // The product-card RPC is not required to preserve the search ranking.
- return {products:ids.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]),indexPending:data.index_pending===true};
+ return {products:ids.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]),otherSellers:sellerIds?.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]),indexPending:data.index_pending===true};
 }
 export const findGeneralSimilar=(marketId:string,productId:string,mediaId?:string)=>findGeneralVisual(marketId,{product_id:productId,media_id:mediaId});
-export const findGeneralPhoto=(marketId:string,base64:string)=>findGeneralVisual(marketId,{image_base64:base64});
+export const findGeneralPhoto=(marketId:string,base64:string,productId?:string)=>findGeneralVisual(marketId,{image_base64:base64,...(productId?{product_id:productId}:{})});
 export type GeneralOrderDetails={merchant_note:string|null;invoice_state:'not_requested'|'requested'|'acknowledged'|'declined';invoice_response:string|null;invoice_requested_at:string|null};
 export const readGeneralOrderDetails=(orderId:string)=>call<GeneralOrderDetails>('wantiss_general_order_details',{p_order_id:orderId});
 export const setGeneralMerchantNote=(orderId:string,note:string)=>call<GeneralOrderDetails>('wantiss_general_set_merchant_note',{p_order_id:orderId,p_note:note});

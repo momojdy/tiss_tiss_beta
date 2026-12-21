@@ -16,7 +16,7 @@ import {PreviewImage} from './PreviewPrimitives';
 import {formatShoppingPrice, type PreviewProduct} from './previewTypes';
 
 export type CatalogueSimilarBindings = {
-  load: (photoIndex:number,crop?:VisualCrop) => Promise<{products:PreviewProduct[];indexPending:boolean}>;
+  load: (photoIndex:number,crop?:VisualCrop) => Promise<{products:PreviewProduct[];otherSellers?:PreviewProduct[];indexPending:boolean}>;
   cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
   onProduct: (id:string)=>void;
 };
@@ -61,7 +61,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   const [sort, setSort] = useState<'match' | 'popular' | 'priceLow' | 'priceHigh'>('match');
   const [tab, setTab] = useState<'similar' | 'sellers'>('similar');
   const [category,setCategory]=useState<string|null>(null),[cheaper,setCheaper]=useState(false);
-  const [live,setLive]=useState<PreviewProduct[]>([]);
+  const [live,setLive]=useState<PreviewProduct[]>([]),[otherSellers,setOtherSellers]=useState<PreviewProduct[]>([]);
   const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState<VisualSearchFailure|undefined>(undefined),[attempt,setAttempt]=useState(0);
   const quotaUntil=useRef<number|undefined>(undefined);
   const remaining=useVisualSearchRemaining(failed?.retryAt);
@@ -69,8 +69,8 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   useEffect(()=>{
     if(!load||remainingSearchSeconds(quotaUntil.current)>0)return;
     let current=true;
-    setPending(true);setFailed(undefined);setLive([]);
-    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(error=>{if(current){const failure=visualSearchFailure(error);quotaUntil.current=failure.retryAt;setFailed(failure);}})
+    setPending(true);setFailed(undefined);setLive([]);setOtherSellers([]);
+    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);setOtherSellers((result.otherSellers??result.products).filter(item=>item.sellerId!==product.sellerId&&item.id!==product.id));}}).catch(error=>{if(current){const failure=visualSearchFailure(error);quotaUntil.current=failure.retryAt;setFailed(failure);}})
       .finally(()=>{if(current)setPending(false);});
     return()=>{current=false;};
   },[load,attempt,selectedPhoto,committedCrop,gallery]);
@@ -79,7 +79,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
     item.category === product.category && item.id !== product.id).slice(0, 12), [catalogue,product.id, product.category]);
   const results = useMemo(() => {
     // Do not offer the exact currently open listing again.
-    const candidates = catalogue?(tab==='sellers'?live.filter(item=>item.sellerId!==product.sellerId):live):tab === 'sellers' ? offers : [...offers, ...related];
+    const candidates = catalogue?(tab==='sellers'?otherSellers:live):tab === 'sellers' ? offers : [...offers, ...related];
     if (!gallery) return candidates;
     const distinct = Array.from(new Map(candidates.filter(item => item.id !== product.id
       && (!category||item.category===category) && (!cheaper||(item.currency===product.currency&&item.price<=product.price))
@@ -89,9 +89,10 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
     if (sort === 'priceHigh' && (!catalogue||new Set(distinct.map(item=>item.currency)).size<=1)) distinct.sort((a, b) => b.price - a.price);
     if (sort === 'popular') distinct.sort((a, b) => (parseInt(b.soldLabel, 10) || 0) - (parseInt(a.soldLabel, 10) || 0));
     return distinct;
-  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live,category,cheaper,product.price,product.currency]);
-  const availableCategories=useMemo(()=>Array.from(new Map(live.filter(item=>item.category).map(item=>[item.category,item.sourceLabel||item.category])).entries()),[live]);
-  const canFilterPrice=live.some(item=>item.currency===product.currency&&item.price<=product.price);
+  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live,otherSellers,category,cheaper,product.price,product.currency]);
+  const tabProducts=tab==='sellers'?otherSellers:live;
+  const availableCategories=useMemo(()=>Array.from(new Map(tabProducts.filter(item=>item.category).map(item=>[item.category,item.sourceLabel||item.category])).entries()),[tabProducts]);
+  const canFilterPrice=tabProducts.some(item=>item.currency===product.currency&&item.price<=product.price);
   const source=product.images[selectedPhoto]||product.images[0];
   const sourceUri=source&&typeof source==='object'&&'uri' in source&&typeof source.uri==='string'?source.uri:undefined;
   return <View testID={gallery ? "preview-gallery-similar-sheet" : "preview-screenshot-search-sheet"} style={[s.backdrop,gallery&&catalogue&&{backgroundColor:'rgba(15,10,18,.82)'}]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
@@ -153,15 +154,15 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           {id:'similar',label:t('Similar items'),selected:tab==='similar',testID:'preview-screenshot-similar',onPress:()=>{setTab('similar');setCategory(null);setCheaper(false);}},
           {id:'sellers',label:t('Other sellers'),selected:tab==='sellers',testID:'preview-screenshot-sellers',onPress:()=>{setTab('sellers');setCategory(null);setCheaper(false);}},
         ]}
-        filters={catalogue&&live.length?[
+        filters={catalogue&&tabProducts.length?[
           {id:'all',label:t('All matches'),selected:category===null&&!cheaper,onPress:()=>{setCategory(null);setCheaper(false);}},
           ...availableCategories.map(([id,label])=>({id,label,selected:category===id,onPress:()=>setCategory(current=>current===id?null:id)})),
           ...(canFilterPrice?[{id:'cheaper',label:'≤ '+formatShoppingPrice(product),selected:cheaper,onPress:()=>setCheaper(value=>!value)}]:[]),
         ]:undefined}
         sorts={[
           {id:'match',label:t('Best match'),selected:sort==='match',testID:'preview-gallery-sort-match',onPress:()=>setSort('match')},
-          ...(!catalogue||live.some(item=>parseInt(item.soldLabel,10)>0)?[{id:'popular',label:t('Popular'),selected:sort==='popular',testID:'preview-gallery-sort-popular',onPress:()=>setSort('popular')}]:[]),
-          ...(!catalogue||new Set(live.map(item=>item.currency)).size<=1?[
+          ...(!catalogue||tabProducts.some(item=>parseInt(item.soldLabel,10)>0)?[{id:'popular',label:t('Popular'),selected:sort==='popular',testID:'preview-gallery-sort-popular',onPress:()=>setSort('popular')}]:[]),
+          ...(!catalogue||new Set(tabProducts.map(item=>item.currency)).size<=1?[
             {id:'priceLow',label:t('Price: low to high'),selected:sort==='priceLow',testID:'preview-gallery-sort-price-low',onPress:()=>setSort('priceLow')},
             {id:'priceHigh',label:t('Price: high to low'),selected:sort==='priceHigh',testID:'preview-gallery-sort-price-high',onPress:()=>setSort('priceHigh')},
           ]:[]),
@@ -170,7 +171,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       <View style={[s.grid, gallery && s.galleryGrid]}>
         {catalogue&&pending?<ActivityIndicator color={palette.accent} style={{width:'100%',marginTop:24}}/>:null}
         {catalogue&&failed?(failed.retryAt!==undefined?<VisualSearchLimitNotice failure={failed} remaining={remaining} ink={palette.ink} muted={palette.muted} accent={palette.accent} onRetry={()=>setAttempt(value=>value+1)}/>:<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t(failed.message)}</Text></Pressable>):null}
-        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{t('No visually similar products found.')}</Text> : null}
+        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{t(tab==='sellers'?'No similar products from other sellers.':'No visually similar products found.')}</Text> : null}
         {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
           onPress={() => catalogue?catalogue.onProduct(item.id):onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>

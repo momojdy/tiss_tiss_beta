@@ -1,0 +1,318 @@
+{
+  "scope": "Owner-authorized account-scoped recommendation ranking and visual other-seller results; no homepage appearance change",
+  "files": {
+    "src/lib/generalCommerce.ts": {
+      "before": "7a6d746759040a630a764d52a0413189c5bb7bf4",
+      "after": "290fd3a8271dbd59c9d5eacf44c44953846bf6dc",
+      "reverseEdits": [
+        [
+          15063,
+          279,
+          "export type GeneralVisualResults={products:GeneralProduct[];indexPending:boolean};\nasync function findGeneralVisual(marketId:string,input:{product_id:string;media_id?:string}|{image_base64:string}):Promise<GeneralVisualResults>{\n"
+        ],
+        [
+          15733,
+          313,
+          " const cards=await readGeneralProductCards(marketId,ids);\n"
+        ],
+        [
+          16170,
+          177,
+          " return {products:ids.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]),indexPending:data.index_pending===true};\n"
+        ],
+        [
+          16502,
+          173,
+          "export const findGeneralPhoto=(marketId:string,base64:string)=>findGeneralVisual(marketId,{image_base64:base64});\n"
+        ]
+      ]
+    },
+    "src/lib/generalFavs.ts": {
+      "before": "dd074838375405d232fbe631e378e2eff56c655f",
+      "after": "0c3faed2c8ae999c48fff795ab5456524d420cba",
+      "reverseEdits": [
+        [
+          0,
+          60,
+          ""
+        ],
+        [
+          2317,
+          566,
+          "export const readFavs=(market:string,filter:FollowingFilter,category:string,seller:string|undefined,offset:number,signal?:AbortSignal)=>\n withShopRequestDeadline(requestSignal=>rpc<FavsPage>('wantiss_general_favs',{m:market,f:filter,cat:category==='All'?null:category,seller:seller??null,p_offset:offset},requestSignal),signal,12000);\n"
+        ]
+      ]
+    },
+    "src/lib/generalShoppingCopy.ts": {
+      "before": "5e46f81fcb0bd90c0536e4c246296a3be4b30a8d",
+      "after": "3c8565924ad1689a5009a5902ecb1ebb64ae207d",
+      "reverseEdits": [
+        [
+          26246,
+          232,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFollowingFeed.tsx": {
+      "before": "7f5232f988865bf04dac6cd8e979adb8dbba802b",
+      "after": "d4d80f6170ea68921b18c4df51c2a14ba9de460e",
+      "reverseEdits": [
+        [
+          629,
+          199,
+          "import {refreshedDiscoveryRows,retainDiscoveryOrder} from '../../../lib/discoveryRefreshOrder';\n"
+        ],
+        [
+          5205,
+          113,
+          " const explicitRefresh=useRef(false),previousPage=useRef(emptyPage);\n"
+        ],
+        [
+          6345,
+          172,
+          ""
+        ],
+        [
+          6958,
+          96,
+          "   let page=await readFavs(marketId,filter,category,sellerFilter,start,controller.signal);\n"
+        ],
+        [
+          7312,
+          150,
+          "     const extras=await Promise.all(offsets.slice(at,at+3).map(index=>readFavs(marketId,filter,category,sellerFilter,index,controller.signal)));\n"
+        ],
+        [
+          7867,
+          50,
+          ""
+        ],
+        [
+          8629,
+          159,
+          "   // Rotate only the unfiltered discovery feed using the newly read, market-authorized\n   // rows. Keep the raw server count for pagination; never shuffle a sorted filter.\n   const discovery=filter==='all'&&category==='All'&&!sellerFilter;\n"
+        ],
+        [
+          8949,
+          94,
+          "    const ordered=manual?refreshedDiscoveryRows(page.posts,previous.posts,visible):retain?retainDiscoveryOrder(page.posts,previous.posts):page.posts;\n"
+        ],
+        [
+          9201,
+          49,
+          ""
+        ],
+        [
+          10641,
+          377,
+          "  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;explicitRefresh.current=false;setOverlay(null);setNotice('');setRefreshing(false);setPaging(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}\n"
+        ],
+        [
+          12039,
+          152,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralProductPresentation.tsx": {
+      "before": "e9f966a75fb7b83aff1efa89470fc30c8956ac91",
+      "after": "103404ed486064a31ba657f26d4411ec087d6fce",
+      "reverseEdits": [
+        [
+          0,
+          138,
+          ""
+        ],
+        [
+          873,
+          262,
+          "import {browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,recordGeneralProductView,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          1311,
+          0,
+          "import {readGeneralCategoryProducts} from '../../../lib/generalCategories';\n"
+        ],
+        [
+          13236,
+          89,
+          "     return findGeneralPhoto(marketId,await cropSearchPhoto(fresh.url,crop));\n"
+        ],
+        [
+          13764,
+          335,
+          "  for(const row of rows)similarRows.current.set(row.id,row);\n  return {products:rows.map(row=>asShoppingProduct(row)),indexPending};\n"
+        ],
+        [
+          18267,
+          118,
+          ""
+        ],
+        [
+          20101,
+          444,
+          "  catalogue={{products:cards,loadPhotos,onMore,preferencesReady:preferences.ready,onShop:openListingShop,initialPhoto:id=>positions.current.get(id)??0,onPhoto:(id,index)=>{positions.current.set(id,index);if(active&&current.current===id)onRemember?.(id,index);},onCurrentProduct:id=>{if(current.current!==id){current.current=id;onRemember?.(id,positions.current.get(id)??0);}},\n"
+        ],
+        [
+          24228,
+          117,
+          " const offset=useRef(0),running=useRef(false),version=useRef(0);\n"
+        ],
+        [
+          24497,
+          565,
+          "  (visualProductId?findGeneralSimilar(marketId,visualProductId).then(result=>result.products):categoryId?readGeneralCategoryProducts(marketId,categoryId,offset.current):discoverGeneralProducts(marketId,{query,offset:offset.current})).then(rows=>{\n"
+        ],
+        [
+          25102,
+          64,
+          "   offset.current+=rows.length;\n"
+        ],
+        [
+          25340,
+          80,
+          "   setMore(!visualProductId&&rows.length===30);\n"
+        ],
+        [
+          25644,
+          360,
+          " useEffect(()=>{offset.current=0;setProducts([]);setMore(true);load();return()=>{version.current++;running.current=false;};},[load]);\n"
+        ],
+        [
+          28529,
+          50,
+          "  browseGeneralProducts(marketId,0,30).then(async rows=>{\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopping.tsx": {
+      "before": "b7ceb2191a1e0b1380f3d2ce84770129e7cb46b3",
+      "after": "5bcb06a35c5b00812469a7c34df94b70958a8752",
+      "reverseEdits": [
+        [
+          855,
+          619,
+          "import {refreshedDiscoveryRows} from '../../../lib/discoveryRefreshOrder';\nimport {beginGeneralCheckout,beginGeneralVoucherCheckout,quoteGeneralVouchers,type GeneralVoucherChoices,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,openGeneralShopThread,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          14625,
+          95,
+          " const feedGeneration=useRef(0);\n"
+        ],
+        [
+          20582,
+          220,
+          "  if(!favsHost&&!footprintsHost)browseGeneralProducts(marketId).then(rows=>{\n   if(current&&feedGeneration.current===generation){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}\n"
+        ],
+        [
+          22117,
+          213,
+          "   void browseGeneralProducts(marketId).then(rows=>{\n    if(current&&active.current&&feedGeneration.current===generation){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}\n"
+        ],
+        [
+          27767,
+          54,
+          "   const items=await browseGeneralProducts(marketId);\n"
+        ],
+        [
+          32686,
+          237,
+          "  void browseGeneralProducts(marketId).then(rows=>{if(current&&active.current){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}}).catch(()=>{if(current&&active.current)setFeedStatus('error');});\n"
+        ],
+        [
+          33058,
+          132,
+          "  const generation=feedGeneration.current,offset=(page+1)*30;\n  const next=await browseGeneralProducts(marketId,offset);\n"
+        ],
+        [
+          33256,
+          165,
+          "  setProducts(previous=>[...previous,...next.filter(product=>!previous.some(item=>item.id===product.id))]);\n"
+        ],
+        [
+          33454,
+          22,
+          "  setMore(next.length===30);\n"
+        ],
+        [
+          34102,
+          49,
+          "    const rows=await browseGeneralProducts(marketId);\n"
+        ],
+        [
+          34225,
+          122,
+          "    setProducts(previous=>refreshedDiscoveryRows(rows,previous));setPage(0);setMore(rows.length===30);setFeedStatus('ready');return true;\n"
+        ],
+        [
+          34854,
+          122,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "d538886beaa2965bf31118f6655a24922f288792",
+      "after": "aed2a055aefb51094512599fc3bb87e901703074",
+      "reverseEdits": [
+        [
+          2375,
+          57,
+          ""
+        ],
+        [
+          10956,
+          242,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
+      "before": "420981549f61a60c812e2338066083455e422062",
+      "after": "dc64259c04e32b7b8a0d925a86bfe6839f14f1c5",
+      "reverseEdits": [
+        [
+          1327,
+          138,
+          "  load: (photoIndex:number,crop?:VisualCrop) => Promise<{products:PreviewProduct[];indexPending:boolean}>;\n"
+        ],
+        [
+          4646,
+          117,
+          "  const [live,setLive]=useState<PreviewProduct[]>([]);\n"
+        ],
+        [
+          5172,
+          436,
+          "    setPending(true);setFailed(undefined);setLive([]);\n    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(error=>{if(current){const failure=visualSearchFailure(error);quotaUntil.current=failure.retryAt;setFailed(failure);}})\n"
+        ],
+        [
+          6149,
+          123,
+          "    const candidates = catalogue?(tab==='sellers'?live.filter(item=>item.sellerId!==product.sellerId):live):tab === 'sellers' ? offers : [...offers, ...related];\n"
+        ],
+        [
+          7115,
+          500,
+          "  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live,category,cheaper,product.price,product.currency]);\n  const availableCategories=useMemo(()=>Array.from(new Map(live.filter(item=>item.category).map(item=>[item.category,item.sourceLabel||item.category])).entries()),[live]);\n  const canFilterPrice=live.some(item=>item.currency===product.currency&&item.price<=product.price);\n"
+        ],
+        [
+          12874,
+          49,
+          "        filters={catalogue&&live.length?[\n"
+        ],
+        [
+          13519,
+          298,
+          "          ...(!catalogue||live.some(item=>parseInt(item.soldLabel,10)>0)?[{id:'popular',label:t('Popular'),selected:sort==='popular',testID:'preview-gallery-sort-popular',onPress:()=>setSort('popular')}]:[]),\n          ...(!catalogue||new Set(live.map(item=>item.currency)).size<=1?[\n"
+        ],
+        [
+          14865,
+          196,
+          "        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{t('No visually similar products found.')}</Text> : null}\n"
+        ]
+      ]
+    }
+  }
+}

@@ -48,7 +48,7 @@ test('Home owns progressive curtain, Favs owns inline one-stage refresh; server 
  assert.match(directory,/allowed\.has\(feature\)/);
  assert.match(favs,/allowHub:false/);
  assert.match(favs,/explicitRefresh\.current=true;void load\(true,true,false,false,true\)/);
- assert.match(favs,/readFavs\(marketId,filter,category,sellerFilter,start,controller\.signal\)/);
+ assert.match(favs,/readFavs\(marketId,filter,category,sellerFilter,start,controller\.signal,seed\)/);
  assert.match(favs,/filter==='all'&&category==='All'&&!sellerFilter/);
  assert.match(favs,/nextOffset\.current=start\+page\.posts\.length/);
  assert.match(favs,/manual\?emptyAssets:await readFavsAssets/);

@@ -1,3 +1,4 @@
+import type {DiscoverySeed} from './personalizedDiscovery';
 import {supabase} from './supabase';
 import {getPublishedGeneralImages,readGeneralProductCards,type GeneralProduct} from './generalCommerce';
 import {withShopRequestDeadline} from './generalShopChat';
@@ -24,8 +25,10 @@ async function rpc<T>(name:string,args:Record<string,unknown>,signal?:AbortSigna
  if(data===null)throw Error('General Favs is unavailable.');
  return data as T;
 }
-export const readFavs=(market:string,filter:FollowingFilter,category:string,seller:string|undefined,offset:number,signal?:AbortSignal)=>
- withShopRequestDeadline(requestSignal=>rpc<FavsPage>('wantiss_general_favs',{m:market,f:filter,cat:category==='All'?null:category,seller:seller??null,p_offset:offset},requestSignal),signal,12000);
+export const readFavs=(market:string,filter:FollowingFilter,category:string,seller:string|undefined,offset:number,signal?:AbortSignal,discovery?:DiscoverySeed)=>
+ withShopRequestDeadline(requestSignal=>discovery&&filter==='all'&&category==='All'&&!seller
+  ?rpc<FavsPage>('wantiss_general_favs_discovery',{p_market_id:market,p_offset:offset,p_seed:discovery.seed,p_anchor:discovery.anchor},requestSignal)
+  :rpc<FavsPage>('wantiss_general_favs',{m:market,f:filter,cat:category==='All'?null:category,seller:seller??null,p_offset:offset},requestSignal),signal,12000);
 export const engageFavs=(market:string,id:string,action:'like'|'follow'|'special'|'seen'|'quality'|'author'|'collection',enabled=true)=>
  rpc<boolean>('wantiss_general_favs_engage',{m:market,p:id,action,enabled});
 export const recordFavsViews=(market:string,ids:string[])=>rpc<boolean>('wantiss_general_favs_views',{m:market,ids});

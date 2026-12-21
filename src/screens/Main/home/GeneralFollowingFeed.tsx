@@ -4,7 +4,9 @@ import {rememberLiveFootprint} from '../../../lib/searchFootprint';
 import React,{forwardRef,useEffect,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Platform,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';
 import {HomePullSurface,useHomePullMotion} from '../../../lib/HomePullSurface';
-import {refreshedDiscoveryRows,retainDiscoveryOrder} from '../../../lib/discoveryRefreshOrder';
+import {retainDiscoveryOrder} from '../../../lib/discoveryRefreshOrder';
+import {newDiscoverySeed} from '../../../lib/personalizedDiscovery';
+import {useDiscoveryReturn} from './useDiscoveryReturn';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import WalletPoints from '../../../components/wallet/WalletPoints';
 import {generalMoney,generalOperationId,readGeneralVouchers,type GeneralCurrency,type GeneralVoucher,type GeneralProduct} from '../../../lib/generalCommerce';
@@ -44,7 +46,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const filterPosition=useRef(new Animated.Value(86)).current;
  const loadedFilter=useRef(''),loadedRevision=useRef(revision);
  const readAbort=useRef<AbortController|null>(null),pageCache=useRef(new Map<string,{page:FavsPage;assets:FavsAssets;time:number;more:boolean}>());
- const explicitRefresh=useRef(false),previousPage=useRef(emptyPage);
+ const explicitRefresh=useRef(false),previousPage=useRef(emptyPage),discoverySession=useRef(newDiscoverySeed());
  const pullMotion=useHomePullMotion(),reportPullOffset=useRef<((y:number)=>void)|null>(null);
  useLayoutEffect(()=>{previousPage.current=snapshot;},[snapshot]);
  const generation=useRef(0),loading=useRef(false),nextOffset=useRef(0),alive=useRef(true),actionPending=useRef(false),commentSequence=useRef(0),commentOperationKey=useRef('');
@@ -59,6 +61,8 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   const ticket=reset?++generation.current:generation.current;
   if(reset)explicitRefresh.current=manual;
   const previous=previousPage.current;
+  const discovery=filter==='all'&&category==='All'&&!sellerFilter;
+  const seed=discovery?(reset&&(manual||!retain)?newDiscoverySeed():discoverySession.current):undefined;
   const start=reset?0:nextOffset.current,target=retain?Math.max(20,nextOffset.current):20;
   const key=JSON.stringify([marketId,ownerId,filter,category,sellerFilter]);
   const current=()=>alive.current&&ticket===generation.current&&!controller.signal.aborted;
@@ -66,13 +70,13 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   if(reset){if(refresh){if(!silent)setRefreshing(true);}else setStatus('loading');}else {setPaging(true);setMore(false);}
   let firstCommitted=false;
   try{
-   let page=await readFavs(marketId,filter,category,sellerFilter,start,controller.signal);
+   let page=await readFavs(marketId,filter,category,sellerFilter,start,controller.signal,seed);
    let lastPageSize=page.posts.length;
    if(!current())return;
    if(reset&&retain&&lastPageSize===20){
     const offsets=Array.from({length:Math.max(0,Math.ceil(target/20)-1)},(_,i)=>(i+1)*20);
     for(let at=0;at<offsets.length&&lastPageSize===20;at+=3){
-     const extras=await Promise.all(offsets.slice(at,at+3).map(index=>readFavs(marketId,filter,category,sellerFilter,index,controller.signal)));
+     const extras=await Promise.all(offsets.slice(at,at+3).map(index=>readFavs(marketId,filter,category,sellerFilter,index,controller.signal,seed)));
      if(!current())return;
      for(const extra of extras){if(lastPageSize!==20)break;lastPageSize=extra.posts.length;page={...page,posts:unique([...page.posts,...extra.posts])};}
     }
@@ -81,6 +85,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    const head=await readFavsAssets(marketId,manual?page:first,ownerId,controller.signal);
    if(!current())return;
    if(!refresh){
+    if(reset&&seed)discoverySession.current=seed;
     nextOffset.current=start+first.posts.length;
     setSnapshot(previous=>reset?first:{...previous,posts:unique([...previous.posts,...first.posts])});
     setAssets(previous=>reset?head:{products:{...previous.products,...head.products},photos:{...previous.photos,...head.photos}});
@@ -91,15 +96,15 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    const tail=manual?emptyAssets:await readFavsAssets(marketId,rest,ownerId,controller.signal);
    if(!current())return;
    const data={products:{...head.products,...tail.products},photos:{...head.photos,...tail.photos}};
-   // Rotate only the unfiltered discovery feed using the newly read, market-authorized
-   // rows. Keep the raw server count for pagination; never shuffle a sorted filter.
-   const discovery=filter==='all'&&category==='All'&&!sellerFilter;
+   // A new seeded discovery snapshot comes from the server; only a short,
+   // silent refresh retains existing order, and explicit filters remain unchanged.
    const visible=(post:FavsPost)=>post.product_ids.some(id=>!!data.products[id]&&!!data.photos[id]?.some(photo=>!!photo.url));
    if(reset&&refresh&&discovery){
-    const ordered=manual?refreshedDiscoveryRows(page.posts,previous.posts,visible):retain?retainDiscoveryOrder(page.posts,previous.posts):page.posts;
+    const ordered=retain&&!manual?retainDiscoveryOrder(page.posts,previous.posts):page.posts;
     page={...page,posts:ordered};
    }
    if(manual&&page.posts.filter(visible)[0]?.id===previous.posts.filter(visible)[0]?.id)toast('You’re up to date.');
+   if(reset&&seed)discoverySession.current=seed;
    nextOffset.current=start+page.posts.length;
    setSnapshot(previous=>reset?page:{...previous,posts:unique([...previous.posts,...page.posts])});
    setAssets(previous=>reset?data:{products:{...previous.products,...data.products},photos:{...previous.photos,...data.photos}});
@@ -122,7 +127,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   return()=>{mounted=false;alive.current=false;generation.current++;readAbort.current?.abort();commentSequence.current++;subscription.remove();clearTimeout(noticeTimer.current);};
  },[]);
  useEffect(()=>{
-  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;explicitRefresh.current=false;setOverlay(null);setNotice('');setRefreshing(false);setPaging(false);if(!canRead){pageCache.current.clear();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}
+  if(!active||!canRead){generation.current++;readAbort.current?.abort();loading.current=false;explicitRefresh.current=false;setOverlay(null);setNotice('');setRefreshing(false);setPaging(false);if(!canRead){pageCache.current.clear();discoverySession.current=newDiscoverySeed();loadedFilter.current='';setSnapshot(emptyPage);setAssets(emptyAssets);setStatus('loading');}return;}
   onDepthChange(scroll.current.deep);
   const filterKey=JSON.stringify([marketId,ownerId,filter,category,sellerFilter]);
   const sameFilter=loadedFilter.current===filterKey;loadedFilter.current=filterKey;
@@ -136,6 +141,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   void load(true,retainCurrent,retainCurrent,retainCurrent);
   // Every filter/market/activity change invalidates in-flight responses.
  },[active,marketId,ownerId,offline,filter,category,sellerFilter,revision]);
+ useDiscoveryReturn(active&&canRead&&filter==='all'&&category==='All'&&!sellerFilter,()=>{if(!actionPending.current)void load(true,true,false,true);});
  useEffect(()=>{const subscription=AppState.addEventListener('change',state=>{if(state==='active'&&active&&canRead&&!loading.current&&!actionPending.current&&status==='ready')void load(true,true,true,true);});return()=>subscription.remove();},[active,canRead,marketId,ownerId,filter,category,sellerFilter,status]);
  useEffect(()=>{if(!active||!canRead||!snapshot.posts.some(post=>post.live_url))return;const timer=setInterval(()=>{if(!loading.current&&!actionPending.current)void load(true,true,true,true);},60000);return()=>clearInterval(timer);},[active,canRead,snapshot.posts,filter,category,sellerFilter]);
  const position=(y:number)=>{

@@ -25,6 +25,7 @@ import {readSearchFootprint,rememberSearchProduct,clearSearchFootprint} from '..
 import {QUICK_MENU_DOT_SIZES} from '../../../shared/quickMenu/FloatingQuickMenuButton';
 import {nearShoppingEnd} from '../../../lib/shoppingScroll';
 import {useSearchExposure} from './useSearchExposure';
+import {useDiscoveryReturn} from './useDiscoveryReturn';
 import type {LiveSearchReadCache} from '../../../lib/liveSearchReadCache';
 
 export type GuideMode='closed'|'preview'|'expanded';
@@ -99,6 +100,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const dataKey=JSON.stringify([owner,marketId,requestQuery,rpcMode,requestFilters,...(focus?[focus.at]:[])]);
   const cachedPage=owner&&!offline?readCache?.results.get(dataKey):undefined;
   const generalEnabled=!!marketId&&!offline&&(kind==='merchant'?!!onOpenGeneralShop:!!onOpenGeneral);
+  useDiscoveryReturn(generalEnabled&&tab==='browse'&&filters.sort==='relevance'&&panel==='results',()=>{readCache?.results.delete(dataKey);restoreOffset.current=0;scroll.current?.scrollTo({y:0,animated:false});setRevision(value=>value+1);});
   const serviceEnabled=!filtered&&!offline&&!!marketId&&!refinement&&(tab==='all'||tab==='products');
   useEffect(()=>{
     if(!generalEnabled||!marketId)return;

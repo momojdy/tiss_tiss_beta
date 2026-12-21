@@ -8,8 +8,9 @@ import {GeneralComparisonScreen,GeneralWatchScreen,GeneralSavedManage,GeneralHid
 import {readGeneralProductCards} from '../../../lib/generalCommerce';
 import {supabase} from '../../../lib/supabase';
 import {readSavedAddresses,savedAddressPresentation,type SavedAddress} from '../../../lib/savedAddresses';
-import {refreshedDiscoveryRows} from '../../../lib/discoveryRefreshOrder';
-import {beginGeneralCheckout,beginGeneralVoucherCheckout,quoteGeneralVouchers,type GeneralVoucherChoices,browseGeneralProducts,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,openGeneralShopThread,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
+import {freshDiscovery,discoveryPage} from '../../../lib/personalizedDiscovery';
+import {useDiscoveryReturn} from './useDiscoveryReturn';
+import {beginGeneralCheckout,beginGeneralVoucherCheckout,quoteGeneralVouchers,type GeneralVoucherChoices,changeGeneralCart,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,listGeneralOrders,quoteGeneralCart,readGeneralCart,openGeneralShopThread,type GeneralCartChange,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
 import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPending} from '../../../lib/generalPending';
 import type {CardPaymentProps} from './GeneralCardPayment';
 import {GeneralLiveTypographyContext} from '../../../shared/appearance/commerceStyles';
@@ -145,7 +146,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const c=colors(dark),[flags,setFlags]=useState<GeneralCatalogueState|null>(null),[products,setProducts]=useState<GeneralProduct[]>([]),[cart,setCart]=useState<GeneralCartItem[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0),[more,setMore]=useState(false);
  const [feedStatus,setFeedStatus]=useState<'loading'|'ready'|'error'>('loading');
  const [attempt,setAttempt]=useState(0);
- const feedGeneration=useRef(0);
+ const feedGeneration=useRef(0),feedOrder=useRef<{ids:string[];next:number}>({ids:[],next:0});
  const state=flags??(products.length||favsHost||footprintsHost?{catalogue_enabled:true,checkout_enabled:false,wallet_enabled:false,card_enabled:false}:null);
  const [routes,setRoutes]=useState<ShoppingRoute[]>([]);
  const [arrivals,setArrivals]=useState(false);
@@ -208,8 +209,8 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const storageKey=pendingGeneralKey('checkout',ownerId,marketId),[retryReady,setRetryReady]=useState(false);
  useEffect(()=>{active.current=true;const generation=++feedGeneration.current;let current=true;setFlags(null);setFeedStatus('loading');setProducts([]);setPage(0);setMore(false);setCart([]);setRoutes([]);setArrivals(false);setCardParent(null);setCardKey(null);operation.current=null;setRetryReady(false);
   readGeneralPending<PendingCheckout>(storageKey).then(saved=>{if(current){operation.current=saved;setRetryReady(true);}}).catch(()=>{if(current)setError('Checkout retry storage is unavailable. Payment is disabled.');});
-  if(!favsHost&&!footprintsHost)browseGeneralProducts(marketId).then(rows=>{
-   if(current&&feedGeneration.current===generation){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}
+  if(!favsHost&&!footprintsHost)freshDiscovery(marketId).then(result=>{
+   if(current&&feedGeneration.current===generation){feedOrder.current=result;setProducts(result.rows);setMore(result.more);setFeedStatus('ready');}
   }).catch(()=>{if(current&&feedGeneration.current===generation)setFeedStatus('error');});else setFeedStatus('ready');
   const initialCartRead=++cartRevision.current;
   void readGeneralCart(marketId).then(rows=>{if(current&&initialCartRead===cartRevision.current)setCart(rows);}).catch(()=>{});
@@ -230,8 +231,8 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   let current=true;const generation=++feedGeneration.current;
   if(!favsHost&&!footprintsHost){
    setFeedStatus('loading');setProducts([]);setPage(0);setMore(false);
-   void browseGeneralProducts(marketId).then(rows=>{
-    if(current&&active.current&&feedGeneration.current===generation){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}
+   void freshDiscovery(marketId).then(result=>{
+    if(current&&active.current&&feedGeneration.current===generation){feedOrder.current=result;setProducts(result.rows);setMore(result.more);setFeedStatus('ready');}
    }).catch(()=>{if(current&&active.current&&feedGeneration.current===generation)setFeedStatus('error');});
   }
   const revision=++cartRevision.current;
@@ -315,7 +316,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   else if(request.kind==='inquiry'){openDetails(request.product);if(request.action!=='product')prepare(request.product,request.selection?.mediaIndex??0,request.selection,undefined,false,request.action==='buy');}
   else if(products.length)openProduct(products[0],undefined,false);
   else void run(async()=>{
-   const items=await browseGeneralProducts(marketId);
+   const {rows:items}=await freshDiscovery(marketId);
    if(!active.current)return;
    if(items.length)openProduct(items[0],items,false);
    else Alert.alert(t('Showcase'),t('There are no products available in this market yet.'));
@@ -369,16 +370,17 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  useEffect(()=>{
   if(!favsHost||!hasOpenShowcase||products.length)return;
   let current=true;setFeedStatus('loading');
-  void browseGeneralProducts(marketId).then(rows=>{if(current&&active.current){setProducts(rows);setMore(rows.length===30);setFeedStatus('ready');}}).catch(()=>{if(current&&active.current)setFeedStatus('error');});
+  void freshDiscovery(marketId).then(result=>{if(current&&active.current){feedOrder.current=result;setProducts(result.rows);setMore(result.more);setFeedStatus('ready');}}).catch(()=>{if(current&&active.current)setFeedStatus('error');});
   return()=>{current=false;};
  },[favsHost,hasOpenShowcase,marketId,products.length]);
  const loadMoreProducts=()=>void run(async()=>{
-  const generation=feedGeneration.current,offset=(page+1)*30;
-  const next=await browseGeneralProducts(marketId,offset);
+  const generation=feedGeneration.current,order=feedOrder.current;
+  const next=await discoveryPage(marketId,order.ids,order.next);
   if(!active.current||feedGeneration.current!==generation)return;
-  setProducts(previous=>[...previous,...next.filter(product=>!previous.some(item=>item.id===product.id))]);
+  feedOrder.current={ids:order.ids,next:next.next};
+  setProducts(previous=>[...previous,...next.rows.filter(product=>!previous.some(item=>item.id===product.id))]);
   setPage(previous=>previous+1);
-  setMore(next.length===30);
+  setMore(next.more);
  });
  useEffect(()=>{
   if(!showFeed||!more||busy||error||arrivals||currentRoute)return;
@@ -393,9 +395,9 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
    const generation=feedGeneration.current;
    lock.current=true;setBusy(true);setError('');
    try{
-    const rows=await browseGeneralProducts(marketId);
+    const result=await freshDiscovery(marketId);
     if(!active.current||feedGeneration.current!==generation)return false;
-    setProducts(previous=>refreshedDiscoveryRows(rows,previous));setPage(0);setMore(rows.length===30);setFeedStatus('ready');return true;
+    feedOrder.current=result;setProducts(result.rows);setPage(0);setMore(result.more);setFeedStatus('ready');return true;
    }catch{
     if(active.current&&feedGeneration.current===generation){if(!products.length)setFeedStatus('error');else setError('Could not refresh products. Pull to retry.');}
     return false;
@@ -404,6 +406,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   feedRefresh.current=refresh;
   return()=>{current=false;if(feedRefresh.current===refresh)feedRefresh.current=null;};
  },[feedRefresh,showFeed,favsHost,footprintsHost,currentRoute,arrivals,busy,feedStatus,marketId,ownerId,products.length]);
+ useDiscoveryReturn(showFeed&&!favsHost&&!footprintsHost&&!currentRoute&&!arrivals,()=>{void feedRefresh?.current?.();});
  const showOrders=()=>{if(currentRoute?.kind!=='orders')push({kind:'orders'});void run(async()=>{setOrders(await listGeneralOrders(null,0));setOrderPage(0);});};
  const direct=currentRoute?.kind==='checkout'?currentRoute.direct:undefined;
  const directSku=direct?.product.skus.find(sku=>sku.id===direct.selection.options.sku);

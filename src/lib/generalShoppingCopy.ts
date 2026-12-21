@@ -690,6 +690,7 @@ const copy:Record<string,readonly [string,string,string,string]>={
   "All matches": ["Tous les résultats", "Tout rezilta", "Todas las coincidencias", "全部匹配"],
   "No matches for these filters": ["Aucun résultat pour ces filtres", "Pa gen rezilta pou filtè sa yo", "No hay coincidencias con estos filtros", "没有符合筛选条件的结果"],
   "Clear filters": ["Effacer les filtres", "Efase filtè yo", "Borrar filtros", "清除筛选"],
+  "No similar products from other sellers.": ["Aucun produit similaire chez les autres vendeurs.", "Pa gen pwodwi ki sanble nan lòt boutik.", "No hay productos similares de otros vendedores.", "其他卖家暂无相似商品。"],
   "No visually similar products found.": ["Aucun produit visuellement similaire trouvé.", "Nou pa jwenn pwodwi ki sanble ak foto a.", "No se encontraron productos visualmente similares.", "未找到相似商品。"],
   "Some catalogue photos are still being indexed.": ["Certaines photos du catalogue sont encore en cours d’indexation.", "Y ap toujou endekse kèk foto nan katalòg la.", "Algunas fotos del catálogo aún se están indexando.", "部分商品图片仍在建立索引。"],
   "Photo search unavailable. Try again.": ["La recherche par photo est indisponible. Réessayez.", "Rechèch pa foto pa disponib. Eseye ankò.", "La búsqueda por foto no está disponible. Inténtalo de nuevo.", "图片搜索暂不可用，请重试。"],

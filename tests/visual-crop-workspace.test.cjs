@@ -21,7 +21,7 @@ test('crop release actually reruns the server visual search and controls scroll 
  assert.match(sheet,/load\(selectedPhoto,gallery\?committedCrop:undefined\)/);
  assert.ok(sheet.indexOf('preview-gallery-similar-results')<sheet.indexOf('preview-screenshot-photo-'));
  assert.doesNotMatch(sheet,/catalogue indexing in progress|stickyHeaderIndices/);
- assert.match(read('src/screens/Main/home/GeneralProductPresentation.tsx'),/findGeneralPhoto\(marketId,await cropSearchPhoto\(fresh.url,crop\)\)/);
+ assert.match(read('src/screens/Main/home/GeneralProductPresentation.tsx'),/findGeneralPhoto\(marketId,await cropSearchPhoto\(fresh.url,crop\),product.id\)/);
  assert.match(read('src/lib/cropSearchPhoto.ts'),/\[\{crop\},\{resize\}\]/);
  assert.match(read('src/screens/Main/home/HomeSearchCapture.tsx'),/findGeneralPhoto\(marketId,jpeg\)/);
 });

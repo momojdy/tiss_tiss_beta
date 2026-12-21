@@ -80,7 +80,9 @@ const visualResultsToolbar=require('../docs/homepage/WTX_DEC21_VISUAL_RESULTS_TO
 function restoreChatNoticeReadSync(file,source){
  return reverseEdits(file,source,chatNoticeReadSync.files[file],'Owner-authorized chat notice read sync');
 }
+const personalizedDiscovery=require('../docs/homepage/WTX_DEC21_PERSONALIZED_DISCOVERY.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,personalizedDiscovery.files[file],'Owner-authorized personalized discovery');
  source=reverseEdits(file,source,visualResultsToolbar.files[file],'Owner-authorized visual result toolbar');
  source=restoreChatNoticeReadSync(file,source);
  source=reverseEdits(file,source,visualQuotaFootprint.files[file],'Owner-authorized visual quota and footprint');

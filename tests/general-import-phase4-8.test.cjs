@@ -162,7 +162,7 @@ test('General buyer actions reuse the preview shell while checkout stays paused'
 test('General cover batches and shop messages reuse scoped live contracts',()=>{
  const host=read('src/screens/Main/home/GeneralShopping.tsx');
  const edge=read('supabase/functions/wantiss-general-media/index.ts');
- assert.match(host,/browseGeneralProducts\(marketId\)\.then/);
+ assert.match(host,/freshDiscovery\(marketId\)\.then/);
  assert.match(host,/feedStatus==='loading'\?<GeneralFeedLoading/);
  assert.match(edge,/input.action==='buyer_covers'[\s\S]*?p_actor:user.id[\s\S]*?createSignedUrls/);
  const file=require('node:fs').readdirSync(require('node:path').join(__dirname,'../supabase/migrations')).find(name=>name.endsWith('_wantiss_general_shop_conversations_and_covers.sql'));
