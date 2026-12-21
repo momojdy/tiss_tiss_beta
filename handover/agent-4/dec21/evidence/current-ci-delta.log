@@ -1,0 +1,8 @@
+Consumer c3977094b0eb41a6acf49ac1d33d3555187dae57
+Expo validation 50780512323 failed in the Goodies regression command.
+Failing test 7: host central mode setter invalidates every path and test build blocks workspace until current acknowledgement.
+Financial concurrency and Edge Functions succeeded. The later local API job was skipped.
+TypeScript and Expo build checks 50780512188 failed in the protected Main Home source tests.
+Failing assertions 240, 241 and 242 compare src/screens/Main/home/HomeSearchResults.tsx against the approved Android/Browse/pull reconciliation.
+Purchase design guard 50780512248 succeeded.
+Independent clean isolated install, TypeScript and Expo web export succeeded on this source. The two failing hosted gates stay open.

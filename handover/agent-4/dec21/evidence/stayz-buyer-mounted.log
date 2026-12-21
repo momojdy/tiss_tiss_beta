@@ -1,0 +1,3 @@
+PASS: Buyer renderer shows three published fixture records, opens the exact listing ID, excludes a synthetic date conflict and reaches withdrawn inventory empty state.
+
+Exit code: 0

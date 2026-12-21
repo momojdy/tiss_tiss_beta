@@ -1,0 +1,182 @@
+{
+  "targets": {
+    "consumer": "c7e72554b250be7ad1a963857cb4763873eb276c",
+    "admin": "94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2"
+  },
+  "selectedId": "WTX-QA-WP19-BUILDER-available",
+  "layers": [
+    {
+      "layer": "component-and-transport",
+      "outcomes": {
+        "passed": 1,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 1,
+        "differentRevisionPasses": 0,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0
+      },
+      "screensWithCurrentEvidence": [
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "statesWithCurrentEvidence": [
+        "WTX-QA-WP19-BUILDER-available"
+      ],
+      "interactionTemplatesWithCurrentEvidence": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-ea4b68b551f9"
+      ],
+      "controlTemplatesWithCurrentEvidence": [
+        "WTX-GOODIES-C-781e01b323f3"
+      ],
+      "exercisedInstances": [
+        [
+          "WTX-GOODIES-C-781e01b323f3",
+          "G-BYO-01",
+          "WTX-QA-WP19-BUILDER-available"
+        ],
+        [
+          "WTX-GOODIES-C-781e01b323f3",
+          "G-BYO-02",
+          "WTX-QA-WP19-BUILDER-available"
+        ],
+        [
+          "WTX-GOODIES-C-781e01b323f3",
+          "G-BYO-03",
+          "WTX-QA-WP19-BUILDER-available"
+        ]
+      ],
+      "testedPillars": {
+        "buyer": 1,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "variant": "available",
+          "catalogued": 3,
+          "readBack": 3,
+          "recordIds": [
+            "G-BYO-01",
+            "G-BYO-02",
+            "G-BYO-03"
+          ],
+          "threeRecordsVerified": true
+        },
+        {
+          "fixtureId": "goodies-builder-disabled",
+          "variant": "disabled",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-builder-size-unavailable",
+          "variant": "size unavailable",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-builder-ingredient-unavailable",
+          "variant": "ingredient unavailable",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "stayz-published",
+          "variant": "published",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "stayz-in_review",
+          "variant": "in_review",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "stayz-paused",
+          "variant": "paused",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Goodies Builder available",
+      "layer": "component-and-transport",
+      "status": "passed",
+      "revisions": {
+        "consumer": "c7e72554b250be7ad1a963857cb4763873eb276c"
+      },
+      "evidence": "../evidence/goodies-builders.log",
+      "evidenceSha256": "96e71c96ebd3da17562781b105f5d30c680aafbc61483f81e073d810ba5e4bc5",
+      "screenIds": [
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-ea4b68b551f9"
+      ],
+      "stateIds": [
+        "WTX-QA-WP19-BUILDER-available"
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-01",
+          "stateId": "WTX-QA-WP19-BUILDER-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-02",
+          "stateId": "WTX-QA-WP19-BUILDER-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-03",
+          "stateId": "WTX-QA-WP19-BUILDER-available"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-01"
+        },
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-02"
+        },
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-03"
+        }
+      ],
+      "comparison": "current",
+      "integrity": "verified"
+    }
+  ]
+}

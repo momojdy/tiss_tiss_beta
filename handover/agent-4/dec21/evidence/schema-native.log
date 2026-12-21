@@ -1,0 +1,12 @@
+PASS: schema-only restore matches 18 sections with zero rows; comparator rejects grant and policy drift.
+✔ Socket-only schema restore preserves effective permissions and detects drift (2272.187307ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2475.269844
+
+Exit code: 0

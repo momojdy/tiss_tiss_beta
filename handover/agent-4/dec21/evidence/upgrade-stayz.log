@@ -1,0 +1,12 @@
+PASS: Nine Stayz IDs reconcile across four roles. Buyers see only released, published listings and closing the fixture gate withdraws them.
+✔ Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL (1948.583934ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1964.632431
+
+Exit code: 0

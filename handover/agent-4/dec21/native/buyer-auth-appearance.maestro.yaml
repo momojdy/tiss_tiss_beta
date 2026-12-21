@@ -1,0 +1,33 @@
+# Prepared for an isolated Wantiss development build running the verified test bundle.
+# The device must start signed out, in English, with the isolated auth fixture active.
+appId: com.wantiss.app.development
+---
+- extendedWaitUntil:
+    visible: "Forgot password?"
+    timeout: 30000
+- tapOn: "Email"
+- inputText: "buyer@example.test"
+- tapOn: "Password"
+- inputText: ${FIXTURE_PASSWORD}
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible:
+      id: "home-dock-me"
+    timeout: 30000
+- swipe:
+    direction: UP
+    duration: 450
+- tapOn:
+    id: "home-dock-me"
+- tapOn: "Settings"
+- tapOn:
+    id: "main-appearance-open"
+- tapOn:
+    id: "main-appearance-dark"
+- tapOn:
+    id: "main-appearance-save"
+- assertVisible: "Appearance, Dark"
+- tapOn: "Language"
+- assertVisible: "English"
+- assertVisible: "Français"

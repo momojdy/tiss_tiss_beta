@@ -2,6 +2,10 @@
 
 December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's verification scope in WP-05, WP-35 and WP-36. [Exact source revisions](BASE_REVISIONS.txt) · [Run receipts and remaining CI failures](VERIFICATION_DEC17.md) · [Commands](REPRODUCE.md)
 
+## December 21 acceptance checkpoint
+
+The current packet includes 14 Goodies Builder checks, 18 scheduling/shared-cart/recovery checks, a mounted Stayz Buyer test tied to the existing nine-ID catalogue, and independent merchant, Wallet, inbox, General and schema verification. Native execution is still blocked by the device and simulator prerequisites. Agent 2 retains the shared CI and application reservations. [Reproduction and exact evidence](dec21/README.md) · [Acceptance report](dec21/evidence/stable-id-report.json)
+
 ## Next QA checkpoint
 
 Agent 4 independently verified Agent 3’s one-line Skin Archive repair on Consumer `5d3acf4`. The failing revision reproduced with exit 2. The candidate passed TypeScript, Expo web export, Home 289/289, Goodies 338/338 and cross-role 47/47. Refreshed Admin passed. Agent 2 retains source integration. The complete current 81-case API replay awaits sufficient Docker capacity or the post-integration Actions job. [Current receipts](NEXT_CHECKPOINT.md)

@@ -1,0 +1,16 @@
+▶ General importer SQL exercises activation and private jobs without persistent rows
+  ✔ verify_general_import_phase2.sql (128.628096ms)
+  ✔ verify_general_import_roles.sql (5.29431ms)
+  ✔ verify_import_jobs.sql (226.234086ms)
+  ✔ verify_import_job_roles.sql (7.395726ms)
+✔ General importer SQL exercises activation and private jobs without persistent rows (2235.412057ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2403.614397
+
+Exit code: 0

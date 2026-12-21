@@ -46,6 +46,13 @@
       "source": "manifests/stayz-publication-fixtures.json",
       "readback": "Three published, three in review and three paused listings retain matching IDs across tracked Buyer, Business Space and Admin RPCs and the database. Only eligible published rows appear to the Buyer.",
       "cleanup": "Remove the disposable socket-only PostgreSQL cluster. Retain the test catalogue and existing fixtures."
+    },
+    {
+      "fixture": "Goodies Build Your Own availability catalogue",
+      "class": "synthetic component and client transport fixtures",
+      "source": "dec21/manifests/goodies-builder-fixtures.json",
+      "readback": "Twelve stable merchant and product fixture keys across enabled, disabled, size unavailable and ingredient unavailable variants.",
+      "cleanup": "The harness discards in-memory state after each run. Preserve the accepted operational fulfilment fixtures and all release placeholders."
     }
   ]
 }

@@ -1,0 +1,11 @@
+✔ Agent 1 canonical Wallet pagination and rollback on socket-only PostgreSQL (1598.555722ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1798.347148
+
+Exit code: 0

@@ -1,0 +1,25 @@
+▶ Goodies Builder enforces current merchant, size, ingredient and price state across twelve records
+  ✔ G-BYO-01 available pizza (3.97561ms)
+  ✔ G-BYO-02 available burger (0.906705ms)
+  ✔ G-BYO-03 available custom (0.731784ms)
+  ✔ G-BYO-04 disabled pizza (0.418868ms)
+  ✔ G-BYO-05 disabled burger (0.221138ms)
+  ✔ G-BYO-06 disabled custom (0.192156ms)
+  ✔ G-BYO-07 size unavailable pizza (0.96655ms)
+  ✔ G-BYO-08 size unavailable burger (0.523355ms)
+  ✔ G-BYO-09 size unavailable custom (0.496092ms)
+  ✔ G-BYO-10 ingredient unavailable pizza (0.574486ms)
+  ✔ G-BYO-11 ingredient unavailable burger (0.376742ms)
+  ✔ G-BYO-12 ingredient unavailable custom (0.735985ms)
+✔ Goodies Builder enforces current merchant, size, ingredient and price state across twelve records (40.923785ms)
+✔ Goodies Builder clears stale configurations on failure and drops an old account reply (38.809885ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1656.814557
+
+Exit code: 0

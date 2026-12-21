@@ -1,0 +1,14 @@
+[
+  {"id":"G-BYO-01","kind":"pizza","shop":"Harbor Oven","product":"Roasted vegetable pizza","option":"Basil","variant":"available","price":12.5},
+  {"id":"G-BYO-02","kind":"burger","shop":"Market Grill","product":"Black bean burger","option":"Pickled onions","variant":"available","price":9},
+  {"id":"G-BYO-03","kind":"custom","shop":"Garden Kitchen","product":"Citrus rice bowl","option":"Avocado","variant":"available","price":11},
+  {"id":"G-BYO-04","kind":"pizza","shop":"North Oven","product":"Garden flatbread","option":"Tomatoes","variant":"disabled","price":13},
+  {"id":"G-BYO-05","kind":"burger","shop":"West Grill","product":"Grilled mushroom burger","option":"Cabbage slaw","variant":"disabled","price":10.25},
+  {"id":"G-BYO-06","kind":"custom","shop":"Terrace Kitchen","product":"Roasted squash bowl","option":"Cucumber","variant":"disabled","price":11.5},
+  {"id":"G-BYO-07","kind":"pizza","shop":"Canal Oven","product":"Mushroom pizza","option":"Thyme","variant":"size unavailable","price":14},
+  {"id":"G-BYO-08","kind":"burger","shop":"Bridge Grill","product":"Chicken sandwich","option":"Red peppers","variant":"size unavailable","price":8.75},
+  {"id":"G-BYO-09","kind":"custom","shop":"Courtyard Kitchen","product":"Warm grain bowl","option":"Lemon dressing","variant":"size unavailable","price":12},
+  {"id":"G-BYO-10","kind":"pizza","shop":"Pine Oven","product":"Olive pizza","option":"Arugula","variant":"ingredient unavailable","price":13.5},
+  {"id":"G-BYO-11","kind":"burger","shop":"Marina Grill","product":"Veggie burger","option":"Swiss cheese","variant":"ingredient unavailable","price":9.5},
+  {"id":"G-BYO-12","kind":"custom","shop":"Orchard Kitchen","product":"Tofu salad bowl","option":"Warmed chickpeas","variant":"ingredient unavailable","price":11.75}
+]

@@ -1,0 +1,14 @@
+Consumer c3977094b0eb41a6acf49ac1d33d3555187dae57. Staged Agent 1 cursor, quote lock and Finance candidate.
+PASS: five currencies at the published rate, expiry after lock wait, USD cents, card and Wallet races, verified capture, refunds and rollback.
+✔ approved quotes stay exact across Wallet debit, card capture, retries and uncredited refunds (1152.964667ms)
+PASS: scoped Finance access, open exception states, stable pagination, provider privacy, revoked grant and non-destructive rollback.
+✔ Wallet finance reviewers see only authorized unresolved card exceptions with stable pagination (917.971343ms)
+✔ Wallet paging binds the account, filter and lossless cursor to its next request (2.328368ms)
+✔ A missing cursor routine falls back once to the real legacy offset endpoint (0.75913ms)
+✔ Permission and mid-list routine errors never switch to the legacy endpoint (0.721518ms)
+✔ A changing account prevents both delayed results and a legacy fallback from exposing a previous page (7.782302ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+Node assertions completed successfully before the Docker HTTP harness. Docker vfs could not create the container layer.
+Full staged runner exit code: 125

@@ -1,0 +1,19 @@
+✔ buyer requests distinguish undated Home, search and exact listing resolution (18.980783ms)
+✔ buyer rejects cross-market, stale and substituted listing authority (3.170184ms)
+✔ the property checks the selected booking mode and dates through the existing Stayz availability RPC (2.246377ms)
+✔ verified Stayz entries can use Home For You while the Goodies source is closed (25.756869ms)
+✔ measured Stayz covers and source USD base rates decode without an availability claim (3.696549ms)
+✔ the Stayz feature page reads merchant status through the scoped RPC and renders the real listing (12.689498ms)
+✔ previous Stayz rows cannot render under another user or business (4.582907ms)
+✔ Stayz suppresses old rows and false empty states until the current workspace revision has a result (19.376062ms)
+✔ the real wizard writes drafts and review submissions to the same Stayz record (195.362775ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1107.072973
+
+Exit code: 0

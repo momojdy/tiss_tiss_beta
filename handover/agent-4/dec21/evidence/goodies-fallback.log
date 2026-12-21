@@ -1,0 +1,28 @@
+✔ returning Goodies host resumes only their open group from RLS-scoped server state (69.713066ms)
+✔ group recovery never searches private groups under another account (0.940648ms)
+✔ hosted recovery ignores absent groups and rejects stale or malformed responses (0.913825ms)
+✔ host screen only starts server recovery when no invite or selected group is present (1.842858ms)
+✔ server-aligned merchant admission accepts valid evening and rejects pre-opening slots (88.337032ms)
+✔ overnight previous-day window respects the server minimum clock and closing boundary (19.073099ms)
+✔ normal hours, closed and absent windows cannot invent merchant slots (27.504752ms)
+✔ continuous 24-hour store windows respect the server open-equals-close convention (3.322898ms)
+✔ multi-store schedule is valid only when every merchant accepts the selected local instant (55.390228ms)
+✔ Shared Bill money calculations use integer cents and reject malformed or over-precise input (408.210557ms)
+✔ simultaneous callbacks with one confirmation submit one payment request (183.076305ms)
+✔ a lost payment response survives a fresh application runtime and recovers without another debit (397.564223ms)
+✔ a request lost before reaching the server retries the original stored key after restart (167.079071ms)
+✔ changing the amount cannot discard an unresolved financial intent (121.874839ms)
+✔ storage failure after payment confirmation preserves a recoverable key (192.730543ms)
+✔ account changes before dispatch cannot charge another account or expose its stored intent (123.88953ms)
+✔ creator reservation recovery finds an existing request after restart and sends no second creation (170.502211ms)
+✔ malformed receipts and server details never become success or a public database error (345.967599ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3054.21224
+
+Exit code: 0

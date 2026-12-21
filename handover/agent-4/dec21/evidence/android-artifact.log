@@ -1,0 +1,7 @@
+GitHub build-only run 50778544985.
+Consumer 934f9731271fd1444efebd953a750b730a4e3ad0.
+ARM64 development compilation, APK signature verification and artifact upload concluded success.
+APK verified with APK Signature Scheme v2 in the hosted job. The build artifact was available in GitHub metadata.
+The separately observed successful Android OTA at 8d9d140d6a6c14c66d6921d5ac008c7b5b14b3fb is distribution evidence.
+This executor has no ADB device, no KVM acceleration and no compatible Xcode simulator tooling.
+Installed app cases executed: 0.
