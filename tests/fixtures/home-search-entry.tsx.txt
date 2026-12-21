@@ -12,7 +12,9 @@ import {HomePhotoCamera} from './src/screens/Main/home/HomePhotoCamera';
 import {HomeVisualSearchView} from './src/screens/Main/home/HomeVisualSearchView';
 import {PreviewScreenshotSearchSheet} from './src/screens/Main/home/discovery/PreviewScreenshotSearchSheet';
 import {PREVIEW_PRODUCTS} from './src/screens/Main/home/discovery/previewCatalog';
-import type {VisualCrop} from './src/lib/visualCrop';
+import {FULL_VISUAL_CROP,type VisualCrop} from './src/lib/visualCrop';
+import {appearanceStore} from './src/shared/appearance/useAppearance';
+import {useEffect} from 'react';
 import MeQuickLinksRow from './src/components/me/MeQuickLinksRow';
 import MeOrdersCard from './src/components/me/MeOrdersCard';
 import {DEFAULT_VISUAL_FILTERS} from './src/lib/homeVisualSearchModel';
@@ -69,15 +71,17 @@ function VisualFixture({stage}:{stage:string}){
  const [state,setState]=useState(stage);
  const [selected,setSelected]=useState(photosByProduct[1].uri);
  const [action,setAction]=useState('');
+ const [crop,setCrop]=useState<VisualCrop>(FULL_VISUAL_CROP);
  const choose=(asset:{uri:string})=>{setSelected(asset.uri);setState('scan');setTimeout(()=>setState('results'),1600);};
  return <View style={{flex:1}}>
   {state==='camera'?<HomePhotoCamera enabled offline={false} onClose={()=>setState('results')} onSelected={choose}/>:
-  <HomeVisualSearchView dark={false} marketId="fixture-market" ownerId="fixture-owner" offline={false} busy={state==='scan'} photo={selected} failed={false}
-   visual={state==='scan'?undefined:{products:products.filter(p=>p.category==='Fashion').map((p,i)=>({...p,delivered_units:12-i})),indexPending:false}} filters={filters} onFilters={setFilters} onClose={()=>setAction('closed')} onTake={()=>setState('camera')} onChoose={()=>setState('camera')} onRetry={()=>setState('results')} onOffset={()=>{}} onProduct={p=>setAction('product:'+p.id)} onShop={p=>setAction('shop:'+p.business_id)}/>}
+  <HomeVisualSearchView dark={stage==='results-dark'} marketId="fixture-market" ownerId="fixture-owner" offline={false} busy={state==='scan'} photo={selected} failed={false}
+   visual={state==='scan'?undefined:{products:products.filter(p=>p.category==='Fashion').map((p,i)=>({...p,delivered_units:12-i})),indexPending:false}} filters={filters} onFilters={setFilters} onClose={()=>setAction('closed')} onTake={()=>setState('camera')} onChoose={()=>setState('camera')} onRetry={()=>setState('results')} crop={crop} onCropChange={setCrop} onCropCommit={value=>{setCrop(value);setAction(JSON.stringify(value));}} onOffset={()=>{}} onProduct={p=>setAction('product:'+p.id)} onShop={p=>setAction('shop:'+p.business_id)}/>}
   <Text style={{position:'absolute',top:0,left:0,fontSize:1,opacity:.01}} testID="fixture-visual-action">{action}</Text>
  </View>;
 }
-function SimilarFixture(){
+function SimilarFixture({dark=false}:{dark?:boolean}){
+ useEffect(()=>{void appearanceStore.setMain(dark?'dark':'light');},[dark]);
  const [action,setAction]=useState(''),[closed,setClosed]=useState(false);
  const photos=photosByProduct.map(image=>({uri:image.uri,width:image.width??800,height:image.height??800}));
  const source={...PREVIEW_PRODUCTS[0],id:'fixture-source',title:'Cotton graphic shirt',sellerName:'Studio',sellerId:'fixture-source-shop',price:18.17,currency:'USD' as const,category:'Fashion',sourceLabel:'Fashion',images:photos};
@@ -86,4 +90,4 @@ function SimilarFixture(){
  return <View style={{flex:1,backgroundColor:'#151016'}}>{!closed?<PreviewScreenshotSearchSheet origin="gallery" product={source} initialPhotoIndex={1} onClose={()=>setClosed(true)} onProduct={id=>setAction(id)} onShop={id=>setAction('shop:'+id)} catalogue={{load,cover:(id,style)=><Image source={photos[1]} resizeMode="cover" style={style}/>,onProduct:id=>setAction(id)}}/>:null}<Text testID="fixture-crop-action" style={{position:'absolute',top:0,left:0,opacity:.01,fontSize:1}}>{action}</Text></View>;
 }
 const stage=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('visual'):null;
-registerRootComponent(()=> <SafeAreaProvider>{stage==='similar'?<SimilarFixture/>:stage==='me-icons'?<View style={{flex:1,backgroundColor:'#FBE8EF',paddingTop:90}} testID="me-icons-fixture"><MeQuickLinksRow/><MeOrdersCard/></View>:stage?<VisualFixture stage={stage}/>:<Fixture/>}</SafeAreaProvider>);
+registerRootComponent(()=> <SafeAreaProvider>{stage?.startsWith('similar')?<SimilarFixture dark={stage==='similar-dark'}/>:stage==='me-icons'?<View style={{flex:1,backgroundColor:'#FBE8EF',paddingTop:90}} testID="me-icons-fixture"><MeQuickLinksRow/><MeOrdersCard/></View>:stage?<VisualFixture stage={stage}/>:<Fixture/>}</SafeAreaProvider>);

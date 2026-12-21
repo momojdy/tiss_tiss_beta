@@ -33,13 +33,13 @@ import { GatherzActivityProvider } from './GatherzActivityContext';
 import { GatherzCheckoutProvider } from './GatherzCheckoutContext';
 import { GatherzReviewScreen, GatherzPaymentScreen, GatherzPaymentFailedScreen, GatherzConfirmationScreen } from '../../screens/Gatherz/GatherzCheckoutSteps';
 import { GatherzFavoritesScreen, GatherzMomentsScreen, GatherzCirclesScreen, GatherzCircleDetailScreen } from '../../screens/Gatherz/GatherzCommunityScreens';
-export interface GatherzEntryProps { repository?: GatherzRepository; initialTheme?: 'light' | 'dark'; initialRoute?: 'home' | 'favorites'; onExit?: () => void; onWalletPress?: () => void; onBusinessSpacePress?: () => void; onRecentActivityPress?: () => void; onMainHomePress?: () => void; onMessagesPress?: () => void; onNotificationsPress?: () => void; unreadNotifications?: number; unreadMessages?: number }
+export interface GatherzEntryProps { repository?: GatherzRepository; initialTheme?: 'light' | 'dark'; initialRoute?: 'home' | 'favorites'; initialEventId?:string; onExit?: () => void; onWalletPress?: () => void; onBusinessSpacePress?: () => void; onRecentActivityPress?: () => void; onMainHomePress?: () => void; onMessagesPress?: () => void; onNotificationsPress?: () => void; unreadNotifications?: number; unreadMessages?: number }
 /** Mounts like Prezo/Goodies: it owns its internal stack and calls onExit when Back is pressed on the first screen. */
-export default function GatherzStandaloneEntry({ repository, initialTheme = 'light', initialRoute = 'home', onExit, onWalletPress, onBusinessSpacePress, onRecentActivityPress, onMainHomePress, onMessagesPress, onNotificationsPress, unreadNotifications = 0, unreadMessages = 0 }: GatherzEntryProps) {
+export default function GatherzStandaloneEntry({ repository, initialTheme = 'light', initialRoute = 'home', initialEventId, onExit, onWalletPress, onBusinessSpacePress, onRecentActivityPress, onMainHomePress, onMessagesPress, onNotificationsPress, unreadNotifications = 0, unreadMessages = 0 }: GatherzEntryProps) {
   const [demoAccount, setDemoAccount] = useState('Alex');
   const demoRepositories = useMemo(() => Object.fromEntries(['Alex', 'Jamie', 'Sam', 'Staff', 'Host'].map(name => [name, createDemoRepository()])), []);
   const repo = repository ?? demoRepositories[demoAccount];
-  const [stack, dispatch] = useReducer(navReducer, [{ route: initialRoute }]);
+  const [stack, dispatch] = useReducer(navReducer, initialEventId?[{route:'event',params:{id:initialEventId}}]:[{ route: initialRoute }]);
   const [ticketSection, setTicketSection] = useState<TicketSection>('up');
   const {dark,toggle:toggleTheme}=useFeatureAppearance('gatherz',initialTheme);
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);

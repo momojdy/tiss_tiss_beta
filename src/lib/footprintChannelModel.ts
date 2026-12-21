@@ -26,7 +26,7 @@ export function mergeDirectoryRecents(rows:Footprint[],raw:string|null):Footprin
  }
  return [...rows,...imported];
 }
-export type FootprintReturn={scope:string;feature:FootprintFeature;stage:'feature'|'resume'};
+export type FootprintReturn={scope:string;feature:FootprintFeature;stage:'feature'|'resume';itemId?:string};
 export function shouldReturnToFootprints(token:FootprintReturn|null,scope:string|null,feature:FootprintFeature){
  return !!scope&&token?.scope===scope&&token.feature===feature&&token.stage==='feature';
 }

@@ -3,32 +3,42 @@
   "files": {
     "src/lib/searchFootprint.ts": {
       "before": "8abe6d943a53aafa4ae2b8d63dca7c23f9333a54",
-      "after": "4883c34781bd61ca76a3e056037fae01ae187dbd",
+      "after": "c5c386ff440ae0c5e7fbb7ff923fb0df89660ba6",
       "reverseEdits": [
         [
-          2276,
+          218,
+          82,
+          ""
+        ],
+        [
+          2358,
           111,
           "async function sync(owner:string,market:string,j:Journal):Promise<Journal>{\n"
         ],
         [
-          2779,
+          2861,
           34,
           ""
         ],
         [
-          2902,
+          2984,
           34,
           " return j;\n"
         ],
         [
-          2938,
+          3020,
           104,
           ""
         ],
         [
-          3437,
+          3519,
           355,
           "export function readFootprints(owner:string,market:string){return serialize(async()=>{const j=await read(owner,market);return (await sync(owner,market,j)).rows;});}\n"
+        ],
+        [
+          5760,
+          809,
+          ""
         ]
       ]
     },
@@ -45,58 +55,63 @@
     },
     "src/screens/Main/mainHomeScreen.tsx": {
       "before": "f6191ec7557040e8718e11990cc43e5eac751bb7",
-      "after": "5c243f3dba5ec4d1d37dbc9feaf8352a85af6b00",
+      "after": "a8bd14f7f71cb71d851d4e9edd76fdc653896721",
       "reverseEdits": [
         [
-          17893,
+          5475,
+          1694,
+          "export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,addressBookOwner,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,onDirectoryAction,onFootprintsFeatureLaunch,resumeFootprints,onFootprintsResumed,generalLink,onGeneralLinkHandled,}:{generalLink?:GeneralLink;onGeneralLinkHandled?:()=>void;renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;addressBookOwner?:string|null;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void;onDirectoryAction?:(action:FavsDirectoryAction)=>void;onFootprintsFeatureLaunch?:(feature:FootprintFeature)=>void;resumeFootprints?:boolean;onFootprintsResumed?:()=>void}){const network=useNetInfo();const {dark}=useMainAppearance();\n"
+        ],
+        [
+          17908,
           113,
           "    if(!offline&&addressBookOwner&&marketId){setMeFootprintScope(searchScope);openGeneral({kind:'footprints',initialTab:'channels'});}\n"
+        ],
+        [
+          44070,
+          465,
+          "      showFeed={false} footprintsHost featureChannels={{scope:directoryIdentity,offline,available:directoryAvailable.filter(isFootprintFeature),onLaunch:feature=>{const open=directoryCallbacks[feature];if(!open)return;onFootprintsFeatureLaunch?.(feature);recordDirectoryLaunch(feature);open();}}} feedPager={generalFeedPager} onSearch={record} searchHistory={history}\n"
         ]
       ]
     },
     "src/screens/Main/home/HomeSearchCapture.tsx": {
       "before": "01293ae91128654258ed377406cc4c0edd8bad35",
-      "after": "79dead87b6acfd2d16c1ac63a6031e872a49f1c4",
+      "after": "b3ba586c0eb3438e7771796e21bf9c48835891a8",
       "reverseEdits": [
         [
           0,
-          189,
+          136,
           ""
         ],
         [
-          1668,
+          1615,
           234,
           "export type PhotoSearchResume={photo:string;visual?:GeneralVisualResults;found?:{page:HomeSearchPage;deadline:number};filters:VisualFilters;offset:number;sourceAsset?:ImagePicker.ImagePickerAsset;sourceJpeg?:string};\n"
         ],
         [
-          3630,
-          236,
+          3577,
+          246,
           ""
         ],
         [
-          6611,
-          165,
+          6568,
+          170,
           "    setPhoto(uri);setSourceAsset(asset);setSourceJpeg(undefined);\n"
         ],
         [
-          10198,
-          748,
+          10160,
+          797,
           "  const retry=()=>void run(async()=>{\n"
         ],
         [
-          11245,
+          11256,
           229,
           "  });\n  const resume=():PhotoSearchResume|undefined=>photo?{photo,visual,found:found&&performance.now()<found.deadline?found:undefined,filters,offset:offset.current,sourceAsset,sourceJpeg}:undefined;\n"
         ],
         [
-          12446,
-          119,
+          12457,
+          216,
           "    onTake={()=>setCameraOpen(true)} onChoose={()=>setCameraOpen(true)} onRetry={retry}\n"
-        ],
-        [
-          12763,
-          1738,
-          "  if(mode==='photo'){const content=cameraOpen?cameraBody:photoBody;return embedded?content:<Modal visible animationType=\"slide\" onRequestClose={onClose}>{content}</Modal>;}\n"
         ]
       ]
     },
@@ -148,401 +163,501 @@
     },
     "src/screens/Main/home/GeneralFootprints.tsx": {
       "before": "71c04807dfd100692a86f5fe355338a36b1edc51",
-      "after": "72e32b583f4f4cb99f71a22ee720d59e25e7dba3",
+      "after": "a97f833f31ab8d0bab7c3c7d18ee4dc875dc8b1d",
       "reverseEdits": [
         [
-          523,
-          75,
-          "import React,{useCallback,useEffect,useMemo,useRef,useLayoutEffect,useState} from 'react';\n"
+          328,
+          206,
+          "import {useShoppingGuideCopy} from './HomeShoppingGuide';\nimport {guideShareText} from '../../../lib/shoppingGuideContent';\nimport {rememberArticleFootprint} from '../../../lib/searchFootprint';\nimport React,{useCallback,useEffect,useMemo,useRef,useLayoutEffect,useState} from 'react';\n"
         ],
         [
-          885,
+          821,
           110,
           "import {readFootprints,readChannelFootprints,removeFootprints,rememberLiveFootprint} from '../../../lib/searchFootprint';\n"
         ],
         [
-          1064,
+          1000,
           108,
           "import {FOOTPRINT_KINDS,footprintDay,groupFootprints,type Footprint,type FootprintKind} from '../../../lib/footprintModel';\n"
         ],
         [
-          1730,
+          1666,
           74,
           "import {featureLabel,directorySections,directoryCopy} from '../../../lib/homeDirectoryModel';\nimport {footprintFeature,type FootprintFeature} from '../../../lib/footprintChannelModel';\nimport {useHomeDirectoryRegistry} from '../../../lib/useHomeDirectoryRegistry';\nimport {useHomeFeatureEntry} from '../../../lib/useHomeFeatureEntry';\nimport {useGoodiesShortcut} from '../../../lib/useGoodiesShortcut';\nimport {shortcutByLabel} from '../../../lib/homeFeatureShortcuts';\nimport {HomeCategoryIcon} from '../../../lib/HomeCategoryIcon';\nimport {CATEGORY_BRANDS} from '../../../lib/homeCarouselContract';\nimport {homeCategorySlug} from '../../../lib/wantissHomeContent';\nimport {useHome} from './HomeContentContext';\n"
         ],
         [
-          1881,
+          1817,
           0,
           "type Channel='categories'|'favShops'|'saved';\n"
         ],
         [
-          1950,
-          49,
-          "type Row={key:string;day?:string;heading?:boolean;items:Entry[]};\n"
+          1886,
+          985,
+          "type Row={key:string;day?:string;heading?:boolean;items:Entry[]};\nexport type FootprintFeatureChannels={scope:string;offline:boolean;available:readonly FootprintFeature[];onLaunch:(feature:FootprintFeature)=>void};\ntype Props={initialTab?:'channels';featureChannels?:FootprintFeatureChannels;ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onChannel:(channel:Channel)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void};\nconst channelNames:Record<Channel,string>={categories:'Categories',favShops:'Followed shops',saved:'Saved products'};\nconst tabNames={en:['Products','Shops','Channels','Live','Articles','Videos'],fr:['Produits','Boutiques','Rubriques','Direct','Articles','Vidéos'],ht:['Pwodwi','Boutik','Seksyon','An dirèk','Atik','Videyo'],es:['Productos','Tiendas','Secciones','En vivo','Artículos','Videos'],'zh-Hans':['商品','店铺','频道','直播','图文','视频']};\n"
         ],
         [
-          2148,
-          696,
-          "type Props={initialTab?:'channels';featureChannels?:FootprintFeatureChannels;ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onChannel:(channel:Channel)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void};\nconst channelNames:Record<Channel,string>={categories:'Categories',favShops:'Followed shops',saved:'Saved products'};\nconst tabNames={en:['Products','Shops','Channels','Live','Articles','Videos'],fr:['Produits','Boutiques','Rubriques','Direct','Articles','Vidéos'],ht:['Pwodwi','Boutik','Seksyon','An dirèk','Atik','Videyo'],es:['Productos','Tiendas','Secciones','En vivo','Artículos','Videos'],'zh-Hans':['商品','店铺','频道','直播','图文','视频']};\n"
-        ],
-        [
-          3036,
+          3063,
           0,
           "const isChannel=(id:string):id is Channel=>Object.prototype.hasOwnProperty.call(channelNames,id);\n"
         ],
         [
-          3117,
+          3144,
           147,
           "type FootIconName='back'|'search'|'more'|'down'|'up'|'previous'|'next'|'close'|'similar'|'history'|'image'|'shop'|'grid'|'saved'|'play';\n"
         ],
         [
-          4791,
+          4818,
           108,
           ""
         ],
         [
-          5095,
+          5122,
           0,
           "function FeatureChannelIcon({feature,dark}:{feature:FootprintFeature;dark:boolean}){\n const {images}=useHome(),name=featureLabel(feature),brand=CATEGORY_BRANDS.find(item=>item.label===name),slug=homeCategorySlug(name);\n return <View style={{width:36,height:36,alignItems:'center',justifyContent:'center'}}>{brand?<View style={{width:52,height:52,transform:[{scale:36/52}]}}><HomeCategoryIcon item={brand} override={images['cat_'+slug+'_asset_key']} darkOverride={images['cat_'+slug+'_dark_asset_key']} dark={dark}/></View>:null}</View>;\n}\nconst channelIcons:Record<Channel,FootIconName>={categories:'grid',favShops:'shop',saved:'saved'};\n"
         ],
         [
-          5866,
-          100,
+          5893,
+          113,
           " const {ownerId,marketId,dark,active,onBack,onProduct,onShop,onChannel,onSimilar,onSave,onQuickAction}=props;\n"
         ],
         [
-          6071,
+          6111,
           196,
           " const tabPreference=useContinuityValue<FootprintKind>(props.initialTab?undefined:continuityKey(ownerId,marketId,'footprints-tab'),props.initialTab??'products',(value):value is FootprintKind=>FOOTPRINT_KINDS.includes(value as FootprintKind));\n"
         ],
         [
-          7658,
+          7054,
+          88,
+          " const guideCopy=useShoppingGuideCopy();const [openedGuide,setOpenedGuide]=useState<string>();const [playing,setPlaying]=useState<Awaited<ReturnType<typeof openVideoFootprint>>>();\n"
+        ],
+        [
+          7605,
           0,
           " const featureChannels=props.featureChannels;\n const channelActive=active&&kind==='channels'&&!!featureChannels;\n const channelScope=channelActive?featureChannels?.scope:undefined;\n const channelRegistry=useHomeDirectoryRegistry(ownerId,channelScope??'',channelActive,featureChannels?.offline??false);\n const allowedFeatures=new Set(directorySections(channelRegistry.registry,featureChannels?.available??[]).flatMap(group=>group.features));\n const pendingFeature=useRef<FootprintFeature|null>(null);\n useLayoutEffect(()=>()=>{pendingFeature.current=null;},[channelScope,featureChannels?.offline]);\n const featureGate=useHomeFeatureEntry(ownerId,channelScope,featureChannels?.offline??false,false,()=>{pendingFeature.current=null;Alert.alert(ft('Channels'),ft('This channel is unavailable. Please try again.'));});\n const goodiesGate=useGoodiesShortcut(ownerId,channelScope,featureChannels?.offline??false,featureChannels?()=>{if(pendingFeature.current==='goodies')featureChannels.onLaunch('goodies');}:undefined);\n useEffect(()=>{\n  if(channelActive&&(goodiesGate.state==='restricted'||goodiesGate.state==='error')){\n   pendingFeature.current=null;Alert.alert('Goodies',goodiesGate.state==='restricted'?ft('Goodies is not available for this account.'):ft('Could not open Goodies. Please try again.'));\n   goodiesGate.close();\n  }\n },[channelActive,goodiesGate.state,ft]);\n const featureLaunching=!!featureGate.entry||goodiesGate.state==='loading';\n"
         ],
         [
-          8151,
-          174,
+          8098,
+          148,
           " useEffect(()=>{setEntries({});setHistory([]);setSelected([]);setDay(undefined);setShopMeta(undefined);},[ownerId,marketId]);\n"
         ],
         [
-          8645,
-          127,
+          8566,
+          174,
           "   const records=await (kind==='channels'?readChannelFootprints(ownerId,marketId):readFootprints(ownerId,marketId)),filtered=records.filter(row=>row.kind===kind);\n"
         ],
         [
-          8793,
+          8761,
           30,
           ""
         ],
         [
-          9895,
-          158,
+          9863,
+          209,
           "     if(alive){setHistory(records);setEntries(previous=>({...previous,[kind]:rows}));if(failed)setError(true);}\n"
         ],
         [
-          10084,
+          10103,
           0,
           "   }else if(kind==='channels'){\n    found=filtered.flatMap(entry=>{\n     const feature=footprintFeature(entry.id);\n     return isChannel(entry.id)?[{entry,products:[],label:ft(channelNames[entry.id])}]:feature?[{entry,products:[],label:featureLabel(feature)}]:[];\n    });\n"
         ],
         [
-          10760,
-          207,
+          10135,
+          148,
+          "    found=filtered.filter(entry=>entry.id.startsWith('guide:')).map(entry=>({entry,products:[],label:entry.id.slice(6)}));\n"
+        ],
+        [
+          10804,
+          258,
           "   if(alive){setHistory(records);setEntries(previous=>({...previous,[kind]:found}));setSelected(previous=>previous.filter(id=>found.some(x=>x.entry.id===id)));}\n"
         ],
         [
-          11719,
+          11378,
+          50,
+          "  if(openedGuide){setOpenedGuide(undefined);return true;}if(playing){setPlaying(undefined);return true;}\n"
+        ],
+        [
+          11658,
+          53,
+          " },[menu,calendar,searching,managing,busy,openedGuide,playing]);\n"
+        ],
+        [
+          11747,
           223,
           " const switchTab=(next:FootprintKind)=>{if(busy||next===kind)return;if(kind==='channels'){pendingFeature.current=null;featureGate.close();goodiesGate.close();}setKind(next);setSelected([]);setManaging(false);setQuery('');setSearching(false);setCalendar(false);setDay(undefined);setError(false);setLoading(true);};\n"
         ],
         [
-          12078,
-          293,
+          12106,
+          388,
           " const eligibleKey=[...allowedFeatures].sort().join(',');\n const visible=useMemo(()=>(entries[kind]??[]).filter(row=>(kind!=='channels'||isChannel(row.entry.id)||eligibleKey.split(',').includes(footprintFeature(row.entry.id)??''))&&(!day||footprintDay(row.entry.viewedAt)===day)&&(!query.trim()||(row.label+' '+row.products.map(p=>p.merchant_name+' '+p.category).join(' ')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[entries,kind,day,query,eligibleKey]);\n"
         ],
         [
-          12422,
+          12545,
           0,
           "  if(kind==='channels'){\n   if(visible.length)result.push({key:'channel-heading',heading:true,items:[]});\n   for(let i=0;i<visible.length;i+=5){const items=visible.slice(i,i+5);result.push({key:'channels:'+items.map(x=>x.entry.id).join(':'),items});}\n   return result;\n  }\n"
         ],
         [
-          14107,
-          0,
-          "  else if(item.entry.kind==='channels'&&isChannel(item.entry.id))onChannel(item.entry.id);\n  else if(item.entry.kind==='channels'){\n   const feature=footprintFeature(item.entry.id);\n   if(!feature||!featureChannels||!allowedFeatures.has(feature)||featureLaunching||pendingFeature.current)return;\n   if(feature==='goodies'){pendingFeature.current=feature;void goodiesGate.press();return;}\n   const entry=shortcutByLabel(featureLabel(feature));\n   if(entry&&entry.feature===feature){pendingFeature.current=feature;void featureGate.press(entry,()=>{if(pendingFeature.current===feature)featureChannels.onLaunch(feature);});}\n  }\n"
+          13542,
+          541,
+          "  setBusy(true);void removeFootprints(ownerId,marketId,kind,ids).then(()=>{setSelected([]);setEntries(prev=>({...prev,[kind]:(prev[kind]??[]).filter(x=>ids&&!ids.includes(x.entry.id))}));setHistory(prev=>prev.filter(x=>x.kind!==kind||(ids&&!ids.includes(x.id))));retry();}).catch(()=>Alert.alert(ft('Footprints'),ft('Could not remove history. Try again.'))).finally(()=>setBusy(false));\n"
         ],
         [
-          14235,
-          320,
-          "  else if(item.entry.kind==='videos'){setBusy(true);void openVideoFootprint(item.entry.id.slice(7)).then(setPlaying).catch(()=>Alert.alert(ft('Video unavailable'),ft('The video may have been removed or its visibility changed.'))).finally(()=>setBusy(false));}\n"
+          14384,
+          524,
+          "  else if(item.entry.kind==='channels'&&isChannel(item.entry.id))onChannel(item.entry.id);\n  else if(item.entry.kind==='channels'){\n   const feature=footprintFeature(item.entry.id);\n   if(!feature||!featureChannels||!allowedFeatures.has(feature)||featureLaunching||pendingFeature.current)return;\n   if(feature==='goodies'){pendingFeature.current=feature;void goodiesGate.press();return;}\n   const entry=shortcutByLabel(featureLabel(feature));\n   if(entry&&entry.feature===feature){pendingFeature.current=feature;void featureGate.press(entry,()=>{if(pendingFeature.current===feature)featureChannels.onLaunch(feature);});}\n  }\n  else if(item.entry.kind==='articles'){setOpenedGuide(item.label);void rememberArticleFootprint(ownerId,marketId,item.label);}\n  else if(item.entry.kind==='videos'){setBusy(true);void openVideoFootprint(item.entry.id.slice(7)).then(setPlaying).catch(()=>Alert.alert(ft('Video unavailable'),ft('The video may have been removed or its visibility changed.'))).finally(()=>setBusy(false));}\n"
         ],
         [
-          16536,
+          16889,
           0,
           "  if(item.heading)return <Text style={{...ts,fontSize:13,paddingHorizontal:16,paddingTop:12,paddingBottom:8}}>{ft('Recently visited')}</Text>;\n"
         ],
         [
-          18002,
+          18355,
           411,
           "      <Pressable accessibilityRole=\"button\" accessibilityLabel={ft('Find similar {value}',product.title)} disabled={busy||loading} onPress={()=>onSimilar(product)} hitSlop={5} style={{position:'absolute',right:5,bottom:5,width:26,height:26,borderRadius:6,backgroundColor:'rgba(40,30,37,0.48)',alignItems:'center',justifyContent:'center'}}><FootIcon name=\"similar\" size={19} color=\"#fff\"/></Pressable>\n"
         ],
         [
-          21992,
+          22345,
           0,
           "  if(kind==='channels')return <View style={{flexDirection:'row',paddingHorizontal:9,paddingVertical:8,gap:3}}>{item.items.map(row=><Pressable key={row.entry.id} testID={'footprints-channel-'+row.entry.id} accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked:selection.has(row.entry.id)}:{disabled:featureLaunching}} disabled={featureLaunching} onPress={()=>open(row)} style={{flex:1,minWidth:0,alignItems:'center',gap:6,minHeight:65}}>\n   {footprintFeature(row.entry.id)&&!managing?<FeatureChannelIcon feature={footprintFeature(row.entry.id)!} dark={dark}/>:<View style={{width:36,height:36,borderRadius:18,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}>{managing?tick(selection.has(row.entry.id)):<FootIcon name={isChannel(row.entry.id)?channelIcons[row.entry.id]:'grid'} color={accent} size={20}/>}</View>}\n   <Text numberOfLines={2} style={{...ts,fontSize:11,textAlign:'center',color:muted}}>{row.label}</Text>\n  </Pressable>)}{Array.from({length:5-item.items.length},(_,i)=><View key={'channel-space'+i} style={{flex:1}}/>)}</View>;\n"
         ],
         [
-          22055,
-          545,
+          22408,
+          741,
           "  return <Pressable accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked}:undefined} onPress={()=>open(row)} style={{paddingHorizontal:16,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:10,minHeight:45,borderBottomWidth:.5,borderColor:line}}>{managing?tick(checked):<FootIcon name=\"play\" color={accent} size={19}/>}<Text style={{...ts,flex:1,fontSize:13}} numberOfLines={2}>{row.label}</Text>{!managing&&<FootIcon name=\"next\" color={muted} size={16}/>}</Pressable>;\n"
         ],
         [
-          22684,
-          123,
+          23233,
+          142,
           " const hasDateFilter=kind==='products'||kind==='shops',total=history.length;\n"
         ],
         [
-          22918,
+          23486,
           497,
           " const tabs=FOOTPRINT_KINDS.map((tab,i)=><Pressable key={tab} testID={'footprints-tab-'+tab} accessibilityRole=\"tab\" accessibilityState={{selected:kind===tab}} onPress={()=>switchTab(tab)} style={{flex:1,minHeight:38,minWidth:fontScale>1.15?66:0,alignItems:'center',justifyContent:'center',paddingHorizontal:2}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.78} style={{...ts,fontSize:14,color:kind===tab?accent:muted}}>{tabNames[locale]?.[i]??tabNames.en[i]}</Text></Pressable>);\n"
         ],
         [
-          23541,
+          24109,
           887,
           " const skeleton=<View accessibilityLabel={ft('Loading footprints')} style={{paddingTop:10,paddingHorizontal:9,gap:13}}>{Array.from({length:kind==='products'?3:kind==='shops'?3:2},(_,i)=><View key={i} style={{gap:5}}>{kind==='shops'&&<View style={{flexDirection:'row',alignItems:'center',gap:9}}><View style={{width:44,height:44,borderRadius:22,backgroundColor:neutral}}/><View style={{width:105,height:13,borderRadius:3,backgroundColor:neutral}}/></View>}<View style={{flexDirection:'row',gap:7,paddingLeft:kind==='shops'?55:0}}>{Array.from({length:kind==='products'||kind==='shops'?3:kind==='channels'?5:2},(_,j)=><View key={j} style={{flex:1,gap:5}}><View style={{aspectRatio:kind==='live'||kind==='articles'||kind==='videos'?0.75:1,backgroundColor:neutral,borderRadius:6}}/>{kind==='products'&&<View style={{width:44,height:10,borderRadius:3,backgroundColor:neutral}}/>}</View>)}</View></View>)}</View>;\n"
         ],
         [
-          24783,
+          25351,
           68,
           "    {icon('back',ft('Back'),()=>{if(!closeLayer()){pendingFeature.current=null;featureGate.close();goodiesGate.close();onBack();}},19)}\n"
         ],
         [
-          27598,
+          28166,
           0,
           "  {channelActive&&channelRegistry.status==='loading'&&<ActivityIndicator accessibilityLabel={ft('Loading channels')} color={accent} size=\"small\" style={{paddingVertical:5}}/>}\n  {channelActive&&channelRegistry.status==='error'&&<View style={{paddingHorizontal:16,paddingVertical:6,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{...label,flex:1,color:muted}}>{directoryCopy(locale).unavailable}</Text><Pressable accessibilityRole=\"button\" onPress={channelRegistry.retry}><Text style={{...label,color:accent}}>{directoryCopy(locale).retry}</Text></Pressable></View>}\n  {channelActive&&featureLaunching&&<ActivityIndicator accessibilityLabel={ft('Opening channel')} color={accent} size=\"small\" style={{paddingVertical:5}}/>}\n"
+        ],
+        [
+          28570,
+          1636,
+          "   <FlatList key={kind} ref={list} onContentSizeChange={(_w,h)=>{listHeight.current=h;if(restoreScroll.current>0&&rows.length)list.current?.scrollToOffset({offset:restoreScroll.current,animated:false});}} onScrollBeginDrag={()=>{restoreScroll.current=0;}} onScrollEndDrag={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} onMomentumScrollEnd={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} data={rows} keyExtractor={item=>item.key} renderItem={renderItem} contentContainerStyle={{flexGrow:1,paddingBottom:10}} keyboardShouldPersistTaps=\"handled\" showsVerticalScrollIndicator={false} refreshing={loading&&!!entries[kind]&&kind!=='shops'} onRefresh={retry} initialNumToRender={8} windowSize={7} ListFooterComponent={loading&&rows.length>0?<ActivityIndicator style={{padding:12}} size=\"small\" color={accent}/>:null} ListEmptyComponent={loading?skeleton:<View style={{alignItems:'center',paddingHorizontal:28,paddingTop:Math.max(70,Math.min(130,width*.3)),gap:9}}><View style={{width:43,height:43,borderRadius:22,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}><FootIcon name=\"history\" size={23} color={accent}/></View><Text style={{...ts,fontSize:13,color:muted,textAlign:'center'}}>{error?ft('History could not load'):query||day?ft('No matching footprints'):kind==='articles'||kind==='videos'?ft('No media history is available yet'):ft('No footprints yet')}</Text>{!error&&!query&&!day&&(kind==='articles'||kind==='videos')&&<Text style={{...label,color:muted,textAlign:'center'}}>{ft('Opened shopping guides and Moment videos appear here when available.')}</Text>}</View>}/>\n"
+        ],
+        [
+          33873,
+          0,
+          "  {openedGuide&&<View style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:bg,zIndex:9}}><View style={{height:100,paddingBottom:5,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:.5,borderColor:line}}>{icon('back',ft('Back to Footprints'),()=>setOpenedGuide(undefined))}<Text style={{...ts,fontSize:16,height:42,textAlignVertical:'center',paddingTop:10,flex:1}} numberOfLines={1}>{openedGuide}</Text></View><ScrollView contentContainerStyle={{padding:16}}><Text style={{...ts,fontSize:14,lineHeight:22}}>{guideShareText(guideCopy,openedGuide)}</Text></ScrollView></View>}\n"
         ]
       ]
     },
     "src/screens/Main/home/HomeVisualSearchView.tsx": {
       "before": "e37e86a57de0ed86c42524c79f62f809ffae5457",
-      "after": "fc117130c459533210650dfaf2c2c2990a1cdfae",
+      "after": "194e7a89964be16fef433708455e617f47953309",
       "reverseEdits": [
         [
-          1411,
-          140,
+          0,
+          230,
+          "import React,{useEffect,useMemo,useRef} from 'react';\nimport {ActivityIndicator,Animated,Image,Keyboard,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';\n"
+        ],
+        [
+          297,
+          224,
+          "import {SafeAreaView} from 'react-native-safe-area-context';\n"
+        ],
+        [
+          1596,
+          241,
           " initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;\n"
         ],
         [
-          1810,
-          174,
+          2096,
+          229,
           " const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,onProduct,onShop,exactMatches}=props;\n"
         ],
         [
-          4939,
-          76,
+          2678,
+          886,
           ""
         ],
         [
-          8170,
+          4770,
+          1642,
+          " if(photo&&busy)return <PhotoScan photo={photo} accent={c.accent} onClose={onClose}/>;\n return <SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:c.bg}} testID=\"home-visual-search\">\n  <StatusBar barStyle={dark?'light-content':'dark-content'}/>\n"
+        ],
+        [
+          10093,
+          53,
+          "   <ScrollView ref={list} keyboardShouldPersistTaps=\"handled\" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:6,paddingTop:5,paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>\n"
+        ],
+        [
+          10310,
           0,
           "     {visual.indexPending?<View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:10}}><Text accessibilityLiveRegion=\"polite\" style={{flex:1,color:c.muted,fontSize:12}}>{t('Some catalogue photos are still being indexed.')}</Text><Pressable accessibilityRole=\"button\" disabled={!ready||busy} onPress={onRetry} style={{padding:8}}><Text style={{color:c.accent}}>{t('Retry')}</Text></Pressable></View>:null}\n"
+        ],
+        [
+          11069,
+          11,
+          "   </ScrollView>\n"
+        ],
+        [
+          11087,
+          43,
+          " </SafeAreaView>;\n"
         ]
       ]
     },
     "src/screens/Main/home/GeneralShopping.tsx": {
       "before": "5e89c032c3752e352457ac63f3311a018aefafb7",
-      "after": "48f4f5f10f70b221e27921e5daab9f1dd5fdfd67",
+      "after": "b7ceb2191a1e0b1380f3d2ce84770129e7cb46b3",
       "reverseEdits": [
         [
           52088,
-          796,
+          989,
           "     route.kind==='footprints'?<GeneralFootprints initialTab={route.initialTab} featureChannels={featureChannels} ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} onProduct={openDetails} onShop={product=>toShop(product,'catalog')} onChannel={kind=>push({kind})} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onSave={preferences.ready?preferences.save:undefined} onQuickAction={action=>{if(footprintsHost&&action!=='home'&&action!=='orders'&&action!=='saved')onExit?.();generalQuickAction(action);}}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query=\"\" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:\n"
         ]
       ]
     },
     "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
       "before": "cac6ae1b847d5c1a9e538e58c84db774950acaf8",
-      "after": "41cac82252698867e1c4d4405fa6523c7d5ab97a",
+      "after": "c44062df3f96f48374ca383f17a3c245b28bf994",
       "reverseEdits": [
         [
           0,
-          537,
+          667,
           "import React, {useEffect, useMemo, useState} from 'react';\nimport {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageStyle, type StyleProp} from 'react-native';\n"
         ],
         [
-          971,
+          1101,
           107,
           "  load: (photoIndex:number) => Promise<{products:PreviewProduct[];indexPending:boolean}>;\n"
         ],
         [
-          1742,
-          112,
+          1872,
+          333,
           "  const {height} = useWindowDimensions();\n"
         ],
         [
-          1894,
+          2245,
           1418,
           ""
         ],
         [
-          3602,
+          3953,
           97,
           ""
         ],
         [
-          3874,
+          4225,
           0,
           "  const [indexPending,setIndexPending]=useState(false);\n"
         ],
         [
-          3965,
+          4316,
           203,
           "    setPending(true);setFailed(false);setLive([]);setIndexPending(false);\n    load(selectedPhoto).then(result=>{if(current){setLive(result.products);setIndexPending(result.indexPending);}}).catch(()=>{if(current)setFailed(true);})\n"
         ],
         [
-          4253,
+          4604,
           57,
           "  },[load,attempt,selectedPhoto]);\n"
         ],
         [
-          4649,
+          5000,
           0,
           "    // Gallery scans use the known local item identity, NOT the image pixels.\n"
         ],
         [
-          4997,
+          5348,
           124,
           ""
         ],
         [
-          5714,
+          6065,
           825,
           "  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live]);\n  return <View testID={gallery ? \"preview-gallery-similar-sheet\" : \"preview-screenshot-search-sheet\"} style={s.backdrop} accessibilityViewIsModal onAccessibilityEscape={onClose}>\n"
         ],
         [
-          6728,
-          226,
+          7079,
+          230,
           ""
         ],
         [
-          7068,
+          7423,
           891,
           "      style={[s.sheet, gallery && s.gallerySheet, {height: gallery ? Math.min(height * 0.92, height - insets.top - 10) : Math.min(height * 0.64, 650), paddingBottom: Math.max(insets.bottom, 12)}]}>\n      <View style={s.handle}/>\n"
         ],
         [
-          8421,
+          8776,
           45,
           "              onPress={() => setSelectedPhoto(i)}\n"
         ],
         [
-          9019,
-          58,
-          "          <Text style={s.searchText}>Search</Text>\n"
+          9297,
+          139,
+          "          <MaterialCommunityIcons name=\"magnify\" size={20} color=\"#5F3D5F\"/>\n          <Text style={s.searchText}>Search</Text>\n"
         ],
         [
-          9433,
+          9623,
+          79,
+          "          <MaterialCommunityIcons name=\"close\" size={24} color=\"#473D49\"/>\n"
+        ],
+        [
+          9796,
           0,
           "          <PreviewImage source={product.images[selectedPhoto] || product.images[0]} contentFit=\"cover\" style={s.gallerySourcePhoto}/>\n"
         ],
         [
-          9478,
+          9841,
           173,
           "            <Text numberOfLines={2} style={s.gallerySourceTitle}>{product.title}</Text>\n            <Text style={s.gallerySourcePrice}>{formatShoppingPrice(product)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>\n            {onShop ? <Pressable accessibilityRole=\"button\" accessibilityLabel={`Visit ${product.sellerName}`} onPress={() => onShop(product.sellerId)} style={s.galleryShop}>\n              <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name=\"chevron-right\" size={14} color=\"#473D49\"/>\n            </Pressable> : <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text>}\n"
         ],
         [
-          9669,
-          325,
+          10032,
+          329,
           ""
         ],
         [
-          10010,
-          534,
+          10377,
+          1,
           ""
         ],
         [
-          10562,
+          10396,
           0,
           "      {catalogue?<Text style={s.gallerySourceNote}>{indexPending?'Visually similar photos · catalogue indexing in progress':'Visually similar product photos'}</Text>:null}\n"
         ],
         [
-          10672,
+          10506,
           134,
           "          accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}\n"
         ],
         [
-          10867,
+          10701,
           102,
           "          <Text style={[s.tabText, tab === 'similar' && s.tabTextActive]}>Similar items</Text>\n"
         ],
         [
-          11072,
+          10906,
           134,
           "          accessibilityState={{selected: tab === 'sellers'}} onPress={() => setTab('sellers')}\n"
         ],
         [
-          11267,
+          11101,
           102,
           "          <Text style={[s.tabText, tab === 'sellers' && s.tabTextActive]}>Other sellers</Text>\n"
         ],
         [
-          11450,
+          11284,
           659,
           "        <Pressable testID=\"preview-gallery-sort-match\" accessibilityRole=\"button\" accessibilityState={{selected: sort === 'match'}} onPress={() => setSort('match')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'match' && s.tabTextActive]}>Best match</Text></Pressable>\n        {!catalogue?<Pressable testID=\"preview-gallery-sort-popular\" accessibilityRole=\"button\" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>:null}\n"
         ],
         [
-          12694,
+          12528,
           122,
           "          <Text style={[s.tabText, (sort === 'priceLow' || sort === 'priceHigh') && s.tabTextActive]}>Price</Text>\n"
         ],
         [
-          13290,
-          1164,
-          "      <ScrollView testID={gallery ? \"preview-gallery-similar-results\" : \"preview-screenshot-results\"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}\n        nestedScrollEnabled showsVerticalScrollIndicator={false}>\n"
+          12872,
+          204,
+          "            <Path d=\"M2 6 6 2 10 6\" stroke={sort === 'priceLow' ? '#BF008E' : '#766577'}/>\n            <Path d=\"M2 10 6 14 10 10\" stroke={sort === 'priceHigh' ? '#BF008E' : '#766577'}/>\n"
         ],
         [
-          14561,
-          365,
-          "        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole=\"button\" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}\n        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{indexPending?'No matching photos indexed yet. Try again later.':'No matching products.'}</Text> : null}\n"
+          13142,
+          1643,
+          "      <ScrollView testID={gallery ? \"preview-gallery-similar-results\" : \"preview-screenshot-results\"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}\n        nestedScrollEnabled showsVerticalScrollIndicator={false}>\n        {catalogue&&pending?<ActivityIndicator color=\"#BF008E\" style={{width:'100%',marginTop:24}}/>:null}\n        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole=\"button\" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}\n        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{indexPending?'No matching photos indexed yet. Try again later.':'No matching products.'}</Text> : null}\n"
         ],
         [
-          15278,
+          15137,
           282,
           "          {catalogue?catalogue.cover(item.id,s.photo):<PreviewImage source={item.images[0]} style={s.photo} contentFit=\"cover\" showSkeleton/>}\n"
         ],
         [
-          15911,
+          15770,
           14,
           ""
         ],
         [
-          16412,
-          171,
-          "  gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 5},\n"
+          15830,
+          53,
+          "const s = StyleSheet.create({\n"
         ],
         [
-          17140,
-          0,
-          "  gallerySourceNote: {fontSize: 10, lineHeight: 14, color: '#766577', paddingHorizontal: 14, marginBottom: 9},\n"
+          16055,
+          131,
+          "  sheet: {backgroundColor: '#F8F3F7', borderTopLeftRadius: 21, borderTopRightRadius: 21, paddingTop: 11,\n"
         ],
         [
-          17587,
-          461,
-          ""
+          16211,
+          328,
+          "  gallerySheet: {backgroundColor: '#FFF', borderTopLeftRadius: 12, borderTopRightRadius: 12, paddingTop: 7},\n  gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 5},\n"
         ],
         [
-          19544,
-          140,
-          "  photo: {width: '100%', aspectRatio: 1},\n  title: {fontSize: 11, lineHeight: 15, fontWeight: '500', color: '#362C37', marginHorizontal: 7,\n"
+          16656,
+          334,
+          "  gallerySourceTitle: {fontSize: 14, lineHeight: 19, color: '#362C37', fontWeight: '600'},\n  gallerySourcePrice: {fontSize: 17, lineHeight: 22, color: '#BF008E', fontWeight: '600'},\n  gallerySourceSold: {fontSize: 10, lineHeight: 15, color: '#766577', fontWeight: '400'},\n"
         ],
         [
-          19718,
-          176,
+          17074,
+          103,
+          "  galleryShopText: {fontSize: 11, lineHeight: 16, color: '#473D49', flexShrink: 1},\n  gallerySourceNote: {fontSize: 10, lineHeight: 14, color: '#766577', paddingHorizontal: 14, marginBottom: 9},\n"
+        ],
+        [
+          17517,
+          492,
+          "  galleryEmpty: {fontSize: 12, color: '#766577', textAlign: 'center', width: '100%', paddingVertical: 30},\n  handle: {width: 37, height: 4, backgroundColor: '#C7B9C2', borderRadius: 3,\n"
+        ],
+        [
+          18327,
+          70,
+          "  thumbFrameSelected: {borderColor: '#BF008E'},\n"
+        ],
+        [
+          18439,
+          120,
+          "  searchButton: {minHeight: 39, paddingHorizontal: 11, borderRadius: 8, backgroundColor: '#fff',\n"
+        ],
+        [
+          18616,
+          86,
+          "  searchText: {fontSize: 12, color: '#5F3D5F', fontWeight: '600'},\n"
+        ],
+        [
+          18784,
+          106,
+          "  sourceNote: {fontSize: 9, lineHeight: 12, color: '#8B788A', paddingHorizontal: 14,\n"
+        ],
+        [
+          19007,
+          326,
+          "  tab: {backgroundColor: '#EEE5ED', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 7},\n  tabActive: {backgroundColor: '#F5DDEB'},\n  tabText: {fontSize: 11, color: '#766577'},\n  tabTextActive: {color: '#BF008E', fontWeight: '600'},\n"
+        ],
+        [
+          19493,
+          286,
+          "  card: {width: '49%', paddingBottom: 3, backgroundColor: '#fff', borderRadius: 8, overflow: 'hidden'},\n  photo: {width: '100%', aspectRatio: 1},\n  title: {fontSize: 11, lineHeight: 15, fontWeight: '500', color: '#362C37', marginHorizontal: 7,\n"
+        ],
+        [
+          19813,
+          219,
           "  seller: {fontSize: 9, color: '#8B798B', marginHorizontal: 7, marginTop: 3},\n  price: {fontSize: 14, color: '#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},\n"
         ]
       ]
     },
     "src/components/me/MeActionIcon.tsx": {
       "before": "1cb78853b6d457ce62f08432b888378c6062dcc1",
-      "after": "e10e99e8040acbde57b18977b358ef1dd252731a",
+      "after": "ad2666673ccf118e437f2994a3c17ef86bf9b804",
       "reverseEdits": [
         [
           88,
@@ -566,18 +681,171 @@
         ],
         [
           3116,
-          73,
+          355,
           "      <Path d=\"M11.8 8.3c-2.6.4-4.6 2.3-4.6 5.1 0 1.7 1.1 2.7 1.2 4.2.1 2.3 1.2 4.1 3.4 4.1 2.1 0 3.5-1.7 3.4-3.6-.1-1.6-.9-2.6-.3-4.3.7-2.5-.5-5.9-3.1-5.5Z\"/>\n      <Circle cx={8.2} cy={4.4} r={1.8}/><Circle cx={12.1} cy={3.6} r={1.25}/><Circle cx={15.1} cy={4.7} r={1.05}/><Circle cx={17.1} cy={6.7} r={.85}/><Circle cx={17.7} cy={9.1} r={.7}/>\n"
         ],
         [
-          3550,
+          3832,
           70,
           "        <Circle cx={368} cy={288} r={26} fill={color} stroke=\"none\"/>\n"
         ],
         [
-          4918,
+          5200,
           192,
           "        <Circle cx={160} cy={256} r={26} fill={color} stroke=\"none\"/><Circle cx={256} cy={256} r={26} fill={color} stroke=\"none\"/><Circle cx={352} cy={256} r={26} fill={color} stroke=\"none\"/>\n"
+        ]
+      ]
+    },
+    "App.tsx": {
+      "before": "6c355a4321a3dd6f881fadc068c71bf46fdd6c91",
+      "after": "9406701ed135a31f0dcbb7c0631d5d35fecfe0fc",
+      "reverseEdits": [
+        [
+          26339,
+          510,
+          "  const beginFootprintsFeature=(feature:FootprintFeature)=>{\n    if(footprintsScope)setFootprintsReturn({scope:footprintsScope,feature,stage:'feature'});\n"
+        ],
+        [
+          52023,
+          346,
+          "      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen key={shoppingOwner?.key} memberUserId={shoppingOwner?.userId} onBack={()=>returnFromFootprintsFeature('artsLits')} inbox={inbox} onUniversalAction={action=>{\n"
+        ],
+        [
+          56009,
+          914,
+          "      if (buyerScreen === 'gatherz' || buyerScreen === 'gatherzSaved') return <GatherzStandaloneEntry initialRoute={buyerScreen === 'gatherzSaved' ? 'favorites' : 'home'} onExit={() => buyerScreen === 'gatherzSaved' ? setBuyerScreen('saved') : returnFromFootprintsFeature('gatherz')} onWalletPress={() => setBuyerScreen('wallet')} onRecentActivityPress={() => setBuyerScreen('universalActivity')} onMainHomePress={() => setBuyerScreen('home')} onMessagesPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('messages'); }} onNotificationsPress={() => { setInboxReturnScreen(buyerScreen); setBuyerScreen('notifications'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onBusinessSpacePress={() => { void handleOpenBusinessSpace(); }} />;\n"
+        ]
+      ]
+    },
+    "src/lib/footprintChannelModel.ts": {
+      "before": "14c88be05354fa43cd99f148f1199a1635742f42",
+      "after": "afdd07a81229917fd0e75cf30bdd1afd6874d08b",
+      "reverseEdits": [
+        [
+          1507,
+          109,
+          "export type FootprintReturn={scope:string;feature:FootprintFeature;stage:'feature'|'resume'};\n"
+        ]
+      ]
+    },
+    "src/lib/footprintText.ts": {
+      "before": "b4a7e50de1673944c67db17c4ed4efdd2915ef3e",
+      "after": "56b07358eacce7f3c93c5a198b9efec6cbc79a43",
+      "reverseEdits": [
+        [
+          122,
+          431,
+          ""
+        ]
+      ]
+    },
+    "src/features/gatherz/GatherzStandaloneEntry.tsx": {
+      "before": "bc18728ad9192a1a2e644a49dc8c73d880e14a51",
+      "after": "f9604d0b6e8705572e935c09735d0a068cd72472",
+      "reverseEdits": [
+        [
+          2898,
+          434,
+          "export interface GatherzEntryProps { repository?: GatherzRepository; initialTheme?: 'light' | 'dark'; initialRoute?: 'home' | 'favorites'; onExit?: () => void; onWalletPress?: () => void; onBusinessSpacePress?: () => void; onRecentActivityPress?: () => void; onMainHomePress?: () => void; onMessagesPress?: () => void; onNotificationsPress?: () => void; unreadNotifications?: number; unreadMessages?: number }\n"
+        ],
+        [
+          3452,
+          316,
+          "export default function GatherzStandaloneEntry({ repository, initialTheme = 'light', initialRoute = 'home', onExit, onWalletPress, onBusinessSpacePress, onRecentActivityPress, onMainHomePress, onMessagesPress, onNotificationsPress, unreadNotifications = 0, unreadMessages = 0 }: GatherzEntryProps) {\n"
+        ],
+        [
+          4039,
+          139,
+          "  const [stack, dispatch] = useReducer(navReducer, [{ route: initialRoute }]);\n"
+        ]
+      ]
+    },
+    "src/screens/Gatherz/GatherzEventScreen.tsx": {
+      "before": "d1036af3b98176906fe5b6d8eea377b2e7c7f9bd",
+      "after": "9935b8d53070b3f483d11f54e2e08cff5d101de7",
+      "reverseEdits": [
+        [
+          0,
+          121,
+          "import React, { useState } from 'react';\n"
+        ],
+        [
+          1252,
+          144,
+          ""
+        ]
+      ]
+    },
+    "src/screens/ArtsLits/ArtsLitsHomeScreen.tsx": {
+      "before": "87d06104d2ef8fa17fa7309ed3b163b78afd67b1",
+      "after": "341bbdd3c1fdaf2e01ffef468b45bb11509833f2",
+      "reverseEdits": [
+        [
+          0,
+          69,
+          ""
+        ],
+        [
+          1079,
+          99,
+          "import { BOOKS, creators, exhibitions, floors, future, museums, works } from './catalog';\n"
+        ],
+        [
+          2507,
+          355,
+          "import { preferNeighborImages, isExpandableDiscovery, discoveryExpanded, sponsorEligible, type SponsorScenario, selectHomepageRows, defaultLayout, discovery, sampleMoney, selectDiscovery, entryEligible, validateLayout, type HomeLayout, type PreviewCurrency, type DisplayMode, type PreviewLocale, type PreviewRegion } from './homeRegistry';\n"
+        ],
+        [
+          3654,
+          237,
+          "export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,memberUserId}:{memberUserId?:string;onBack:()=>void;onUniversalAction:(action:QuickMenuHostAction)=>void;inbox:QuickMenuInbox}) {\n"
+        ],
+        [
+          5798,
+          220,
+          "  const [previewCategory,setPreviewCategory]=useState<Category>('All'),[limit,setLimit]=useState(6),[stack,setStack]=useState<string[]>([]),[reducedMotion,setReducedMotion]=useState(false);\n"
+        ],
+        [
+          9046,
+          438,
+          ""
+        ],
+        [
+          9707,
+          919,
+          "  dispatchOpen.current=(name:string)=>{if(personalized){const section=name.startsWith('Section: ')?name.slice(9):name.startsWith('Discovery: ')?discovery.find(d=>d.items.some(i=>i.id===name.slice(11)))?.id:undefined;if(section)setPrefs(v=>{const home=rememberDiscovery(v.home??defaultHomePreferences,section);return home===v.home?v:{...v,home};});}if(name==='Marketplace'){jumpToSection('market');return;}if(name==='Editor’s picks'){jumpToSection('editor');return;}if(name.startsWith('Section: ')){const id=name.slice(9);if(rows.some(r=>r.id===id))jumpToSection(id);else if(discovery.some(d=>d.id===id)&&!(id==='recently-viewed'&&profile==='new'))setStack(v=>[...v,'Explore section: '+id]);else setStack(['Section not shown']);return;}setStack(s=>[...s,name]);}; const close=()=>setStack([]);const back=()=>setStack(s=>s.slice(0,-1));\n"
+        ]
+      ]
+    },
+    "src/screens/Stayz/stayzPropertyScreen.tsx": {
+      "before": "fac5136a9ca83a6258d53d006589f20765ff0c43",
+      "after": "5d804404fef4c22a182f2952eb2c96ffb75441b0",
+      "reverseEdits": [
+        [
+          0,
+          69,
+          ""
+        ],
+        [
+          3050,
+          110,
+          ""
+        ]
+      ]
+    },
+    "src/features/Goodies/screens/Shop.tsx": {
+      "before": "036da4da8903baf22d27df9e26d8c785a1de56fe",
+      "after": "922885910e7adf53a7fa36368a299281b7f742b6",
+      "reverseEdits": [
+        [
+          0,
+          72,
+          ""
+        ],
+        [
+          22062,
+          105,
+          ""
         ]
       ]
     }

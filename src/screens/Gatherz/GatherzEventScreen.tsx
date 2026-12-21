@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import {rememberCurrentAroundItem} from '../../lib/searchFootprint';
+import React, { useState, useEffect } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { fonts, radius, useGatherzTheme } from '../../theme/gatherzTheme';
@@ -14,6 +15,7 @@ export default function GatherzEventScreen({ id }: { id: string }) {
   const { data: myAdmissions } = useLoad(() => repo.listMyAdmissions(), [repo]);
   const { data: relatedEvents } = useLoad(() => repo.listEvents(), [repo]);
   const { data: e, error, loading, reload } = useLoad(() => repo.getEvent(id), [repo, id]);
+  useEffect(()=>{if(e&&!loading&&!error&&e.id===id)void rememberCurrentAroundItem('gatherz',e.id,e.title);},[e?.id,e?.title,id,loading,error]);
   if (loading) return <Page><Header title="Event" onBack={nav.back} /><Notice loading body="Loading event…" /></Page>;
   if (error) return <Page><Header title="Event" onBack={nav.back} /><Notice title="Event could not load" body="Please try again." action="Try again" onAction={reload} /></Page>;
   if (!e) return <Page><Header title="Event" onBack={nav.back} /><Notice title="Event not found" body="It may have been removed or the link is invalid." action="Back to Explore" onAction={() => nav.push('explore')} /></Page>;

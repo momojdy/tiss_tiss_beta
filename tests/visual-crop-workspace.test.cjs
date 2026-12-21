@@ -23,9 +23,16 @@ test('crop release actually reruns the server visual search and controls scroll 
  assert.match(read('src/lib/cropSearchPhoto.ts'),/\[\{crop\},\{resize\}\]/);
  assert.match(read('src/screens/Main/home/HomeSearchCapture.tsx'),/findGeneralPhoto\(marketId,jpeg\)/);
 });
-test('Me icon strokes and sizes stay shared; old star and single foot are absent',()=>{
+test('Me icon strokes and sizes stay shared; a thin outlined foot replaces the clock',()=>{
  const icon=read('src/components/me/MeActionIcon.tsx');
  assert.match(icon,/ME_ACTION_STROKE=1.2/);assert.match(icon,/strokeWidth=\{ME_ACTION_STROKE\}/);
- assert.doesNotMatch(icon,/M480,208H308|M11.8 8.3/);
+ assert.doesNotMatch(icon,/M480,208H308|M3.1 10.3a9/);assert.match(icon,/M8.2 9.2c/);
  for(const file of ['MeQuickLinksRow','MeOrdersCard'])assert.match(read('src/components/me/'+file+'.tsx'),/<MeActionIcon[^>]+size=\{22\}/);
+});
+
+test('direct cropping uses white brackets and both result panels follow appearance',()=>{
+ const editor=read('src/screens/Main/home/VisualCropEditor.tsx'),sheet=read('src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx'),home=read('src/screens/Main/home/HomeVisualSearchView.tsx');
+ assert.match(editor,/stroke="#FFF"/);assert.doesNotMatch(editor,/#BF008E|s\.dot/);
+ assert.doesNotMatch(sheet,/Reset crop|cropActions|Crop photo/);assert.match(sheet,/useMainAppearance/);assert.match(sheet,/MAIN_DARK.background/);
+ assert.match(home,/home-visual-sheet-drag/);assert.doesNotMatch(home,/iconButton\('crop'/);assert.match(home,/MAIN_DARK.background/);
 });

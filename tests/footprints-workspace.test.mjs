@@ -35,7 +35,7 @@ test('actual offline storage migrates once, serializes visits and isolates accou
  const data=new Map([['@wantiss/search-footprint/v1/user/market','["old"]']]);
  globalThis.__footprintTestStorage={getItem:async key=>data.get(key)??null,setItem:async(key,value)=>{data.set(key,value);},removeItem:async key=>{data.delete(key);}};
  const channelModule='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(readFileSync(new URL('../src/lib/footprintChannelModel.ts',import.meta.url),'utf8').replace("from './featureEntryRegistry'","from "+JSON.stringify(new URL('../src/lib/featureEntryRegistry.ts',import.meta.url).href)),{mode:'strip'})).toString('base64');
- const source=readFileSync(new URL('../src/lib/searchFootprint.ts',import.meta.url),'utf8').replace("from './footprintChannelModel'","from "+JSON.stringify(channelModule)).replace("import AsyncStorage from '@react-native-async-storage/async-storage';","const AsyncStorage=globalThis.__footprintTestStorage;").replace("from './footprintModel'","from "+JSON.stringify(new URL('../src/lib/footprintModel.ts',import.meta.url).href)).replace("import {syncGeneralHistory,type HistoryOperation} from './generalShopper';","const syncGeneralHistory=async()=>{throw Error('offline fixture');};");
+ const source=readFileSync(new URL('../src/lib/searchFootprint.ts',import.meta.url),'utf8').replace("from './aroundFootprint'","from "+JSON.stringify(new URL('../src/lib/aroundFootprint.ts',import.meta.url).href)).replace("from './footprintChannelModel'","from "+JSON.stringify(channelModule)).replace("import AsyncStorage from '@react-native-async-storage/async-storage';","const AsyncStorage=globalThis.__footprintTestStorage;").replace("from './footprintModel'","from "+JSON.stringify(new URL('../src/lib/footprintModel.ts',import.meta.url).href)).replace("import {syncGeneralHistory,type HistoryOperation} from './generalShopper';","const syncGeneralHistory=async()=>{throw Error('offline fixture');};");
  const store=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source,{mode:'strip'})).toString('base64'));
  assert.deepEqual(await store.readSearchFootprint('user','market'),['old']);
  assert.equal(data.has('@wantiss/search-footprint/v1/user/market'),false);
@@ -65,11 +65,19 @@ test('actual offline storage migrates once, serializes visits and isolates accou
  assert.deepEqual((await store.readChannelFootprints('user','market')).map(r=>r.id),['feature:bidz','feature:stayz']);
  await store.removeFootprints('user','market','channels');
  assert.deepEqual(await store.readChannelFootprints('user','market'),[]);
+ // Actual item views, unlike old channel launches or General shopping guides.
+ store.setMediaHistoryScope({owner:'user',market:'market'});
+ await store.rememberCurrentAroundItem('gatherz','event-3','Music festival');
+ await store.rememberCurrentAroundItem('gatherz','event-3','Updated music festival');
+ await store.rememberCurrentAroundItem('artsLits','Sunflowers','Sunflowers');
+ assert.deepEqual((await store.readFootprints('user','market')).filter(r=>r.kind==='articles').map(r=>r.id),['around|artsLits|Sunflowers|Sunflowers','around|gatherz|event-3|Updated music festival']);
+ assert.equal((await store.readFootprints('another','market')).some(r=>r.id.startsWith('around|')),false);
+ store.setMediaHistoryScope(undefined);
  delete globalThis.__footprintTestStorage;
 });
 test('navigation and visual contract reuses existing eligible operations; no media or payment fabrication',()=>{
  const screen=readFileSync('src/screens/Main/home/GeneralFootprints.tsx','utf8'),host=readFileSync('src/screens/Main/home/GeneralShopping.tsx','utf8');
- for(const text of ['height:100','readGeneralProductCards(marketId,ids,controller.signal)','browseGeneralStorefront(marketId,entry.id,0,3,controller.signal)','GeneralSignatureMenu','usePreviewOverlayBack','removeFootprints(ownerId,marketId,kind,ids)','No media history is available yet'])assert.ok(screen.includes(text),text);
+ for(const text of ['height:100','readGeneralProductCards(marketId,ids,controller.signal)','browseGeneralStorefront(marketId,entry.id,0,3,controller.signal)','GeneralSignatureMenu','usePreviewOverlayBack','removeFootprints(ownerId,marketId,kind,targets)','No media history is available yet'])assert.ok(screen.includes(text),text);
  for(const text of ['rememberShopFootprint(ownerId,marketId,route.product.business_id)','rememberChannelFootprint(ownerId,marketId,route.kind)','onProduct={openDetails}','onSave={preferences.ready?preferences.save:undefined}','onShop={product=>toShop(product,\'catalog\')}'])assert.ok(host.includes(text),text);
 });
 test('protected existing files are byte-reversible to the current main baseline',()=>{

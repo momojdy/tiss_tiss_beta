@@ -1,3 +1,4 @@
+import {rememberCurrentAroundItem} from '../../../lib/searchFootprint';
 import {GoodiesAddressRow} from '../components/GoodiesAddressRow';
 import {GOODIES_SHARED_PAYMENTS_RELEASED} from '../helpPayApi';
 import {scheduleMinimum} from '../scheduling';
@@ -210,6 +211,7 @@ export function Product() {
   const th = useTheme(), {width} = useWindowDimensions(), h = S.sh, i = h && IT[h.id];
   const [photoIndex, setPhotoIndex] = useState(0);
   useEffect(() => { setPhotoIndex(0); }, [h?.id]);
+  useEffect(()=>{if(i&&STB[i.s])void rememberCurrentAroundItem('goodies',i.id,i.n);},[i?.id,i?.n,i?.s]);
   if (!i || !STB[i.s]) return <View><Bar title={label('lbl.productTitle', 'Product')} onBack={back} /><Empty emoji="📦" title={label('lbl.productNotFound', 'Product not found')} button={label('lbl.productBackGoodies', 'Back to Goodies')} onPress={browse} /></View>;
   const s = STB[i.s], o = CHOOSE_SIZE_CATS.indexOf(s.c) > -1, u = ['restaurants', 'bakery'].indexOf(s.c) > -1;
   const base = h.off ? dp(i, h.off) : i.p, unit = base + (h.size > 0 ? 1.5 : 0) + (h.drink ? 1 : 0);

@@ -47,7 +47,7 @@ export function MeActionIcon({name,size=22,color='#25232A'}:{name:MeActionIconNa
       <Path d="M3 9l2-4.5h14l2 4.5v2H3zM5 11v9h14v-9M8.5 20v-5.5h3V20"/>
       <Path d="m13.5 15.4 1.5 1.5 3-3.2"/>
     </>:name==='footprints'?<>
-      <Path d="M3.1 10.3a9 9 0 1 1 2 7.5M3.1 4.3v6h6M12 7.2v5l3.8 2.3"/>
+      <Path d="M8.2 9.2c-1.6 2.3-2.3 4.9-1.4 7.5.6 1.7 1.6 2.5 2.1 4 .4 1.2 1.7 1.6 2.8 1 1.7-.9 1.4-3.3 1.2-5-.2-1.7 1.4-3.1 2.5-4.7 1.5-2.1.3-5-2.1-5.3-1.8-.2-3.9.9-5.1 2.5Z"/><Circle cx={16.5} cy={3.8} r={2.05}/><Circle cx={12.3} cy={3} r={1.35}/><Circle cx={9.2} cy={4.4} r={1.1}/><Circle cx={6.5} cy={6.2} r={.9}/><Circle cx={5.1} cy={8.7} r={.75}/>
     </>:name==='history'?<>
       <Path d="M3.2 9.3A9.1 9.1 0 1 1 4.1 17M3.2 3.7v5.6h5.6M12 7.1v5.3l3.3 2.2"/>
     </>:name==='to-pay'?

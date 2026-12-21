@@ -1,3 +1,4 @@
+import {rememberCurrentAroundItem} from '../../lib/searchFootprint';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -56,6 +57,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
   const busy = useStayzAsync(() => api.getBusyHours(id, search.date), [api, id, search.date]);
   const reviews = useStayzAsync(() => api.getReviews(id), [api, id]);
   const l = listing.data;
+  useEffect(()=>{if(l&&l.id===id)void rememberCurrentAroundItem('stayz',l.id,l.title);},[l?.id,l?.title,id]);
 
   useEffect(() => {
     if (l && !l.modes.includes(search.mode)) setMode(l.modes[0]);

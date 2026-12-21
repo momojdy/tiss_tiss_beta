@@ -34,3 +34,13 @@ test('Channels are removed from visible Footprints, but separate Home actions an
  assert.doesNotMatch(home,/openGeneral\(\{kind:'footprints',initialTab:'channels'\}\)/);
  assert.match(screen,/height:100/);
 });
+
+test('All around only shows detail visits with item-level reopening; General remains in Products',()=>{
+ const screen=fs.readFileSync(path.join(root,'src/screens/Main/home/GeneralFootprints.tsx'),'utf8'),store=fs.readFileSync(path.join(root,'src/lib/searchFootprint.ts'),'utf8'),app=fs.readFileSync(path.join(root,'App.tsx'),'utf8');
+ const around=load('aroundFootprint');
+ assert.deepEqual(around.decodeAroundId(around.makeAroundId('gatherz','event-1','Concert')),{feature:'gatherz',route:'event-1',label:'Concert'});
+ assert.equal(around.decodeAroundId('guide:shoes'),undefined);assert.equal(around.decodeAroundId('feature:gatherz'),undefined);
+ assert.equal(around.makeAroundId('general','p1','Shoes'),undefined);
+ assert.match(screen,/All around/);assert.match(screen,/uniqueAroundItems\(filtered\)/);assert.match(store,/rememberCurrentAroundItem/);
+ assert.match(app,/initialEventId=\{/);assert.match(app,/initialItem=\{/);
+});

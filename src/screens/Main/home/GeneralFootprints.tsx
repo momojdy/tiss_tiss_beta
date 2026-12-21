@@ -2,9 +2,7 @@ import {footprintText} from '../../../lib/footprintText';
 import {continuityKey,useContinuityValue,loadContinuity,storeContinuity} from '../../../lib/shopperContinuity';
 import {readVideoFootprintLabels,openVideoFootprint} from '../profilePreview/contactMoments';
 import {MomentVideoModal} from '../profilePreview/MomentVideo';
-import {useShoppingGuideCopy} from './HomeShoppingGuide';
-import {guideShareText} from '../../../lib/shoppingGuideContent';
-import {rememberArticleFootprint} from '../../../lib/searchFootprint';
+import {aroundFeatureName,aroundIdentity,decodeAroundId,uniqueAroundItems,type AroundFeature} from '../../../lib/aroundFootprint';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,FlatList,Linking,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -25,10 +23,10 @@ import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
 
 type Entry={entry:Footprint;products:GeneralProduct[];label:string};
 type Row={key:string;day?:string;items:Entry[]};
-export type FootprintFeatureChannels={scope:string;offline:boolean;available:readonly FootprintFeature[];onLaunch:(feature:FootprintFeature)=>void};
-type Props={ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void};
+export type FootprintFeatureChannels={scope:string;offline:boolean;available:readonly FootprintFeature[];onLaunch:(feature:FootprintFeature,itemId?:string)=>void};
+type Props={ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void;onAroundOpen?:(feature:AroundFeature,id:string)=>boolean};
 const VISIBLE_KINDS:readonly FootprintKind[]=['products','shops','live','articles','videos'];
-const tabNames={en:['Products','Shops','Live','Articles','Videos'],fr:['Produits','Boutiques','Direct','Articles','Vidéos'],ht:['Pwodwi','Boutik','An dirèk','Atik','Videyo'],es:['Productos','Tiendas','En vivo','Artículos','Videos'],'zh-Hans':['商品','店铺','直播','图文','视频']};
+const tabNames={en:['Products','Shops','Live','All around','Videos'],fr:['Produits','Boutiques','Direct','Tout autour','Vidéos'],ht:['Pwodwi','Boutik','An dirèk','Toupatou','Videyo'],es:['Productos','Tiendas','En vivo','Todo alrededor','Videos'],'zh-Hans':['商品','店铺','直播','其他足迹','视频']};
 const localDate=(day:string)=>new Date(day+'T12:00:00');
 const dateKey=(date:Date)=>footprintDay(date.getTime());
 const monthStart=(date:Date)=>new Date(date.getFullYear(),date.getMonth(),1);
@@ -60,27 +58,27 @@ function Cover({product,marketId,background,muted}:{product:GeneralProduct;marke
  </View>;
 }
 export function GeneralFootprints(props:Props){
- const {ownerId,marketId,dark,active,onBack,onProduct,onShop,onSimilar,onSave,onQuickAction}=props;
+ const {ownerId,marketId,dark,active,onBack,onProduct,onShop,onSimilar,onSave,onQuickAction,onAroundOpen}=props;
  const {locale}=useWantissLanguage(),insets=useSafeAreaInsets(),{width,fontScale}=useWindowDimensions();
  const tabPreference=useContinuityValue<FootprintKind>(continuityKey(ownerId,marketId,'footprints-tab'),'products',(value):value is FootprintKind=>VISIBLE_KINDS.includes(value as FootprintKind));
  const kind=tabPreference.value,setKind=tabPreference.set;
  const [entries,setEntries]=useState<Partial<Record<FootprintKind,Entry[]>>>({}),[history,setHistory]=useState<Footprint[]>([]),[error,setError]=useState(false),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);
  const [managing,setManaging]=useState(false),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[searching,setSearching]=useState(false),[query,setQuery]=useState(''),[calendar,setCalendar]=useState(false),[day,setDay]=useState<string>(),[month,setMonth]=useState(()=>monthStart(new Date())),[menu,setMenu]=useState(false);
  const ft=useCallback((source:string,value?:string|number)=>footprintText(locale,source,value),[locale]);
- const guideCopy=useShoppingGuideCopy();const [openedGuide,setOpenedGuide]=useState<string>();const [playing,setPlaying]=useState<Awaited<ReturnType<typeof openVideoFootprint>>>();
+ const [playing,setPlaying]=useState<Awaited<ReturnType<typeof openVideoFootprint>>>();
  const list=useRef<FlatList<Row>>(null),scrollKey=continuityKey(ownerId,marketId,'footprints-offset-'+kind),restoreScroll=useRef(0),listHeight=useRef(0);
  useEffect(()=>{let alive=true;restoreScroll.current=0;void loadContinuity<number>(scrollKey).then(y=>{if(alive&&typeof y==='number'&&Number.isFinite(y)&&y>=0){restoreScroll.current=y;if(listHeight.current>0)list.current?.scrollToOffset({offset:y,animated:false});}});return()=>{alive=false;};},[scrollKey]);
  const [shopMeta,setShopMeta]=useState<{owner:string;market:string;rows:Record<string,ShopDirectoryRow>}>();
  const ink=dark?MAIN_DARK.ink:'#242124',bg=dark?MAIN_DARK.background:'#fff',muted=dark?MAIN_DARK.muted:'#716C73',line=dark?MAIN_DARK.line:'#EEE9ED',soft=dark?MAIN_DARK.pink:'#FBE8EF',neutral=dark?MAIN_DARK.raised:'#F5F3F5',accent=dark?MAIN_DARK.accent:MAGENTA;
  const ts={fontFamily:F_INTER,color:ink,fontWeight:'400' as const},label={...ts,fontSize:12},retry=()=>setAttempt(n=>n+1);
- useEffect(()=>{setEntries({});setHistory([]);setSelected([]);setDay(undefined);setShopMeta(undefined);setOpenedGuide(undefined);setPlaying(undefined);},[ownerId,marketId]);
+ useEffect(()=>{setEntries({});setHistory([]);setSelected([]);setDay(undefined);setShopMeta(undefined);setPlaying(undefined);},[ownerId,marketId]);
  useEffect(()=>{
   if(!active)return;
   const controller=new AbortController();let alive=true;
   setLoading(true);setError(false);
   const timer=setTimeout(()=>{if(alive){alive=false;controller.abort();setLoading(false);setError(true);setEntries(previous=>({...previous,[kind]:undefined}));}},18000);
   void (async()=>{
-   const {rows:records,synced}=await readFootprintsWithStatus(ownerId,marketId),filtered=records.filter(row=>row.kind===kind);
+   const {rows:records,synced}=await readFootprintsWithStatus(ownerId,marketId),filtered=records.filter(row=>row.kind===kind&&(kind!=='articles'||!!decodeAroundId(row.id)));
    if(!alive)return;
    if(!synced)setError(true);
    let found:Entry[]=[];
@@ -95,11 +93,11 @@ export function GeneralFootprints(props:Props){
      if(alive)setShopMeta({owner:ownerId,market:marketId,rows:Object.fromEntries(page.shops.filter(shop=>shop.available).map(shop=>[shop.business_id,shop]))});
     }).catch(()=>{});
     const result=await loadShopFootprints(filtered,entry=>browseGeneralStorefront(marketId,entry.id,0,3,controller.signal),controller.signal,(rows,failed)=>{
-     if(alive){setHistory(records.filter(row=>VISIBLE_KINDS.includes(row.kind)));setEntries(previous=>({...previous,[kind]:rows}));if(failed)setError(true);}
+     if(alive){setHistory(records.filter(row=>VISIBLE_KINDS.includes(row.kind)&&(row.kind!=='articles'||!!decodeAroundId(row.id))));setEntries(previous=>({...previous,[kind]:rows}));if(failed)setError(true);}
     });
     found=result.rows;
    }else if(kind==='articles'){
-    found=filtered.filter(entry=>entry.id.startsWith('guide:')).map(entry=>({entry,products:[],label:entry.id.slice(6)}));
+    found=uniqueAroundItems(filtered).flatMap(entry=>{const item=decodeAroundId(entry.id);return item?[{entry,products:[],label:item.label}]:[];});
    }else if(kind==='videos'){
     const videos=filtered.filter(entry=>entry.id.startsWith('moment:'));const labels=await readVideoFootprintLabels(videos.map(entry=>entry.id.slice(7)));
     found=videos.flatMap(entry=>{const label=labels.get(entry.id.slice(7));return label?[{entry,products:[],label}]:[];});
@@ -107,18 +105,18 @@ export function GeneralFootprints(props:Props){
     // Do not persist a signed stream URL or display an unvalidated seller identity.
     found=filtered.map(entry=>({entry,products:[],label:ft('Previously watched broadcast')}));
    }
-   if(alive){setHistory(records.filter(row=>VISIBLE_KINDS.includes(row.kind)));setEntries(previous=>({...previous,[kind]:found}));setSelected(previous=>previous.filter(id=>found.some(x=>x.entry.id===id)));}
+   if(alive){setHistory(records.filter(row=>VISIBLE_KINDS.includes(row.kind)&&(row.kind!=='articles'||!!decodeAroundId(row.id))));setEntries(previous=>({...previous,[kind]:found}));setSelected(previous=>previous.filter(id=>found.some(x=>x.entry.id===id)));}
   })().catch(()=>{if(alive){setError(true);setEntries(previous=>({...previous,[kind]:undefined}));}}).finally(()=>{clearTimeout(timer);if(alive)setLoading(false);});
   return()=>{alive=false;controller.abort();clearTimeout(timer);};
  },[ownerId,marketId,kind,active,attempt,ft]);
  const closeLayer=useCallback(()=>{
-  if(openedGuide){setOpenedGuide(undefined);return true;}if(playing){setPlaying(undefined);return true;}
+  if(playing){setPlaying(undefined);return true;}
   if(menu){setMenu(false);return true;}if(calendar){setCalendar(false);return true;}if(searching){setSearching(false);setQuery('');return true;}if(managing){if(!busy){setManaging(false);setSelected([]);}return true;}return false;
- },[menu,calendar,searching,managing,busy,openedGuide,playing]);
+ },[menu,calendar,searching,managing,busy,playing]);
  usePreviewOverlayBack(closeLayer);
  const switchTab=(next:FootprintKind)=>{if(busy||next===kind)return;setKind(next);setSelected([]);setManaging(false);setQuery('');setSearching(false);setCalendar(false);setDay(undefined);setError(false);setLoading(true);};
  const dates=useMemo(()=>new Set(history.filter(x=>x.kind===kind&&x.viewedAt!==null).map(x=>footprintDay(x.viewedAt))),[history,kind]);
- const visible=useMemo(()=>(entries[kind]??[]).filter(row=>(!day||footprintDay(row.entry.viewedAt)===day)&&(!query.trim()||(row.label+' '+row.products.map(p=>p.merchant_name+' '+p.category).join(' ')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[entries,kind,day,query]);
+ const visible=useMemo(()=>(entries[kind]??[]).filter(row=>(!day||footprintDay(row.entry.viewedAt)===day)&&(!query.trim()||(row.label+' '+(decodeAroundId(row.entry.id)?aroundFeatureName(decodeAroundId(row.entry.id)!.feature):'')+' '+row.products.map(p=>p.merchant_name+' '+p.category).join(' ')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[entries,kind,day,query]);
  const rows=useMemo(()=>{
   const result:Row[]=[];
   for(const group of groupFootprints(visible)){
@@ -130,14 +128,15 @@ export function GeneralFootprints(props:Props){
  const selection=new Set(selected),visibleIds=visible.map(x=>x.entry.id),all=visibleIds.length>0&&visibleIds.every(id=>selection.has(id));
  const toggle=(ids:string[])=>{if(busy||loading)return;setSelected(previous=>{const next=new Set(previous),remove=ids.every(id=>next.has(id));ids.forEach(id=>remove?next.delete(id):next.add(id));return [...next];});};
  const deleteSelected=(ids?:readonly string[])=>Alert.alert(ids?ft('Remove selected footprints?'):ft('Clear this history?'),ft('This removes browsing history from your account when synchronized.'),[{text:ft('Cancel'),style:'cancel'},{text:ft('Remove'),style:'destructive',onPress:()=>{
-  setBusy(true);void removeFootprints(ownerId,marketId,kind,ids).then(()=>{setSelected([]);setEntries(prev=>({...prev,[kind]:(prev[kind]??[]).filter(x=>ids&&!ids.includes(x.entry.id))}));setHistory(prev=>prev.filter(x=>x.kind!==kind||(ids&&!ids.includes(x.id))));retry();}).catch(()=>Alert.alert(ft('Footprints'),ft('Could not remove history. Try again.'))).finally(()=>setBusy(false));
+  const targets=kind==='articles'?history.filter(x=>x.kind===kind&&(!ids||ids.some(id=>aroundIdentity(id)===aroundIdentity(x.id)))).map(x=>x.id):ids;
+  setBusy(true);void removeFootprints(ownerId,marketId,kind,targets).then(()=>{setSelected([]);setEntries(prev=>({...prev,[kind]:(prev[kind]??[]).filter(x=>ids&&!ids.includes(x.entry.id))}));setHistory(prev=>prev.filter(x=>x.kind!==kind||(ids&&!ids.includes(x.id))));retry();}).catch(()=>Alert.alert(ft('Footprints'),ft('Could not remove history. Try again.'))).finally(()=>setBusy(false));
  }}]);
  const open=(item:Entry)=>{
   if(busy||(loading&&(kind!=='shops'||managing)))return;
   if(managing){toggle([item.entry.id]);return;}
   if(item.entry.kind==='products'&&item.products[0])onProduct(item.products[0]);
   else if(item.entry.kind==='shops'&&item.products[0])onShop(item.products[0]);
-  else if(item.entry.kind==='articles'){setOpenedGuide(item.label);void rememberArticleFootprint(ownerId,marketId,item.label);}
+  else if(item.entry.kind==='articles'){const target=decodeAroundId(item.entry.id);if(!target||!onAroundOpen?.(target.feature,target.route))Alert.alert(ft('Footprints'),ft('This item is unavailable.'));}
   else if(item.entry.kind==='videos'){setBusy(true);void openVideoFootprint(item.entry.id.slice(7)).then(video=>{if(!video)throw Error('Unavailable video');setPlaying(video);}).catch(()=>Alert.alert(ft('Video unavailable'),ft('The video may have been removed or its visibility changed.'))).finally(()=>setBusy(false));}
   else if(item.entry.kind==='live'&&!busy){
    setBusy(true);void watchFavsStream(marketId,item.entry.id).then(url=>{if(!isFavsStreamUrl(url))throw Error('Invalid stream');return Linking.openURL(url);}).then(()=>rememberLiveFootprint(ownerId,marketId,item.entry.id)).then(retry).catch(()=>Alert.alert(ft('Broadcast unavailable'),ft('This broadcast may have ended.'))).finally(()=>setBusy(false));
@@ -194,10 +193,10 @@ export function GeneralFootprints(props:Props){
    </View>;
   }
   const row=item.items[0],checked=selection.has(row.entry.id);
-  return <Pressable accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked}:undefined} onPress={()=>open(row)} style={{paddingHorizontal:16,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:10,minHeight:45,borderBottomWidth:.5,borderColor:line}}>{managing?tick(checked):<FootIcon name={kind==='articles'?'article':'play'} color={accent} size={19}/>}<Text style={{...ts,flex:1,fontSize:13}} numberOfLines={2}>{row.label}</Text>{!managing&&<FootIcon name="next" color={muted} size={16}/>}</Pressable>;
+  return <Pressable accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked}:undefined} onPress={()=>open(row)} style={{paddingHorizontal:16,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:10,minHeight:45,borderBottomWidth:.5,borderColor:line}}>{managing?tick(checked):<FootIcon name={kind==='articles'?'grid':'play'} color={accent} size={19}/>}<View style={{flex:1,minWidth:0}}><Text style={{...ts,fontSize:13}} numberOfLines={2}>{row.label}</Text>{kind==='articles'&&decodeAroundId(row.entry.id)&&<Text style={{...label,color:muted,marginTop:3}}>{aroundFeatureName(decodeAroundId(row.entry.id)!.feature)}</Text>}</View>{!managing&&<FootIcon name="next" color={muted} size={16}/>}</Pressable>;
  };
  const start=monthStart(month),offset=start.getDay(),today=dateKey(new Date());
- const hasDateFilter=kind==='products'||kind==='shops',total=history.filter(row=>VISIBLE_KINDS.includes(row.kind)).length;
+ const hasDateFilter=kind==='products'||kind==='shops'||kind==='articles',total=history.filter(row=>VISIBLE_KINDS.includes(row.kind)).length;
  const filterVisible=hasDateFilter||managing;
  const datesButtonLabel=day?dateLabel(day):ft('Browsing dates');
  const tabs=VISIBLE_KINDS.map((tab,i)=><Pressable key={tab} testID={'footprints-tab-'+tab} accessibilityRole="tab" accessibilityState={{selected:kind===tab}} onPress={()=>switchTab(tab)} style={{flex:1,minHeight:38,minWidth:fontScale>1.15?66:0,alignItems:'center',justifyContent:'center',paddingHorizontal:2}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.78} style={{...ts,fontSize:14,color:kind===tab?accent:muted}}>{tabNames[locale]?.[i]??tabNames.en[i]}</Text></Pressable>);
@@ -222,7 +221,7 @@ export function GeneralFootprints(props:Props){
   </View>}
   {error&&<View style={{paddingHorizontal:16,paddingVertical:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:soft}}><Text style={{...label,flex:1}}>{ft('Could not refresh footprints.')}</Text><Pressable accessibilityRole="button" onPress={retry} hitSlop={6}><Text style={{...label,color:accent}}>{ft('Retry')}</Text></Pressable></View>}
   <View style={{flex:1}}>
-   <FlatList key={kind} ref={list} onContentSizeChange={(_w,h)=>{listHeight.current=h;if(restoreScroll.current>0&&rows.length)list.current?.scrollToOffset({offset:restoreScroll.current,animated:false});}} onScrollBeginDrag={()=>{restoreScroll.current=0;}} onScrollEndDrag={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} onMomentumScrollEnd={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} data={rows} keyExtractor={item=>item.key} renderItem={renderItem} contentContainerStyle={{flexGrow:1,paddingBottom:10}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} refreshing={loading&&!!entries[kind]&&kind!=='shops'} onRefresh={retry} initialNumToRender={8} windowSize={7} ListFooterComponent={loading&&rows.length>0?<ActivityIndicator style={{padding:12}} size="small" color={accent}/>:null} ListEmptyComponent={loading?skeleton:<View style={{alignItems:'center',paddingHorizontal:28,paddingTop:Math.max(70,Math.min(130,width*.3)),gap:9}}><View style={{width:43,height:43,borderRadius:22,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}><FootIcon name="history" size={23} color={accent}/></View><Text style={{...ts,fontSize:13,color:muted,textAlign:'center'}}>{error?ft('History could not load'):query||day?ft('No matching footprints'):kind==='articles'||kind==='videos'?ft('No media history is available yet'):ft('No footprints yet')}</Text>{!error&&!query&&!day&&(kind==='articles'||kind==='videos')&&<Text style={{...label,color:muted,textAlign:'center'}}>{ft('Opened shopping guides and Moment videos appear here when available.')}</Text>}</View>}/>
+   <FlatList key={kind} ref={list} onContentSizeChange={(_w,h)=>{listHeight.current=h;if(restoreScroll.current>0&&rows.length)list.current?.scrollToOffset({offset:restoreScroll.current,animated:false});}} onScrollBeginDrag={()=>{restoreScroll.current=0;}} onScrollEndDrag={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} onMomentumScrollEnd={event=>{void storeContinuity(scrollKey,Math.max(0,event.nativeEvent.contentOffset.y)).catch(()=>{});}} data={rows} keyExtractor={item=>item.key} renderItem={renderItem} contentContainerStyle={{flexGrow:1,paddingBottom:10}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} refreshing={loading&&!!entries[kind]&&kind!=='shops'} onRefresh={retry} initialNumToRender={8} windowSize={7} ListFooterComponent={loading&&rows.length>0?<ActivityIndicator style={{padding:12}} size="small" color={accent}/>:null} ListEmptyComponent={loading?skeleton:<View style={{alignItems:'center',paddingHorizontal:28,paddingTop:Math.max(70,Math.min(130,width*.3)),gap:9}}><View style={{width:43,height:43,borderRadius:22,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}><FootIcon name="history" size={23} color={accent}/></View><Text style={{...ts,fontSize:13,color:muted,textAlign:'center'}}>{error?ft('History could not load'):query||day?ft('No matching footprints'):kind==='videos'?ft('No media history is available yet'):ft('No footprints yet')}</Text>{!error&&!query&&!day&&kind==='videos'&&<Text style={{...label,color:muted,textAlign:'center'}}>{ft('Moment videos appear here when available.')}</Text>}</View>}/>
    {calendar&&<View testID="footprints-calendar-overlay" style={{position:'absolute',top:0,bottom:0,left:0,right:0,zIndex:4}}>
     <Pressable accessibilityRole="button" accessibilityLabel={ft('Close calendar')} onPress={closeCalendar} style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'rgba(30,20,25,0.28)'}}/>
     <View accessibilityViewIsModal style={{backgroundColor:bg,borderBottomLeftRadius:12,borderBottomRightRadius:12,paddingHorizontal:12,paddingTop:3,paddingBottom:9}}>
@@ -240,7 +239,6 @@ export function GeneralFootprints(props:Props){
    {kind==='products'&&onSave&&<Pressable accessibilityRole="button" disabled={!canSave} onPress={save} style={{flex:1,minHeight:40,borderRadius:7,backgroundColor:neutral,alignItems:'center',justifyContent:'center',opacity:canSave?1:.6}}><Text style={{...ts,fontSize:13}}>{ft('Save')}</Text></Pressable>}
    <Pressable accessibilityRole="button" disabled={!canDelete} onPress={()=>deleteSelected(selected)} style={{flex:1,minHeight:40,borderRadius:7,backgroundColor:soft,alignItems:'center',justifyContent:'center',opacity:canDelete?1:.65}}><Text style={{...ts,fontSize:13,color:accent}}>{ft('Delete')}</Text></Pressable>
   </View>}
-  {openedGuide&&<View style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:bg,zIndex:9}}><View style={{height:100,paddingBottom:5,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:.5,borderColor:line}}>{icon('back',ft('Back to Footprints'),()=>setOpenedGuide(undefined))}<Text style={{...ts,fontSize:16,height:42,textAlignVertical:'center',paddingTop:10,flex:1}} numberOfLines={1}>{openedGuide}</Text></View><ScrollView contentContainerStyle={{padding:16}}><Text style={{...ts,fontSize:14,lineHeight:22}}>{guideShareText(guideCopy,openedGuide)}</Text></ScrollView></View>}
   {playing&&<MomentVideoModal momentId={playing.id} uri={playing.uri} caption={playing.caption} signature={playing.signature} close={()=>{setPlaying(undefined);retry();}}/>}
   {menu&&<GeneralSignatureMenu testPrefix="footprints" close={()=>setMenu(false)} onAction={action=>{setMenu(false);onQuickAction(action);}}/>}
  </View>;

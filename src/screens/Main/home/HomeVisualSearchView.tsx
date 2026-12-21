@@ -1,7 +1,9 @@
-import React,{useEffect,useMemo,useRef} from 'react';
-import {ActivityIndicator,Animated,Image,Keyboard,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {ActivityIndicator,Animated,Image,Keyboard,PanResponder,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
+import {FULL_VISUAL_CROP,visualSheetHeight,type VisualCrop} from '../../../lib/visualCrop';
+import {VisualCropEditor} from './VisualCropEditor';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {generalMoney,type GeneralProduct,type GeneralVisualResults} from '../../../lib/generalCommerce';
@@ -17,15 +19,20 @@ import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 type Props={
  dark:boolean;marketId?:string;ownerId?:string;offline:boolean;busy:boolean;photo?:string;
  visual?:GeneralVisualResults;failed:boolean;notice?:string;filters:VisualFilters;onFilters:(value:VisualFilters)=>void;
- initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;onCrop?:()=>void;
+ initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;crop?:VisualCrop;cropSearching?:boolean;onCropChange?:(value:VisualCrop)=>void;onCropCommit?:(value:VisualCrop)=>void;
  onProduct?:(product:GeneralProduct)=>void;onShop?:(product:GeneralProduct)=>void;exactMatches?:React.ReactNode;
 };
 const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold']];
 
 export function HomeVisualSearchView(props:Props){
- const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,onCrop,onProduct,onShop,exactMatches}=props;
+ const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,crop=FULL_VISUAL_CROP,cropSearching,onCropChange,onCropCommit,onProduct,onShop,exactMatches}=props;
  const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
  const c={bg:dark?MAIN_DARK.background:'#FFF',surface:dark?MAIN_DARK.surface:'#FFF',ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',accent:dark?MAIN_DARK.accent:MAGENTA,soft:dark?MAIN_DARK.pink:PINK_BG,line:dark?MAIN_DARK.line:'#EDE5E9'};
+ const {height}=useWindowDimensions(),insets=useSafeAreaInsets();
+ const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.57,height,insets.top));
+ const drag=useRef({height:sheetHeight,start:sheetHeight,window:height,inset:insets.top});drag.current.height=sheetHeight;drag.current.window=height;drag.current.inset=insets.top;
+ const sheetGesture=useRef(PanResponder.create({onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:()=>true,onPanResponderGrant:()=>{drag.current.start=drag.current.height;},onPanResponderMove:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset));},onPanResponderRelease:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset));}})).current;
+ useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top)),[height,insets.top]);
  const matches=useMemo(()=>filterVisualProducts(visual?.products??[],filters),[visual,filters]);
  const categories=useMemo(()=>visualCategories(visual?.products??[]),[visual]);
  const list=useRef<ScrollView>(null),restore=useRef(props.initialOffset??0);
@@ -35,9 +42,13 @@ export function HomeVisualSearchView(props:Props){
  const iconButton=(name:React.ComponentProps<typeof Icon>['name'],text:string,action:()=>void,disabled=false)=><Pressable accessibilityRole="button" accessibilityLabel={t(text)} disabled={disabled} onPress={action} style={[s.icon,{opacity:disabled ? .45 : 1}]}><Icon name={name} size={23} color={c.ink}/></Pressable>;
  const empty=(message:string,action?:()=>void,actionLabel='Retry')=><View style={s.empty}><Icon name="image-search-outline" size={32} color={c.accent}/><Text style={{...label,textAlign:'center'}} accessibilityLiveRegion="polite">{t(message)}</Text>{action?<Pressable accessibilityRole="button" onPress={action} style={{padding:12}}><Text style={{color:c.accent,fontSize:14}}>{t(actionLabel)}</Text></Pressable>:null}</View>;
 
- if(photo&&busy)return <PhotoScan photo={photo} accent={c.accent} onClose={onClose}/>;
- return <SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:c.bg}} testID="home-visual-search">
-  <StatusBar barStyle={dark?'light-content':'dark-content'}/>
+ if(photo&&busy&&!cropSearching)return <PhotoScan photo={photo} accent={c.accent} onClose={onClose}/>;
+ return <View style={{flex:1,backgroundColor:photo?'#151016':c.bg}} testID="home-visual-search">
+  <StatusBar barStyle={photo?'light-content':dark?'light-content':'dark-content'}/>
+  {photo?<View style={{flex:1,paddingTop:insets.top}}><VisualCropEditor uri={photo} crop={crop} onChange={onCropChange??(()=>{})} onCommit={onCropCommit??(()=>{})}/></View>:null}
+  <SafeAreaView edges={['bottom']} style={[{backgroundColor:c.bg,overflow:'hidden'},photo?{height:sheetHeight,borderTopLeftRadius:14,borderTopRightRadius:14}:{flex:1}]}>
+  {photo?<View testID="home-visual-sheet-drag" accessible accessibilityRole="adjustable" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={e=>setSheetHeight(current=>visualSheetHeight(current+(e.nativeEvent.actionName==='increment'?80:-80),height,insets.top))} style={{height:26,justifyContent:'center',alignItems:'center'}} {...sheetGesture.panHandlers}><View style={{width:36,height:4,borderRadius:2,backgroundColor:dark?MAIN_DARK.muted:'#BFB7BE'}}/></View>:null}
+  <ScrollView ref={list} testID="home-visual-sheet-scroll" style={{flex:1}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>
   <View style={[s.header,{backgroundColor:c.surface,borderColor:c.line}]} testID="visual-results-search-row">
    {photo?<Pressable accessibilityRole="button" accessibilityLabel={t('Change photo')} disabled={!ready||busy} onPress={onTake}>
     <Image source={{uri:photo}} style={{width:49,height:49,borderRadius:7,backgroundColor:c.soft}} resizeMode="cover" accessibilityLabel={t('Selected photo')}/>
@@ -47,7 +58,6 @@ export function HomeVisualSearchView(props:Props){
     {filters.query?iconButton('close','Clear filters',()=>change({...filters,query:''})):null}
     <Pressable accessibilityRole="button" accessibilityLabel={t('Filter visual matches')} onPress={Keyboard.dismiss} style={s.searchIcon}><Icon name="magnify" color={c.accent} size={24}/></Pressable>
    </View>
-   {photo&&onCrop?iconButton('crop','Crop photo',onCrop,!ready||busy):null}
    {iconButton('close','Close',onClose)}
   </View>
   {!ready?<View style={{paddingHorizontal:12,paddingTop:8}}><Text accessibilityLiveRegion="polite" style={{color:c.muted,fontSize:13}}>{t(offline?'Reconnect to search.':'Choose a shopping country to search.')}</Text></View>:null}
@@ -66,7 +76,7 @@ export function HomeVisualSearchView(props:Props){
      </Pressable>
     </ScrollView>
    </View>:null}
-   <ScrollView ref={list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:6,paddingTop:5,paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>
+   <View style={{paddingHorizontal:6,paddingTop:5}}>
     {busy?<ActivityIndicator color={c.accent}/>:null}
     {failed?empty('Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined):null}
     {visual?<>
@@ -74,9 +84,11 @@ export function HomeVisualSearchView(props:Props){
     </>:null}
     {exactMatches?<><Text style={{fontSize:14,fontWeight:'500',color:c.ink,paddingVertical:10}}>{t('Exact listing matches')}</Text>{exactMatches}</>:null}
     {notice?<Text accessibilityLiveRegion="polite" style={{color:c.muted,padding:12}}>{t(notice)}</Text>:null}
-   </ScrollView>
+   </View>
   </>}
- </SafeAreaView>;
+  </ScrollView>
+ </SafeAreaView>
+ </View>;
 }
 /** A photo-first comparison grid for image matching, separate from text search. */
 function VisualProductGrid({products,...props}:{products:GeneralProduct[];marketId:string;dark:boolean;locale:WantissLocale;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){

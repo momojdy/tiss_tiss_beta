@@ -1,6 +1,8 @@
 import type {WantissLocale} from './locales';
 
 const rows: readonly (readonly [string,string,string,string,string])[] = [
+  ["This item is unavailable.","Cet élément est indisponible.","Atik sa a pa disponib.","Este elemento no está disponible.","此项目暂不可用。"],
+  ["Moment videos appear here when available.","Les vidéos Moment apparaissent ici lorsqu’elles sont disponibles.","Videyo Moment parèt la lè yo disponib.","Los videos de Moment aparecen aquí cuando están disponibles.","可用的 Moment 视频将显示在此处。"],
   ["Footprints","Historique de navigation","Sa m te gade","Historial de navegación","浏览足迹"],
   ["Categories","Catégories","Kategori","Categorías","分类"],
   ["Followed shops","Boutiques suivies","Boutik m ap suiv","Tiendas que sigo","关注的店铺"],

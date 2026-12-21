@@ -1,6 +1,5 @@
 import {cropSearchPhoto} from '../../../lib/cropSearchPhoto';
 import {FULL_VISUAL_CROP,type VisualCrop} from '../../../lib/visualCrop';
-import {VisualCropEditor} from './VisualCropEditor';
 import React,{useEffect,useRef,useState} from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Camera, CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
@@ -40,7 +39,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
   const [filters,setFilters]=useState<VisualFilters>(initialResume?.filters??DEFAULT_VISUAL_FILTERS);
   const [sourceAsset,setSourceAsset]=useState(initialResume?.sourceAsset??initialAsset);
   const [sourceJpeg,setSourceJpeg]=useState(initialResume?.sourceJpeg??initialPhoto);
-  const [cropOpen,setCropOpen]=useState(false);
+  const [cropSearching,setCropSearching]=useState(false);
   const [crop,setCrop]=useState<VisualCrop>(initialResume?.crop??FULL_VISUAL_CROP);
   const committedCrop=useRef<VisualCrop|undefined>(initialResume?.crop);
   const cropRequest=useRef(0);
@@ -95,7 +94,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
   };
   const searchPhoto=async(asset:ImagePicker.ImagePickerAsset)=>{
     const uri=asset.uri;
-    cropRequest.current++;committedCrop.current=undefined;setCrop(FULL_VISUAL_CROP);setCropOpen(false);setPhoto(uri);setSourceAsset(asset);setSourceJpeg(undefined);
+    cropRequest.current++;committedCrop.current=undefined;setCrop(FULL_VISUAL_CROP);setCropSearching(false);setPhoto(uri);setSourceAsset(asset);setSourceJpeg(undefined);
     const original=async()=>{try{const signature=await listingPhotoSignature(uri);if(alive.current)await lookup({mode:'image',value:signature});}catch{if(alive.current&&!onOpenGeneral)setNotice('This photo could not be read. Try again.');}};
     const general=async()=>{
       if(!onOpenGeneral||!marketId)return;
@@ -156,14 +155,14 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
     if(!photo||!marketId||offline)return;
     committedCrop.current=value;
     const sequence=++cropRequest.current;
-    setBusy(true);reset();
+    setCropSearching(true);setBusy(true);reset();
     try{
       const jpeg=await cropSearchPhoto(photo,value);
       if(!alive.current||sequence!==cropRequest.current)return;
       const result=await findGeneralPhoto(marketId,jpeg);
       if(alive.current&&sequence===cropRequest.current){setVisual(result);setSourceJpeg(jpeg);}
     }catch{if(alive.current&&sequence===cropRequest.current)setVisualError(true);}
-    finally{if(alive.current&&sequence===cropRequest.current)setBusy(false);}
+    finally{if(alive.current&&sequence===cropRequest.current){setBusy(false);setCropSearching(false);}}
   };
   const retry=()=>{if(committedCrop.current){void searchCrop(committedCrop.current);return;}void run(async()=>{
     if(sourceAsset)await searchPhoto(sourceAsset);
@@ -184,22 +183,10 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
   const photoBody=<HomeVisualSearchView dark={dark} marketId={marketId} ownerId={ownerId} offline={offline}
     busy={busy} photo={photo} visual={visual} failed={visualError} notice={notice} filters={filters} onFilters={setFilters}
     initialOffset={initialResume?.offset} onOffset={value=>{offset.current=value;}} onClose={onClose}
-    onTake={()=>setCameraOpen(true)} onChoose={()=>setCameraOpen(true)} onRetry={retry} onCrop={()=>setCropOpen(true)}
+    onTake={()=>setCameraOpen(true)} onChoose={()=>setCameraOpen(true)} onRetry={retry} crop={crop} cropSearching={cropSearching} onCropChange={setCrop} onCropCommit={value=>{setCrop(value);void searchCrop(value);}}
     onProduct={onOpenGeneral?product=>onOpenGeneral(product,resume()):undefined}
     onShop={onOpenGeneralShop?product=>onOpenGeneralShop(product,resume()):undefined} exactMatches={exactMatches}/>;
-  if(mode==='photo'){const content=cameraOpen?cameraBody:cropOpen&&photo?<View style={{flex:1,backgroundColor:'#151016'}}>
-    <View style={{height:100,flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between',paddingHorizontal:16,paddingBottom:8,backgroundColor:'#291D28'}}>
-      <Pressable accessibilityRole="button" onPress={()=>setCropOpen(false)} style={{minHeight:40,justifyContent:'center'}}><Text style={{color:'#FFF'}}>{t('Back')}</Text></Pressable>
-      <Text style={{color:'#FFF',paddingBottom:12,fontSize:16}}>{t('Crop photo')}</Text>
-      <Pressable accessibilityRole="button" onPress={()=>{setCrop(FULL_VISUAL_CROP);void searchCrop(FULL_VISUAL_CROP);}} style={{minHeight:40,justifyContent:'center'}}><Text style={{color:'#FFF'}}>{t('Reset crop')}</Text></Pressable>
-    </View>
-    <VisualCropEditor uri={photo} crop={crop} onChange={setCrop} onCommit={value=>{setCrop(value);void searchCrop(value);}} label={t('Crop photo')}/>
-    <SafeAreaView edges={['bottom']} style={{padding:16,backgroundColor:'#291D28',gap:10}}>
-      {busy?<ActivityIndicator color="#FFF"/>:null}
-      {visualError?<Pressable accessibilityRole="button" onPress={retry}><Text style={{color:'#FFF',textAlign:'center'}}>{t('Photo search unavailable. Try again.')}</Text></Pressable>:null}
-      <Pressable accessibilityRole="button" onPress={()=>{if(!committedCrop.current)void searchCrop(crop);setCropOpen(false);}} style={{backgroundColor:'#BF008E',borderRadius:8,minHeight:44,alignItems:'center',justifyContent:'center'}}><Text style={{color:'#FFF'}}>{t('Search')}</Text></Pressable>
-    </SafeAreaView>
-  </View>:photoBody;return embedded?content:<Modal visible animationType="slide" onRequestClose={onClose}>{content}</Modal>;}
+  if(mode==='photo'){const content=cameraOpen?cameraBody:photoBody;return embedded?content:<Modal visible animationType="slide" onRequestClose={onClose}>{content}</Modal>;}
   const button=(label:string,onPress:()=>void)=><Pressable accessibilityRole="button" disabled={busy||offline||!marketId}
     onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'400',fontFamily:F_INTER}}>{t(label)}</Text></Pressable>;
   const body=<SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>

@@ -128,6 +128,8 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   const resultPhotos=similar.getByTestId('visual-similar-product-photo');
   const square=await resultPhotos.first().boundingBox();
   assert.ok(square&&Math.abs(square.width-square.height)<3,'Similar results have square product images');
+  assert.equal(await similar.getByText('Crop photo',{exact:true}).count(),0,'No duplicate crop command');
+  assert.equal(await similar.getByText('Reset crop',{exact:true}).count(),0,'No reset control');
   await cameraPage.screenshot({path:path.join(out,'similar-expanded-390.png')});
   const scroll=similar.getByTestId('preview-gallery-similar-results');
   await scroll.evaluate(el=>el.scrollTop=380);
@@ -136,6 +138,10 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   const toolbar=await similar.getByTestId('preview-screenshot-search').boundingBox(), scrollBox=await scroll.boundingBox();
   assert.ok(toolbar&&scrollBox&&toolbar.y+toolbar.height<scrollBox.y,'Search toolbar scrolls fully out of view');
   await cameraPage.screenshot({path:path.join(out,'similar-scrolled-390.png')});
+  await cameraPage.goto(base+'/?visual=similar-dark',{waitUntil:'domcontentloaded'});
+  await cameraPage.getByTestId('preview-gallery-similar-results').waitFor({timeout:45000});
+  await cameraPage.waitForTimeout(500);
+  await cameraPage.screenshot({path:path.join(out,'similar-dark-390.png')});
   await cameraPage.goto(base+'/?visual=scan',{waitUntil:'domcontentloaded'});
   await cameraPage.getByTestId('visual-photo-scanning').waitFor({timeout:45000});
   assert.equal(await cameraPage.getByTestId('visual-results-search-row').count(),0);
@@ -148,8 +154,16 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   await cameraPage.getByText('Cotton shirt 2',{exact:true}).first().waitFor();
   await cameraPage.waitForTimeout(600);
   await cameraPage.screenshot({path:path.join(out,'visual-photo-results-390.png')});
+  assert.equal(await cameraPage.getByRole('button',{name:'Crop photo',exact:true}).count(),0);
+  const homeCorner=await cameraPage.getByTestId('visual-crop-nw').boundingBox();assert.ok(homeCorner,'Home camera results have direct crop');
+  await cameraPage.mouse.move(homeCorner.x+homeCorner.width/2,homeCorner.y+homeCorner.height/2);await cameraPage.mouse.down();await cameraPage.mouse.move(homeCorner.x+homeCorner.width/2+25,homeCorner.y+homeCorner.height/2+25,{steps:8});await cameraPage.mouse.up();
+  await cameraPage.waitForFunction(()=>{try{return JSON.parse(document.querySelector('[data-testid="fixture-visual-action"]')?.textContent??'{}').width<.99;}catch{return false;}});
+  await cameraPage.screenshot({path:path.join(out,'home-camera-crop-390.png')});
   await cameraPage.getByRole('textbox',{name:'Filter visual matches'}).fill('Cotton shirt 2');
   assert.ok(await cameraPage.getByTestId('visual-product-card').count()>0);
+  await cameraPage.goto(base+'/?visual=results-dark',{waitUntil:'domcontentloaded'});
+  await cameraPage.getByTestId('visual-product-card').first().waitFor({timeout:45000});
+  await cameraPage.screenshot({path:path.join(out,'home-camera-dark-390.png')});
   await cameraPage.goto(base+'/?visual=camera',{waitUntil:'domcontentloaded'});
   await cameraPage.getByTestId('home-photo-camera').waitFor({timeout:45000});
   await cameraPage.getByTestId('visual-camera-gallery').waitFor();

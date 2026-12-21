@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {decodeFootprints,migrateLegacyFootprints,recordFootprint,removeFootprintRecords,type Footprint,type FootprintKind} from './footprintModel';
+import {aroundIdentity,makeAroundId,type AroundFeature} from './aroundFootprint';
 import {mergeDirectoryRecents} from './footprintChannelModel';
 import {syncGeneralHistory,type HistoryOperation} from './generalShopper';
 const key=(owner:string,market:string)=>'@wantiss/search-footprint/v1/'+owner+'/'+market;
@@ -76,6 +77,19 @@ export const rememberLiveFootprint=(owner:string,market:string,id:string)=>remem
 export const rememberArticleFootprint=(owner:string,market:string,query:string)=>remember(owner,market,'articles','guide:'+query.trim().slice(0,94));
 let mediaScope:{owner:string;market:string}|undefined;
 export function setMediaHistoryScope(scope:typeof mediaScope){mediaScope=scope;}
+// Only detail screens call this, after a real item successfully resolves.
+export function rememberCurrentAroundItem(feature:AroundFeature,route:string,label:string){
+ const scope=mediaScope,id=makeAroundId(feature,route,label);
+ if(!scope||!id)return Promise.resolve();
+ const {owner,market}=scope;
+ return serialize(async()=>{
+  const j=await read(owner,market),at=Date.now(),identity=aroundIdentity(id);
+  for(const old of j.rows.filter(r=>r.kind==='articles'&&r.id!==id&&aroundIdentity(r.id)===identity)){
+   j.rows=removeFootprintRecords(j.rows,'articles',[old.id]);enqueue(j,{op:'delete',kind:'articles',id:old.id,at});
+  }
+  j.rows=recordFootprint(j.rows,'articles',id,at);enqueue(j,{op:'record',kind:'articles',id,at});await persist(owner,market,j);schedule(owner,market);
+ }).catch(()=>undefined);
+}
 export function rememberCurrentVideoFootprint(id:string){const scope=mediaScope;if(scope)return rememberVideoFootprint(scope.owner,scope.market,id);return Promise.resolve();}
 export const rememberVideoFootprint=(owner:string,market:string,id:string)=>remember(owner,market,'videos','moment:'+id);
 export function removeFootprints(owner:string,market:string,kind:FootprintKind,ids?:readonly string[]){

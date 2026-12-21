@@ -1,3 +1,4 @@
+import {rememberCurrentAroundItem} from '../../lib/searchFootprint';
 import {BOTTOM_NAV_GAP, BOTTOM_NAV_HEIGHT, bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../shared/ui/bottomNavigation';
 import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import {useProfileActivity} from '../../lib/useProfileActivity';
@@ -12,7 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { LinearGradient } from 'expo-linear-gradient';
 import { referenceAssets } from './assets';
-import { BOOKS, creators, exhibitions, floors, future, museums, works } from './catalog';
+import { BOOKS, catalog, creators, exhibitions, floors, future, museums, works } from './catalog';
 import { palettes, frameMax, serif } from './design';
 import { access, categories, connectionMessages, defaultFollowing, defaultHomePreferences, normalizeHomePreferences, rememberDiscovery, editorPicks, effectiveConnection, featureLinks, newBooks, recentVisits, sectionVisibility, visibleProducts, type Category, type Connection, type Language, type PreviewPreferences, type Profile } from './model';
 import { Body, Bookshelf, ContextBlock, FreeCover, Icon, Micro, Photo, Poster, Progress, Rail, Section, SectionHead, Serif, Small, TextLink, TouchIcon, VisitCard } from './components';
@@ -28,7 +29,7 @@ import type {QuickMenuAction,QuickMenuHostAction,QuickMenuInbox} from '../../sha
 import {HomeMotionProvider} from './living-art/HomeMotion';
 import { LivingArtIcon, artSize, type LivingArtTab } from './living-art/LivingArtIcon';
 import { DiscoveryRow } from './DiscoveryRows';
-import { preferNeighborImages, isExpandableDiscovery, discoveryExpanded, sponsorEligible, type SponsorScenario, selectHomepageRows, defaultLayout, discovery, sampleMoney, selectDiscovery, entryEligible, validateLayout, type HomeLayout, type PreviewCurrency, type DisplayMode, type PreviewLocale, type PreviewRegion } from './homeRegistry';
+import { preferNeighborImages, isExpandableDiscovery, discoveryExpanded, sponsorEligible, type SponsorScenario, selectHomepageRows, defaultLayout, discovery, sampleMoney, selectDiscovery, discoveryItem, entryEligible, validateLayout, type HomeLayout, type PreviewCurrency, type DisplayMode, type PreviewLocale, type PreviewRegion } from './homeRegistry';
 
 const PREFS_KEY = 'arts-lits:V8:design-preview';
 const initialPreferences:PreviewPreferences={theme:'light',saved:[],reminders:[],following:[...defaultFollowing],home:defaultHomePreferences};
@@ -39,7 +40,7 @@ function readPreferences(raw:string|null):PreviewPreferences {
 type HomeRow={id:string;content:React.ReactElement};
 const tabs:LivingArtTab[]=['Home','Explore','Artrium','Library','Bazaar'];
 
-export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,memberUserId}:{memberUserId?:string;onBack:()=>void;onUniversalAction:(action:QuickMenuHostAction)=>void;inbox:QuickMenuInbox}) {
+export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,memberUserId,initialItem}:{initialItem?:string;memberUserId?:string;onBack:()=>void;onUniversalAction:(action:QuickMenuHostAction)=>void;inbox:QuickMenuInbox}) {
   const {width,height:windowHeight,fontScale}=useWindowDimensions(); const insets=useSafeAreaInsets();
   const screenWidth=Math.min(width,frameMax), small=screenWidth<=350, inset=small?15:21, inner=screenWidth-2*inset;
   const filterHeight=Math.max(44,Math.ceil(18.2*fontScale+22));
@@ -56,7 +57,7 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,membe
   const [draftLayout,setDraftLayout]=useState<HomeLayout|null>(null),[previousLayout,setPreviousLayout]=useState<HomeLayout|null>(null),[locale,setLocale]=useState<PreviewLocale>('en'),[region,setRegion]=useState<PreviewRegion>('HT');
   const effectiveLayout=displayMode==='cms'&&draftLayout?draftLayout:layout;
   const sponsorAccess=sponsorEligible(effectiveLayout,profile,region,sponsorScenario,Date.now());
-  const [previewCategory,setPreviewCategory]=useState<Category>('All'),[limit,setLimit]=useState(6),[stack,setStack]=useState<string[]>([]),[reducedMotion,setReducedMotion]=useState(false);
+  const [previewCategory,setPreviewCategory]=useState<Category>('All'),[limit,setLimit]=useState(6),[stack,setStack]=useState<string[]>(()=>initialItem?[initialItem]:[]),[reducedMotion,setReducedMotion]=useState(false);
   const [menuVisible,setMenuVisible]=useState(false);
   const [previewExpanded,setPreviewExpanded]=useState<Record<string,boolean>>({});
   const homePrefs=prefs.home??defaultHomePreferences,personalized=displayMode==='personalized',compact=personalized&&homePrefs.compact;
@@ -98,10 +99,17 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,membe
   const viewportHeight=useRef(windowHeight);
   const scroll=useRef<ScrollView>(null); const sectionOffsets=useRef(new Map<string,number>()); const pendingJump=useRef<string|null>(null); const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const p=palettes[appearance.mode], active=stack[stack.length-1], shown=sectionVisibility(profile,sponsor,prefs.following.length), network=effectiveConnection(connection,connected), products=visibleProducts(category,limit);
+  useEffect(()=>{
+    if(!active)return;
+    const product=catalog.find(v=>v[0]===active||v[1]===active),entry=active.startsWith('Discovery: ')?discoveryItem(active.slice(11)):undefined;
+    const named=[...works,...exhibitions,...future,...BOOKS,...museums].find(v=>v[0]===active);
+    const title=product?.[1]??entry?.title??named?.[0];
+    if(title)void rememberCurrentAroundItem('artsLits',product?.[0]??active,title);
+  },[active]);
   const dark=appearance.dark; const floorAccess=(i:number)=>access(i,profile,sponsorAccess);
   const dispatchOpen=useRef<(name:string)=>void>(()=>{});
   const open=useCallback((name:string)=>dispatchOpen.current(name),[]);
-  dispatchOpen.current=(name:string)=>{if(personalized){const section=name.startsWith('Section: ')?name.slice(9):name.startsWith('Discovery: ')?discovery.find(d=>d.items.some(i=>i.id===name.slice(11)))?.id:undefined;if(section)setPrefs(v=>{const home=rememberDiscovery(v.home??defaultHomePreferences,section);return home===v.home?v:{...v,home};});}if(name==='Marketplace'){jumpToSection('market');return;}if(name==='Editor’s picks'){jumpToSection('editor');return;}if(name.startsWith('Section: ')){const id=name.slice(9);if(rows.some(r=>r.id===id))jumpToSection(id);else if(discovery.some(d=>d.id===id)&&!(id==='recently-viewed'&&profile==='new'))setStack(v=>[...v,'Explore section: '+id]);else setStack(['Section not shown']);return;}setStack(s=>[...s,name]);}; const close=()=>setStack([]);const back=()=>setStack(s=>s.slice(0,-1));
+  dispatchOpen.current=(name:string)=>{if(personalized){const section=name.startsWith('Section: ')?name.slice(9):name.startsWith('Discovery: ')?discovery.find(d=>d.items.some(i=>i.id===name.slice(11)))?.id:undefined;if(section)setPrefs(v=>{const home=rememberDiscovery(v.home??defaultHomePreferences,section);return home===v.home?v:{...v,home};});}if(name==='Marketplace'){jumpToSection('market');return;}if(name==='Editor’s picks'){jumpToSection('editor');return;}if(name.startsWith('Section: ')){const id=name.slice(9);if(rows.some(r=>r.id===id))jumpToSection(id);else if(discovery.some(d=>d.id===id)&&!(id==='recently-viewed'&&profile==='new'))setStack(v=>[...v,'Explore section: '+id]);else setStack(['Section not shown']);return;}setStack(s=>[...s,name]);}; const close=()=>{if(initialItem)onBack();else setStack([]);};const back=()=>{if(initialItem&&stack.length===1)onBack();else setStack(s=>s.slice(0,-1));};
   function changeConnection(c:Connection){if(timer.current)clearTimeout(timer.current);setConnection(c);setLimit(6);if(c==='loading')timer.current=setTimeout(()=>setConnection('live'),1200);}
   function togglePref(key:'saved'|'reminders'|'following',value:string){
     if(key==='saved'&&memberUserId){

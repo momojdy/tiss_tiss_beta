@@ -56,7 +56,7 @@ test('Footprints navigation stays account and market scoped and uses real catalo
  assert.match(shop,/rememberSearchProduct\(ownerId,marketId,route.product.id\)/);
  assert.match(foot,/readFootprintsWithStatus\(ownerId,marketId\)/);
  assert.match(foot,/readGeneralProductCards\(marketId,ids,controller.signal\)/);
- assert.match(foot,/removeFootprints\(ownerId,marketId,kind,ids\)/);
+ assert.match(foot,/removeFootprints\(ownerId,marketId,kind,targets\)/);
 });
 test('approved source changes are reversible, preserving protected appearance outside this change',()=>{
  const manifest=JSON.parse(read('docs/homepage/WTX_DEC19_SEARCH_FEEDBACK_FOOTPRINTS.json'));
