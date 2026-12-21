@@ -25,7 +25,7 @@ test('Dec 19 authorized reconciliation retains original source hashes and reject
   const current=fs.readFileSync(path.join(root,file),'utf8');
   assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.after);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:shopping tags and photo search|Android, Browse and pull stability|stationary pull refresh|complete Favs options control removal|Favs options label removal|pull presentation correction|General localization|shopper functional continuity|pull refresh correction|live read latency improvements|search and Favs integration reconciliation|New arrivals grid|live engagement icons|search feedback and footprints|channel hub navigation boundary|Footprints feature Channels navigation)|Pre-existing committed General live integration/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:Me icons, Footprints and crop search|shopping tags and photo search|Android, Browse and pull stability|stationary pull refresh|complete Favs options control removal|Favs options label removal|pull presentation correction|General localization|shopper functional continuity|pull refresh correction|live read latency improvements|search and Favs integration reconciliation|New arrivals grid|live engagement icons|search feedback and footprints|channel hub navigation boundary|Footprints feature Channels navigation)|Pre-existing committed General live integration/);
  }
 });
 test('New arrivals grid authorization preserves the preceding exact search host and rejects other edits',()=>{
@@ -35,7 +35,7 @@ test('New arrivals grid authorization preserves the preceding exact search host 
  assert.equal(gitBlob(file,restoreGeneralEngagement),entry.after);
  assert.equal(gitBlob(file,restoreSearchRecentGrid),JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8')).files[file].before);
  assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
- assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized shopping tags and photo search|Owner-authorized Android, Browse and pull stability|Owner-authorized stationary pull refresh|Owner-authorized complete Favs options control removal|Owner-authorized Favs options label removal|Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
+ assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized Me icons, Footprints and crop search|Owner-authorized shopping tags and photo search|Owner-authorized Android, Browse and pull stability|Owner-authorized stationary pull refresh|Owner-authorized complete Favs options control removal|Owner-authorized Favs options label removal|Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
 });
 test('preceding independently committed General live integration restores exact historical source',()=>{
  const record=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_COMMITTED_LIVE_INTEGRATION.json'),'utf8'));
@@ -44,7 +44,7 @@ test('preceding independently committed General live integration restores exact 
   const current=fs.readFileSync(path.join(root,file),'utf8');
   assert.equal(gitBlob(file,restoreSearchRecentGrid),entry.before);
   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized shopping tags and photo search|Owner-authorized Android, Browse and pull stability|Owner-authorized stationary pull refresh|Owner-authorized complete Favs options control removal|Owner-authorized Favs options label removal|Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
+  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized Me icons, Footprints and crop search|Owner-authorized shopping tags and photo search|Owner-authorized Android, Browse and pull stability|Owner-authorized stationary pull refresh|Owner-authorized complete Favs options control removal|Owner-authorized Favs options label removal|Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
  }
 });
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
@@ -375,12 +375,12 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
    const [label,name]=items[index],icon=nodes(button).find(n=>n.type===glyph),text=nodes(button).find(n=>n.type==='Text');
    assert.ok(text.children.includes(label));assert.equal(icon.props.name,name);assert.equal(icon.props.size,22);assert.equal(icon.props.color,'#25232A');
    button.props.onPress();
-   const svg=glyph(icon.props);assert.equal(svg.type,'Svg');assert.equal(svg.props.width,22);assert.equal(svg.props.height,22);assert.equal(svg.props.viewBox,'0 0 24 24');assert.equal(svg.props.strokeWidth,name==='footprints'?.8:1.45);assert.equal(svg.props.fill,'none');assert.equal(svg.props.stroke,'#25232A');assert.equal(svg.props.strokeLinecap,'round');assert.equal(svg.props.strokeLinejoin,'round');
+   const svg=glyph(icon.props);assert.equal(svg.type,'Svg');assert.equal(svg.props.width,22);assert.equal(svg.props.height,22);assert.equal(svg.props.viewBox,'0 0 24 24');assert.equal(svg.props.strokeWidth,1.2);assert.equal(svg.props.fill,'none');assert.equal(svg.props.stroke,'#25232A');assert.equal(svg.props.strokeLinecap,'round');assert.equal(svg.props.strokeLinejoin,'round');
    const geometry=nodes(svg).filter(n=>['Path','Circle','Rect'].includes(n.type));assert.ok(geometry.length);
    const dots=geometry.filter(n=>n.props.fill!==undefined&&n.props.fill!=='none');
    assert.equal(dots.length,name==='to-pay'?1:name==='to-review'?3:0);
-   assert.ok(dots.every(n=>n.type==='Circle'&&n.props.r===26&&n.props.stroke==='none'&&n.props.fill==='#25232A'));
-   for(const group of nodes(svg).filter(n=>n.type==='G'))assert.ok(Math.abs(group.props.scale*group.props.strokeWidth-1.45)<1e-8,'Original SVG coordinate system has the same effective stroke');
+   assert.ok(dots.every(n=>n.type==='Circle'&&n.props.r===20&&n.props.stroke==='none'&&n.props.fill==='#25232A'));
+   for(const group of nodes(svg).filter(n=>n.type==='G'))assert.ok(Math.abs(group.props.scale*group.props.strokeWidth-1.2)<1e-8,'Original SVG coordinate system has the same effective stroke');
    paths.add(JSON.stringify(geometry.map(n=>n.props)));
   });
   assert.deepEqual(calls,items.map(([,name])=>name));
@@ -403,13 +403,13 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
  assert.equal(paths.size,9,'Each action has a distinct outline glyph');
  const shape=name=>nodes(glyph({name})).filter(n=>n.type==='Path').map(n=>n.props.d).join(' ');
  assert.match(shape('express'),/M3 17\.1101V6\.88992/);
- assert.match(shape('favorites'),/M480,208H308L256,48/);
+ assert.match(shape('favorites'),/M12 20\.9 4\.5 13\.6/);
  assert.match(shape('to-ship'),/M448,341\.37V170\.61/);
  assert.match(shape('to-review'),/M87\.48,380/);
  assert.match(shape('refund-support'),/M288,193/);
  assert.match(shape('to-receive'),/M6\.65 5\.25h10\.3/);
  assert.match(shape('followed-shops'),/m13\.5 15\.4 1\.5 1\.5 3-3\.2/);
- assert.match(shape('footprints'),/M11\.8 8\.3c/);assert.equal(nodes(glyph({name:'footprints'})).filter(n=>n.type==='Circle').length,5);
+ assert.match(shape('footprints'),/M3\.1 10\.3a9 9/);assert.equal(nodes(glyph({name:'footprints'})).filter(n=>n.type==='Circle').length,0);
  assert.equal(gitBlob(dir+'MeActionIcon.tsx'),manifest.meIconBalanceCorrection.after);
 });
 
