@@ -1,0 +1,10 @@
+PASS reproduced wait past deadline, guarded expiry and start time, owner denial, concurrent retries, exact debit, recovery and rollback
+✔ Stayz rechecks wall time after waiting on Wallet without blocking recovery (2948.835195ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2954.041372

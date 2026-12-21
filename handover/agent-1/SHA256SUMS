@@ -40,7 +40,7 @@ c87735aaa96abb02f5a7d66a4b7040e775d525168ba6045b4ea8ee8f4719deb9  ./dec17/wallet
 c08bbc41e977650613ab1bf29607aca33a9354e5f3d6778e0df0497b00616704  ./dec17/wallet/wallet-activity-cursor.rollback.sql
 7e3642cc67a0ca86b27c317e06e3fcb8d50629bc3825ab3a99d86ea96fb45885  ./dec17/wallet/wallet-activity-cursor.unversioned.sql
 f8a08078d150e2337760545d9ddf425d6cec031ee31cbb0c21367c988ab7c2c0  ./dec17/wallet/wallet-contracts.native.test.cjs
-ad2e9ed1b15dbff01fbc170972f0e03f1fd034184ad995c320fdfd3d205fd7fa  ./dec21/README.md
+2bb7a4a67045d8e37d0c90c401a46f666b7ffd5dcb9522d5a429e956405a80fe  ./dec21/README.md
 33b4c4090ef4b61829ef04b3beced2d507e41585e290647b89dccfa92b34ab19  ./dec21/arrivals.fixture.sql
 336b43385c4122cbfc8a3caf10a21ab38331f7dc97c8a0ffb6fc89b8016e45cb  ./dec21/arrivals.recovery-only.sql
 305cb21d15471b359466acf2fab67c2297d5bf802a759c5d84890eecf27a3f25  ./dec21/authorities.json
@@ -68,7 +68,12 @@ c36dd8e1e1a7fa5febe04d7b18b5e380239d8423bd4bf3902a784e0f88fbb3f5  ./dec21/previe
 002a0b10d79ae411daf8dd0afc5eaa8d98bd1c7c95c3ce889d527bf46e5c004f  ./dec21/preview.test.cjs
 d68436a96a999991fe817835a389ac6e33ac8fe02bb46c5b18ad95a4e0e23c15  ./dec21/publication.fixture.sql
 ff37ca3183287dc98659b63ab58a95ec7a96b1d6d948cc5f4978455fa43a2464  ./dec21/staged.sh
+4e79674a701db94e060556419f40b93c1e1a96c5f8259fef6cc8a9f1323a2b68  ./dec21/stayz-body.private-input.sql
+cd04a30508822e89e63ec42b780b43a2eb4d8e1bff180d624438aea6752e7a65  ./dec21/stayz-deadline.rollback.sql
+333826e7192a498f0114dc7d61a8d043463438495c10474d4f16f530b055decd  ./dec21/stayz-deadline.test.cjs
+083dd9b8336f7245548e7bc2a64f1664aa89f9e73689df9c739708c917b77e8f  ./dec21/stayz-deadline.unversioned.sql
 10ba9f3dfa40e863a0b09d5f69dfd8d367feff609aa825642dff90e08935fd3f  ./dec21/stayz-qa.sh
+69119435d8454da1fa3c936020eb33cdba487ae1c17d85962d44b046ec396472  ./dec21/stayz.log
 a03cf8b68e77f9dd1f5d3085f926332c951331e5909e000bb8608165222f51c1  ./dec21/verification.log
 6a3c239402f56e2de5fed0cd70f33a507fdf55d61f4a197b39d1513463f58d5d  ./dec21/verify-bodies.py
 e64b9e96d85138eed6f7180681ff8837cfe0ffe0724b73d6cbba1bf16d33c54c  ./delivery3/baseline/capture-schema-only.py
