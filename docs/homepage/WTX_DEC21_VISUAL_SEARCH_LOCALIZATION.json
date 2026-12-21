@@ -1,0 +1,606 @@
+{
+  "scope": "Owner-authorized shopping badge localization and visual search; preserve exact preceding source",
+  "files": {
+    "src/lib/generalCommerce.ts": {
+      "before": "1ae2e54a9d15970688486de839ee1489c9e8e7b3",
+      "after": "a81b1a34aaebdddc347f0a3ecbf172f9e952b8fb",
+      "reverseEdits": [
+        [
+          15231,
+          137,
+          " const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,...input}});\n"
+        ]
+      ]
+    },
+    "src/lib/generalShoppingCopy.ts": {
+      "before": "c294deeed319b34cb8c74fa4e9ed335359b8beef",
+      "after": "73de423bda2d512faeb42ed5ddeaf34a0b9e1717",
+      "reverseEdits": [
+        [
+          18865,
+          15086,
+          "  ]\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "3cb43a455f439be65c7315d4d601067d922d439b",
+      "after": "f6191ec7557040e8718e11990cc43e5eac751bb7",
+      "reverseEdits": [
+        [
+          2025,
+          214,
+          "import { HomeSearchCapture } from './home/HomeSearchCapture';\n"
+        ],
+        [
+          10337,
+          90,
+          "  const searchScope=JSON.stringify([scope,marketId]);\n"
+        ],
+        [
+          11973,
+          189,
+          "  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';initialAsset?:ImagePickerAsset;initialPhoto?:string}>();\n"
+        ],
+        [
+          12538,
+          212,
+          "  const searchReturn=useRef<{scope:string;entry?:{scope:string;query:string};result?:{scope:string;query:string;guide?:boolean;preferences?:SearchResultsPreferences}}|undefined>(undefined);\n"
+        ],
+        [
+          18395,
+          119,
+          ""
+        ],
+        [
+          18546,
+          163,
+          "    if(offline||!marketId){Alert.alert('Search with a photo',offline?'Reconnect to search.':'Choose a shopping country to search.');return;}\n"
+        ],
+        [
+          18814,
+          115,
+          "      ()=>Alert.alert('Search with a photo','Could not open your photo library. Try again.')\n"
+        ],
+        [
+          18936,
+          164,
+          ""
+        ],
+        [
+          20507,
+          113,
+          "  const searchProduct=(product:GeneralProduct,kind:'product'|'shop'='product')=>{\n"
+        ],
+        [
+          20751,
+          270,
+          "    searchReturn.current=entryActive||resultsActive?{scope:searchScope,entry:entryActive?searchEntry:undefined,result:resultsActive?latestSearch.current:undefined}:undefined;\n"
+        ],
+        [
+          21567,
+          201,
+          "    searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===prior.scope){setSearchEntry(prior.entry);setSearch(prior.result);}},Platform.OS==='ios'?400:100);\n"
+        ],
+        [
+          31969,
+          94,
+          "      onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={openSearchLibrary}/>\n"
+        ],
+        [
+          40731,
+          712,
+          "     {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.initialAsset?'selected':'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}\n      initialAsset={capture.initialAsset} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}\n      onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "1ea526e0282940b98df3195abcd253f477250974",
+      "after": "3e3a6eb9e03809a99ac1ebb3ee46019acde2e80c",
+      "reverseEdits": [
+        [
+          55,
+          92,
+          "import { ActivityIndicator, Modal, Pressable, ScrollView, Text } from 'react-native';\n"
+        ],
+        [
+          466,
+          290,
+          "import {GeneralProductGrid} from './GeneralShopping';\n"
+        ],
+        [
+          1428,
+          663,
+          "type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;embedded?:boolean;initialAsset?:ImagePicker.ImagePickerAsset;initialPhoto?:string;onRememberPhoto?:(jpeg:string)=>void;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};\n"
+        ],
+        [
+          2092,
+          192,
+          "export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialAsset,initialPhoto,onRememberPhoto,onClose,onOpen,onOpenGeneral}:Props){\n"
+        ],
+        [
+          2310,
+          93,
+          ""
+        ],
+        [
+          2594,
+          103,
+          "  const [busy,setBusy]=useState(false);\n"
+        ],
+        [
+          2738,
+          577,
+          "  const [visual,setVisual]=useState<GeneralVisualResults>();\n"
+        ],
+        [
+          3369,
+          184,
+          "  const [found,setFound]=useState<{page:HomeSearchPage;deadline:number}>();\n"
+        ],
+        [
+          4225,
+          129,
+          "      if(alive.current&&request.current===controller)setNotice('Search timed out. Try again.');\n"
+        ],
+        [
+          4625,
+          127,
+          "      if(deadline<=performance.now()){setNotice('These results expired. Try again.');return;}\n"
+        ],
+        [
+          4808,
+          150,
+          "      else setNotice(mode==='scan'?'No eligible listing matches this code.':'No exact listing matches this photo.');\n"
+        ],
+        [
+          4970,
+          132,
+          "      if(alive.current&&!controller.signal.aborted)setNotice('Search could not load. Try again.');\n"
+        ],
+        [
+          5145,
+          209,
+          "  const run=async(action:()=>Promise<void>)=>{\n"
+        ],
+        [
+          5402,
+          54,
+          "    lock.current=true;setBusy(true);setNotice('');setFound(undefined);setVisual(undefined);setVisualError(false);\n"
+        ],
+        [
+          6011,
+          66,
+          ""
+        ],
+        [
+          6744,
+          54,
+          ""
+        ],
+        [
+          8170,
+          13,
+          ""
+        ],
+        [
+          8605,
+          12,
+          "  });\n"
+        ],
+        [
+          8833,
+          48,
+          "  const initialHandled=useRef(false);\n"
+        ],
+        [
+          9030,
+          90,
+          ""
+        ],
+        [
+          9499,
+          1629,
+          ""
+        ],
+        [
+          11250,
+          1081,
+          "    onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'400',fontFamily:F_INTER}}>{label}</Text></Pressable>;\n  const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>\n      <Pressable accessibilityRole=\"button\" onPress={onClose} style={{padding:12}}><Text style={{color:tint}}>Back</Text></Pressable>\n      <Text accessibilityRole=\"header\" style={{fontWeight:'400',fontFamily:F_INTER,fontSize:15,padding:12,color:dark?MAIN_DARK.ink:undefined}}>{mode==='scan'?'Scan a listing code':'Search with a photo'}</Text>\n      {!marketId||offline?<Text style={{padding:12,color:dark?MAIN_DARK.ink:undefined}}>{offline?'Reconnect to search.':'Choose a shopping country to search.'}</Text>:null}\n      {mode==='scan'?button('Open scanner',()=>void run(async()=>{\n"
+        ],
+        [
+          12537,
+          11,
+          "      })):button('Take a photo',()=>take(true))}\n"
+        ],
+        [
+          12892,
+          219,
+          "      {notice?<Text accessibilityLiveRegion=\"polite\" style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{notice}</Text>:null}\n      {found||visual||visualError?<ScrollView style={{flex:1}}>{visual?<><Text style={{padding:12,color:dark?MAIN_DARK.ink:'#242424',fontWeight:'400',fontFamily:F_INTER}}>Similar General products{visual.indexPending?' · indexing in progress':''}</Text>{visual.products.length&&marketId&&onOpenGeneral?<GeneralProductGrid marketId={marketId} products={visual.products} onProduct={product=>{onClose();onOpenGeneral(product);}}/>:<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{visual.indexPending?'No matching photos indexed yet. Try again later.':'No visually similar products found.'}</Text>}</>:null}{visualError?<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>General photo search unavailable. Choose a photo to retry.</Text>:null}{found?<GoodiesDiscoveryCards dark={dark} entries={found.page.entries} copy={copy}\n        onOpen={onOpen?entry=>{\n          if(performance.now()>=found.deadline)return;\n          const intent=makeGoodiesIntent(entry,marketId!,found.page.contextRevision);\n          if(intent){onClose();onOpen({...intent,surface:'search'});}\n        }:undefined}/>:null}</ScrollView>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralCartWorkspace.tsx": {
+      "before": "584be8e7778564780154ce280066dec2331503b7",
+      "after": "f4070a1dd68829b1cb2c040047a8f2ed78bd01bb",
+      "reverseEdits": [
+        [
+          0,
+          135,
+          ""
+        ],
+        [
+          2483,
+          136,
+          ""
+        ],
+        [
+          11473,
+          144,
+          "          {!row.available?<View style={s.unavailableTag}><CartText style={{color:'#fff',fontSize:9}}>Unavailable</CartText></View>:null}\n"
+        ],
+        [
+          12263,
+          272,
+          "           {amount(row)>row.price_minor?<CartText style={s.savingTag}>Save {generalMoney((amount(row)-row.price_minor)*row.quantity,row.currency)}</CartText>:null}\n           <CartAction label=\"Returns\" onPress={()=>show('terms',row.sku_id)}/>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopperPanels.tsx": {
+      "before": "dca11a6c69813f4533b43635891b3a5cc6203510",
+      "after": "45ba353f4a5043c28eccfba97e0af8da91630adb",
+      "reverseEdits": [
+        [
+          0,
+          135,
+          ""
+        ],
+        [
+          1007,
+          38,
+          ""
+        ],
+        [
+          1280,
+          422,
+          "   <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Go back\" onPress={onBack} style={{width:36,height:30,justifyContent:'center'}}><MaterialCommunityIcons name=\"arrow-left\" size={22} color={c.ink}/></Pressable>\n   <Text style={{fontFamily:F_INTER,fontSize:17,fontWeight:'400',color:c.ink,height:30,textAlignVertical:'center',paddingTop:4}}>{title}</Text>\n"
+        ],
+        [
+          1920,
+          468,
+          " return <Pressable accessibilityRole=\"button\" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={{minHeight:42,paddingHorizontal:12,justifyContent:'center',alignItems:'center',borderRadius:7,backgroundColor:strong?c.accent:c.soft,opacity:disabled ? .5 : 1}}><Text style={{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:strong?'#fff':c.ink}}>{label}</Text></Pressable>;\n"
+        ],
+        [
+          2390,
+          179,
+          "const availableText=(stock:number)=>stock>0?'In stock · '+stock:'Out of stock';\n"
+        ],
+        [
+          3522,
+          92,
+          ""
+        ],
+        [
+          4401,
+          741,
+          "  {cover(r.product_id,{width:62,height:62,borderRadius:6})}<View style={{flex:1}}><Text style={{fontFamily:F_INTER,color:c.ink,fontSize:14}}>{r.merchant_name}</Text><Text style={{fontFamily:F_INTER,color:c.muted,fontSize:12,marginTop:3}}>{r.sku_name} · {availableText(r.stock)}</Text><Text style={{fontFamily:F_INTER,color:c.accent,fontSize:14,marginTop:4}}>{generalMoney(r.price_minor,r.currency)}</Text></View>\n  {source?<Text style={{fontFamily:F_INTER,color:c.muted,fontSize:11}}>Current seller</Text>:<Action label=\"View\" disabled={opening} onPress={()=>{setOpening(true);void onOpen(r.product_id,r.sku_id).catch(()=>Alert.alert('Unavailable','This product is no longer available.')).finally(()=>setOpening(false));}}/>}\n"
+        ],
+        [
+          5631,
+          539,
+          "  <Text style={{fontFamily:F_INTER,color:c.muted,fontSize:12,marginVertical:12}}>Only the same verified supplier item and exact variant in your shopping country. Delivery is checked separately.</Text>\n  {failed?<Action label=\"Could not load sellers · Retry\" onPress={()=>setAttempt(v=>v+1)}/>:rows===null?<ActivityIndicator color={c.accent}/>:rows.length?rows.map(x=>row(x)):<Text style={{fontFamily:F_INTER,color:c.muted,fontSize:13,paddingVertical:14}}>No verified matching sellers are available for this variant.</Text>}\n"
+        ],
+        [
+          6335,
+          92,
+          ""
+        ],
+        [
+          7962,
+          456,
+          "   {choices.map(([key,label])=><View key={key} style={{minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderColor:c.line}}><Text style={{fontFamily:F_INTER,color:c.ink,fontSize:14}}>{label}</Text><Switch accessibilityLabel={label} disabled={busy} value={watch[key]} onValueChange={value=>{setSaved(false);setWatch(old=>old?{...old,[key]:value}:old);}} trackColor={{true:c.accent}}/></View>)}\n"
+        ],
+        [
+          8529,
+          900,
+          "   <Text style={{fontFamily:F_INTER,color:c.muted,fontSize:12,marginTop:5}}>Notifications appear in Wantiss. Alerts follow this exact variant and start from the current price and stock.</Text>\n   <Text style={{fontFamily:F_INTER,color:c.ink,fontSize:15,marginTop:16}}>Observed price history</Text>\n   {watch.history.length?watch.history.map(h=><View key={h.observed_at} style={{flexDirection:'row',justifyContent:'space-between',paddingVertical:10,borderBottomWidth:.5,borderColor:c.line}}><Text style={{fontFamily:F_INTER,color:c.muted,fontSize:12}}>{new Date(h.observed_at).toLocaleString()}</Text><Text style={{fontFamily:F_INTER,color:c.ink,fontSize:13}}>{generalMoney(h.price_minor,h.currency)}</Text></View>):<Text style={{fontFamily:F_INTER,color:c.muted,fontSize:12}}>No observed price changes yet. Turn on an alert to begin tracking.</Text>}\n"
+        ],
+        [
+          9837,
+          92,
+          ""
+        ],
+        [
+          12538,
+          1011,
+          "    {product.skus.filter(s=>s.available&&(s.stock??0)>0).length?product.skus.filter(s=>s.available&&(s.stock??0)>0).map(sku=><Pressable key={sku.id} accessibilityRole=\"radio\" accessibilityState={{selected:picked[product.id]?.skuId===sku.id,disabled:busy}} disabled={busy} onPress={()=>setPicked(old=>({...old,[product.id]:{skuId:sku.id,quantity:1}}))} style={{paddingVertical:8,paddingHorizontal:10,borderRadius:6,borderWidth:.5,borderColor:picked[product.id]?.skuId===sku.id?c.accent:c.line,flexDirection:'row',alignItems:'center',gap:7}}><MaterialCommunityIcons name={picked[product.id]?.skuId===sku.id?'radiobox-marked':'radiobox-blank'} size={18} color={picked[product.id]?.skuId===sku.id?c.accent:c.muted}/><Text style={{fontFamily:F_INTER,color:c.ink,flex:1,fontSize:12}}>{sku.name}</Text><Text style={{fontFamily:F_INTER,color:c.ink,fontSize:12}}>{generalMoney(sku.price_minor,product.currency)}</Text></Pressable>):<Text style={{fontFamily:F_INTER,color:c.muted,fontSize:12}}>Unavailable</Text>}\n"
+        ],
+        [
+          14175,
+          105,
+          "   </View>):<Text style={{fontFamily:F_INTER,color:c.muted}}>No available saved products.</Text>}\n"
+        ],
+        [
+          14797,
+          92,
+          ""
+        ],
+        [
+          15103,
+          641,
+          "  {ids.length?ids.map(id=>{const p=products.find(x=>x.id===id);return <View key={id} style={{paddingVertical:12,flexDirection:'row',alignItems:'center',gap:10,borderBottomWidth:.5,borderColor:c.line}}>{p?cover(id,{width:48,height:48,borderRadius:5}):null}<Text style={{fontFamily:F_INTER,color:c.ink,flex:1,fontSize:13}}>{p?.title??'Unavailable product'}</Text><Action label=\"Restore\" disabled={busy} onPress={()=>{setBusy(true);void onRestore(id).catch(()=>Alert.alert('Could not restore product')).finally(()=>setBusy(false));}}/></View>}):<Text style={{fontFamily:F_INTER,color:c.muted,fontSize:13}}>No hidden products.</Text>}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFollowingFeed.tsx": {
+      "before": "71ef6e179f80020b1de352f9d0f74ed5e1bc49f6",
+      "after": "7f5232f988865bf04dac6cd8e979adb8dbba802b",
+      "reverseEdits": [
+        [
+          0,
+          135,
+          ""
+        ],
+        [
+          3580,
+          136,
+          ""
+        ],
+        [
+          22374,
+          409,
+          "   <View style={s.avatarWrap}>{media==='both'?<GeneralFollowingGradientShopAvatar shop={shop} identity={identity}/>:<PreviewFollowingShopAvatar shop={shop} media={media} identity={identity}/>}{data&&(data.live||data.new_count>0)?<View style={[s.badge,data.live&&s.liveBadge]}><Text numberOfLines={1} style={s.badgeText}>{data.live?'Live':data.new_count+' new'}</Text></View>:null}</View>\n"
+        ],
+        [
+          24681,
+          1125,
+          "      <Pressable testID=\"following-shops\" accessibilityRole=\"button\" accessibilityLabel=\"Followed shops\" onPress={()=>guarded(()=>onRequest({kind:'favShops'}))} style={s.railItem}><View style={s.shortcut}><FollowingIcon name=\"shop\" color=\"#fff\" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Followed shops</Text></Pressable>\n      <Pressable testID=\"following-rewards\" accessibilityRole=\"button\" accessibilityLabel=\"Rewards\" onPress={()=>guarded(()=>setOverlay({kind:'rewards'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.gold}]}><FollowingIcon name=\"gift\" color=\"#fff\" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Rewards</Text></Pressable>\n      <Pressable testID=\"following-saved-products\" accessibilityRole=\"button\" accessibilityLabel=\"Saved products\" onPress={()=>guarded(()=>onRequest({kind:'saved'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.blush}]}><FollowingIcon name=\"heart\" color={colors.accent} size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Saved finds</Text></Pressable>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralArrivals.tsx": {
+      "before": "a6e65faa16f4f00504fcd7a9c6b3e385bf820303",
+      "after": "bb90e2a5d98cbf151a9ee62392c78f36076e550b",
+      "reverseEdits": [
+        [
+          1553,
+          126,
+          " const saving=Math.max(0,displayedComparison(product)-product.price_minor),engagement=generalEngagementLabel(product);\n"
+        ],
+        [
+          5204,
+          103,
+          "    publishedLabel={searchArrivalDate(product)} liveDetails={<ArrivalFacts product={product}/>}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": {
+      "before": "2612d5cec0d0433f5062fcd0ec4d0f0cef36a85e",
+      "after": "8a2c09e215d9ed1f9fed6bfa8ad156f002c81e44",
+      "reverseEdits": [
+        [
+          0,
+          201,
+          ""
+        ],
+        [
+          7744,
+          62,
+          "const dayLabel = (day: string) => {\n"
+        ],
+        [
+          7864,
+          125,
+          "  return new Date(year, month - 1, date).toLocaleDateString('en', {month: 'short', day: 'numeric'});\n"
+        ],
+        [
+          9157,
+          136,
+          ""
+        ],
+        [
+          9622,
+          199,
+          "    {isNew?<View style={[s.photoLabel,!!liveDetails&&{backgroundColor:'#29232AB8'}]}><Text style={[s.photoLabelText,!!liveDetails&&{fontWeight:'400'}]}>{publishedLabel??'NEW'}</Text></View>:null}\n"
+        ],
+        [
+          10279,
+          150,
+          "  <Pressable accessibilityRole=\"button\" accessibilityLabel={quickUnavailable?'View availability for '+title:'Choose options for '+title}\n"
+        ],
+        [
+          11017,
+          162,
+          "  const p = item.product;\n"
+        ],
+        [
+          12136,
+          110,
+          "        {p.isNew ? <View style={s.photoLabel}><Text style={s.photoLabelText}>NEW</Text></View> : null}\n"
+        ],
+        [
+          13153,
+          158,
+          "    <Pressable accessibilityRole=\"button\" accessibilityLabel={arrivals ? 'Choose options for ' + p.title : (saved ? 'Unsave ' : 'Save ') + p.title}\n"
+        ],
+        [
+          15251,
+          136,
+          ""
+        ],
+        [
+          31997,
+          157,
+          "    <View pointerEvents=\"none\" testID=\"preview-store-safe-area\" style={{height:insets.top,backgroundColor:s.top.backgroundColor}}/>\n"
+        ],
+        [
+          33395,
+          471,
+          "      <>{catalogue?<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Open Wantiss quick menu\" onPress={()=>setMenu(true)} testID=\"preview-store-menu\" style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents=\"none\" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable>:<ShopIcon name=\"more-horizontal\" label=\"Shop menu\" onPress={() => setMenu(true)} testID=\"preview-store-menu\"/>}</>\n"
+        ],
+        [
+          34443,
+          166,
+          "        <View style={s.flex}><View style={s.nameLine}><Text numberOfLines={1} style={s.sellerName}>{seller}</Text><Text style={s.shopBadge}>SHOP</Text></View>\n"
+        ],
+        [
+          35239,
+          293,
+          "        {(catalogue?[...(live.days.some(day=>day.count>0)?['New arrivals']:[]),live.count+' products']:[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' reviews', items.length+' products']).map((label, i) =>\n"
+        ],
+        [
+          36198,
+          208,
+          "          onPress={() => choosePane(tab.key)} style={[s.innerTab, pane === tab.key && s.innerTabActive]}><Text style={[s.innerTabText, pane === tab.key && s.selectedText]}>{tab.label}</Text></Pressable>)}\n"
+        ],
+        [
+          36838,
+          177,
+          "            onPress={() => chooseSort(option.key)} style={s.sortButton}><Text style={[s.sortText, sort === option.key && s.selectedText]}>{option.label}</Text></Pressable>)}\n"
+        ],
+        [
+          37334,
+          241,
+          "          <Text style={[s.sortText, sort.startsWith('price') && s.selectedText]}>Price</Text><Feather name={sort === 'priceHigh' ? 'arrow-down' : 'arrow-up'} size={12} color={sort.startsWith('price') ? colors.accent : colors.muted}/>\n"
+        ],
+        [
+          38462,
+          220,
+          "          onPress={() => chooseFilter(option.key)} style={[s.filter, filter === option.key && s.filterActive]}><Text style={[s.filterText, filter === option.key && s.selectedText]}>{option.label}</Text></Pressable>)}\n"
+        ],
+        [
+          40722,
+          422,
+          "          {([{key:'new',label:'New arrivals'},{key:'popular',label:'Bestsellers'},{key:'deals',label:'Special offers'}] as const).filter(option=>!catalogue||option.key!=='popular').map(option=><Pressable key={option.key} testID={'preview-store-collection-'+option.key} accessibilityRole=\"button\" onPress={()=>chooseFilter(option.key)} style={s.railItem}><Text style={s.railText}>{option.label} ↗</Text></Pressable>)}\n"
+        ],
+        [
+          43421,
+          76,
+          "          <Text style={s.calendarTitle}>New arrivals calendar</Text>\n"
+        ],
+        [
+          43893,
+          209,
+          "            {days.map(day => <Pressable key={day} testID={'preview-store-date-' + day} accessibilityRole=\"button\" accessibilityLabel={dayLabel(day)} accessibilityState={{selected: selectedDay === day}}\n"
+        ],
+        [
+          44200,
+          242,
+          "              <Text style={[s.daySmall, selectedDay === day && s.selectedText]}>{countDay(day)?countDay(day)+' new':'—'}</Text><Text style={[s.dayText, selectedDay === day && s.selectedText]}>{dayLabel(day)}</Text>\n"
+        ],
+        [
+          45108,
+          93,
+          "          <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay):null}</Text>\n"
+        ],
+        [
+          45424,
+          263,
+          "            <PreviewEmpty title=\"No new finds on this date\" message=\"Choose another day to explore this shop’s releases.\" actionLabel=\"See latest arrivals\" onAction={days[0]?() => selectDay(days.find(day=>countDay(day)>0)??days[0]):undefined}/>}\n"
+        ],
+        [
+          46585,
+          173,
+          "            <Text style={s.homeTitle}>{seller}</Text><Text style={s.meta}>Explore our collection</Text><Text style={s.selectedText}>Shop all →</Text></View>\n"
+        ],
+        [
+          46787,
+          238,
+          "        <View style={s.sectionTitle}><Text style={s.calendarTitle}>Shop picks</Text><Pressable onPress={() => choosePane('catalog')} accessibilityRole=\"button\"><Text style={s.selectedText}>View all</Text></Pressable></View>\n"
+        ],
+        [
+          49129,
+          97,
+          "              accessibilityLabel={tab.key === 'message' ? 'Message this shop' : tab.label}\n"
+        ],
+        [
+          49529,
+          87,
+          "                style={[s.dockText, selected && s.selectedText]}>{tab.label}</Text>\n"
+        ],
+        [
+          50702,
+          154,
+          "        <Pressable accessibilityRole=\"button\" onPress={() => setMenu(false)} style={s.cancel}><Text style={s.cancelText}>Cancel</Text></Pressable>\n"
+        ],
+        [
+          52214,
+          92,
+          ""
+        ],
+        [
+          53461,
+          398,
+          "  content={dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title=\"No new finds on this date\" message=\"Choose another day to explore new products.\" actionLabel=\"See latest arrivals\" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}\n"
+        ],
+        [
+          55076,
+          136,
+          ""
+        ],
+        [
+          55486,
+          812,
+          "  <View pointerEvents=\"none\" testID=\"preview-home-arrivals-safe-area\" style={{height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor}}/>\n  <View style={s.homeArrivalsHeader}><ShopIcon name=\"chevron-left\" label=\"Back\" testID=\"preview-home-arrivals-back\" onPress={onBack}/><Text accessibilityRole=\"header\" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name=\"shopping-cart\" label=\"Open cart\" onPress={onCart}/><Pressable testID=\"preview-home-arrivals-more\" accessibilityRole=\"button\" accessibilityLabel=\"Open Wantiss quick menu\" onPress={onMenu} style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents=\"none\" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>\n"
+        ],
+        [
+          56351,
+          70,
+          "    <Text style={s.calendarTitle}>New arrivals calendar</Text>\n"
+        ],
+        [
+          56760,
+          504,
+          "     {days.map(day=><Pressable key={day} testID={'preview-home-arrival-date-'+day} accessibilityRole=\"button\" accessibilityLabel={dayLabel(day)} accessibilityState={{selected:selectedDay===day}} onPress={()=>selectDay(day)} style={[s.day,selectedDay===day&&s.dayActive]}><Text style={[s.daySmall,selectedDay===day&&s.selectedText]}>{count(day)?count(day)+' new':'—'}</Text><Text style={[s.dayText,selectedDay===day&&s.selectedText]}>{dayLabel(day)}</Text></Pressable>)}\n"
+        ],
+        [
+          57731,
+          87,
+          "    <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay):null}</Text>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewPrimitives.tsx": {
+      "before": "c0590c385f3a5d3abb4eb180ae4d8d8f22070947",
+      "after": "c2b80cdc217408a48cbcc5a4d77cd6ccb9aeb297",
+      "reverseEdits": [
+        [
+          0,
+          141,
+          ""
+        ],
+        [
+          4888,
+          102,
+          ""
+        ],
+        [
+          5757,
+          379,
+          "      testID={`${listing?'general':'preview'}-product-${product.id}`} onPress={onPress} onLongPress={onLongPress} accessibilityActions={onLongPress?[{name:\"longpress\",label:\"Product options\"}]:undefined} onAccessibilityAction={onLongPress?event=>{if(event.nativeEvent.actionName===\"longpress\")onLongPress();}:undefined} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>\n"
+        ],
+        [
+          6670,
+          388,
+          "        {'live' in product && product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>\n          : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}\n"
+        ]
+      ]
+    },
+    "src/features/Goodies/content.ts": {
+      "before": "d3d6e793d858044dddd1981a0e15293b32ea19ac",
+      "after": "dafc2814c9a24db0fd98476b4206dae82806df5c",
+      "reverseEdits": [
+        [
+          5515,
+          32,
+          "  groceries: () => label('lbl.category.groceries', 'Groceries'),\n"
+        ],
+        [
+          5848,
+          262,
+          ""
+        ]
+      ]
+    }
+  }
+}

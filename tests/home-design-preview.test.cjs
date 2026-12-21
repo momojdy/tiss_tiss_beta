@@ -1769,7 +1769,7 @@ test('category pane renders one fixed compact header and never resizes it on scr
   assert.doesNotMatch(screen, /categoryViewport|lastSectionHeight|categoryMotion|categoryScrollStep|absoluteFillObject/);
   assert.match(screen, /contentContainerStyle=\{\{paddingHorizontal: 6, paddingBottom: dockClearance\}\}/);
   assert.match(screen, /categoryNames\.every\(name => Number\.isFinite\(offsets\.current\[name\]\)\)/);
-  assert.match(screen, /onScrollBeginDrag=\{beginCategoryDrag\}/);
+  assert.match(screen, /onScrollBeginDrag=\{e=>\{delete pendingScroll\.current\.categories;beginCategoryDrag\(e\);\}\}/);
   assert.match(screen, /releaseCategoryTarget\(positions\.current\.categories, true\)/);
 });
 

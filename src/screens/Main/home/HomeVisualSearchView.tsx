@@ -90,7 +90,7 @@ const s=StyleSheet.create({
  acquireImage:{width:150,height:150,borderRadius:28,borderWidth:.5,alignItems:'center',justifyContent:'center',marginBottom:7},
  sourceButton:{width:'100%',maxWidth:320,minHeight:48,borderRadius:13,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,padding:12},
  scanning:{flex:1,backgroundColor:'#211c22',alignItems:'center',justifyContent:'center'},
- scrim:{...StyleSheet.absoluteFillObject,backgroundColor:'#0003'},
+ scrim:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#0003'},
  scanFrame:{width:'82%',aspectRatio:1,borderRadius:20,borderWidth:2,justifyContent:'center',overflow:'hidden'},
  scanLine:{height:2,width:'100%',opacity:.8},
  scanNotice:{position:'absolute',bottom:90,flexDirection:'row',alignItems:'center',gap:10,borderRadius:20,paddingHorizontal:16,paddingVertical:12},

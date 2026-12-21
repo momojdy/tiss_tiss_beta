@@ -122,7 +122,7 @@ test('market search migration preserves scoped catalogue visibility and reads re
  assert.match(sql,/security invoker set search_path=''/);
  assert.match(sql,/revoke all on function public.wantiss_market_search_v2.*from public,anon,authenticated,service_role/);
  const results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
- assert.match(results,/onPreferencesChange/);assert.match(results,/readMarketSearch\(marketId,effectiveQuery,operation.signal/);
+ assert.match(results,/onPreferencesChange/);assert.match(results,/readMarketSearch\(marketId,requestQuery,operation.signal,rpcMode,requestFilters,offset,generalResult\?\.sessionId/);
 });
 
 test('exact repetitive catalogue titles are expanded only with genuine broader hits',async()=>{
@@ -193,7 +193,7 @@ test('tab layouts and the recent empty state are intentionally separate',()=>{
  const cards=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8'),results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
  assert.match(cards,/all:1,products:0.82,deals:0.82,recent:1,browse:0.74,content:0.86/);
  for(const part of ['CommerceResultCard','BrowseResultCard','ContentResultCard','search-shop-preview-strip','search-shop-metadata','SearchEmptyState'])assert.ok(cards.includes(part));
- assert.match(results,/recent:mode==='recent',sort:mode==='recent'\?'newest'/);assert.match(results,/filters.sort!==defaultTabFilters\(tab\).sort/);assert.match(results,/updateFilters\(defaultTabFilters\(tab\)\)/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='content'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+ assert.match(results,/recent:mode==='recent',sort:mode==='recent'\?'newest'/);assert.match(results,/filters.sort!==defaultTabFilters\(tab\).sort/);assert.match(results,/updateFilters\(defaultTabFilters\(tab\)\)/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList,browseFocus:undefined\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='content'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
 });
 
 test('recent cards format authentic publication days compactly in all five locales',()=>{
