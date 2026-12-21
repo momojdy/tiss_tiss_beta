@@ -133,3 +133,7 @@ Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
 December 21 Stayz unchanged editor protection (patch 0046)
 Consumer 9eb43259f9b5eacf8d58dfdf9ac2f51e28694dda
 Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
+
+December 21 Glowz Explore and Bookings CMS (patches 0047 and 0048)
+Consumer e68d7e9da019aa74d7cd376d4620ff474d30856a
+Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a

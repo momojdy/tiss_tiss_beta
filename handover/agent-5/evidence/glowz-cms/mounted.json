@@ -1,0 +1,38 @@
+{
+  "buyer": [
+    {
+      "locale": "fr",
+      "fallback": false,
+      "searchEmpty": "Synthetic search empty (fr)",
+      "bookingsHeading": "Synthetic appointment history (fr)",
+      "sameBooking": "GLZ-4821"
+    },
+    {
+      "locale": "zh-CN",
+      "fallback": false,
+      "searchEmpty": "Synthetic search empty (zh-CN)",
+      "bookingsHeading": "Synthetic appointment history (zh-CN)",
+      "sameBooking": "GLZ-4821"
+    },
+    {
+      "locale": "en",
+      "fallback": true,
+      "searchEmpty": "Nothing matches yet",
+      "bookingsHeading": "Bookings",
+      "sameBooking": "GLZ-4821"
+    }
+  ],
+  "admin": [
+    {
+      "key": "dictionary.account.glowz.explore",
+      "locale": "fr",
+      "readback": "Synthetic search empty (fr)"
+    },
+    {
+      "key": "dictionary.account.glowz.bookings",
+      "locale": "fr",
+      "readback": "Synthetic appointment history (fr)"
+    }
+  ],
+  "source": "Published fixture rows read from disposable PostgreSQL. Browser Auth is synthetic."
+}

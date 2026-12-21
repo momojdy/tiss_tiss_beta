@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, writeFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -242,6 +242,52 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       }
       await actor(db, member);
       assert.deepEqual(await live(db, SHOPPING_GUIDE_KEY, 'zh-CN'), first);
+    });
+    const glowzFixture = process.env.WANTISS_GLOWZ_PUBLISHED_FIXTURE;
+    if (glowzFixture) await t.test('Glowz Explore and Bookings publish exact presentation fields in all five locales and roll back cleanly', async () => {
+      const screenRows = checkout => JSON.parse(readFileSync(checkout, 'utf8'))
+        .filter(row => row.key.startsWith('dictionary.account.glowz.'));
+      const screens = screenRows(path.join(root, 'src/content/accountSurfaceCopy.json'));
+      assert.deepEqual(screens, screenRows(path.join(admin, 'src/features/admin/screens/content/accountSurfaceCopy.json')));
+      assert.deepEqual(screens.map(row => row.key), ['dictionary.account.glowz.explore', 'dictionary.account.glowz.bookings']);
+      const expected = new Map([
+        ['dictionary.account.glowz.explore', { copy_empty_providers: 'Synthetic search empty', copy_provider_count: 'Results · {count}' }],
+        ['dictionary.account.glowz.bookings', { copy_heading: 'Synthetic appointment history', copy_upcoming: 'Synthetic future visits' }],
+      ]);
+      const published = [];
+      for (const { key, fields } of screens) {
+        for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
+          const payload = Object.fromEntries(Object.entries(expected.get(key)).map(([id, value]) => [id, `${value} (${locale})`]));
+          assert(Object.keys(payload).every(id => fields.some(field => field.id === id)));
+          await actor(db, editor);
+          const staged = await draft(db, key, locale, payload);
+          await assert.rejects(publish(db, staged), { code: '42501' });
+          await actor(db, member);
+          assert.deepEqual(await live(db, key, locale), []);
+          await actor(db, publisher);
+          await publish(db, staged);
+          await actor(db);
+          const rows = await live(db, key, locale);
+          assert.deepEqual(rows, [{ locale, version: 1, payload }]);
+          published.push({ content_key: key, ...rows[0] });
+        }
+        assert.deepEqual(await live(db, key, 'zh-Hans'), []);
+        const first = await live(db, key, 'fr');
+        await actor(db, editor);
+        const replacement = await draft(db, key, 'fr', { ...first[0].payload, copy_back: 'Retour de vérification' });
+        await actor(db, publisher);
+        await db.exec('begin');
+        try {
+          await publish(db, replacement);
+          await actor(db, member);
+          assert.equal((await live(db, key, 'fr'))[0].payload.copy_back, 'Retour de vérification');
+        } finally {
+          await db.exec('rollback');
+        }
+        await actor(db, member);
+        assert.deepEqual(await live(db, key, 'fr'), first);
+      }
+      writeFileSync(glowzFixture, JSON.stringify(published, null, 2) + '\n');
     });
     await t.test('Creator title publication requires its approved locale, nickname placeholder and Creole wording', async () => {
       await actor(db, editor);

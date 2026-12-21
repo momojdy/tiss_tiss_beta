@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: changing language or screen invalidates an older edit even when the user returns to that selection
+ok 1 - changing language or screen invalidates an older edit even when the user returns to that selection
+  ---
+  duration_ms: 36.048487
+  type: 'test'
+  ...
+# Subtest: Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+ok 2 - Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+  ---
+  duration_ms: 32.590449
+  type: 'test'
+  ...
+# Subtest: a changed field triggers reload and prevents a stale submission
+ok 3 - a changed field triggers reload and prevents a stale submission
+  ---
+  duration_ms: 1.212007
+  type: 'test'
+  ...
+# Subtest: a changed draft or newer live publication blocks an old publish form
+ok 4 - a changed draft or newer live publication blocks an old publish form
+  ---
+  duration_ms: 1.837309
+  type: 'test'
+  ...
+# Subtest: permission revocation or staff switch during preflight blocks the mutation
+ok 5 - permission revocation or staff switch during preflight blocks the mutation
+  ---
+  duration_ms: 13.705746
+  type: 'test'
+  ...
+# Subtest: a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+ok 6 - a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+  ---
+  duration_ms: 1.43117
+  type: 'test'
+  ...
+# Subtest: an uncertain publication reloads before another submission
+ok 7 - an uncertain publication reloads before another submission
+  ---
+  duration_ms: 1.04439
+  type: 'test'
+  ...
+# Subtest: tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+    # Subtest: anonymous and ordinary member have read-only published access
+    ok 1 - anonymous and ordinary member have read-only published access
+      ---
+      duration_ms: 45.801627
+      type: 'test'
+      ...
+    # Subtest: writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+      ---
+      duration_ms: 52.406004
+      type: 'test'
+      ...
+    # Subtest: publisher exposes the exact zh-CN copy through the public reader
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+      ---
+      duration_ms: 35.682819
+      type: 'test'
+      ...
+    # Subtest: Wallet Activity whole sentences stay private until published and read back in all five storage locales
+    ok 4 - Wallet Activity whole sentences stay private until published and read back in all five storage locales
+      ---
+      duration_ms: 310.244614
+      type: 'test'
+      ...
+    # Subtest: Creator Drafts presentation reads back only after publication in each approved locale
+    ok 5 - Creator Drafts presentation reads back only after publication in each approved locale
+      ---
+      duration_ms: 380.455039
+      type: 'test'
+      ...
+    # Subtest: Wishlist address guidance publishes as presentation in all five storage locales
+    ok 6 - Wishlist address guidance publishes as presentation in all five storage locales
+      ---
+      duration_ms: 501.902212
+      type: 'test'
+      ...
+    # Subtest: Published Works gallery labels read back only after authorized publication
+    ok 7 - Published Works gallery labels read back only after authorized publication
+      ---
+      duration_ms: 196.154677
+      type: 'test'
+      ...
+    # Subtest: General import job copy publishes by locale and a rolled-back publication preserves the current version
+    ok 8 - General import job copy publishes by locale and a rolled-back publication preserves the current version
+      ---
+      duration_ms: 219.906066
+      type: 'test'
+      ...
+    # Subtest: Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+    ok 9 - Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+      ---
+      duration_ms: 378.112054
+      type: 'test'
+      ...
+    # Subtest: Glowz Explore and Bookings publish exact presentation fields in all five locales and roll back cleanly
+    ok 10 - Glowz Explore and Bookings publish exact presentation fields in all five locales and roll back cleanly
+      ---
+      duration_ms: 729.256707
+      type: 'test'
+      ...
+    # Subtest: Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 11 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+      ---
+      duration_ms: 65.767202
+      type: 'test'
+      ...
+    # Subtest: draft, published, and archived versions read back on their exact locale
+    ok 12 - draft, published, and archived versions read back on their exact locale
+      ---
+      duration_ms: 92.833774
+      type: 'test'
+      ...
+    # Subtest: revoked editorial permission prevents the next draft save
+    ok 13 - revoked editorial permission prevents the next draft save
+      ---
+      duration_ms: 8.715768
+      type: 'test'
+      ...
+    1..13
+ok 8 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ---
+  duration_ms: 7902.500948
+  type: 'test'
+  ...
+1..8
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8751.143116

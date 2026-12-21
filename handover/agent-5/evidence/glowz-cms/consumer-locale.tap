@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: Me settings, security and addresses have local copy without CMS entries
+ok 1 - Me settings, security and addresses have local copy without CMS entries
+  ---
+  duration_ms: 2.91363
+  type: 'test'
+  ...
+# Subtest: Security alerts distinguish deactivation from deletion
+ok 2 - Security alerts distinguish deactivation from deletion
+  ---
+  duration_ms: 0.253365
+  type: 'test'
+  ...
+# Subtest: Business Space home and account copy covers all registered Chinese labels and action semantics
+ok 3 - Business Space home and account copy covers all registered Chinese labels and action semantics
+  ---
+  duration_ms: 0.32493
+  type: 'test'
+  ...
+# Subtest: Wallet and additional Me and social screens preserve variables in every language
+ok 4 - Wallet and additional Me and social screens preserve variables in every language
+  ---
+  duration_ms: 9.116656
+  type: 'test'
+  ...
+# Subtest: Face shapes, hair lengths and transaction status use the appropriate context
+ok 5 - Face shapes, hair lengths and transaction status use the appropriate context
+  ---
+  duration_ms: 0.287185
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 256.648966

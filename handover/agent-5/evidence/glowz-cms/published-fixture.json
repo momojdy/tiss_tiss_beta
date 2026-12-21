@@ -1,0 +1,92 @@
+[
+  {
+    "content_key": "dictionary.account.glowz.explore",
+    "locale": "en",
+    "version": 1,
+    "payload": {
+      "copy_provider_count": "Results · {count} (en)",
+      "copy_empty_providers": "Synthetic search empty (en)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.explore",
+    "locale": "ht",
+    "version": 1,
+    "payload": {
+      "copy_provider_count": "Results · {count} (ht)",
+      "copy_empty_providers": "Synthetic search empty (ht)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.explore",
+    "locale": "fr",
+    "version": 1,
+    "payload": {
+      "copy_provider_count": "Results · {count} (fr)",
+      "copy_empty_providers": "Synthetic search empty (fr)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.explore",
+    "locale": "es",
+    "version": 1,
+    "payload": {
+      "copy_provider_count": "Results · {count} (es)",
+      "copy_empty_providers": "Synthetic search empty (es)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.explore",
+    "locale": "zh-CN",
+    "version": 1,
+    "payload": {
+      "copy_provider_count": "Results · {count} (zh-CN)",
+      "copy_empty_providers": "Synthetic search empty (zh-CN)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.bookings",
+    "locale": "en",
+    "version": 1,
+    "payload": {
+      "copy_heading": "Synthetic appointment history (en)",
+      "copy_upcoming": "Synthetic future visits (en)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.bookings",
+    "locale": "ht",
+    "version": 1,
+    "payload": {
+      "copy_heading": "Synthetic appointment history (ht)",
+      "copy_upcoming": "Synthetic future visits (ht)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.bookings",
+    "locale": "fr",
+    "version": 1,
+    "payload": {
+      "copy_heading": "Synthetic appointment history (fr)",
+      "copy_upcoming": "Synthetic future visits (fr)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.bookings",
+    "locale": "es",
+    "version": 1,
+    "payload": {
+      "copy_heading": "Synthetic appointment history (es)",
+      "copy_upcoming": "Synthetic future visits (es)"
+    }
+  },
+  {
+    "content_key": "dictionary.account.glowz.bookings",
+    "locale": "zh-CN",
+    "version": 1,
+    "payload": {
+      "copy_heading": "Synthetic appointment history (zh-CN)",
+      "copy_upcoming": "Synthetic future visits (zh-CN)"
+    }
+  }
+]

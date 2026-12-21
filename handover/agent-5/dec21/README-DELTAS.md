@@ -15,3 +15,7 @@ General's existing read-only Jobs tab validates each monitoring row and shows th
 The mounted Consumer and Admin apps verified a shared Stayz property in Chromium at Consumer `518b9193` and Admin `9c6d29b0`, with scoped database actors and synthetic browser Auth. Staff withdrawal removed the property from Buyer discovery. Business Space reopened the paused property with its persisted title. Hosted adapter activation and installed verification remain open. [Reproduction and evidence](STAYZ-MOUNTED-CROSS-ROLE.md)
 
 Once 0046 is integrated, record the revision where the Stayz editor preserves moderation state and version when merchants navigate an unchanged form. The mounted candidate also verifies one version-bound save of a real edit against the same property ID. [Patch and candidate verification](STAYZ-UNCHANGED-EDITOR.md)
+
+## Glowz copy in Consumer and Admin
+
+Once 0047 and 0048 are integrated, record the paired revisions where Account Studio exposes 31 Glowz Explore and Bookings presentation fields. The isolated lifecycle verified five locales, and the mounted apps verified Consumer locale readback and the matching Admin preview. Provider, scheduling and booking authority remain open under WP-21. [Paired patches and reproduction](GLOWZ-COPY-AND-MERCHANT-AUTHORITY.md)

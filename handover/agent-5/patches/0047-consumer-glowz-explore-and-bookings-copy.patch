@@ -1,0 +1,331 @@
+diff --git a/src/components/glowz/GlowzSearchBar.tsx b/src/components/glowz/GlowzSearchBar.tsx
+index 401ac88d3bdb63dccdb1adca1afe595e35b40ec3..fc6d335b6dc4aa61e37a7b31a8059744a6bed35e 100644
+--- a/src/components/glowz/GlowzSearchBar.tsx
++++ b/src/components/glowz/GlowzSearchBar.tsx
+@@ -25,11 +25,13 @@ interface FieldProps {
+   value: string;
+   onChangeText: (t: string) => void;
+   placeholder: string;
++  accessibilityLabel: string;
++  clearLabel: string;
+   inputRef?: React.Ref<TextInput>;
+ }
+ 
+ /** Explore search field with a clear button. */
+-export function GlowzSearchField({ value, onChangeText, placeholder, inputRef }: FieldProps) {
++export function GlowzSearchField({ value, onChangeText, placeholder, accessibilityLabel, clearLabel, inputRef }: FieldProps) {
+   const { c } = useGlowzTheme();
+   return (
+     <View style={[box(c), { flex: 1 }]}>
+@@ -40,13 +42,13 @@ export function GlowzSearchField({ value, onChangeText, placeholder, inputRef }:
+         onChangeText={onChangeText}
+         placeholder={placeholder}
+         placeholderTextColor={c.muted}
+-        accessibilityLabel="Search services, salons or areas"
++        accessibilityLabel={accessibilityLabel}
+         returnKeyType="search"
+         autoCorrect={false}
+         autoCapitalize="none"
+         style={[bodyFont(400), { flex: 1, minWidth: 0, height: '100%', color: c.ink, fontSize: 15, padding: 0 }]}
+       />
+-      {value ? <GlowzIconButton icon="close" size={30} iconSize={14} borderless background={c.tint} label="Clear search" onPress={() => onChangeText('')} /> : null}
++      {value ? <GlowzIconButton icon="close" size={30} iconSize={14} borderless background={c.tint} label={clearLabel} onPress={() => onChangeText('')} /> : null}
+     </View>
+   );
+ }
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d372ee66998f7be7bf39e038cf8704e99..457c22b7d7cc69dcf53354f2559ca89e96518b2e 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -5708,5 +5708,143 @@
+         "fallback": "Edit wardrobe details"
+       }
+     ]
++  },
++  {
++    "key": "dictionary.account.glowz.explore",
++    "group": "Features",
++    "title": "Glowz Explore",
++    "fields": [
++      {
++        "id": "copy_back",
++        "fallback": "Back"
++      },
++      {
++        "id": "copy_placeholder",
++        "fallback": "Service, salon or area"
++      },
++      {
++        "id": "copy_search_accessibility",
++        "fallback": "Search services, salons or areas"
++      },
++      {
++        "id": "copy_clear_search",
++        "fallback": "Clear search"
++      },
++      {
++        "id": "copy_active_filters",
++        "fallback": "Filters, {count} active"
++      },
++      {
++        "id": "copy_filters",
++        "fallback": "Filters"
++      },
++      {
++        "id": "copy_list",
++        "fallback": "List"
++      },
++      {
++        "id": "copy_map",
++        "fallback": "Map"
++      },
++      {
++        "id": "copy_inspiration",
++        "fallback": "Inspiration"
++      },
++      {
++        "id": "copy_empty_looks",
++        "fallback": "No looks match"
++      },
++      {
++        "id": "copy_empty_looks_body",
++        "fallback": "Try a different style or category."
++      },
++      {
++        "id": "copy_empty_providers",
++        "fallback": "Nothing matches yet"
++      },
++      {
++        "id": "copy_empty_providers_body",
++        "fallback": "Loosen a filter or try another service."
++      },
++      {
++        "id": "copy_clear_filters",
++        "fallback": "Clear filters"
++      },
++      {
++        "id": "copy_all",
++        "fallback": "All"
++      },
++      {
++        "id": "copy_remove_filter",
++        "fallback": "Remove filter {filter}"
++      },
++      {
++        "id": "copy_clear_all",
++        "fallback": "Clear all"
++      },
++      {
++        "id": "copy_provider_count",
++        "fallback": "{count} professionals"
++      },
++      {
++        "id": "copy_sort_accessibility",
++        "fallback": "Sort by {choice}"
++      },
++      {
++        "id": "copy_sort",
++        "fallback": "Sort"
++      }
++    ]
++  },
++  {
++    "key": "dictionary.account.glowz.bookings",
++    "group": "Features",
++    "title": "Glowz Bookings",
++    "fields": [
++      {
++        "id": "copy_back",
++        "fallback": "Back"
++      },
++      {
++        "id": "copy_heading",
++        "fallback": "Bookings"
++      },
++      {
++        "id": "copy_upcoming",
++        "fallback": "Upcoming"
++      },
++      {
++        "id": "copy_pending",
++        "fallback": "Pending"
++      },
++      {
++        "id": "copy_completed",
++        "fallback": "Completed"
++      },
++      {
++        "id": "copy_cancelled",
++        "fallback": "Cancelled"
++      },
++      {
++        "id": "copy_waitlist_date",
++        "fallback": "Waitlist · {date}"
++      },
++      {
++        "id": "copy_leave_waitlist",
++        "fallback": "Leave"
++      },
++      {
++        "id": "copy_empty",
++        "fallback": "Nothing here yet"
++      },
++      {
++        "id": "copy_empty_body",
++        "fallback": "When you book, your appointments show up here."
++      },
++      {
++        "id": "copy_find_service",
++        "fallback": "Find a service"
++      }
++    ]
+   }
+ ]
+diff --git a/src/screens/Glowz/GlowzBookingsScreen.tsx b/src/screens/Glowz/GlowzBookingsScreen.tsx
+index 1fd82ee333ff2406941bca3452bdfe20d027ff67..f7b02b660e8aca8f2dd3bc0e464a7e5f95653f5d 100644
+--- a/src/screens/Glowz/GlowzBookingsScreen.tsx
++++ b/src/screens/Glowz/GlowzBookingsScreen.tsx
+@@ -14,6 +14,7 @@ import { GlowzIconButton } from '../../components/glowz/GlowzIconButton';
+ import { GlowzScreen } from '../../components/glowz/GlowzScreen';
+ import { GlowzTabs } from '../../components/glowz/GlowzTabs';
+ import { GlowzText } from '../../components/glowz/GlowzText';
++import { useManagedScreenText } from '../../lib/useManagedAccountCopy';
+ import type { BookingStatus } from '../../types/glowz/booking';
+ import type { BookingsTab } from '../../types/glowz/state';
+ import { getProvider, providerIcon } from '../../util/Glowz/catalog';
+@@ -26,6 +27,7 @@ const STATUS: Record<BookingsTab, BookingStatus> = { up: 'confirmed', pend: 'pen
+ 
+ export function GlowzBookingsScreen() {
+   const g = useGutter();
++  const copy = useManagedScreenText('dictionary.account.glowz.bookings');
+   const nav = useGlowzNav();
+   const { state, update } = useGlowzStore();
+   const { leaveWaitlist } = useBookings();
+@@ -38,9 +40,9 @@ export function GlowzBookingsScreen() {
+   const waitlist = t === 'pend' ? state.wl : [];
+ 
+   return (
+-    <GlowzScreen header={<View style={{ paddingLeft: g.left, paddingRight: g.right, flexDirection: "row", alignItems: "center", gap: 10 }}><GlowzIconButton icon="back" label="Back" onPress={() => nav.back()} size={38} iconSize={20} /><GlowzText kind="display" size={34} accessibilityRole="header">Bookings</GlowzText></View>} bottom="root">
++    <GlowzScreen header={<View style={{ paddingLeft: g.left, paddingRight: g.right, flexDirection: "row", alignItems: "center", gap: 10 }}><GlowzIconButton icon="back" label={copy('Back')} onPress={() => nav.back()} size={38} iconSize={20} /><GlowzText kind="display" size={34} accessibilityRole="header">{copy('Bookings')}</GlowzText></View>} bottom="root">
+       <View style={{ paddingLeft: g.left, paddingRight: g.right, gap: 14 }}>
+-        <GlowzTabs tabs={TABS} value={t} onChange={(id) => update((s) => ({ ...s, btab: id }))} />
++        <GlowzTabs tabs={TABS.map(tab => ({ ...tab, label: copy(tab.label) }))} value={t} onChange={(id) => update((s) => ({ ...s, btab: id }))} />
+         {waitlist.map((k) => {
+           const [pid, ts] = k.split('|');
+           const p = getProvider(pid);
+@@ -50,15 +52,15 @@ export function GlowzBookingsScreen() {
+               <GlowzArt h={p.h} icon={providerIcon(p)} style={{ width: 48, height: 48, borderRadius: 12 }} />
+               <View style={{ flex: 1, minWidth: 0 }}>
+                 <GlowzText weight={600} numberOfLines={1}>{p.name}</GlowzText>
+-                <GlowzText kind="small" muted>Waitlist · {fmtD(new Date(+ts))}</GlowzText>
++                <GlowzText kind="small" muted>{copy('Waitlist · {date}').replaceAll('{date}', () => fmtD(new Date(+ts)))}</GlowzText>
+               </View>
+-              <GlowzButton small variant="ghost" label="Leave" onPress={() => leaveWaitlist(k)} />
++              <GlowzButton small variant="ghost" label={copy('Leave')} onPress={() => leaveWaitlist(k)} />
+             </GlowzCard>
+           );
+         })}
+         {list.map((b) => <GlowzBookingCard key={b.ref} booking={b} />)}
+         {!list.length && !waitlist.length ? (
+-          <GlowzEmptyState title="Nothing here yet" subtitle="When you book, your appointments show up here." action={<GlowzButton small label="Find a service" onPress={goSearch} />} />
++          <GlowzEmptyState title={copy('Nothing here yet')} subtitle={copy('When you book, your appointments show up here.')} action={<GlowzButton small label={copy('Find a service')} onPress={goSearch} />} />
+         ) : null}
+       </View>
+     </GlowzScreen>
+diff --git a/src/screens/Glowz/GlowzExploreScreen.tsx b/src/screens/Glowz/GlowzExploreScreen.tsx
+index fd26b557cb82a07b80cb9762bc6ca97f3c23ebdc..e8a6c6038ad06c026bfd5549ed282f4ce5af2338 100644
+--- a/src/screens/Glowz/GlowzExploreScreen.tsx
++++ b/src/screens/Glowz/GlowzExploreScreen.tsx
+@@ -20,6 +20,7 @@ import { GlowzSearchField } from '../../components/glowz/GlowzSearchBar';
+ import { GlowzSegmented } from '../../components/glowz/GlowzSegmented';
+ import { GlowzText } from '../../components/glowz/GlowzText';
+ import { SORT_OPTIONS } from '../../components/glowz/sheets/GlowzSortSheet';
++import { useManagedScreenText } from '../../lib/useManagedAccountCopy';
+ import type { ExploreView } from '../../types/glowz/state';
+ import { searchFocusBus } from '../../util/Glowz/events';
+ 
+@@ -31,6 +32,7 @@ const VIEWS: { id: ExploreView; label: string }[] = [
+ 
+ export function GlowzExploreScreen() {
+   const { c } = useGlowzTheme();
++  const copy = useManagedScreenText('dictionary.account.glowz.explore');
+   const g = useGutter();
+   const w = useContentWidth();
+   const ex = useExplore();
+@@ -44,11 +46,12 @@ export function GlowzExploreScreen() {
+   const header = (
+     <View style={{ paddingLeft: g.left, paddingRight: g.right, gap: 10 }}>
+       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+-        <GlowzIconButton icon="back" label="Back" onPress={() => nav.goRoot('home')} size={38} iconSize={20} />
+-        <GlowzSearchField value={state.q} onChangeText={ex.setQuery} placeholder="Service, salon or area" inputRef={input} />
+-        <GlowzIconButton icon="filter" label={ex.activeCount ? `Filters, ${ex.activeCount} active` : 'Filters'} size={50} radiusValue={16} dot={ex.activeCount > 0} onPress={() => openSheet({ kind: 'filter' })} />
++        <GlowzIconButton icon="back" label={copy('Back')} onPress={() => nav.goRoot('home')} size={38} iconSize={20} />
++        <GlowzSearchField value={state.q} onChangeText={ex.setQuery} placeholder={copy('Service, salon or area')}
++          accessibilityLabel={copy('Search services, salons or areas')} clearLabel={copy('Clear search')} inputRef={input} />
++        <GlowzIconButton icon="filter" label={ex.activeCount ? copy('Filters, {count} active').replaceAll('{count}', String(ex.activeCount)) : copy('Filters')} size={50} radiusValue={16} dot={ex.activeCount > 0} onPress={() => openSheet({ kind: 'filter' })} />
+       </View>
+-      <GlowzSegmented options={VIEWS} value={state.expl} onChange={ex.setView} />
++      <GlowzSegmented options={VIEWS.map(view => ({ ...view, label: copy(view.label) }))} value={state.expl} onChange={ex.setView} />
+     </View>
+   );
+ 
+@@ -63,11 +66,11 @@ export function GlowzExploreScreen() {
+         {ex.posts.map((x) => <GlowzPostCard key={x.id} post={x} width={cardW} />)}
+       </View>
+     ) : (
+-      <GlowzEmptyState title="No looks match" subtitle="Try a different style or category." />
++      <GlowzEmptyState title={copy('No looks match')} subtitle={copy('Try a different style or category.')} />
+     );
+   } else if (!ex.providers.length) {
+     results = (
+-      <GlowzEmptyState title="Nothing matches yet" subtitle="Loosen a filter or try another service." action={<GlowzButton small variant="soft" label="Clear filters" onPress={ex.clearAll} />} />
++      <GlowzEmptyState title={copy('Nothing matches yet')} subtitle={copy('Loosen a filter or try another service.')} action={<GlowzButton small variant="soft" label={copy('Clear filters')} onPress={ex.clearAll} />} />
+     );
+   } else if (state.expl === 'map' && sel) {
+     results = (
+@@ -84,7 +87,7 @@ export function GlowzExploreScreen() {
+     <GlowzScreen header={header} showStripe={false} bottom="none">
+       <View style={{ marginTop: 6 }}>
+         <GlowzHorizontalRail gap={12}>
+-          <GlowzChip label="All" selected={!state.cat} onPress={() => ex.setCategory(null)} />
++          <GlowzChip label={copy('All')} selected={!state.cat} onPress={() => ex.setCategory(null)} />
+           {CATEGORIES.filter((x) => x.on).map((x) => <GlowzChip key={x.id} label={x.name} selected={state.cat === x.id} onPress={() => ex.setCategory(x.id)} />)}
+         </GlowzHorizontalRail>
+       </View>
+@@ -92,18 +95,18 @@ export function GlowzExploreScreen() {
+         <View style={{ marginTop: 6 }}>
+           <GlowzHorizontalRail gap={12}>
+             {ex.chips.map((chip) => (
+-              <GlowzChip key={chip.key} tinted label={chip.label} accessibilityLabel={`Remove filter ${chip.label}`} onPress={() => ex.removeChip(chip.key)} right={<GlowzIcon name="close" size={12} color={c.tintInk} />} />
++              <GlowzChip key={chip.key} tinted label={chip.label} accessibilityLabel={copy('Remove filter {filter}').replaceAll('{filter}', () => chip.label)} onPress={() => ex.removeChip(chip.key)} right={<GlowzIcon name="close" size={12} color={c.tintInk} />} />
+             ))}
+-            <GlowzChip label="Clear all" onPress={ex.clearAll} />
++            <GlowzChip label={copy('Clear all')} onPress={ex.clearAll} />
+           </GlowzHorizontalRail>
+         </View>
+       ) : null}
+       <View style={{ marginTop: 8, paddingLeft: g.left, paddingRight: g.right }}>
+         {state.expl !== 'inspire' ? (
+           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+-            <GlowzText kind="small" muted accessibilityLiveRegion="polite">{ex.providers.length} professionals</GlowzText>
+-            <Pressable onPress={() => openSheet({ kind: 'sort' })} accessibilityRole="button" accessibilityLabel={`Sort by ${sortLabel}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+-              <GlowzText kind="small">Sort</GlowzText>
++            <GlowzText kind="small" muted accessibilityLiveRegion="polite">{copy('{count} professionals').replaceAll('{count}', String(ex.providers.length))}</GlowzText>
++            <Pressable onPress={() => openSheet({ kind: 'sort' })} accessibilityRole="button" accessibilityLabel={copy('Sort by {choice}').replaceAll('{choice}', () => sortLabel)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
++              <GlowzText kind="small">{copy('Sort')}</GlowzText>
+               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, borderRadius: 12, paddingVertical: 6, paddingHorizontal: 10 }}>
+                 <GlowzText kind="small">{sortLabel}</GlowzText>
+                 <GlowzText kind="small" muted>▾</GlowzText>
+diff --git a/tests/account-me-language.test.mjs b/tests/account-me-language.test.mjs
+index 78736c491fd255552b5e9df66822652869032b40..07c25b55058bf54983f917687689027cec49370e 100644
+--- a/tests/account-me-language.test.mjs
++++ b/tests/account-me-language.test.mjs
+@@ -44,7 +44,7 @@ test('Business Space home and account copy covers all registered Chinese labels
+ import { walletAccountText } from '../src/lib/walletAccountText.ts';
+ import { profileExtraText } from '../src/lib/profileExtraText.ts';
+ test('Wallet and additional Me and social screens preserve variables in every language',()=>{
+- const screens=registry.filter(s=>!hasAccountText(s.key) && !s.key.startsWith('dictionary.account.vendor.'));
++ const screens=registry.filter(s=>!hasAccountText(s.key) && ['Wallet', 'Me', 'Social'].includes(s.group));
+  assert.equal(screens.length,36);
+  const missing=new Set();
+  const tokens=value=>(value.match(/\{[^}]+\}/g)??[]).sort();
