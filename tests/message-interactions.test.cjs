@@ -172,3 +172,11 @@ test('compact anchored menu stays beside the bubble, in bounds, and uses one row
  assert.equal(collect(menu,x=>x.props?.testID==='chat-context-popover')[0].props.style.minHeight,65);
  assert.equal(collect(menu,x=>x.props?.accessibilityLabel==='Cancel').length,0);
 });
+
+test('forwarding destination role is enforced by the production RPC, not only the picker',()=>{
+ const sql=read('supabase/migrations/20261221160111_wantiss_forward_message_role_scope.sql');
+ assert.match(sql,/security invoker/);
+ assert.match(sql,/vendor_source and c\.business_id=source_business and c\.customer_id is distinct from actor/);
+ assert.match(sql,/not vendor_source and \(c\.business_id is null or c\.customer_id=actor\)/);
+ assert.match(sql,/m\.recalled_at is null/);
+});

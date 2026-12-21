@@ -640,8 +640,9 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
        insert into public.notifications(user_id,title,read,feature_name,notification_type,destination) values
          ('${customer.id}', '${title}', false, 'goodies', 'general', 'goodies/orders'),
          ('${otherCustomer.id}', '${foreignTitle}', false, 'goodies', 'general', 'goodies/orders');`);
-   const target=await customer.sdk.from('notifications').select('id,read').eq('title',title).single();
+   const target=await customer.sdk.from('notifications').select('id,read,vendor_id').eq('title',title).single();
    assert.equal(target.error,null);
+   assert.ok(target.data.vendor_id,'Exercise legacy generated vendor_id on a buyer alert');
    assert.equal(target.data.read,false);
    const foreign=await otherCustomer.sdk.from('notifications').select('id').eq('title',title);
    assert.equal(foreign.error,null);
@@ -719,8 +720,11 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
      values ('${ownedTitle}', array['${customer.id}'::uuid,'${vendor.id}'::uuid], 'general') returning id`);
    const foreign=pg(`insert into public.conversations(title, participant_ids, feature)
      values ('${foreignTitle}', array['${otherCustomer.id}'::uuid,'${vendor.id}'::uuid], 'general') returning id`);
-   // The checked-in migrations omit this RPC. Keep the route fixture read-only
-   // and let PostgreSQL apply participant policies to both reply shapes.
+   // The local Goodies fixture predates the quote fields. Use the production v2
+   // wrapper verbatim over an isolated, RLS-scoped legacy read fixture.
+   const quoteMigration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/20261221151725_wantiss_message_quotes_recall_service_satisfaction.sql'),'utf8');
+   const secureV2=quoteMigration.match(/create function public\.wantiss_secure_messages_v2\([\s\S]*?grant execute on function public\.wantiss_secure_messages_v2\(uuid\) to authenticated;/)?.[0];
+   assert.ok(secureV2,'Production history wrapper is required');
    pg(`alter table public.conversations enable row level security;
        alter table public.messages enable row level security;
        grant select on public.conversations, public.messages to authenticated;
@@ -732,6 +736,8 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
        $fn$;
        revoke execute on function public.wantiss_secure_messages(uuid) from public, anon;
        grant execute on function public.wantiss_secure_messages(uuid) to authenticated;
+       alter table public.messages add column reply_to_id uuid,add column recalled_at timestamptz;
+       ${secureV2}
        insert into public.messages(conversation_id,sender_id,body,read_at) values
          ('${owned}','${vendor.id}','${body}',now()), ('${foreign}','${vendor.id}','Synthetic foreign message',now());
        insert into public.notifications(user_id,title,read,feature_name,notification_type,destination,metadata) values
@@ -739,13 +745,13 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
        notify pgrst,'reload schema';`);
    let messages;
    for(let attempt=0;attempt<40;attempt++){
-    messages=await customer.sdk.rpc('wantiss_secure_messages',{p_conversation_id:owned});
+    messages=await customer.sdk.rpc('wantiss_secure_messages_v2',{p_conversation_id:owned});
     if(!messages.error)break;
     await delay(100);
    }
    assert.equal(messages.error,null);
    assert.deepEqual(messages.data.map(item=>item.body),[body]);
-   const foreignMessages=await otherCustomer.sdk.rpc('wantiss_secure_messages',{p_conversation_id:owned});
+   const foreignMessages=await otherCustomer.sdk.rpc('wantiss_secure_messages_v2',{p_conversation_id:owned});
    assert.equal(foreignMessages.error,null);
    assert.deepEqual(foreignMessages.data,[]);
    await press('Messages');

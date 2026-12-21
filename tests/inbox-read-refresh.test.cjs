@@ -55,7 +55,7 @@ test('bottom dock uses the exact same scoped unread snapshot as the signature me
 test('customer notification list, signature summary and dock use one recipient filter; confirmed notification reads notify the mounted summary',()=>{
  const filter=read('src/shared/inbox/notificationFilter.ts'),summary=read('src/shared/inbox/useUnreadSummary.ts'),screen=read('src/screens/Main/mainNotificationsScreen.tsx');
  assert.match(filter,/CUSTOMER_NOTIFICATION_FILTER/);
- assert.match(filter,/vendor_id.is.null/);assert.match(filter,/metadata->>business_id.is.null/);
+ assert.doesNotMatch(filter,/vendor_id\.is\.null/);assert.match(filter,/vendor_id has a generated default/);assert.match(filter,/metadata->>business_id.is.null/);
  assert.match(summary,/\.or\(MAIN_NOTIFICATION_FILTER\)/);
  assert.equal((screen.match(/\.or\(MAIN_NOTIFICATION_FILTER\)/g)||[]).length,3);
  assert.equal((screen.match(/notifyInboxReadChanged\(auth.user.id\)/g)||[]).length,2);
