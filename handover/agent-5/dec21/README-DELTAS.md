@@ -27,3 +27,5 @@ Once 0049 is integrated, record the Consumer revision where organizer reports us
 ## Sticker Studio in Tiss Admin
 
 Once 0050 is integrated, record the Admin revision where browsers import transparent PNG files through the browser picker and use the existing Admin sheet to confirm publication and restore. Approved Ti Wi and Mango artwork, native picker verification and hosted sticker guard activation remain open. [Patch and reproduction](STICKER-STUDIO-BROWSER.md)
+
+Once 0051 is integrated, record the Consumer revision where the five-column picker becomes visible and scrollable at 320 and 390 pixels. [Layout correction and paired verification](STICKER-PICKER-GRID.md)

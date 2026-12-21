@@ -14,6 +14,7 @@ const output = process.env.WANTISS_STICKER_OUTPUT;
 const candidate = process.env.WANTISS_STICKER_ADMIN_EXPORT;
 const baseline = process.env.WANTISS_STICKER_BASELINE_EXPORT;
 const consumer = process.env.WANTISS_STICKER_CONSUMER_EXPORT;
+const verifyPickerSend = process.env.WANTISS_STICKER_VERIFY_PICKER_SEND === '1';
 const cmsBucket = 'wantiss-cms-assets';
 const conversationId = '00000000-0000-4000-8000-000000000913';
 assert(output && candidate && baseline && consumer, 'Set the evidence path and the Consumer and both Admin exports');
@@ -142,7 +143,7 @@ async function mounted(directory, base, anonKey, actor, exercise) {
   }
 }
 
-async function mountedBuyer(base, buyer, picker, exercise) {
+async function mountedBuyer(base, buyer, picker, exercise, expectedBody) {
   const server = serve(path.resolve(consumer));
   await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
   try {
@@ -152,6 +153,15 @@ async function mountedBuyer(base, buyer, picker, exercise) {
           const result = await buyer.sdk.from('conversations').select('*').eq('id', conversationId);
           assert.equal(result.error, null, result.error?.message);
           await respond(result.data.map(row => ({ ...row, participant_ids: row.participant_ids.map(id => id === buyer.id ? browserBuyer : id) })));
+          return true;
+        }
+        if (endpoint === '/rest/v1/messages' && route.request().method() === 'POST') {
+          const posted = route.request().postDataJSON();
+          assert(expectedBody, 'The layout-only replay cannot send a message');
+          assert.deepEqual(posted, { conversation_id: conversationId, sender_id: browserBuyer, body: expectedBody });
+          const result = await buyer.sdk.from('messages').insert({ ...posted, sender_id: buyer.id });
+          assert.equal(result.error, null, result.error?.message);
+          await respond([], 201);
           return true;
         }
         if (endpoint === '/rest/v1/messages' || endpoint.endsWith('/wantiss_secure_messages')) {
@@ -281,16 +291,29 @@ async function verify({pg, base, anonKey, actors, anonymous, scenario, report}) 
         const panel = page.getByTestId('wantiss-sticker-picker');
         await panel.getByRole('tab', {name: 'Ti Wi', exact: true}).click();
         const visibleTiWi = panel.getByRole('button', {name: 'Send ' + tiWi[5].name, exact: true});
-        await visibleTiWi.waitFor({state: 'attached'});
+        await visibleTiWi.waitFor({state: verifyPickerSend ? 'visible' : 'attached'});
         assert.equal(await panel.getByRole('button', {name: 'Send ' + first.name, exact: true}).count(), 0);
         const tiWiButtonVisible = await visibleTiWi.isVisible();
         await panel.getByRole('tab', {name: 'Mango', exact: true}).click();
         const visibleMango = panel.getByRole('button', {name: 'Send ' + mango.name, exact: true});
-        await visibleMango.waitFor({state: 'attached'});
+        await visibleMango.waitFor({state: verifyPickerSend ? 'visible' : 'attached'});
         report.consumerPicker = { retainedArtworkDecoded: true, hiddenStickerOmitted: true,
           tiWiButtonVisible, mangoButtonVisible: await visibleMango.isVisible() };
+        if (verifyPickerSend) {
+          await visibleMango.tap();
+          await panel.getByRole('button', {name: 'Recent', exact: true}).click();
+          await visibleMango.waitFor();
+          const messageKey = 'stickers.mango.' + mango.digest;
+          await page.waitForFunction(assetKey => Array.from(document.images).some(asset =>
+            asset.complete && asset.naturalWidth === 512 && asset.src.includes('asset_file=' + assetKey) &&
+            asset.closest('[data-testid="wantiss-sticker-picker"]') === null), messageKey);
+          const sent = await buyer.sdk.rpc('wantiss_secure_messages', {p_conversation_id: conversationId});
+          assert.equal(sent.error, null, sent.error?.message);
+          assert.deepEqual(sent.data.map(row => row.body), ['[wantiss-sticker-v1]' + key, '[wantiss-sticker-v1]' + messageKey]);
+          report.consumerPicker.sentVisibleMango = true;
+        }
         await page.screenshot({path: path.join(output, 'consumer-sticker-picker.png')});
-      }));
+      }, verifyPickerSend ? '[wantiss-sticker-v1]stickers.mango.' + mango.digest : undefined));
     await scenario('The browser restore confirmation stages the earlier catalogue and republishes it', async () => {
       const row = label('v' + version + ' · archived').locator('..');
       await confirm(row.getByRole('button', { name: 'Restore as draft', exact: true }), 'Restore version ' + version + '?', 'Restore');

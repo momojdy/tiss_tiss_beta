@@ -1,0 +1,59 @@
+{
+  "mode": "baseline",
+  "results": [
+    {
+      "viewportWidth": 320,
+      "rowWidth": 310,
+      "flexBasis": "0%",
+      "cells": [
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        }
+      ]
+    },
+    {
+      "viewportWidth": 390,
+      "rowWidth": 380,
+      "flexBasis": "0%",
+      "cells": [
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        },
+        {
+          "x": 5,
+          "width": 0
+        }
+      ]
+    }
+  ]
+}

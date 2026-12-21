@@ -1,0 +1,63 @@
+{
+  "mode": "candidate",
+  "results": [
+    {
+      "viewportWidth": 320,
+      "rowWidth": 310,
+      "flexBasis": "auto",
+      "cells": [
+        {
+          "x": 5,
+          "width": 62
+        },
+        {
+          "x": 67,
+          "width": 62
+        },
+        {
+          "x": 129,
+          "width": 62
+        },
+        {
+          "x": 191,
+          "width": 62
+        },
+        {
+          "x": 253,
+          "width": 62
+        }
+      ],
+      "fifthRowReached": true,
+      "separateMangoPack": true
+    },
+    {
+      "viewportWidth": 390,
+      "rowWidth": 380,
+      "flexBasis": "auto",
+      "cells": [
+        {
+          "x": 5,
+          "width": 76
+        },
+        {
+          "x": 81,
+          "width": 76
+        },
+        {
+          "x": 157,
+          "width": 76
+        },
+        {
+          "x": 233,
+          "width": 76
+        },
+        {
+          "x": 309,
+          "width": 76
+        }
+      ],
+      "fifthRowReached": true,
+      "separateMangoPack": true
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "observedAt": "2026-12-21T11:57:52.276Z",
+  "scope": "Sticker Studio Chromium with isolated GoTrue, PostgREST, PostgreSQL, Storage and the public CMS Edge handler.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb",
+    "storage": "supabase/storage-api:v1.89.12@sha256:4a71028f91060c8d2e86d7426faa6841947d63f4ee97f9683d058d3ec367fb6c"
+  },
+  "scenarios": [
+    {
+      "name": "Unpatched Admin cannot read a browser selected PNG or open the publish confirmation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Browser uploads six Ti Wi PNGs and one separate Mango PNG as private drafts",
+      "classification": "PASS"
+    },
+    {
+      "name": "Publication reads through the buyer RPC and actual Edge download with exact PNG bytes",
+      "classification": "PASS"
+    },
+    {
+      "name": "Hiding denies new sends and retains the original message and artwork bytes",
+      "classification": "PASS"
+    },
+    {
+      "name": "Mounted Consumer loads the retained artwork and omits the hidden sticker from the picker",
+      "classification": "PASS"
+    },
+    {
+      "name": "The browser restore confirmation stages the earlier catalogue and republishes it",
+      "classification": "PASS"
+    }
+  ],
+  "storageMigrations": {
+    "ledgerRows": 80,
+    "appliedVersions": 79,
+    "latestVersion": 79
+  },
+  "migrationCount": 42,
+  "sharedCmsMigrationFiles": [
+    "20261031191833_protect_goodies_financial_settings_from_cms_publish.sql",
+    "20261024110844_fix_cms_archive_visibility.sql"
+  ],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "customer",
+    "otherCustomer",
+    "vendor",
+    "otherVendor",
+    "vendorStaff",
+    "otherVendorStaff",
+    "courier",
+    "otherCourier",
+    "superAdmin",
+    "restrictedStaff"
+  ],
+  "baselineImportIssue": "Ti Wi test 1.png: this.bytes is not a function",
+  "consumerPicker": {
+    "retainedArtworkDecoded": true,
+    "hiddenStickerOmitted": true,
+    "tiWiButtonVisible": true,
+    "mangoButtonVisible": true,
+    "sentVisibleMango": true
+  },
+  "publication": {
+    "initial": 3,
+    "restored": 5,
+    "packs": [
+      [
+        "ti-wi",
+        5,
+        6
+      ],
+      [
+        "mango",
+        5,
+        1
+      ]
+    ],
+    "artworkSha256": "84510db8eeb0015961c4d1f42d63e5175ce34ee19e26c0db3fea0bc28effa220"
+  },
+  "classification": "PASS"
+}

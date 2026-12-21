@@ -145,3 +145,7 @@ Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
 December 21 Sticker Studio browser import and lifecycle (patch 0050)
 Consumer e19d47085f9500e527dcd743370269220798077b
 Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
+
+December 21 Consumer sticker picker grid (patch 0051)
+Consumer e1eacf060bdbb603ffafdacee66782c4a8829500
+Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
