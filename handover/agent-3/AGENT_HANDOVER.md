@@ -2,7 +2,7 @@
 
 ## December 21 General design guard reservation
 
-Agent 3 reserves three source assertions in `tests/general-browse-favs-diversity.test.cjs` and `tests/home-search-entry-appearance.test.cjs`. Existing owner-approved reverse edits reconstruct the earlier exact storefront source, and mounted Browse and Shopping Guide checks passed at 320, 390 and 430 pixels. The candidate will use the existing reverse-edit helper and assert the authorized category-aware pagination and tab reset. Agent 2 retains integration and ownership of both design registers.
+Agent 3 reserves the three changed-source assertions in `tests/general-browse-favs-diversity.test.cjs` and `tests/home-search-entry-appearance.test.cjs`, and the three expected rejection labels in `tests/home-following-preview.test.cjs` that the extraction suite also invokes. The exact source hashes and synthetic unauthorized-edit probes remain in force. Existing owner-approved reverse edits reconstruct the earlier exact storefront source, and mounted Browse and Shopping Guide checks passed at 320, 390 and 430 pixels. The candidate will use the existing reverse-edit helper and assert the authorized category-aware pagination and tab reset. Agent 2 retains integration and ownership of both design registers.
 
 ## December 21 Android notification presentation reservation
 
