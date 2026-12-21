@@ -43,7 +43,7 @@ test('rating validation rejects invalid and nonintegral values',()=>{
 });
 const createElement=(type,props,...children)=>({type,props:{...props,children}});
 const rn={useWindowDimensions:()=>({width:390,height:844}),ActivityIndicator:'ActivityIndicator',Modal:'Modal',Text:'Text',View:'View',Pressable:'Pressable',StyleSheet:{absoluteFill:{}}};
-const ui=load('src/shared/messaging/ConversationMessageActions.tsx',{react:{__esModule:true,default:{createElement}},'react-native':rn,'react-native-svg':{__esModule:true,default:'Svg',Circle:'Circle',Path:'Path'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({bottom:8})},'../../screens/Main/home/discovery/PreviewChatComposerExtras':{ComposerIcon:'Icon'},'./messageInteractions':model});
+const ui=load('src/shared/messaging/ConversationMessageActions.tsx',{react:{__esModule:true,default:{createElement}},'react-native':rn,'react-native-svg':{__esModule:true,default:'Svg',Circle:'Circle',Path:'Path'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:8})},'../../screens/Main/home/discovery/PreviewChatComposerExtras':{ComposerIcon:'Icon'},'./messageInteractions':model});
 const collect=(tree,pred)=>!tree||typeof tree!=='object'?[]:Array.isArray(tree)?tree.flatMap(x=>collect(x,pred)):[...(pred(tree)?[tree]:[]),...collect(tree.props?.children,pred)];
 const tone={ink:'#111',muted:'#999',surface:'#222',accent:'#C10091'},translate=s=>s;
 test('message action menu actually invokes each available action and excludes unavailable recall',()=>{
@@ -93,6 +93,8 @@ test('live customer and vendor use the real quote/recall metadata contract and r
 test('forward controls appear for own valid text or stickers, not private attachments, recalls or another sender',()=>{
  assert.equal(model.canForwardMessage(source,'buyer'),true);
  assert.equal(model.canForwardMessage(source,'vendor'),false);
+ assert.equal(model.canForwardMessage(source,'vendor',true),true);
+ assert.equal(model.canForwardMessage(recalled,'vendor',true),false);
  assert.equal(model.canForwardMessage(recalled,'buyer'),false);
  assert.equal(model.canForwardMessage({...source,body:'[wantiss-attachment-v1]{}'},'buyer'),false);
  assert.equal(model.canForwardMessage({...source,body:'https://external.example/path'},'buyer'),false);
@@ -145,4 +147,28 @@ test('private deletion and forwarding operate on authorized backend scope and pr
  for(const file of ['src/screens/Main/mainMessagesScreen.tsx','src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx']){
   const s=read(file);assert.match(s,/wantiss_hide_messages/);assert.match(s,/ConversationSharePicker/);assert.match(s,/MessageBulkToolbar/);
  }
+});
+
+test('compact anchored menu stays beside the bubble, in bounds, and uses one row at standard widths',()=>{
+ for(const width of [320,375,390,430]){
+  for(const y of [60,400,755]){
+   const anchor={x:width-35,y,bottom:y+48};
+   const l=model.messagePopoverLayout({width,height:844},{top:44,bottom:34},6,anchor);
+   assert.equal(l.columns,6);assert.equal(l.height,65);
+   assert.ok(l.left>=10&&l.left+l.width<=width-10);
+   assert.ok(l.top>=50&&l.top+l.height<=804);
+   assert.ok(l.above?l.top+l.height<=y:l.top>=anchor.bottom);
+   assert.ok(l.showPointer);
+  }
+ }
+ const large=model.messagePopoverLayout({width:320,height:844,fontScale:2},{top:44,bottom:34},6,{x:160,y:350,bottom:390});
+ assert.ok(large.columns<6&&large.height>65);
+ const events=[];
+ const callback=key=>()=>events.push(key);
+ const menu=ui.MessageActionMenu({tone,translate,dark:true,anchor:{x:200,y:400,bottom:440},onClose:callback('close'),onReply:callback('reply'),onShare:callback('share'),onReport:callback('report'),onDelete:callback('delete'),onBulkDelete:callback('bulk'),onCopy:callback('copy')});
+ const actions=collect(menu,x=>x.props?.testID?.startsWith('chat-action-'));
+ assert.deepEqual(actions.map(x=>x.props.testID),['chat-action-reply','chat-action-share','chat-action-report','chat-action-delete','chat-action-bulk-delete','chat-action-copy']);
+ actions.forEach(x=>x.props.onPress());assert.deepEqual(events,['close','reply','close','share','close','report','close','delete','close','bulk','close','copy']);
+ assert.equal(collect(menu,x=>x.props?.testID==='chat-context-popover')[0].props.style.minHeight,65);
+ assert.equal(collect(menu,x=>x.props?.accessibilityLabel==='Cancel').length,0);
 });

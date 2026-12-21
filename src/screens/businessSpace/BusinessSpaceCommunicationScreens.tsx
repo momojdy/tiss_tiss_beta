@@ -33,6 +33,7 @@ import * as Clipboard from 'expo-clipboard';
 import {conversationText} from '../../lib/conversationText';
 import {canRecallMessage,canCopyMessage,canForwardMessage,quotedMessage,messageQuoteText,SERVICE_SATISFACTION,type MessageInteractionRow} from '../../shared/messaging/messageInteractions';
 import {MessageActionMenu,QuotePreview,RecalledMessage,MessageSelectionToggle,MessageBulkToolbar,type MessageMenuAnchor} from '../../shared/messaging/ConversationMessageActions';
+import {reportMessageToSupport} from '../../shared/messaging/reportMessage';
 import {ConversationSharePicker} from '../../shared/messaging/ConversationSharePicker';
 import {useShopConversationRating} from '../../shared/messaging/useShopConversationRating';
 
@@ -85,7 +86,14 @@ export function ConversationPage() {
   const [deleteBusy,setDeleteBusy]=useState(false);
   const deleteLock=useRef(false);
   const toggleMessage=(id:string)=>setSelectedIds(prev=>prev===null?prev:prev.includes(id)?prev.filter(x=>x!==id):prev.length<100?[...prev,id]:prev);
-  const openMenu=(message:MessageInteractionRow,event?:{nativeEvent:{pageX:number;pageY:number}})=>{if(selectedIds!==null){toggleMessage(message.id);return;}setAnchor(event?{x:event.nativeEvent.pageX,y:event.nativeEvent.pageY}:undefined);setMenu(message);};
+  const messageTargets=useRef<Record<string,View|null>>({});
+  const openMenu=(message:MessageInteractionRow,event?:{nativeEvent:{pageX:number;pageY:number;locationY?:number}})=>{
+   if(selectedIds!==null){toggleMessage(message.id);return;}
+   const fallback=event?{x:event.nativeEvent.pageX,y:event.nativeEvent.pageY-(event.nativeEvent.locationY??0),bottom:event.nativeEvent.pageY}:undefined;
+   const show=(value:MessageMenuAnchor|undefined)=>{if(threadRef.current!==message.conversation_id)return;setAnchor(value);setMenu(message);};
+   const target=messageTargets.current[message.id];
+   if(target?.measureInWindow)target.measureInWindow((x,y,w,h)=>show(w>0&&h>0?{x:x+w/2,y,bottom:y+h}:fallback));else show(fallback);
+  };
   const [reply,setReply]=useState<{conversationId:string;id:string}|null>(null);
   const recallLock=useRef(false);
   const threadRef=useRef(id);threadRef.current=id;
@@ -171,12 +179,12 @@ export function ConversationPage() {
         <ScrollView ref={ref} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} onContentSizeChange={() => ref.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
           {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : rows.length ? rows.map(m => {
             const mine=m.sender_id===app.userId, inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null, quoted=quotedMessage(rows,id,m.reply_to_id);
-            if(m.recalled_at)return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}} style={{flexDirection:'row',alignItems:'center'}}>{selectedIds!==null?<MessageSelectionToggle tone={tone} translate={msg} checked={selectedIds.includes(m.id)} onPress={()=>toggleMessage(m.id)}/>:null}<Pressable onLongPress={event=>openMenu(m,event)} style={{flex:1}}><RecalledMessage mine={mine} tone={tone} translate={msg}/></Pressable></View>;
+            if(m.recalled_at)return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}} style={{flexDirection:'row',alignItems:'center'}}>{selectedIds!==null?<MessageSelectionToggle tone={tone} translate={msg} checked={selectedIds.includes(m.id)} onPress={()=>toggleMessage(m.id)}/>:null}<Pressable ref={node=>{messageTargets.current[m.id]=node;}} onLongPress={event=>openMenu(m,event)} style={{flex:1}}><RecalledMessage mine={mine} tone={tone} translate={msg}/></Pressable></View>;
             return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}} style={{flexDirection:'row',alignItems:'center',alignSelf:mine?'flex-end':'flex-start',maxWidth:'100%',gap:4}}>
               {selectedIds!==null?<MessageSelectionToggle tone={tone} translate={msg} checked={selectedIds.includes(m.id)} onPress={()=>toggleMessage(m.id)}/>:null}
               <View pointerEvents={selectedIds!==null?'none':'auto'} style={{maxWidth:inquiry?'100%':selectedIds!==null?'70%':'78%',gap:4}}>
-              {inquiry?<Pressable onLongPress={event=>openMenu(m,event)} delayLongPress={350}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></Pressable>:
-               <Pressable accessibilityRole="button" accessibilityHint={msg('Hold for message actions')} onLongPress={event=>openMenu(m,event)} delayLongPress={350} accessibilityActions={[{name:'longpress',label:msg('Message actions')}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==='longpress')openMenu(m);}} style={{backgroundColor:decodeStickerMessage(m.body)?'transparent':mine?t.blue:t.chip,borderRadius:14,paddingHorizontal:13,paddingVertical:10}}>
+              {inquiry?<Pressable ref={node=>{messageTargets.current[m.id]=node;}} onLongPress={event=>openMenu(m,event)} delayLongPress={350}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></Pressable>:
+               <Pressable ref={node=>{messageTargets.current[m.id]=node;}} accessibilityRole="button" accessibilityHint={msg('Hold for message actions')} onLongPress={event=>openMenu(m,event)} delayLongPress={350} accessibilityActions={[{name:'longpress',label:msg('Message actions')}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==='longpress')openMenu(m);}} style={{backgroundColor:decodeStickerMessage(m.body)?'transparent':mine?t.blue:t.chip,borderRadius:14,paddingHorizontal:13,paddingVertical:10}}>
                 {decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{color:mine?'#fff':t.ink,fontSize:13,fontWeight:'400'}}>{m.body}</Text>}
                </Pressable>}
               {m.reply_to_id?<View style={{minWidth:150}}><QuotePreview tone={tone} translate={msg} name={quoted?nameFor(quoted):undefined} body={messageQuoteText(quoted,msg)} onJump={quoted?()=>jumpTo(quoted.id):undefined}/></View>:null}
@@ -187,9 +195,10 @@ export function ConversationPage() {
         </ScrollView>
         {selectedIds!==null?<MessageBulkToolbar tone={tone} translate={msg} count={selectedIds.length} busy={deleteBusy} onCancel={()=>setSelectedIds(null)} onDelete={()=>hideMessages(selectedIds)}/>:null}
         {selectedIds===null&&reply?.conversationId===id?<QuotePreview tone={tone} translate={msg} name={original?nameFor(original):undefined} body={messageQuoteText(original,msg)} onDismiss={()=>setReply(null)}/>:null}
-        {selected?<MessageActionMenu tone={tone} translate={msg} anchor={anchor} onClose={()=>setMenu(null)}
+        {selected?<MessageActionMenu tone={tone} dark={app.dark} translate={msg} anchor={anchor} onClose={()=>setMenu(null)}
          onReply={!selected.recalled_at?()=>{setReply({conversationId:id,id:selected.id});setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}:undefined}
          onShare={canForwardMessage(selected,app.userId)?()=>{Keyboard.dismiss();requestAnimationFrame(()=>setShare(selected));}:undefined}
+         onReport={!selected.recalled_at&&selected.sender_id!==app.userId?()=>Alert.alert(msg('Report this message?'),msg('This sends the selected message to Wantiss support for review.'),[{text:msg('Cancel'),style:'cancel'},{text:msg('Report'),onPress:()=>{void reportMessageToSupport(selected).then(code=>Alert.alert(msg('Report submitted'),code)).catch(()=>Alert.alert(msg('Could not submit report'),msg('Please try again.')));}}]):undefined}
          onDelete={()=>hideMessages([selected.id])} onBulkDelete={()=>{Keyboard.dismiss();setStickersOpen(false);setSelectedIds([selected.id]);}}
          onCopy={canCopyMessage(selected)?()=>{void Clipboard.setStringAsync(selected.body).catch(()=>app.toast(msg('Could not copy message')));}:undefined}
          onRecall={canRecallMessage(selected,app.userId)?()=>recall(selected):undefined}/>:null}

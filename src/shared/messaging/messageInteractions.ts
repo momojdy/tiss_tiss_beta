@@ -10,8 +10,8 @@ export const RECALL_LABEL='Message recalled';
 export function canRecallMessage(row:MessageInteractionRow,userId:string):boolean{
  return !!userId&&row.sender_id===userId&&!row.recalled_at&&(!row.body.startsWith('[wantiss-')||row.body.startsWith(STICKER_BODY_PREFIX));
 }
-export function canForwardMessage(row:MessageInteractionRow,userId:string):boolean{
- return row.sender_id===userId&&!row.recalled_at&&(!!decodeStickerMessage(row.body)||(!row.body.startsWith('[wantiss-')&&canShareConversationText(row.body)));
+export function canForwardMessage(row:MessageInteractionRow,userId:string,allowReceived=false):boolean{
+ return !!userId&&(row.sender_id===userId||allowReceived)&&!row.recalled_at&&(!!decodeStickerMessage(row.body)||(!row.body.startsWith('[wantiss-')&&canShareConversationText(row.body)));
 }
 export function canCopyMessage(row:MessageInteractionRow):boolean{
  return !row.recalled_at&&!row.body.startsWith('[wantiss-');
@@ -42,4 +42,24 @@ export function sameMessageRows(a:readonly MessageInteractionRow[],b:readonly Me
 export const SERVICE_SATISFACTION=['Very dissatisfied','Dissatisfied','Neutral','Satisfied','Very satisfied'] as const;
 export function isServiceScore(value:unknown):value is number{
  return typeof value==='number'&&Number.isInteger(value)&&value>=1&&value<=5;
+}
+
+export type MessageMenuAnchor={x:number;y:number;bottom?:number};
+export function messagePopoverLayout(viewport:{width:number;height:number;fontScale?:number},insets:{top:number;bottom:number},count:number,anchor?:MessageMenuAnchor){
+ const margin=10,gap=8,edge=8,scale=Math.max(1,viewport.fontScale??1);
+ const safeWidth=Math.max(1,viewport.width-2*margin);
+ const minSlot=scale>1.25?68:48;
+ const columns=Math.max(1,Math.min(count||1,Math.floor((safeWidth-edge)/minSlot)));
+ const width=Math.min(safeWidth,Math.max(72,columns*(scale>1.25?78:59)+edge));
+ const slot=(width-edge)/columns,cellHeight=scale>1.25?Math.ceil(34+24*scale):57;
+ const height=Math.ceil((count||1)/columns)*cellHeight+edge;
+ const x=anchor?.x??viewport.width/2,y=anchor?.y??viewport.height/2,bottom=anchor?.bottom??y;
+ const left=Math.max(margin,Math.min(viewport.width-width-margin,x-width/2));
+ const safeTop=insets.top+6,safeBottom=viewport.height-insets.bottom-6;
+ const above=y-height-gap>=safeTop||safeBottom-bottom<y-safeTop;
+ const top=Math.max(safeTop,Math.min(safeBottom-height,above?y-height-gap:bottom+gap));
+ const pointer=Math.max(9,Math.min(width-9,x-left));
+ // If a very tall menu has to overlap its anchor, suppress a misleading pointer.
+ const showPointer=above?top+height<=y:top>=bottom;
+ return {width,height,left,top,slot,cellHeight,columns,above,pointer,showPointer,edge};
 }

@@ -3,7 +3,7 @@ begin;
 do $$
 declare buyer uuid; merchant uuid; stranger uuid; shop uuid;
  source uuid:=gen_random_uuid();target1 uuid:=gen_random_uuid();target2 uuid:=gen_random_uuid();forbidden uuid:=gen_random_uuid();
- original uuid; received uuid; second uuid; operation uuid:=gen_random_uuid(); caught boolean; num integer; first_sent integer; second_sent integer; target_count integer; friend uuid; friend_chat uuid;
+ original uuid; received uuid; second uuid; operation uuid:=gen_random_uuid(); caught boolean; num integer; first_sent integer; second_sent integer; target_count integer; friend uuid; friend_chat uuid; report_code text;
 begin
  select c.customer_id,c.business_id into buyer,shop from public.conversations c where c.feature='general' and c.business_id is not null and c.customer_id is not null limit 1;
  select bm.user_id into merchant from public.business_members bm where bm.business_id=shop and bm.user_id<>buyer limit 1;
@@ -37,13 +37,20 @@ begin
  perform set_config('request.jwt.claim.sub',merchant::text,true);
  execute 'set local role authenticated';
  if (select count(*) from public.wantiss_secure_messages_v2(source) where id in(original,second))<>2 then raise exception 'Buyer hide removed vendor history';end if;
+ caught:=false;begin perform public.wantiss_forward_message(source,original,array[target1],gen_random_uuid());exception when insufficient_privilege then caught:=true;end;
+ if not caught then raise exception 'Vendor forwarded private buyer message';end if;
  insert into public.messages(conversation_id,sender_id,body) values(source,merchant,'Incoming unread integration message') returning id into received;
  execute 'reset role';
  perform set_config('request.jwt.claim.sub',buyer::text,true);
  execute 'set local role authenticated';
  if (select unread_count from public.wantiss_unread_message_counts(buyer) where conversation_id=source)<>1 then raise exception 'Unread fixture missing';end if;
- caught:=false;begin perform public.wantiss_forward_message(source,received,array[target1],gen_random_uuid());exception when insufficient_privilege then caught:=true;end;
- if not caught then raise exception 'Received text forwarded contrary to own-message rule';end if;
+ select count(*) filter(where sent) into first_sent from public.wantiss_forward_message(source,received,array[target1],gen_random_uuid());
+ if first_sent<>1 then raise exception 'Buyer could not forward visible received text';end if;
+ report_code:=public.wantiss_report_chat_message(source,received);
+ if report_code is null or report_code<>public.wantiss_report_chat_message(source,received) then raise exception 'Report did not return stable ticket';end if;
+ if not exists(select 1 from public.settings_support_requests where user_id=buyer and ticket_code=report_code and subject='Wantiss chat message report') then raise exception 'Report not recorded in support queue';end if;
+ caught:=false;begin perform public.wantiss_report_chat_message(source,original);exception when insufficient_privilege then caught:=true;end;
+ if not caught then raise exception 'Own/hidden message report allowed';end if;
  perform public.wantiss_hide_messages(source,array[received]);
  if exists(select 1 from public.wantiss_unread_message_counts(buyer) where conversation_id=source) then raise exception 'Deleted unread message still contributes to badge';end if;
  caught:=false;begin perform public.wantiss_start_forward_friend_chat(buyer);exception when insufficient_privilege then caught:=true;end;

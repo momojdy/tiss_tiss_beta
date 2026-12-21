@@ -54,7 +54,7 @@ export function ConversationSharePicker({source,ownerId,businessId,tone,translat
   finally{lock.current=false;if(live.current)setBusy(false);}
  };
  const share=async()=>{
-  if(lock.current||!selected.length||!canForwardMessage(source,ownerId))return;
+  if(lock.current||!selected.length||!canForwardMessage(source,ownerId,!businessId))return;
   lock.current=true;setBusy(true);setFailed(false);
   try{
    const {data,error}=await supabase.rpc('wantiss_forward_message',{p_source_conversation_id:source.conversation_id,p_message_id:source.id,p_destinations:selected,p_operation_id:operation.current});

@@ -1,6 +1,13 @@
 import type {WantissLocale} from './locales';
 
 const rows: readonly (readonly [string,string,string,string,string])[] = [
+  ["Dismiss message actions","Fermer les actions","Fèmen opsyon mesaj","Cerrar acciones","关闭消息操作"],
+  ["Report","Signaler","Rapòte","Denunciar","举报"],
+  ["Report this message?","Signaler ce message ?","Rapòte mesaj sa a?","¿Denunciar este mensaje?","举报此消息？"],
+  ["This sends the selected message to Wantiss support for review.","Le message sélectionné sera envoyé à l’assistance Wantiss pour examen.","Sa voye mesaj ou chwazi a bay sipò Wantiss pou revizyon.","Se envía el mensaje seleccionado al soporte de Wantiss para revisión.","所选消息将发送给 Wantiss 客服审核。"],
+  ["Report submitted","Signalement envoyé","Rapò voye","Denuncia enviada","举报已提交"],
+  ["Could not submit report","Impossible d’envoyer le signalement","Pa t kapab voye rapò a","No se pudo enviar la denuncia","无法提交举报"],
+
   ["Bulk delete","Suppression groupée","Efase plizyè","Eliminación múltiple","批量删除"],
   ["Select message","Sélectionner le message","Chwazi mesaj","Seleccionar mensaje","选择消息"],
   ["selected","sélectionné(s)","chwazi","seleccionados","已选"],

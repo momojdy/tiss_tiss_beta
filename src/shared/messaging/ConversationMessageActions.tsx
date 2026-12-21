@@ -3,33 +3,40 @@ import {ActivityIndicator,Modal,Pressable,Text,View,StyleSheet,useWindowDimensio
 import Svg,{Circle,Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ComposerIcon} from '../../screens/Main/home/discovery/PreviewChatComposerExtras';
-import {SERVICE_SATISFACTION} from './messageInteractions';
+import {SERVICE_SATISFACTION,messagePopoverLayout,type MessageMenuAnchor} from './messageInteractions';
+export type {MessageMenuAnchor} from './messageInteractions';
 type Tone={ink:string;muted:string;surface:string;accent:string};
 type Translate=(text:string)=>string;
-function ActionGlyph({label,color,fallback}:{label:string;color:string;fallback:React.ComponentProps<typeof ComposerIcon>['name']}){
- const paths:Record<string,string>={Share:'M4 19v-5a7 7 0 0 1 7-7h7m-5-5 5 5-5 5',Copy:'M8 7h11v14H8zM5 17H3V3h12v2','Bulk delete':'M8 5h13M8 12h13M8 19h8M3 4l1.5 1.5L7 3M3 11l1.5 1.5L7 10M3 18l1.5 1.5L7 17'};
- return paths[label]?<Svg width={22} height={22} viewBox="0 0 24 24" stroke={color} fill="none" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"><Path d={paths[label]}/></Svg>:<ComposerIcon name={fallback} color={color} size={22}/>;
+function ActionGlyph({label,color}:{label:string;color:string}){
+ const paths:Record<string,string>={
+  Reply:'M8 5 3 10l5 5M3 10h11a6 6 0 0 1 6 6v3',
+  Share:'M16 4l5 5-5 5M21 9h-9a7 7 0 0 0-7 7v3',
+  Report:'M12 3 22 20H2L12 3Zm0 6v5m0 3h.01',
+  Delete:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+  'Bulk delete':'M8 5h13M8 12h13M8 19h8M3 4l1.5 1.5L7 3M3 11l1.5 1.5L7 10M3 18l1.5 1.5L7 17',
+  Copy:'M8 7h11v14H8zM5 17H3V3h12v2',
+  Recall:'M4 5v6h6M4 11a8 8 0 1 1 2.5 8.5',
+ };
+ return <Svg width={20} height={20} viewBox="0 0 24 24" stroke={color} fill="none" strokeWidth={1.15} strokeLinecap="round" strokeLinejoin="round"><Path d={paths[label]}/></Svg>;
 }
-export type MessageMenuAnchor={x:number;y:number};
-export function MessageActionMenu({tone,translate,onClose,onReply,onCopy,onRecall,onShare,onDelete,onBulkDelete,anchor}:{tone:Tone;translate:Translate;onClose:()=>void;onReply?:()=>void;onCopy?:()=>void;onRecall?:()=>void;onShare?:()=>void;onDelete?:()=>void;onBulkDelete?:()=>void;anchor?:MessageMenuAnchor}){
+export function MessageActionMenu({tone,dark=false,translate,onClose,onReply,onCopy,onRecall,onShare,onReport,onDelete,onBulkDelete,anchor}:{tone:Tone;dark?:boolean;translate:Translate;onClose:()=>void;onReply?:()=>void;onCopy?:()=>void;onRecall?:()=>void;onShare?:()=>void;onReport?:()=>void;onDelete?:()=>void;onBulkDelete?:()=>void;anchor?:MessageMenuAnchor}){
  const insets=useSafeAreaInsets(),window=useWindowDimensions();
- const actions=[{label:'Reply',icon:'corner-up-left',run:onReply},{label:'Share',icon:'arrow-up',run:onShare},{label:'Copy',icon:'clipboard',run:onCopy},{label:'Delete',icon:'trash',run:onDelete},{label:'Bulk delete',icon:'clipboard',run:onBulkDelete},{label:'Recall',icon:'repeat',run:onRecall}] as const;
+ const actions=[{label:'Reply',run:onReply},{label:'Share',run:onShare},{label:'Report',run:onReport},{label:'Delete',run:onDelete},{label:'Bulk delete',run:onBulkDelete},{label:'Copy',run:onCopy},{label:'Recall',run:onRecall}] as const;
  const available=actions.filter(action=>action.run);
- const width=Math.min(window.width-24,Math.max(180,Math.min(4,available.length)*76));
- const cols=available.length>4?3:available.length;
- const height=Math.ceil(available.length/Math.max(1,cols))*68+16;
- const left=Math.max(12,Math.min(window.width-width-12,(anchor?.x??window.width/2)-width/2));
- const y=anchor?.y??window.height*0.65;
- const top=Math.max(insets.top+8,Math.min(window.height-insets.bottom-height-12,y-height-16>=insets.top?y-height-16:y+16));
+ const l=messagePopoverLayout(window,insets,available.length,anchor);
+ const background=dark?'#3B3041':tone.ink,ink=dark?tone.ink:'#FFF5FA';
  return <Modal transparent visible animationType="none" onRequestClose={onClose}>
-  <View style={{flex:1,backgroundColor:'rgba(24,17,29,0.12)'}}>
-   <Pressable accessibilityRole="button" accessibilityLabel={translate('Cancel')} style={StyleSheet.absoluteFill} onPress={onClose}/>
-   <View accessibilityViewIsModal style={{position:'absolute',left,top,width,padding:8,borderRadius:13,backgroundColor:tone.surface,shadowColor:'#000',shadowOpacity:0.2,shadowRadius:12,shadowOffset:{width:0,height:4},elevation:7}}>
-    <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'center'}}>
-     {available.map(action=><Pressable key={action.label} accessibilityRole="button" testID={'chat-action-'+action.label.toLowerCase().replace(' ','-')} onPress={()=>{onClose();action.run?.();}} style={{width:(width-16)/Math.max(1,cols),minHeight:68,alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:2}}>
-      <ActionGlyph label={action.label} fallback={action.icon} color={tone.ink}/><Text style={{color:tone.ink,fontSize:12,fontWeight:'400',textAlign:'center'}}>{translate(action.label)}</Text>
+  <View style={{flex:1,backgroundColor:'transparent'}}>
+   <Pressable accessibilityRole="button" accessibilityLabel={translate('Dismiss message actions')} style={StyleSheet.absoluteFill} onPress={onClose}/>
+   <View accessibilityViewIsModal testID="chat-context-popover" style={{position:'absolute',left:l.left,top:l.top,width:l.width,minHeight:l.height,padding:l.edge/2,borderRadius:9,backgroundColor:background,shadowColor:'#000',shadowOpacity:dark?0.24:0.15,shadowRadius:6,shadowOffset:{width:0,height:3},elevation:4}}>
+    <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'flex-start'}}>
+     {available.map(action=><Pressable key={action.label} accessibilityRole="button" accessibilityLabel={translate(action.label)} testID={'chat-action-'+action.label.toLowerCase().replace(' ','-')} onPress={()=>{onClose();action.run?.();}} style={{width:l.slot,minHeight:l.cellHeight,alignItems:'center',justifyContent:'flex-start',paddingTop:7,paddingHorizontal:2,gap:3}}>
+      <ActionGlyph label={action.label} color={ink}/><Text numberOfLines={2} style={{color:ink,fontSize:11.5,lineHeight:13.5,fontWeight:'400',textAlign:'center'}}>{translate(action.label)}</Text>
      </Pressable>)}
     </View>
+    {l.showPointer?<View pointerEvents="none" style={{position:'absolute',left:l.pointer-7,...(l.above?{bottom:-6}:{top:-6})}}>
+     <Svg width={14} height={6} viewBox="0 0 14 6" fill={background}><Path d={l.above?'M0 0H14L7 6Z':'M0 6H14L7 0Z'}/></Svg>
+    </View>:null}
    </View>
   </View>
  </Modal>;
