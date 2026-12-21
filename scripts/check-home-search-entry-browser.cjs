@@ -125,6 +125,20 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   await cameraPage.mouse.move(before.x+before.width/2,before.y+before.height/2);
   await cameraPage.mouse.down();await cameraPage.mouse.move(before.x+before.width/2,before.y-200,{steps:12});await cameraPage.mouse.up();
   const after=await grip.boundingBox();assert.ok(after&&after.y<before.y-100,'sheet expands without a fixed snap');
+  // A second drag reaches the safe-area top rather than preserving an invisible photo reservation.
+  await cameraPage.mouse.move(after.x+after.width/2,after.y+after.height/2);
+  await cameraPage.mouse.down();await cameraPage.mouse.move(after.x+after.width/2,1,{steps:14});await cameraPage.mouse.up();
+  const expanded=await grip.boundingBox();assert.ok(expanded&&expanded.y<85,'gallery results expand to the safe-area top');
+  const controls=similar.getByTestId('visual-results-controls');
+  assert.ok((await controls.boundingBox()).height<=44,'one compact controls row');
+  assert.equal(await similar.getByTestId('visual-results-sort-menu').count(),0);
+  assert.equal(await similar.getByTestId('visual-results-filter-menu').count(),0);
+  await similar.getByTestId('visual-results-sort').click();
+  await similar.getByTestId('preview-gallery-sort-price-low').click();
+  assert.equal(await similar.getByTestId('visual-results-sort-menu').count(),0,'sort menu closes on selection');
+  await similar.getByTestId('visual-results-filter').click();
+  await similar.getByTestId('visual-results-filter-menu').getByText('All matches',{exact:true}).click();
+  assert.equal(await similar.getByTestId('visual-results-filter-menu').count(),0,'filter menu closes on selection');
   const resultPhotos=similar.getByTestId('visual-similar-product-photo');
   const square=await resultPhotos.first().boundingBox();
   assert.ok(square&&Math.abs(square.width-square.height)<3,'Similar results have square product images');
@@ -159,6 +173,12 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   await cameraPage.mouse.move(homeCorner.x+homeCorner.width/2,homeCorner.y+homeCorner.height/2);await cameraPage.mouse.down();await cameraPage.mouse.move(homeCorner.x+homeCorner.width/2+25,homeCorner.y+homeCorner.height/2+25,{steps:8});await cameraPage.mouse.up();
   await cameraPage.waitForFunction(()=>{try{return JSON.parse(document.querySelector('[data-testid="fixture-visual-action"]')?.textContent??'{}').width<.99;}catch{return false;}});
   await cameraPage.screenshot({path:path.join(out,'home-camera-crop-390.png')});
+  const homeGrip=cameraPage.getByTestId('home-visual-sheet-drag'),homeBefore=await homeGrip.boundingBox();
+  await cameraPage.mouse.move(homeBefore.x+homeBefore.width/2,homeBefore.y+homeBefore.height/2);
+  await cameraPage.mouse.down();await cameraPage.mouse.move(homeBefore.x+homeBefore.width/2,1,{steps:14});await cameraPage.mouse.up();
+  assert.ok((await homeGrip.boundingBox()).y<85,'camera results expand to the safe-area top');
+  assert.ok((await cameraPage.getByTestId('visual-results-controls').boundingBox()).height<=44,'camera refinements occupy one row');
+
   await cameraPage.getByRole('textbox',{name:'Filter visual matches'}).fill('Cotton shirt 2');
   assert.ok(await cameraPage.getByTestId('visual-product-card').count()>0);
   await cameraPage.goto(base+'/?visual=results-dark',{waitUntil:'domcontentloaded'});

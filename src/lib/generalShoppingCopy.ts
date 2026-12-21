@@ -685,6 +685,8 @@ const copy:Record<string,readonly [string,string,string,string]>={
   "Most sold": ["Les plus vendus", "Sa ki vann plis", "Más vendidos", "销量优先"],
   "Price: low to high": ["Prix croissant", "Pri: ba rive wo", "Precio: de menor a mayor", "价格从低到高"],
   "Price: high to low": ["Prix décroissant", "Pri: wo rive ba", "Precio: de mayor a menor", "价格从高到低"],
+  "Filter": ["Filtres", "Filtre", "Filtros", "筛选"],
+  "Sort": ["Trier", "Triye", "Ordenar", "排序"],
   "All matches": ["Tous les résultats", "Tout rezilta", "Todas las coincidencias", "全部匹配"],
   "No matches for these filters": ["Aucun résultat pour ces filtres", "Pa gen rezilta pou filtè sa yo", "No hay coincidencias con estos filtros", "没有符合筛选条件的结果"],
   "Clear filters": ["Effacer les filtres", "Efase filtè yo", "Borrar filtros", "清除筛选"],

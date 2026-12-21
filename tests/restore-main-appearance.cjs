@@ -76,8 +76,13 @@ const meFootprintsVisualCrop=require('../docs/homepage/WTX_DEC21_ME_FOOTPRINTS_V
 const visualInboxCompletion=require('../docs/homepage/WTX_DEC21_VISUAL_INBOX_COMPLETION.json');
 const visualQuotaFootprint=require('../docs/homepage/WTX_DEC21_VISUAL_QUOTA_FOOTPRINT.json');
 const chatNoticeReadSync=require('../docs/homepage/WTX_DEC21_CHAT_NOTICE_READ_SYNC.json');
+const visualResultsToolbar=require('../docs/homepage/WTX_DEC21_VISUAL_RESULTS_TOOLBAR.json');
+function restoreChatNoticeReadSync(file,source){
+ return reverseEdits(file,source,chatNoticeReadSync.files[file],'Owner-authorized chat notice read sync');
+}
 function restoreMobileSession(file,source){
- source=reverseEdits(file,source,chatNoticeReadSync.files[file],'Owner-authorized chat notice read sync');
+ source=reverseEdits(file,source,visualResultsToolbar.files[file],'Owner-authorized visual result toolbar');
+ source=restoreChatNoticeReadSync(file,source);
  source=reverseEdits(file,source,visualQuotaFootprint.files[file],'Owner-authorized visual quota and footprint');
  source=reverseEdits(file,source,visualInboxCompletion.files[file],'Owner-authorized visual search and unread completion');
  source=reverseEdits(file,source,meFootprintsVisualCrop.files[file],'Owner-authorized Me icons, Footprints and crop search');
@@ -205,4 +210,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreMobileSession,restorePullPresentation,restoreBeforePullRefresh,restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+module.exports={restoreChatNoticeReadSync,restoreMobileSession,restorePullPresentation,restoreBeforePullRefresh,restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

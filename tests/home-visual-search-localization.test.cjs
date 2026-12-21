@@ -30,7 +30,7 @@ test('sales and price use actual returned fields with stable relevance and no cu
  assert.deepEqual(ids(filterVisualProducts(products,{...DEFAULT_VISUAL_FILTERS,sort:'priceHigh'})),['a','b','d','c']);
 });
 test('new tags and photo search controls have five locale entries, including count substitution',()=>{
- const labels=['JUST IN','NEW','SHOWCASE','SHOP','New arrivals','New arrivals calendar','{count} new','{count} products','Live','Followed shops','Saved finds','Rewards','Unavailable','Save {amount}','Current seller','Price drops','Back in stock','New promotions','Search with a photo','Photo search results','Change photo','Take a photo','Choose from photos','Filter visual matches','Best match','Most sold','Price: low to high','Price: high to low','No matches for these filters','Searching your photo…','Photo search unavailable. Try again.','Too many photo searches. Try again later.'];
+ const labels=['JUST IN','NEW','SHOWCASE','SHOP','New arrivals','New arrivals calendar','{count} new','{count} products','Live','Followed shops','Saved finds','Rewards','Unavailable','Save {amount}','Current seller','Price drops','Back in stock','New promotions','Search with a photo','Photo search results','Change photo','Take a photo','Choose from photos','Filter visual matches','Best match','Most sold','Filter','Sort','Price: low to high','Price: high to low','No matches for these filters','Searching your photo…','Photo search unavailable. Try again.','Too many photo searches. Try again later.'];
  for(const key of labels)for(const locale of ['en','fr','ht','es','zh-Hans']){
   const text=generalShoppingText(key,locale,{count:12,amount:'USD 3.00'});
   assert.ok(text.trim(),key+' '+locale);

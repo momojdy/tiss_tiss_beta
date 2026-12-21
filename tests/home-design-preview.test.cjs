@@ -1276,7 +1276,7 @@ test('gallery scanner captures the displayed photo and returns local matches wit
   assert.match(pdp, /onClose=\{\(\) => setGallerySearch\(null\)\} onProduct=\{actions\.onProduct\}/);
   assert.match(pdp, /scrollEnabled=\{imageCount > 1 && !gallerySearch && !sheet\}/);
   assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
-  assert.match(search, /product\.images\[selectedPhoto\] \|\| product\.images\[0\]/);
+  assert.match(search, /product\.images\[selectedPhoto\]\s*\|\|\s*product\.images\[0\]/);
   assert.match(search, /item\.id !== product\.id/);
   assert.doesNotMatch(search, /no image recognition yet/);
   assert.match(search, /preview-gallery-sort-match/);
@@ -1295,18 +1295,18 @@ test('delivery uses the existing green palette and keeps its compact geometry', 
 });
 
 
-test('gallery price sort uses thin vector chevrons rather than emoji glyphs', () => {
+test('gallery sorting is available from a compact regular-weight toolbar with thin vector icons', () => {
   const sheet = fs.readFileSync(path.join(directory, 'PreviewScreenshotSearchSheet.tsx'), 'utf8');
-  const control = sheet.split('testID="preview-gallery-sort-price"')[1].split('</Pressable>')[0];
-  assert.match(control, />\{t\('Price'\)\}<\/Text>/);
-  assert.doesNotMatch(control, /[\u2191\u2193\u2195\uFE0F]/);
-  assert.match(control, /<Svg width=\{11\} height=\{14\}/);
-  assert.match(control, /strokeWidth=\{1\.4\}/);
-  assert.match(control, /stroke=\{sort === 'priceLow' \? '#BF008E' : '#766577'\}/);
-  assert.match(control, /stroke=\{sort === 'priceHigh' \? '#BF008E' : '#766577'\}/);
-  assert.match(control, /setSort\(current => current === 'priceLow' \? 'priceHigh' : 'priceLow'\)/);
+  const controls = fs.readFileSync(path.join(directory, '..', 'VisualResultControls.tsx'), 'utf8');
+  assert.match(sheet, /<VisualResultControls/);
+  assert.match(sheet, /testID:'preview-gallery-sort-price-low',onPress:\(\)=>setSort\('priceLow'\)/);
+  assert.match(sheet, /testID:'preview-gallery-sort-price-high',onPress:\(\)=>setSort\('priceHigh'\)/);
+  assert.doesNotMatch(sheet, /s\.gallerySort|s\.filters/);
+  assert.match(controls, /strokeWidth=\{1\.3\}/);
+  assert.match(controls, /fontWeight:'400'/);
+  assert.match(controls, /useState<'filter'\|'sort'\|null>\(null\)/);
+  assert.doesNotMatch(controls, /[\u2191\u2193\u2195\uFE0F]/);
 });
-
 
 test('product feedback starts directly with rating and count, without a standalone title', () => {
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');

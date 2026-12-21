@@ -25,6 +25,9 @@ jobs:
       - name: Targeted preview regression
         run: node --test --test-name-pattern='category pane renders|category rail clamps|storefront route only replaces|expanded shop-only fixtures|storefront position uses|D8 media and sample campaign' tests/home-design-preview.test.cjs
       - name: Export isolated storefront
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_offline_verification_only
         run: |
           cp tests/fixtures/storefront-category-entry.tsx.txt storefront-category-fixture.tsx
           printf "import './storefront-category-fixture';\n" > index.ts

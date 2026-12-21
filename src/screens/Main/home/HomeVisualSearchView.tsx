@@ -6,6 +6,7 @@ import {Feather as Icon} from '@expo/vector-icons';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FULL_VISUAL_CROP,visualSheetHeight,type VisualCrop} from '../../../lib/visualCrop';
 import {VisualCropEditor} from './VisualCropEditor';
+import {VisualResultControls} from './VisualResultControls';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {generalMoney,type GeneralProduct,type GeneralVisualResults} from '../../../lib/generalCommerce';
@@ -24,17 +25,17 @@ type Props={
  initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;crop?:VisualCrop;cropSearching?:boolean;onCropChange?:(value:VisualCrop)=>void;onCropCommit?:(value:VisualCrop)=>void;
  onProduct?:(product:GeneralProduct)=>void;onShop?:(product:GeneralProduct)=>void;exactMatches?:React.ReactNode;
 };
-const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold']];
+const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold'],['priceLow','Price: low to high'],['priceHigh','Price: high to low']];
 
 export function HomeVisualSearchView(props:Props){
  const {dark,marketId,ownerId,offline,busy,photo,visual,failed,failure,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,crop=FULL_VISUAL_CROP,cropSearching,onCropChange,onCropCommit,onProduct,onShop,exactMatches}=props;
  const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
  const c={bg:dark?MAIN_DARK.background:'#FFF',surface:dark?MAIN_DARK.surface:'#FFF',ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',accent:dark?MAIN_DARK.accent:MAGENTA,soft:dark?MAIN_DARK.pink:PINK_BG,line:dark?MAIN_DARK.line:'#EDE5E9'};
  const {height}=useWindowDimensions(),insets=useSafeAreaInsets();
- const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.57,height,insets.top,150));
+ const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.57,height,insets.top));
  const drag=useRef({height:sheetHeight,start:sheetHeight,window:height,inset:insets.top});drag.current.height=sheetHeight;drag.current.window=height;drag.current.inset=insets.top;
- const sheetGesture=useRef(PanResponder.create({onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:()=>true,onPanResponderGrant:()=>{drag.current.start=drag.current.height;},onPanResponderMove:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset,150));},onPanResponderRelease:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset,150));}})).current;
- useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top,150)),[height,insets.top]);
+ const sheetGesture=useRef(PanResponder.create({onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:()=>true,onPanResponderGrant:()=>{drag.current.start=drag.current.height;},onPanResponderMove:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset));},onPanResponderRelease:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset));}})).current;
+ useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top)),[height,insets.top]);
  const matches=useMemo(()=>filterVisualProducts(visual?.products??[],filters),[visual,filters]);
  const categories=useMemo(()=>visualCategories(visual?.products??[]),[visual]);
  const list=useRef<ScrollView>(null),restore=useRef(props.initialOffset??0);
@@ -48,9 +49,9 @@ export function HomeVisualSearchView(props:Props){
  if(photo&&busy&&!cropSearching)return <PhotoScan photo={photo} accent={c.accent} onClose={onClose}/>;
  return <View style={{flex:1,backgroundColor:photo?'rgba(15,10,18,.82)':c.bg}} testID="home-visual-search">
   <StatusBar barStyle={photo?'light-content':dark?'light-content':'dark-content'}/>
-  {photo?<View style={{flex:1,paddingTop:insets.top}}><VisualCropEditor uri={photo} crop={crop} onChange={onCropChange??(()=>{})} onCommit={onCropCommit??(()=>{})}/></View>:null}
+  {photo?<View style={{flex:1,paddingTop:insets.top,overflow:'hidden'}}>{height-sheetHeight-insets.top>36?<VisualCropEditor uri={photo} crop={crop} onChange={onCropChange??(()=>{})} onCommit={onCropCommit??(()=>{})}/>:null}</View>:null}
   <SafeAreaView edges={['bottom']} style={[{backgroundColor:c.bg,overflow:'hidden'},photo?{height:sheetHeight,borderTopLeftRadius:24,borderTopRightRadius:24}:{flex:1}]}>
-  {photo?<View testID="home-visual-sheet-drag" accessible accessibilityRole="adjustable" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={e=>setSheetHeight(current=>visualSheetHeight(current+(e.nativeEvent.actionName==='increment'?80:-80),height,insets.top,150))} style={{height:26,justifyContent:'center',alignItems:'center'}} {...sheetGesture.panHandlers}><View style={{width:36,height:4,borderRadius:2,backgroundColor:dark?MAIN_DARK.muted:'#BFB7BE'}}/></View>:null}
+  {photo?<View testID="home-visual-sheet-drag" accessible accessibilityRole="adjustable" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={e=>setSheetHeight(current=>visualSheetHeight(current+(e.nativeEvent.actionName==='increment'?80:-80),height,insets.top))} style={{height:32,justifyContent:'center',alignItems:'center'}} {...sheetGesture.panHandlers}><View style={{width:36,height:4,borderRadius:2,backgroundColor:dark?MAIN_DARK.muted:'#BFB7BE'}}/></View>:null}
   <ScrollView ref={list} testID="home-visual-sheet-scroll" style={{flex:1}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>
   <View style={[s.header,{backgroundColor:c.surface,borderColor:c.line}]} testID="visual-results-search-row">
    {photo?<Pressable accessibilityRole="button" accessibilityLabel={t('Change photo')} disabled={!ready||busy||remaining>0} onPress={onTake}>
@@ -65,20 +66,14 @@ export function HomeVisualSearchView(props:Props){
   </View>
   {!ready?<View style={{paddingHorizontal:12,paddingTop:8}}><Text accessibilityLiveRegion="polite" style={{color:c.muted,fontSize:13}}>{t(offline?'Reconnect to search.':'Choose a shopping country to search.')}</Text></View>:null}
   {!photo?empty(notice||'Photo search unavailable. Try again.',ready?onTake:undefined,'Take a photo'):<>
-   {visual?.products.length?<View style={{borderBottomWidth:.5,borderColor:c.line}}>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.categoryRow}>
-     {[{id:null,label:t('All matches')},...categories].map(row=><Pressable key={row.id??'all'} accessibilityRole="button" accessibilityState={{selected:filters.category===row.id}} onPress={()=>change({...filters,category:row.id})} style={[s.chip,{backgroundColor:filters.category===row.id?c.soft:c.surface}]}><Text style={{fontSize:12,color:filters.category===row.id?c.accent:c.muted}}>{row.label}</Text></Pressable>)}
-    </ScrollView>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.sortRow}>
-     {sorts.map(([id,name])=><Pressable key={id} accessibilityRole="button" accessibilityState={{selected:filters.sort===id}} onPress={()=>change({...filters,sort:id})} style={{paddingVertical:9,paddingHorizontal:9,borderBottomWidth:filters.sort===id?2:0,borderColor:c.accent}}><Text style={{fontSize:12,color:filters.sort===id?c.accent:c.muted,fontWeight:filters.sort===id?'400':'400'}}>{t(name)}</Text></Pressable>)}
-     <Pressable accessibilityRole="button" accessibilityLabel={t(filters.sort==='priceLow'?'Price: low to high':filters.sort==='priceHigh'?'Price: high to low':'Price')}
-      accessibilityState={{selected:filters.sort==='priceLow'||filters.sort==='priceHigh'}} onPress={()=>change({...filters,sort:filters.sort==='priceLow'?'priceHigh':'priceLow'})}
-      style={{flexDirection:'row',alignItems:'center',gap:4,paddingVertical:9,paddingHorizontal:12,borderBottomWidth:filters.sort==='priceLow'||filters.sort==='priceHigh'?2:0,borderColor:c.accent}}>
-      <Text style={{fontSize:12,color:filters.sort==='priceLow'||filters.sort==='priceHigh'?c.accent:c.muted}}>{t('Price')}</Text>
-      <Icon name={filters.sort==='priceLow'?'arrow-up':filters.sort==='priceHigh'?'arrow-down':'chevrons-down'} color={filters.sort==='priceLow'||filters.sort==='priceHigh'?c.accent:c.muted} size={14}/>
-     </Pressable>
-    </ScrollView>
-   </View>:null}
+   {visual?.products.length?<VisualResultControls colors={c}
+    filterLabel={categories.find(row=>row.id===filters.category)?.label??t('All matches')}
+    sortLabel={t('Sort')} filterActive={filters.category!==null} sortActive={filters.sort!=='match'}
+    filters={[{id:'all',label:t('All matches'),selected:filters.category===null,onPress:()=>change({...filters,category:null})},
+     ...categories.map(row=>({id:row.id,label:row.label,selected:filters.category===row.id,onPress:()=>change({...filters,category:row.id})}))]}
+    sorts={sorts.map(([id,name])=>({
+     id,label:t(name),selected:filters.sort===id,onPress:()=>change({...filters,sort:id})
+    }))}/>:null}
    <View style={{paddingHorizontal:6,paddingTop:5}}>
     {busy?<ActivityIndicator color={c.accent}/>:null}
     {failed?(failure?.retryAt!==undefined?<VisualSearchLimitNotice failure={failure} remaining={remaining} ink={c.ink} muted={c.muted} accent={c.accent} onRetry={ready&&!busy?onRetry:undefined}/>:empty(failure?.message||'Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined)):null}
@@ -156,8 +151,5 @@ const s=StyleSheet.create({
  scanNotice:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingVertical:7,backgroundColor:'#0008',borderRadius:8},
  cancel:{paddingVertical:12,paddingHorizontal:25,backgroundColor:'#0008',borderRadius:18},
  inputFrame:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:4,borderRadius:9,paddingLeft:12,paddingRight:3,height:49},
- categoryRow:{gap:6,paddingHorizontal:8,paddingVertical:5,alignItems:'center'},
- chip:{paddingHorizontal:10,paddingVertical:8,borderRadius:5},
- sortRow:{paddingHorizontal:5,alignItems:'center'},
  empty:{paddingVertical:44,paddingHorizontal:24,alignItems:'center',gap:12},
 });

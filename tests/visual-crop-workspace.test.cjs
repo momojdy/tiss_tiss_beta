@@ -38,3 +38,16 @@ test('direct cropping uses white brackets and both result panels follow appearan
  assert.doesNotMatch(sheet,/Reset crop|cropActions|Crop photo/);assert.match(sheet,/useMainAppearance/);assert.match(sheet,/MAIN_DARK.background/);
  assert.match(home,/home-visual-sheet-drag/);assert.doesNotMatch(home,/iconButton\('crop'/);assert.match(home,/MAIN_DARK.background/);
 });
+
+test('both live visual result sheets can reach the safe-area top, without reserving photo space',()=>{
+ const files=['src/screens/Main/home/HomeVisualSearchView.tsx','src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx'];
+ for(const file of files){
+  const ui=read(file);
+  assert.doesNotMatch(ui,/visualSheetHeight\([^;]*?,150\)/);
+  assert.match(ui,/height-sheetHeight-insets.top>36/);
+  assert.match(ui,/visualSheetHeight\(current,height,insets.top\)/);
+  assert.match(ui,/<VisualResultControls/);
+ }
+ assert.equal(visualSheetHeight(2000,844,47),789);
+ assert.equal(visualSheetHeight(2000,667,20),639);
+});

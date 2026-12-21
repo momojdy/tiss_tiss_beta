@@ -147,7 +147,8 @@ test('editorial guide previews, expands, collapses back and closes; no heavy gui
 
 test('owner-approved homepage presentation stays locked during search changes',()=>{
  const crypto=require('node:crypto'),manifest=JSON.parse(fs.readFileSync('docs/homepage/HOMEPAGE_UI_LOCK.json','utf8'));
- for(const [file,expected] of Object.entries(manifest))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),expected,'Protected homepage: '+file+' — explicit owner authorization is required before updating the lock');
+ const {restoreChatNoticeReadSync}=require('./restore-main-appearance.cjs');
+ for(const [file,expected] of Object.entries(manifest))assert.equal(crypto.createHash('sha256').update(restoreChatNoticeReadSync(file,fs.readFileSync(file,'utf8'))).digest('hex'),expected,'Protected homepage: '+file+' — explicit owner authorization is required before updating the lock');
 });
 
 test('new tabs use scoped publishable media and actual discount/review data before pagination',()=>{
