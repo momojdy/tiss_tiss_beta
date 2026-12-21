@@ -22,7 +22,7 @@ function ArrivalPhoto({market,id}:{market:string;id:string}){
 function ArrivalFacts({product}:{product:GeneralProduct}){
  const {locale}=useWantissLanguage();
  const {colors}=useShoppingStorefrontTheme(),facts=generalCardFacts(product);
- const saving=Math.max(0,displayedComparison(product)-product.price_minor),engagement=generalEngagementLabel(product);
+ const saving=Math.max(0,displayedComparison(product)-product.price_minor),engagement=generalEngagementLabel(product,locale);
  return <View style={{gap:2}}>
   {saving>0?<Text style={{fontSize:10,fontWeight:'400',color:colors.accent}}>{generalShoppingText('Save {amount}',locale,{amount:generalMoney(saving,product.currency)})}</Text>:null}
   {engagement||facts.availableOptions>1?<Text style={{fontSize:10,fontWeight:'400',color:colors.muted}}>{engagement??''}{facts.availableOptions>1?(engagement?' · ':'')+generalShoppingText('{count} options',locale,{count:facts.availableOptions}):''}</Text>:null}
@@ -77,7 +77,7 @@ export function GeneralArrivals({marketId,active,onBack,onCart,onProduct,onQuick
   content={<>
    {rows.length?<View style={styles.grid}>{rows.map(product=><ShoppingArrivalCard key={product.id} id={product.id}
     title={generalCardTitle(product)} price={generalMoney(product.price_minor,product.currency)} merch={product.merchant_name}
-    publishedLabel={searchArrivalDate(product)} liveDetails={<ArrivalFacts product={product}/>}
+    publishedLabel={searchArrivalDate(product,locale)} liveDetails={<ArrivalFacts product={product}/>}
     isNew={isGeneralJustIn(product)} photo={<ArrivalPhoto id={product.id} market={marketId}/>}
     onOpen={()=>onProduct(product,rows)} onQuick={()=>onQuick(product)} quickUnavailable={!product.skus.some(sku=>sku.available)}/>)}</View>:null}
    {loading?<ActivityIndicator color={colors.accent}/>:failure?

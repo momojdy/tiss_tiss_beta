@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+**21 December 2026 — shopping badge localization and visual search.** Added reactive five-language shopping badges/arrivals labels and a distinct soft-pink visual-search capture/results flow using the existing authenticated market-scoped backend. Preserves actual catalogue price/stock, photo history, product/shop navigation and return position. Confirmed published Goodies `Lokalité` and 3,804/3,807 current catalogue photo fingerprints. 22 focused regression tests passed; 13 changed source modules parse/transpile. Full SDK 58 lint/typecheck and authenticated device verification remain outstanding; no backend migration or release was performed. [Scope and verification](docs/localization/20261221-shopping-tags-visual-search.md).
+
 **19 December 2026 — two-stage pull presentation correction.** Home shows distinguishable short refresh and deeper channel-discovery feedback with the real local Wantiss logo, a compact eligible-channel preview and a curved join; Favs remains refresh-only and uses the same real logo. The resting homepage and backend remain untouched. 54 focused tests passed on the integrated main; 759/770 broader checks passed (11 failures reproduced before this correction). The native-device visual and gesture check is outstanding. [Implementation and limitations](docs/homepage/PULL_PRESENTATION_FIX_20261219.md).
 
 ## Remembered sign-in on mobile

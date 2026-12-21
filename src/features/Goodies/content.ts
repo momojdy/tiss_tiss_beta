@@ -98,13 +98,16 @@ const categoryFallbacks: Record<string, () => string> = {
   beverages: () => label('lbl.category.beverages', 'Beverages'),
   bakery: () => label('lbl.category.bakery', 'Bakery & desserts'),
   meat: () => label('lbl.category.meat', 'Meat & seafood'),
-  groceries: () => label('lbl.category.groceries', 'Groceries'),
+  groceries: () => 'Lokalité',
   haitian: () => label('lbl.category.haitian', 'Haitian products'),
   care: () => label('lbl.category.care', 'Personal care'),
   drugstore: () => label('lbl.category.drugstore', 'Drugstore'),
 };
 export function categoryDisplayName(id: string, text: Txt): string {
   const translated = homeCopy(text);
+  // Preserve the published Lokalité display name for stale legacy home caches.
+  // Category identity remains groceries; do not rewrite merchant text or other categories.
+  if (id === 'groceries' && /^localities$/i.test(translated.trim())) return 'Lokalité';
   return translated.trim() ? translated : categoryFallbacks[id]?.() || label('lbl.category.fallback', 'Category');
 }
 

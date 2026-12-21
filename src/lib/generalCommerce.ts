@@ -124,7 +124,7 @@ export const readGeneralFriendWishlist=(marketId:string,friendId:string)=>readCa
 
 export type GeneralVisualResults={products:GeneralProduct[];indexPending:boolean};
 async function findGeneralVisual(marketId:string,input:{product_id:string;media_id?:string}|{image_base64:string}):Promise<GeneralVisualResults>{
- const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,...input}});
+ const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,...input},timeout:15000});
  if(error||!Array.isArray(data?.product_ids))throw error??Error('GENERAL_VISUAL_UNAVAILABLE');
  const ids=[...new Set<string>(data.product_ids.filter((id:unknown):id is string=>typeof id==='string'))].slice(0,30);
  const cards=await readGeneralProductCards(marketId,ids);

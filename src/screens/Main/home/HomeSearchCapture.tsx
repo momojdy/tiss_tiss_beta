@@ -1,10 +1,13 @@
 import React,{useEffect,useRef,useState} from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Camera, CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import {findGeneralPhoto,type GeneralVisualResults,type GeneralProduct} from '../../../lib/generalCommerce';
-import {GeneralProductGrid} from './GeneralShopping';
+import {HomeVisualSearchView} from './HomeVisualSearchView';
+import {DEFAULT_VISUAL_FILTERS,type VisualFilters} from '../../../lib/homeVisualSearchModel';
+import {generalShoppingText} from '../../../lib/generalShoppingCopy';
+import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GoodiesDiscoveryCards } from '../../../lib/GoodiesDiscoveryCards';
 import { makeGoodiesIntent,type GoodiesDiscoveryIntent } from '../../../lib/homeGoodiesDiscovery';
@@ -15,19 +18,26 @@ import { MAGENTA,F_INTER } from './homeConstants';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
-type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;embedded?:boolean;initialAsset?:ImagePicker.ImagePickerAsset;initialPhoto?:string;onRememberPhoto?:(jpeg:string)=>void;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
+export type PhotoSearchResume={photo:string;visual?:GeneralVisualResults;found?:{page:HomeSearchPage;deadline:number};filters:VisualFilters;offset:number;sourceAsset?:ImagePicker.ImagePickerAsset;sourceJpeg?:string};
+type Props={ownerId?:string;initialResume?:PhotoSearchResume;mode:'scan'|'photo';marketId?:string;offline:boolean;embedded?:boolean;initialAsset?:ImagePicker.ImagePickerAsset;initialPhoto?:string;onRememberPhoto?:(jpeg:string)=>void;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct,resume?:PhotoSearchResume)=>void;onOpenGeneralShop?:(product:GeneralProduct,resume?:PhotoSearchResume)=>void};
 
-export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialAsset,initialPhoto,onRememberPhoto,onClose,onOpen,onOpenGeneral}:Props){
+export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,initialAsset,initialPhoto,initialResume,onRememberPhoto,onClose,onOpen,onOpenGeneral,onOpenGeneralShop}:Props){
   const {copy}=useHome();
+  const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
   const {dark}=useMainAppearance();
   const tint=dark?MAIN_DARK.accent:MAGENTA;
   const [permission,requestPermission]=useCameraPermissions();
   const [scanning,setScanning]=useState(false);
-  const [busy,setBusy]=useState(false);
+  const [busy,setBusy]=useState(!initialResume&&!!(initialAsset||initialPhoto)&&!!marketId&&!offline);
   const [notice,setNotice]=useState('');
-  const [visual,setVisual]=useState<GeneralVisualResults>();
+  const [visual,setVisual]=useState<GeneralVisualResults|undefined>(initialResume?.visual);
+  const [photo,setPhoto]=useState<string|undefined>(initialResume?.photo??initialAsset?.uri??(initialPhoto?'data:image/jpeg;base64,'+initialPhoto:undefined));
+  const [filters,setFilters]=useState<VisualFilters>(initialResume?.filters??DEFAULT_VISUAL_FILTERS);
+  const [sourceAsset,setSourceAsset]=useState(initialResume?.sourceAsset??initialAsset);
+  const [sourceJpeg,setSourceJpeg]=useState(initialResume?.sourceJpeg??initialPhoto);
+  const offset=useRef(initialResume?.offset??0);
   const [visualError,setVisualError]=useState(false);
-  const [found,setFound]=useState<{page:HomeSearchPage;deadline:number}>();
+  const [found,setFound]=useState<{page:HomeSearchPage;deadline:number}|undefined>(initialResume?.found&&initialResume.found.deadline>performance.now()?initialResume.found:undefined);
   const alive=useRef(true);
   const lock=useRef(false);
   const request=useRef<AbortController|null>(null);
@@ -44,24 +54,25 @@ export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialA
     request.current=controller;
     const start=performance.now();
     const timeout=setTimeout(()=>{
-      if(alive.current&&request.current===controller)setNotice('Search timed out. Try again.');
+      if(alive.current&&request.current===controller&&(mode==='scan'||!onOpenGeneral))setNotice('Search timed out. Try again.');
       controller.abort();
     },8000);
     try{
       const page=await readHomeListingLookup(marketId,value,controller.signal);
       if(!alive.current||controller.signal.aborted)return;
       const deadline=start+Date.parse(page.validUntil)-Date.parse(page.serverTime);
-      if(deadline<=performance.now()){setNotice('These results expired. Try again.');return;}
+      if(deadline<=performance.now()){if(mode==='scan'||!onOpenGeneral)setNotice('These results expired. Try again.');return;}
       if(page.entries.length)setFound({page,deadline});
-      else setNotice(mode==='scan'?'No eligible listing matches this code.':'No exact listing matches this photo.');
+      else if(mode==='scan'||!onOpenGeneral)setNotice(mode==='scan'?'No eligible listing matches this code.':'No exact listing matches this photo.');
     }catch{
-      if(alive.current&&!controller.signal.aborted)setNotice('Search could not load. Try again.');
+      if(alive.current&&!controller.signal.aborted&&(mode==='scan'||!onOpenGeneral))setNotice('Search could not load. Try again.');
     }finally{clearTimeout(timeout);}
   };
 
-  const run=async(action:()=>Promise<void>)=>{
+  const reset=()=>{setNotice('');setFound(undefined);setVisual(undefined);setVisualError(false);setFilters(DEFAULT_VISUAL_FILTERS);offset.current=0;};
+  const run=async(action:()=>Promise<void>,clear=true)=>{
     if(lock.current||!marketId||offline)return;
-    lock.current=true;setBusy(true);setNotice('');setFound(undefined);setVisual(undefined);setVisualError(false);
+    lock.current=true;setBusy(true);if(clear)reset();
     try{await action();}
     catch{if(alive.current)setNotice('This input could not be read. Try again.');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
@@ -75,6 +86,7 @@ export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialA
   };
   const searchPhoto=async(asset:ImagePicker.ImagePickerAsset)=>{
     const uri=asset.uri;
+    setPhoto(uri);setSourceAsset(asset);setSourceJpeg(undefined);
     const original=async()=>{try{const signature=await listingPhotoSignature(uri);if(alive.current)await lookup({mode:'image',value:signature});}catch{if(alive.current&&!onOpenGeneral)setNotice('This photo could not be read. Try again.');}};
     const general=async()=>{
       if(!onOpenGeneral||!marketId)return;
@@ -82,6 +94,7 @@ export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialA
         const resize=asset.width>=asset.height?{width:Math.min(768,asset.width)}:{height:Math.min(768,asset.height)};
         const image=await ImageManipulator.manipulateAsync(uri,[{resize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.78,base64:true});
         if(!image.base64||image.base64.length>690000)throw Error('IMAGE_SIZE');
+        if(alive.current)setSourceJpeg(image.base64);
         const result=await findGeneralPhoto(marketId,image.base64);
         if(alive.current){
           setVisual(result);
@@ -106,51 +119,70 @@ export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialA
     const chosen=await (camera?ImagePicker.launchCameraAsync:ImagePicker.launchImageLibraryAsync)({mediaTypes:['images'],allowsMultipleSelection:false});
     const asset=chosen.assets?.[0],uri=asset?.uri;
     if(chosen.canceled||!asset||!uri||!alive.current)return;
+    reset();
     if(mode==='scan'){
       const codes=await Camera.scanFromURLAsync(uri,['qr','ean13','ean8','upc_a','upc_e','code128','code39']);
       const values=codes.map(code=>parseListingScan(code.type,code.data)).filter((value):value is ListingLookup=>!!value);
       if(values.length!==1){setNotice('Choose a photo with one supported listing code.');return;}
       await lookup(values[0]);
     }else await searchPhoto(asset);
-  });
+  },false);
 
   // A repeated photo search sends only the explicitly selected image, never
   // the rest of the user's local history. A fresh photo is already selected
   // by the system picker before this results screen mounts.
-  const initialHandled=useRef(false);
+  const initialHandled=useRef(!!initialResume);
   useEffect(()=>{
     if(initialHandled.current||mode!=='photo'||!marketId||offline)return;
     if(initialPhoto){
       initialHandled.current=true;
+      if(!onOpenGeneral){setBusy(false);setNotice('Sign in to search by photo.');return;}
       void run(async()=>{try{const result=await findGeneralPhoto(marketId,initialPhoto);if(alive.current){setVisual(result);onRememberPhoto?.(initialPhoto);}}catch{if(alive.current)setVisualError(true);}});
     }else if(initialAsset){
       initialHandled.current=true;
       void run(()=>searchPhoto(initialAsset));
     }
   },[mode,marketId,offline,initialPhoto,initialAsset]);
+  const retry=()=>void run(async()=>{
+    if(sourceAsset)await searchPhoto(sourceAsset);
+    else if(sourceJpeg&&marketId){
+      try{const result=await findGeneralPhoto(marketId,sourceJpeg);if(alive.current){setVisual(result);onRememberPhoto?.(sourceJpeg);}}catch{if(alive.current)setVisualError(true);}
+    }else setVisualError(true);
+  });
+  const resume=():PhotoSearchResume|undefined=>photo?{photo,visual,found:found&&performance.now()<found.deadline?found:undefined,filters,offset:offset.current,sourceAsset,sourceJpeg}:undefined;
+  const exactMatches=found?<GoodiesDiscoveryCards dark={dark} entries={found.page.entries} copy={copy}
+    onOpen={onOpen?entry=>{
+      if(performance.now()>=found.deadline)return;
+      const intent=makeGoodiesIntent(entry,marketId!,found.page.contextRevision);
+      if(intent){onClose();onOpen({...intent,surface:'search'});}
+    }:undefined}/>:undefined;
+  const photoBody=<HomeVisualSearchView dark={dark} marketId={marketId} ownerId={ownerId} offline={offline}
+    busy={busy} photo={photo} visual={visual} failed={visualError} notice={notice} filters={filters} onFilters={setFilters}
+    initialOffset={initialResume?.offset} onOffset={value=>{offset.current=value;}} onClose={onClose}
+    onTake={()=>take(true)} onChoose={()=>take(false)} onRetry={retry}
+    onProduct={onOpenGeneral?product=>onOpenGeneral(product,resume()):undefined}
+    onShop={onOpenGeneralShop?product=>onOpenGeneralShop(product,resume()):undefined} exactMatches={exactMatches}/>;
+  if(mode==='photo')return embedded?photoBody:<Modal visible animationType="slide" onRequestClose={onClose}>{photoBody}</Modal>;
   const button=(label:string,onPress:()=>void)=><Pressable accessibilityRole="button" disabled={busy||offline||!marketId}
-    onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'400',fontFamily:F_INTER}}>{label}</Text></Pressable>;
-  const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
-      <Pressable accessibilityRole="button" onPress={onClose} style={{padding:12}}><Text style={{color:tint}}>Back</Text></Pressable>
-      <Text accessibilityRole="header" style={{fontWeight:'400',fontFamily:F_INTER,fontSize:15,padding:12,color:dark?MAIN_DARK.ink:undefined}}>{mode==='scan'?'Scan a listing code':'Search with a photo'}</Text>
-      {!marketId||offline?<Text style={{padding:12,color:dark?MAIN_DARK.ink:undefined}}>{offline?'Reconnect to search.':'Choose a shopping country to search.'}</Text>:null}
-      {mode==='scan'?button('Open scanner',()=>void run(async()=>{
+    onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'400',fontFamily:F_INTER}}>{t(label)}</Text></Pressable>;
+  const body=<SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
+      <View style={{height:100,flexDirection:'row',alignItems:'flex-end',gap:12,paddingHorizontal:12,paddingBottom:14,backgroundColor:dark?MAIN_DARK.pink:'#FBE8EF'}}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Back')} onPress={onClose} style={{minHeight:36,justifyContent:'center'}}><Text style={{color:tint}}>{t('Back')}</Text></Pressable>
+        <Text accessibilityRole="header" style={{fontWeight:'400',fontFamily:F_INTER,fontSize:15,color:dark?MAIN_DARK.ink:'#29232A',minHeight:36,textAlignVertical:'center',paddingTop:8}}>{t('Scan a listing code')}</Text>
+      </View>
+      {!marketId||offline?<Text style={{padding:12,color:dark?MAIN_DARK.ink:undefined}}>{t(offline?'Reconnect to search.':'Choose a shopping country to search.')}</Text>:null}
+      {button('Open scanner',()=>void run(async()=>{
         const grant=permission?.granted?permission:await requestPermission();
         if(!alive.current)return;
         if(grant?.granted)setScanning(true);else setNotice('Camera permission is required.');
-      })):button('Take a photo',()=>take(true))}
+      }))}
       {button('Choose from photos',()=>take(false))}
       {scanning&&permission?.granted?<CameraView style={{height:260,margin:12}} facing="back"
         barcodeScannerSettings={{barcodeTypes:['qr','ean13','ean8','upc_a','upc_e','code128','code39']}}
         onBarcodeScanned={scan}/>:null}
       {busy?<ActivityIndicator color={tint}/>:null}
-      {notice?<Text accessibilityLiveRegion="polite" style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{notice}</Text>:null}
-      {found||visual||visualError?<ScrollView style={{flex:1}}>{visual?<><Text style={{padding:12,color:dark?MAIN_DARK.ink:'#242424',fontWeight:'400',fontFamily:F_INTER}}>Similar General products{visual.indexPending?' · indexing in progress':''}</Text>{visual.products.length&&marketId&&onOpenGeneral?<GeneralProductGrid marketId={marketId} products={visual.products} onProduct={product=>{onClose();onOpenGeneral(product);}}/>:<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{visual.indexPending?'No matching photos indexed yet. Try again later.':'No visually similar products found.'}</Text>}</>:null}{visualError?<Text style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>General photo search unavailable. Choose a photo to retry.</Text>:null}{found?<GoodiesDiscoveryCards dark={dark} entries={found.page.entries} copy={copy}
-        onOpen={onOpen?entry=>{
-          if(performance.now()>=found.deadline)return;
-          const intent=makeGoodiesIntent(entry,marketId!,found.page.contextRevision);
-          if(intent){onClose();onOpen({...intent,surface:'search'});}
-        }:undefined}/>:null}</ScrollView>:null}
+      {notice?<Text accessibilityLiveRegion="polite" style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{t(notice)}</Text>:null}
+      {exactMatches?<ScrollView style={{flex:1}}>{exactMatches}</ScrollView>:null}
     </SafeAreaView>;
   return embedded?body:<Modal visible animationType="slide" onRequestClose={onClose}>{body}</Modal>;
 }

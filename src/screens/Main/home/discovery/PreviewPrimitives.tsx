@@ -1,3 +1,5 @@
+import {generalShoppingText} from '../../../../lib/generalShoppingCopy';
+import {useWantissLanguage} from '../../../../lib/wantissLanguage';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useState, type ReactNode} from 'react';
 import {Image, Platform, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
@@ -74,17 +76,19 @@ export function PreviewProductTile({product, onPress, onLongPress, onDiscover, s
   cover?: (id:string,style:StyleProp<ImageStyle>)=>ReactNode;
 }) {
   const {styles: styles,colors,dark}=useTheme();
+  const {locale}=useWantissLanguage();
+  const t=(source:string)=>generalShoppingText(source,locale);
   const listing='priceLabel' in product?product:null;
   const label='priceLabel' in product?product.priceLabel:formatShoppingPrice(product);
   const photo=product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0];
   const imageStyle=cardBackgroundColor ? (Platform.OS==='web'?styles.backedTileImage:styles.nativeBackedTileImage) : {width:'100%' as const,aspectRatio:product.imageRatio};
   return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: dark ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${label}, ${product.sellerName}`}
-      testID={`${listing?'general':'preview'}-product-${product.id}`} onPress={onPress} onLongPress={onLongPress} accessibilityActions={onLongPress?[{name:"longpress",label:"Product options"}]:undefined} onAccessibilityAction={onLongPress?event=>{if(event.nativeEvent.actionName==="longpress")onLongPress();}:undefined} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
+      testID={`${listing?'general':'preview'}-product-${product.id}`} onPress={onPress} onLongPress={onLongPress} accessibilityActions={onLongPress?[{name:"longpress",label:t("Product options")}]:undefined} onAccessibilityAction={onLongPress?event=>{if(event.nativeEvent.actionName==="longpress")onLongPress();}:undefined} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
       <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? ('color' in product?product.color:colors.soft)}, cardBackgroundColor && {aspectRatio: product.imageRatio}, cardBackgroundColor && Platform.OS!=='web' && styles.nativeBackedTile]}>
         {cover?cover(product.id,imageStyle):photo?<PreviewImage source={photo} style={imageStyle} showSkeleton={showSkeleton} />:<View style={[imageStyle,styles.imageSkeleton]}/>}
-        {'live' in product && product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
-          : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
+        {'live' in product && product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>{t('SHOWCASE')}</Text></View>
+          : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>{t('JUST IN')}</Text></View> : null}
       </View>
       <View style={[styles.tileBody, cardBackgroundColor && styles.backedTileBody]}>
         {'priceLabel' in product ? <>

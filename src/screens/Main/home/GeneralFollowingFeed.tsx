@@ -1,3 +1,5 @@
+import {generalShoppingText} from '../../../lib/generalShoppingCopy';
+import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {rememberLiveFootprint} from '../../../lib/searchFootprint';
 import React,{forwardRef,useEffect,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,ActivityIndicator,Alert,Animated,AppState,FlatList,Linking,Platform,Pressable,RefreshControl,ScrollView,Text,TextInput,View,type NativeScrollEvent,type NativeSyntheticEvent,type ViewToken} from 'react-native';
@@ -30,6 +32,7 @@ const unique=<T extends {id:string},>(rows:readonly T[])=>[...new Map(rows.map(r
 
 export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(function GeneralFollowingFeed({marketId,ownerId,offline,active,revision,onDepthChange,onRequest,onExplore,onChooseMarket},ref){
  const {styles:s,colors}=useCommerceTheme(followingFeedStyles,baseColors);
+ const {locale}=useWantissLanguage(),t=(source:string,values?:Record<string,string|number>)=>generalShoppingText(source,locale,values);
  const [filter,setFilter]=useState<FollowingFilter>('all'),[category,setCategory]=useState('All'),[sellerFilter,setSellerFilter]=useState<string>();
  const [snapshot,setSnapshot]=useState<FavsPage>(emptyPage),[assets,setAssets]=useState<FavsAssets>(emptyAssets),[status,setStatus]=useState<Status>('loading');
  const [refreshing,setRefreshing]=useState(false),[more,setMore]=useState(false),[paging,setPaging]=useState(false),[reducedMotion,setReducedMotion]=useState(false);
@@ -240,7 +243,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   const data=snapshot.shops.find(row=>row.business_id===shop.sellerId);
   const media=generalFollowingShopMedia(data),identity={name:shop.sellerName,uri:data?.logo_url};
   return <Pressable key={shop.sellerId} testID={'following-rail-shop-'+shop.sellerId} accessibilityRole="button" accessibilityLabel={'Open '+shop.sellerName+' products'} onPress={()=>goShop(shop.sellerId)} style={s.railItem}>
-   <View style={s.avatarWrap}>{media==='both'?<GeneralFollowingGradientShopAvatar shop={shop} identity={identity}/>:<PreviewFollowingShopAvatar shop={shop} media={media} identity={identity}/>}{data&&(data.live||data.new_count>0)?<View style={[s.badge,data.live&&s.liveBadge]}><Text numberOfLines={1} style={s.badgeText}>{data.live?'Live':data.new_count+' new'}</Text></View>:null}</View>
+   <View style={s.avatarWrap}>{media==='both'?<GeneralFollowingGradientShopAvatar shop={shop} identity={identity}/>:<PreviewFollowingShopAvatar shop={shop} media={media} identity={identity}/>}{data&&(data.live||data.new_count>0)?<View style={[s.badge,data.live&&s.liveBadge]}><Text numberOfLines={1} style={s.badgeText}>{data.live?t('Live'):t('{count} new',{count:data.new_count})}</Text></View>:null}</View>
    <Text numberOfLines={1} style={s.railLabel}>{shop.sellerName}</Text>
   </Pressable>;
  };
@@ -256,9 +259,9 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    ListHeaderComponent={<>
     <View onLayout={e=>{if(e.nativeEvent.layout.height>0){const next=e.nativeEvent.layout.y+e.nativeEvent.layout.height;if(railY.current!==next){railY.current=next;position(offset.current);}}}}>
      <ScrollView horizontal ref={shopRail} testID="following-shop-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopRail}>
-      <Pressable testID="following-shops" accessibilityRole="button" accessibilityLabel="Followed shops" onPress={()=>guarded(()=>onRequest({kind:'favShops'}))} style={s.railItem}><View style={s.shortcut}><FollowingIcon name="shop" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Followed shops</Text></Pressable>
-      <Pressable testID="following-rewards" accessibilityRole="button" accessibilityLabel="Rewards" onPress={()=>guarded(()=>setOverlay({kind:'rewards'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.gold}]}><FollowingIcon name="gift" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Rewards</Text></Pressable>
-      <Pressable testID="following-saved-products" accessibilityRole="button" accessibilityLabel="Saved products" onPress={()=>guarded(()=>onRequest({kind:'saved'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.blush}]}><FollowingIcon name="heart" color={colors.accent} size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Saved finds</Text></Pressable>
+      <Pressable testID="following-shops" accessibilityRole="button" accessibilityLabel={t('Followed shops')} onPress={()=>guarded(()=>onRequest({kind:'favShops'}))} style={s.railItem}><View style={s.shortcut}><FollowingIcon name="shop" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>{t('Followed shops')}</Text></Pressable>
+      <Pressable testID="following-rewards" accessibilityRole="button" accessibilityLabel={t('Rewards')} onPress={()=>guarded(()=>setOverlay({kind:'rewards'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.gold}]}><FollowingIcon name="gift" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>{t('Rewards')}</Text></Pressable>
+      <Pressable testID="following-saved-products" accessibilityRole="button" accessibilityLabel={t('Saved products')} onPress={()=>guarded(()=>onRequest({kind:'saved'}))} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.blush}]}><FollowingIcon name="heart" color={colors.accent} size={24}/></View><Text numberOfLines={1} style={s.railLabel}>{t('Saved finds')}</Text></Pressable>
       {shops.map(railShop)}
      </ScrollView>
     </View>

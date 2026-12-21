@@ -250,6 +250,8 @@ test('Home tile opens seller offers without a separate expand icon; the opt-in a
   }).outputText;
   const deps = {
     '../../../../shared/appearance/commerceStyles': {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})},
+    '../../../../lib/generalShoppingCopy': {generalShoppingText:(source)=>source},
+    '../../../../lib/wantissLanguage': {useWantissLanguage:()=>({locale:'en'})},
     react,
     'react-native': {Platform:{OS:'web'},Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
     'expo-image': {Image: 'CachedImage'},
@@ -3496,15 +3498,15 @@ test('only Home New Arrivals opens the standalone marketplace calendar',()=>{
  assert.ok(store.includes("tab.key === 'message' ? openMessage() : choosePane(tab.key)"));
  assert.ok(deep.includes('onPress={() => setTab(item.id)}'));
  assert.doesNotMatch(journey+controller+deep,/openShopArrivals|onShopArrivals|onNewArrivals/);
- assert.ok(store.includes('height:insets.top,backgroundColor:s.top.backgroundColor'));
- assert.ok(store.includes('height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor'));
+ assert.ok(store.includes('height:catalogue?100-TOP_HEIGHT:insets.top,backgroundColor:s.top.backgroundColor'));
+ assert.ok(store.includes('height:live?100-TOP_HEIGHT:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor'));
  assert.ok(store.includes('PREVIEW_PRODUCTS,sellerId,anchor'));
 });
 
 test('homepage arrivals header provides the shared three-dot quick menu next to cart',()=>{
  const store=fs.readFileSync(path.join(directory,'PreviewStorefrontScreen.tsx'),'utf8');
  const page=store.slice(store.indexOf('export function PreviewHomeArrivalsScreen'));
- assert.match(page,/label="Open cart" onPress=\{onCart\}\/><Pressable testID="preview-home-arrivals-more"/);
+ assert.match(page,/label=\{t\("Open cart"\)\} onPress=\{onCart\}\/><Pressable testID="preview-home-arrivals-more"/);
  assert.ok(page.includes('QUICK_MENU_DOT_SIZES.map'));
  assert.ok(page.includes('<PreviewChatQuickMenu page={menu} dark={dark}'));
  assert.ok(page.includes('if(menu){setMenu(null);return true;}'));

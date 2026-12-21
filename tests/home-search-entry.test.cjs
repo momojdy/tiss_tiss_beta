@@ -44,26 +44,26 @@ test('both shop hosts restore the scoped search on close and refresh live Favs',
  collect(ast);
  assert.ok(callback);
  const searchScope='owner:market', currentSearchScope={current:searchScope};
- const entry={scope:searchScope,query:'shoes'}, result={scope:searchScope,query:'canvas shoes'};
- const searchReturn={current:{scope:searchScope,entry,result}}, searchTransition={current:undefined};
+ const entry={scope:searchScope,query:'shoes'}, result={scope:searchScope,query:'canvas shoes'}, photoRoute={scope:searchScope,mode:'photo',resume:{photo:'file:///photo.jpg',filters:{query:'shirt',sort:'sales',category:null},offset:492}};
+ const searchReturn={current:{scope:searchScope,entry,result,capture:photoRoute}}, searchTransition={current:undefined};
  const queues=[], restored=[];
  let revision=0;
  const close=new Function('searchReturn','searchTransition','searchScope','currentSearchScope','setSearchEntry','setSearch',
-  'setLiveFollowingRevision','setTimeout','clearTimeout','Platform',`return (${callback});`)(searchReturn,searchTransition,searchScope,
-   currentSearchScope,value=>restored.push(value),value=>restored.push(value),update=>{revision=update(revision);},
+  'setCapture','setLiveFollowingRevision','setTimeout','clearTimeout','Platform',`return (${callback});`)(searchReturn,searchTransition,searchScope,
+   currentSearchScope,value=>restored.push(value),value=>restored.push(value),value=>restored.push(value),update=>{revision=update(revision);},
    fn=>queues.push(fn),()=>{}, {OS:'web'});
  close();
  assert.equal(revision,1);
  assert.equal(searchReturn.current,undefined);
  assert.deepEqual(restored,[]);
  queues.shift()();
- assert.deepEqual(restored,[entry,result]);
+ assert.deepEqual(restored,[entry,result,photoRoute]);
 
  searchReturn.current={scope:searchScope,entry,result};
  close();
  currentSearchScope.current='new-owner:new-market';
  queues.shift()();
- assert.deepEqual(restored,[entry,result]);
+ assert.deepEqual(restored,[entry,result,photoRoute]);
  close();
  assert.equal(revision,3);
  assert.deepEqual(queues,[]);
@@ -130,8 +130,8 @@ test('stale gallery selections do not navigate after scope changes; web can reop
  const failing=loadPhotoPicker(()=>Promise.reject(Error('picker')) )();
  await failing.open(a=>selected.push(a),()=>errors.push('error'));assert.deepEqual(errors,['error']);
 });
-test('home and entry gallery actions use direct picker and selected photo goes through existing visual search',()=>{
- assert.match(entry,/props\.onCapture\(\)/);assert.match(home,/onCapture=\{openSearchLibrary\}/);assert.match(home,/onCamera=\{openSearchLibrary\}/);
+test('native home camera opens visual capture while entry and web use direct picker; selected photo uses existing search',()=>{
+ assert.match(entry,/props\.onCapture\(\)/);assert.match(home,/onCapture=\{openSearchLibrary\}/);assert.match(home,/onCamera=\{openVisualCapture\}/);assert.match(home,/Platform.OS==='web'\)\{openSearchLibrary\(\);return;\}/);
  assert.match(home,/asset=>setCapture\(\{scope:searchScope,mode:'photo',initialAsset:asset\}\)/);
  assert.match(home,/initialAsset=\{capture.initialAsset\}/);assert.match(capture,/void run\(\(\)=>searchPhoto\(initialAsset\)\)/);
  assert.match(capture,/listingPhotoSignature\(uri\)/);assert.match(capture,/findGeneralPhoto\(marketId,image.base64\)/);
@@ -139,15 +139,15 @@ test('home and entry gallery actions use direct picker and selected photo goes t
 });
 
 test('selected native image is processed once without reopening the picker; visual search and photo history still run',async()=>{
- const React=require('react'),effects=[],calls=[];
+ const React={createElement:(type,props,...children)=>({type,props:{...props,children}})},effects=[],calls=[];
  const hooks={...React,useRef:current=>({current}),useState:initial=>[initial,()=>{}],useEffect:effect=>effects.push(effect)};
  const modules={
-  react:hooks,'react-native':{ActivityIndicator:'ActivityIndicator',Modal:'Modal',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text'},
+  react:hooks,'react-native':{ActivityIndicator:'ActivityIndicator',Modal:'Modal',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text',View:'View'},
   'expo-camera':{Camera:{},CameraView:'CameraView',useCameraPermissions:()=>[null,()=>{}]},
   'expo-image-picker':{launchImageLibraryAsync:()=>{calls.push('unexpected library');throw Error('picker reopened');}},
   'expo-image-manipulator':{SaveFormat:{JPEG:'jpeg'},manipulateAsync:async uri=>{calls.push(['resize',uri]);return {base64:'/9j/AA=='}}},
   '../../../lib/generalCommerce':{findGeneralPhoto:async(market,jpeg)=>{calls.push(['visual',market,jpeg]);return {products:[],indexPending:false}}},
-  './GeneralShopping':{GeneralProductGrid:'Grid'},'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+  './HomeVisualSearchView':{HomeVisualSearchView:'VisualSearchView'},'../../../lib/homeVisualSearchModel':{DEFAULT_VISUAL_FILTERS:{query:'',category:null,sort:'match'}},'../../../lib/generalShoppingCopy':{generalShoppingText:s=>s},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale:'en'})},'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
   '../../../lib/GoodiesDiscoveryCards':{GoodiesDiscoveryCards:'Cards'},'../../../lib/homeGoodiesDiscovery':{},
   '../../../lib/homeListingLookup':{listingPhotoSignature:async uri=>{calls.push(['signature',uri]);return 'verified-signature'},readHomeListingLookup:async(market,value)=>{calls.push(['lookup',market,value]);return {entries:[],serverTime:new Date().toISOString(),validUntil:new Date(Date.now()+60000).toISOString()}}},
   './HomeContentContext':{useHome:()=>({copy:{}})},'./homeConstants':{MAGENTA:'pink'},
@@ -161,6 +161,11 @@ test('selected native image is processed once without reopening the picker; visu
  assert.deepEqual(calls.filter(c=>c[0]==='lookup'),[['lookup','market',{mode:'image',value:'verified-signature'}]]);
  assert.equal(calls.includes('unexpected library'),false);
  cleanups.filter(c=>typeof c==='function').forEach(c=>c());
+ effects.length=0;calls.length=0;
+ mod.exports.HomeSearchCapture({mode:'photo',marketId:'market',offline:false,embedded:true,initialResume:{photo:'file:///chosen.jpg',visual:{products:[],indexPending:false},filters:{query:'a',sort:'match',category:null},offset:10},onClose:()=>{},onOpenGeneral:()=>{}});
+ const restoredEffects=effects.map(effect=>effect());await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls,[],'returning to cached visual results must not upload the photo again');
+ restoredEffects.filter(c=>typeof c==='function').forEach(c=>c());
 });
 
 test('ranked products and category tabs publish before the slower recent-catalogue fallback',async()=>{

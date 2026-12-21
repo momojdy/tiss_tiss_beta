@@ -1,3 +1,5 @@
+import {generalShoppingText} from '../../../lib/generalShoppingCopy';
+import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
 import {BOTTOM_NAV_GAP} from '../../../shared/ui/bottomNavigation';
@@ -30,6 +32,7 @@ function selectedState(ids:string[],values:ReadonlySet<string>){
 
 export function GeneralCartWorkspace(props:Props){
  const {marketId,items,busy,canEdit,checkoutEnabled,onChange,onBack,onHome}=props;
+ const {locale}=useWantissLanguage(),t=(source:string,values?:Record<string,string|number>)=>generalShoppingText(source,locale,values);
  const {styles:s,colors,dark}=useCartWorkspaceTheme();
  const {styles:u}=useCommerceTheme(cartUI,{});
  const cover=useCover(marketId),variantPhotos=useGeneralCartVariantPhotos(marketId,items);
@@ -150,15 +153,15 @@ export function GeneralCartWorkspace(props:Props){
          <CartCheck label={'Select '+row.title+' '+row.sku_name} checked={keys.has(row.sku_id)} disabled={busy||!manage&&(!row.available||!canEdit)} onPress={()=>choose([row.sku_id])}/>
          <Pressable accessibilityRole="button" accessibilityLabel={'View '+row.title} disabled={!product} onPress={go} style={s.imageWrap}>
           {variantPhotos[row.sku_id]?.url?<PreviewImage source={{uri:variantPhotos[row.sku_id].url!}} style={[s.productImage,!row.available&&s.unavailableImage]}/>:product?cover(product.id,[s.productImage,!row.available&&s.unavailableImage]):null}
-          {!row.available?<View style={s.unavailableTag}><CartText style={{color:'#fff',fontSize:9}}>Unavailable</CartText></View>:null}
+          {!row.available?<View style={s.unavailableTag}><CartText style={{color:'#fff',fontSize:9}}>{t('Unavailable')}</CartText></View>:null}
          </Pressable>
          <View style={u.flex}>
           <Pressable accessibilityRole="button" disabled={!product} onPress={go}><CartText lines={2}>{row.title}</CartText></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={'Edit '+row.title+' variant'} disabled={!product||!row.available||!canEdit||busy}
            onPress={()=>product&&props.onEdit(product,row)} style={s.variantRow}><CartText lines={2} style={[u.hint,u.flex]}>{row.sku_name}</CartText>{row.available&&product?<CartIcon name="next" size={12} color={colors.muted}/>:null}</Pressable>
           {!manage&&row.available?<View style={s.benefits}>
-           {amount(row)>row.price_minor?<CartText style={s.savingTag}>Save {generalMoney((amount(row)-row.price_minor)*row.quantity,row.currency)}</CartText>:null}
-           <CartAction label="Returns" onPress={()=>show('terms',row.sku_id)}/>
+           {amount(row)>row.price_minor?<CartText style={s.savingTag}>{t('Save {amount}',{amount:generalMoney((amount(row)-row.price_minor)*row.quantity,row.currency)})}</CartText>:null}
+           <CartAction label={t("Returns")} onPress={()=>show('terms',row.sku_id)}/>
           </View>:null}
           <View style={u.between}>
            <Pressable accessibilityRole="button" accessibilityLabel="View item price details" onPress={()=>show('amount',row.sku_id)} style={u.row}>

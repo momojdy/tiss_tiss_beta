@@ -1,0 +1,23 @@
+# Shopping label localization and visual-search integration — 21 December 2026
+
+## Authorized scope
+
+The Consumer home/search camera entry and General shopping label surfaces (including the shared tile, home/shop arrivals, storefront tags, Following badges, cart availability/savings and shopper alert labels). Preserve merchant names, product/SKU identity, pricing, stock, checkout, scope and publication gates. The camera experience is a distinct Wantiss soft-pink interface, not a reproduction of the reference application.
+
+## Changes
+
+- Use the account's reactive five-language preference (English, French, Haitian Creole, Spanish, Simplified Chinese) for the previously hard-coded JUST IN, SHOWCASE, NEW, SHOP, arrivals calendar/counters, live/new Following tags, cart savings and unavailable tags and selected shopper alerts/availability labels. Localize arrivals dates and engagement labels. Keep original catalogue and merchant content unchanged. Existing content is not machine-translated by the client.
+- Verify published Goodies category `groceries` is named Lokalité in all five languages; preserve the published name for a legacy cached Localities label and the missing-copy fallback without changing the canonical category ID or CMS record.
+- The native home camera icon opens a 100px-bottom-aligned themed capture view with real camera/gallery actions; the entry/results gallery and web preserve immediate system picker behavior. A selected photo shows a search-in-progress preview, then real market-authorized visual candidates. Show localized empty, permission, offline, index-pending and retry states. Text/category refinements apply only to returned visual candidates. Sort by original match order, actual delivered units, or real minor-unit price within each currency. Use existing signed product-cover batching, product detail and shop navigation. Keep photo, filters, result list and scroll position in memory on return; no new persistence of image results or upload of other history.
+- Reuse the existing authenticated visual search Edge Function and existing product cards RPC; add a bounded client timeout. The existing service compares image fingerprints/color similarity, not semantic AI outfit generation or guaranteed identical merchandise. No separate voice engine; platform text-entry dictation remains available. No fake recommendation labels or unsupported controls. No payment, RLS, schema or deployment changes.
+
+## Backend readback
+
+Production project Wantiss: the visual-search Edge Function is present. `wantiss_general_visual_query` and `wantiss_general_visual_upload_permit` reject execution by anonymous and authenticated database roles; `wantiss_general_product_cards` permits authenticated execution only. At the time of readback, 3,804 of 3,807 ready catalogue-associated photos had current fingerprints. The remaining three may be in indexing; the client represents index-pending explicitly rather than inventing matches. The published Goodies category groceries in version 10 already has the requested Lokalité label across all five locales, so no production CMS write was necessary.
+
+## Verification and remaining release checks
+
+- Run `node --test tests/home-search-entry.test.cjs tests/home-visual-search-localization.test.cjs` (focused Node tests use TypeScript transpilation and mocked platform dependencies; not an on-device simulator).
+- The 13 changed source modules passed TypeScript syntax/isolated transpilation checks using the available TypeScript 5.9 compiler. The application requires SDK 58 and TypeScript 6; full repository lint and typecheck could not run because the complete checkout and installed Expo/React Native/ESLint dependencies were unavailable. A partial tsc run reports missing module/type declarations. Do not treat that as a production build pass.
+- Native iOS/Android and web interaction, screenshot and authenticated end-to-end visual matching with real selection have not been verified. Check the 100px headers, translated long labels, camera permission refusal, cancel, query refinement, price/sales sorting, photo history and back navigation on device before shipping.
+- Scope is an identified shopping-tag audit, not a claim that all consumer, vendor or administrative screens and backend CMS/product content are now fully translated. Human linguistic review remains outstanding. Existing unrelated locked-surface baselines were not reset.

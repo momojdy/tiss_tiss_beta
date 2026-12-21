@@ -1,3 +1,6 @@
+import {generalShoppingText} from '../../../../lib/generalShoppingCopy';
+import {useWantissLanguage} from '../../../../lib/wantissLanguage';
+import type {WantissLocale} from '../../../../lib/locales';
 import {BOTTOM_NAV_CLEARANCE, bottomNavAnchor, bottomNavBackground} from '../../../../shared/ui/bottomNavigation';
 import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
@@ -115,9 +118,9 @@ const IDENTITY_HEIGHT = 77;
 const TOP_HEIGHT = 44;
 const INNER_TABS_HEIGHT = 37;
 const CALENDAR_STRIP_HEIGHT = 52;
-const dayLabel = (day: string) => {
+const dayLabel = (day: string,locale:WantissLocale='en') => {
   const [year, month, date] = day.split('-').map(Number);
-  return new Date(year, month - 1, date).toLocaleDateString('en', {month: 'short', day: 'numeric'});
+  return new Date(year, month - 1, date).toLocaleDateString(locale==='ht'?'fr-HT':locale, {month: 'short', day: 'numeric'});
 };
 
 function ShopIcon({name, label, onPress, testID, tint}: {
@@ -139,12 +142,13 @@ export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQ
  id:string;title:string;price:string;merch:string;photo:React.ReactNode;isNew:boolean;onOpen:()=>void;onQuick:()=>void;quickUnavailable?:boolean;liveDetails?:React.ReactNode;publishedLabel?:string;
 }){
  const {styles:s,colors}=useTheme();
+ const {locale}=useWantissLanguage(),t=(source:string,values?:Record<string,string|number>)=>generalShoppingText(source,locale,values);
  return <View style={[s.product,s.gridProduct]}>
   <Pressable accessibilityRole="button" accessibilityLabel={title+', '+price} testID={'preview-store-product-'+id}
    onPress={onOpen} style={({pressed})=>[s.productMain,s.gridMain,s.arrivalProductMain,pressed&&{opacity:.74}]}>
    <View style={[s.photo,s.gridPhoto]}>
     {photo}
-    {isNew?<View style={[s.photoLabel,!!liveDetails&&{backgroundColor:'#29232AB8'}]}><Text style={[s.photoLabelText,!!liveDetails&&{fontWeight:'400'}]}>{publishedLabel??'NEW'}</Text></View>:null}
+    {isNew?<View style={[s.photoLabel,!!liveDetails&&{backgroundColor:'#29232AB8'}]}><Text style={[s.photoLabelText,!!liveDetails&&{fontWeight:'400'}]}>{publishedLabel??t('NEW')}</Text></View>:null}
    </View>
    <View style={[s.gridCopy,s.arrivalProductCopy]}>
     <Text numberOfLines={liveDetails?2:1} style={[s.productTitle,!!liveDetails&&{fontWeight:'400'}]}>{title}</Text>
@@ -153,7 +157,7 @@ export function ShoppingArrivalCard({id,title,price,merch,photo,isNew,onOpen,onQ
     {liveDetails}
    </View>
   </Pressable>
-  <Pressable accessibilityRole="button" accessibilityLabel={quickUnavailable?'View availability for '+title:'Choose options for '+title}
+  <Pressable accessibilityRole="button" accessibilityLabel={t(quickUnavailable?'View availability for {title}':'Choose options for {title}',{title})}
    hitSlop={5} testID={'preview-store-action-'+id} onPress={onQuick} style={s.productAction}>
    <Feather name="shopping-cart" size={16} color={colors.accent}/>
   </Pressable>
@@ -164,7 +168,8 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
   item: StoreItem; grid?: boolean; arrivals?: boolean; category?: boolean; saved: boolean; onOpen: () => void; onSave: () => void; onQuick?: () => void; onMeasure?: (id:string,y:number)=>void;
 }) {
  const {styles:s,colors}=useTheme();
-  const p = item.product;
+  const {locale}=useWantissLanguage(),t=(source:string,values?:Record<string,string|number>)=>generalShoppingText(source,locale,values);
+ const p = item.product;
   const photo=cover?cover(p.id,{width:'100%',height:'100%'}):<PreviewImage source={p.images[0]} style={{width:'100%',height:'100%'}} showSkeleton/>;
   if(arrivals&&grid)return <ShoppingArrivalCard id={p.id} title={p.title} price={formatShoppingPrice(p)}
     merch={storeMerchandising(item).slice(0,2).join(' · ')}
@@ -176,7 +181,7 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
       testID={'preview-store-product-' + p.id} onPress={onOpen} style={({pressed}) => [s.productMain, grid && s.gridMain, arrivals && s.arrivalProductMain, pressed && {opacity: .74}]}>
       <View style={[s.photo, grid && s.gridPhoto, category && s.categoryPhoto]}>
         {photo}
-        {p.isNew ? <View style={s.photoLabel}><Text style={s.photoLabelText}>NEW</Text></View> : null}
+        {p.isNew ? <View style={s.photoLabel}><Text style={s.photoLabelText}>{t('NEW')}</Text></View> : null}
       </View>
       <View style={[s.productCopy, grid && s.gridCopy, arrivals && s.arrivalProductCopy]}>
         <Text numberOfLines={grid ? 1 : 2} style={s.productTitle}>{p.title}</Text>
@@ -190,7 +195,7 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
         </View>
       </View>
     </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={arrivals ? 'Choose options for ' + p.title : (saved ? 'Unsave ' : 'Save ') + p.title}
+    <Pressable accessibilityRole="button" accessibilityLabel={t(arrivals?'Choose options for {title}':saved?'Unsave {title}':'Save {title}',{title:p.title})}
       accessibilityState={arrivals ? undefined : {selected: saved}} hitSlop={5} testID={'preview-store-action-'+p.id} onPress={arrivals ? (onQuick ?? onOpen) : onSave} style={s.productAction}>
       {arrivals ? <Feather name="shopping-cart" size={16} color={colors.accent}/> :
         <Svg width={16} height={16} viewBox="0 0 24 24" fill={saved ? colors.accent : 'none'}
@@ -216,6 +221,7 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave, onQuic
 export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', initialPane = 'catalog', active = true, favorites, following, cartCount, onBack, onProduct,
   onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome, onAddToCart, selectionFor}: Props) {
  const {styles:s,colors}=useTheme();
+ const {locale}=useWantissLanguage(),t=(source:string,values?:Record<string,string|number>)=>generalShoppingText(source,locale,values);
   const insets = useSafeAreaInsets();
   const {fontScale} = useWindowDimensions();
   const calendarStripHeight = CALENDAR_STRIP_HEIGHT + Math.ceil(Math.max(0, fontScale - 1) * 42);
@@ -462,7 +468,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
     {name:'layers',label:'Display options',action:()=>setUtility('states')},
   ];
   return <View style={s.screen} testID="preview-storefront-screen">
-    <View pointerEvents="none" testID="preview-store-safe-area" style={{height:insets.top,backgroundColor:s.top.backgroundColor}}/>
+    <View pointerEvents="none" testID="preview-store-safe-area" style={{height:catalogue?100-TOP_HEIGHT:insets.top,backgroundColor:s.top.backgroundColor}}/>
     <View style={s.top} testID="preview-store-header" accessibilityElementsHidden={blocked} importantForAccessibility={blocked?'no-hide-descendants':'auto'}>
       <ShopIcon name="chevron-left" label="Back" onPress={closeOrBack} testID="preview-store-back"/>
       {showCompact ? <ShopMark compact name={seller}/> : null}
@@ -474,42 +480,42 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
         <Pressable accessibilityRole="button" accessibilityLabel="Submit shop search" onPress={() => search(draft)} style={s.searchControl}><Feather name="search" size={18} color={colors.ink}/></Pressable>
       </View>
       {showCompact ? follow : null}
-      <>{catalogue?<Pressable accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={()=>setMenu(true)} testID="preview-store-menu" style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable>:<ShopIcon name="more-horizontal" label="Shop menu" onPress={() => setMenu(true)} testID="preview-store-menu"/>}</>
+      <>{catalogue?<Pressable accessibilityRole="button" accessibilityLabel={t("Open Wantiss quick menu")} onPress={()=>setMenu(true)} testID="preview-store-menu" style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable>:<ShopIcon name="more-horizontal" label="Shop menu" onPress={() => setMenu(true)} testID="preview-store-menu"/>}</>
     </View>
     {!categoryPane ? <Animated.View testID="preview-store-expanded-identity" style={[s.identityClip, {height: collapse.interpolate({inputRange: [0, IDENTITY_HEIGHT], outputRange: [IDENTITY_HEIGHT, 0], extrapolate: 'clamp'}),
       opacity: collapse.interpolate({inputRange: [0, IDENTITY_HEIGHT], outputRange: [1, 0], extrapolate: 'clamp'})}]}
       pointerEvents={compact ? 'none' : 'auto'} accessibilityElementsHidden={compact} importantForAccessibility={compact ? 'no-hide-descendants' : 'auto'}>
       <View style={s.identity}>
         <ShopMark name={seller}/>
-        <View style={s.flex}><View style={s.nameLine}><Text numberOfLines={1} style={s.sellerName}>{seller}</Text><Text style={s.shopBadge}>SHOP</Text></View>
+        <View style={s.flex}><View style={s.nameLine}><Text numberOfLines={1} style={s.sellerName}>{seller}</Text><Text style={s.shopBadge}>{t('SHOP')}</Text></View>
           {catalogue?null:<View style={s.ratingLine}><Feather name="star" size={11} color={colors.accent}/><Text style={s.rating}>{items.length ? (items.reduce((sum, item) => sum + item.product.rating, 0) / items.length).toFixed(1) : '—'}</Text><Text numberOfLines={1} style={s.meta}>· {credibility.followers.toLocaleString('en-PH')} followers</Text></View>}
         </View>{catalogue?<ShopIcon name="share-2" label="Share shop" onPress={catalogue.share}/>:null}{!compact ? follow : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.trust} contentContainerStyle={s.trustContent}>
-        {(catalogue?[...(live.days.some(day=>day.count>0)?['New arrivals']:[]),live.count+' products']:[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' reviews', items.length+' products']).map((label, i) =>
+        {(catalogue?[...(live.days.some(day=>day.count>0)?[t('New arrivals')]:[]),t('{count} products',{count:live.count})]:[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' reviews', items.length+' products']).map((label, i) =>
           <View key={label} style={s.trustLabel}><Feather name={i === 0 ? 'shield' : i === 1 ? 'shopping-bag' : i === 2 ? 'star' : 'truck'} size={11} color={i === 0 ? colors.gold : colors.accent}/><Text style={s.trustText}>{label}</Text></View>)}
       </ScrollView>
     </Animated.View> : null}
     {(pane === 'catalog' || pane === 'categories') ? <View style={s.innerTabs} testID="preview-store-inner-tabs">
       {([{key: 'catalog', label: 'Products'}, {key: 'categories', label: 'Categories'}] as const).map(tab =>
         <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{selected: pane === tab.key}} testID={'preview-store-tab-' + tab.key}
-          onPress={() => choosePane(tab.key)} style={[s.innerTab, pane === tab.key && s.innerTabActive]}><Text style={[s.innerTabText, pane === tab.key && s.selectedText]}>{tab.label}</Text></Pressable>)}
+          onPress={() => choosePane(tab.key)} style={[s.innerTab, pane === tab.key && s.innerTabActive]}><Text style={[s.innerTabText, pane === tab.key && s.selectedText]}>{t(tab.label)}</Text></Pressable>)}
     </View> : null}
     {pane === 'catalog' ? <>
       <View style={s.sortBar}>
         {([{key: 'recommended', label: 'Recommended'}, {key: 'sales', label: 'Sales'}, {key: 'newest', label: 'Newest'}] as const).map(option =>
           <Pressable key={option.key} testID={'preview-store-sort-' + option.key} accessibilityRole="button" disabled={!!catalogue&&option.key==='sales'} accessibilityState={{selected: sort === option.key}}
-            onPress={() => chooseSort(option.key)} style={s.sortButton}><Text style={[s.sortText, sort === option.key && s.selectedText]}>{option.label}</Text></Pressable>)}
+            onPress={() => chooseSort(option.key)} style={s.sortButton}><Text style={[s.sortText, sort === option.key && s.selectedText]}>{t(option.label)}</Text></Pressable>)}
         <Pressable testID="preview-store-sort-price" accessibilityRole="button" accessibilityLabel={'Price sort, ' + (sort === 'priceLow' ? 'low to high' : sort === 'priceHigh' ? 'high to low' : 'not selected')}
           onPress={() => chooseSort(sort === 'priceLow' ? 'priceHigh' : 'priceLow')} style={s.sortButton}>
-          <Text style={[s.sortText, sort.startsWith('price') && s.selectedText]}>Price</Text><Feather name={sort === 'priceHigh' ? 'arrow-down' : 'arrow-up'} size={12} color={sort.startsWith('price') ? colors.accent : colors.muted}/>
+          <Text style={[s.sortText, sort.startsWith('price') && s.selectedText]}>{t('Price')}</Text><Feather name={sort === 'priceHigh' ? 'arrow-down' : 'arrow-up'} size={12} color={sort.startsWith('price') ? colors.accent : colors.muted}/>
         </Pressable>
         <View style={s.flex}/><ShopIcon name={grid ? 'list' : 'grid'} label={grid ? 'List layout' : 'Grid layout'} testID="preview-store-layout" onPress={() => {setGrid(value => !value);resetCatalog();}}/>
       </View>
       {!compact || filter !== 'all' || !!collection ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.filters} contentContainerStyle={s.filtersContent}>
         {collection?<Pressable accessibilityRole="button" accessibilityLabel="Clear collection" onPress={()=>chooseFilter('all')} style={[s.filter,s.filterActive]}><Text style={[s.filterText,s.selectedText]}>{collection} ×</Text></Pressable>:null}
         {FILTERS.filter(option=>!catalogue||['all','deals','new','recent'].includes(option.key)).map(option => <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected: filter === option.key}}
-          onPress={() => chooseFilter(option.key)} style={[s.filter, filter === option.key && s.filterActive]}><Text style={[s.filterText, filter === option.key && s.selectedText]}>{option.label}</Text></Pressable>)}
+          onPress={() => chooseFilter(option.key)} style={[s.filter, filter === option.key && s.filterActive]}><Text style={[s.filterText, filter === option.key && s.selectedText]}>{t(option.label)}</Text></Pressable>)}
       </ScrollView> : null}
     </> : null}
     {notice ? <View style={s.noticeRow}><Text accessibilityLiveRegion="polite" style={[s.notice, s.flex]}>{notice}</Text><ShopIcon name="x" label="Dismiss notice" onPress={() => setNotice('')}/></View> : null}
@@ -526,7 +532,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
             testID={'preview-store-category-' + section.title} accessibilityRole="button" aria-pressed={selected} accessibilityState={{selected}}
             onPress={() => scrollToCategory(section.title)}
             style={[s.railItem, selected && s.railActive]}><Text style={[s.railText, selected && s.selectedText]}>{section.title}</Text></Pressable>;})}
-          {([{key:'new',label:'New arrivals'},{key:'popular',label:'Bestsellers'},{key:'deals',label:'Special offers'}] as const).filter(option=>!catalogue||option.key!=='popular').map(option=><Pressable key={option.key} testID={'preview-store-collection-'+option.key} accessibilityRole="button" onPress={()=>chooseFilter(option.key)} style={s.railItem}><Text style={s.railText}>{option.label} ↗</Text></Pressable>)}
+          {([{key:'new',label:'New arrivals'},{key:'popular',label:'Bestsellers'},{key:'deals',label:'Special offers'}] as const).filter(option=>!catalogue||option.key!=='popular').map(option=><Pressable key={option.key} testID={'preview-store-collection-'+option.key} accessibilityRole="button" onPress={()=>chooseFilter(option.key)} style={s.railItem}><Text style={s.railText}>{t(option.label)} ↗</Text></Pressable>)}
         </ScrollView>
         <ScrollView key={'store-category-list-' + query} ref={categoryRef} style={s.flex}
           testID="preview-store-category-products"
@@ -558,15 +564,15 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
       </View>)}
       {renderPane('arrivals', <View style={s.flex} testID="preview-store-arrivals-pane">
         <View style={s.calendar}>
-          <Text style={s.calendarTitle}>New arrivals calendar</Text>
+          <Text style={s.calendarTitle}>{t('New arrivals calendar')}</Text>
           <ScrollView horizontal style={[s.calendarStrip, {height: calendarStripHeight}]}
             testID="preview-store-arrival-calendar" showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled" alwaysBounceHorizontal={false}
             contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
             contentContainerStyle={s.days}>
-            {days.map(day => <Pressable key={day} testID={'preview-store-date-' + day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected: selectedDay === day}}
+            {days.map(day => <Pressable key={day} testID={'preview-store-date-' + day} accessibilityRole="button" accessibilityLabel={dayLabel(day,locale)} accessibilityState={{selected: selectedDay === day}}
               onPress={() => selectDay(day)} style={[s.day, selectedDay === day && s.dayActive]}>
-              <Text style={[s.daySmall, selectedDay === day && s.selectedText]}>{countDay(day)?countDay(day)+' new':'—'}</Text><Text style={[s.dayText, selectedDay === day && s.selectedText]}>{dayLabel(day)}</Text>
+              <Text style={[s.daySmall, selectedDay === day && s.selectedText]}>{countDay(day)?t('{count} new',{count:countDay(day)}):'—'}</Text><Text style={[s.dayText, selectedDay === day && s.selectedText]}>{dayLabel(day,locale)}</Text>
             </Pressable>)}
           </ScrollView>
         </View>
@@ -575,9 +581,9 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
           contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
           alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false}
           contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
-          <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay):null}</Text>
+          <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay,locale):null}</Text>
           {dayProducts.length ? <ProductGrid items={dayProducts} cover={catalogue?.cover} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite} onQuick={catalogue?catalogue.onPrepare:setQuickId}/> :
-            <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this shop’s releases." actionLabel="See latest arrivals" onAction={days[0]?() => selectDay(days.find(day=>countDay(day)>0)??days[0]):undefined}/>}
+            <PreviewEmpty title={t('No new finds on this date')} message={t('Choose another day to explore this shop’s releases.')} actionLabel={t('See latest arrivals')} onAction={days[0]?() => selectDay(days.find(day=>countDay(day)>0)??days[0]):undefined}/>}
           {liveStatus()}
         </ScrollView>
       </View>)}
@@ -585,9 +591,9 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
         contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]} testID="preview-store-home">
         {items[0] ? <Pressable accessibilityRole="button" onPress={() => choosePane('catalog')} style={s.homeHero}>
           {catalogue?catalogue.cover(items[0].product.id,s.homeHeroImage):<PreviewImage source={items[0].product.images[0]} style={s.homeHeroImage}/>}<View style={s.homeHeroCopy}>
-            <Text style={s.homeTitle}>{seller}</Text><Text style={s.meta}>Explore our collection</Text><Text style={s.selectedText}>Shop all →</Text></View>
+            <Text style={s.homeTitle}>{seller}</Text><Text style={s.meta}>{t('Explore our collection')}</Text><Text style={s.selectedText}>{t('Shop all')} →</Text></View>
         </Pressable> : null}
-        <View style={s.sectionTitle}><Text style={s.calendarTitle}>Shop picks</Text><Pressable onPress={() => choosePane('catalog')} accessibilityRole="button"><Text style={s.selectedText}>View all</Text></Pressable></View>
+        <View style={s.sectionTitle}><Text style={s.calendarTitle}>{t('Shop picks')}</Text><Pressable onPress={() => choosePane('catalog')} accessibilityRole="button"><Text style={s.selectedText}>{t('View all')}</Text></Pressable></View>
         <ProductGrid items={items} cover={catalogue?.cover} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/>
         {liveStatus(true)}
       </ScrollView>)}
@@ -610,12 +616,12 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
             {index > 0 ? <View pointerEvents="none" style={s.dockDivider}/> : null}
             <Pressable accessibilityRole={tab.key === 'message' ? 'button' : 'tab'}
               accessibilityState={tab.key === 'message' ? undefined : {selected}}
-              accessibilityLabel={tab.key === 'message' ? 'Message this shop' : tab.label}
+              accessibilityLabel={tab.key === 'message' ? t('Message this shop') : t(tab.label)}
               testID={'preview-store-dock-' + tab.key}
               onPress={() => tab.key === 'message' ? openMessage() : choosePane(tab.key)}
               style={({pressed}) => [s.dockItem, pressed && s.dockPressed]}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8}
-                style={[s.dockText, selected && s.selectedText]}>{tab.label}</Text>
+                style={[s.dockText, selected && s.selectedText]}>{t(tab.label)}</Text>
               {tab.key==='message'&&unread>0?<View style={s.unreadDot} accessibilityLabel={unread+' unread message'}/>:null}
             </Pressable>
           </React.Fragment>;
@@ -629,7 +635,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
         <View style={s.menuGrid}>{menuItems.map(item => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={() => menuAction(item.action)} style={s.menuItem}>
           <View style={s.menuIcon}><Feather name={item.name} size={20} color={colors.ink}/>{item.label==='Messages'&&unread>0?<Text style={s.menuUnread}>{unread}</Text>:null}</View><Text numberOfLines={2} style={s.menuText}>{item.label}</Text>
         </Pressable>)}</View>
-        <Pressable accessibilityRole="button" onPress={() => setMenu(false)} style={s.cancel}><Text style={s.cancelText}>Cancel</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setMenu(false)} style={s.cancel}><Text style={s.cancelText}>{t('Cancel')}</Text></Pressable>
       </View>
     </View> : null}
     {utility&&active?<PreviewStoreUtilitySheet key={utility} utility={utility} seller={seller} bottom={insets.bottom} following={following} cartCount={cartCount}
@@ -641,6 +647,7 @@ export function PreviewStorefrontScreen({sellerId,catalogue,initialQuery='', ini
 }
 
 export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFavorite,onCart,onAddToCart,selectionFor,active=true,onHome,onSaved,onSeller,session}:Pick<Props,'favorites'|'onBack'|'onProduct'|'onToggleFavorite'|'onCart'|'onAddToCart'|'selectionFor'|'active'>&{onHome:()=>void;onSaved:()=>void;onSeller:(id:string)=>void;session:PreviewChatSession}){
+ const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
  const {dark}=useTheme();
  const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);
  const insets=useSafeAreaInsets();
@@ -656,7 +663,7 @@ export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFa
  usePreviewOverlayBack(back);
  return <ShoppingArrivalsLayout days={days} selectedDay={selectedDay} count={day=>arrivalsOn(items,day).length}
   selectDay={selectDay} onBack={()=>{if(!back())onBack();}} onCart={onCart} onMenu={()=>setMenu('menu')}
-  content={dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new products." actionLabel="See latest arrivals" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
+  content={dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title={t('No new finds on this date')} message={t("Choose another day to explore new products.")} actionLabel={t('See latest arrivals')} onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
   overlay={<>
   {menu&&active?<PreviewChatQuickMenu page={menu} dark={dark} session={session} sellerId={items[0]?.product.sellerId} reducedMotion={false} testID="preview-home-arrivals-quick-menu" onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onSeller={id=>{setMenu(null);onSeller(id);}} onAction={action=>{if(action==='home'){setMenu(null);onHome();}else if(action==='saved'){setMenu(null);onSaved();}else setMenu(action);}}/>:null}
   {quickId&&quickProduct&&active?<PreviewStoreQuickOptions key={quickId} product={quickProduct} initial={selectionFor?.(quickId)} bottom={insets.bottom} onClose={()=>setQuickId(null)} onAdd={selection=>{onAddToCart(quickId,selection);setQuickId(null);}}/>:null}
@@ -671,22 +678,23 @@ type ArrivalsLayoutProps={
 
 export function ShoppingArrivalsLayout({days,selectedDay,count,selectDay,onBack,onCart,onMenu,content,overlay,live=false,onScroll}:ArrivalsLayoutProps){
  const {styles:s,colors}=useTheme();
+ const {locale}=useWantissLanguage(),t=(source:string,values?:Record<string,string|number>)=>generalShoppingText(source,locale,values);
  const insets=useSafeAreaInsets();
  const {fontScale}=useWindowDimensions();
  const calendarStripHeight=CALENDAR_STRIP_HEIGHT+Math.ceil(Math.max(0,fontScale-1)*42);
  return <View testID={live? "general-home-arrivals-screen":"preview-home-arrivals-screen"} style={s.screen}>
-  <View pointerEvents="none" testID="preview-home-arrivals-safe-area" style={{height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor}}/>
-  <View style={s.homeArrivalsHeader}><ShopIcon name="chevron-left" label="Back" testID="preview-home-arrivals-back" onPress={onBack}/><Text accessibilityRole="header" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name="shopping-cart" label="Open cart" onPress={onCart}/><Pressable testID="preview-home-arrivals-more" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={onMenu} style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>
+  <View pointerEvents="none" testID="preview-home-arrivals-safe-area" style={{height:live?100-TOP_HEIGHT:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor}}/>
+  <View style={s.homeArrivalsHeader}><ShopIcon name="chevron-left" label={t("Back")} testID="preview-home-arrivals-back" onPress={onBack}/><Text accessibilityRole="header" style={s.homeArrivalsTitle}>{t('New arrivals')}</Text><ShopIcon name="shopping-cart" label={t("Open cart")} onPress={onCart}/><Pressable testID="preview-home-arrivals-more" accessibilityRole="button" accessibilityLabel={t("Open Wantiss quick menu")} onPress={onMenu} style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>
   <View style={s.body}>
    <View style={s.calendar}>
-    <Text style={s.calendarTitle}>New arrivals calendar</Text>
+    <Text style={s.calendarTitle}>{t('New arrivals calendar')}</Text>
     <ScrollView horizontal style={[s.calendarStrip,{height:calendarStripHeight}]} testID="preview-home-arrival-calendar" showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" alwaysBounceHorizontal={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} contentContainerStyle={s.days}>
-     {days.map(day=><Pressable key={day} testID={'preview-home-arrival-date-'+day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected:selectedDay===day}} onPress={()=>selectDay(day)} style={[s.day,selectedDay===day&&s.dayActive]}><Text style={[s.daySmall,selectedDay===day&&s.selectedText]}>{count(day)?count(day)+' new':'—'}</Text><Text style={[s.dayText,selectedDay===day&&s.selectedText]}>{dayLabel(day)}</Text></Pressable>)}
+     {days.map(day=><Pressable key={day} testID={'preview-home-arrival-date-'+day} accessibilityRole="button" accessibilityLabel={dayLabel(day,locale)} accessibilityState={{selected:selectedDay===day}} onPress={()=>selectDay(day)} style={[s.day,selectedDay===day&&s.dayActive]}><Text style={[s.daySmall,selectedDay===day&&s.selectedText]}>{count(day)?t('{count} new',{count:count(day)}):'—'}</Text><Text style={[s.dayText,selectedDay===day&&s.selectedText]}>{dayLabel(day,locale)}</Text></Pressable>)}
     </ScrollView>
    </View>
    <ScrollView key={'home-arrivals-'+selectedDay}
     onScroll={onScroll} scrollEventThrottle={16} testID="preview-home-arrivals-grid" style={s.flex} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false} contentContainerStyle={[s.catalogContent,{paddingBottom:Math.max(insets.bottom,12)+8}]}>
-    <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay):null}</Text>
+    <Text style={s.arrivalDate}>{selectedDay?dayLabel(selectedDay,locale):null}</Text>
     {content}
    </ScrollView>
   </View>
