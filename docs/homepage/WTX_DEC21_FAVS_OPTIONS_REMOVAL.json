@@ -1,0 +1,38 @@
+{
+  "baseline": "19158044900eb50b46e0542b1b272272e082eda6",
+  "scope": "Owner correction: remove the Favs display-options control entirely, including the replacement dots, without an empty row. Retain the active shop filter chip and other existing actions.",
+  "files": {
+    "src/screens/Main/home/GeneralFollowingFeed.tsx": {
+      "before": "c20eecf676ed4c781e4358992f6f36c40b127ea6",
+      "after": "71ef6e179f80020b1de352f9d0f74ed5e1bc49f6",
+      "reverseEdits": [
+        [
+          1631,
+          43,
+          "import {FollowingDots,FollowingIcon,PreviewFollowingPost}"
+        ],
+        [
+          25579,
+          355,
+          "    <View style={s.previewLine}><Pressable testID=\"following-display-options\" accessibilityRole=\"button\" accessibilityLabel=\"Display options\" hitSlop={10} onPress={()=>guarded(()=>setOverlay({kind:'options'}))}><FollowingDots/></Pressable>{selectedLabel?<Pressable accessibilityRole=\"button\" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name=\"close\" size={12}/></Pressable>:null}</View>"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": {
+      "before": "cac46aec75bbd0ba4db34cafc26f7a34f16ac259",
+      "after": "1abf970e26f4609b14f61957c9c02594d29d2bfa",
+      "reverseEdits": [
+        [
+          545,
+          43,
+          "import {FollowingDots,FollowingIcon,PreviewFollowingPost}"
+        ],
+        [
+          11207,
+          354,
+          "   <View style={s.previewLine}><Pressable testID=\"following-display-options\" accessibilityRole=\"button\" accessibilityLabel=\"Display options\" hitSlop={10} onPress={()=>setOverlay({kind:'states'})}><FollowingDots/></Pressable>{selectedLabel?<Pressable accessibilityRole=\"button\" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name=\"close\" size={12}/></Pressable>:null}</View>"
+        ]
+      ]
+    }
+  }
+}

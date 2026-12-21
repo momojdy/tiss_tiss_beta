@@ -12,7 +12,7 @@ import {asShoppingProduct} from './GeneralProductPresentation';
 import type {GeneralRequest} from './GeneralShopping';
 import {GeneralMyPublications,GeneralPublicationComposer,GeneralPublicationModeration} from './GeneralFollowingPublication';
 import {colors as baseColors,PreviewEmpty} from './discovery/PreviewPrimitives';
-import {FollowingDots,FollowingIcon,PreviewFollowingPost} from './discovery/PreviewFollowingPost';
+import {FollowingIcon,PreviewFollowingPost} from './discovery/PreviewFollowingPost';
 import {PreviewFollowingShopAvatar} from './discovery/PreviewFollowingShopAvatar';
 import {GeneralFollowingGradientShopAvatar} from './GeneralFollowingGradientShopAvatar';
 import {generalFollowingShopMedia} from '../../../lib/generalFavsShopMedia';
@@ -263,7 +263,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
      </ScrollView>
     </View>
     <View style={{height:filterHeight}}/>
-    <View style={s.previewLine}><Pressable testID="following-display-options" accessibilityRole="button" accessibilityLabel="Display options" hitSlop={10} onPress={()=>guarded(()=>setOverlay({kind:'options'}))}><FollowingDots/></Pressable>{selectedLabel?<Pressable accessibilityRole="button" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name="close" size={12}/></Pressable>:null}</View>
+    {selectedLabel?<View style={[s.previewLine,{justifyContent:'flex-end'}]}><Pressable accessibilityRole="button" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name="close" size={12}/></Pressable></View>:null}
    </>}
    ListEmptyComponent={canRead&&status==='loading'?<View style={{padding:24}}><ActivityIndicator color={colors.accent}/></View>:<PreviewEmpty title={emptyText[0]} message={emptyText[1]} actionLabel={!marketId?'Choose country':status==='error'?'Retry':'See all updates'} onAction={!marketId?onChooseMarket:status==='error'?()=>void load(true):resetFeed}/>}
    renderItem={({item:post})=>{

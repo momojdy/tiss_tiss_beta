@@ -67,7 +67,9 @@ function restorePullPresentation(file,source){return reverseEdits(file,source,pu
 const mobileSession=require('../docs/homepage/WTX_MOBILE_SESSION.json');
 const mobileStability=require('../docs/homepage/WTX_DEC21_ANDROID_STAYZ_BROWSE.json');
 const favsOptionsLabel=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_LABEL.json');
+const favsOptionsRemoval=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_REMOVAL.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,favsOptionsRemoval.files[file],'Owner-authorized complete Favs options control removal');
  source=reverseEdits(file,source,favsOptionsLabel.files[file],'Owner-authorized Favs options label removal');
  source=reverseEdits(file,source,mobileStability.files[file],'Owner-authorized Android, Browse and pull stability');
  return reverseEdits(file,source,mobileSession.files[file],'Owner-authorized shopper functional continuity (mobile sign-in)');
