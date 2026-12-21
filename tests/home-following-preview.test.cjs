@@ -409,7 +409,7 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
  assert.match(shape('refund-support'),/M288,193/);
  assert.match(shape('to-receive'),/M6\.65 5\.25h10\.3/);
  assert.match(shape('followed-shops'),/m13\.5 15\.4 1\.5 1\.5 3-3\.2/);
- assert.match(shape('footprints'),/M3\.1 10\.3a9 9/);assert.equal(nodes(glyph({name:'footprints'})).filter(n=>n.type==='Circle').length,0);
+ assert.match(shape('footprints'),/M8\.2 9\.2c-1\.6 2\.3/);const toes=nodes(glyph({name:'footprints'})).filter(n=>n.type==='Circle');assert.equal(toes.length,5);assert.ok(toes.every(n=>n.props.r>0&&n.props.fill===undefined));
  assert.equal(gitBlob(dir+'MeActionIcon.tsx'),manifest.meIconBalanceCorrection.after);
 });
 
