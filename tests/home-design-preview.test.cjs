@@ -1298,7 +1298,7 @@ test('delivery uses the existing green palette and keeps its compact geometry', 
 test('gallery price sort uses thin vector chevrons rather than emoji glyphs', () => {
   const sheet = fs.readFileSync(path.join(directory, 'PreviewScreenshotSearchSheet.tsx'), 'utf8');
   const control = sheet.split('testID="preview-gallery-sort-price"')[1].split('</Pressable>')[0];
-  assert.match(control, />Price<\/Text>/);
+  assert.match(control, />\{t\('Price'\)\}<\/Text>/);
   assert.doesNotMatch(control, /[\u2191\u2193\u2195\uFE0F]/);
   assert.match(control, /<Svg width=\{11\} height=\{14\}/);
   assert.match(control, /strokeWidth=\{1\.4\}/);

@@ -728,7 +728,13 @@ const copy:Record<string,readonly [string,string,string,string]>={
   "No observed price changes yet. Turn on an alert to begin tracking.": ["Aucune variation de prix observée. Activez une alerte pour commencer le suivi.", "Poko gen chanjman pri anrejistre. Aktive yon alèt pou kòmanse swiv.", "Aún no hay cambios de precio observados. Activa una alerta para iniciar el seguimiento.", "暂无价格变动记录。开启提醒即可追踪。"],
   "No available saved products.": ["Aucun produit enregistré disponible.", "Pa gen pwodwi anrejistre ki disponib.", "No hay productos guardados disponibles.", "没有可用的已收藏商品。"],
   "No hidden products.": ["Aucun produit masqué.", "Pa gen pwodwi kache.", "No hay productos ocultos.", "没有已隐藏商品。"],
-  "Go back": ["Retour", "Tounen", "Volver", "返回"]
+  "Go back": ["Retour", "Tounen", "Volver", "返回"],
+  "Crop photo": ["Recadrer la photo", "Koupe foto a", "Recortar foto", "裁剪照片"],
+  "Reset crop": ["Réinitialiser le cadrage", "Retabli kadraj", "Restablecer recorte", "重置裁剪"],
+  "Resize results": ["Redimensionner les résultats", "Ajiste gwosè rezilta yo", "Cambiar tamaño de resultados", "调整结果面板"],
+  "Similar items": ["Articles similaires", "Atik ki sanble", "Artículos similares", "相似商品"],
+  "Other sellers": ["Autres vendeurs", "Lòt vandè", "Otros vendedores", "其他卖家"],
+  "Search": ["Rechercher", "Chèche", "Buscar", "搜索"]
 };
 const index={fr:0,ht:1,es:2,'zh-Hans':3} as const;
 export function generalShoppingText(source:string,locale:WantissLocale,values:Record<string,string|number>={}):string{

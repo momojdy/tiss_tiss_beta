@@ -72,7 +72,9 @@ const stationaryPullRefresh=require('../docs/homepage/WTX_DEC21_STATIONARY_PULL_
 const visualSearchLocalization=require('../docs/homepage/WTX_DEC21_VISUAL_SEARCH_LOCALIZATION.json');
 const directPhotoCamera=require('../docs/homepage/WTX_DEC21_DIRECT_PHOTO_CAMERA.json');
 const visualScreenReview=require('../docs/homepage/WTX_DEC21_VISUAL_SCREEN_REVIEW.json');
+const meFootprintsVisualCrop=require('../docs/homepage/WTX_DEC21_ME_FOOTPRINTS_VISUAL_CROP.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,meFootprintsVisualCrop.files[file],'Owner-authorized Me icons, Footprints and crop search');
  source=reverseEdits(file,source,visualScreenReview.files[file],'Owner-authorized visual screen review');
  source=reverseEdits(file,source,directPhotoCamera.files[file],'Owner-authorized direct photo capture');
  source=reverseEdits(file,source,visualSearchLocalization.files[file],'Owner-authorized shopping tags and photo search');

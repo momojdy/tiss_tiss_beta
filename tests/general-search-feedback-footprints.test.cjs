@@ -48,13 +48,13 @@ test('learning contract scopes events, freezes eligibility/order, preserves expl
 test('Footprints navigation stays account and market scoped and uses real catalogue cards',()=>{
  const row=read('src/components/me/MeQuickLinksRow.tsx'),me=read('src/screens/Main/mainMeScreen.tsx'),home=read('src/screens/Main/mainHomeScreen.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx'),foot=read('src/screens/Main/home/GeneralFootprints.tsx'),icon=read('src/components/me/MeActionIcon.tsx');
  assert.match(row,/icon: 'footprints' as const, label: 'Footprints'/);
- assert.match(icon,/strokeWidth=\{name==='footprints'\?\.8:ME_ACTION_STROKE\}/);
+ assert.match(icon,/strokeWidth=\{ME_ACTION_STROKE\}/);
  assert.match(me,/<MeQuickLinksRow onPressBrowsingHistory=\{onPressBrowsingHistory\}/);
  assert.match(home,/openGeneral\(\{kind:'footprints'\}\)/);
  assert.match(home,/showingMe&&meFootprintScope===searchScope/);
  assert.match(shop,/route.kind==='footprints'\?<GeneralFootprints/);
  assert.match(shop,/rememberSearchProduct\(ownerId,marketId,route.product.id\)/);
- assert.match(foot,/readFootprints\(ownerId,marketId\)/);
+ assert.match(foot,/readFootprintsWithStatus\(ownerId,marketId\)/);
  assert.match(foot,/readGeneralProductCards\(marketId,ids,controller.signal\)/);
  assert.match(foot,/removeFootprints\(ownerId,marketId,kind,ids\)/);
 });

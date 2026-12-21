@@ -1,5 +1,9 @@
-import React, {useEffect, useMemo, useState} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageStyle, type StyleProp} from 'react-native';
+import {FULL_VISUAL_CROP,isFullVisualCrop,visualSheetHeight,type VisualCrop} from '../../../../lib/visualCrop';
+import {VisualCropEditor} from '../VisualCropEditor';
+import {generalShoppingText} from '../../../../lib/generalShoppingCopy';
+import {useWantissLanguage} from '../../../../lib/wantissLanguage';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {ActivityIndicator, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageStyle, type StyleProp} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -8,7 +12,7 @@ import {PreviewImage} from './PreviewPrimitives';
 import {formatShoppingPrice, type PreviewProduct} from './previewTypes';
 
 export type CatalogueSimilarBindings = {
-  load: (photoIndex:number) => Promise<{products:PreviewProduct[];indexPending:boolean}>;
+  load: (photoIndex:number,crop?:VisualCrop) => Promise<{products:PreviewProduct[];indexPending:boolean}>;
   cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
   onProduct: (id:string)=>void;
 };
@@ -27,43 +31,65 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   const insets = useSafeAreaInsets();
   const {height} = useWindowDimensions();
   const gallery = origin === 'gallery';
+  const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
+  const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.49,height,insets.top));
+  const drag=useRef({height:sheetHeight,start:sheetHeight,window:height,inset:insets.top});
+  drag.current.height=sheetHeight;drag.current.window=height;drag.current.inset=insets.top;
+  const sheetGesture=useRef(PanResponder.create({
+    onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:()=>true,
+    onPanResponderGrant:()=>{drag.current.start=drag.current.height;},
+    onPanResponderMove:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset));},
+    onPanResponderRelease:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset));},
+  })).current;
+  useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top)),[height,insets.top]);
+  const [crop,setCrop]=useState<VisualCrop>(FULL_VISUAL_CROP),[committedCrop,setCommittedCrop]=useState<VisualCrop>(FULL_VISUAL_CROP);
+  const commitCrop=(value:VisualCrop)=>{setCrop(value);setCommittedCrop(value);setTab('similar');setSort('match');setCategory(null);setCheaper(false);};
+  const choosePhoto=(index:number)=>{setCrop(FULL_VISUAL_CROP);setCommittedCrop(FULL_VISUAL_CROP);setSelectedPhoto(index);setCategory(null);setCheaper(false);};
+
   const [selectedPhoto, setSelectedPhoto] = useState(() => Math.max(0, Math.min(product.images.length - 1, initialPhotoIndex)));
   const [sort, setSort] = useState<'match' | 'popular' | 'priceLow' | 'priceHigh'>('match');
   const [tab, setTab] = useState<'similar' | 'sellers'>('similar');
+  const [category,setCategory]=useState<string|null>(null),[cheaper,setCheaper]=useState(false);
   const [live,setLive]=useState<PreviewProduct[]>([]);
   const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
-  const [indexPending,setIndexPending]=useState(false);
   const load=catalogue?.load;
   useEffect(()=>{
     if(!load)return;
     let current=true;
-    setPending(true);setFailed(false);setLive([]);setIndexPending(false);
-    load(selectedPhoto).then(result=>{if(current){setLive(result.products);setIndexPending(result.indexPending);}}).catch(()=>{if(current)setFailed(true);})
+    setPending(true);setFailed(false);setLive([]);
+    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(()=>{if(current)setFailed(true);})
       .finally(()=>{if(current)setPending(false);});
     return()=>{current=false;};
-  },[load,attempt,selectedPhoto]);
+  },[load,attempt,selectedPhoto,committedCrop,gallery]);
   const offers = useMemo(() => catalogue?[]:getPreviewSellerOffers(product.id), [catalogue,product.id]);
   const related = useMemo(() => catalogue?[]:PREVIEW_PRODUCTS.filter(item =>
     item.category === product.category && item.id !== product.id).slice(0, 12), [catalogue,product.id, product.category]);
   const results = useMemo(() => {
-    // Gallery scans use the known local item identity, NOT the image pixels.
     // Do not offer the exact currently open listing again.
     const candidates = catalogue?(tab==='sellers'?live.filter(item=>item.sellerId!==product.sellerId):live):tab === 'sellers' ? offers : [...offers, ...related];
     if (!gallery) return candidates;
     const distinct = Array.from(new Map(candidates.filter(item => item.id !== product.id
+      && (!category||item.category===category) && (!cheaper||(item.currency===product.currency&&item.price<=product.price))
       && (catalogue || tab !== 'sellers' || getPreviewBaseProductId(item.id) === getPreviewBaseProductId(product.id)))
       .map(item => [item.id, item])).values());
     if (sort === 'priceLow' && (!catalogue||new Set(distinct.map(item=>item.currency)).size<=1)) distinct.sort((a, b) => a.price - b.price);
     if (sort === 'priceHigh' && (!catalogue||new Set(distinct.map(item=>item.currency)).size<=1)) distinct.sort((a, b) => b.price - a.price);
     if (sort === 'popular') distinct.sort((a, b) => (parseInt(b.soldLabel, 10) || 0) - (parseInt(a.soldLabel, 10) || 0));
     return distinct;
-  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live]);
-  return <View testID={gallery ? "preview-gallery-similar-sheet" : "preview-screenshot-search-sheet"} style={s.backdrop} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live,category,cheaper,product.price,product.currency]);
+  const availableCategories=useMemo(()=>Array.from(new Map(live.filter(item=>item.category).map(item=>[item.category,item.sourceLabel||item.category])).entries()),[live]);
+  const canFilterPrice=live.some(item=>item.currency===product.currency&&item.price<=product.price);
+  const source=product.images[selectedPhoto]||product.images[0];
+  const sourceUri=source&&typeof source==='object'&&'uri' in source&&typeof source.uri==='string'?source.uri:undefined;
+  return <View testID={gallery ? "preview-gallery-similar-sheet" : "preview-screenshot-search-sheet"} style={[s.backdrop,gallery&&catalogue&&{backgroundColor:'#151016'}]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
     <Pressable accessibilityRole="button" accessibilityLabel={gallery ? "Close similar products" : "Close screenshot suggestions"} onPress={onClose}
       style={StyleSheet.absoluteFill}/>
+    {gallery&&sourceUri&&catalogue?<View style={{flex:1,paddingTop:insets.top}}><VisualCropEditor key={selectedPhoto} uri={sourceUri} crop={crop} onChange={setCrop} onCommit={commitCrop} label={t('Crop photo')}/></View>:null}
     <View role="dialog" accessibilityLabel={gallery ? "Find similar products" : "Screenshot product suggestions"}
-      style={[s.sheet, gallery && s.gallerySheet, {height: gallery ? Math.min(height * 0.92, height - insets.top - 10) : Math.min(height * 0.64, 650), paddingBottom: Math.max(insets.bottom, 12)}]}>
-      <View style={s.handle}/>
+      style={[s.sheet, gallery && s.gallerySheet, {height: gallery ? (catalogue?sheetHeight:Math.min(height*.92,height-insets.top-10)) : Math.min(height * 0.64, 650), paddingBottom: Math.max(insets.bottom, 12)}]}>
+      {gallery?<View testID="visual-sheet-drag-handle" accessible accessibilityRole="adjustable" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={event=>setSheetHeight(current=>visualSheetHeight(current+(event.nativeEvent.actionName==='increment'?80:-80),height,insets.top))} style={s.dragHandle} {...sheetGesture.panHandlers}><View style={s.handle}/></View>:<View style={s.handle}/>}
+      <ScrollView testID={gallery ? "preview-gallery-similar-results" : "preview-screenshot-results"} style={s.scroll} keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false}>
+
       <View style={s.topRow}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.thumbnails} accessibilityLabel="Product photos">
@@ -71,7 +97,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
             <Pressable key={i} accessibilityRole="button" testID={`preview-screenshot-photo-${i}`}
               accessibilityLabel={`Select product photo ${i + 1}`}
               accessibilityState={{selected: selectedPhoto === i}}
-              onPress={() => setSelectedPhoto(i)}
+              onPress={() => choosePhoto(i)}
               style={[s.thumbFrame, selectedPhoto === i && s.thumbFrameSelected]}>
               <PreviewImage source={source} style={s.thumb} contentFit="cover"/>
             </Pressable>)}
@@ -80,7 +106,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           accessibilityLabel="Show related products" onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}
           style={s.searchButton}>
           <MaterialCommunityIcons name="magnify" size={20} color="#5F3D5F"/>
-          <Text style={s.searchText}>Search</Text>
+          <Text style={s.searchText}>{t('Search')}</Text>
         </Pressable>
         <Pressable testID="preview-screenshot-close" accessibilityRole="button" accessibilityLabel="Close visual search"
           onPress={onClose} style={s.close}>
@@ -89,38 +115,35 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       </View>
       {gallery ? <>
         <View style={s.gallerySource}>
-          <PreviewImage source={product.images[selectedPhoto] || product.images[0]} contentFit="cover" style={s.gallerySourcePhoto}/>
           <View style={s.gallerySourceInfo}>
-            <Text numberOfLines={2} style={s.gallerySourceTitle}>{product.title}</Text>
-            <Text style={s.gallerySourcePrice}>{formatShoppingPrice(product)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>
-            {onShop ? <Pressable accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName}`} onPress={() => onShop(product.sellerId)} style={s.galleryShop}>
-              <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name="chevron-right" size={14} color="#473D49"/>
-            </Pressable> : <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text>}
+            <Text numberOfLines={1} style={s.gallerySourceTitle}>{product.title}</Text>
+            <Text style={s.gallerySourcePrice}>{formatShoppingPrice(product)}</Text>
           </View>
+          {onShop?<Pressable accessibilityRole="button" accessibilityLabel={product.sellerName} onPress={()=>onShop(product.sellerId)} style={s.galleryShop}><Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name="chevron-right" size={14} color="#473D49"/></Pressable>:null}
         </View>
+        {catalogue&&sourceUri?<View style={s.cropActions}><Pressable accessibilityRole="button" onPress={()=>setSheetHeight(visualSheetHeight(height*.36,height,insets.top))} style={s.cropAction}><MaterialCommunityIcons name="crop" size={16} color="#BF008E"/><Text style={s.tabText}>{t('Crop photo')}</Text></Pressable>{!isFullVisualCrop(committedCrop)?<Pressable accessibilityRole="button" onPress={()=>commitCrop(FULL_VISUAL_CROP)} style={s.cropAction}><Text style={s.tabText}>{t('Reset crop')}</Text></Pressable>:null}</View>:null}
       </> : null}
-      {catalogue?<Text style={s.gallerySourceNote}>{indexPending?'Visually similar photos · catalogue indexing in progress':'Visually similar product photos'}</Text>:null}
       <View style={s.tabs}>
         <Pressable testID="preview-screenshot-similar" accessibilityRole="button"
-          accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}
+          accessibilityState={{selected: tab === 'similar'}} onPress={() => {setTab('similar');setCategory(null);setCheaper(false);}}
           style={[s.tab, tab === 'similar' && s.tabActive]}>
-          <Text style={[s.tabText, tab === 'similar' && s.tabTextActive]}>Similar items</Text>
+          <Text style={[s.tabText, tab === 'similar' && s.tabTextActive]}>{t('Similar items')}</Text>
         </Pressable>
         <Pressable testID="preview-screenshot-sellers" accessibilityRole="button"
-          accessibilityState={{selected: tab === 'sellers'}} onPress={() => setTab('sellers')}
+          accessibilityState={{selected: tab === 'sellers'}} onPress={() => {setTab('sellers');setCategory(null);setCheaper(false);}}
           style={[s.tab, tab === 'sellers' && s.tabActive]}>
-          <Text style={[s.tabText, tab === 'sellers' && s.tabTextActive]}>Other sellers</Text>
+          <Text style={[s.tabText, tab === 'sellers' && s.tabTextActive]}>{t('Other sellers')}</Text>
         </Pressable>
       </View>
       {gallery ? <View style={s.gallerySort}>
-        <Pressable testID="preview-gallery-sort-match" accessibilityRole="button" accessibilityState={{selected: sort === 'match'}} onPress={() => setSort('match')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'match' && s.tabTextActive]}>Best match</Text></Pressable>
-        {!catalogue?<Pressable testID="preview-gallery-sort-popular" accessibilityRole="button" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>:null}
+        <Pressable testID="preview-gallery-sort-match" accessibilityRole="button" accessibilityState={{selected: sort === 'match'}} onPress={() => setSort('match')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'match' && s.tabTextActive]}>{t('Best match')}</Text></Pressable>
+        {(!catalogue||live.some(item=>parseInt(item.soldLabel,10)>0))?<Pressable testID="preview-gallery-sort-popular" accessibilityRole="button" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>{t('Popular')}</Text></Pressable>:null}
         {(!catalogue||new Set(live.map(item=>item.currency)).size<=1)?<Pressable testID="preview-gallery-sort-price" accessibilityRole="button"
           accessibilityLabel={sort === 'priceLow' ? 'Price: low to high. Switch to high to low' : sort === 'priceHigh' ? 'Price: high to low. Switch to low to high' : 'Sort by price: low to high'}
           accessibilityState={{selected: sort === 'priceLow' || sort === 'priceHigh'}}
           onPress={() => setSort(current => current === 'priceLow' ? 'priceHigh' : 'priceLow')}
           style={[s.gallerySortButton, s.galleryPriceSort]}>
-          <Text style={[s.tabText, (sort === 'priceLow' || sort === 'priceHigh') && s.tabTextActive]}>Price</Text>
+          <Text style={[s.tabText, (sort === 'priceLow' || sort === 'priceHigh') && s.tabTextActive]}>{t('Price')}</Text>
           <Svg width={11} height={14} viewBox="0 0 12 16" fill="none" strokeWidth={1.4}
             strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Path d="M2 6 6 2 10 6" stroke={sort === 'priceLow' ? '#BF008E' : '#766577'}/>
@@ -128,11 +151,15 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           </Svg>
         </Pressable>:null}
       </View> : null}
-      <ScrollView testID={gallery ? "preview-gallery-similar-results" : "preview-screenshot-results"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}
-        nestedScrollEnabled showsVerticalScrollIndicator={false}>
+      {gallery&&catalogue&&live.length>0?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
+        <Pressable accessibilityRole="button" accessibilityState={{selected:category===null&&!cheaper}} onPress={()=>{setCategory(null);setCheaper(false);}} style={[s.filter,category===null&&!cheaper&&s.tabActive]}><Text style={[s.tabText,category===null&&!cheaper&&s.tabTextActive]}>{t('All matches')}</Text></Pressable>
+        {availableCategories.map(([id,label])=><Pressable key={id} accessibilityRole="button" accessibilityState={{selected:category===id}} onPress={()=>setCategory(current=>current===id?null:id)} style={[s.filter,category===id&&s.tabActive]}><Text style={[s.tabText,category===id&&s.tabTextActive]}>{label}</Text></Pressable>)}
+        {canFilterPrice?<Pressable accessibilityRole="button" accessibilityState={{selected:cheaper}} onPress={()=>setCheaper(value=>!value)} style={[s.filter,cheaper&&s.tabActive]}><Text style={[s.tabText,cheaper&&s.tabTextActive]}>≤ {formatShoppingPrice(product)}</Text></Pressable>:null}
+      </ScrollView>:null}
+      <View style={[s.grid, gallery && s.galleryGrid]}>
         {catalogue&&pending?<ActivityIndicator color="#BF008E" style={{width:'100%',marginTop:24}}/>:null}
-        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}
-        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{indexPending?'No matching photos indexed yet. Try again later.':'No matching products.'}</Text> : null}
+        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t('Photo search unavailable. Try again.')}</Text></Pressable>:null}
+        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{t('No visually similar products found.')}</Text> : null}
         {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
           onPress={() => catalogue?catalogue.onProduct(item.id):onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>
@@ -141,6 +168,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           <Text numberOfLines={1} style={s.seller}>{item.sellerName}</Text>
           <Text style={s.price}>{formatShoppingPrice(item)}{gallery ? <Text style={s.gallerySourceSold}>  {item.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text> : null}</Text>
         </Pressable>)}
+      </View>
       </ScrollView>
     </View>
   </View>;
@@ -152,7 +180,7 @@ const s = StyleSheet.create({
   sheet: {backgroundColor: '#F8F3F7', borderTopLeftRadius: 21, borderTopRightRadius: 21, paddingTop: 11,
     overflow: 'hidden'},
   gallerySheet: {backgroundColor: '#FFF', borderTopLeftRadius: 12, borderTopRightRadius: 12, paddingTop: 7},
-  gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 5},
+  gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 12, marginVertical: 8, padding: 10, borderRadius: 8, backgroundColor: '#FBEDF3'},
   gallerySourcePhoto: {width: 72, height: 72, borderRadius: 5},
   gallerySourceInfo: {flex: 1, minWidth: 0, gap: 3},
   gallerySourceTitle: {fontSize: 14, lineHeight: 19, color: '#362C37', fontWeight: '600'},
@@ -160,13 +188,17 @@ const s = StyleSheet.create({
   gallerySourceSold: {fontSize: 10, lineHeight: 15, color: '#766577', fontWeight: '400'},
   galleryShop: {flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 28},
   galleryShopText: {fontSize: 11, lineHeight: 16, color: '#473D49', flexShrink: 1},
-  gallerySourceNote: {fontSize: 10, lineHeight: 14, color: '#766577', paddingHorizontal: 14, marginBottom: 9},
   gallerySort: {flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 13, gap: 16, paddingBottom: 6},
   gallerySortButton: {minHeight: 32, justifyContent: 'center'},
   galleryPriceSort: {flexDirection: 'row', alignItems: 'center', gap: 4},
   galleryGrid: {rowGap: 10, paddingHorizontal: 8},
   galleryCard: {borderRadius: 5},
   galleryEmpty: {fontSize: 12, color: '#766577', textAlign: 'center', width: '100%', paddingVertical: 30},
+  filters: {gap:6,paddingHorizontal:12,paddingBottom:9},
+  filter: {minHeight:36,justifyContent:'center',borderRadius:7,backgroundColor:'#F5F1F4',paddingHorizontal:10},
+  dragHandle: {minHeight:24,alignItems:'center',justifyContent:'center'},
+  cropActions: {flexDirection:'row',paddingHorizontal:12,gap:8,paddingBottom:6},
+  cropAction: {flexDirection:'row',alignItems:'center',gap:4,minHeight:36,paddingHorizontal:9,backgroundColor:'#F9EFF4',borderRadius:6},
   handle: {width: 37, height: 4, backgroundColor: '#C7B9C2', borderRadius: 3,
     alignSelf: 'center', marginBottom: 11},
   topRow: {flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8, minHeight: 58},
@@ -191,8 +223,8 @@ const s = StyleSheet.create({
     justifyContent: 'space-between', rowGap: 12},
   card: {width: '49%', paddingBottom: 3, backgroundColor: '#fff', borderRadius: 8, overflow: 'hidden'},
   photo: {width: '100%', aspectRatio: 1},
-  title: {fontSize: 11, lineHeight: 15, fontWeight: '500', color: '#362C37', marginHorizontal: 7,
+  title: {fontSize: 13, lineHeight: 18, fontWeight: '500', color: '#362C37', marginHorizontal: 7,
     marginTop: 6, minHeight: 30},
-  seller: {fontSize: 9, color: '#8B798B', marginHorizontal: 7, marginTop: 3},
-  price: {fontSize: 14, color: '#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},
+  seller: {fontSize: 11, color: '#8B798B', marginHorizontal: 7, marginTop: 3},
+  price: {fontSize: 16, color: '#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},
 });

@@ -1,3 +1,9 @@
+## December 21 — Me, Footprints and visual crop search
+
+- Normalize all nine Me action icons to a thin 1.2 stroke at 22dp, with a heart for Favorites and history clock for Footprints. Keep the seven other shapes.
+- Remove the Channels history tab, count and launch surface while retaining legacy journal compatibility. Expose failed cloud history refreshes and retain queued offline deletions.
+- Product-gallery visual results have a freely adjustable sheet, scrolling controls and a real pixel crop that invokes the existing authenticated image search. Home photo results also support crop-to-search. Temporary crop files are removed. Browser fixture checks use non-production data. Native-device and authenticated end-to-end verification remain necessary.
+
 # Wantiss app (Expo + React Native)
 
 **21 December 2026 — direct photo camera correction.** The home camera shortcut now opens the full-screen native camera immediately with a shutter, album access, close and flash controls. No introductory/title screen. Capture and selection start full-screen scanning, and matching results have one bottom-aligned 100px thumbnail/search/close toolbar, not a separate title bar. Existing authenticated catalogue lookup, prices, navigation, return position and translations remain. 24 focused tests passed. The first rendered web checks passed at three mobile widths; screenshot inspection led to full-bleed scanning, square product photos and a compact bidirectional price sort. The SDK 58 status bar property was corrected. The native Expo connection reached its request limit, so native-device screenshots and authenticated release validation remain required. No backend changes. [Verification and scope](docs/localization/20261221-shopping-tags-visual-search.md).

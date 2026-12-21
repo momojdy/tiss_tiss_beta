@@ -107,6 +107,25 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
  cameraPage.on('pageerror',e=>report.errors.push(String(e)));
  await cameraPage.route('**/*',r=>{const u=r.request().url();return u.startsWith(base+'/')||u.startsWith('data:')||u.startsWith('blob:')?r.continue():r.abort();});
  try{
+  await cameraPage.goto(base+'/?visual=me-icons',{waitUntil:'domcontentloaded'});
+  await cameraPage.getByTestId('me-icons-fixture').getByText('Footprints',{exact:true}).waitFor({timeout:45000});
+  await cameraPage.screenshot({path:path.join(out,'me-icons-390.png')});
+  await cameraPage.goto(base+'/?visual=similar',{waitUntil:'domcontentloaded'});
+  const similar=cameraPage.getByTestId('preview-gallery-similar-sheet');
+  await similar.getByTestId('visual-crop-frame').waitFor({timeout:45000});
+  await similar.getByTestId('preview-screenshot-result-fixture-product-2').waitFor({state:'attached'});
+  await cameraPage.screenshot({path:path.join(out,'similar-crop-390.png')});
+  const grip=similar.getByTestId('visual-sheet-drag-handle'),before=await grip.boundingBox();
+  assert.ok(before,'drag handle exists');
+  await cameraPage.mouse.move(before.x+before.width/2,before.y+before.height/2);
+  await cameraPage.mouse.down();await cameraPage.mouse.move(before.x+before.width/2,before.y-200,{steps:12});await cameraPage.mouse.up();
+  const after=await grip.boundingBox();assert.ok(after&&after.y<before.y-100,'sheet expands without a fixed snap');
+  await cameraPage.screenshot({path:path.join(out,'similar-expanded-390.png')});
+  const scroll=similar.getByTestId('preview-gallery-similar-results');
+  await scroll.evaluate(el=>el.scrollTop=420);
+  await cameraPage.waitForTimeout(200);
+  assert.ok(await scroll.evaluate(el=>el.scrollTop)>100,'results and controls scroll in one container');
+  await cameraPage.screenshot({path:path.join(out,'similar-scrolled-390.png')});
   await cameraPage.goto(base+'/?visual=scan',{waitUntil:'domcontentloaded'});
   await cameraPage.getByTestId('visual-photo-scanning').waitFor({timeout:45000});
   assert.equal(await cameraPage.getByTestId('visual-results-search-row').count(),0);

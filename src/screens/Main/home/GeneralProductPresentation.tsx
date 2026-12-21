@@ -1,3 +1,5 @@
+import {cropSearchPhoto} from '../../../lib/cropSearchPhoto';
+import {isFullVisualCrop,type VisualCrop} from '../../../lib/visualCrop';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
 import {useConfirmedWantissLocale,useWantissLanguage} from '../../../lib/wantissLanguage';
 import {continuityKey,useContinuityValue} from '../../../lib/shopperContinuity';
@@ -7,7 +9,7 @@ import {ActivityIndicator,Alert,Modal,Pressable,ScrollView,Share,Text,View,type 
 import {generalShareLink} from '../../../lib/generalShare';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,recordGeneralProductView,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
-import {findGeneralSimilar,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
+import {findGeneralSimilar,findGeneralPhoto,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
 import {readGeneralCategoryProducts} from '../../../lib/generalCategories';
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {GeneralVariantSelector} from './GeneralVariantSelector';
@@ -158,11 +160,12 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
  const shopPicks=useMemo(()=>shop.slice(0,6).map(row=>asShoppingProduct(row)),[shop]);
  const related=useMemo(()=>shop.filter(row=>row.id!==product.id).slice(0,6).map(row=>asShoppingProduct(row)),[product.id,shop]);
  const similarRows=useRef(new Map<string,GeneralProduct>());
- const loadSimilar=useCallback(async(photoIndex:number)=>{
-  const media=photos?.[photoIndex];
+ const loadSimilar=useCallback(async(photoIndex:number,crop?:VisualCrop)=>{
+  const media=photos?.filter(photo=>!!photo.url)[photoIndex];
   if(!media)throw Error('GENERAL_VISUAL_SOURCE_UNAVAILABLE');
-  const {products:rows,indexPending}=await findGeneralSimilar(marketId,product.id,media.id);
-  similarRows.current=new Map(rows.map(row=>[row.id,row]));
+  const result=crop&&!isFullVisualCrop(crop)&&media.url?await findGeneralPhoto(marketId,await cropSearchPhoto(media.url,crop)):await findGeneralSimilar(marketId,product.id,media.id);
+  const {indexPending}=result,rows=result.products.filter(row=>row.id!==product.id);
+  for(const row of rows)similarRows.current.set(row.id,row);
   return {products:rows.map(row=>asShoppingProduct(row)),indexPending};
  },[marketId,product.id,photos]);
  const fulfillment=useGeneralFulfillmentPreview(marketId,product.id,accountDelivery.selectedId);
@@ -252,13 +255,12 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
  const [products,setProducts]=useState<GeneralProduct[]>([]);
  const [pending,setPending]=useState(true),[more,setMore]=useState(true),[error,setError]=useState(false);
  const offset=useRef(0),running=useRef(false),version=useRef(0);
- const [indexPending,setIndexPending]=useState(false);
  const load=useCallback(()=>{
   if(running.current)return;
   running.current=true;
   const request=version.current;
   setPending(true);setError(false);
-  (visualProductId?findGeneralSimilar(marketId,visualProductId).then(result=>{if(version.current===request)setIndexPending(result.indexPending);return result.products;}):categoryId?readGeneralCategoryProducts(marketId,categoryId,offset.current):discoverGeneralProducts(marketId,{query,offset:offset.current})).then(rows=>{
+  (visualProductId?findGeneralSimilar(marketId,visualProductId).then(result=>result.products):categoryId?readGeneralCategoryProducts(marketId,categoryId,offset.current):discoverGeneralProducts(marketId,{query,offset:offset.current})).then(rows=>{
    if(version.current!==request)return;
    offset.current+=rows.length;
    setProducts(previous=>visualProductId?rows.filter(row=>row.id!==excludeId):[...previous,...rows.filter(row=>row.id!==excludeId&&!previous.some(item=>item.id===row.id))]);
@@ -267,9 +269,9 @@ export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,s
    if(version.current===request){running.current=false;setPending(false);}
   });
  },[marketId,query,excludeId,visualProductId,categoryId,locale]);
- useEffect(()=>{offset.current=0;setProducts([]);setMore(true);setIndexPending(false);load();return()=>{version.current++;running.current=false;};},[load]);
+ useEffect(()=>{offset.current=0;setProducts([]);setMore(true);load();return()=>{version.current++;running.current=false;};},[load]);
  const cards=useMemo(()=>products.map(row=>asShoppingProduct(row)),[products]);
- return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(generalShoppingText(indexPending?'Similar photos · indexing':'Similar photos',locale)):excludeId?generalShoppingText('Related products by text',locale):generalShoppingText('Results for “{query}”',locale,{query}))} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
+ return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(generalShoppingText('Similar photos',locale)):excludeId?generalShoppingText('Related products by text',locale):generalShoppingText('Results for “{query}”',locale,{query}))} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}
   onProduct={id=>{const row=products.find(item=>item.id===id);if(row)onProduct(row);}}
   catalogue={{products:cards,cover,pending,more,error,fixedCategory:!!categoryId,canSave:!!onToggleSave,onMore:()=>{if(active&&(more||error))load();}}}/>;
 }

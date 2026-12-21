@@ -28,7 +28,7 @@ function enqueue(j:Journal,op:HistoryOperation){
  j.pending=j.pending.filter(old=>op.op==='clear'?old.kind!==op.kind:!(old.kind===op.kind&&old.id===op.id&&old.op!=='clear'));
  j.pending.push(op);
 }
-async function sync(owner:string,market:string,j:Journal):Promise<Journal>{
+async function syncWithStatus(owner:string,market:string,j:Journal):Promise<{journal:Journal;synced:boolean}>{
  try{
   let remote:Footprint[]|undefined;
   do{
@@ -39,16 +39,19 @@ async function sync(owner:string,market:string,j:Journal):Promise<Journal>{
    if(j.pending.length===0)j.rows=decodeFootprints(JSON.stringify(remote));
    await persist(owner,market,j);
   }while(j.pending.length);
+  return {journal:j,synced:true};
  }catch{/* Offline operations are durably retained and retried on next history read. */}
- return j;
+ return {journal:j,synced:false};
 }
+const sync=async(owner:string,market:string,j:Journal)=>(await syncWithStatus(owner,market,j)).journal;
 const running=new Set<string>();
 function schedule(owner:string,market:string){
  const k=cloudKey(owner,market);if(running.has(k))return;running.add(k);
  // Do not hold the caller's interaction while waiting for the authenticated RPC.
  setTimeout(()=>{void serialize(async()=>{const j=await read(owner,market);await sync(owner,market,j);}).finally(()=>running.delete(k)).catch(()=>{});},300);
 }
-export function readFootprints(owner:string,market:string){return serialize(async()=>{const j=await read(owner,market);return (await sync(owner,market,j)).rows;});}
+export function readFootprintsWithStatus(owner:string,market:string){return serialize(async()=>{const result=await syncWithStatus(owner,market,await read(owner,market));return {rows:result.journal.rows,synced:result.synced};});}
+export async function readFootprints(owner:string,market:string){return (await readFootprintsWithStatus(owner,market)).rows;}
 export function readChannelFootprints(owner:string,market:string){
  return serialize(async()=>{
   const j=await read(owner,market);

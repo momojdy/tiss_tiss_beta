@@ -17,13 +17,13 @@ import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 type Props={
  dark:boolean;marketId?:string;ownerId?:string;offline:boolean;busy:boolean;photo?:string;
  visual?:GeneralVisualResults;failed:boolean;notice?:string;filters:VisualFilters;onFilters:(value:VisualFilters)=>void;
- initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;
+ initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;onCrop?:()=>void;
  onProduct?:(product:GeneralProduct)=>void;onShop?:(product:GeneralProduct)=>void;exactMatches?:React.ReactNode;
 };
 const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold']];
 
 export function HomeVisualSearchView(props:Props){
- const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,onProduct,onShop,exactMatches}=props;
+ const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,onCrop,onProduct,onShop,exactMatches}=props;
  const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
  const c={bg:dark?MAIN_DARK.background:'#FFF',surface:dark?MAIN_DARK.surface:'#FFF',ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',accent:dark?MAIN_DARK.accent:MAGENTA,soft:dark?MAIN_DARK.pink:PINK_BG,line:dark?MAIN_DARK.line:'#EDE5E9'};
  const matches=useMemo(()=>filterVisualProducts(visual?.products??[],filters),[visual,filters]);
@@ -47,6 +47,7 @@ export function HomeVisualSearchView(props:Props){
     {filters.query?iconButton('close','Clear filters',()=>change({...filters,query:''})):null}
     <Pressable accessibilityRole="button" accessibilityLabel={t('Filter visual matches')} onPress={Keyboard.dismiss} style={s.searchIcon}><Icon name="magnify" color={c.accent} size={24}/></Pressable>
    </View>
+   {photo&&onCrop?iconButton('crop','Crop photo',onCrop,!ready||busy):null}
    {iconButton('close','Close',onClose)}
   </View>
   {!ready?<View style={{paddingHorizontal:12,paddingTop:8}}><Text accessibilityLiveRegion="polite" style={{color:c.muted,fontSize:13}}>{t(offline?'Reconnect to search.':'Choose a shopping country to search.')}</Text></View>:null}
@@ -69,7 +70,6 @@ export function HomeVisualSearchView(props:Props){
     {busy?<ActivityIndicator color={c.accent}/>:null}
     {failed?empty('Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined):null}
     {visual?<>
-     {visual.indexPending?<View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:10}}><Text accessibilityLiveRegion="polite" style={{flex:1,color:c.muted,fontSize:12}}>{t('Some catalogue photos are still being indexed.')}</Text><Pressable accessibilityRole="button" disabled={!ready||busy} onPress={onRetry} style={{padding:8}}><Text style={{color:c.accent}}>{t('Retry')}</Text></Pressable></View>:null}
      {matches.length&&marketId&&ownerId&&onProduct?<GeneralCoverMedia marketId={marketId} ownerId={ownerId}><VisualProductGrid products={matches} marketId={marketId} dark={dark} locale={locale} onProduct={onProduct} onShop={onShop}/></GeneralCoverMedia>:!visual.products.length?empty('No visually similar products found.',ready?onChoose:undefined,'Change photo'):!matches.length?empty('No matches for these filters',()=>change({...DEFAULT_VISUAL_FILTERS}),'Clear filters'):null}
     </>:null}
     {exactMatches?<><Text style={{fontSize:14,fontWeight:'500',color:c.ink,paddingVertical:10}}>{t('Exact listing matches')}</Text>{exactMatches}</>:null}

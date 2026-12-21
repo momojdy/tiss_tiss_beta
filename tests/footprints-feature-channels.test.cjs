@@ -25,18 +25,12 @@ test('only the original selected feature and account/market can return to Channe
   assert.equal(channels.shouldReturnToFootprints(null,'owner-market',feature),false);
  }
 });
-test('App root exits, existing Home launch callbacks, registry and native history tiles are wired for every available feature',()=>{
+test('Channels are removed from visible Footprints, but separate Home actions and legacy records remain compatible',()=>{
  const app=fs.readFileSync(path.join(root,'App.tsx'),'utf8'),home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),screen=fs.readFileSync(path.join(root,'src/screens/Main/home/GeneralFootprints.tsx'),'utf8'),host=fs.readFileSync(path.join(root,'src/screens/Main/home/GeneralShopping.tsx'),'utf8');
- for(const f of features){
-  assert.ok(app.includes("returnFromFootprintsFeature('"+f+"'"),f+' exit');
-  assert.ok(app.includes("setBuyerScreen('"+f+"')"),f+' entry');
- }
- assert.match(app,/rememberChannelFootprint\(shoppingOwner\.userId,shopping\.market\.marketId,featureFootprintId\(buyerScreen\)\)/);
- assert.match(home,/onFootprintsFeatureLaunch\?\.\(feature\);recordDirectoryLaunch\(feature\);open\(\)/);
- assert.match(home,/openGeneral\(\{kind:'footprints',initialTab:'channels'\}\)/);
- assert.match(host,/initialTab=\{route\.initialTab\}/);
- assert.match(screen,/useHomeDirectoryRegistry\(ownerId/);assert.match(screen,/directorySections\(channelRegistry\.registry/);
- assert.match(screen,/useHomeFeatureEntry\(ownerId/);assert.match(screen,/useGoodiesShortcut\(ownerId/);
- assert.match(screen,/allowedFeatures\.has\(feature\)/);assert.match(screen,/<HomeCategoryIcon item=\{brand\}/);
- assert.match(screen,/height:100/);assert.match(screen,/i\+=5/);
+ for(const f of features)assert.ok(app.includes("setBuyerScreen('"+f+"')"),f+' entry');
+ assert.match(screen,/VISIBLE_KINDS:readonly FootprintKind\[\]=\['products','shops','live','articles','videos'\]/);
+ assert.doesNotMatch(screen,/footprints-channel-|readChannelFootprints|useHomeDirectoryRegistry/);
+ assert.doesNotMatch(host,/<GeneralFootprints initialTab=/);
+ assert.doesNotMatch(home,/openGeneral\(\{kind:'footprints',initialTab:'channels'\}\)/);
+ assert.match(screen,/height:100/);
 });

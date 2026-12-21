@@ -1,0 +1,575 @@
+{
+  "scope": "Owner-authorized Me icons, Footprints Channels removal and visual crop search",
+  "files": {
+    "src/lib/searchFootprint.ts": {
+      "before": "8abe6d943a53aafa4ae2b8d63dca7c23f9333a54",
+      "after": "4883c34781bd61ca76a3e056037fae01ae187dbd",
+      "reverseEdits": [
+        [
+          2276,
+          111,
+          "async function sync(owner:string,market:string,j:Journal):Promise<Journal>{\n"
+        ],
+        [
+          2779,
+          34,
+          ""
+        ],
+        [
+          2902,
+          34,
+          " return j;\n"
+        ],
+        [
+          2938,
+          104,
+          ""
+        ],
+        [
+          3437,
+          355,
+          "export function readFootprints(owner:string,market:string){return serialize(async()=>{const j=await read(owner,market);return (await sync(owner,market,j)).rows;});}\n"
+        ]
+      ]
+    },
+    "src/lib/generalShoppingCopy.ts": {
+      "before": "f73c2842d7b040907df190c9bfcbfbcaf62cec39",
+      "after": "643ded2ba55495c440c049923653ec670e5af883",
+      "reverseEdits": [
+        [
+          34042,
+          636,
+          "  \"Go back\": [\"Retour\", \"Tounen\", \"Volver\", \"返回\"]\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "f6191ec7557040e8718e11990cc43e5eac751bb7",
+      "after": "5c243f3dba5ec4d1d37dbc9feaf8352a85af6b00",
+      "reverseEdits": [
+        [
+          17893,
+          113,
+          "    if(!offline&&addressBookOwner&&marketId){setMeFootprintScope(searchScope);openGeneral({kind:'footprints',initialTab:'channels'});}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "01293ae91128654258ed377406cc4c0edd8bad35",
+      "after": "79dead87b6acfd2d16c1ac63a6031e872a49f1c4",
+      "reverseEdits": [
+        [
+          0,
+          189,
+          ""
+        ],
+        [
+          1668,
+          234,
+          "export type PhotoSearchResume={photo:string;visual?:GeneralVisualResults;found?:{page:HomeSearchPage;deadline:number};filters:VisualFilters;offset:number;sourceAsset?:ImagePicker.ImagePickerAsset;sourceJpeg?:string};\n"
+        ],
+        [
+          3630,
+          236,
+          ""
+        ],
+        [
+          6611,
+          165,
+          "    setPhoto(uri);setSourceAsset(asset);setSourceJpeg(undefined);\n"
+        ],
+        [
+          10198,
+          748,
+          "  const retry=()=>void run(async()=>{\n"
+        ],
+        [
+          11245,
+          229,
+          "  });\n  const resume=():PhotoSearchResume|undefined=>photo?{photo,visual,found:found&&performance.now()<found.deadline?found:undefined,filters,offset:offset.current,sourceAsset,sourceJpeg}:undefined;\n"
+        ],
+        [
+          12446,
+          119,
+          "    onTake={()=>setCameraOpen(true)} onChoose={()=>setCameraOpen(true)} onRetry={retry}\n"
+        ],
+        [
+          12763,
+          1738,
+          "  if(mode==='photo'){const content=cameraOpen?cameraBody:photoBody;return embedded?content:<Modal visible animationType=\"slide\" onRequestClose={onClose}>{content}</Modal>;}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralProductPresentation.tsx": {
+      "before": "8016bc725344b560b6acd8710749f245139dcfd0",
+      "after": "940321e3e2451f65398485800c2899cf2252e6aa",
+      "reverseEdits": [
+        [
+          0,
+          136,
+          ""
+        ],
+        [
+          1083,
+          176,
+          "import {findGeneralSimilar,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          12478,
+          138,
+          " const loadSimilar=useCallback(async(photoIndex:number)=>{\n  const media=photos?.[photoIndex];\n"
+        ],
+        [
+          12678,
+          329,
+          "  const {products:rows,indexPending}=await findGeneralSimilar(marketId,product.id,media.id);\n  similarRows.current=new Map(rows.map(row=>[row.id,row]));\n"
+        ],
+        [
+          24112,
+          0,
+          " const [indexPending,setIndexPending]=useState(false);\n"
+        ],
+        [
+          24264,
+          247,
+          "  (visualProductId?findGeneralSimilar(marketId,visualProductId).then(result=>{if(version.current===request)setIndexPending(result.indexPending);return result.products;}):categoryId?readGeneralCategoryProducts(marketId,categoryId,offset.current):discoverGeneralProducts(marketId,{query,offset:offset.current})).then(rows=>{\n"
+        ],
+        [
+          25029,
+          134,
+          " useEffect(()=>{offset.current=0;setProducts([]);setMore(true);setIndexPending(false);load();return()=>{version.current++;running.current=false;};},[load]);\n"
+        ],
+        [
+          25243,
+          392,
+          " return <PreviewCatalogScreen title={categoryTitle??(visualProductId?(generalShoppingText(indexPending?'Similar photos · indexing':'Similar photos',locale)):excludeId?generalShoppingText('Related products by text',locale):generalShoppingText('Results for “{query}”',locale,{query}))} query={query} favorites={saved} onBack={onBack} onToggleFavorite={id=>{const row=products.find(item=>item.id===id);if(row)onToggleSave?.(row);}}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralFootprints.tsx": {
+      "before": "71c04807dfd100692a86f5fe355338a36b1edc51",
+      "after": "72e32b583f4f4cb99f71a22ee720d59e25e7dba3",
+      "reverseEdits": [
+        [
+          523,
+          75,
+          "import React,{useCallback,useEffect,useMemo,useRef,useLayoutEffect,useState} from 'react';\n"
+        ],
+        [
+          885,
+          110,
+          "import {readFootprints,readChannelFootprints,removeFootprints,rememberLiveFootprint} from '../../../lib/searchFootprint';\n"
+        ],
+        [
+          1064,
+          108,
+          "import {FOOTPRINT_KINDS,footprintDay,groupFootprints,type Footprint,type FootprintKind} from '../../../lib/footprintModel';\n"
+        ],
+        [
+          1730,
+          74,
+          "import {featureLabel,directorySections,directoryCopy} from '../../../lib/homeDirectoryModel';\nimport {footprintFeature,type FootprintFeature} from '../../../lib/footprintChannelModel';\nimport {useHomeDirectoryRegistry} from '../../../lib/useHomeDirectoryRegistry';\nimport {useHomeFeatureEntry} from '../../../lib/useHomeFeatureEntry';\nimport {useGoodiesShortcut} from '../../../lib/useGoodiesShortcut';\nimport {shortcutByLabel} from '../../../lib/homeFeatureShortcuts';\nimport {HomeCategoryIcon} from '../../../lib/HomeCategoryIcon';\nimport {CATEGORY_BRANDS} from '../../../lib/homeCarouselContract';\nimport {homeCategorySlug} from '../../../lib/wantissHomeContent';\nimport {useHome} from './HomeContentContext';\n"
+        ],
+        [
+          1881,
+          0,
+          "type Channel='categories'|'favShops'|'saved';\n"
+        ],
+        [
+          1950,
+          49,
+          "type Row={key:string;day?:string;heading?:boolean;items:Entry[]};\n"
+        ],
+        [
+          2148,
+          696,
+          "type Props={initialTab?:'channels';featureChannels?:FootprintFeatureChannels;ownerId:string;marketId:string;dark:boolean;active:boolean;onBack:()=>void;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;onChannel:(channel:Channel)=>void;onSimilar:(product:GeneralProduct)=>void;onSave?: (ids:readonly string[])=>Promise<unknown>;onQuickAction:(action:GeneralQuickAction)=>void};\nconst channelNames:Record<Channel,string>={categories:'Categories',favShops:'Followed shops',saved:'Saved products'};\nconst tabNames={en:['Products','Shops','Channels','Live','Articles','Videos'],fr:['Produits','Boutiques','Rubriques','Direct','Articles','Vidéos'],ht:['Pwodwi','Boutik','Seksyon','An dirèk','Atik','Videyo'],es:['Productos','Tiendas','Secciones','En vivo','Artículos','Videos'],'zh-Hans':['商品','店铺','频道','直播','图文','视频']};\n"
+        ],
+        [
+          3036,
+          0,
+          "const isChannel=(id:string):id is Channel=>Object.prototype.hasOwnProperty.call(channelNames,id);\n"
+        ],
+        [
+          3117,
+          147,
+          "type FootIconName='back'|'search'|'more'|'down'|'up'|'previous'|'next'|'close'|'similar'|'history'|'image'|'shop'|'grid'|'saved'|'play';\n"
+        ],
+        [
+          4791,
+          108,
+          ""
+        ],
+        [
+          5095,
+          0,
+          "function FeatureChannelIcon({feature,dark}:{feature:FootprintFeature;dark:boolean}){\n const {images}=useHome(),name=featureLabel(feature),brand=CATEGORY_BRANDS.find(item=>item.label===name),slug=homeCategorySlug(name);\n return <View style={{width:36,height:36,alignItems:'center',justifyContent:'center'}}>{brand?<View style={{width:52,height:52,transform:[{scale:36/52}]}}><HomeCategoryIcon item={brand} override={images['cat_'+slug+'_asset_key']} darkOverride={images['cat_'+slug+'_dark_asset_key']} dark={dark}/></View>:null}</View>;\n}\nconst channelIcons:Record<Channel,FootIconName>={categories:'grid',favShops:'shop',saved:'saved'};\n"
+        ],
+        [
+          5866,
+          100,
+          " const {ownerId,marketId,dark,active,onBack,onProduct,onShop,onChannel,onSimilar,onSave,onQuickAction}=props;\n"
+        ],
+        [
+          6071,
+          196,
+          " const tabPreference=useContinuityValue<FootprintKind>(props.initialTab?undefined:continuityKey(ownerId,marketId,'footprints-tab'),props.initialTab??'products',(value):value is FootprintKind=>FOOTPRINT_KINDS.includes(value as FootprintKind));\n"
+        ],
+        [
+          7658,
+          0,
+          " const featureChannels=props.featureChannels;\n const channelActive=active&&kind==='channels'&&!!featureChannels;\n const channelScope=channelActive?featureChannels?.scope:undefined;\n const channelRegistry=useHomeDirectoryRegistry(ownerId,channelScope??'',channelActive,featureChannels?.offline??false);\n const allowedFeatures=new Set(directorySections(channelRegistry.registry,featureChannels?.available??[]).flatMap(group=>group.features));\n const pendingFeature=useRef<FootprintFeature|null>(null);\n useLayoutEffect(()=>()=>{pendingFeature.current=null;},[channelScope,featureChannels?.offline]);\n const featureGate=useHomeFeatureEntry(ownerId,channelScope,featureChannels?.offline??false,false,()=>{pendingFeature.current=null;Alert.alert(ft('Channels'),ft('This channel is unavailable. Please try again.'));});\n const goodiesGate=useGoodiesShortcut(ownerId,channelScope,featureChannels?.offline??false,featureChannels?()=>{if(pendingFeature.current==='goodies')featureChannels.onLaunch('goodies');}:undefined);\n useEffect(()=>{\n  if(channelActive&&(goodiesGate.state==='restricted'||goodiesGate.state==='error')){\n   pendingFeature.current=null;Alert.alert('Goodies',goodiesGate.state==='restricted'?ft('Goodies is not available for this account.'):ft('Could not open Goodies. Please try again.'));\n   goodiesGate.close();\n  }\n },[channelActive,goodiesGate.state,ft]);\n const featureLaunching=!!featureGate.entry||goodiesGate.state==='loading';\n"
+        ],
+        [
+          8151,
+          174,
+          " useEffect(()=>{setEntries({});setHistory([]);setSelected([]);setDay(undefined);setShopMeta(undefined);},[ownerId,marketId]);\n"
+        ],
+        [
+          8645,
+          127,
+          "   const records=await (kind==='channels'?readChannelFootprints(ownerId,marketId):readFootprints(ownerId,marketId)),filtered=records.filter(row=>row.kind===kind);\n"
+        ],
+        [
+          8793,
+          30,
+          ""
+        ],
+        [
+          9895,
+          158,
+          "     if(alive){setHistory(records);setEntries(previous=>({...previous,[kind]:rows}));if(failed)setError(true);}\n"
+        ],
+        [
+          10084,
+          0,
+          "   }else if(kind==='channels'){\n    found=filtered.flatMap(entry=>{\n     const feature=footprintFeature(entry.id);\n     return isChannel(entry.id)?[{entry,products:[],label:ft(channelNames[entry.id])}]:feature?[{entry,products:[],label:featureLabel(feature)}]:[];\n    });\n"
+        ],
+        [
+          10760,
+          207,
+          "   if(alive){setHistory(records);setEntries(previous=>({...previous,[kind]:found}));setSelected(previous=>previous.filter(id=>found.some(x=>x.entry.id===id)));}\n"
+        ],
+        [
+          11719,
+          223,
+          " const switchTab=(next:FootprintKind)=>{if(busy||next===kind)return;if(kind==='channels'){pendingFeature.current=null;featureGate.close();goodiesGate.close();}setKind(next);setSelected([]);setManaging(false);setQuery('');setSearching(false);setCalendar(false);setDay(undefined);setError(false);setLoading(true);};\n"
+        ],
+        [
+          12078,
+          293,
+          " const eligibleKey=[...allowedFeatures].sort().join(',');\n const visible=useMemo(()=>(entries[kind]??[]).filter(row=>(kind!=='channels'||isChannel(row.entry.id)||eligibleKey.split(',').includes(footprintFeature(row.entry.id)??''))&&(!day||footprintDay(row.entry.viewedAt)===day)&&(!query.trim()||(row.label+' '+row.products.map(p=>p.merchant_name+' '+p.category).join(' ')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[entries,kind,day,query,eligibleKey]);\n"
+        ],
+        [
+          12422,
+          0,
+          "  if(kind==='channels'){\n   if(visible.length)result.push({key:'channel-heading',heading:true,items:[]});\n   for(let i=0;i<visible.length;i+=5){const items=visible.slice(i,i+5);result.push({key:'channels:'+items.map(x=>x.entry.id).join(':'),items});}\n   return result;\n  }\n"
+        ],
+        [
+          14107,
+          0,
+          "  else if(item.entry.kind==='channels'&&isChannel(item.entry.id))onChannel(item.entry.id);\n  else if(item.entry.kind==='channels'){\n   const feature=footprintFeature(item.entry.id);\n   if(!feature||!featureChannels||!allowedFeatures.has(feature)||featureLaunching||pendingFeature.current)return;\n   if(feature==='goodies'){pendingFeature.current=feature;void goodiesGate.press();return;}\n   const entry=shortcutByLabel(featureLabel(feature));\n   if(entry&&entry.feature===feature){pendingFeature.current=feature;void featureGate.press(entry,()=>{if(pendingFeature.current===feature)featureChannels.onLaunch(feature);});}\n  }\n"
+        ],
+        [
+          14235,
+          320,
+          "  else if(item.entry.kind==='videos'){setBusy(true);void openVideoFootprint(item.entry.id.slice(7)).then(setPlaying).catch(()=>Alert.alert(ft('Video unavailable'),ft('The video may have been removed or its visibility changed.'))).finally(()=>setBusy(false));}\n"
+        ],
+        [
+          16536,
+          0,
+          "  if(item.heading)return <Text style={{...ts,fontSize:13,paddingHorizontal:16,paddingTop:12,paddingBottom:8}}>{ft('Recently visited')}</Text>;\n"
+        ],
+        [
+          18002,
+          411,
+          "      <Pressable accessibilityRole=\"button\" accessibilityLabel={ft('Find similar {value}',product.title)} disabled={busy||loading} onPress={()=>onSimilar(product)} hitSlop={5} style={{position:'absolute',right:5,bottom:5,width:26,height:26,borderRadius:6,backgroundColor:'rgba(40,30,37,0.48)',alignItems:'center',justifyContent:'center'}}><FootIcon name=\"similar\" size={19} color=\"#fff\"/></Pressable>\n"
+        ],
+        [
+          21992,
+          0,
+          "  if(kind==='channels')return <View style={{flexDirection:'row',paddingHorizontal:9,paddingVertical:8,gap:3}}>{item.items.map(row=><Pressable key={row.entry.id} testID={'footprints-channel-'+row.entry.id} accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked:selection.has(row.entry.id)}:{disabled:featureLaunching}} disabled={featureLaunching} onPress={()=>open(row)} style={{flex:1,minWidth:0,alignItems:'center',gap:6,minHeight:65}}>\n   {footprintFeature(row.entry.id)&&!managing?<FeatureChannelIcon feature={footprintFeature(row.entry.id)!} dark={dark}/>:<View style={{width:36,height:36,borderRadius:18,backgroundColor:soft,alignItems:'center',justifyContent:'center'}}>{managing?tick(selection.has(row.entry.id)):<FootIcon name={isChannel(row.entry.id)?channelIcons[row.entry.id]:'grid'} color={accent} size={20}/>}</View>}\n   <Text numberOfLines={2} style={{...ts,fontSize:11,textAlign:'center',color:muted}}>{row.label}</Text>\n  </Pressable>)}{Array.from({length:5-item.items.length},(_,i)=><View key={'channel-space'+i} style={{flex:1}}/>)}</View>;\n"
+        ],
+        [
+          22055,
+          545,
+          "  return <Pressable accessibilityRole={managing?'checkbox':'button'} accessibilityState={managing?{checked}:undefined} onPress={()=>open(row)} style={{paddingHorizontal:16,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:10,minHeight:45,borderBottomWidth:.5,borderColor:line}}>{managing?tick(checked):<FootIcon name=\"play\" color={accent} size={19}/>}<Text style={{...ts,flex:1,fontSize:13}} numberOfLines={2}>{row.label}</Text>{!managing&&<FootIcon name=\"next\" color={muted} size={16}/>}</Pressable>;\n"
+        ],
+        [
+          22684,
+          123,
+          " const hasDateFilter=kind==='products'||kind==='shops',total=history.length;\n"
+        ],
+        [
+          22918,
+          497,
+          " const tabs=FOOTPRINT_KINDS.map((tab,i)=><Pressable key={tab} testID={'footprints-tab-'+tab} accessibilityRole=\"tab\" accessibilityState={{selected:kind===tab}} onPress={()=>switchTab(tab)} style={{flex:1,minHeight:38,minWidth:fontScale>1.15?66:0,alignItems:'center',justifyContent:'center',paddingHorizontal:2}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.78} style={{...ts,fontSize:14,color:kind===tab?accent:muted}}>{tabNames[locale]?.[i]??tabNames.en[i]}</Text></Pressable>);\n"
+        ],
+        [
+          23541,
+          887,
+          " const skeleton=<View accessibilityLabel={ft('Loading footprints')} style={{paddingTop:10,paddingHorizontal:9,gap:13}}>{Array.from({length:kind==='products'?3:kind==='shops'?3:2},(_,i)=><View key={i} style={{gap:5}}>{kind==='shops'&&<View style={{flexDirection:'row',alignItems:'center',gap:9}}><View style={{width:44,height:44,borderRadius:22,backgroundColor:neutral}}/><View style={{width:105,height:13,borderRadius:3,backgroundColor:neutral}}/></View>}<View style={{flexDirection:'row',gap:7,paddingLeft:kind==='shops'?55:0}}>{Array.from({length:kind==='products'||kind==='shops'?3:kind==='channels'?5:2},(_,j)=><View key={j} style={{flex:1,gap:5}}><View style={{aspectRatio:kind==='live'||kind==='articles'||kind==='videos'?0.75:1,backgroundColor:neutral,borderRadius:6}}/>{kind==='products'&&<View style={{width:44,height:10,borderRadius:3,backgroundColor:neutral}}/>}</View>)}</View></View>)}</View>;\n"
+        ],
+        [
+          24783,
+          68,
+          "    {icon('back',ft('Back'),()=>{if(!closeLayer()){pendingFeature.current=null;featureGate.close();goodiesGate.close();onBack();}},19)}\n"
+        ],
+        [
+          27598,
+          0,
+          "  {channelActive&&channelRegistry.status==='loading'&&<ActivityIndicator accessibilityLabel={ft('Loading channels')} color={accent} size=\"small\" style={{paddingVertical:5}}/>}\n  {channelActive&&channelRegistry.status==='error'&&<View style={{paddingHorizontal:16,paddingVertical:6,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text style={{...label,flex:1,color:muted}}>{directoryCopy(locale).unavailable}</Text><Pressable accessibilityRole=\"button\" onPress={channelRegistry.retry}><Text style={{...label,color:accent}}>{directoryCopy(locale).retry}</Text></Pressable></View>}\n  {channelActive&&featureLaunching&&<ActivityIndicator accessibilityLabel={ft('Opening channel')} color={accent} size=\"small\" style={{paddingVertical:5}}/>}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeVisualSearchView.tsx": {
+      "before": "e37e86a57de0ed86c42524c79f62f809ffae5457",
+      "after": "fc117130c459533210650dfaf2c2c2990a1cdfae",
+      "reverseEdits": [
+        [
+          1411,
+          140,
+          " initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;\n"
+        ],
+        [
+          1810,
+          174,
+          " const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,onProduct,onShop,exactMatches}=props;\n"
+        ],
+        [
+          4939,
+          76,
+          ""
+        ],
+        [
+          8170,
+          0,
+          "     {visual.indexPending?<View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:10}}><Text accessibilityLiveRegion=\"polite\" style={{flex:1,color:c.muted,fontSize:12}}>{t('Some catalogue photos are still being indexed.')}</Text><Pressable accessibilityRole=\"button\" disabled={!ready||busy} onPress={onRetry} style={{padding:8}}><Text style={{color:c.accent}}>{t('Retry')}</Text></Pressable></View>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopping.tsx": {
+      "before": "5e89c032c3752e352457ac63f3311a018aefafb7",
+      "after": "48f4f5f10f70b221e27921e5daab9f1dd5fdfd67",
+      "reverseEdits": [
+        [
+          52088,
+          796,
+          "     route.kind==='footprints'?<GeneralFootprints initialTab={route.initialTab} featureChannels={featureChannels} ownerId={ownerId} marketId={marketId} dark={dark} active={visible} onBack={close} onProduct={openDetails} onShop={product=>toShop(product,'catalog')} onChannel={kind=>push({kind})} onSimilar={product=>push({kind:'results',query:product.category,excludeId:product.id,visualProductId:product.id})} onSave={preferences.ready?preferences.save:undefined} onQuickAction={action=>{if(footprintsHost&&action!=='home'&&action!=='orders'&&action!=='saved')onExit?.();generalQuickAction(action);}}/>:route.kind==='categoryResults'?<GeneralSearchCatalogue query=\"\" categoryId={route.categoryId} categoryTitle={route.title} marketId={marketId} active={visible} onBack={close} onProduct={openDetails} saved={preferences.saved} onToggleSave={preferences.ready?toggleListingSave:undefined}/>:\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
+      "before": "cac6ae1b847d5c1a9e538e58c84db774950acaf8",
+      "after": "cbf210ab2d06e3dbd0f7833d0554afe227f9cf19",
+      "reverseEdits": [
+        [
+          0,
+          537,
+          "import React, {useEffect, useMemo, useState} from 'react';\nimport {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageStyle, type StyleProp} from 'react-native';\n"
+        ],
+        [
+          971,
+          107,
+          "  load: (photoIndex:number) => Promise<{products:PreviewProduct[];indexPending:boolean}>;\n"
+        ],
+        [
+          1824,
+          1418,
+          ""
+        ],
+        [
+          3532,
+          97,
+          ""
+        ],
+        [
+          3804,
+          0,
+          "  const [indexPending,setIndexPending]=useState(false);\n"
+        ],
+        [
+          3895,
+          203,
+          "    setPending(true);setFailed(false);setLive([]);setIndexPending(false);\n    load(selectedPhoto).then(result=>{if(current){setLive(result.products);setIndexPending(result.indexPending);}}).catch(()=>{if(current)setFailed(true);})\n"
+        ],
+        [
+          4183,
+          57,
+          "  },[load,attempt,selectedPhoto]);\n"
+        ],
+        [
+          4579,
+          0,
+          "    // Gallery scans use the known local item identity, NOT the image pixels.\n"
+        ],
+        [
+          4927,
+          124,
+          ""
+        ],
+        [
+          5644,
+          825,
+          "  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live]);\n  return <View testID={gallery ? \"preview-gallery-similar-sheet\" : \"preview-screenshot-search-sheet\"} style={s.backdrop} accessibilityViewIsModal onAccessibilityEscape={onClose}>\n"
+        ],
+        [
+          6658,
+          226,
+          ""
+        ],
+        [
+          6998,
+          891,
+          "      style={[s.sheet, gallery && s.gallerySheet, {height: gallery ? Math.min(height * 0.92, height - insets.top - 10) : Math.min(height * 0.64, 650), paddingBottom: Math.max(insets.bottom, 12)}]}>\n      <View style={s.handle}/>\n"
+        ],
+        [
+          8351,
+          45,
+          "              onPress={() => setSelectedPhoto(i)}\n"
+        ],
+        [
+          8949,
+          58,
+          "          <Text style={s.searchText}>Search</Text>\n"
+        ],
+        [
+          9363,
+          0,
+          "          <PreviewImage source={product.images[selectedPhoto] || product.images[0]} contentFit=\"cover\" style={s.gallerySourcePhoto}/>\n"
+        ],
+        [
+          9408,
+          173,
+          "            <Text numberOfLines={2} style={s.gallerySourceTitle}>{product.title}</Text>\n            <Text style={s.gallerySourcePrice}>{formatShoppingPrice(product)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>\n            {onShop ? <Pressable accessibilityRole=\"button\" accessibilityLabel={`Visit ${product.sellerName}`} onPress={() => onShop(product.sellerId)} style={s.galleryShop}>\n              <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name=\"chevron-right\" size={14} color=\"#473D49\"/>\n            </Pressable> : <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text>}\n"
+        ],
+        [
+          9599,
+          325,
+          ""
+        ],
+        [
+          9940,
+          534,
+          ""
+        ],
+        [
+          10492,
+          0,
+          "      {catalogue?<Text style={s.gallerySourceNote}>{indexPending?'Visually similar photos · catalogue indexing in progress':'Visually similar product photos'}</Text>:null}\n"
+        ],
+        [
+          10602,
+          134,
+          "          accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}\n"
+        ],
+        [
+          10797,
+          102,
+          "          <Text style={[s.tabText, tab === 'similar' && s.tabTextActive]}>Similar items</Text>\n"
+        ],
+        [
+          11002,
+          134,
+          "          accessibilityState={{selected: tab === 'sellers'}} onPress={() => setTab('sellers')}\n"
+        ],
+        [
+          11197,
+          102,
+          "          <Text style={[s.tabText, tab === 'sellers' && s.tabTextActive]}>Other sellers</Text>\n"
+        ],
+        [
+          11380,
+          659,
+          "        <Pressable testID=\"preview-gallery-sort-match\" accessibilityRole=\"button\" accessibilityState={{selected: sort === 'match'}} onPress={() => setSort('match')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'match' && s.tabTextActive]}>Best match</Text></Pressable>\n        {!catalogue?<Pressable testID=\"preview-gallery-sort-popular\" accessibilityRole=\"button\" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>:null}\n"
+        ],
+        [
+          12624,
+          122,
+          "          <Text style={[s.tabText, (sort === 'priceLow' || sort === 'priceHigh') && s.tabTextActive]}>Price</Text>\n"
+        ],
+        [
+          13220,
+          1164,
+          "      <ScrollView testID={gallery ? \"preview-gallery-similar-results\" : \"preview-screenshot-results\"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}\n        nestedScrollEnabled showsVerticalScrollIndicator={false}>\n"
+        ],
+        [
+          14491,
+          365,
+          "        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole=\"button\" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}\n        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{indexPending?'No matching photos indexed yet. Try again later.':'No matching products.'}</Text> : null}\n"
+        ],
+        [
+          15702,
+          14,
+          ""
+        ],
+        [
+          16203,
+          171,
+          "  gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 5},\n"
+        ],
+        [
+          16931,
+          0,
+          "  gallerySourceNote: {fontSize: 10, lineHeight: 14, color: '#766577', paddingHorizontal: 14, marginBottom: 9},\n"
+        ],
+        [
+          17378,
+          461,
+          ""
+        ],
+        [
+          19377,
+          98,
+          "  title: {fontSize: 11, lineHeight: 15, fontWeight: '500', color: '#362C37', marginHorizontal: 7,\n"
+        ],
+        [
+          19509,
+          176,
+          "  seller: {fontSize: 9, color: '#8B798B', marginHorizontal: 7, marginTop: 3},\n  price: {fontSize: 14, color: '#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},\n"
+        ]
+      ]
+    },
+    "src/components/me/MeActionIcon.tsx": {
+      "before": "1cb78853b6d457ce62f08432b888378c6062dcc1",
+      "after": "e10e99e8040acbde57b18977b358ef1dd252731a",
+      "reverseEdits": [
+        [
+          88,
+          69,
+          " * The original star, wallet, cube, chatbubble-ellipses and refresh-circle\n"
+        ],
+        [
+          1629,
+          35,
+          "export const ME_ACTION_STROKE=1.45;\n"
+        ],
+        [
+          2029,
+          241,
+          "  return <Svg width={size} height={size} viewBox=\"0 0 24 24\" fill=\"none\" stroke={color} strokeWidth={name==='footprints'?.8:ME_ACTION_STROKE} strokeLinecap=\"round\" strokeLinejoin=\"round\" accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\">\n"
+        ],
+        [
+          2810,
+          127,
+          "      <G scale={IONICON_SCALE} strokeWidth={IONICON_STROKE}><Path d=\"M480,208H308L256,48,204,208H32l140,96L118,464,256,364,394,464,340,304Z\"/></G>\n"
+        ],
+        [
+          3116,
+          73,
+          "      <Path d=\"M11.8 8.3c-2.6.4-4.6 2.3-4.6 5.1 0 1.7 1.1 2.7 1.2 4.2.1 2.3 1.2 4.1 3.4 4.1 2.1 0 3.5-1.7 3.4-3.6-.1-1.6-.9-2.6-.3-4.3.7-2.5-.5-5.9-3.1-5.5Z\"/>\n      <Circle cx={8.2} cy={4.4} r={1.8}/><Circle cx={12.1} cy={3.6} r={1.25}/><Circle cx={15.1} cy={4.7} r={1.05}/><Circle cx={17.1} cy={6.7} r={.85}/><Circle cx={17.7} cy={9.1} r={.7}/>\n"
+        ],
+        [
+          3550,
+          70,
+          "        <Circle cx={368} cy={288} r={26} fill={color} stroke=\"none\"/>\n"
+        ],
+        [
+          4918,
+          192,
+          "        <Circle cx={160} cy={256} r={26} fill={color} stroke=\"none\"/><Circle cx={256} cy={256} r={26} fill={color} stroke=\"none\"/><Circle cx={352} cy={256} r={26} fill={color} stroke=\"none\"/>\n"
+        ]
+      ]
+    }
+  }
+}

@@ -183,7 +183,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   useLayoutEffect(()=>{if(!showingMe||offline||meFootprintScope!==searchScope)setMeFootprintScope(undefined);},[showingMe,offline,searchScope,meFootprintScope]);
   useLayoutEffect(()=>{
     if(!resumeFootprints||!showingMe)return;
-    if(!offline&&addressBookOwner&&marketId){setMeFootprintScope(searchScope);openGeneral({kind:'footprints',initialTab:'channels'});}
+    if(!offline&&addressBookOwner&&marketId){setMeFootprintScope(searchScope);openGeneral({kind:'footprints'});}
     else Alert.alert('Footprints','Connect to the internet and choose a shopping country to continue.');
     onFootprintsResumed?.();
   },[resumeFootprints,showingMe,offline,addressBookOwner,marketId,searchScope]);

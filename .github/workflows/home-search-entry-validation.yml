@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Check search actions, typography and ranking visibility
-        run: node --test tests/home-search-entry.test.cjs tests/home-search-entry-appearance.test.cjs tests/home-search-input.test.cjs
+        run: node --test tests/home-search-entry.test.cjs tests/home-search-entry-appearance.test.cjs tests/home-search-input.test.cjs tests/visual-crop-workspace.test.cjs
       - name: Export the isolated actual search screen
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co

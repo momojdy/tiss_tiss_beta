@@ -1,7 +1,7 @@
 // Disposable actual-screen test host. All RPC responses are in-memory fixtures.
 // No production requests or database records are created by the browser test.
-import React,{useState} from 'react';
-import {Alert,Text,View} from 'react-native';
+import React,{useCallback,useState} from 'react';
+import {Alert,Image,Text,View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {registerRootComponent} from 'expo';
 import {Asset} from 'expo-asset';
@@ -10,6 +10,11 @@ import {HomeSearchEntry} from './src/screens/Main/home/HomeSearchEntry';
 import {HomeSearchResults} from './src/screens/Main/home/HomeSearchResults';
 import {HomePhotoCamera} from './src/screens/Main/home/HomePhotoCamera';
 import {HomeVisualSearchView} from './src/screens/Main/home/HomeVisualSearchView';
+import {PreviewScreenshotSearchSheet} from './src/screens/Main/home/discovery/PreviewScreenshotSearchSheet';
+import {PREVIEW_PRODUCTS} from './src/screens/Main/home/discovery/previewCatalog';
+import type {VisualCrop} from './src/lib/visualCrop';
+import MeQuickLinksRow from './src/components/me/MeQuickLinksRow';
+import MeOrdersCard from './src/components/me/MeOrdersCard';
 import {DEFAULT_VISUAL_FILTERS} from './src/lib/homeVisualSearchModel';
 import type {GeneralProduct} from './src/lib/generalCommerce';
 const ids=Array.from({length:24},(_,i)=>'fixture-product-'+(i+1));
@@ -72,5 +77,13 @@ function VisualFixture({stage}:{stage:string}){
   <Text style={{position:'absolute',top:0,left:0,fontSize:1,opacity:.01}} testID="fixture-visual-action">{action}</Text>
  </View>;
 }
+function SimilarFixture(){
+ const [action,setAction]=useState(''),[closed,setClosed]=useState(false);
+ const photos=photosByProduct.map(image=>({uri:image.uri,width:image.width??800,height:image.height??800}));
+ const source={...PREVIEW_PRODUCTS[0],id:'fixture-source',title:'Cotton graphic shirt',sellerName:'Studio',sellerId:'fixture-source-shop',price:18.17,images:photos};
+ const matches=products.filter(p=>p.category==='Fashion').map((p,i)=>({...source,id:p.id,title:p.title,sellerId:p.business_id,sellerName:p.merchant_name,price:p.price_minor/100,soldLabel:'',images:[photos[1]]}));
+ const load=useCallback(async(index:number,crop?:VisualCrop)=>{setAction(JSON.stringify({index,crop}));return {products:matches,indexPending:false};},[]);
+ return <View style={{flex:1,backgroundColor:'#151016'}}>{!closed?<PreviewScreenshotSearchSheet origin="gallery" product={source} initialPhotoIndex={1} onClose={()=>setClosed(true)} onProduct={id=>setAction(id)} catalogue={{load,cover:(id,style)=><Image source={photos[1]} style={style}/>,onProduct:id=>setAction(id)}}/>:null}<Text testID="fixture-crop-action" style={{position:'absolute',top:0,left:0,opacity:.01,fontSize:1}}>{action}</Text></View>;
+}
 const stage=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('visual'):null;
-registerRootComponent(()=> <SafeAreaProvider>{stage?<VisualFixture stage={stage}/>:<Fixture/>}</SafeAreaProvider>);
+registerRootComponent(()=> <SafeAreaProvider>{stage==='similar'?<SimilarFixture/>:stage==='me-icons'?<View style={{flex:1,backgroundColor:'#FBE8EF',paddingTop:90}} testID="me-icons-fixture"><MeQuickLinksRow/><MeOrdersCard/></View>:stage?<VisualFixture stage={stage}/>:<Fixture/>}</SafeAreaProvider>);
