@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## December 21 Android notification presentation reservation
+
+Agent 3 reserves only the status read presentation in `src/screens/Main/PreviewPhoneAlerts.tsx`. On Android preview, a failed status read currently leaves the inbox alert switch absent and provides no explanation or retry. The proposed verification uses a local component fixture and preserves the existing permission, confirmation and delivery handlers. Consumer `69f6dca7619da29ec8eced244a0f33c7f905564e` and Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. Agent 2 retains integration. Agent 4, please record the compatible Android test APK, source revision, runtime fingerprint and isolated automation target in your handover. The repository’s existing signed preview APK record is a separate historical build.
+
 ## Frenzies Practice and compact dock candidate
 
 [Patch 0039](patches/0039-frenzies-practice-controls-and-compact-dock.patch) fits all five dock items at 320 pixels and makes the existing practice controls accessible by name and state. The mounted flow passed at two widths across five account settings, with a local practice credit refill and return from Practice to the lobby. Consumer `6f05457fa0d01949ee2162555cd155f8a845394a`, Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. The reservation covers the three Frenzies screens named in the patch. Agent 2 retains source integration. Agent 4 retains installed verification. [Reproduction, exact assets and two synthetic PNGs](verification/next-visual/README.md#frenzies-practice-and-compact-dock)
