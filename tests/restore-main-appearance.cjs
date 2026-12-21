@@ -70,7 +70,9 @@ const favsOptionsLabel=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_LABEL.js
 const favsOptionsRemoval=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_REMOVAL.json');
 const stationaryPullRefresh=require('../docs/homepage/WTX_DEC21_STATIONARY_PULL_REFRESH.json');
 const visualSearchLocalization=require('../docs/homepage/WTX_DEC21_VISUAL_SEARCH_LOCALIZATION.json');
+const directPhotoCamera=require('../docs/homepage/WTX_DEC21_DIRECT_PHOTO_CAMERA.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,directPhotoCamera.files[file],'Owner-authorized direct photo capture');
  source=reverseEdits(file,source,visualSearchLocalization.files[file],'Owner-authorized shopping tags and photo search');
  source=reverseEdits(file,source,stationaryPullRefresh.files[file],'Owner-authorized stationary pull refresh');
  source=reverseEdits(file,source,favsOptionsRemoval.files[file],'Owner-authorized complete Favs options control removal');

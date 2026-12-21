@@ -72,7 +72,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Wantiss to use your camera to scan QR codes."
+          "cameraPermission": "Allow Wantiss to use your camera to search for products by photo and scan listing codes."
         }
       ],
       [

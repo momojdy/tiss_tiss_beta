@@ -1,0 +1,103 @@
+{
+  "scope": "Owner-authorized direct camera and compact visual results correction; preserve exact preceding source",
+  "files": {
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "3e3a6eb9e03809a99ac1ebb3ee46019acde2e80c",
+      "after": "01293ae91128654258ed377406cc4c0edd8bad35",
+      "reverseEdits": [
+        [
+          466,
+          51,
+          ""
+        ],
+        [
+          2645,
+          107,
+          ""
+        ],
+        [
+          10554,
+          278,
+          ""
+        ],
+        [
+          11166,
+          88,
+          "    onTake={()=>take(true)} onChoose={()=>take(false)} onRetry={retry}\n"
+        ],
+        [
+          11452,
+          173,
+          "  if(mode==='photo')return embedded?photoBody:<Modal visible animationType=\"slide\" onRequestClose={onClose}>{photoBody}</Modal>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeVisualSearchView.tsx": {
+      "before": "3cea0279499c64c2eaa093e7c5348c41c4085f9b",
+      "after": "72137e134b0145636e64eb8b08553eb2950fab5e",
+      "reverseEdits": [
+        [
+          0,
+          208,
+          "import React,{useMemo,useRef} from 'react';\nimport {ActivityIndicator,Image,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';\n"
+        ],
+        [
+          2546,
+          35,
+          " const ready=!!marketId&&!offline,hasResult=!!visual||!!exactMatches;\n"
+        ],
+        [
+          2939,
+          0,
+          " const sourceButton=(name:React.ComponentProps<typeof Icon>['name'],text:string,action:()=>void,primary=false)=><Pressable accessibilityRole=\"button\" disabled={!ready||busy} onPress={action} style={[s.sourceButton,{backgroundColor:primary?c.accent:c.soft,opacity:!ready||busy ? .5 : 1}]}><Icon name={name} color={primary?'#fff':c.accent} size={20}/><Text style={{fontSize:14,color:primary?'#fff':c.ink,fontWeight:'500'}}>{t(text)}</Text></Pressable>;\n"
+        ],
+        [
+          3365,
+          87,
+          ""
+        ],
+        [
+          3560,
+          1242,
+          "  <View style={[s.header,{backgroundColor:c.soft,borderColor:c.line}]}>\n   {iconButton('arrow-left','Back',onClose)}\n   <Text accessibilityRole=\"header\" numberOfLines={1} style={{flex:1,fontSize:17,fontWeight:'500',color:c.ink,height:40,textAlignVertical:'center',paddingTop:9}}>{t(hasResult?'Photo search results':'Search with a photo')}</Text>\n   {photo?iconButton('camera-outline','Take a photo',onTake,!ready||busy):null}\n   {photo?iconButton('image-plus','Change photo',onChoose,!ready||busy):null}\n"
+        ],
+        [
+          4812,
+          335,
+          "  {!ready?<View style={{paddingHorizontal:14,paddingTop:12}}><Text accessibilityLiveRegion=\"polite\" style={{color:c.muted,fontSize:13}}>{t(offline?'Reconnect to search.':'Choose a shopping country to search.')}</Text></View>:null}\n  {!photo?<View style={s.acquire}>\n   <View style={[s.acquireImage,{backgroundColor:c.soft,borderColor:c.line}]}><Icon name=\"image-search-outline\" color={c.accent} size={76}/></View>\n   <Text style={{fontSize:15,lineHeight:22,color:c.muted,textAlign:'center',maxWidth:280}}>{t('Choose an image of the item you want to find.')}</Text>\n   {sourceButton('camera-outline','Take a photo',onTake,true)}\n   {sourceButton('image-outline','Choose from photos',onChoose)}\n   {busy?<ActivityIndicator color={c.accent}/>:null}\n   {notice?<Text style={{color:c.muted,textAlign:'center'}} accessibilityLiveRegion=\"polite\">{t(notice)}</Text>:null}\n  </View>:!hasResult&&busy?<View style={s.scanning}>\n   <Image source={{uri:photo}} resizeMode=\"contain\" style={StyleSheet.absoluteFill} accessibilityLabel={t('Selected photo')}/>\n   <View style={s.scrim}/>\n   <View style={[s.scanFrame,{borderColor:c.accent}]}><View style={[s.scanLine,{backgroundColor:c.accent}]}/></View>\n   <View style={[s.scanNotice,{backgroundColor:c.surface}]}><ActivityIndicator size=\"small\" color={c.accent}/><Text style={{color:c.ink,fontSize:14}} accessibilityLiveRegion=\"polite\">{t('Searching your photo…')}</Text></View>\n   <Pressable accessibilityRole=\"button\" onPress={onClose} style={s.cancel}><Text style={{color:'#fff',fontSize:15}}>{t('Cancel')}</Text></Pressable>\n  </View>:<>\n   <View style={[s.queryBar,{borderBottomColor:c.line}]}>\n    <Image source={{uri:photo}} style={{width:56,height:56,borderRadius:10,backgroundColor:c.soft}} resizeMode=\"cover\" accessibilityLabel={t('Selected photo')}/>\n    <View style={[s.inputFrame,{backgroundColor:c.soft}]}><Icon name=\"magnify\" color={c.accent} size={20}/>\n     <TextInput accessibilityLabel={t('Filter visual matches')} placeholder={t('Filter visual matches')} placeholderTextColor={c.muted} value={filters.query} maxLength={120} onChangeText={query=>change({...filters,query})} onSubmitEditing={Keyboard.dismiss} returnKeyType=\"search\" style={{flex:1,minWidth:0,fontSize:14,color:c.ink,paddingVertical:10}}/>\n     {filters.query?iconButton('close','Clear filters',()=>change({...filters,query:''})):null}\n    </View>\n   </View>\n"
+        ],
+        [
+          5373,
+          419,
+          "     {[{id:null,label:t('All matches')},...categories].map(row=><Pressable key={row.id??'all'} accessibilityRole=\"button\" accessibilityState={{selected:filters.category===row.id}} onPress={()=>change({...filters,category:row.id})} style={[s.chip,{backgroundColor:filters.category===row.id?c.soft:c.surface,borderColor:filters.category===row.id?c.accent:c.line}]}><Text style={{fontSize:12,color:filters.category===row.id?c.accent:c.muted}}>{row.label}</Text></Pressable>)}\n"
+        ],
+        [
+          6401,
+          449,
+          "   <ScrollView ref={list} keyboardShouldPersistTaps=\"handled\" showsVerticalScrollIndicator={false} contentContainerStyle={{padding:10,paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>\n"
+        ],
+        [
+          8333,
+          1546,
+          ""
+        ],
+        [
+          9907,
+          1227,
+          " header:{height:100,flexDirection:'row',alignItems:'flex-end',paddingHorizontal:9,paddingBottom:10,gap:7,borderBottomWidth:.5},\n icon:{minWidth:40,minHeight:40,alignItems:'center',justifyContent:'center'},\n acquire:{flex:1,alignItems:'center',justifyContent:'center',padding:24,gap:15},\n acquireImage:{width:150,height:150,borderRadius:28,borderWidth:.5,alignItems:'center',justifyContent:'center',marginBottom:7},\n sourceButton:{width:'100%',maxWidth:320,minHeight:48,borderRadius:13,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,padding:12},\n scanning:{flex:1,backgroundColor:'#211c22',alignItems:'center',justifyContent:'center'},\n scrim:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#0003'},\n scanFrame:{width:'82%',aspectRatio:1,borderRadius:20,borderWidth:2,justifyContent:'center',overflow:'hidden'},\n scanLine:{height:2,width:'100%',opacity:.8},\n scanNotice:{position:'absolute',bottom:90,flexDirection:'row',alignItems:'center',gap:10,borderRadius:20,paddingHorizontal:16,paddingVertical:12},\n cancel:{position:'absolute',bottom:24,padding:14,backgroundColor:'#242124aa',borderRadius:20},\n queryBar:{flexDirection:'row',alignItems:'center',gap:10,padding:12,borderBottomWidth:.5},\n inputFrame:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:7,borderRadius:14,paddingHorizontal:10,minHeight:46},\n categoryRow:{gap:6,paddingHorizontal:10,paddingVertical:7,alignItems:'center'},\n chip:{paddingHorizontal:11,paddingVertical:8,borderWidth:.5,borderRadius:16},\n sortRow:{paddingHorizontal:4,alignItems:'center'},\n empty:{alignItems:'center',paddingVertical:44,paddingHorizontal:24,gap:12},\n"
+        ]
+      ]
+    },
+    "src/lib/generalShoppingCopy.ts": {
+      "before": "73de423bda2d512faeb42ed5ddeaf34a0b9e1717",
+      "after": "f73c2842d7b040907df190c9bfcbfbcaf62cec39",
+      "reverseEdits": [
+        [
+          27679,
+          145,
+          ""
+        ]
+      ]
+    }
+  }
+}

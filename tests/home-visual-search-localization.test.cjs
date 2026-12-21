@@ -63,3 +63,14 @@ test('Goodies retains Lokalité for the legacy Localities display while keeping 
  assert.match(source,/id === 'groceries' && \/\^localities\$\/i\.test\(translated\.trim\(\)\)\) return 'Lokalité'/);
  assert.match(source,/id: c.id, name: categoryDisplayName\(c.id, c.name\)/);
 });
+
+test('scanning has no titled header and the results have one compact thumbnail/search/close row',()=>{
+ const ui=fs.readFileSync('src/screens/Main/home/HomeVisualSearchView.tsx','utf8');
+ assert.match(ui,/if\(photo&&busy\)return <PhotoScan/);
+ assert.match(ui,/testID="visual-results-search-row"/);
+ assert.match(ui,/testID="visual-photo-scanning"/);
+ assert.doesNotMatch(ui,/s\.acquire|Photo search results|Choose an image of the item you want to find/);
+ assert.match(ui,/onPress=\{onTake\}/);
+ assert.match(ui,/iconButton\('close','Close',onClose\)/);
+ assert.match(ui,/Animated\.loop/);
+});

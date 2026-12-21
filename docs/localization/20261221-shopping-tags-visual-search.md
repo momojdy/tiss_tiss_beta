@@ -25,3 +25,7 @@ Production project Wantiss: the visual-search Edge Function is present. `wantiss
 ### Follow-up CI correction
 
 The initial GitHub SDK 58 typecheck identified a retired StyleSheet helper; the scrim now has explicit absolute positioning. The existing source guard receives an exact verified reversible patch manifest (each changed file restores its previous Git blob byte for byte). Existing search pagination, category drag and Goodies loading-gate assertions now verify the actual unchanged implementations. All 22 focused tests passed again; full CI and device checks are still required.
+
+### Direct camera correction
+
+The interim camera/gallery landing screen was rejected. Native Home now mounts the full-bleed CameraView immediately, requests permissions, exposes camera shutter and gallery upload in the same view, and automatically submits a single selected photo to the existing backend. The full photo is displayed while scanning; results render only once processing settles. Results use one 100px compact thumbnail/query/close header, categories/sorting and actual market product cards, with no separate title. The exact pre-correction source is restorable byte-for-byte. Tests cover direct entry, readiness, selection, cancel, and results stages. Web keeps the system library entry. The app's camera-permission purpose string now accurately includes visual shopping. Browser evidence uses the actual components with fixture data; native-device verification is separately required.

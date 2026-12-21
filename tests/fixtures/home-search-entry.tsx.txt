@@ -8,6 +8,9 @@ import {Asset} from 'expo-asset';
 import {supabase} from './src/lib/supabase';
 import {HomeSearchEntry} from './src/screens/Main/home/HomeSearchEntry';
 import {HomeSearchResults} from './src/screens/Main/home/HomeSearchResults';
+import {HomePhotoCamera} from './src/screens/Main/home/HomePhotoCamera';
+import {HomeVisualSearchView} from './src/screens/Main/home/HomeVisualSearchView';
+import {DEFAULT_VISUAL_FILTERS} from './src/lib/homeVisualSearchModel';
 import type {GeneralProduct} from './src/lib/generalCommerce';
 const ids=Array.from({length:24},(_,i)=>'fixture-product-'+(i+1));
 const products:GeneralProduct[]=ids.map((id,i)=>({id,business_id:i<8?'fixture-shop':'second-shop',merchant_name:i<8?'Fixture':'Studio',title:i%2===0?'Canvas shoes '+(i+1):'Cotton shirt '+(i+1),description:'UI fixture only',category:i%2===0?'Footwear':'Fashion',currency:'USD',price_minor:1450+i*35,compare_at_minor:i===0?2000:null,published_at:'2026-12-01T00:00:00Z',is_new:i%2===1,skus:[{id:'sku-'+i,name:'Regular',price_minor:1450+i*35,available:true,option_values:{color:i%4===0?'Black':'White',size:'Standard'}}]}));
@@ -55,4 +58,18 @@ function Fixture(){
   <Text style={{position:'absolute',top:0,left:0,fontSize:1,opacity:.01}} testID="fixture-action">{action}</Text>
  </View>;
 }
-registerRootComponent(()=> <SafeAreaProvider><Fixture/></SafeAreaProvider>);
+function VisualFixture({stage}:{stage:string}){
+ const [filters,setFilters]=useState(DEFAULT_VISUAL_FILTERS);
+ const [state,setState]=useState(stage);
+ const [selected,setSelected]=useState(photosByProduct[1].uri);
+ const [action,setAction]=useState('');
+ const choose=(asset:{uri:string})=>{setSelected(asset.uri);setState('scan');setTimeout(()=>setState('results'),1600);};
+ return <View style={{flex:1}}>
+  {state==='camera'?<HomePhotoCamera enabled offline={false} onClose={()=>setState('results')} onSelected={choose}/>:
+  <HomeVisualSearchView dark={false} marketId="fixture-market" ownerId="fixture-owner" offline={false} busy={state==='scan'} photo={selected} failed={false}
+   visual={state==='scan'?undefined:{products:products.filter(p=>p.category==='Fashion').map((p,i)=>({...p,delivered_units:12-i})),indexPending:false}} filters={filters} onFilters={setFilters} onClose={()=>setAction('closed')} onTake={()=>setState('camera')} onChoose={()=>setState('camera')} onRetry={()=>setState('results')} onOffset={()=>{}} onProduct={p=>setAction('product:'+p.id)} onShop={p=>setAction('shop:'+p.business_id)}/>}
+  <Text style={{position:'absolute',top:0,left:0,fontSize:1,opacity:.01}} testID="fixture-visual-action">{action}</Text>
+ </View>;
+}
+const stage=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('visual'):null;
+registerRootComponent(()=> <SafeAreaProvider>{stage?<VisualFixture stage={stage}/>:<Fixture/>}</SafeAreaProvider>);

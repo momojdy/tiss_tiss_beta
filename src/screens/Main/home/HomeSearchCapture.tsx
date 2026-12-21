@@ -4,6 +4,7 @@ import { Camera, CameraView, useCameraPermissions, type BarcodeScanningResult } 
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import {findGeneralPhoto,type GeneralVisualResults,type GeneralProduct} from '../../../lib/generalCommerce';
+import {HomePhotoCamera} from './HomePhotoCamera';
 import {HomeVisualSearchView} from './HomeVisualSearchView';
 import {DEFAULT_VISUAL_FILTERS,type VisualFilters} from '../../../lib/homeVisualSearchModel';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
@@ -28,6 +29,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
   const tint=dark?MAIN_DARK.accent:MAGENTA;
   const [permission,requestPermission]=useCameraPermissions();
   const [scanning,setScanning]=useState(false);
+  const [cameraOpen,setCameraOpen]=useState(mode==='photo'&&!initialResume&&!initialAsset&&!initialPhoto);
   const [busy,setBusy]=useState(!initialResume&&!!(initialAsset||initialPhoto)&&!!marketId&&!offline);
   const [notice,setNotice]=useState('');
   const [visual,setVisual]=useState<GeneralVisualResults|undefined>(initialResume?.visual);
@@ -156,13 +158,16 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
       const intent=makeGoodiesIntent(entry,marketId!,found.page.contextRevision);
       if(intent){onClose();onOpen({...intent,surface:'search'});}
     }:undefined}/>:undefined;
+  const cameraBody=<HomePhotoCamera enabled={!!marketId&&!offline} offline={offline}
+    onClose={()=>{if(photo)setCameraOpen(false);else onClose();}}
+    onSelected={asset=>{if(lock.current||offline||!marketId)return;setCameraOpen(false);void run(()=>searchPhoto(asset));}}/>;
   const photoBody=<HomeVisualSearchView dark={dark} marketId={marketId} ownerId={ownerId} offline={offline}
     busy={busy} photo={photo} visual={visual} failed={visualError} notice={notice} filters={filters} onFilters={setFilters}
     initialOffset={initialResume?.offset} onOffset={value=>{offset.current=value;}} onClose={onClose}
-    onTake={()=>take(true)} onChoose={()=>take(false)} onRetry={retry}
+    onTake={()=>setCameraOpen(true)} onChoose={()=>setCameraOpen(true)} onRetry={retry}
     onProduct={onOpenGeneral?product=>onOpenGeneral(product,resume()):undefined}
     onShop={onOpenGeneralShop?product=>onOpenGeneralShop(product,resume()):undefined} exactMatches={exactMatches}/>;
-  if(mode==='photo')return embedded?photoBody:<Modal visible animationType="slide" onRequestClose={onClose}>{photoBody}</Modal>;
+  if(mode==='photo'){const content=cameraOpen?cameraBody:photoBody;return embedded?content:<Modal visible animationType="slide" onRequestClose={onClose}>{content}</Modal>;}
   const button=(label:string,onPress:()=>void)=><Pressable accessibilityRole="button" disabled={busy||offline||!marketId}
     onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'400',fontFamily:F_INTER}}>{t(label)}</Text></Pressable>;
   const body=<SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>

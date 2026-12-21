@@ -147,13 +147,15 @@ test('selected native image is processed once without reopening the picker; visu
   'expo-image-picker':{launchImageLibraryAsync:()=>{calls.push('unexpected library');throw Error('picker reopened');}},
   'expo-image-manipulator':{SaveFormat:{JPEG:'jpeg'},manipulateAsync:async uri=>{calls.push(['resize',uri]);return {base64:'/9j/AA=='}}},
   '../../../lib/generalCommerce':{findGeneralPhoto:async(market,jpeg)=>{calls.push(['visual',market,jpeg]);return {products:[],indexPending:false}}},
-  './HomeVisualSearchView':{HomeVisualSearchView:'VisualSearchView'},'../../../lib/homeVisualSearchModel':{DEFAULT_VISUAL_FILTERS:{query:'',category:null,sort:'match'}},'../../../lib/generalShoppingCopy':{generalShoppingText:s=>s},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale:'en'})},'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+  './HomePhotoCamera':{HomePhotoCamera:'HomePhotoCamera'},'./HomeVisualSearchView':{HomeVisualSearchView:'VisualSearchView'},'../../../lib/homeVisualSearchModel':{DEFAULT_VISUAL_FILTERS:{query:'',category:null,sort:'match'}},'../../../lib/generalShoppingCopy':{generalShoppingText:s=>s},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale:'en'})},'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
   '../../../lib/GoodiesDiscoveryCards':{GoodiesDiscoveryCards:'Cards'},'../../../lib/homeGoodiesDiscovery':{},
   '../../../lib/homeListingLookup':{listingPhotoSignature:async uri=>{calls.push(['signature',uri]);return 'verified-signature'},readHomeListingLookup:async(market,value)=>{calls.push(['lookup',market,value]);return {entries:[],serverTime:new Date().toISOString(),validUntil:new Date(Date.now()+60000).toISOString()}}},
   './HomeContentContext':{useHome:()=>({copy:{}})},'./homeConstants':{MAGENTA:'pink'},
   '../../../shared/appearance/useAppearance':{useMainAppearance:()=>({dark:false})},'../../../shared/appearance/mainStyles':{MAIN_DARK:{}}
  };
  const mod={exports:{}};new Function('require','module','exports',ts.transpileModule(capture,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText)(id=>{assert.ok(id in modules,id);return modules[id]},mod,mod.exports);
+ const direct=mod.exports.HomeSearchCapture({mode:'photo',marketId:'market',offline:false,embedded:true,onClose:()=>{},onOpenGeneral:()=>{}});
+ assert.equal(direct.type,'HomePhotoCamera','native entry opens the camera, not the results or an introductory screen');effects.length=0;
  mod.exports.HomeSearchCapture({mode:'photo',marketId:'market',offline:false,embedded:true,initialAsset:{uri:'file:///chosen.jpg',width:400,height:400},onClose:()=>{},onOpenGeneral:()=>{},onRememberPhoto:jpeg=>calls.push(['remember',jpeg])});
  const cleanups=effects.map(effect=>effect());await new Promise(resolve=>setImmediate(resolve));
  assert.deepEqual(calls.filter(c=>c[0]==='visual'),[['visual','market','/9j/AA==']]);
@@ -180,4 +182,41 @@ test('ranked products and category tabs publish before the slower recent-catalog
  assert.equal(updates.length,1);assert.deepEqual(updates[0].tabs,categories);assert.deepEqual(updates[0].entries.map(e=>e.rank),[1]);
  release();
  const final=await pending;assert.deepEqual(final.entries.map(e=>e.rank),[1,null]);assert.equal(updates[0].entries.length,1,'partial snapshot is immutable');
+});
+
+test('live camera auto-requests permission, waits for ready, and exposes the gallery before scanning',async()=>{
+ const source=read('src/screens/Main/home/HomePhotoCamera.tsx');
+ const effects=[],slots=[],selected=[],calls=[];
+ let cursor=0,permission={granted:false,canAskAgain:true},launch=async()=>({canceled:true,assets:null});
+ const react={createElement:(type,props,...children)=>({type,props:{...props,children}}),
+  useState(initial){const i=cursor++;if(!(i in slots))slots[i]=initial;return [slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v;}];},
+  useRef(initial){const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},
+  useEffect(effect){effects.push(effect);}
+ };
+ const native={ActivityIndicator:'ActivityIndicator',AppState:{currentState:'active',addEventListener:()=>({remove(){}})},Linking:{openSettings:async()=>{}},Pressable:'Pressable',StatusBar:'StatusBar',StyleSheet:{create:x=>x,absoluteFill:{}},Text:'Text',View:'View'};
+ const grant=async()=>{calls.push('permission');permission={granted:true,canAskAgain:true};return permission};
+ const modules={react,'react-native':native,'expo-camera':{CameraView:'CameraView',useCameraPermissions:()=>[permission,grant,async()=>permission]},
+  'expo-image-picker':{launchImageLibraryAsync:o=>{calls.push(['gallery',o]);return launch();}},'@expo/vector-icons':{MaterialCommunityIcons:'Icon'},'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+  '../../../lib/generalShoppingCopy':{generalShoppingText:s=>s},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale:'en'})},'./homeConstants':{MAGENTA:'pink'}};
+ const mod={exports:{}};
+ new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText)(id=>{assert.ok(id in modules,id);return modules[id]},mod,mod.exports);
+ const props={enabled:true,offline:false,onClose:()=>calls.push('closed'),onSelected:asset=>selected.push(asset)};
+ const render=()=>{cursor=0;return mod.exports.HomePhotoCamera(props)};
+ const find=(node,predicate)=>{if(!node||typeof node!=='object')return undefined;if(predicate(node))return node;for(const child of node.props?.children??[]){const match=find(child,predicate);if(match)return match;}};
+ const byId=(node,id)=>find(node,x=>x.props?.testID===id);
+ let view=render();assert.ok(byId(view,'visual-camera-gallery'));assert.equal(byId(view,'visual-camera-shutter').props.disabled,true);
+ for(const effect of effects.splice(0))effect();
+ await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(calls,['permission']);
+ view=render();const camera=find(view,x=>x.type==='CameraView');assert.ok(camera,'granted permission renders full live camera');
+ camera.props.ref.current={takePictureAsync:async()=>{calls.push('shutter');return {uri:'file:///captured.jpg',width:640,height:480}}};
+ camera.props.onCameraReady();view=render();assert.equal(byId(view,'visual-camera-shutter').props.disabled,false);
+ byId(view,'visual-camera-shutter').props.onPress();await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(selected,[{uri:'file:///captured.jpg',width:640,height:480,type:'image'}]);
+ assert.equal(calls.filter(c=>c==='shutter').length,1);
+ view=render();byId(view,'visual-camera-gallery').props.onPress();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(selected.length,1,'cancelling gallery must not submit');
+ launch=async()=>({canceled:false,assets:[{uri:'file:///gallery.jpg',width:800,height:600}]});
+ view=render();byId(view,'visual-camera-gallery').props.onPress();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(selected.at(-1).uri,'file:///gallery.jpg');assert.equal(selected.length,2);
+ assert.deepEqual(calls.filter(Array.isArray).map(c=>c[1]),Array(2).fill({mediaTypes:['images'],allowsMultipleSelection:false}));
 });

@@ -1,5 +1,5 @@
-import React,{useMemo,useRef} from 'react';
-import {ActivityIndicator,Image,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import React,{useEffect,useMemo,useRef} from 'react';
+import {ActivityIndicator,Animated,Image,Keyboard,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
@@ -27,50 +27,36 @@ export function HomeVisualSearchView(props:Props){
  const categories=useMemo(()=>visualCategories(visual?.products??[]),[visual]);
  const list=useRef<ScrollView>(null),restore=useRef(props.initialOffset??0);
  const change=(value:VisualFilters)=>{restore.current=0;list.current?.scrollTo({y:0,animated:false});onOffset(0);onFilters(value);};
- const ready=!!marketId&&!offline,hasResult=!!visual||!!exactMatches;
+ const ready=!!marketId&&!offline;
  const label={fontSize:13,color:c.ink};
  const iconButton=(name:React.ComponentProps<typeof Icon>['name'],text:string,action:()=>void,disabled=false)=><Pressable accessibilityRole="button" accessibilityLabel={t(text)} disabled={disabled} onPress={action} style={[s.icon,{opacity:disabled ? .45 : 1}]}><Icon name={name} size={23} color={c.ink}/></Pressable>;
- const sourceButton=(name:React.ComponentProps<typeof Icon>['name'],text:string,action:()=>void,primary=false)=><Pressable accessibilityRole="button" disabled={!ready||busy} onPress={action} style={[s.sourceButton,{backgroundColor:primary?c.accent:c.soft,opacity:!ready||busy ? .5 : 1}]}><Icon name={name} color={primary?'#fff':c.accent} size={20}/><Text style={{fontSize:14,color:primary?'#fff':c.ink,fontWeight:'500'}}>{t(text)}</Text></Pressable>;
  const empty=(message:string,action?:()=>void,actionLabel='Retry')=><View style={s.empty}><Icon name="image-search-outline" size={32} color={c.accent}/><Text style={{...label,textAlign:'center'}} accessibilityLiveRegion="polite">{t(message)}</Text>{action?<Pressable accessibilityRole="button" onPress={action} style={{padding:12}}><Text style={{color:c.accent,fontSize:14}}>{t(actionLabel)}</Text></Pressable>:null}</View>;
 
+ if(photo&&busy)return <PhotoScan photo={photo} accent={c.accent} onClose={onClose}/>;
  return <SafeAreaView edges={['bottom']} style={{flex:1,backgroundColor:c.bg}} testID="home-visual-search">
-  <View style={[s.header,{backgroundColor:c.soft,borderColor:c.line}]}>
-   {iconButton('arrow-left','Back',onClose)}
-   <Text accessibilityRole="header" numberOfLines={1} style={{flex:1,fontSize:17,fontWeight:'500',color:c.ink,height:40,textAlignVertical:'center',paddingTop:9}}>{t(hasResult?'Photo search results':'Search with a photo')}</Text>
-   {photo?iconButton('camera-outline','Take a photo',onTake,!ready||busy):null}
-   {photo?iconButton('image-plus','Change photo',onChoose,!ready||busy):null}
-  </View>
-  {!ready?<View style={{paddingHorizontal:14,paddingTop:12}}><Text accessibilityLiveRegion="polite" style={{color:c.muted,fontSize:13}}>{t(offline?'Reconnect to search.':'Choose a shopping country to search.')}</Text></View>:null}
-  {!photo?<View style={s.acquire}>
-   <View style={[s.acquireImage,{backgroundColor:c.soft,borderColor:c.line}]}><Icon name="image-search-outline" color={c.accent} size={76}/></View>
-   <Text style={{fontSize:15,lineHeight:22,color:c.muted,textAlign:'center',maxWidth:280}}>{t('Choose an image of the item you want to find.')}</Text>
-   {sourceButton('camera-outline','Take a photo',onTake,true)}
-   {sourceButton('image-outline','Choose from photos',onChoose)}
-   {busy?<ActivityIndicator color={c.accent}/>:null}
-   {notice?<Text style={{color:c.muted,textAlign:'center'}} accessibilityLiveRegion="polite">{t(notice)}</Text>:null}
-  </View>:!hasResult&&busy?<View style={s.scanning}>
-   <Image source={{uri:photo}} resizeMode="contain" style={StyleSheet.absoluteFill} accessibilityLabel={t('Selected photo')}/>
-   <View style={s.scrim}/>
-   <View style={[s.scanFrame,{borderColor:c.accent}]}><View style={[s.scanLine,{backgroundColor:c.accent}]}/></View>
-   <View style={[s.scanNotice,{backgroundColor:c.surface}]}><ActivityIndicator size="small" color={c.accent}/><Text style={{color:c.ink,fontSize:14}} accessibilityLiveRegion="polite">{t('Searching your photo…')}</Text></View>
-   <Pressable accessibilityRole="button" onPress={onClose} style={s.cancel}><Text style={{color:'#fff',fontSize:15}}>{t('Cancel')}</Text></Pressable>
-  </View>:<>
-   <View style={[s.queryBar,{borderBottomColor:c.line}]}>
-    <Image source={{uri:photo}} style={{width:56,height:56,borderRadius:10,backgroundColor:c.soft}} resizeMode="cover" accessibilityLabel={t('Selected photo')}/>
-    <View style={[s.inputFrame,{backgroundColor:c.soft}]}><Icon name="magnify" color={c.accent} size={20}/>
-     <TextInput accessibilityLabel={t('Filter visual matches')} placeholder={t('Filter visual matches')} placeholderTextColor={c.muted} value={filters.query} maxLength={120} onChangeText={query=>change({...filters,query})} onSubmitEditing={Keyboard.dismiss} returnKeyType="search" style={{flex:1,minWidth:0,fontSize:14,color:c.ink,paddingVertical:10}}/>
-     {filters.query?iconButton('close','Clear filters',()=>change({...filters,query:''})):null}
-    </View>
+  <StatusBar barStyle={dark?'light-content':'dark-content'}/>
+  <View style={[s.header,{backgroundColor:c.surface,borderColor:c.line}]} testID="visual-results-search-row">
+   {photo?<Pressable accessibilityRole="button" accessibilityLabel={t('Change photo')} disabled={!ready||busy} onPress={onTake}>
+    <Image source={{uri:photo}} style={{width:49,height:49,borderRadius:7,backgroundColor:c.soft}} resizeMode="cover" accessibilityLabel={t('Selected photo')}/>
+   </Pressable>:null}
+   <View style={[s.inputFrame,{backgroundColor:c.soft}]}>
+    <TextInput accessibilityLabel={t('Filter visual matches')} placeholder={t('Filter visual matches')} placeholderTextColor={c.muted} value={filters.query} maxLength={120} onChangeText={query=>change({...filters,query})} onSubmitEditing={Keyboard.dismiss} returnKeyType="search" style={{flex:1,minWidth:0,fontSize:14,color:c.ink,paddingVertical:10}}/>
+    {filters.query?iconButton('close','Clear filters',()=>change({...filters,query:''})):null}
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Filter visual matches')} onPress={Keyboard.dismiss} style={s.searchIcon}><Icon name="magnify" color={c.accent} size={24}/></Pressable>
    </View>
+   {iconButton('close','Close',onClose)}
+  </View>
+  {!ready?<View style={{paddingHorizontal:12,paddingTop:8}}><Text accessibilityLiveRegion="polite" style={{color:c.muted,fontSize:13}}>{t(offline?'Reconnect to search.':'Choose a shopping country to search.')}</Text></View>:null}
+  {!photo?empty(notice||'Photo search unavailable. Try again.',ready?onTake:undefined,'Take a photo'):<>
    {visual?.products.length?<View style={{borderBottomWidth:.5,borderColor:c.line}}>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.categoryRow}>
-     {[{id:null,label:t('All matches')},...categories].map(row=><Pressable key={row.id??'all'} accessibilityRole="button" accessibilityState={{selected:filters.category===row.id}} onPress={()=>change({...filters,category:row.id})} style={[s.chip,{backgroundColor:filters.category===row.id?c.soft:c.surface,borderColor:filters.category===row.id?c.accent:c.line}]}><Text style={{fontSize:12,color:filters.category===row.id?c.accent:c.muted}}>{row.label}</Text></Pressable>)}
+     {[{id:null,label:t('All matches')},...categories].map(row=><Pressable key={row.id??'all'} accessibilityRole="button" accessibilityState={{selected:filters.category===row.id}} onPress={()=>change({...filters,category:row.id})} style={[s.chip,{backgroundColor:filters.category===row.id?c.soft:c.surface}]}><Text style={{fontSize:12,color:filters.category===row.id?c.accent:c.muted}}>{row.label}</Text></Pressable>)}
     </ScrollView>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.sortRow}>
      {sorts.map(([id,name])=><Pressable key={id} accessibilityRole="button" accessibilityState={{selected:filters.sort===id}} onPress={()=>change({...filters,sort:id})} style={{paddingVertical:9,paddingHorizontal:9,borderBottomWidth:filters.sort===id?2:0,borderColor:c.accent}}><Text style={{fontSize:12,color:filters.sort===id?c.accent:c.muted,fontWeight:filters.sort===id?'500':'400'}}>{t(name)}</Text></Pressable>)}
     </ScrollView>
    </View>:null}
-   <ScrollView ref={list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{padding:10,paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>
+   <ScrollView ref={list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:6,paddingTop:5,paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>
     {busy?<ActivityIndicator color={c.accent}/>:null}
     {failed?empty('Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined):null}
     {visual?<>
@@ -83,22 +69,42 @@ export function HomeVisualSearchView(props:Props){
   </>}
  </SafeAreaView>;
 }
+/** Full photo while matching; the results toolbar mounts only after scanning. */
+function PhotoScan({photo,accent,onClose}:{photo:string;accent:string;onClose:()=>void}){
+ const {locale}=useWantissLanguage(),t=(label:string)=>generalShoppingText(label,locale);
+ const {height}=useWindowDimensions();
+ const progress=useRef(new Animated.Value(0)).current;
+ useEffect(()=>{
+  const loop=Animated.loop(Animated.sequence([
+   Animated.timing(progress,{toValue:1,duration:1200,useNativeDriver:true}),
+   Animated.timing(progress,{toValue:0,duration:1200,useNativeDriver:true})
+  ]));
+  loop.start();return()=>loop.stop();
+ },[progress]);
+ return <View style={s.scanning} testID="visual-photo-scanning">
+  <StatusBar barStyle="light-content" backgroundColor="#000"/>
+  <Image source={{uri:photo}} resizeMode="contain" style={StyleSheet.absoluteFill} accessibilityLabel={t('Selected photo')}/>
+  <View style={s.scrim}/>
+  <Animated.View pointerEvents="none" style={[s.scanLine,{backgroundColor:accent,transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[height*.12,height*.77]})}]}]}/>
+  <SafeAreaView edges={['bottom']} style={s.scanBottom} pointerEvents="box-none">
+   <View style={s.scanNotice}><ActivityIndicator color="#fff"/><Text style={{color:'#fff',fontSize:14}} accessibilityLiveRegion="polite">{t('Searching your photo…')}</Text></View>
+   <Pressable accessibilityRole="button" onPress={onClose} style={s.cancel}><Text style={{color:'#fff',fontSize:15}}>{t('Cancel')}</Text></Pressable>
+  </SafeAreaView>
+ </View>;
+}
 const s=StyleSheet.create({
- header:{height:100,flexDirection:'row',alignItems:'flex-end',paddingHorizontal:9,paddingBottom:10,gap:7,borderBottomWidth:.5},
- icon:{minWidth:40,minHeight:40,alignItems:'center',justifyContent:'center'},
- acquire:{flex:1,alignItems:'center',justifyContent:'center',padding:24,gap:15},
- acquireImage:{width:150,height:150,borderRadius:28,borderWidth:.5,alignItems:'center',justifyContent:'center',marginBottom:7},
- sourceButton:{width:'100%',maxWidth:320,minHeight:48,borderRadius:13,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,padding:12},
- scanning:{flex:1,backgroundColor:'#211c22',alignItems:'center',justifyContent:'center'},
- scrim:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#0003'},
- scanFrame:{width:'82%',aspectRatio:1,borderRadius:20,borderWidth:2,justifyContent:'center',overflow:'hidden'},
- scanLine:{height:2,width:'100%',opacity:.8},
- scanNotice:{position:'absolute',bottom:90,flexDirection:'row',alignItems:'center',gap:10,borderRadius:20,paddingHorizontal:16,paddingVertical:12},
- cancel:{position:'absolute',bottom:24,padding:14,backgroundColor:'#242124aa',borderRadius:20},
- queryBar:{flexDirection:'row',alignItems:'center',gap:10,padding:12,borderBottomWidth:.5},
- inputFrame:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:7,borderRadius:14,paddingHorizontal:10,minHeight:46},
- categoryRow:{gap:6,paddingHorizontal:10,paddingVertical:7,alignItems:'center'},
- chip:{paddingHorizontal:11,paddingVertical:8,borderWidth:.5,borderRadius:16},
- sortRow:{paddingHorizontal:4,alignItems:'center'},
- empty:{alignItems:'center',paddingVertical:44,paddingHorizontal:24,gap:12},
+ header:{height:100,flexDirection:'row',alignItems:'flex-end',paddingHorizontal:10,paddingBottom:8,gap:8,borderBottomWidth:.5},
+ icon:{minWidth:42,minHeight:49,alignItems:'center',justifyContent:'center'},
+ searchIcon:{width:38,height:46,alignItems:'center',justifyContent:'center'},
+ scanning:{flex:1,backgroundColor:'#000'},
+ scrim:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#0002'},
+ scanLine:{position:'absolute',left:18,right:18,top:0,height:2,opacity:.85},
+ scanBottom:{position:'absolute',bottom:0,left:0,right:0,alignItems:'center',gap:12,paddingBottom:14},
+ scanNotice:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingVertical:7,backgroundColor:'#0008',borderRadius:8},
+ cancel:{paddingVertical:12,paddingHorizontal:25,backgroundColor:'#0008',borderRadius:18},
+ inputFrame:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:4,borderRadius:9,paddingLeft:12,paddingRight:3,height:49},
+ categoryRow:{gap:6,paddingHorizontal:8,paddingVertical:5,alignItems:'center'},
+ chip:{paddingHorizontal:10,paddingVertical:8,borderRadius:5},
+ sortRow:{paddingHorizontal:5,alignItems:'center'},
+ empty:{paddingVertical:44,paddingHorizontal:24,alignItems:'center',gap:12},
 });

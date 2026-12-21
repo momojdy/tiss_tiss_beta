@@ -5,7 +5,7 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
  const executablePath=process.env.CHROME_BIN??['/usr/bin/google-chrome','/usr/bin/chromium'].find(file=>fs.existsSync(file));
  assert.ok(executablePath,'Set CHROME_BIN to a Chromium or Chrome executable');
- browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  for(const width of [320,390,430]){
   const p=await browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block'});
   p.setDefaultTimeout(12000);p.on('pageerror',e=>report.errors.push(String(e)));
@@ -102,5 +102,32 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   }catch(e){report.errors.push(String(e));await p.screenshot({path:path.join(out,'failed-'+width+'.png')}).catch(()=>{});throw e;}
   finally{await p.close();}
  }
+ // Actual visual-search React Native Web components, with a browser virtual camera and fixture products.
+ const cameraPage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,permissions:['camera'],serviceWorkers:'block'});
+ cameraPage.on('pageerror',e=>report.errors.push(String(e)));
+ await cameraPage.route('**/*',r=>{const u=r.request().url();return u.startsWith(base+'/')||u.startsWith('data:')||u.startsWith('blob:')?r.continue():r.abort();});
+ try{
+  await cameraPage.goto(base+'/?visual=scan',{waitUntil:'domcontentloaded'});
+  await cameraPage.getByTestId('visual-photo-scanning').waitFor({timeout:45000});
+  assert.equal(await cameraPage.getByTestId('visual-results-search-row').count(),0);
+  await cameraPage.screenshot({path:path.join(out,'visual-photo-scanning-390.png')});
+  await cameraPage.goto(base+'/?visual=results',{waitUntil:'domcontentloaded'});
+  const header=cameraPage.getByTestId('visual-results-search-row');await header.waitFor({timeout:45000});
+  const bounds=await header.boundingBox();assert.ok(bounds&&Math.abs(bounds.height-100)<2,'single compact toolbar');
+  await cameraPage.getByTestId('search-card-browse').first().waitFor();
+  await cameraPage.getByText('Cotton shirt 2',{exact:true}).first().waitFor();
+  await cameraPage.waitForTimeout(600);
+  await cameraPage.screenshot({path:path.join(out,'visual-photo-results-390.png')});
+  await cameraPage.getByRole('textbox',{name:'Filter visual matches'}).fill('Cotton shirt 2');
+  assert.ok(await cameraPage.getByTestId('search-card-browse').count()>0);
+  await cameraPage.goto(base+'/?visual=camera',{waitUntil:'domcontentloaded'});
+  await cameraPage.getByTestId('home-photo-camera').waitFor({timeout:45000});
+  await cameraPage.getByTestId('visual-camera-gallery').waitFor();
+  await cameraPage.getByTestId('visual-camera-shutter').waitFor();
+  await cameraPage.waitForTimeout(1000);
+  await cameraPage.screenshot({path:path.join(out,'visual-photo-camera-390.png')});
+  assert.equal(await cameraPage.getByTestId('visual-results-search-row').count(),0);
+  report.visual={scope:'Actual React Native Web camera, scan and result components; virtual camera and fixture results, not an authenticated native-device run',status:'PASS'};
+ }finally{await cameraPage.close();}
  assert.deepEqual(report.errors,[]);
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();server.closeAllConnections();server.close();});

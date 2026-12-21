@@ -695,6 +695,8 @@ const copy:Record<string,readonly [string,string,string,string]>={
   "Choose a shopping country to search.": ["Choisissez un pays d’achat pour rechercher.", "Chwazi yon peyi pou achte anvan ou chèche.", "Elige un país de compra para buscar.", "请选择购物国家后搜索。"],
   "Camera permission is required.": ["L’accès à l’appareil photo est nécessaire.", "Ou dwe bay pèmisyon pou kamera a.", "Se necesita permiso de cámara.", "需要相机权限。"],
   "This input could not be read. Try again.": ["Ce contenu n’a pas pu être lu. Réessayez.", "Nou pa t ka li sa a. Eseye ankò.", "No se pudo leer este contenido. Inténtalo de nuevo.", "无法读取内容，请重试。"],
+  "Open camera": ["Ouvrir la caméra", "Louvri kamera a", "Abrir cámara", "打开相机"],
+  "Flash": ["Flash", "Flach", "Flash", "闪光灯"],
   "Open scanner": ["Ouvrir le scanner", "Louvri eskanè a", "Abrir escáner", "打开扫码器"],
   "These results expired. Try again.": ["Ces résultats ont expiré. Réessayez.", "Rezilta sa yo ekspire. Eseye ankò.", "Estos resultados caducaron. Inténtalo de nuevo.", "结果已过期，请重试。"],
   "Search timed out. Try again.": ["La recherche a expiré. Réessayez.", "Rechèch la pran twòp tan. Eseye ankò.", "La búsqueda agotó el tiempo de espera. Inténtalo de nuevo.", "搜索超时，请重试。"],
