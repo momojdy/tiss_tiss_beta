@@ -1,6 +1,26 @@
 import type {WantissLocale} from './locales';
 
 const rows: readonly (readonly [string,string,string,string,string])[] = [
+  ["Bulk delete","Suppression groupée","Efase plizyè","Eliminación múltiple","批量删除"],
+  ["Select message","Sélectionner le message","Chwazi mesaj","Seleccionar mensaje","选择消息"],
+  ["selected","sélectionné(s)","chwazi","seleccionados","已选"],
+  ["Delete messages?","Supprimer les messages ?","Efase mesaj yo?","¿Eliminar mensajes?","删除消息？"],
+  ["These messages will be removed only from your chat history.","Ces messages seront supprimés uniquement de votre historique.","Mesaj sa yo ap disparèt sèlman nan istwa pa ou.","Estos mensajes se eliminan solo de tu historial.","这些消息仅从你的聊天记录移除。"],
+  ["Could not delete messages","Impossible de supprimer les messages","Pa t kapab efase mesaj yo","No se pudieron eliminar los mensajes","无法删除消息"],
+  ["Share to chat","Partager dans une discussion","Pataje nan yon konvèsasyon","Compartir en un chat","分享到聊天"],
+  ["Choose a friend","Choisir un ami","Chwazi yon zanmi","Elegir un amigo","选择好友"],
+  ["Multi-select","Sélection multiple","Chwazi plizyè","Selección múltiple","多选"],
+  ["Single select","Sélection unique","Chwazi youn","Selección única","单选"],
+  ["Search chats","Rechercher des discussions","Chèche konvèsasyon","Buscar chats","搜索聊天"],
+  ["Create a new chat","Créer une discussion","Kreye yon nouvo konvèsasyon","Crear un chat nuevo","创建新聊天"],
+  ["Recent conversations","Discussions récentes","Dènye konvèsasyon","Chats recientes","最近联系人"],
+  ["Could not load chats","Impossible de charger les discussions","Pa t kapab chaje konvèsasyon yo","No se pudieron cargar los chats","无法加载聊天"],
+  ["No accepted friends","Aucun ami accepté","Pa gen zanmi aksepte","No hay amigos aceptados","没有已添加好友"],
+  ["No matching chats","Aucune discussion trouvée","Pa gen konvèsasyon ki koresponn","No hay chats coincidentes","没有匹配聊天"],
+  ["Could not start chat","Impossible de démarrer la discussion","Pa t kapab kòmanse konvèsasyon an","No se pudo iniciar el chat","无法开始聊天"],
+  ["Some messages could not be shared. Retry the remaining chats.","Certains partages ont échoué. Réessayez les discussions restantes.","Gen mesaj ki pa t pataje. Eseye rès konvèsasyon yo ankò.","No se pudieron compartir algunos mensajes. Reintenta los chats restantes.","部分消息未能分享，请重试其余聊天。"],
+  ["Wantiss conversation","Discussion Wantiss","Konvèsasyon Wantiss","Chat Wantiss","Wantiss 聊天"],
+
   ["Reply","Répondre","Reponn","Responder","回复"],
   ["Copy","Copier","Kopye","Copiar","复制"],
   ["Recall","Rappeler","Retire","Retirar","撤回"],

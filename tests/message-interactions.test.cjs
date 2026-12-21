@@ -7,7 +7,8 @@ function load(path,deps={}){
  return m.exports;
 }
 const general=load('src/lib/generalInquiry.ts'),stickers=load('src/shared/messaging/stickerCatalogue.ts');
-const model=load('src/shared/messaging/messageInteractions.ts',{'../../lib/generalInquiry':general,'./stickerCatalogue':stickers});
+const sharing=load('src/shared/messaging/conversationSharing.ts');
+const model=load('src/shared/messaging/messageInteractions.ts',{'../../lib/generalInquiry':general,'./stickerCatalogue':stickers,'./conversationSharing':sharing});
 const source={id:'a',conversation_id:'thread',sender_id:'buyer',body:'Original text',created_at:'2026-12-21',read_at:null};
 const reply={...source,id:'b',sender_id:'vendor',body:'Reply text',reply_to_id:'a'};
 const recalled={...source,body:'Message recalled',recalled_at:'2026-12-21'};
@@ -41,7 +42,7 @@ test('rating validation rejects invalid and nonintegral values',()=>{
  for(const n of [null,0,6,1.5,'5',NaN])assert.equal(model.isServiceScore(n),false);
 });
 const createElement=(type,props,...children)=>({type,props:{...props,children}});
-const rn={ActivityIndicator:'ActivityIndicator',Modal:'Modal',Text:'Text',View:'View',Pressable:'Pressable',StyleSheet:{absoluteFill:{}}};
+const rn={useWindowDimensions:()=>({width:390,height:844}),ActivityIndicator:'ActivityIndicator',Modal:'Modal',Text:'Text',View:'View',Pressable:'Pressable',StyleSheet:{absoluteFill:{}}};
 const ui=load('src/shared/messaging/ConversationMessageActions.tsx',{react:{__esModule:true,default:{createElement}},'react-native':rn,'react-native-svg':{__esModule:true,default:'Svg',Circle:'Circle',Path:'Path'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({bottom:8})},'../../screens/Main/home/discovery/PreviewChatComposerExtras':{ComposerIcon:'Icon'},'./messageInteractions':model});
 const collect=(tree,pred)=>!tree||typeof tree!=='object'?[]:Array.isArray(tree)?tree.flatMap(x=>collect(x,pred)):[...(pred(tree)?[tree]:[]),...collect(tree.props?.children,pred)];
 const tone={ink:'#111',muted:'#999',surface:'#222',accent:'#C10091'},translate=s=>s;
@@ -88,4 +89,60 @@ test('live customer and vendor use the real quote/recall metadata contract and r
  assert.match(sql,/enable row level security/);
  assert.match(sql,/wantiss_secure_messages\(p_conversation_id\)/);
  assert.match(sql,/p_score not between 1 and 5/);
+});
+test('forward controls appear for own valid text or stickers, not private attachments, recalls or another sender',()=>{
+ assert.equal(model.canForwardMessage(source,'buyer'),true);
+ assert.equal(model.canForwardMessage(source,'vendor'),false);
+ assert.equal(model.canForwardMessage(recalled,'buyer'),false);
+ assert.equal(model.canForwardMessage({...source,body:'[wantiss-attachment-v1]{}'},'buyer'),false);
+ assert.equal(model.canForwardMessage({...source,body:'https://external.example/path'},'buyer'),false);
+ assert.equal(model.canForwardMessage({...source,body:stickers.encodeStickerMessage('stickers.mango.wave')},'buyer'),true);
+ const events=[];
+ const menu=ui.MessageActionMenu({tone,translate,onClose:()=>{},onShare:()=>events.push('share'),onDelete:()=>events.push('delete'),onBulkDelete:()=>events.push('bulk'),anchor:{x:380,y:820}});
+ for(const key of ['share','delete','bulk-delete'])collect(menu,x=>x.props?.testID==='chat-action-'+key)[0].props.onPress();
+ assert.deepEqual(events,['share','delete','bulk']);
+ const bulk=ui.MessageBulkToolbar({tone,translate,count:2,busy:false,onCancel:()=>{},onDelete:()=>events.push('confirmed')});
+ const buttons=collect(bulk,x=>x.type==='Pressable');buttons[1].props.onPress();assert.equal(events.at(-1),'confirmed');
+});
+test('actual share picker supports search, multi-select, create-chat and partial retry without repeated successful destinations',async()=>{
+ let states=[],refs=[],effects=[],index=0,refIndex=0,effectIndex=0,pending=[];
+ const react={__esModule:true,default:{createElement},useState(initial){const i=index++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],value=>{states[i]=typeof value==='function'?value(states[i]):value;}];},useRef(initial){const i=refIndex++;return refs[i]??(refs[i]={current:initial});},useCallback:fn=>fn,useEffect(fn,deps){const i=effectIndex++;const old=effects[i];if(!old||deps.some((v,j)=>v!==old.deps[j]))pending.push(()=>{old?.cleanup?.();effects[i]={deps,cleanup:fn()};});}};
+ const conversations=[{id:'one',title:'Alpha shop',feature:'general',business_id:'shop1',customer_id:'buyer',participant_ids:['buyer'],status:'active'},{id:'two',title:'Beta shop',feature:'general',business_id:'shop2',customer_id:'buyer',participant_ids:['buyer'],status:'active'}];
+ const calls=[];let forwardAttempt=0;
+ const chain=data=>Object.assign({then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject);}},Object.fromEntries(['select','neq','order','limit','eq','contains','or'].map(k=>[k,function(){return this;} ])));
+ const supabase={from:table=>chain(table==='conversations'?conversations:[{requester_id:'buyer',recipient_id:'friend',status:'accepted'}]),rpc:async(name,args)=>{calls.push([name,args]);if(name==='wantiss_start_forward_friend_chat')return {data:'new-chat',error:null};forwardAttempt++;return {data:args.p_destinations.map(id=>({destination_id:id,sent:forwardAttempt!==1||id==='one'})),error:null};}};
+ const target=load('src/shared/messaging/ConversationSharePicker.tsx',{react,'react-native':{...rn,Alert:{alert(){}},Image:'Image',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},ScrollView:'ScrollView',TextInput:'TextInput'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0})},'../../lib/supabase':{supabase},'../../lib/generalCommerce':{generalOperationId:()=>'operation'},'../../screens/Main/profilePreview/connections':{readMessageDisplayProfiles:async()=>({data:[{id:'friend',full_name:'New friend'}],error:null})},'./conversationContacts':{acceptedFriendIds:()=>['friend']},'../../screens/Main/home/discovery/PreviewChatComposerExtras':{ComposerIcon:'Icon'},'./messageInteractions':model});
+ let closed=0,sent=0;const props={source,ownerId:'buyer',tone,translate,onClose:()=>closed++,onSent:()=>sent++};
+ const render=()=>{index=refIndex=effectIndex=0;pending=[];const tree=target.ConversationSharePicker(props);for(const e of pending)e();return tree;};
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const contentText=x=>collect(x,n=>n.type==='Text').flatMap(n=>n.props.children).join(' ');
+ const button=(tree,word)=>collect(tree,x=>x.type==='Pressable'&&contentText(x).includes(word))[0];
+ render();await tick();let tree=render();
+ collect(tree,x=>x.type==='TextInput')[0].props.onChangeText('Beta');
+ tree=render();assert.equal(collect(tree,x=>x.props?.accessibilityRole==='checkbox').length,1);
+ collect(tree,x=>x.type==='TextInput')[0].props.onChangeText('');
+ tree=render();button(tree,'Multi-select').props.onPress();
+ tree=render();for(const x of collect(tree,n=>n.props?.accessibilityRole==='checkbox'))x.props.onPress();
+ tree=render();collect(tree,x=>x.props?.testID==='share-confirm')[0].props.onPress();await tick();
+ assert.deepEqual(calls[0][1].p_destinations,['one','two']);assert.equal(sent,1);assert.equal(closed,0);
+ tree=render();collect(tree,x=>x.props?.testID==='share-confirm')[0].props.onPress();await tick();
+ assert.deepEqual(calls[1][1].p_destinations,['two']);assert.equal(calls[1][1].p_operation_id,calls[0][1].p_operation_id);assert.equal(closed,1);
+ // An explicit create-friend action chooses a real server-returned chat, without sending a message.
+ tree=render();button(tree,'Create a new chat').props.onPress();tree=render();button(tree,'New friend').props.onPress();await tick();
+ assert.equal(calls.at(-1)[0],'wantiss_start_forward_friend_chat');
+ assert.equal(calls.at(-1)[1].p_friend,'friend');
+});
+test('private deletion and forwarding operate on authorized backend scope and preserve existing read count contract',()=>{
+ const sql=read('supabase/migrations/20261221152603_wantiss_private_message_deletion_and_forwarding.sql');
+ assert.match(sql,/primary key\(user_id,message_id\)/);
+ assert.match(sql,/as restrictive for select to authenticated/);
+ assert.match(sql,/m\.sender_id=actor and m\.recalled_at is null/);
+ assert.match(sql,/cardinality\(p_destinations\) not between 1 and 10/);
+ assert.match(sql,/cardinality\(p_message_ids\) not between 1 and 100/);
+ assert.match(sql,/p_expected_owner is distinct from caller/);
+ assert.match(sql,/on conflict\(id\) do nothing/);
+ assert.match(sql,/f\.status='accepted'/);
+ for(const file of ['src/screens/Main/mainMessagesScreen.tsx','src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx']){
+  const s=read(file);assert.match(s,/wantiss_hide_messages/);assert.match(s,/ConversationSharePicker/);assert.match(s,/MessageBulkToolbar/);
+ }
 });

@@ -1,27 +1,52 @@
 import React from 'react';
-import {ActivityIndicator,Modal,Pressable,Text,View,StyleSheet} from 'react-native';
+import {ActivityIndicator,Modal,Pressable,Text,View,StyleSheet,useWindowDimensions} from 'react-native';
 import Svg,{Circle,Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ComposerIcon} from '../../screens/Main/home/discovery/PreviewChatComposerExtras';
 import {SERVICE_SATISFACTION} from './messageInteractions';
 type Tone={ink:string;muted:string;surface:string;accent:string};
 type Translate=(text:string)=>string;
-export function MessageActionMenu({tone,translate,onClose,onReply,onCopy,onRecall}:{tone:Tone;translate:Translate;onClose:()=>void;onReply:()=>void;onCopy?:()=>void;onRecall?:()=>void}){
- const insets=useSafeAreaInsets();
- const actions=[{label:'Reply',icon:'corner-up-left',run:onReply},{label:'Copy',icon:'clipboard',run:onCopy},{label:'Recall',icon:'repeat',run:onRecall}] as const;
+function ActionGlyph({label,color,fallback}:{label:string;color:string;fallback:React.ComponentProps<typeof ComposerIcon>['name']}){
+ const paths:Record<string,string>={Share:'M4 19v-5a7 7 0 0 1 7-7h7m-5-5 5 5-5 5',Copy:'M8 7h11v14H8zM5 17H3V3h12v2','Bulk delete':'M8 5h13M8 12h13M8 19h8M3 4l1.5 1.5L7 3M3 11l1.5 1.5L7 10M3 18l1.5 1.5L7 17'};
+ return paths[label]?<Svg width={22} height={22} viewBox="0 0 24 24" stroke={color} fill="none" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"><Path d={paths[label]}/></Svg>:<ComposerIcon name={fallback} color={color} size={22}/>;
+}
+export type MessageMenuAnchor={x:number;y:number};
+export function MessageActionMenu({tone,translate,onClose,onReply,onCopy,onRecall,onShare,onDelete,onBulkDelete,anchor}:{tone:Tone;translate:Translate;onClose:()=>void;onReply?:()=>void;onCopy?:()=>void;onRecall?:()=>void;onShare?:()=>void;onDelete?:()=>void;onBulkDelete?:()=>void;anchor?:MessageMenuAnchor}){
+ const insets=useSafeAreaInsets(),window=useWindowDimensions();
+ const actions=[{label:'Reply',icon:'corner-up-left',run:onReply},{label:'Share',icon:'arrow-up',run:onShare},{label:'Copy',icon:'clipboard',run:onCopy},{label:'Delete',icon:'trash',run:onDelete},{label:'Bulk delete',icon:'clipboard',run:onBulkDelete},{label:'Recall',icon:'repeat',run:onRecall}] as const;
+ const available=actions.filter(action=>action.run);
+ const width=Math.min(window.width-24,Math.max(180,Math.min(4,available.length)*76));
+ const cols=available.length>4?3:available.length;
+ const height=Math.ceil(available.length/Math.max(1,cols))*68+16;
+ const left=Math.max(12,Math.min(window.width-width-12,(anchor?.x??window.width/2)-width/2));
+ const y=anchor?.y??window.height*0.65;
+ const top=Math.max(insets.top+8,Math.min(window.height-insets.bottom-height-12,y-height-16>=insets.top?y-height-16:y+16));
  return <Modal transparent visible animationType="none" onRequestClose={onClose}>
-  <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(24,17,29,0.36)'}}>
+  <View style={{flex:1,backgroundColor:'rgba(24,17,29,0.12)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel={translate('Cancel')} style={StyleSheet.absoluteFill} onPress={onClose}/>
-   <View accessibilityViewIsModal style={{margin:10,padding:12,paddingBottom:Math.max(12,insets.bottom),borderRadius:18,backgroundColor:tone.surface,gap:6}}>
-    <View style={{flexDirection:'row',justifyContent:'center'}}>
-     {actions.filter(action=>action.run).map(action=><Pressable key={action.label} accessibilityRole="button" testID={'chat-action-'+action.label.toLowerCase()} onPress={()=>{onClose();action.run?.();}} style={{flex:1,minHeight:64,alignItems:'center',justifyContent:'center',gap:6}}>
-      <ComposerIcon name={action.icon} color={tone.ink} size={23}/><Text style={{color:tone.ink,fontSize:13,fontWeight:'400'}}>{translate(action.label)}</Text>
+   <View accessibilityViewIsModal style={{position:'absolute',left,top,width,padding:8,borderRadius:13,backgroundColor:tone.surface,shadowColor:'#000',shadowOpacity:0.2,shadowRadius:12,shadowOffset:{width:0,height:4},elevation:7}}>
+    <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'center'}}>
+     {available.map(action=><Pressable key={action.label} accessibilityRole="button" testID={'chat-action-'+action.label.toLowerCase().replace(' ','-')} onPress={()=>{onClose();action.run?.();}} style={{width:(width-16)/Math.max(1,cols),minHeight:68,alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:2}}>
+      <ActionGlyph label={action.label} fallback={action.icon} color={tone.ink}/><Text style={{color:tone.ink,fontSize:12,fontWeight:'400',textAlign:'center'}}>{translate(action.label)}</Text>
      </Pressable>)}
     </View>
-    <Pressable accessibilityRole="button" onPress={onClose} style={{minHeight:42,justifyContent:'center',alignItems:'center'}}><Text style={{color:tone.muted,fontSize:14,fontWeight:'400'}}>{translate('Cancel')}</Text></Pressable>
    </View>
   </View>
  </Modal>;
+}
+export function MessageSelectionToggle({checked,tone,onPress,translate}:{checked:boolean;tone:Tone;onPress:()=>void;translate:Translate}){
+ return <Pressable accessibilityRole="checkbox" accessibilityState={{checked}} accessibilityLabel={translate('Select message')} onPress={onPress} style={{width:34,minHeight:44,justifyContent:'center',alignItems:'center'}}>
+  <View style={{width:20,height:20,borderRadius:10,borderWidth:1,borderColor:checked?tone.accent:tone.muted,backgroundColor:checked?tone.accent:'transparent',alignItems:'center',justifyContent:'center'}}>{checked?<Text style={{color:'#FFF',fontSize:12}}>✓</Text>:null}</View>
+ </Pressable>;
+}
+export function MessageBulkToolbar({count,busy,tone,translate,onCancel,onDelete}:{count:number;busy:boolean;tone:Tone;translate:Translate;onCancel:()=>void;onDelete:()=>void}){
+ return <View style={{paddingHorizontal:12,paddingVertical:10,backgroundColor:tone.surface,flexDirection:'row',alignItems:'center',gap:10}}>
+  <Pressable accessibilityRole="button" disabled={busy} onPress={onCancel} style={{padding:8}}><Text style={{color:tone.muted,fontSize:14}}>{translate('Cancel')}</Text></Pressable>
+  <Text style={{flex:1,color:tone.ink,fontSize:14,textAlign:'center'}}>{count} {translate('selected')}</Text>
+  <Pressable accessibilityRole="button" disabled={!count||busy} onPress={onDelete} style={{flexDirection:'row',gap:4,alignItems:'center',padding:8,opacity:count&&!busy?1:0.45}}>
+   {busy?<ActivityIndicator size="small" color={tone.accent}/>:<ComposerIcon name="trash" size={19} color={tone.accent}/>}<Text style={{color:tone.accent,fontSize:14}}>{translate('Delete')}</Text>
+  </Pressable>
+ </View>;
 }
 export function QuotePreview({tone,translate,name,body,onDismiss,onJump}:{tone:Tone;translate:Translate;name?:string;body:string;onDismiss?:()=>void;onJump?:()=>void}){
  return <View style={{flexDirection:'row',alignItems:'center',gap:5,borderRadius:9,backgroundColor:tone.surface,paddingHorizontal:10,paddingVertical:7,minWidth:0}}>

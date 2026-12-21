@@ -24,15 +24,16 @@ import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
-import {notifyInboxReadChanged} from '../../services/inboxReadState';
+import {notifyInboxReadChanged,subscribeInboxCursorRefresh} from '../../services/inboxReadState';
 import {WantissStickerPicker,StickerMessage,stickerMessagePreview} from '../../shared/messaging/WantissStickerPicker';
 import {decodeStickerMessage,encodeStickerMessage,STICKER_BODY_PREFIX} from '../../shared/messaging/stickerCatalogue';
 import {ComposerIcon} from '../Main/home/discovery/PreviewChatComposerExtras';
 import {Keyboard} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {conversationText} from '../../lib/conversationText';
-import {canRecallMessage,canCopyMessage,quotedMessage,messageQuoteText,SERVICE_SATISFACTION,type MessageInteractionRow} from '../../shared/messaging/messageInteractions';
-import {MessageActionMenu,QuotePreview,RecalledMessage} from '../../shared/messaging/ConversationMessageActions';
+import {canRecallMessage,canCopyMessage,canForwardMessage,quotedMessage,messageQuoteText,SERVICE_SATISFACTION,type MessageInteractionRow} from '../../shared/messaging/messageInteractions';
+import {MessageActionMenu,QuotePreview,RecalledMessage,MessageSelectionToggle,MessageBulkToolbar,type MessageMenuAnchor} from '../../shared/messaging/ConversationMessageActions';
+import {ConversationSharePicker} from '../../shared/messaging/ConversationSharePicker';
 import {useShopConversationRating} from '../../shared/messaging/useShopConversationRating';
 
 import { FX, FM, useTheme, useS, errText, rpc, useQ, useApp, useArg, Icon, Btn, Chips, Empty, Skel, ErrBox, Loading, Avatar, FIcon, Row, Divided, Pg, q } from "./BusinessSpaceShared";
@@ -49,6 +50,10 @@ export function MessagesPage() {
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [app.biz.id, app.bump]);
+  useEffect(()=>subscribeInboxCursorRefresh(app.userId,()=>{if(AppState.currentState==='active')app.bump();}),[app.userId,app.bump]);
+  const previewIds=(c.d??[]).map(x=>x.id);
+  const previews=useQ(()=>previewIds.length?q<{conversation_id:string;body:string}[]>(supabase.rpc('wantiss_visible_conversation_previews',{p_conversation_ids:previewIds})):Promise.resolve([]),[previewIds.join(','),app.tick]);
+  const previewMap=new Map((previews.d??[]).map(row=>[row.conversation_id,row.body]));
   const rows = (c.d ?? []).filter(x =>
     (statusFilter === 'All' || (statusFilter === 'Needs reply' && x.status === 'pending_vendor') ||
       (statusFilter === 'Active' && x.status === 'active') || (statusFilter === 'Closed' && x.status === 'closed')) &&
@@ -61,7 +66,7 @@ export function MessagesPage() {
       {c.e ? <ErrBox e={c.e} retry={c.reload} /> : c.l && !c.d ? <Loading /> : rows.length ? (
         <View style={s.cardFlat}><Divided>{rows.map(x => {
         const color=originIndicator(palette,x.feature,mode,'messageIndicator',t.blue);
-        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(generalInquiryPreview(x.last_body ?? 'No messages yet'))} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '500' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>
+        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(generalInquiryPreview(previews.l?'…':previews.e?'Preview unavailable':previewMap.get(x.id)??'No messages yet'))} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '500' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>
       ) : <View style={s.card}><Empty icon="chat-outline" title="No conversations yet" hint="Customer messages about your listings and orders appear here." /></View>}
       <View style={s.row}>{page>0?<Btn label="Previous" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p-1)}/>:null}{c.d?.length===100?<Btn label="Next" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p+1)}/>:null}</View>
     </Pg>
@@ -74,22 +79,43 @@ export function ConversationPage() {
   const msg=(source:string)=>conversationText(locale,source);
   const [stickersOpen,setStickersOpen]=useState(false);
   const [menu,setMenu]=useState<MessageInteractionRow|null>(null);
+  const [anchor,setAnchor]=useState<MessageMenuAnchor>();
+  const [share,setShare]=useState<MessageInteractionRow|null>(null);
+  const [selectedIds,setSelectedIds]=useState<string[]|null>(null);
+  const [deleteBusy,setDeleteBusy]=useState(false);
+  const deleteLock=useRef(false);
+  const toggleMessage=(id:string)=>setSelectedIds(prev=>prev===null?prev:prev.includes(id)?prev.filter(x=>x!==id):prev.length<100?[...prev,id]:prev);
+  const openMenu=(message:MessageInteractionRow,event?:{nativeEvent:{pageX:number;pageY:number}})=>{if(selectedIds!==null){toggleMessage(message.id);return;}setAnchor(event?{x:event.nativeEvent.pageX,y:event.nativeEvent.pageY}:undefined);setMenu(message);};
   const [reply,setReply]=useState<{conversationId:string;id:string}|null>(null);
   const recallLock=useRef(false);
   const threadRef=useRef(id);threadRef.current=id;
   const tone={ink:t.ink,muted:t.mute,surface:t.chip,accent:t.blue};
   const [inquiryPanel,setInquiryPanel]=useState<GeneralChatOverlayDestination>();
   const sendingRef=useRef(false),input=useRef<TextInput>(null);
-  useEffect(()=>{setStickersOpen(false);setText('');setInquiryPanel(undefined);setMenu(null);setReply(null);},[id,app.userId]);
+  useEffect(()=>{setStickersOpen(false);setText('');setInquiryPanel(undefined);setMenu(null);setReply(null);setShare(null);setSelectedIds(null);},[id,app.userId]);
   const conv = useQ(() => q<any>(supabase.from('conversations').select('*').eq('id', id).single()), [id,app.tick]);
   const ms = useQ(() => q<MessageInteractionRow[]>(supabase.rpc('wantiss_secure_messages_v2',{p_conversation_id:id})), [id, app.tick]);
-  const rows=(ms.d??[]).filter(m=>m.conversation_id===id);
+  const [hidden,setHidden]=useState<{id:string;ids:string[]}>({id,ids:[]});
+  const rows=(ms.d??[]).filter(m=>m.conversation_id===id&&(hidden.id!==id||!hidden.ids.includes(m.id)));
+  useEffect(()=>{setHidden({id,ids:[]});},[id,app.userId]);
   const original=reply?.conversationId===id?quotedMessage(rows,id,reply.id):undefined;
   const selected=menu?quotedMessage(rows,id,menu.id):undefined;
   const shopRating=useShopConversationRating(conv.d?.id===id&&conv.d?.business_id===app.biz.id&&['general','goodies'].includes(conv.d.feature)?id:undefined,app.userId,app.tick);
   const nameFor=(message:MessageInteractionRow)=>message.sender_id===app.userId?msg('You'):message.sender_id===conv.d?.customer_id?conv.d?.customer_name??msg('Customer'):msg('Shop team');
   const jumpTo=(messageId:string)=>{Keyboard.dismiss();requestAnimationFrame(()=>ref.current?.scrollTo({y:Math.max(0,(offsets.current[messageId]??0)-8),animated:true}));};
   const offsets=useRef<Record<string,number>>({});
+  const hideMessages=(ids:string[])=>{
+   if(!ids.length||deleteLock.current)return;
+   Alert.alert(msg('Delete messages?'),msg('These messages will be removed only from your chat history.'),[
+    {text:msg('Cancel'),style:'cancel'},
+    {text:msg('Delete'),style:'destructive',onPress:()=>{if(deleteLock.current||threadRef.current!==id)return;deleteLock.current=true;setDeleteBusy(true);void (async()=>{
+     try{const data=await q<number>(supabase.rpc('wantiss_hide_messages',{p_conversation_id:id,p_message_ids:ids}));if(data!==ids.length)throw new Error('Delete failed');
+      if(threadRef.current===id){setHidden(prev=>({id,ids:[...new Set([...(prev.id===id?prev.ids:[]),...ids])]}));setSelectedIds(null);setReply(prev=>prev?.conversationId===id&&ids.includes(prev.id)?null:prev);}
+      notifyInboxReadChanged(app.userId);ms.reload();conv.reload();app.bump();
+     }catch(e){app.toast(errText(e));}finally{deleteLock.current=false;setDeleteBusy(false);}
+    })();}}
+   ]);
+  };
   const recall=(message:MessageInteractionRow)=>{
    if(!canRecallMessage(message,app.userId)||message.conversation_id!==id||recallLock.current)return;
    Alert.alert(msg('Recall message?'),msg('This removes the text from both sides of the conversation.'),[
@@ -106,6 +132,7 @@ export function ConversationPage() {
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [id, app.bump]);
+  useEffect(()=>subscribeInboxCursorRefresh(app.userId,()=>{if(AppState.currentState==='active')app.bump();}),[app.userId,app.bump]);
   const [foreground,setForeground]=useState(AppState.currentState==='active'||AppState.currentState===null);
   useEffect(()=>{const listener=AppState.addEventListener('change',state=>setForeground(state==='active'));return()=>listener.remove();},[]);
   const lastUnread=ms.d?.filter(m=>m.conversation_id===id&&m.sender_id===conv.d?.customer_id&&!m.read_at).map(m=>m.id).join(',')||'';
@@ -144,24 +171,32 @@ export function ConversationPage() {
         <ScrollView ref={ref} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} onContentSizeChange={() => ref.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
           {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : rows.length ? rows.map(m => {
             const mine=m.sender_id===app.userId, inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null, quoted=quotedMessage(rows,id,m.reply_to_id);
-            if(m.recalled_at)return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}}><RecalledMessage mine={mine} tone={tone} translate={msg}/></View>;
-            return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}} style={{maxWidth:inquiry?'100%':'78%',alignSelf:mine?'flex-end':'flex-start',gap:4}}>
-              {inquiry?<Pressable onLongPress={()=>setMenu(m)} delayLongPress={350}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></Pressable>:
-               <Pressable accessibilityRole="button" accessibilityHint={msg('Hold for message actions')} onLongPress={()=>setMenu(m)} delayLongPress={350} accessibilityActions={[{name:'longpress',label:msg('Message actions')}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==='longpress')setMenu(m);}} style={{backgroundColor:decodeStickerMessage(m.body)?'transparent':mine?t.blue:t.chip,borderRadius:14,paddingHorizontal:13,paddingVertical:10}}>
+            if(m.recalled_at)return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}} style={{flexDirection:'row',alignItems:'center'}}>{selectedIds!==null?<MessageSelectionToggle tone={tone} translate={msg} checked={selectedIds.includes(m.id)} onPress={()=>toggleMessage(m.id)}/>:null}<Pressable onLongPress={event=>openMenu(m,event)} style={{flex:1}}><RecalledMessage mine={mine} tone={tone} translate={msg}/></Pressable></View>;
+            return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}} style={{flexDirection:'row',alignItems:'center',alignSelf:mine?'flex-end':'flex-start',maxWidth:'100%',gap:4}}>
+              {selectedIds!==null?<MessageSelectionToggle tone={tone} translate={msg} checked={selectedIds.includes(m.id)} onPress={()=>toggleMessage(m.id)}/>:null}
+              <View pointerEvents={selectedIds!==null?'none':'auto'} style={{maxWidth:inquiry?'100%':selectedIds!==null?'70%':'78%',gap:4}}>
+              {inquiry?<Pressable onLongPress={event=>openMenu(m,event)} delayLongPress={350}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></Pressable>:
+               <Pressable accessibilityRole="button" accessibilityHint={msg('Hold for message actions')} onLongPress={event=>openMenu(m,event)} delayLongPress={350} accessibilityActions={[{name:'longpress',label:msg('Message actions')}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==='longpress')openMenu(m);}} style={{backgroundColor:decodeStickerMessage(m.body)?'transparent':mine?t.blue:t.chip,borderRadius:14,paddingHorizontal:13,paddingVertical:10}}>
                 {decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{color:mine?'#fff':t.ink,fontSize:13,fontWeight:'400'}}>{m.body}</Text>}
                </Pressable>}
               {m.reply_to_id?<View style={{minWidth:150}}><QuotePreview tone={tone} translate={msg} name={quoted?nameFor(quoted):undefined} body={messageQuoteText(quoted,msg)} onJump={quoted?()=>jumpTo(quoted.id):undefined}/></View>:null}
               {mine&&['general','goodies'].includes(c?.feature)?<Text style={{color:m.read_at?t.mute:t.blue,fontSize:10,fontWeight:'400',textAlign:'right'}}>{msg(m.read_at?'Read':'Unread')}</Text>:null}
+              </View>
             </View>;
           }) : <Empty icon="message-text-outline" title="No messages yet" />}
         </ScrollView>
-        {reply?.conversationId===id?<QuotePreview tone={tone} translate={msg} name={original?nameFor(original):undefined} body={messageQuoteText(original,msg)} onDismiss={()=>setReply(null)}/>:null}
-        {selected&&!selected.recalled_at?<MessageActionMenu tone={tone} translate={msg} onClose={()=>setMenu(null)}
-         onReply={()=>{setReply({conversationId:id,id:selected.id});setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}}
+        {selectedIds!==null?<MessageBulkToolbar tone={tone} translate={msg} count={selectedIds.length} busy={deleteBusy} onCancel={()=>setSelectedIds(null)} onDelete={()=>hideMessages(selectedIds)}/>:null}
+        {selectedIds===null&&reply?.conversationId===id?<QuotePreview tone={tone} translate={msg} name={original?nameFor(original):undefined} body={messageQuoteText(original,msg)} onDismiss={()=>setReply(null)}/>:null}
+        {selected?<MessageActionMenu tone={tone} translate={msg} anchor={anchor} onClose={()=>setMenu(null)}
+         onReply={!selected.recalled_at?()=>{setReply({conversationId:id,id:selected.id});setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}:undefined}
+         onShare={canForwardMessage(selected,app.userId)?()=>{Keyboard.dismiss();requestAnimationFrame(()=>setShare(selected));}:undefined}
+         onDelete={()=>hideMessages([selected.id])} onBulkDelete={()=>{Keyboard.dismiss();setStickersOpen(false);setSelectedIds([selected.id]);}}
          onCopy={canCopyMessage(selected)?()=>{void Clipboard.setStringAsync(selected.body).catch(()=>app.toast(msg('Could not copy message')));}:undefined}
          onRecall={canRecallMessage(selected,app.userId)?()=>recall(selected):undefined}/>:null}
-        <View style={[s.row, { paddingTop: 8 }]}><TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder="Write a reply" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType="send" /><Pressable accessibilityRole="button" accessibilityLabel={stickersOpen?"Phone keyboard":"Wantiss stickers"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?"keyboard":"smile"} color={t.ink}/></Pressable><Btn label="Send" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>
+        {share&&share.conversation_id===id?<ConversationSharePicker source={share} ownerId={app.userId} businessId={app.biz.id} tone={tone} translate={msg} onClose={()=>setShare(null)} onSent={()=>{ms.reload();app.bump();}}/>:null}
+        <View style={{display:selectedIds===null?'flex':'none'}}><View style={[s.row, { paddingTop: 8 }]}><TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder="Write a reply" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType="send" /><Pressable accessibilityRole="button" accessibilityLabel={stickersOpen?"Phone keyboard":"Wantiss stickers"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?"keyboard":"smile"} color={t.ink}/></Pressable><Btn label="Send" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>
         {stickersOpen?<WantissStickerPicker key={id+':'+app.userId} owner={app.userId} disabled={sending||!c||c.status==='closed'} onSend={send} onKeyboard={()=>{setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}} ink={t.ink} surface={t.chip} muted={t.mute}/>:null}
+        </View>
         {inquiryPanel?<GeneralChatProductOverlay destination={inquiryPanel} dark={app.dark} onClose={()=>setInquiryPanel(undefined)}/>:null}
       </KeyboardAvoidingView>
     </Pg>

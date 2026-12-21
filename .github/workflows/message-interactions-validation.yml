@@ -9,6 +9,7 @@ on:
       - 'src/lib/conversationText.ts'
       - 'tests/message-interactions*'
       - 'supabase/migrations/*message_quotes_recall_service_satisfaction.sql'
+      - 'supabase/migrations/*private_message_deletion_and_forwarding.sql'
       - '.github/workflows/message-interactions-validation.yml'
   workflow_dispatch:
 jobs:

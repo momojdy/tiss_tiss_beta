@@ -1,5 +1,6 @@
 import {decodeGeneralInquiry,GENERAL_INQUIRY_PREFIX} from '../../lib/generalInquiry';
 import {decodeStickerMessage,STICKER_BODY_PREFIX} from './stickerCatalogue';
+import {canShareConversationText} from './conversationSharing';
 export type MessageInteractionRow={
  id:string;conversation_id:string;sender_id:string;body:string;created_at:string;
  read_at:string|null;reply_to_id?:string|null;recalled_at?:string|null;
@@ -8,6 +9,9 @@ const ATTACHMENT_PREFIX='[wantiss-attachment-v1]';
 export const RECALL_LABEL='Message recalled';
 export function canRecallMessage(row:MessageInteractionRow,userId:string):boolean{
  return !!userId&&row.sender_id===userId&&!row.recalled_at&&(!row.body.startsWith('[wantiss-')||row.body.startsWith(STICKER_BODY_PREFIX));
+}
+export function canForwardMessage(row:MessageInteractionRow,userId:string):boolean{
+ return row.sender_id===userId&&!row.recalled_at&&(!!decodeStickerMessage(row.body)||(!row.body.startsWith('[wantiss-')&&canShareConversationText(row.body)));
 }
 export function canCopyMessage(row:MessageInteractionRow):boolean{
  return !row.recalled_at&&!row.body.startsWith('[wantiss-');
