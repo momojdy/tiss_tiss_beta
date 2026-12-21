@@ -1,0 +1,9 @@
+diff --git a/src/screens/Stayz/stayzResultsScreen.tsx b/src/screens/Stayz/stayzResultsScreen.tsx
+index 7d795412..7421a717 100644
+--- a/src/screens/Stayz/stayzResultsScreen.tsx
++++ b/src/screens/Stayz/stayzResultsScreen.tsx
+@@ -92,3 +92,3 @@ export const StayzResultsScreen = () => {
+       ) : error ? (
+-        <StayzErrorView message={error} onRetry={reload} />
++        <View accessibilityRole="alert"><StayzErrorView onRetry={reload} /></View>
+       ) : list.length === 0 ? (

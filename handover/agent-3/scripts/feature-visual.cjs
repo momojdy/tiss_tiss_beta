@@ -34,7 +34,7 @@ const publicStayzRows = stayzManifest?.properties.filter(row => row.state === 'p
   attributes: { ptype: 'Hotel', country: 'Haiti', city: 'Port-au-Prince', guests: 2, modes: ['Overnight'] },
 })) ?? [];
 const diagnostic = 'Synthetic listing error: inventory-qa.example.test';
-let nextInventoryReadFails = false;
+let inventoryReadFails = false;
 let inventoryEmpty = false;
 
 async function setConnected(page, connected) {
@@ -53,8 +53,7 @@ async function handle({ route, method, endpoint, url, respond }) {
       const item = publicStayzRows.find(row => id === 'eq.' + row.id);
       assert(item, 'Only a synthetic published property can open');
       await respond(item);
-    } else if (nextInventoryReadFails) {
-      nextInventoryReadFails = false;
+    } else if (inventoryReadFails) {
       await respond({ message: diagnostic }, 400);
     } else await respond(inventoryEmpty ? [] : publicStayzRows);
     return true;
@@ -81,15 +80,16 @@ async function handle({ route, method, endpoint, url, respond }) {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport, reducedMotion: 'reduce', language: languages[locale], handle,
-      exercise: async ({ page, context, button, label, signIn }) => {
+      exercise: async ({ page, context, button, label, signIn, login }) => {
         const home = page.getByTestId('home-search-input');
+        const shortcut = () => button(title, feature === 'goodies' ? page : page.getByTestId('home-category-carousel'));
         const mainDock = page.getByTestId('home-dock-me');
         const mainPalette = () => (['habita', 'services', 'rideza', 'bidz'].includes(feature) ? mainDock : home)
           .evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
         const initialMainColor = await mainPalette();
         if (feature !== 'goodies') await expandCarousel(page, context);
-        if (['services', 'rideza', 'bidz', 'konsoliss'].includes(feature)) await button(title).press('Enter');
-        else await button(title).tap();
+        if (['services', 'rideza', 'bidz', 'konsoliss'].includes(feature)) await shortcut().press('Enter');
+        else await shortcut().tap();
         await home.waitFor({ state: 'hidden' });
         const tab = name => page.getByRole('tab', { name, exact: feature !== 'stayz' });
         const result = { feature, viewport, mode: dark ? 'dark' : 'light', locale };
@@ -133,11 +133,11 @@ async function handle({ route, method, endpoint, url, respond }) {
           if (expectAppearance) assert.equal(result.surfaceColor, dark ? 'rgb(18, 18, 20)' : 'rgb(255, 255, 255)');
           if (dark && (expectAppearance || probePersistence)) {
             await page.reload();
-            await home.or(button('Sign in')).first().waitFor();
+            await home.or(login).first().waitFor();
             if (!(await home.isVisible())) await signIn();
             await home.waitFor();
             result.mainPalettePreserved = await mainPalette() === initialMainColor;
-            await button(title).tap();
+            await shortcut().tap();
             await quickMenu.waitFor();
             result.surfaceAfterReload = await surfaceColor();
             if (expectAppearance) {
@@ -158,7 +158,7 @@ async function handle({ route, method, endpoint, url, respond }) {
               await category.evaluate(node => node.scrollIntoView({ block: 'center' }));
               await category.tap();
             };
-            nextInventoryReadFails = true;
+            inventoryReadFails = true;
             await openHotels();
             await label('Results').waitFor();
             await label('Something went wrong').waitFor();
@@ -168,6 +168,7 @@ async function handle({ route, method, endpoint, url, respond }) {
               await page.getByRole('alert').getByText('Please try again.', { exact: true }).waitFor();
             }
             if (capture) await page.screenshot({ path: path.join(out, 'stayz-inventory-error.png'), animations: 'disabled' });
+            inventoryReadFails = false;
             await button('Try again').click();
             await label('3 stays found').waitFor();
             for (const item of publicStayzRows) await label(item.title).waitFor();
@@ -565,10 +566,10 @@ async function handle({ route, method, endpoint, url, respond }) {
           assert.equal(await mainPalette(), initialMainColor);
           result.mainPalettePreserved = true;
           await page.reload();
-          await home.or(button('Sign in')).first().waitFor();
+          await home.or(login).first().waitFor();
           if (!(await home.isVisible())) await signIn();
           if (await page.getByTestId('home-category-carousel').isVisible()) await expandCarousel(page, context);
-          await button(title).tap();
+          await shortcut().tap();
           await state.getByText(unavailable, { exact:true }).waitFor();
           await page.waitForFunction(({ expectedSurface }) =>
             getComputedStyle(document.querySelector('[data-testid="habita-home-root"]')).backgroundColor === expectedSurface,

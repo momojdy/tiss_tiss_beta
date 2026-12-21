@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Stayz results recovery reservation
+## Stayz recovery and remaining vertical replay
 
-Agent 3 reserves only the failed-read display in `src/screens/Stayz/stayzResultsScreen.tsx`. The mounted latest Results route exposed the injected raw inventory diagnostic. The earlier one-line 0013 candidate needs to preserve the new location-radius empty copy and query. Agent 2 retains integration.
+[Patch 0043](patches/0043-stayz-current-results-recovery.patch) supersedes 0013 for the current Stayz Results screen. English light and French dark mounted retry, populated, detail return and empty states passed. Agent 3 reserves the Results failed-read presentation only. Consumer `a3c2f17a0d6762de04cfd5f8c8c5affbebe7ef55`, Admin `db87063cdf11f66d3a90b94c74aa237b2c3df12a`. The latest Favs display action passed its three-width mounted check and the focused Home, Favs and Stayz group passed 215 source checks. Habita, Services, Rideza, Bidz and Konsoliss passed representative browser replays and 48 focused source checks with 0017–0021. Agent 2 retains integration. Agent 4 retains installed-app verification. [Browser results, refreshed lock and synthetic PNGs](verification/dec21/README.md#stayz-results-recovery-and-current-favs-display-control)
 
 ## Glowz profile switch candidate
 

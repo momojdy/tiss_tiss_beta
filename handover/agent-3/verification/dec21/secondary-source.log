@@ -1,0 +1,62 @@
+✔ frozen reference registry exact and all 27 WebP images present (3.304279ms)
+✔ reference discovery has ten cards and editorial is separate from paid placement (0.201303ms)
+✔ native preview entry and canonical labels (0.592141ms)
+✔ one deadline renders differently across timezones (13.728623ms)
+✔ 48 unique listings, sale/rent split, both countries (1.623281ms)
+✔ panorama caps matching ids, preserves selected pin and list (0.34602ms)
+✔ adaptive categories, studios, survey, and matching rows (0.79823ms)
+✔ all units, exact factors, canonical roundtrip and filter invariance (7.071604ms)
+✔ accent-insensitive search and sorting (0.900294ms)
+✔ boundary validation and saved geo snapshot (1.22326ms)
+✔ CMS rejects unknown fields, fake asset refs and missing dynamic tokens (17.53729ms)
+✔ screen has one definition and one StyleSheet (388.83555ms)
+✔ all 27 frozen V17 photos are bundled unchanged (3.620574ms)
+✔ freehand stroke closes, simplifies and rejects undersized shapes (41.534815ms)
+✔ live street map is the default and native owns camera during gesture (0.573071ms)
+✔ Habita feature header scrolls with the page; quick menu and dock remain floating (0.428605ms)
+✔ light mode uses cream surfaces and contrasting espresso text across homepage (5.070455ms)
+✔ approved property listing CTA copy is CMS-editable and keeps Business Space route (0.508525ms)
+✔ Habita home tab uses both exact founder PNGs without tinting (0.75158ms)
+✔ home tab matches main Wantiss circle and hides only its visible label (0.387783ms)
+✔ Habita dock uses the shared translucent frame and its own light and dark colors (22.979053ms)
+✔ drawing history preserves geography across camera changes and supports undo and clear (2.558477ms)
+✔ two-finger drawing zoom preserves geographic history and marker selection stays visible (0.454313ms)
+✔ crossed freehand strokes accept the actual even-odd enclosed regions, not a convex hull (1.904624ms)
+✔ live drawing results match the applied filtered search and show without Apply (1.151491ms)
+✔ map filter rail extends to the right screen edge without clipping at a parent inset (0.305079ms)
+✔ five locales resolve their own published row, English fallback and no drafts (11.855717ms)
+✔ translation publication requires review and immutable placeholder names (2.736194ms)
+✔ CBM calculator rejects malformed, negative, infinite and noninteger inputs (0.512551ms)
+✔ homepage bottom navigation and formerly inactive cards execute real handlers (586.976221ms)
+✔ Konsoliss help submits one confirmed ticket; errors preserve drafts (504.202319ms)
+✔ unverified occupancy stays unavailable and unassigned state never invents warehouse quantities (878.691282ms)
+✔ support service requires authentication and confirms ambiguous inserts against the same owned UUID (8.6056ms)
+✔ reserved CBM with no loaded cargo gets an illustrative 3D preview, not the empty demo or fake physical fill (300.437915ms)
+✔ real loaded-mode 3D animation does not increase real loaded volume or convert reservations into solid red cartons (1.840407ms)
+✔ assigned customer with zero physically loaded CBM sees reservation animation without rewriting genuine other-cargo occupancy (178.98053ms)
+✔ demo selector is preview-only; real data hooks never query a demo container (full scenario coverage: konsoliss-preview-states.test.cjs) (200.31524ms)
+✔ live container input contains verified inbound, not a demo or guessed value (207.919849ms)
+✔ production homepage renders a single verified snapshot, not legacy mock data (791.906643ms)
+✔ all five homepage catalogs have every label and preserve placeholders; drafts and unreviewed labels do not override bundled locale (12.763712ms)
+✔ top-right percentage uses actual verified 68 CBM occupancy at exact endpoints (1044.341182ms)
+✔ real homepage segment widths, no fixed gaps, solid tracks with unknown data distinguished by labels and absent segments (1665.986597ms)
+✔ actual React homepage effects rotate every seven seconds, manual switch restarts dwell, cleanup cancels timers (698.074162ms)
+✔ homepage loads the account-selected locale and retains last verified public copy on refresh failure (208.722843ms)
+✔ account switching immediately clears prior locale and ignores an older CMS response (113.055122ms)
+✔ consumer refresh receives a newly published reviewed CMS label; a draft and an invalid placeholder remain invisible (161.711282ms)
+Rideza homepage source contracts and fixture signatures passed; device parity not certified.
+✔ tests/rideza-homepage.test.cjs (435.794695ms)
+(node:9299) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/wantiss-agent3/dec21-results/secondary-FurEMU/src/screens/Services/model.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/wantiss-agent3/dec21-results/secondary-FurEMU/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Services V6 fixtures: fixture assertions passed
+✔ tests/services-preview.test.mjs (124.853271ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7558.341453

@@ -352,3 +352,18 @@ node_modules/.bin/eslint src/components/glowz/GlowzToggleRow.tsx
 ```
 
 Set `VISUAL_MODE=light` for the 390 × 844 case or `dark` for 320 × 740, and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. The fixture uses only the existing local Glowz data and manual appearance.
+
+## Stayz and Favs latest presentation
+
+Use Consumer `a3c2f17a0d6762de04cfd5f8c8c5affbebe7ef55`. Export the normal Consumer app before and after 0043. The inventory fixture uses the synthetic published Stayz rows from Agent 4’s repository manifest.
+
+```sh
+VISUAL_FEATURE=stayz STAYZ_CASE=inventory VISUAL_MODE=light VISUAL_LOCALE=en VISUAL_CAPTURE=0 \
+  node handover/agent-3/scripts/feature-visual.cjs BASELINE_EXPORT OUTPUT
+VISUAL_FEATURE=stayz STAYZ_CASE=inventory EXPECT_STAYZ_RECOVERY_COPY=1 VISUAL_MODE=light VISUAL_LOCALE=en \
+  node handover/agent-3/scripts/feature-visual.cjs CANDIDATE_EXPORT OUTPUT
+node handover/agent-3/scripts/favs-options-visual.cjs FOLLOWING_FIXTURE_EXPORT OUTPUT
+node --test tests/main-home-refactor.test.cjs tests/home-following-preview.test.cjs tests/general-favs-live.test.cjs tests/mobile-stability-dec21.test.cjs tests/stayz-buyer-discovery.test.cjs
+```
+
+For the Favs fixture follow the disposable source export in `.github/workflows/following-runtime-validation.yml`. The broad source suite uses 0041 alongside 0043. To replay Habita, Services, Rideza, Bidz and Konsoliss on the newer host, use Consumer `e3dc849b3d4590b22994e90f8121510ffb13946e` and the commands above for 0017–0021.
