@@ -81,3 +81,20 @@ test('Real catalogue updates cycle all four approved layouts independently of ca
  assert.match(feed,/post.product_ids.includes\(item.id\)/);
  assert.doesNotMatch(change,/insert into|update wantiss_import_private|delete from/i);
 });
+
+test('Favs display-options text is removed from both feeds without removing the control',()=>{
+ const live='src/screens/Main/home/GeneralFollowingFeed.tsx';
+ const preview='src/screens/Main/home/discovery/PreviewFollowingFeed.tsx';
+ const record=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_LABEL.json');
+ const {restoreMobileSession}=require('./restore-main-appearance.cjs');
+ for(const file of [live,preview]){
+  const source=read(file);
+  assert.doesNotMatch(source,/>Display options<|title="Display options"/);
+  assert.match(source,/testID="following-display-options" accessibilityRole="button" accessibilityLabel="Display options" hitSlop=\{10\}[^>]*=>[^\n]*<FollowingDots\/><\/Pressable>/);
+  assert.equal(restoreMobileSession(file,source).includes('>Display options<'),true);
+  assert.throws(()=>restoreMobileSession(file,source+'\n// unauthorized change'),/Owner-authorized Favs options label removal/);
+  assert.ok(record.files[file]);
+ }
+ assert.match(read(live),/onPress=\{\(\)=>guarded\(\(\)=>setOverlay\(\{kind:'options'\}\)\)\}/);
+ assert.match(read(preview),/onPress=\{\(\)=>setOverlay\(\{kind:'states'\}\)\}/);
+});

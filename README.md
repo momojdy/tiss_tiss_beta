@@ -2118,3 +2118,7 @@ Verification on the updated locked tree: fresh `npm ci` and the existing CI's `n
 - Stayz location search remains visible above the keyboard and uses an authenticated server lookup with cancellation and retry. The selected location constrains published bookable listings within 50 km.
 - Browse uses the selected real product's category for a fresh relevance-ranked session and subsequent pages while preserving explicit filters and grid size.
 - Regression coverage includes location filtering, Browse context, navigation and refresh. Physical device testing, authenticated place-provider verification and release rollout remain pending.
+
+### 2026-12-21 — Favs display-options label
+
+Removed the visible “Display options” sentence from the live and Explore Shopping preview Favs feeds, reusing the compact existing three-dot icon in the same control. The original accessibility label and press handlers remain; the live options panel uses the shorter “Options” title. Other Favs filters, publication actions, layout and data are unchanged. Exact reversible source records preserve the prior protected presentation. Verification: TypeScript and changed-file lint passed (14 existing-style warnings, no errors); the focused General Favs suite passed 7/7. The broader six-suite run had 56/59 passing, versus 55/58 before the change, with the same three pre-existing historical protection-assertion failures. Physical-device visual acceptance was not performed.

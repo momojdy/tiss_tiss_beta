@@ -1,0 +1,43 @@
+{
+  "baseline": "a3853bb198fd39eb66785aabd7ebca3d63736239",
+  "scope": "Owner-requested Favs display-options label removal only; preserve accessible options, routes and both live and preview feed presentation.",
+  "files": {
+    "src/screens/Main/home/GeneralFollowingFeed.tsx": {
+      "before": "a34c4ece6e40741068102f898d79dd5213893d79",
+      "after": "c20eecf676ed4c781e4358992f6f36c40b127ea6",
+      "reverseEdits": [
+        [
+          1631,
+          57,
+          "import {FollowingIcon,PreviewFollowingPost}"
+        ],
+        [
+          25625,
+          207,
+          "<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Display options\" onPress={()=>guarded(()=>setOverlay({kind:'options'}))}><Text style={s.previewText}>Display options</Text></Pressable>"
+        ],
+        [
+          33092,
+          47,
+          "<FollowingPanel title=\"Display options\" onClose={close}"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": {
+      "before": "7997f1959554c953966aee4a373ba8f080e524f3",
+      "after": "cac46aec75bbd0ba4db34cafc26f7a34f16ac259",
+      "reverseEdits": [
+        [
+          545,
+          57,
+          "import {FollowingIcon,PreviewFollowingPost}"
+        ],
+        [
+          11252,
+          193,
+          "<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Display options\" onPress={()=>setOverlay({kind:'states'})}><Text style={s.previewText}>Display options</Text></Pressable>"
+        ]
+      ]
+    }
+  }
+}

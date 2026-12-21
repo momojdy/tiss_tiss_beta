@@ -12,7 +12,7 @@ import {asShoppingProduct} from './GeneralProductPresentation';
 import type {GeneralRequest} from './GeneralShopping';
 import {GeneralMyPublications,GeneralPublicationComposer,GeneralPublicationModeration} from './GeneralFollowingPublication';
 import {colors as baseColors,PreviewEmpty} from './discovery/PreviewPrimitives';
-import {FollowingIcon,PreviewFollowingPost} from './discovery/PreviewFollowingPost';
+import {FollowingDots,FollowingIcon,PreviewFollowingPost} from './discovery/PreviewFollowingPost';
 import {PreviewFollowingShopAvatar} from './discovery/PreviewFollowingShopAvatar';
 import {GeneralFollowingGradientShopAvatar} from './GeneralFollowingGradientShopAvatar';
 import {generalFollowingShopMedia} from '../../../lib/generalFavsShopMedia';
@@ -263,7 +263,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
      </ScrollView>
     </View>
     <View style={{height:filterHeight}}/>
-    <View style={s.previewLine}><Pressable accessibilityRole="button" accessibilityLabel="Display options" onPress={()=>guarded(()=>setOverlay({kind:'options'}))}><Text style={s.previewText}>Display options</Text></Pressable>{selectedLabel?<Pressable accessibilityRole="button" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name="close" size={12}/></Pressable>:null}</View>
+    <View style={s.previewLine}><Pressable testID="following-display-options" accessibilityRole="button" accessibilityLabel="Display options" hitSlop={10} onPress={()=>guarded(()=>setOverlay({kind:'options'}))}><FollowingDots/></Pressable>{selectedLabel?<Pressable accessibilityRole="button" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name="close" size={12}/></Pressable>:null}</View>
    </>}
    ListEmptyComponent={canRead&&status==='loading'?<View style={{padding:24}}><ActivityIndicator color={colors.accent}/></View>:<PreviewEmpty title={emptyText[0]} message={emptyText[1]} actionLabel={!marketId?'Choose country':status==='error'?'Retry':'See all updates'} onAction={!marketId?onChooseMarket:status==='error'?()=>void load(true):resetFeed}/>}
    renderItem={({item:post})=>{
@@ -290,7 +290,7 @@ export const GeneralFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   {active&&overlay?.kind==='categories'?<PreviewFollowingCategories categories={snapshot.categories.filter(value=>value!=='All')} selected={category} onSelect={value=>{setCategory(value);setFilter('category');setSellerFilter(undefined);close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} onClose={close} reducedMotion={reducedMotion}/>:null}
   {active&&marketId&&overlay?.kind==='offers'&&overlayPost?<FollowingPanel title="Shop offers" onClose={close} reducedMotion={reducedMotion} testID="general-favs-offers"><GeneralFavsOffers marketId={marketId} post={overlayPost} products={productsFor(overlayPost).flatMap(item=>assets.products[item.id]?[assets.products[item.id]]:[])} onProduct={id=>{close();openProduct(id);}} onShop={()=>{close();goShop(overlayPost.business_id);}}/></FollowingPanel>:null}
   {active&&overlay?.kind==='rewards'?<FollowingPanel title="Rewards" onClose={close} reducedMotion={reducedMotion} testID="following-rewards-sheet"><View style={{padding:16}}><WalletPoints strict/></View></FollowingPanel>:null}
-  {active&&overlay?.kind==='options'?<FollowingPanel title="Display options" onClose={close} reducedMotion={reducedMotion} testID="general-favs-options">{sheetAction('Refresh feed',()=>{close();refresh();})}{sheetAction('Reset filters',()=>{close();resetFeed();})}{sheetAction('Create publication',()=>setOverlay({kind:'compose'}))}{sheetAction('My publications',()=>setOverlay({kind:'myPosts'}))}{snapshot.moderator?sheetAction('Moderate publications',()=>setOverlay({kind:'moderation'})):null}</FollowingPanel>:null}
+  {active&&overlay?.kind==='options'?<FollowingPanel title="Options" onClose={close} reducedMotion={reducedMotion} testID="general-favs-options">{sheetAction('Refresh feed',()=>{close();refresh();})}{sheetAction('Reset filters',()=>{close();resetFeed();})}{sheetAction('Create publication',()=>setOverlay({kind:'compose'}))}{sheetAction('My publications',()=>setOverlay({kind:'myPosts'}))}{snapshot.moderator?sheetAction('Moderate publications',()=>setOverlay({kind:'moderation'})):null}</FollowingPanel>:null}
   {active&&marketId&&overlay?.kind==='compose'?<GeneralPublicationComposer marketId={marketId} onClose={close} onChanged={()=>{toast('Publication submitted for review');void load(true,true);}} reducedMotion={reducedMotion}/>:null}
   {active&&marketId&&overlay?.kind==='myPosts'?<GeneralMyPublications marketId={marketId} onClose={close} onChanged={()=>void load(true,true)} reducedMotion={reducedMotion}/>:null}
   {active&&marketId&&overlay?.kind==='moderation'?<GeneralPublicationModeration marketId={marketId} onClose={close} onChanged={()=>void load(true,true)} reducedMotion={reducedMotion}/>:null}

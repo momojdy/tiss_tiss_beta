@@ -4,7 +4,7 @@ import {AccessibilityInfo,Animated,FlatList,Pressable,RefreshControl,ScrollView,
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
 import {PREVIEW_CATEGORIES,selectPreviewProducts} from './previewCatalog';
 import {colors,PreviewEmpty} from './PreviewPrimitives';
-import {FollowingIcon,PreviewFollowingPost} from './PreviewFollowingPost';
+import {FollowingDots,FollowingIcon,PreviewFollowingPost} from './PreviewFollowingPost';
 import {PreviewFollowingShopAvatar} from './PreviewFollowingShopAvatar';
 import {FollowingPanel,PreviewFollowedShops,PreviewFollowingActionsSheet,PreviewFollowingCategories,PreviewFollowingComments} from './PreviewFollowingActionsSheet';
 import {FOLLOWING_FILTERS,FOLLOWING_POSTS,addFollowingComment,applyFollowingFeedback,createFollowingSession,followingShopMedia,followingShops,initialFollowingScroll,isFollowingAuthor,likeFollowingPost,selectFollowingPosts,setCreatorFollow,stepFollowingScroll,toggleFollowingCommentLike,toggleSpecialFollowing,type FollowingFilter,type FollowingPost} from './previewFollowingModel';
@@ -100,7 +100,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     </ScrollView>
    </View>
    <View style={{height:filterHeight}}/>
-   <View style={s.previewLine}><Pressable accessibilityRole="button" accessibilityLabel="Display options" onPress={()=>setOverlay({kind:'states'})}><Text style={s.previewText}>Display options</Text></Pressable>{selectedLabel?<Pressable accessibilityRole="button" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name="close" size={12}/></Pressable>:null}</View>
+   <View style={s.previewLine}><Pressable testID="following-display-options" accessibilityRole="button" accessibilityLabel="Display options" hitSlop={10} onPress={()=>setOverlay({kind:'states'})}><FollowingDots/></Pressable>{selectedLabel?<Pressable accessibilityRole="button" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name="close" size={12}/></Pressable>:null}</View>
    </>}
    ListEmptyComponent={sampleState==='loading'?<View style={{padding:16,gap:12}}>{[0,1].map(n=><View key={n} style={{gap:9}}><View style={{height:36,width:'62%',backgroundColor:colors.soft,borderRadius:6}}/><View style={{height:12,width:'82%',backgroundColor:colors.soft,borderRadius:4}}/><View style={{height:215,marginLeft:42,backgroundColor:colors.soft,borderRadius:6}}/></View>)}</View>:<PreviewEmpty title={emptyText[0]} message={emptyText[1]} actionLabel={sampleState==='ready'?'See all updates':'Try again'} onAction={()=>{setSampleState('ready');setFilter('all');setSellerFilter(undefined);}}/>}
    renderItem={({item:post})=><PreviewFollowingPost post={post} following={isFollowingAuthor(post,session,model.followedSellerIds)} special={isFollowingAuthor(post,session,model.followedSellerIds)&&session.special.includes(post.authorId)}
