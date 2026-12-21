@@ -495,46 +495,46 @@
         ],
         [
           13290,
-          1162,
+          1164,
           "      <ScrollView testID={gallery ? \"preview-gallery-similar-results\" : \"preview-screenshot-results\"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}\n        nestedScrollEnabled showsVerticalScrollIndicator={false}>\n"
         ],
         [
-          14559,
+          14561,
           365,
           "        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole=\"button\" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}\n        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{indexPending?'No matching photos indexed yet. Try again later.':'No matching products.'}</Text> : null}\n"
         ],
         [
-          15276,
+          15278,
           282,
           "          {catalogue?catalogue.cover(item.id,s.photo):<PreviewImage source={item.images[0]} style={s.photo} contentFit=\"cover\" showSkeleton/>}\n"
         ],
         [
-          15909,
+          15911,
           14,
           ""
         ],
         [
-          16410,
+          16412,
           171,
           "  gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 5},\n"
         ],
         [
-          17138,
+          17140,
           0,
           "  gallerySourceNote: {fontSize: 10, lineHeight: 14, color: '#766577', paddingHorizontal: 14, marginBottom: 9},\n"
         ],
         [
-          17585,
+          17587,
           461,
           ""
         ],
         [
-          19542,
+          19544,
           140,
           "  photo: {width: '100%', aspectRatio: 1},\n  title: {fontSize: 11, lineHeight: 15, fontWeight: '500', color: '#362C37', marginHorizontal: 7,\n"
         ],
         [
-          19716,
+          19718,
           176,
           "  seller: {fontSize: 9, color: '#8B798B', marginHorizontal: 7, marginTop: 3},\n  price: {fontSize: 14, color: '#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},\n"
         ]
