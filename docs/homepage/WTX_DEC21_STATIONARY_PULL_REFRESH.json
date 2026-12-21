@@ -1,0 +1,73 @@
+{
+  "baseline": "518b9193a2061a8d9aafc532e6bb13fb84146c62",
+  "scope": "Owner-requested stationary Home and Favs pull refresh feedback, preserving native Android recognizer, iOS pull thresholds, preview refresh and reduced motion.",
+  "files": {
+    "src/lib/HomePullSurface.tsx": {
+      "before": "0fe37f69d4cd38dea3a413a47b54b7132fdea356",
+      "after": "f30cca5381d4ef63e7343f1504f9921624f43528",
+      "reverseEdits": [
+        [
+          427,
+          126,
+          "import Animated,{cancelAnimation,useAnimatedStyle,useAnimatedReaction,useSharedValue,withSpring,withRepeat,withTiming,Easing,type SharedValue} from 'react-native-reanimated';\n"
+        ],
+        [
+          1220,
+          71,
+          ""
+        ],
+        [
+          2539,
+          146,
+          " const {dark}=useMainAppearance();\n const accent=dark?MAIN_DARK.accent:'#A43879';\n"
+        ],
+        [
+          2866,
+          66,
+          "   colors={[accent]} progressBackgroundColor={dark?MAIN_DARK.raised:'#fff'}\n"
+        ],
+        [
+          2985,
+          371,
+          " return <View style={{flex:1}}>{React.cloneElement(children as ReactElement<{refreshControl?:ReactElement}>,{refreshControl:control})}{overlay}</View>;\n"
+        ],
+        [
+          8231,
+          35,
+          " const reduced=useReducedMotion(),turn=useSharedValue(0);\n useAnimatedReaction(()=>phase.get()==='refreshing',(refreshing,previous)=>{\n  if(refreshing===previous)return;\n  cancelAnimation(turn);turn.set(0);\n  if(refreshing&&!reduced)turn.set(withRepeat(withTiming(360,{duration:950,easing:Easing.linear}),-1,false));\n },[reduced]);\n useLayoutEffect(()=>()=>cancelAnimation(turn),[turn]);\n"
+        ],
+        [
+          8307,
+          138,
+          "  const refreshing=phase.get()==='refreshing',progress=Math.min(1,reveal.get()/56);\n  return {opacity:Math.min(1,progress+.25),transform:[{scale:reduced?1:.72+.28*progress},{rotate:refreshing&&!reduced?`${turn.get()}deg`:'0deg'}]};\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": {
+      "before": "1abf970e26f4609b14f61957c9c02594d29d2bfa",
+      "after": "180f041ab04add35c4dfe892bc2f9f5f025c705b",
+      "reverseEdits": [
+        [
+          79,
+          151,
+          ""
+        ],
+        [
+          2568,
+          40,
+          " const {t}=useWantissLanguage();\n"
+        ],
+        [
+          9575,
+          230,
+          "   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} enabled={active} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface}/>}\n"
+        ],
+        [
+          14835,
+          169,
+          ""
+        ]
+      ]
+    }
+  }
+}

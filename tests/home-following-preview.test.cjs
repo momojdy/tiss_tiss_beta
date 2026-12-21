@@ -55,7 +55,7 @@ const react={createElement:(type,props,...children)=>({type,props:props??{},chil
  useState:initial=>{const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}]},
  useRef:initial=>{const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},
  useMemo:factory=>factory(),useEffect:()=>{},useCallback:fn=>fn,useImperativeHandle:()=>{},forwardRef:fn=>fn};
-const native={View:'View',Text:'Text',TextInput:'TextInput',Pressable:'Pressable',ScrollView:'ScrollView',FlatList:'FlatList',RefreshControl:'RefreshControl',Modal:'Modal',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFill:{}},Animated:{View:'Animated.View',Value:class{constructor(value){this.value=value;}setValue(v){this.value=v;}}},useWindowDimensions:()=>({width:390,height:844})};
+const native={View:'View',Image:'Image',Text:'Text',TextInput:'TextInput',Pressable:'Pressable',ScrollView:'ScrollView',FlatList:'FlatList',RefreshControl:'RefreshControl',Modal:'Modal',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFill:{}},Animated:{View:'Animated.View',Value:class{constructor(value){this.value=value;}setValue(v){this.value=v;}}},useWindowDimensions:()=>({width:390,height:844})};
 const primitives={colors:{accent:'#BF008E',ink:'#211923',muted:'#605567',bg:'#fff',surface:'#fff',blush:'#FBE8EF',soft:'#F6F0F3',line:'#EDE5E9',gold:'#DAAE67',red:'#BE4456'},PreviewImage:'Image',PreviewEmpty:'Empty'};
 const h=react.createElement;
 let profileActivity;
@@ -74,11 +74,11 @@ function load(name){
   if(request==='../homeConstants')return {F_INTER:'System',GOLD:'#DAAE67',LAVENDER:'#A789B1'};
   if(request==='./PreviewPrimitives')return primitives;
   if(request==='../../../../shared/appearance/commerceStyles')return {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})};
-  if(request==='../../../../lib/wantissLanguage')return {useWantissLanguage:()=>({t:source=>source})};
+  if(request==='../../../../lib/wantissLanguage')return {useWantissLanguage:()=>({locale:'en',t:source=>source})};
   if(request==='../../../../lib/useProfileActivity')return {useProfileActivity:owner=>({
    ...profileActivity.snapshot(owner),toggle:(kind,id)=>profileActivity.toggle(owner,kind,id),
   })};
-  if(/\.(jpg|png|webp)$/.test(request)){const asset=path.resolve(directory,request);assert.ok(fs.existsSync(asset),asset);return asset;}
+  if(/\.(jpg|png|webp)$/.test(request)){const asset=path.resolve(path.dirname(file),request);assert.ok(fs.existsSync(asset),asset);return asset;}
   if(request.startsWith('.'))return load(path.relative(directory,path.resolve(path.dirname(file),request)));
   throw Error('Unexpected dependency: '+request);
  },mod,mod.exports,()=>1,()=>{});
@@ -212,7 +212,8 @@ test('WTX-TB-003 preview-only integration retains real channels, one vertical bo
  assert.match(src,/model.openShopProducts\(sellerId\)/);
  assert.match(src,/RefreshControl refreshing=\{refreshing\}/);
  assert.doesNotMatch(src,/Release to refresh|pullThreshold|setPullReady/);
- assert.match(src,/progressBackgroundColor=\{colors\.surface\}/);
+ assert.match(src,/tintColor="transparent" colors=\{\['transparent'\]\} progressBackgroundColor="transparent"/);
+ assert.match(src,/refreshing&&active\?<StaticHomeRefreshFeedback/);
  const refresh=src.slice(src.indexOf('const refresh=()=>'),src.indexOf('const reset=()=>'));
  assert.match(refresh,/refreshTimer\.current!==undefined/);assert.doesNotMatch(refresh,/resetRails|scrollToOffset|setFilter\(|setSession\(/);
  for(const name of ['PreviewFollowingFeed.tsx','PreviewFollowingPost.tsx','PreviewFollowingActionsSheet.tsx','previewFollowingModel.ts'])assert.doesNotMatch(read(base+name),/from ['"][^'"]*(supabase|stripe|wallet|storage)|\bfetch\(|\.rpc\(|\.from\(['"]/i);

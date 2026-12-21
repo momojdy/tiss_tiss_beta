@@ -41,3 +41,21 @@ test('the local owner logo, curved surface and distinct localized channel hint r
  assert.match(layer,/recent=preferences\.value\.recent\.filter\(id=>allowed\.has\(id\)\)/);
  assert.match(layer,/shortcuts\.usesHistory\?copy\.recent:directoryQuickAccess\(locale\)/);
 });
+
+test('Home and Favs refresh feedback remains stationary without obscuring touch handling',()=>{
+ const source=fs.readFileSync('src/lib/HomePullSurface.tsx','utf8');
+ const status=fs.readFileSync('src/lib/StaticHomeRefreshFeedback.tsx','utf8');
+ const preview=fs.readFileSync('src/screens/Main/home/discovery/PreviewFollowingFeed.tsx','utf8');
+ assert.doesNotMatch(source,/withRepeat|rotate:|turn\.set/);
+ assert.doesNotMatch(status,/Animated|withTiming|rotate:|transform:/);
+ assert.match(status,/pointerEvents="none"/);
+ assert.match(status,/wantiss-pull-logo\.png/);
+ assert.match(status,/accessibilityLiveRegion="polite"/);
+ assert.match(source,/pull\.refreshing\?<StaticHomeRefreshFeedback/);
+ assert.match(preview,/refreshing&&active\?<StaticHomeRefreshFeedback/);
+ for(const host of [source,preview]){
+  assert.match(host,/colors=\{\['transparent'\]\}/);
+  assert.match(host,/progressBackgroundColor="transparent"/);
+  assert.match(host,/label=\{directoryCopy\(locale\)\.refreshing\}/);
+ }
+});

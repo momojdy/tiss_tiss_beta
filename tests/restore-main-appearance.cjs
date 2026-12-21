@@ -68,7 +68,9 @@ const mobileSession=require('../docs/homepage/WTX_MOBILE_SESSION.json');
 const mobileStability=require('../docs/homepage/WTX_DEC21_ANDROID_STAYZ_BROWSE.json');
 const favsOptionsLabel=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_LABEL.json');
 const favsOptionsRemoval=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_REMOVAL.json');
+const stationaryPullRefresh=require('../docs/homepage/WTX_DEC21_STATIONARY_PULL_REFRESH.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,stationaryPullRefresh.files[file],'Owner-authorized stationary pull refresh');
  source=reverseEdits(file,source,favsOptionsRemoval.files[file],'Owner-authorized complete Favs options control removal');
  source=reverseEdits(file,source,favsOptionsLabel.files[file],'Owner-authorized Favs options label removal');
  source=reverseEdits(file,source,mobileStability.files[file],'Owner-authorized Android, Browse and pull stability');

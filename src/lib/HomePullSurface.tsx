@@ -4,7 +4,7 @@ import {Feather} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
 import Svg,{Path} from 'react-native-svg';
 import {Gesture,GestureDetector} from 'react-native-gesture-handler';
-import Animated,{cancelAnimation,useAnimatedStyle,useAnimatedReaction,useSharedValue,withSpring,withRepeat,withTiming,Easing,type SharedValue} from 'react-native-reanimated';
+import Animated,{cancelAnimation,useAnimatedStyle,useSharedValue,withSpring,type SharedValue} from 'react-native-reanimated';
 import {scheduleOnRN} from 'react-native-worklets';
 import {homePullAction,homePullIntent,homePullReveal,homePullStage,type HomePullAction,type HomePullStage} from './homePullPolicy';
 import {useReducedMotion} from '../shared/featurePalette/UnreadDot';
@@ -14,6 +14,7 @@ import {useWantissLanguage} from './wantissLanguage';
 import {directoryCopy,directoryPullHint} from './homeDirectoryModel';
 import {HOME_PULL_COLORS,HOME_PULL_CURVE_DEPTH,homePullPanelGeometry} from './homePullPresentation';
 import {F_INTER} from '../screens/Main/home/homeConstants';
+import {StaticHomeRefreshFeedback} from './StaticHomeRefreshFeedback';
 
 export type HomePullMotion={reveal:SharedValue<number>;phase:SharedValue<HomePullStage>;limit:SharedValue<number>};
 export function useHomePullMotion():HomePullMotion{
@@ -31,13 +32,13 @@ export function HomePullSurface(props:PullSurfaceProps){
  return Platform.OS==='android'?<AndroidPullSurface {...props}/>:<GesturePullSurface {...props}/>;
 }
 function AndroidPullSurface({children,overlay,pull}:PullSurfaceProps){
- const {dark}=useMainAppearance();
- const accent=dark?MAIN_DARK.accent:'#A43879';
+ const {dark}=useMainAppearance(),{locale}=useWantissLanguage();
+ // Retain the native Android pull recognizer, but do not show its rotating arc.
  const control=<RefreshControl refreshing={pull.refreshing} enabled={pull.enabled||pull.refreshing}
    onRefresh={()=>{if(pull.enabled&&!pull.refreshing)pull.onAction('refresh');}}
-   colors={[accent]} progressBackgroundColor={dark?MAIN_DARK.raised:'#fff'}
+   colors={['transparent']} progressBackgroundColor="transparent"
    progressViewOffset={pull.externalCurtain?56:0}/>;
- return <View style={{flex:1}}>{React.cloneElement(children as ReactElement<{refreshControl?:ReactElement}>,{refreshControl:control})}{overlay}</View>;
+ return <View style={{flex:1}}>{React.cloneElement(children as ReactElement<{refreshControl?:ReactElement}>,{refreshControl:control})}{overlay}{pull.refreshing?<StaticHomeRefreshFeedback top={pull.externalCurtain?64:8} label={directoryCopy(locale).refreshing} surface={dark?MAIN_DARK.raised:'#fff'} ink={dark?MAIN_DARK.ink:'#4B3C49'} fontFamily={F_INTER}/>:null}</View>;
 }
 
 function GesturePullSurface({children,overlay,pull,offsetRef,reportOffsetRef}:PullSurfaceProps){
@@ -123,16 +124,10 @@ function GesturePullSurface({children,overlay,pull,offsetRef,reportOffsetRef}:Pu
 function PullIndicator({motion,curtain=false,full=1,header=0}:{motion:HomePullMotion;curtain?:boolean;full?:number;header?:number}){
  const {dark}=useMainAppearance(),{locale}=useWantissLanguage(),copy=directoryCopy(locale),hintCopy=directoryPullHint(locale);
  const {phase,reveal}=motion;
- const reduced=useReducedMotion(),turn=useSharedValue(0);
- useAnimatedReaction(()=>phase.get()==='refreshing',(refreshing,previous)=>{
-  if(refreshing===previous)return;
-  cancelAnimation(turn);turn.set(0);
-  if(refreshing&&!reduced)turn.set(withRepeat(withTiming(360,{duration:950,easing:Easing.linear}),-1,false));
- },[reduced]);
- useLayoutEffect(()=>()=>cancelAnimation(turn),[turn]);
+ const reduced=useReducedMotion();
  const logoMotion=useAnimatedStyle(()=>{
-  const refreshing=phase.get()==='refreshing',progress=Math.min(1,reveal.get()/56);
-  return {opacity:Math.min(1,progress+.25),transform:[{scale:reduced?1:.72+.28*progress},{rotate:refreshing&&!reduced?`${turn.get()}deg`:'0deg'}]};
+  const progress=Math.min(1,reveal.get()/56);
+  return {opacity:Math.min(1,progress+.25),transform:[{scale:reduced?1:.72+.28*progress}]};
  });
  const pulling=useAnimatedStyle(()=>({opacity:phase.get()==='pulling'?1:0}));
  const armed=useAnimatedStyle(()=>({opacity:phase.get()==='refreshArmed'?1:0}));

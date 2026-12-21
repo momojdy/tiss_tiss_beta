@@ -41,5 +41,7 @@ test('system back uses visible screen callbacks and pull releases pending manual
  assert.match(pull,/<RefreshControl refreshing=\{pull.refreshing\}/);
  assert.match(pull,/\.onTouchesUp\(/);
  assert.match(pull,/\.onFinalize\(/);
- assert.match(pull,/if\(refreshing&&!reduced\)turn.set\(withRepeat/);
+ assert.doesNotMatch(pull,/withRepeat|rotate:|turn\.set/);
+ assert.match(pull,/colors=\{\['transparent'\]\} progressBackgroundColor="transparent"/);
+ assert.match(pull,/pull.refreshing\?<StaticHomeRefreshFeedback/);
 });

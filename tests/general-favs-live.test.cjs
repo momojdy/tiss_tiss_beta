@@ -91,7 +91,7 @@ test('Favs removes the entire display-options control and does not leave an empt
   assert.doesNotMatch(source,/>Display options<|following-display-options|accessibilityLabel="Display options"|<FollowingDots\/>/);
   assert.match(source,/\{selectedLabel\?<View style=\{\[s\.previewLine,\{justifyContent:'flex-end'\}\]\}><Pressable[^\n]*setSellerFilter\(undefined\);setFilter\('all'\);[^\n]*<\/Pressable><\/View>:null\}/);
   assert.equal(restoreMobileSession(file,source).includes('>Display options<'),true);
-  assert.throws(()=>restoreMobileSession(file,source+'\n// unauthorized change'),/Owner-authorized complete Favs options control removal/);
+  assert.throws(()=>restoreMobileSession(file,source+'\n// unauthorized change'),/Owner-authorized (?:complete Favs options control removal|stationary pull refresh)/);
   assert.ok(record.files[file]);
  }
  assert.doesNotMatch(read(files[0]),/setOverlay\(\{kind:'options'\}\)/);

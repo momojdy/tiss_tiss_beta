@@ -1,4 +1,6 @@
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
+import {StaticHomeRefreshFeedback} from '../../../../lib/StaticHomeRefreshFeedback';
+import {directoryCopy} from '../../../../lib/homeDirectoryModel';
 import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,Animated,FlatList,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
@@ -24,7 +26,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const {styles:s,colors}=useTheme();
  const [session,setSession]=useState(createFollowingSession);
  const profileActivity=useProfileActivity(memberUserId);
- const {t}=useWantissLanguage();
+ const {t,locale}=useWantissLanguage();
  const liked=memberUserId?profileActivity.liked:session.liked;
  const [filter,setFilter]=useState<FollowingFilter>('all'),[category,setCategory]=useState('All'),[sellerFilter,setSellerFilter]=useState<string>();
  const [overlay,setOverlay]=useState<Overlay|null>(null),[sampleState,setSampleState]=useState<SampleState>('ready');
@@ -89,7 +91,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    removeClippedSubviews={false} updateCellsBatchingPeriod={50}
    directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false} scrollEnabled={active} scrollEventThrottle={16}
    onScroll={(event:NativeSyntheticEvent<NativeScrollEvent>)=>position(event.nativeEvent.contentOffset.y)}
-   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} enabled={active} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface}/>}
+   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} enabled={active} tintColor="transparent" colors={['transparent']} progressBackgroundColor="transparent"/>}
    ListHeaderComponent={<>
     <View onLayout={e=>{if(e.nativeEvent.layout.height>0){const next=e.nativeEvent.layout.y+e.nativeEvent.layout.height;if(railY.current!==next){railY.current=next;position(offset.current);}}}}>
     <ScrollView horizontal ref={shopRail} testID="following-shop-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopRail}>
@@ -116,6 +118,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     </Pressable>)}
    </ScrollView>
   </Animated.View>
+  {refreshing&&active?<StaticHomeRefreshFeedback top={8} label={directoryCopy(locale).refreshing} surface={colors.surface} ink={colors.ink} fontFamily={F_INTER}/>:null}
   {notice&&active?<View pointerEvents="none" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.toast}><Text style={s.toastText}>{notice}</Text></View>:null}
   {active&&overlay?.kind==='actions'&&overlayPost?<PreviewFollowingActionsSheet post={overlayPost} following={isFollowingAuthor(overlayPost,session,model.followedSellerIds)} special={session.special.includes(overlayPost.authorId)} reducedMotion={reducedMotion} onClose={close}
    onFollow={()=>{toggleFollow(overlayPost);close();}} onSpecial={()=>{setSession(previous=>toggleSpecialFollowing(previous,overlayPost));close();toast(session.special.includes(overlayPost.authorId)?'Special follow removed':'Special follow set');}}
