@@ -1,0 +1,93 @@
+{
+  "scope": "Actual HomeSearchEntry component, blocked external traffic, in-memory RPC fixture; not native-device acceptance",
+  "viewports": [
+    {
+      "width": 320,
+      "status": "PASS",
+      "scenarios": [
+        "entry header",
+        "photo history",
+        "single photo-search icon",
+        "shopping guide",
+        "refresh/hide suggestions",
+        "ranking category and metric",
+        "sparse rankings and category-scoped discoveries",
+        "product navigation",
+        "hide/show board",
+        "autocomplete submit",
+        "floating-only ranking toggle",
+        "clear history",
+        "guide preview, expand, collapse, close",
+        "real example and related refinement",
+        "edit query",
+        "compact result photo",
+        "all and products distinct photo geometry, real price and sales rows",
+        "shop storefront summaries and three genuine fixture product tiles",
+        "new arrivals empty and populated states",
+        "grid/list and shop tabs",
+        "deals filtered by actual comparison price",
+        "browse and content",
+        "more actions"
+      ]
+    },
+    {
+      "width": 390,
+      "status": "PASS",
+      "scenarios": [
+        "entry header",
+        "photo history",
+        "single photo-search icon",
+        "shopping guide",
+        "refresh/hide suggestions",
+        "ranking category and metric",
+        "sparse rankings and category-scoped discoveries",
+        "product navigation",
+        "hide/show board",
+        "autocomplete submit",
+        "floating-only ranking toggle",
+        "clear history",
+        "guide preview, expand, collapse, close",
+        "real example and related refinement",
+        "edit query",
+        "compact result photo",
+        "all and products distinct photo geometry, real price and sales rows",
+        "shop storefront summaries and three genuine fixture product tiles",
+        "new arrivals empty and populated states",
+        "grid/list and shop tabs",
+        "deals filtered by actual comparison price",
+        "browse and content",
+        "more actions"
+      ]
+    },
+    {
+      "width": 430,
+      "status": "PASS",
+      "scenarios": [
+        "entry header",
+        "photo history",
+        "single photo-search icon",
+        "shopping guide",
+        "refresh/hide suggestions",
+        "ranking category and metric",
+        "sparse rankings and category-scoped discoveries",
+        "product navigation",
+        "hide/show board",
+        "autocomplete submit",
+        "floating-only ranking toggle",
+        "clear history",
+        "guide preview, expand, collapse, close",
+        "real example and related refinement",
+        "edit query",
+        "compact result photo",
+        "all and products distinct photo geometry, real price and sales rows",
+        "shop storefront summaries and three genuine fixture product tiles",
+        "new arrivals empty and populated states",
+        "grid/list and shop tabs",
+        "deals filtered by actual comparison price",
+        "browse and content",
+        "more actions"
+      ]
+    }
+  ],
+  "errors": []
+}

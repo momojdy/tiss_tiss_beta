@@ -32,13 +32,13 @@ async function run() {
           }
         },mode);
       },
-      async exercise({page,context,button,label,signIn,fixture}) {
+      async exercise({page,context,button,label,signIn,login,fixture}) {
         const home = page.getByTestId('home-search-input');
         const brand = label('Woulib');
         const preference=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('wantiss.manual-appearance.v1')));
         const open=async()=>{
           await expandCarousel(page,context);
-          await button('Woulib').press('Enter');
+          await button('Woulib', page.getByTestId('home-category-carousel')).press('Enter');
           await home.waitFor({state:'hidden'});
           await brand.waitFor();
         };
@@ -105,7 +105,6 @@ async function run() {
         await button('Back to Wantiss').press('Enter');
         await home.waitFor();
         await page.reload();
-        const login=button('Sign in');
         await home.or(login).first().waitFor();
         if (await login.isVisible()) await signIn();
         await open();

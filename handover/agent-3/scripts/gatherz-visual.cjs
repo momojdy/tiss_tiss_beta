@@ -36,7 +36,7 @@ async function run() {
           }
         }, mode);
       },
-      async exercise({ page, context, button, label, signIn, fixture }) {
+      async exercise({ page, context, button, label, signIn, login, fixture }) {
         const home = page.getByTestId('home-search-input');
         const brand = label('gatherz.');
         const header = brand.locator('../..');
@@ -45,7 +45,7 @@ async function run() {
         const preference = () => page.evaluate(() => JSON.parse(localStorage.getItem('wantiss.manual-appearance.v1')));
         const open = async () => {
           await expandCarousel(page, context);
-          await button('Gatherz').press('Enter');
+          await button('Gatherz', page.getByTestId('home-category-carousel')).press('Enter');
           await home.waitFor({ state: 'hidden' });
           await brand.waitFor();
         };
@@ -137,7 +137,6 @@ async function run() {
         await button('Back').press('Enter');
         await home.waitFor({ state: 'visible' });
         await page.reload();
-        const login = button('Sign in');
         await home.or(login).first().waitFor();
         if (await login.isVisible()) await signIn();
         await open();

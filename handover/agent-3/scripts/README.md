@@ -324,3 +324,17 @@ node_modules/.bin/eslint src/screens/Frenzies/{FrenziesHomeScreen,FrenziesRpsLob
 ```
 
 Supply the four named files from `momojdy/tiss_icons_assets` at `7843e8b8218ed33e3f9e6d166896735df9162131` in the optional asset directory. Their digests are in `verification/next-visual/frenzies-artwork.sha256`. Set `VISUAL_MODE=light` for 390 × 844 or `dark` for 320 × 740, and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. The theme setting refers to Main. The fixture never starts a live match, tournament or payment.
+
+## December 21 phone alerts
+
+Use Consumer `69f6dca7619da29ec8eced244a0f33c7f905564e` and its pinned dependencies. Run the standard script on clean source, then apply 0040 in a disposable copy and run the candidate fixture. Run 0041 separately to replay the exact Home guard reconciliation.
+
+```sh
+node handover/agent-3/scripts/phone-alert-status-fixture.cjs BASE_REPO
+EXPECT_PHONE_ALERT_RETRY=1 node handover/agent-3/scripts/phone-alert-status-fixture.cjs CANDIDATE_REPO
+node --test tests/android-preview-phone.test.cjs
+node --test tests/main-home-refactor.test.cjs tests/home-following-preview.test.cjs
+node --test --test-name-pattern='WTX-TB-001' tests/home-design-preview.test.cjs
+```
+
+The fixture uses the actual component source with mocked Android, Expo channel and status reads. To reproduce General web evidence, export the existing component fixtures with `node scripts/export-home-design-preview.cjs EXPORT home-search-entry` or the `general-checkout` fixture and run the corresponding `scripts/check-home-search-entry-browser.cjs` or `scripts/check-general-checkout-browser.cjs` with `EXPORT OUTPUT`. The workflow pins and synthetic Expo variables are in `.github/workflows/home-search-entry-validation.yml`.

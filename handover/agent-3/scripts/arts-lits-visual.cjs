@@ -39,7 +39,7 @@ async function run() {
           }
         }, mode);
       },
-      async exercise({ page, context, button, label, signIn, fixture }) {
+      async exercise({ page, context, button, label, signIn, login, fixture }) {
         const buyerHome = page.getByTestId('home-search-input');
         const brand = page.getByTestId('arts-lits-section-header').getByText('Arts & Lits', { exact: true });
         const panel = page.getByTestId('arts-lits-detail-panel');
@@ -49,7 +49,7 @@ async function run() {
         const ink = () => brand.evaluate(node => getComputedStyle(node).color);
         const open = async () => {
           await expandCarousel(page, context);
-          await button('Arts & Lits').press('Enter');
+          await button('Arts & Lits', page.getByTestId('home-category-carousel')).press('Enter');
           await buyerHome.waitFor({ state: 'hidden' });
           await brand.waitFor();
         };
@@ -160,7 +160,6 @@ async function run() {
         await button('Back to Wantiss').press('Enter');
         await buyerHome.waitFor();
         await page.reload();
-        const login = button('Sign in');
         await buyerHome.or(login).first().waitFor();
         if (await login.isVisible()) await signIn();
         await open();

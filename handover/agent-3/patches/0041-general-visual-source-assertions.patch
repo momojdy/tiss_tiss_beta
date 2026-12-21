@@ -1,0 +1,46 @@
+diff --git a/tests/general-browse-favs-diversity.test.cjs b/tests/general-browse-favs-diversity.test.cjs
+index 3a548e91..6ea15664 100644
+--- a/tests/general-browse-favs-diversity.test.cjs
++++ b/tests/general-browse-favs-diversity.test.cjs
+@@ -55,3 +55,5 @@ test('the live arrival enhancement reverses to the exact previously approved pre
+  const crypto=require('node:crypto'),record=JSON.parse(read('docs/homepage/WTX_DEC19_LIVE_ARRIVAL_METADATA.json')).files;
+- const file='src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx',entry=record[file],current=Buffer.from(read(file));
++ const {restoreBeforePullRefresh}=require('./restore-main-appearance.cjs');
++ const file='src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx',entry=record[file];
++ const current=Buffer.from(restoreBeforePullRefresh(file,read(file)));
+  const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+diff --git a/tests/home-following-preview.test.cjs b/tests/home-following-preview.test.cjs
+index 774098d5..89dfa8cc 100644
+--- a/tests/home-following-preview.test.cjs
++++ b/tests/home-following-preview.test.cjs
+@@ -27,3 +27,3 @@ test('Dec 19 authorized reconciliation retains original source hashes and reject
+   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
+-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:pull presentation correction|General localization|shopper functional continuity|pull refresh correction|live read latency improvements|search and Favs integration reconciliation|New arrivals grid|live engagement icons|search feedback and footprints|channel hub navigation boundary|Footprints feature Channels navigation)|Pre-existing committed General live integration/);
++  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized (?:Android, Browse and pull stability|pull presentation correction|General localization|shopper functional continuity|pull refresh correction|live read latency improvements|search and Favs integration reconciliation|New arrivals grid|live engagement icons|search feedback and footprints|channel hub navigation boundary|Footprints feature Channels navigation)|Pre-existing committed General live integration/);
+  }
+@@ -37,3 +37,3 @@ test('New arrivals grid authorization preserves the preceding exact search host
+  assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
+- assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
++ assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized Android, Browse and pull stability|Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
+ });
+@@ -46,3 +46,3 @@ test('preceding independently committed General live integration restores exact
+   assert.equal(gitBlob(file,restoreOriginalHomeSurface),manifest.protected[file]);
+-  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
++  assert.throws(()=>restoreOriginalHomeSurface(file,current+'\n// unauthorized change'),/Owner-authorized Android, Browse and pull stability|Owner-authorized pull presentation correction|Owner-authorized General localization|Owner-authorized shopper functional continuity|Owner-authorized pull refresh correction|Owner-authorized live read latency improvements|Owner-authorized New arrivals grid|Pre-existing committed General live integration|Owner-authorized live arrivals metadata|Owner-authorized live engagement icons|Owner-authorized search feedback and footprints|Owner-authorized channel hub navigation boundary|Owner-authorized Footprints feature Channels navigation/);
+  }
+diff --git a/tests/home-search-entry-appearance.test.cjs b/tests/home-search-entry-appearance.test.cjs
+index 9cdb465a..dd72b4c3 100644
+--- a/tests/home-search-entry-appearance.test.cjs
++++ b/tests/home-search-entry-appearance.test.cjs
+@@ -124,3 +124,5 @@ test('market search migration preserves scoped catalogue visibility and reads re
+  const results=fs.readFileSync('src/screens/Main/home/HomeSearchResults.tsx','utf8');
+- assert.match(results,/onPreferencesChange/);assert.match(results,/readMarketSearch\(marketId,effectiveQuery,operation.signal/);
++ assert.match(results,/onPreferencesChange/);
++ assert.match(results,/const requestQuery=focus\?\.category\?\?effectiveQuery/);
++ assert.match(results,/readMarketSearch\(marketId,requestQuery,operation.signal,rpcMode,requestFilters,offset/);
+ });
+@@ -195,3 +197,3 @@ test('tab layouts and the recent empty state are intentionally separate',()=>{
+  for(const part of ['CommerceResultCard','BrowseResultCard','ContentResultCard','search-shop-preview-strip','search-shop-metadata','SearchEmptyState'])assert.ok(cards.includes(part));
+- assert.match(results,/recent:mode==='recent',sort:mode==='recent'\?'newest'/);assert.match(results,/filters.sort!==defaultTabFilters\(tab\).sort/);assert.match(results,/updateFilters\(defaultTabFilters\(tab\)\)/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='content'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
++ assert.match(results,/recent:mode==='recent',sort:mode==='recent'\?'newest'/);assert.match(results,/filters.sort!==defaultTabFilters\(tab\).sort/);assert.match(results,/updateFilters\(defaultTabFilters\(tab\)\)/);assert.match(results,/savePreferences\(\{kind:value,tab:nextTab,filters:next,list:nextList,browseFocus:undefined\}\)/);assert.match(results,/defaultList=\(mode:MarketSearchTab\)=>mode==='content'/);assert.match(cards,/testID="search-recent-date"/);assert.match(results,/emptyCatalogue\?<SearchEmptyState/);
+ });

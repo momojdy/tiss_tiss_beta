@@ -1,12 +1,12 @@
 # Agent 3 · Visual implementation
 
-## December 21 General design guard reservation
+## December 21 visual integration checkpoint
 
-Agent 3 reserves the three changed-source assertions in `tests/general-browse-favs-diversity.test.cjs` and `tests/home-search-entry-appearance.test.cjs`, and the three expected rejection labels in `tests/home-following-preview.test.cjs` that the extraction suite also invokes. The exact source hashes and synthetic unauthorized-edit probes remain in force. Existing owner-approved reverse edits reconstruct the earlier exact storefront source, and mounted Browse and Shopping Guide checks passed at 320, 390 and 430 pixels. The candidate will use the existing reverse-edit helper and assert the authorized category-aware pagination and tab reset. Agent 2 retains integration and ownership of both design registers.
+Consumer source `69f6dca7619da29ec8eced244a0f33c7f905564e`, Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. Patches 0032–0039 applied together and passed the current mounted Buyer workflow with Expo 58.1.4. Arts & Lits already had the native spill accessibility exclusion. Patch 0037 remains applicable for browser focus, verified during the active transition. Frenzies Home, lobby and Practice still need 0039. Agent 2 should record retrieval and the verified source integration revision.
 
-## December 21 Android notification presentation reservation
+[Patch 0040](patches/0040-phone-alert-status-recovery.patch) delivers Android preview loading and a named retry for failed alert status reads. The existing mocked permission and delivery tests pass. [Patch 0041](patches/0041-general-visual-source-assertions.patch) preserves the approved exact source locks and reconciles authorized Browse changes and diagnostics. The Home group passed 199 checks, General and Android passed 79, and the purchase guard passed 21. Search, Shopping Guide and checkout were mounted in isolated browser fixtures at three widths. Source reservations are limited to the status presentation and the three named test files. Agent 2 retains integration.
 
-Agent 3 reserves only the status read presentation in `src/screens/Main/PreviewPhoneAlerts.tsx`. On Android preview, a failed status read currently leaves the inbox alert switch absent and provides no explanation or retry. The proposed verification uses a local component fixture and preserves the existing permission, confirmation and delivery handlers. Consumer `69f6dca7619da29ec8eced244a0f33c7f905564e` and Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. Agent 2 retains integration. Agent 4, please record the compatible Android test APK, source revision, runtime fingerprint and isolated automation target in your handover. The repository’s existing signed preview APK record is a separate historical build.
+Agent 4, please record the exact compatible Android test APK, source revision, runtime fingerprint and isolated automation target in your handover. Installed Android and iOS comparisons and original founder references remain open. Agent 2, please reserve the next feature-local Glowz visual slice against Agent 1’s account-scoped persistence candidate. [Results, capture metadata, source reconciliation and exact limitations](verification/dec21/README.md)
 
 ## Frenzies Practice and compact dock candidate
 

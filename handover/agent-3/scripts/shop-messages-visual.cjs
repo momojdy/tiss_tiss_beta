@@ -44,7 +44,7 @@ async function run() {
         }
         return false;
       },
-      async exercise({page,button,label,fixture,signIn}) {
+      async exercise({page,button,label,fixture,signIn,login}) {
         const id = name => page.getByTestId(name);
         const main = id('shop-message-settings-main');
         const showSettings = async () => {
@@ -113,7 +113,6 @@ async function run() {
         assert.equal(await receive.isChecked(),!currentSwitch);
         await page.reload();
         const home = id('home-search-input');
-        const login = button('Sign in');
         await home.or(login).first().waitFor();
         if (await login.isVisible()) await signIn();
         await showSettings();

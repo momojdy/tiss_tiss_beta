@@ -105,18 +105,19 @@ async function visit({ origin, viewport, reducedMotion = 'no-preference', langua
     if (setupPage) await setupPage(page);
     const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' });
     const label = name => page.getByText(name, { exact: true }).filter({ visible: true }).first();
+    const login = button(/^(Sign in|Se connecter|Konekte|Iniciar sesión|登录)$/);
     const signIn = async () => {
       if (business) await button('B&P 2P').click();
-      await page.getByPlaceholder('Email', { exact: true }).fill(user.email);
-      await page.getByPlaceholder('Password', { exact: true }).fill('synthetic-only');
-      await button('Sign in').click();
+      await page.getByPlaceholder(/^(Email|E-mail|Imèl|Correo electrónico|电子邮箱)$/).fill(user.email);
+      await page.getByPlaceholder(/^(Password|Mot de passe|Modpas|Contraseña|密码)$/).fill('synthetic-only');
+      await login.click();
       if (business) await button('Overview').waitFor();
       else await page.getByTestId('home-search-input').waitFor();
     };
     try {
       await page.goto(origin);
       await signIn();
-      await exercise({ page, context, button, label, fixture, signIn });
+      await exercise({ page, context, button, label, fixture, signIn, login });
       assert.deepEqual(errors, []);
       assert.deepEqual(fixture.sideEffects, []);
     } catch (error) {

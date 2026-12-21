@@ -55,7 +55,7 @@ async function run() {
         const mainPreference=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('wantiss.manual-appearance.v1')).main);
         assert.equal(await mainPreference(),mode);
         await expandCarousel(page,context);
-        await button('Flyz').press('Enter');
+        await button('Flyz', page.getByTestId('home-category-carousel')).press('Enter');
         await homeSearch.waitFor({state:'hidden'});
         await label('Flyz.').waitFor();
         const hero=await label('Where to next?').evaluate(node=>getComputedStyle(node).color);

@@ -1,0 +1,44 @@
+diff --git a/src/screens/Main/PreviewPhoneAlerts.tsx b/src/screens/Main/PreviewPhoneAlerts.tsx
+index fb0c3566..c2ac6f88 100644
+--- a/src/screens/Main/PreviewPhoneAlerts.tsx
++++ b/src/screens/Main/PreviewPhoneAlerts.tsx
+@@ -47,2 +47,4 @@ export function PreviewPhoneAlerts({userId, color}: {userId:string|null, color:s
+   const [code,setCode] = useState<string|null>(null);
++  const [statusReadFailed, setStatusReadFailed] = useState(false);
++  const [statusAttempt, setStatusAttempt] = useState(0);
+   const preview = Platform.OS === 'android' && Updates.channel === 'preview';
+@@ -52,7 +54,19 @@ export function PreviewPhoneAlerts({userId, color}: {userId:string|null, color:s
+     setEnabled(null);
+-    void supabase.rpc('preview_inbox_phone',{p_action:'status'}).then(({data,error})=>{
+-      if (current && !error && typeof data === 'boolean') setEnabled(data);
+-    });
++    setStatusReadFailed(false);
++    async function readStatus() {
++      try {
++        const {data,error} = await supabase.rpc('preview_inbox_phone',{p_action:'status'});
++        if (!current) return;
++        if (error || typeof data !== 'boolean') {
++          setStatusReadFailed(true);
++          return;
++        }
++        setEnabled(data);
++      } catch {
++        if (current) setStatusReadFailed(true);
++      }
++    }
++    void readStatus();
+     return () => { current = false; };
+-  },[userId,preview]);
++  },[userId,preview,statusAttempt]);
+   if (!userId || !preview) return null;
+@@ -116,2 +130,10 @@ export function PreviewPhoneAlerts({userId, color}: {userId:string|null, color:s
+     </Pressable>
++    {enabled === null && <View style={{marginTop:12}}>
++      {statusReadFailed ? <>
++        <Text accessibilityRole="alert" style={{color}}>{tx('Could not load settings')}</Text>
++        <Pressable accessibilityRole="button" onPress={()=>setStatusAttempt(value=>value+1)} style={{paddingVertical:12}}>
++          <Text style={{color,fontWeight:'600'}}>{tx('Retry')}</Text>
++        </Pressable>
++      </> : <Text accessibilityLiveRegion="polite" style={{color}}>{tx('Loading your settings…')}</Text>}
++    </View>}
+     {enabled !== null &&

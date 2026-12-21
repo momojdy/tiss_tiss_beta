@@ -1,0 +1,21 @@
+Baseline current-source suite
+✖ the live arrival enhancement reverses to the exact previously approved preview source (2.535864ms)
+✖ market search migration preserves scoped catalogue visibility and reads real sale and variant data (2.259648ms)
+✖ tab layouts and the recent empty state are intentionally separate (0.866864ms)
+ℹ tests 79
+ℹ pass 76
+ℹ fail 3
+✖ failing tests:
+
+Baseline Home protection suite
+✖ Dec 19 authorized reconciliation retains original source hashes and rejects every unapproved edit (7.745096ms)
+✖ New arrivals grid authorization preserves the preceding exact search host and rejects other edits (6.393083ms)
+✖ preceding independently committed General live integration restores exact historical source (5.308321ms)
+✖ Dec 19 authorized reconciliation retains original source hashes and rejects every unapproved edit (4.959026ms)
+✖ New arrivals grid authorization preserves the preceding exact search host and rejects other edits (4.711755ms)
+✖ preceding independently committed General live integration restores exact historical source (10.21542ms)
+ℹ tests 199
+ℹ pass 193
+ℹ fail 6
+✖ failing tests:
+  'AssertionError [ERR_ASSERTION]: Owner-authorized Android, Browse and pull stability: src/screens/Main/home/HomeSearchResults.tsx\n' +

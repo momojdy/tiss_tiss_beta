@@ -36,7 +36,7 @@ async function run() {
           }
         }, mainMode);
       },
-      async exercise({ page, context, button, label, signIn, fixture }) {
+      async exercise({ page, context, button, label, signIn, login, fixture }) {
         const buyerHome = page.getByTestId('home-search-input');
         const logo = page.getByRole('link', { name: 'Prezo home', exact: true });
         const tab = name => page.getByRole('tab', { name, exact: true });
@@ -44,7 +44,7 @@ async function run() {
         const ink = () => logo.getByText('Prezo', { exact: true }).evaluate(node => getComputedStyle(node).color);
         const open = async () => {
           await expandCarousel(page, context);
-          await button('Prezo').press('Enter');
+          await button('Prezo', page.getByTestId('home-category-carousel')).press('Enter');
           await buyerHome.waitFor({ state: 'hidden' });
           await logo.waitFor();
         };
@@ -117,7 +117,6 @@ async function run() {
         await button('Exit Prezo').press('Enter');
         await buyerHome.waitFor();
         await page.reload();
-        const login = button('Sign in');
         await buyerHome.or(login).first().waitFor();
         if (await login.isVisible()) await signIn();
         await open();

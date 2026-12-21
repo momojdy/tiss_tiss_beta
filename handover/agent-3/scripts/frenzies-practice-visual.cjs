@@ -51,7 +51,7 @@ async function run() {
         const home = page.getByTestId('home-search-input');
         const preference = () => page.evaluate(() => JSON.parse(localStorage.getItem('wantiss.manual-appearance.v1')));
         await expandCarousel(page, context);
-        await button('Frenzies').press('Enter');
+        await button('Frenzies', page.getByTestId('home-category-carousel')).press('Enter');
         await home.waitFor({ state: 'hidden' });
         const playRps = page.getByRole('button', { name: 'Play Rock Paper Scissors', exact: true }).first();
         await label('Play').waitFor();
