@@ -1,0 +1,10 @@
+diff --git a/src/components/glowz/GlowzToggleRow.tsx b/src/components/glowz/GlowzToggleRow.tsx
+index 4ad24bb9..693705b0 100644
+--- a/src/components/glowz/GlowzToggleRow.tsx
++++ b/src/components/glowz/GlowzToggleRow.tsx
+@@ -19,3 +19,5 @@ export function GlowzToggleRow({ title, subtitle, value, onToggle, locked }: Pro
+       onPress={locked ? undefined : onToggle}
++      disabled={!!locked}
+       accessibilityRole="switch"
++      aria-checked={value}
+       accessibilityLabel={title}

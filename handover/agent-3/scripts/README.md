@@ -338,3 +338,17 @@ node --test --test-name-pattern='WTX-TB-001' tests/home-design-preview.test.cjs
 ```
 
 The fixture uses the actual component source with mocked Android, Expo channel and status reads. To reproduce General web evidence, export the existing component fixtures with `node scripts/export-home-design-preview.cjs EXPORT home-search-entry` or the `general-checkout` fixture and run the corresponding `scripts/check-home-search-entry-browser.cjs` or `scripts/check-general-checkout-browser.cjs` with `EXPORT OUTPUT`. The workflow pins and synthetic Expo variables are in `.github/workflows/home-search-entry-validation.yml`.
+
+## Glowz profile switches
+
+Use a normal Buyer Expo web export at Consumer `d0eea3da5058631c0db95a92eea8b8a7d3f400e9`, then export again with 0042. The prior 0032–0039 export can replay the baseline because that stack leaves Glowz source unchanged.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/glowz-profile-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_GLOWZ_SETTINGS_STATE=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/glowz-profile-visual.cjs CANDIDATE_EXPORT OUTPUT
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/components/glowz/GlowzToggleRow.tsx
+```
+
+Set `VISUAL_MODE=light` for the 390 × 844 case or `dark` for 320 × 740, and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. The fixture uses only the existing local Glowz data and manual appearance.

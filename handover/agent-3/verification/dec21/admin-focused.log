@@ -1,0 +1,25 @@
+(node:8142) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/wantiss-agent3/dec21-results/admin-zK02rS/src/features/admin/lib/locales.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/wantiss-agent3/dec21-results/admin-zK02rS/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8142) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ account language reads and writes the real shared settings contract without touching unrelated fields (8.840255ms)
+✔ failed save rolls back and stale account read cannot leak language (22.781771ms)
+✔ category management previews and edits shared bounded thumbnail data through authorized RPCs (1.409099ms)
+✔ classification health and paginated work queue are separated from publication and category edits (0.449486ms)
+(node:8145) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/wantiss-agent3/dec21-results/admin-zK02rS/src/features/admin/lib/reviewText.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/wantiss-agent3/dec21-results/admin-zK02rS/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Reviewer and access labels preserve placeholders across all locales (5.627373ms)
+✔ Approvals and rejections keep distinct meanings and stable RPC values (0.375555ms)
+✔ all language defaults are complete (0.948766ms)
+✔ Home guide editor uses the existing permission gates, locale-scoped draft and public read-back (0.454894ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 567.941356

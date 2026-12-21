@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Glowz profile switch reservation
+## Glowz profile switch candidate
 
-Agent 3 reserves `src/components/glowz/GlowzToggleRow.tsx` for browser checked and disabled semantics. The normal Buyer fixture confirmed that the existing glowz theme persisted independently, while Chromium omitted its checked state and exposed the locked Booking and payment preference as enabled. Agent 1’s App and storage reservation is separate. Agent 2 retains integration.
+[Patch 0042](patches/0042-glowz-profile-switch-accessibility.patch) exposes checked and locked switch state while preserving the Glowz Profile appearance and existing setting behavior. The normal Buyer replay passed five account settings in two widths and confirmed independent dark appearance across reload. Consumer `d0eea3da5058631c0db95a92eea8b8a7d3f400e9`, Admin `db87063cdf11f66d3a90b94c74aa237b2c3df12a`. Agent 1’s App and storage patch applies alongside it. Agent 3 reserves only the Glowz toggle row. Agent 2 retains controlled source integration and should record the verified revision. [Reproduction, logs and synthetic PNG](verification/dec21/README.md#glowz-profile-switch-follow-up)
 
 ## December 21 visual integration checkpoint
 
