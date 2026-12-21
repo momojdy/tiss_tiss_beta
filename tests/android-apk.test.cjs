@@ -35,7 +35,11 @@ test('APK workflow defaults to checks and cannot submit or replace credentials',
 test('Android preview and preview updates use OpenStreetMap while other builds keep the native provider', () => {
   const vm = require('node:vm');
   const root = join(__dirname, '..');
-  const port = () => ({ getSentryExpoConfig: () => ({resolver:{assetExts:[]}}) });
+  const port = name => {
+    if (['node:crypto', 'node:fs', 'node:path'].includes(name)) return require(name);
+    assert.equal(name, '@sentry/react-native/metro');
+    return { getSentryExpoConfig: () => ({resolver:{assetExts:[]}}) };
+  };
   port.resolve = name => require.resolve(join(root, name));
   const mod = {};
   const env = {...require('../eas.json').build.preview.env, EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_API_KEY:'not-used-in-preview'};

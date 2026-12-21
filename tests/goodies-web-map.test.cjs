@@ -3,6 +3,7 @@ const root=path.resolve(__dirname,'..');
 function config(upstream) {
  const module = { exports: {} };
  const port = name => {
+  if (['node:crypto', 'node:fs', 'node:path'].includes(name)) return require(name);
   assert.equal(name, '@sentry/react-native/metro');
   return { getSentryExpoConfig: () => ({ resolver: { assetExts: ['png'], resolveRequest: upstream } }) };
  };
