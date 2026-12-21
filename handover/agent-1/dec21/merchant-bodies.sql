@@ -1,0 +1,3 @@
+begin read only;
+select n.nspname||'.'||p.proname as routine,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') body, p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where (n.nspname='public' and p.proname in ('goodies_vendor_save_product','goodies_vendor_set_product_availability','wantiss_general_save_draft','wantiss_general_publish','goodies_products_enforce_update_moderation')) or (n.nspname='private' and p.proname in ('goodies_merchant_can_operate','wantiss_stayz_vendor_save_v1','wantiss_stayz_review_decision_v1')) or (n.nspname='wantiss_import_private' and p.proname in ('account_allowed','member_allowed','general_member')) order by 1;
+commit;

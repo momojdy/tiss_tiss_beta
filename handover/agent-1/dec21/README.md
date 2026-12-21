@@ -40,3 +40,24 @@ The security advisor still reports all five categories. contracts.sql and author
 * Leaked-password protection is a hosted Auth setting. Request separate founder authorization to enable it, then verify signup and password reset with isolated Auth and retain the previous setting for rollback.
 
 All hosted SQL, Auth and extension changes require separate approval. Independent acceptance by Agent 4 remains pending.
+
+## WP-19, WP-20 and General merchant convergence
+
+Consumer c3977094b0eb41a6acf49ac1d33d3555187dae57, Admin unchanged. The tracked Goodies stock writer admitted a change in a disposable fixture when the owner lost membership during the row wait. The new shared manager lock holds the existing owner/admin membership through commit. The feature functions recheck their own rules after waiting. The direct helper has no client grants. General and Goodies restrictions are distinct. Stayz staff review repeats both existing permission checks after acquiring the listing. This covers revocation during the tested waits. It does not serialize every possible change in account restrictions or the underlying staff service.
+
+Agent 2 should first compare merchant-bodies.sql with the private current catalog. Nine body digests match the tracked sources exactly. The two Stayz adapter bodies are absent. Do not introduce the adapter by running these replacements alone. Verify function signatures, owners, search paths and grants separately. Install manager-lock.unversioned.sql once in a reviewed transaction before any feature change. Generate each candidate independently with the commands below. Each forward transaction checks body provenance and dependency presence. For Stayz first verify the existing discovery and workspace dependencies including 20261206170826. Reserve versions centrally. Roll back only a matching isolated upgrade using the same generator with --rollback in reverse order. Drop private.wantiss_lock_workspace_manager(uuid) only after all consumers are restored.
+
+```bash
+d=handover/agent-1/dec21
+python3 "$d/verify-bodies.py"
+node "$d/merchant.test.cjs"
+bash "$d/stayz-qa.sh"
+for target in goodies stayz general
+do
+  python3 "$d/merchant-upgrade.py" "$target"
+done
+```
+
+See merchant.log. The native harness uses the existing synthetic Stayz core and scoped authority fixtures. It reproduces the original stock race and checks six real PostgreSQL lock waits, cross-tenant isolation, staff denial, stock validation, publication, moderation reset, rejected products, General revision handling, disabled feature, revoked manager, revoked reviewer and rollback body parity. The QA script injects only candidate setup into a temporary copy of Agent 4's nine-record test. Agent 4 still owns independent acceptance.
+
+Agent 5 should keep application documents under submit_business_application_document and the current staff verdict and review RPCs. Keep open_my_catalogue_workspace scoped to its existing application and account gates. General uses general_member plus the active feature for drafts, wantiss_general_publish for publication and its separate moderation and market checks. Importer member_allowed requires verification and distinguishes owner from admin. Goodies retains its availability and restricted-product moderation rules. Stayz uses property and staff publication authorities. See the existing next/merchant projections for workspace and Finance. The six generic legacy functions and business-docs remain absent. Keep unsupported promotions, reporting, exports and generic stock operations unavailable. No commercial authority, pilot or settlement was added.

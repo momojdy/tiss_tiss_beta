@@ -1,0 +1,29 @@
+private.goodies_merchant_can_operate 20261217203133 True
+public.goodies_products_enforce_update_moderation 20261217174815 True
+public.goodies_vendor_save_product 20261116132657 True
+public.goodies_vendor_set_product_availability 20261217174815 True
+public.wantiss_general_publish 20261218135223 True
+public.wantiss_general_save_draft 20261217110401 True
+wantiss_import_private.account_allowed 20261217101239 True
+wantiss_import_private.general_member 20261217110401 True
+wantiss_import_private.member_allowed 20261217101239 True
+PASS importer scope, Goodies stock and moderation, General stock, six deterministic blocked writes, rollback function parity
+✔ restore existing authorities, enforce membership after waits and roll back (1627.485642ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1631.906758
+PASS: Nine Stayz IDs reconcile across four roles. Buyers see only released, published listings and closing the fixture gate withdraws them.
+✔ Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL (1155.174743ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1159.267191
