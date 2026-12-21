@@ -71,7 +71,10 @@ test('Main conversation has distinct dark canvas, bubble, composer and input rol
 });
 test('Main live conversation explicitly opts shared header and panels into its own appearance',()=>{
  const screen=read('src/screens/Main/mainMessagesScreen.tsx');
- for(const component of ['ChatHeader','ConversationGallery','ConversationPresence','ConversationContactPicker','VoiceComposer','EmojiComposer','WantissStickerPicker','PreviewChatQuickMenu'])assert.ok(screen.includes('<'+component+' dark={dark}'),component);
+ for(const component of ['ChatHeader','ConversationGallery','ConversationPresence','ConversationContactPicker','EmojiComposer','WantissStickerPicker','PreviewChatQuickMenu'])assert.ok(screen.includes('<'+component+' dark={dark}'),component);
+ assert.match(screen, /<VoiceRecorder[^>]*tone=\{interactionTone\}/);
+ assert.match(screen, /<VoiceMessage[^>]*tone=\{interactionTone\}/);
+ assert.match(screen, /const interactionTone=\{ink:INK,muted:MUTED,accent:conversationAccent\(activeConversation\?\.feature\),surface:dark\?darkConversationPalette\.incoming:'#FFF'\}/);
  assert.ok(screen.includes("StatusBar style={dark?'light':'dark'}"));
  assert.ok(screen.includes('conversationStylesFor(dark)'));
  const header=read('src/screens/Main/home/discovery/PreviewSellerChatSettings.tsx');

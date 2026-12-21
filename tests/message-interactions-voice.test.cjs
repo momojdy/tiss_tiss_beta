@@ -44,3 +44,10 @@ test('live buyer and vendor use real voice upload and playback; keyboard resizin
  assert.match(voice,/AudioModule\.requestRecordingPermissionsAsync/);assert.match(voice,/recorder\.stop\(/);assert.match(voice,/createSignedUrl/);assert.match(voice,/AppState\.addEventListener/);
  const config=JSON.parse(source('app.json')).expo;assert.equal(config.android.softwareKeyboardLayoutMode,'resize');assert.ok(config.plugins.some(p=>Array.isArray(p)&&p[0]==='expo-audio'&&p[1].enableBackgroundRecording===false));
 });
+
+test('Goodies Help Pay opens the real account-scoped wallet screen inside its own host',()=>{
+ const host=source('src/features/Goodies/GoodiesApp.tsx');
+ assert.match(host,/chatPayment\?\.owner===S.accountId/);
+ assert.match(host,/<WalletHelpPayScreen[^>]*requestId=\{chatPayment.id\}/);
+ assert.match(host,/onOpenHelpPay=\{id=>\{if\(S.accountId\)setChatPayment/);
+});

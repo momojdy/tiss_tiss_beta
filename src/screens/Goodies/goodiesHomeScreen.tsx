@@ -11,12 +11,11 @@ type GoodiesHomeScreenProps = {
   initialRoute?:string;
   discoveryIntent?:GoodiesDiscoveryIntent;
   onInitialRouteConsumed?:() => void;
-  onOpenHelpPay?:(id:string,conversationId?:string)=>void;
 };
 
 /** Mounts Goodies inside Wantiss and returns to the existing home when exited. */
-export default function GoodiesHomeScreen({ onBack, onUniversalAction, unreadNotifications, unreadMessages, initialRoute, discoveryIntent, onInitialRouteConsumed,onOpenHelpPay }: GoodiesHomeScreenProps) {
+export default function GoodiesHomeScreen({ onBack, onUniversalAction, unreadNotifications, unreadMessages, initialRoute, discoveryIntent, onInitialRouteConsumed }: GoodiesHomeScreenProps) {
   const entryRoute = useRef(initialRoute), consumeEntry = useRef(onInitialRouteConsumed),discoveryEntry=useRef(discoveryIntent);
   useEffect(() => { consumeEntry.current?.(); }, []);
-  return <GoodiesApp embedded onExit={onBack} onOpenHelpPay={onOpenHelpPay} onUniversalAction={onUniversalAction} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} initialRoute={entryRoute.current} discoveryIntent={discoveryEntry.current} />;
+  return <GoodiesApp embedded onExit={onBack} onUniversalAction={onUniversalAction} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} initialRoute={entryRoute.current} discoveryIntent={discoveryEntry.current} />;
 }
