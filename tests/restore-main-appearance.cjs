@@ -81,7 +81,9 @@ function restoreChatNoticeReadSync(file,source){
  return reverseEdits(file,source,chatNoticeReadSync.files[file],'Owner-authorized chat notice read sync');
 }
 const personalizedDiscovery=require('../docs/homepage/WTX_DEC21_PERSONALIZED_DISCOVERY.json');
+const messageInteractions=require('../docs/homepage/WTX_DEC21_MESSAGE_INTERACTIONS.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,messageInteractions.files[file],'Owner-authorized messaging interactions');
  source=reverseEdits(file,source,personalizedDiscovery.files[file],'Owner-authorized personalized discovery');
  source=reverseEdits(file,source,visualResultsToolbar.files[file],'Owner-authorized visual result toolbar');
  source=restoreChatNoticeReadSync(file,source);

@@ -1,0 +1,207 @@
+{
+  "scope": "Owner-authorized message quotes, recall, service rating, contextual actions, private deletion and forwarding; restore exact pre-message-change sources",
+  "files": {
+    "src/screens/Main/mainMessagesScreen.tsx": {
+      "before": "aa3fc53da2e649861b772b04df52bb0d920864c0",
+      "after": "cfc2f3dbd8d566a66a38f1bbc54bbb2359039704",
+      "reverseEdits": [
+        [
+          1127,
+          685,
+          ""
+        ],
+        [
+          6935,
+          345,
+          "function AttachmentMessage({body,onOpenShop,onOpenContact,onOpenHelpPay,onOpenWantissLink}:{body:string;onOpenShop?:(id:string)=>void;onOpenContact?:(id:string,name:string,avatar?:string)=>void;onOpenHelpPay?:(id:string)=>void;onOpenWantissLink?:(url:string)=>void}){\n"
+        ],
+        [
+          8438,
+          857,
+          " return <Pressable disabled={!url&&!item.reference} onPress={()=>{if(storeId&&onOpenShop){onOpenShop(storeId);return;}if(item.kind==='contact'&&item.reference&&onOpenContact){onOpenContact(item.reference,item.name,item.image);return;}if(item.kind==='help-pay'){const id=helpPayIdFromLink(item.reference||'');if(id&&onOpenHelpPay){onOpenHelpPay(id);return;}if(!id){Alert.alert(msg('Invalid payment request'),msg('This Help Pay card cannot be verified.'));return;}}if(url&&item.path){void Linking.openURL(url).catch(()=>Alert.alert(msg('Attachment unavailable'),msg('This attachment cannot be opened on this device yet.')));return;}if(item.reference&&isWantissLink(item.reference)){onOpenWantissLink?.(item.reference);return;}Alert.alert(msg('Link unavailable'),msg(WANTISS_LINK_NOTICE));}} style={{minWidth:140,maxWidth:245,gap:5}}>\n"
+        ],
+        [
+          11669,
+          36,
+          "type Message={id:string;conversation_id:string;sender_id:string;body:string;created_at:string;read_at:string|null};\n"
+        ],
+        [
+          50612,
+          447,
+          " const applyMessages=(id:string,next:Message[])=>{messageCache.current[id]=next;if(activeRef.current?.id!==id)return;setMessages(prev=>prev.length===next.length&&prev.every((m,i)=>m.id===next[i].id&&m.read_at===next[i].read_at)?prev:next);};\n"
+        ],
+        [
+          51383,
+          160,
+          "  const {data,error:refreshError}=await withShopRequestDeadline(signal=>supabase.rpc('wantiss_secure_messages',{p_conversation_id:id}).abortSignal(signal));\n"
+        ],
+        [
+          59455,
+          107,
+          "  const {data,error:queryError}=await supabase.rpc('wantiss_secure_messages',{p_conversation_id:c.id});\n"
+        ],
+        [
+          66611,
+          1680,
+          ""
+        ],
+        [
+          70176,
+          578,
+          " useEffect(()=>{setInquiryPanel(undefined);setInquirySelections({});setConversationSettingsOpen(false);setConversationPage(null);setConversationSearch('');setChatQuickMenu(false);setSelectedMedia(null);setGalleryUrls({});setHighlightMessage(null);setRetryAttachment(null);messageOffsets.current={};setAttachmentMenu(false);setShareProductOpen(false);setComposerSurface(null);closeContactPicker();},[activeConversation?.id,currentUserId]);\n"
+        ],
+        [
+          70784,
+          178,
+          ""
+        ],
+        [
+          74898,
+          806,
+          "   const {error:sendError}=activeConversation.feature==='goodies'?await supabase.rpc('goodies_send_store_message',{p_conversation_id:activeConversation.id,p_body:body}):await supabase.from('messages').insert({conversation_id:activeConversation.id,sender_id:user.id,body});if(sendError)throw sendError;\n   const {data}=await supabase.rpc('wantiss_secure_messages',{p_conversation_id:activeConversation.id});applyMessages(activeConversation.id,(data||[]) as Message[]);\n"
+        ],
+        [
+          79973,
+          274,
+          "   const {error:sendError}=conversation.feature==='goodies'\n"
+        ],
+        [
+          80617,
+          103,
+          ""
+        ],
+        [
+          81352,
+          109,
+          "    const {data,error}=await supabase.rpc('wantiss_secure_messages',{p_conversation_id:conversation.id});\n"
+        ],
+        [
+          82392,
+          286,
+          ""
+        ],
+        [
+          86116,
+          3620,
+          ""
+        ],
+        [
+          124250,
+          1387,
+          " {scopedMessages.map(m=>{const inquiry=activeConversation.feature==='general'?decodeGeneralInquiry(m.body):null;const mine=m.sender_id===currentUserId;const avatar=mine?contactProfiles[currentUserId]?.avatar_url:contactProfiles[m.sender_id]?.avatar_url||identityAvatar;return <View key={m.id} onLayout={e=>{messageOffsets.current[m.id]=e.nativeEvent.layout.y;}} style={[conversationVisuals.row,mine&&conversationVisuals.mine,highlightMessage===m.id&&{backgroundColor:dark?colors.pink:'#F3D9E9',borderRadius:6}]}>\n"
+        ],
+        [
+          125824,
+          177,
+          " <View style={[conversationVisuals.column,mine&&conversationVisuals.ownColumn]}>\n"
+        ],
+        [
+          126159,
+          204,
+          " {inquiry?<GeneralInquiryCard inquiry={inquiry} dark={dark} context={generalInquiry}\n"
+        ],
+        [
+          126651,
+          2019,
+          "  onAction={(product,action,selection)=>openInquiryProduct(inquiry.market_id,product,action,selection)}/>:<View style={[conversationVisuals.bubble,mine&&conversationVisuals.ownBubble,decodeAttachment(m.body)?.kind==='product'&&{backgroundColor:colors.surface},decodeStickerMessage(m.body)&&{backgroundColor:'transparent',padding:0,borderWidth:0}]}><AttachmentMessage body={m.body} onOpenShop={id=>openWantissLink('wantiss://goodies/store/'+id)} onOpenHelpPay={id=>onOpenHelpPay?.(id,activeConversation.id)} onOpenWantissLink={openWantissLink} onOpenContact={(id,name,avatar)=>openChatProfile(id,'contact',{name,avatar})}/></View>}\n <View style={s.chatMeta}><Text style={conversationVisuals.timestamp}>{new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</Text>{mine&&activeConversation.feature==='general'?<Text style={conversationVisuals.timestamp}>{m.read_at?'Read':'Sent'}</Text>:null}{mine&&activeConversation.feature==='friends'?<Text accessibilityLabel={m.read_at&&peerPrivacy?.show_read_receipts===true?'Read, two checkmarks':'Delivered, one checkmark'} style={[s.chatReceipt,{color:conversationAccent(activeConversation.feature)}]}>{m.read_at&&peerPrivacy?.show_read_receipts===true?'✓✓':'✓'}</Text>:null}</View>\n"
+        ],
+        [
+          128865,
+          728,
+          " </View>;})}</ScrollView>\n"
+        ],
+        [
+          132561,
+          4884,
+          " {attachmentProgress?<View style={{paddingHorizontal:15,paddingVertical:7,flexDirection:'row',alignItems:'center',gap:8}}><ActivityIndicator size=\"small\" color={MAGENTA}/><Text style={{color:MAGENTA}}>{attachmentProgress}</Text></View>:null}{retryAttachment?.conversationId===activeConversation.id&&!attachmentBusy?<Pressable onPress={()=>void sendAttachment(retryAttachment.item,retryAttachment.uri,retryAttachment.size)} style={{padding:9}}><Text style={{color:MAGENTA}}>Retry failed attachment: {retryAttachment.item.name}</Text></Pressable>:null}{contactShareOpen?<View style={s.contactPanel}><View style={s.contactHeader}><Text style={s.contactTitle}>{msg(\"Share a contact card\")}</Text><Pressable accessibilityRole=\"button\" accessibilityLabel={msg(\"Close contact picker\")} onPress={closeContactPicker} style={conversationVisuals.iconButton}><ComposerIcon color={INK} name=\"x\" size={19}/></Pressable></View><ConversationContactPicker dark={dark} friends={shareFriends} loading={shareFriendsLoading} error={shareFriendsError} onRetry={()=>void loadShareFriends()} disabled={attachmentBusy} onSelect={id=>{const friend=shareFriends.find(p=>p.id===id);if(!friend)return;closeContactPicker();void sendAttachment({kind:'contact',name:friend.name,reference:friend.id,image:friend.avatar});}}/></View>:null}{shareProductOpen&&activeConversation.feature!=='general'&&<View style={{padding:12,gap:8,backgroundColor:dark?colors.pink:'#FFF7FB'}}><Text style={{color:INK,fontWeight:'600'}}>{msg(\"Share a Goodies product\")}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{gap:7}}>{(['Explore','Recent','Cart','Saved','Purchased'] as const).map(tab=><Pressable key={tab} onPress={()=>setProductTab(tab)} style={{paddingHorizontal:12,paddingVertical:8,borderRadius:18,backgroundColor:productTab===tab?MAGENTA:dark?colors.surface:'#FFFFFF'}}><Text style={{color:productTab===tab?(dark?darkConversationPalette.canvas:'#FFF'):INK,fontSize:12,fontWeight:'600'}}>{tab}</Text></Pressable>)}</ScrollView>{productTab!=='Explore'?<Text style={{fontSize:11,color:MUTED}}>{productTab} collection</Text>:null}<TextInput keyboardAppearance={dark?'dark':'light'} value={productSearch} onChangeText={setProductSearch} placeholder={msg(\"Search products\")} placeholderTextColor={MUTED} style={{borderWidth:1,borderColor:dark?colors.line:'#EBD6E4',padding:9,borderRadius:8,color:INK}}/>{productSearching?<ActivityIndicator color={MAGENTA}/>:null}<ScrollView style={{maxHeight:180}} keyboardShouldPersistTaps=\"handled\">{(productTab==='Explore'?productResults:productDemo?productResults.slice(productTab==='Recent'?0:productTab==='Cart'?1:productTab==='Saved'?2:3,productTab==='Recent'?6:productTab==='Cart'?5:productTab==='Saved'?6:7):[]).map(product=><Pressable key={product.id} onPress={()=>{void sendAttachment({kind:'product',name:product.name,price:product.price,image:product.photo_url||undefined,reference:'wantiss://goodies/product/'+product.id});setShareProductOpen(false);}} style={{paddingVertical:9,flexDirection:'row',alignItems:'center',gap:8}}>{product.photo_url?<Image source={{uri:product.photo_url}} style={{width:38,height:38,borderRadius:6}}/>:null}<Text style={{flex:1,color:INK}} numberOfLines={1}>{product.name}{productTab!=='Explore'?'':''}</Text><Text style={{color:MAGENTA}}>₱{product.price.toFixed(2)}</Text></Pressable>)}</ScrollView><Text style={{color:MUTED,fontSize:12}}>{msg(\"Or share a product link\")}</Text><TextInput keyboardAppearance={dark?'dark':'light'} value={productUrl} onChangeText={setProductUrl} placeholder={msg(\"Paste Wantiss product URL\")} placeholderTextColor={MUTED} autoCapitalize=\"none\" style={{borderWidth:1,borderColor:dark?colors.line:'#EBD6E4',padding:9,borderRadius:8,color:INK}}/><View style={{flexDirection:'row',gap:16}}><Pressable onPress={()=>{const url=productUrl.trim();if(!isWantissLink(url)||!/^wantiss:\\/\\/goodies\\/product\\//i.test(url)){Alert.alert(msg('Link not allowed'),msg('Only Wantiss product links can be shared.'));return;}void sendAttachment({kind:'product',name:'Shared product',reference:url});setShareProductOpen(false);setProductUrl('');}}><Text style={{color:MAGENTA,fontWeight:'700'}}>{msg(\"Share\")}</Text></Pressable><Pressable onPress={()=>setShareProductOpen(false)}><Text style={{color:MUTED}}>{msg(\"Cancel\")}</Text></Pressable></View></View>}<View style={[conversationVisuals.composer,dark&&{borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:darkConversationPalette.line},{paddingBottom:composerSurface||attachmentMenu?6:Math.max(8,insets.bottom)}]}>\n"
+        ],
+        [
+          140551,
+          4306,
+          " {attachmentMenu?<View style={[s.chatActionGrid,{paddingBottom:Math.max(10,insets.bottom)}]}>{([{label:'Camera',icon:'camera',run:()=>void pickAttachment('camera')},{label:'Album',icon:'image',run:()=>void pickAttachment('image')},{label:'Files',icon:'folder',run:()=>void pickAttachment('document')},{label:'Products',icon:'shopping-bag',run:()=>{setAttachmentMenu(false);setShareProductOpen(true);}},{label:'Contact card',icon:'user',run:openContactPicker}] as const).map(action=><Pressable accessibilityRole=\"button\" key={action.label} onPress={action.run} style={s.chatAction}><View style={s.chatActionTile}><ComposerIcon color={INK} name={action.icon} size={24}/></View><Text style={s.chatActionLabel}>{action.label}</Text></Pressable>)}</View>:null}</View>:loading?<View style={s.center}><ActivityIndicator color={MAGENTA}/><Text style={s.body}>{msg(\"Loading conversations…\")}</Text></View>:error?<View style={s.center}><MaterialCommunityIcons name=\"alert-circle-outline\" size={30} color={MAGENTA}/><Text style={s.body}>{error}</Text><Pressable onPress={()=>{setLoading(true);void load()}} style={s.retry}><Text style={{color:'#FFF',fontWeight:'700'}}>{msg(\"Try again\")}</Text></Pressable></View>:items.length===0?<View style={s.center}><View style={s.icon}><MaterialCommunityIcons name=\"message-text-outline\" size={30} color={MAGENTA}/></View><Text style={s.heading}>{msg(\"No conversations yet\")}</Text><Text style={s.body}>{msg(\"When you start a conversation with someone on Wantiss, it will appear here.\")}</Text></View>:<ScrollView contentContainerStyle={{padding:14}}>{items.filter(c=>(searchScope!=='Stores'||!searchOpen||c.feature==='goodies'||!!c.business_id)&&(searchScope!=='Groups'||!searchOpen||c.participant_ids.length>2)&&(!searchOpen||!searchQuery.trim()||searchScope==='History'||searchScope==='Contacts'||(c.title||'').toLowerCase().includes(searchQuery.trim().toLowerCase())||(lastMessages[c.id]?.body||'').toLowerCase().includes(searchQuery.trim().toLowerCase()))).sort((a,b)=>Number(!!conversationFlags[b.id]?.pinned)-Number(!!conversationFlags[a.id]?.pinned)||new Date(b.updated_at).getTime()-new Date(a.updated_at).getTime()).map(c=><Pressable key={c.id} testID={'main-inbox-thread-'+c.id} accessibilityRole=\"button\" onPress={()=>void openConversation(c)} style={s.row}>{c.feature==='goodies'&&c.ref_id&&storeCovers[c.ref_id]?<Image source={{uri:storeCovers[c.ref_id]}} style={{width:44,height:44,borderRadius:12,marginRight:12}} resizeMode=\"cover\"/>:c.feature==='friends'&&c.participant_ids?.find(id=>id!==currentUserId)&&contactProfiles[c.participant_ids.find(id=>id!==currentUserId)!]?.avatar_url?<Image source={{uri:contactProfiles[c.participant_ids.find(id=>id!==currentUserId)!].avatar_url!}} style={{width:44,height:44,borderRadius:22,marginRight:12}}/>:<Image source={{uri:DEFAULT_AVATAR}} style={{width:44,height:44,borderRadius:22,marginRight:12}}/>}<View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={s.conversationTitle}>{conversationDisplayName(c)}</Text>{conversationFlags[c.id]?.pinned?<MaterialCommunityIcons name=\"pin\" size={13} color={MAGENTA}/>:null}{conversationFlags[c.id]?.muted?<MaterialCommunityIcons name=\"bell-off-outline\" size={13} color={MUTED}/>:null}{c.feature==='friends'&&isPeerOnline(peerStatuses[c.participant_ids?.find(id=>id!==currentUserId)||''])?<View style={{width:8,height:8,borderRadius:4,backgroundColor:'#22C55E'}}/>:null}</View><Text style={[s.preview,drafts[c.id]?s.draftPreview:null]} numberOfLines={1}>{drafts[c.id]?'Draft: '+drafts[c.id]:(decodeAttachment(lastMessages[c.id]?.body||'')?('Shared '+(decodeAttachment(lastMessages[c.id]?.body||'')?.kind==='store'?'a store: ':decodeAttachment(lastMessages[c.id]?.body||'')?.kind==='product'?'a product: ':'an attachment: ')+(decodeAttachment(lastMessages[c.id]?.body||'')?.name||'')):stickerMessagePreview(generalInquiryPreview(lastMessages[c.id]?.body||'')))}</Text></View><View style={s.rowRight}><Text style={s.rowDate}>{formatConversationDate(lastMessages[c.id]?.created_at||c.updated_at,locale)}</Text>{!!unread[c.id]&&<View style={[s.badge,{backgroundColor:messageColor(c.feature)}]}><Text style={[s.badgeText,{color:contrastInk(messageColor(c.feature))}]}>{unread[c.id]}</Text></View>}</View></Pressable>)}</ScrollView>}\n"
+        ],
+        [
+          146663,
+          1702,
+          ""
+        ]
+      ]
+    },
+    "src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx": {
+      "before": "40e1dffbee304ef32695d39be9dcaed75ceb756e",
+      "after": "7eef88300150705a89f2179a5a03bb29e9b76b0a",
+      "reverseEdits": [
+        [
+          2042,
+          98,
+          "import {notifyInboxReadChanged} from '../../services/inboxReadState';\n"
+        ],
+        [
+          2496,
+          731,
+          ""
+        ],
+        [
+          4286,
+          491,
+          ""
+        ],
+        [
+          5722,
+          909,
+          "        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(generalInquiryPreview(x.last_body ?? 'No messages yet'))} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '500' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>\n"
+        ],
+        [
+          7283,
+          101,
+          ""
+        ],
+        [
+          7440,
+          1459,
+          ""
+        ],
+        [
+          9045,
+          164,
+          "  useEffect(()=>{setStickersOpen(false);setText('');setInquiryPanel(undefined);},[id,app.userId]);\n"
+        ],
+        [
+          9325,
+          2839,
+          "  const ms = useQ(() => q<any[]>(supabase.from('messages').select('*').eq('conversation_id', id).order('created_at')), [id, app.tick]);\n"
+        ],
+        [
+          12491,
+          134,
+          ""
+        ],
+        [
+          14104,
+          325,
+          "      if (c?.feature === 'goodies') {\n"
+        ],
+        [
+          14653,
+          110,
+          "      if(!stickerKey)setText(''); ms.reload(); conv.reload(); app.bump();return true;\n"
+        ],
+        [
+          15487,
+          3413,
+          "        <ScrollView ref={ref} style={{ flex: 1 }} onContentSizeChange={() => ref.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>\n          {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : (ms.d ?? []).length ? (ms.d ?? []).map(m => { const mine = m.sender_id === app.userId; const inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null; if(inquiry)return <View key={m.id} style={{maxWidth:'100%',alignSelf:mine?'flex-end':'flex-start'}}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></View>; return <View key={m.id} style={{ maxWidth: '78%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: decodeStickerMessage(m.body)?'transparent':mine ? t.blue : t.chip, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 }}>{decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{ color: mine ? '#fff' : t.ink, fontSize: 13 }}>{m.body}</Text>}</View>; }) : <Empty icon=\"message-text-outline\" title=\"No messages yet\" />}\n"
+        ],
+        [
+          18922,
+          2864,
+          "        <View style={[s.row, { paddingTop: 8 }]}><TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder=\"Write a reply\" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType=\"send\" /><Pressable accessibilityRole=\"button\" accessibilityLabel={stickersOpen?\"Phone keyboard\":\"Wantiss stickers\"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?\"keyboard\":\"smile\"} color={t.ink}/></Pressable><Btn label=\"Send\" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>\n"
+        ],
+        [
+          22076,
+          16,
+          ""
+        ]
+      ]
+    }
+  }
+}
