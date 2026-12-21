@@ -19,3 +19,7 @@ Once 0046 is integrated, record the revision where the Stayz editor preserves mo
 ## Glowz copy in Consumer and Admin
 
 Once 0047 and 0048 are integrated, record the paired revisions where Account Studio exposes 31 Glowz Explore and Bookings presentation fields. The isolated lifecycle verified five locales, and the mounted apps verified Consumer locale readback and the matching Admin preview. Provider, scheduling and booking authority remain open under WP-21. [Paired patches and reproduction](GLOWZ-COPY-AND-MERCHANT-AUTHORITY.md)
+
+## Gatherz organizer readiness
+
+Once 0049 is integrated, record the Consumer revision where organizer reports use the confirmed organizer target in the existing local demo. The mounted replay follows two distinct organizers and sees both in Favorites. Organizer publication and staffing authorities remain open in WP-22. [Patch and evidence](GATHERZ-ORGANIZER-REPORT.md)

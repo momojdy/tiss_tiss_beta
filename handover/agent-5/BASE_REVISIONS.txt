@@ -137,3 +137,7 @@ Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
 December 21 Glowz Explore and Bookings CMS (patches 0047 and 0048)
 Consumer e68d7e9da019aa74d7cd376d4620ff474d30856a
 Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
+
+December 21 Gatherz organizer read and local report (patch 0049)
+Consumer ce7eaf3a130b68dc85f1a4c36cc2b34e83a3f482
+Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a

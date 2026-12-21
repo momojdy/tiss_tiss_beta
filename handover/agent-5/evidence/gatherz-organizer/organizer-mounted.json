@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "organizer": "Skyline Collective",
+      "event": "Rooftop Jazz Night",
+      "upcoming": "2 upcoming events",
+      "result": "Report saved on this device."
+    },
+    {
+      "organizer": "Riverside Events",
+      "event": "Harbor Street Food Fest",
+      "upcoming": "1 upcoming event",
+      "result": "Report saved on this device."
+    }
+  ],
+  "savedOrganizers": 2,
+  "externalWrites": 0
+}

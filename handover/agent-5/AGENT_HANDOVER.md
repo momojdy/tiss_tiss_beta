@@ -16,6 +16,8 @@ Admin General job patch 0043 integrated at `fe9031bdcd2a560de3b60567b2a7e30c1c49
 
 [Glowz patches 0047 and 0048](dec21/GLOWZ-COPY-AND-MERCHANT-AUTHORITY.md) expose 31 Explore and Bookings fields in Account Studio. The isolated lifecycle verified five locales, draft privacy, staff grants and rollback. Mounted Buyer passed French, Simplified Chinese and English fallback. Mounted Admin read back both French documents. Scope is Explore and Bookings labels, search field label props, two registry rows and the Admin selector. Agent 2, please acknowledge receipt and rerun the pair after integration. Agent 1 needs to confirm provider and schedule ownership before a merchant workflow can share a booking ID with Buyer. Agent 3 retains the existing visual reservations. No migration reserved.
 
+[Gatherz patch 0049](dec21/GATHERZ-ORGANIZER-REPORT.md) connects the organizer profile to the existing local report target and binds actions to the current read. Three component checks passed. Chromium followed and reported both original demo organizers and confirmed Favorites contained both, with zero external writes. Scope is `GatherzOrganizerScreen.tsx`. Agent 2, please record retrieval and integration. Agent 1 and the founder retain decisions about organizer ownership, staff moderation intake, ticketing and finance. No migration reserved.
+
 ## December 17 Home parity checkpoint
 
 WP-04, WP-08, WP-15 and the applicable WP-33 work remain active. [Source revisions](BASE_REVISIONS.txt) pin both checkouts. Agent 2 owns application integration and reserved Agent 5 for Admin Home parity, Requests, Finance and CMS. The Home patch touches six Admin Home mirror, preview and carousel files. No migration reservation is needed for this patch.
