@@ -1,0 +1,114 @@
+{
+  "scope": "Owner-authorized canonical unread state and linked notice reconciliation; no dock appearance changes",
+  "files": {
+    "src/screens/Main/home/BottomNav.tsx": {
+      "before": "bb77ad16da8242af460167743ac22715695795df",
+      "after": "47686c06226e915e1468dca262d138f9ee63183f",
+      "reverseEdits": [
+        [
+          271,
+          73,
+          "import { supabase } from '../../../lib/supabase';\nimport { loadMessageUnreadCounts, subscribeInboxCursorRefresh } from '../../../services/inboxReadState';\nimport { collectPages } from '../../../shared/inbox/unread';\n"
+        ],
+        [
+          387,
+          131,
+          "import {aggregateIndicator, featureOrigin, originIndicator, originColors, additionalOriginColors, type Feature} from '../../../shared/featurePalette/contract';\n"
+        ],
+        [
+          796,
+          77,
+          "  const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});\n  const [notices,setNotices]=useState<(Feature|undefined)[]>([]);\n"
+        ],
+        [
+          1034,
+          0,
+          "  useEffect(()=>{\n    let alive=true;\n    let revision=0;\n    let account:string|null=null;\n    let cursorOwner:string|null=null;\n    let unsubscribeCursor:(()=>void)|undefined;\n    let authReload:ReturnType<typeof setTimeout>|undefined;\n    const load=async()=>{\n      const request=++revision;\n      const {data:{user}}=await supabase.auth.getUser();\n      if(!alive||request!==revision)return;\n      const owner=user?.id??null;\n      if(owner!==account){account=owner;setMessages({count:0,origins:[]});setNotices([]);}\n      if(owner!==cursorOwner){\n        unsubscribeCursor?.();\n        cursorOwner=owner;\n        unsubscribeCursor=owner?subscribeInboxCursorRefresh(owner,()=>{\n          if(alive&&account===owner)void load();\n        }):undefined;\n      }\n      if(!user)return;\n      const [conversations,notifications,counts]=await Promise.all([\n        collectPages<{id:string;feature:string|null}>(async after=>{\n          let read=supabase.from('conversations').select('id,feature').contains('participant_ids',[user.id]).order('id').limit(250);\n          if(after)read=read.gt('id',after);\n          return await read;\n        }).catch(()=>null),\n        supabase.from('notifications').select('feature_name').eq('user_id',user.id).eq('read',false),\n        loadMessageUnreadCounts(user.id).catch(()=>null),\n      ]);\n      if(!alive||request!==revision)return;\n      if(!notifications.error)setNotices(previous=>{\n        const next=[...new Set(notifications.data.map(row=>featureOrigin(row.feature_name)))];\n        return previous.length===next.length&&previous.every((id,index)=>id===next[index])?previous:next;\n      });\n      if(!conversations||!counts)return;\n      let count=0;\n      const origins=new Set<Feature|undefined>();\n      for(const row of conversations){\n        const unread=counts.get(row.id)??0;\n        count+=unread;\n        if(unread>0)origins.add(featureOrigin(row.feature));\n      }\n      setMessages({count,origins:[...origins]});\n    };\n    void load();\n    const channel=supabase.channel('home-nav-notifications')\n      .on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>{void load();})\n      .on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>{void load();})\n      .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},()=>{void load();}).subscribe();\n    const auth=supabase.auth.onAuthStateChange((_event,session)=>{\n      const next=session?.user?.id??null;\n      if(next===account)return;\n      account=next;\n      revision++;\n      setMessages({count:0,origins:[]});\n      setNotices([]);\n      clearTimeout(authReload);\n      authReload=setTimeout(()=>{void load();},0);\n    });\n    return()=>{\n      alive=false;\n      clearTimeout(authReload);\n      unsubscribeCursor?.();\n      auth.data.subscription.unsubscribe();\n      void supabase.removeChannel(channel);\n    };\n  },[]);\n"
+        ],
+        [
+          1502,
+          213,
+          "  const messageColor=aggregateIndicator(palette,messages.origins,mode,'messageIndicator',MAGENTA);\n  return {messageCount:messages.count,messageColor,hasNotifications:notices.length>0,notificationColor};\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainNotificationsScreen.tsx": {
+      "before": "ad29225612e7bd6a75599257d4891464b242c757",
+      "after": "ad4277c9ae1ab8fb470e5c197a15a7e2d52874c6",
+      "reverseEdits": [
+        [
+          218,
+          178,
+          "import {CUSTOMER_NOTIFICATION_FILTER} from '../../features/Goodies/notifications';\n"
+        ],
+        [
+          1485,
+          0,
+          "const MAIN_NOTIFICATION_FILTER = `and(${CUSTOMER_NOTIFICATION_FILTER},or(notification_type.is.null,notification_type.neq.connection_follow))`;\n"
+        ],
+        [
+          5186,
+          47,
+          ""
+        ],
+        [
+          5366,
+          82,
+          ""
+        ],
+        [
+          5768,
+          126,
+          "    return () => { alive = false; stopReadSync(); if (channel) void supabase.removeChannel(channel); };\n"
+        ],
+        [
+          6054,
+          290,
+          "      const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('id', n.id);\n"
+        ],
+        [
+          6523,
+          44,
+          ""
+        ],
+        [
+          7860,
+          44,
+          ""
+        ]
+      ]
+    },
+    "src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx": {
+      "before": "66544323ca3bfcf32bb5794e49e417502b7197b8",
+      "after": "40e1dffbee304ef32695d39be9dcaed75ceb756e",
+      "reverseEdits": [
+        [
+          2042,
+          70,
+          ""
+        ],
+        [
+          7571,
+          152,
+          "    void rpc('mark_conversation_read',{p_conv:id}).then(()=>{app.bump();}).catch(()=>{lastReadAttempt.current='';});\n"
+        ]
+      ]
+    },
+    "src/shared/inbox/useUnreadSummary.ts": {
+      "before": "ad58e5537026caa7c0855a10a6ccc4c8923a9e96",
+      "after": "fdfbccce0c608284f510ae7462daf904dc36b0f7",
+      "reverseEdits": [
+        [
+          439,
+          63,
+          ""
+        ],
+        [
+          1179,
+          38,
+          "        .or('vendor_id.is.null,notification_type.in.(friend_request,friend_accepted)')\n        .or('notification_type.is.null,notification_type.not.in.(store_message,goodies_ingredient_request,connection_follow)')\n"
+        ]
+      ]
+    }
+  }
+}

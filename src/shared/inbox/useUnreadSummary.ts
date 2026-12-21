@@ -6,6 +6,7 @@ import {collectPages,createRequestGate,EMPTY_UNREAD,type UnreadSummary} from './
 
 import {featureOrigin,type Feature} from '../featurePalette/contract';
 import {useInboxPalette} from './useInboxPalette';
+import {MAIN_NOTIFICATION_FILTER} from './notificationFilter';
 
 type Snapshot = UnreadSummary & {status:'loading'|'ready'|'unavailable';userId:string|null};
 let snapshot:Snapshot={...EMPTY_UNREAD,status:'loading',userId:null};
@@ -19,8 +20,7 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
   const [notices,conversations]=await Promise.all([
     collectPages<{id:string;feature_name:string|null}>(async after=>{
       let query=supabase.from('notifications').select('id,feature_name').eq('user_id',userId).eq('read',false)
-        .or('vendor_id.is.null,notification_type.in.(friend_request,friend_accepted)')
-        .or('notification_type.is.null,notification_type.not.in.(store_message,goodies_ingredient_request,connection_follow)')
+        .or(MAIN_NOTIFICATION_FILTER)
         .order('id').limit(250);
       if(after)query=query.gt('id',after);
       return await query;

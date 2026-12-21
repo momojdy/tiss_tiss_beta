@@ -24,6 +24,7 @@ import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
+import {notifyInboxReadChanged} from '../../services/inboxReadState';
 import {WantissStickerPicker,StickerMessage,stickerMessagePreview} from '../../shared/messaging/WantissStickerPicker';
 import {decodeStickerMessage,encodeStickerMessage,STICKER_BODY_PREFIX} from '../../shared/messaging/stickerCatalogue';
 import {ComposerIcon} from '../Main/home/discovery/PreviewChatComposerExtras';
@@ -85,7 +86,7 @@ export function ConversationPage() {
     const key=id+':'+lastUnread+':'+conv.d.unread_business;
     if(lastReadAttempt.current===key)return;
     lastReadAttempt.current=key;
-    void rpc('mark_conversation_read',{p_conv:id}).then(()=>{app.bump();}).catch(()=>{lastReadAttempt.current='';});
+    void rpc('mark_conversation_read',{p_conv:id}).then(()=>{notifyInboxReadChanged(app.userId);app.bump();}).catch(()=>{lastReadAttempt.current='';});
   },[id,lastUnread,conv.d?.id,conv.d?.unread_business,conv.d?.business_id,app.biz.id,app.bump,foreground,ms.l,ms.e,ms.d]);
   const send = async (stickerKey?:string):Promise<boolean> => {
     const body = stickerKey?encodeStickerMessage(stickerKey):text.trim(); if (!body || sending || sendingRef.current || !c || c.status==='closed' || c.business_id!==app.biz.id) return false;

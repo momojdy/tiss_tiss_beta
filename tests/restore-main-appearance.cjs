@@ -75,7 +75,9 @@ const visualScreenReview=require('../docs/homepage/WTX_DEC21_VISUAL_SCREEN_REVIE
 const meFootprintsVisualCrop=require('../docs/homepage/WTX_DEC21_ME_FOOTPRINTS_VISUAL_CROP.json');
 const visualInboxCompletion=require('../docs/homepage/WTX_DEC21_VISUAL_INBOX_COMPLETION.json');
 const visualQuotaFootprint=require('../docs/homepage/WTX_DEC21_VISUAL_QUOTA_FOOTPRINT.json');
+const chatNoticeReadSync=require('../docs/homepage/WTX_DEC21_CHAT_NOTICE_READ_SYNC.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,chatNoticeReadSync.files[file],'Owner-authorized chat notice read sync');
  source=reverseEdits(file,source,visualQuotaFootprint.files[file],'Owner-authorized visual quota and footprint');
  source=reverseEdits(file,source,visualInboxCompletion.files[file],'Owner-authorized visual search and unread completion');
  source=reverseEdits(file,source,meFootprintsVisualCrop.files[file],'Owner-authorized Me icons, Footprints and crop search');

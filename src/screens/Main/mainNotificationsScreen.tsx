@@ -1,7 +1,8 @@
 import {noticeText,noticeDisplay} from '../../lib/notificationCopy';
 import {useCommerceTheme} from '../../shared/appearance/commerceStyles';
 import {MessageHeaderIcon} from '../../shared/messaging/MessageHeaderIcon';
-import {CUSTOMER_NOTIFICATION_FILTER} from '../../features/Goodies/notifications';
+import {MAIN_NOTIFICATION_FILTER} from '../../shared/inbox/notificationFilter';
+import {notifyInboxReadChanged,subscribeInboxCursorRefresh} from '../../services/inboxReadState';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -19,7 +20,6 @@ type NotificationRow = {
   feature_name: string | null; notification_type?: string | null; destination?: string | null;
   metadata?: Record<string, unknown> | null; created_at: string;
 };
-const MAIN_NOTIFICATION_FILTER = `and(${CUSTOMER_NOTIFICATION_FILTER},or(notification_type.is.null,notification_type.neq.connection_follow))`;
 const PINK = '#FBE8EF', MAGENTA = '#BF008E', INK = '#302631', MUTED = '#827783';
 const featureKey = (value?: string | null) => (value || 'general').trim().toLowerCase();
 const destinationFor = (n: NotificationRow): string | null => {
@@ -76,23 +76,28 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | undefined;
     let alive = true;
+    let unsubscribeInbox:(()=>void)|undefined;
     (async () => {
       await load();
       const { data } = await supabase.auth.getUser();
       if (!alive || !data.user) return;
+      unsubscribeInbox=subscribeInboxCursorRefresh(data.user.id,()=>void load());
       channel = supabase.channel('customer-notifications-' + data.user.id)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + data.user.id }, () => { void load(); })
         .subscribe();
     })();
     const stopReadSync=watchWorkNoticeRead(()=>void load());
-    return () => { alive = false; stopReadSync(); if (channel) void supabase.removeChannel(channel); };
+    return () => { alive = false; stopReadSync(); unsubscribeInbox?.(); if (channel) void supabase.removeChannel(channel); };
   }, [load]);
   const unread = useMemo(() => items.filter(n => !n.read).length, [items]);
   const markRead = async (n: NotificationRow) => {
     if (!n.read) {
-      const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('id', n.id);
+      const {data:auth}=await supabase.auth.getUser();
+      if(!auth.user)return;
+      const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('id', n.id).eq('user_id',auth.user.id).or(MAIN_NOTIFICATION_FILTER);
       if (updateError) { setError('Could not mark notifications as read.'); return; }
       setItems(prev => prev.map(item => item.id === n.id ? { ...item, read: true } : item));
+      notifyInboxReadChanged(auth.user.id);
     }
     if (isCreatorNotice(n.notification_type)) {
       if (!n.read) notifyWorkNoticeRead();
@@ -112,6 +117,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     if (updateError) setError('Could not mark notifications as read.');
     else {
       setItems(prev => prev.map(n => ({ ...n, read: true })));
+      notifyInboxReadChanged(auth.user.id);
       notifyWorkNoticeRead();
     }
   };
