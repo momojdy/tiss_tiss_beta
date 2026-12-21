@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: the staged Sticker Studio gate binds the same synthetic artwork across CMS, picker and retained message
+ok 1 - the staged Sticker Studio gate binds the same synthetic artwork across CMS, picker and retained message
+  ---
+  duration_ms: 2539.661023
+  type: 'test'
+  ...
+# Subtest: web uses the Admin confirmation sheet for publication and restore
+ok 2 - web uses the Admin confirmation sheet for publication and restore
+  ---
+  duration_ms: 174.958136
+  type: 'test'
+  ...
+# Subtest: Studio confirms the exact live catalogue before announcing success
+ok 3 - Studio confirms the exact live catalogue before announcing success
+  ---
+  duration_ms: 157.346512
+  type: 'test'
+  ...
+# Subtest: failed or stale publication readback requires reload before another write
+ok 4 - failed or stale publication readback requires reload before another write
+  ---
+  duration_ms: 139.934786
+  type: 'test'
+  ...
+# Subtest: a confirmation from a revoked grant, old staff identity or earlier load never writes
+ok 5 - a confirmation from a revoked grant, old staff identity or earlier load never writes
+  ---
+  duration_ms: 152.113368
+  type: 'test'
+  ...
+# Subtest: an unconfirmed private save cannot show success or be repeated without a new read
+ok 6 - an unconfirmed private save cannot show success or be repeated without a new read
+  ---
+  duration_ms: 63.49165
+  type: 'test'
+  ...
+# Subtest: draft success requires the exact saved CMS row and parsed contents
+ok 7 - draft success requires the exact saved CMS row and parsed contents
+  ---
+  duration_ms: 74.312814
+  type: 'test'
+  ...
+# Subtest: when the picker returns after a staff scope change no asset operation starts
+ok 8 - when the picker returns after a staff scope change no asset operation starts
+  ---
+  duration_ms: 22.75914
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3796.079761

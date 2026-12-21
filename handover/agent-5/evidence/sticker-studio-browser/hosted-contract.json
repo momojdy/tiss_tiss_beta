@@ -1,0 +1,22 @@
+[
+  {
+    "item": "public.messages.wantiss_sticker_message_guard",
+    "present": false
+  },
+  {
+    "item": "public.wantiss_admin_publish_sticker_catalogue(uuid,integer)",
+    "present": false
+  },
+  {
+    "item": "public.wantiss_admin_register_cms_asset(text,text,text,bigint,integer,integer,jsonb)",
+    "present": true
+  },
+  {
+    "item": "public.wantiss_cms_assets.wantiss_sticker_asset_guard",
+    "present": false
+  },
+  {
+    "item": "public.wantiss_sticker_catalogue()",
+    "present": false
+  }
+]

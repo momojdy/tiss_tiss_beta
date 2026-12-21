@@ -23,3 +23,7 @@ Once 0047 and 0048 are integrated, record the paired revisions where Account Stu
 ## Gatherz organizer readiness
 
 Once 0049 is integrated, record the Consumer revision where organizer reports use the confirmed organizer target in the existing local demo. The mounted replay follows two distinct organizers and sees both in Favorites. Organizer publication and staffing authorities remain open in WP-22. [Patch and evidence](GATHERZ-ORGANIZER-REPORT.md)
+
+## Sticker Studio in Tiss Admin
+
+Once 0050 is integrated, record the Admin revision where browsers import transparent PNG files through the browser picker and use the existing Admin sheet to confirm publication and restore. Approved Ti Wi and Mango artwork, native picker verification and hosted sticker guard activation remain open. [Patch and reproduction](STICKER-STUDIO-BROWSER.md)

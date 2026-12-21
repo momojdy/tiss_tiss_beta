@@ -40,13 +40,13 @@ const text = tree => Array.isArray(tree) ? tree.map(text).join(' ') : tree?.prop
   : typeof tree === 'string' || typeof tree === 'number' ? String(tree) : '';
 const button = (tree, label) => nodes(tree).find(node => node.type === 'OutlineBtn' && text(node) === label);
 
-function editor() {
+function editor(platform = 'ios') {
   const hook = hookFixture();
   const wrapper = {hooks: []}, workspace = {hooks: []};
   const session = {userId: staff};
   const owner = {permissions: new Set(['content.manage:view', 'content.manage:edit', 'content.assets:edit',
     'content.assets:manage', 'content.publish:manage'])};
-  const calls = [], alerts = [], reads = [loadDraft];
+  const calls = [], alerts = [], forms = [], reads = [loadDraft];
   const actions = {
     save: async () => draft.id, publish: async () => undefined, pick: async () => null,
   };
@@ -54,10 +54,11 @@ function editor() {
   const {StickerStudio} = compile('screens/content/StickerStudio.tsx', {
     'react': react, 'react/jsx-runtime': hook.jsxRuntime,
     'react-native': Object.fromEntries(['ActivityIndicator', 'Image', 'Pressable', 'ScrollView', 'TextInput', 'View']
-      .map(name => [name, name]).concat([['Alert', {alert: (...args) => alerts.push(args)}], ['PanResponder', {}]])),
+      .map(name => [name, name]).concat([['Alert', {alert: (...args) => alerts.push(args)}], ['PanResponder', {}], ['Platform', {OS: platform}]])),
     '../../theme/ThemeContext': {useTheme: () => ({c: {}})},
     '../../ui/Card': {Card: 'Card', Section: 'Section'}, '../../ui/Txt': {Txt: 'Txt'},
     '../../ui/Controls': {OutlineBtn: 'OutlineBtn'}, '../../ui/AppIcon': {AppIcon: 'AppIcon'},
+    '../../ui/FormSheet': {useForm: () => form => forms.push(form)},
     '../../state/access': {session, hasServerPermission: (domain, permission) => owner.permissions.has(domain + ':' + permission)},
     '../../state/db': {useDb: () => {}}, '../../lib/stickerCatalogue': contract,
     '../../lib/stickerStudio': {
@@ -79,10 +80,26 @@ function editor() {
   const ready = async () => { render(); await flush(); return render(); };
   const beginPublish = tree => {
     button(tree, 'Publish').props.onPress();
-    return alerts.at(-1)[2].find(option => option.text === 'Publish').onPress;
+    return platform === 'web' ? forms.at(-1).onSubmit : alerts.at(-1)[2].find(option => option.text === 'Publish').onPress;
   };
-  return {render, ready, beginPublish, actions, calls, reads, alerts, session, owner};
+  return {render, ready, beginPublish, actions, calls, reads, alerts, forms, session, owner};
 }
+
+test('web uses the Admin confirmation sheet for publication and restore', async () => {
+  const app = editor('web');
+  const tree = await app.ready();
+  const confirm = app.beginPublish(tree);
+  assert.equal(app.alerts.length, 0);
+  assert.equal(app.forms.at(-1).buttons[0].label, 'Publish');
+  assert.equal(app.calls.filter(([name]) => name === 'publish').length, 0);
+  app.reads.push(published);
+  await confirm();
+  assert.match(text(app.render()), /Sticker collections published\./);
+  button(app.render(), 'Restore as draft').props.onPress();
+  assert.equal(app.forms.at(-1).buttons[0].label, 'Restore');
+  await app.forms.at(-1).onSubmit();
+  assert.equal(app.calls.filter(([name]) => name === 'publish').length, 1);
+});
 
 test('Studio confirms the exact live catalogue before announcing success', async () => {
   const app = editor();

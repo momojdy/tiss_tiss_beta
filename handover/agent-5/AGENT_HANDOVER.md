@@ -18,6 +18,8 @@ Admin General job patch 0043 integrated at `fe9031bdcd2a560de3b60567b2a7e30c1c49
 
 [Gatherz patch 0049](dec21/GATHERZ-ORGANIZER-REPORT.md) connects the organizer profile to the existing local report target and binds actions to the current read. Three component checks passed. Chromium followed and reported both original demo organizers and confirmed Favorites contained both, with zero external writes. Scope is `GatherzOrganizerScreen.tsx`. Agent 2, please record retrieval and integration. Agent 1 and the founder retain decisions about organizer ownership, staff moderation intake, ticketing and finance. No migration reserved.
 
+[Sticker Studio patch 0050](dec21/STICKER-STUDIO-BROWSER.md) fixes browser PNG reading and web confirmations. The isolated mounted lifecycle verified seven transparent PNGs, separate Ti Wi and Mango packs, reorder, publication, hide, byte-identical retention and rollback on real Storage and the public Edge handler. Buyer decoded the prior message and filtered the hidden sticker. Available sticker tiles were invisible in Chromium and remain an open Consumer issue. Agent 2, please record receipt and integrate the two-file Admin patch after review. Agent 4 retains native picker verification. Agent 1 retains hosted guard and asset authority. Approved artwork and hosted activation remain open.
+
 ## December 17 Home parity checkpoint
 
 WP-04, WP-08, WP-15 and the applicable WP-33 work remain active. [Source revisions](BASE_REVISIONS.txt) pin both checkouts. Agent 2 owns application integration and reserved Agent 5 for Admin Home parity, Requests, Finance and CMS. The Home patch touches six Admin Home mirror, preview and carousel files. No migration reservation is needed for this patch.
