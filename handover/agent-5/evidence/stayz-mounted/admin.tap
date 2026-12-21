@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: staff can verify a physical country and reopen the saved property
+ok 1 - staff can verify a physical country and reopen the saved property
+  ---
+  duration_ms: 7.537932
+  type: 'test'
+  ...
+# Subtest: view-only staff see status without verification controls
+ok 2 - view-only staff see status without verification controls
+  ---
+  duration_ms: 3.029532
+  type: 'test'
+  ...
+# Subtest: changing accounts or losing the read grant clears the selected property before another read
+ok 3 - changing accounts or losing the read grant clears the selected property before another read
+  ---
+  duration_ms: 1.881794
+  type: 'test'
+  ...
+# Subtest: a conflicting verification is shown as a reload requirement
+ok 4 - a conflicting verification is shown as a reload requirement
+  ---
+  duration_ms: 1.354053
+  type: 'test'
+  ...
+# Subtest: Admin confirms source approval, rejection and withdrawal through the same versioned decision
+ok 5 - Admin confirms source approval, rejection and withdrawal through the same versioned decision
+  ---
+  duration_ms: 2.428693
+  type: 'test'
+  ...
+# Subtest: Admin labels cover measurement separately from property publication
+ok 6 - Admin labels cover measurement separately from property publication
+  ---
+  duration_ms: 1.243109
+  type: 'test'
+  ...
+# Subtest: a lost Stayz decision refresh cannot report success or restart a stale confirmation
+ok 7 - a lost Stayz decision refresh cannot report success or restart a stale confirmation
+  ---
+  duration_ms: 1.055922
+  type: 'test'
+  ...
+# Subtest: an old Stayz confirmation cannot use a replaced staff account or revoked grant
+ok 8 - an old Stayz confirmation cannot use a replaced staff account or revoked grant
+  ---
+  duration_ms: 1.28384
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 361.673292

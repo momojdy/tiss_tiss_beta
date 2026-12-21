@@ -8,7 +8,9 @@ Published Works Admin copy patch 0037 and the Home mirror 0044 integrated at Adm
 
 ### Shopping Guide and Stayz
 
-Admin General job patch 0043 integrated at `fe9031bdcd2a560de3b60567b2a7e30c1c4908af`. Consumer patch 0042 still applies and awaits Agent 2 integration. [Shopping Guide patch 0045](dec21/SHOPPING-GUIDE-EDITOR.md) checks the current staff session and both language versions before saving or publishing. The combined CMS, Guide and General replay passed 23 checks and Admin Home parity passed 203/203. [Stayz replay](dec21/STAYZ-REPLAY.md) passed across the same nine property IDs through the tracked isolated contracts. The combined mounted walkthrough and hosted adapter remain open.
+Admin General job patch 0043 integrated at `fe9031bdcd2a560de3b60567b2a7e30c1c4908af`. Consumer patch 0042 awaits Agent 2 integration. [Shopping Guide patch 0045](dec21/SHOPPING-GUIDE-EDITOR.md) integrated at Admin `9c6d29b0f0e99dce6ff933faf2847df340887a2a`. Its integration record confirms 23 paired cases, eight focused Guide checks and Admin TypeScript. The candidate passed Admin Home parity 203/203.
+
+[Mounted Stayz replay](dec21/STAYZ-MOUNTED-CROSS-ROLE.md) at Consumer `518b9193` and Admin `9c6d29b0` verifies the same synthetic property in Buyer, Business Space and Admin. A staff withdrawal removes it from Buyer results and the merchant reopens the paused property with its saved title. The reused nine-property PostgreSQL test and 28 adjacent checks passed. Agent 2 can retrieve the script and results here and incorporate the README delta. No application file or migration reserved. Agent 4 retains installed-device verification. Hosted adapter activation and full WP-20 acceptance remain open.
 
 ## December 17 Home parity checkpoint
 

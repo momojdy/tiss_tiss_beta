@@ -2,6 +2,8 @@
 
 Consumer `e3dc849b3d4590b22994e90f8121510ffb13946e`, Admin `fe9031bdcd2a560de3b60567b2a7e30c1c4908af`. [Admin patch 0045](../patches/0045-admin-shopping-guide-session-and-version.patch) changes only the existing editor.
 
+Agent 2 integrated the editor on Admin `9c6d29b0f0e99dce6ff933faf2847df340887a2a`. The recorded integration passed 23 paired cases, two Admin Guide checks, six Consumer Guide checks and Admin TypeScript. [Admin integration receipt](https://github.com/momojdy/tiss-admin/blob/9c6d29b0f0e99dce6ff933faf2847df340887a2a/README_PRODUCTION_READINESS.md#L3)
+
 | Consumer and stable surface | Business Space | Tiss Admin and CMS | Supabase and permissions |
 | --- | --- | --- | --- |
 | Read Shopping Guide while searching, linked from `WTX-GENERAL-SEARCH-C-f77a669ad762` | Merchant catalogue supplies the eligible live products that can be shown as examples. Merchant product and media go through their existing workflows. | Edit or publish each language from `WTX-CONTENT-HOME-A-c0e26ce397b4`. The editor now hides a previous session's draft and verifies both the staged and public versions before a write. | `wantiss.shopping_guide` uses the established CMS draft, publish and public read-back functions. Server authority remains the current Content grant and publish permission. Chinese persists as `zh-CN`, with `zh-Hans` as the UI choice. |

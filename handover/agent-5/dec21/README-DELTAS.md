@@ -9,3 +9,7 @@ The General import panel binds a cancellation receipt to the same workspace job 
 ## Tiss Admin General and Home
 
 General's existing read-only Jobs tab validates each monitoring row and shows the exact job reference. Account Studio exposes editable merchant job presentation across the existing five storage locales. The Home preview mirrors the current Consumer scroll restore deadline. Cite the paired revisions, scoped role and CMS verification, and hosted CI only after integration. Link to [Home parity and staff localization](HOME-STAFF-RECONCILIATION.md).
+
+## Stayz Consumer and Admin readiness
+
+The mounted Consumer and Admin apps verified a shared Stayz property in Chromium at Consumer `518b9193` and Admin `9c6d29b0`, with scoped database actors and synthetic browser Auth. Staff withdrawal removed the property from Buyer discovery. Business Space reopened the paused property with its persisted title. Hosted adapter activation and installed verification remain open. [Reproduction and evidence](STAYZ-MOUNTED-CROSS-ROLE.md)

@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: Goodies action cards read real scoped orders, rejected products and messages without legacy RPCs
+ok 1 - Goodies action cards read real scoped orders, rejected products and messages without legacy RPCs
+  ---
+  duration_ms: 16.726196
+  type: 'test'
+  ...
+# Subtest: failed vendor reads reject instead of displaying an empty action list
+ok 2 - failed vendor reads reject instead of displaying an empty action list
+  ---
+  duration_ms: 12.374938
+  type: 'test'
+  ...
+# Subtest: activity uses existing notification fields, account/business scope and stable paired cursors
+ok 3 - activity uses existing notification fields, account/business scope and stable paired cursors
+  ---
+  duration_ms: 11.349942
+  type: 'test'
+  ...
+# Subtest: business search returns real Goodies destinations and escapes wildcard input
+ok 4 - business search returns real Goodies destinations and escapes wildcard input
+  ---
+  duration_ms: 11.617037
+  type: 'test'
+  ...
+# Subtest: workspace navigation accepts registered pages and rejects unknown or inherited notification destinations
+ok 5 - workspace navigation accepts registered pages and rejects unknown or inherited notification destinations
+  ---
+  duration_ms: 14.338083
+  type: 'test'
+  ...
+# Subtest: vendor preferences use an atomic main-account RPC and reject stale account writes
+ok 6 - vendor preferences use an atomic main-account RPC and reject stale account writes
+  ---
+  duration_ms: 21.810578
+  type: 'test'
+  ...
+# Subtest: data requests create real support tickets without promising a completed export or deletion
+ok 7 - data requests create real support tickets without promising a completed export or deletion
+  ---
+  duration_ms: 20.260304
+  type: 'test'
+  ...
+# Subtest: the actual Goodies workspace metadata avoids unavailable legacy listing/payout APIs and retains real counts
+ok 8 - the actual Goodies workspace metadata avoids unavailable legacy listing/payout APIs and retains real counts
+  ---
+  duration_ms: 28.068396
+  type: 'test'
+  ...
+# Subtest: the actual Goodies workspace rejects failed counts instead of presenting false zero badges
+ok 9 - the actual Goodies workspace rejects failed counts instead of presenting false zero badges
+  ---
+  duration_ms: 24.900829
+  type: 'test'
+  ...
+# Subtest: vendor search/notification destinations load the selected product and order within the current business
+ok 10 - vendor search/notification destinations load the selected product and order within the current business
+  ---
+  duration_ms: 53.989144
+  type: 'test'
+  ...
+# Subtest: mixed businesses in the Goodies workspace use Goodies actions, activity and search
+ok 11 - mixed businesses in the Goodies workspace use Goodies actions, activity and search
+  ---
+  duration_ms: 15.770011
+  type: 'test'
+  ...
+# Subtest: buyer requests distinguish undated Home, search and exact listing resolution
+ok 12 - buyer requests distinguish undated Home, search and exact listing resolution
+  ---
+  duration_ms: 1.63517
+  type: 'test'
+  ...
+# Subtest: buyer rejects cross-market, stale and substituted listing authority
+ok 13 - buyer rejects cross-market, stale and substituted listing authority
+  ---
+  duration_ms: 0.830599
+  type: 'test'
+  ...
+# Subtest: the property checks the selected booking mode and dates through the existing Stayz availability RPC
+ok 14 - the property checks the selected booking mode and dates through the existing Stayz availability RPC
+  ---
+  duration_ms: 0.640097
+  type: 'test'
+  ...
+# Subtest: verified Stayz entries can use Home For You while the Goodies source is closed
+ok 15 - verified Stayz entries can use Home For You while the Goodies source is closed
+  ---
+  duration_ms: 6.525765
+  type: 'test'
+  ...
+# Subtest: measured Stayz covers and source USD base rates decode without an availability claim
+ok 16 - measured Stayz covers and source USD base rates decode without an availability claim
+  ---
+  duration_ms: 1.538106
+  type: 'test'
+  ...
+# Subtest: the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+ok 17 - the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+  ---
+  duration_ms: 2.387382
+  type: 'test'
+  ...
+# Subtest: previous Stayz rows cannot render under another user or business
+ok 18 - previous Stayz rows cannot render under another user or business
+  ---
+  duration_ms: 1.499749
+  type: 'test'
+  ...
+# Subtest: Stayz suppresses old rows and false empty states until the current workspace revision has a result
+ok 19 - Stayz suppresses old rows and false empty states until the current workspace revision has a result
+  ---
+  duration_ms: 5.809916
+  type: 'test'
+  ...
+# Subtest: the real wizard writes drafts and review submissions to the same Stayz record
+ok 20 - the real wizard writes drafts and review submissions to the same Stayz record
+  ---
+  duration_ms: 36.217261
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 873.659093
