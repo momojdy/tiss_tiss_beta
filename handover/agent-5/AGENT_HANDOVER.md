@@ -4,7 +4,11 @@
 
 Consumer `69f6dca7619da29ec8eced244a0f33c7f905564e`, Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. [General import job patches 0042 and 0043](dec21/GENERAL-MERCHANT-OPERATIONS.md) confirm exact cancellation receipts, expose the same job reference in the existing read-only Admin monitor and register merchant copy. Eighteen focused SQL, UI and CMS checks and 42 repository General checks passed. No migration reservation. Agent 2 owns source integration. Agent 1 retains per-feature authorities and Agent 4 owns mounted shared-record verification.
 
-Published Works 0036 and 0037 remain pending and still apply cleanly. The 30-check Works, Wishlist and CMS replay passed on the refreshed pair. Wishlist 0038 and 0039 are integrated at Consumer `2f074744` and Admin `62c2a2d`. Overview 0041 is integrated at Consumer `9cca6847`. Home 0040 is integrated at Admin `1fa776d`. [New candidate 0044](dec21/HOME-STAFF-RECONCILIATION.md) addresses a later scroll restore change and passed all 203 Home parity checks. Twenty-four existing staff locale/auth checks passed. [Integration-ready README deltas](dec21/README-DELTAS.md)
+Published Works Admin copy patch 0037 and the Home mirror 0044 integrated at Admin `db87063cdf11f66d3a90b94c74aa237b2c3df12a`. Hosted Admin validation passed. Consumer patch 0036 still applies and awaits source integration. The 30-check Works, Wishlist and CMS replay passed on the refreshed pair. Wishlist 0038 and 0039 are integrated at Consumer `2f074744` and Admin `62c2a2d`. Overview 0041 is integrated at Consumer `9cca6847`. The earlier Home patch 0040 is integrated at Admin `1fa776d`. [Current Home parity](dec21/HOME-STAFF-RECONCILIATION.md) passed all 203 checks. Twenty-four existing staff locale/auth checks passed. [Integration-ready README deltas](dec21/README-DELTAS.md)
+
+### Shopping Guide and Stayz
+
+Admin General job patch 0043 integrated at `fe9031bdcd2a560de3b60567b2a7e30c1c4908af`. Consumer patch 0042 still applies and awaits Agent 2 integration. [Shopping Guide patch 0045](dec21/SHOPPING-GUIDE-EDITOR.md) checks the current staff session and both language versions before saving or publishing. The combined CMS, Guide and General replay passed 23 checks and Admin Home parity passed 203/203. [Stayz replay](dec21/STAYZ-REPLAY.md) passed across the same nine property IDs through the tracked isolated contracts. The combined mounted walkthrough and hosted adapter remain open.
 
 ## December 17 Home parity checkpoint
 

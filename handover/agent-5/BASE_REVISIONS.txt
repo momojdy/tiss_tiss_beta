@@ -121,3 +121,7 @@ Tiss Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055
 December 21 General import job receipt, Published Works replay and Home scroll restore
 Consumer 69f6dca7619da29ec8eced244a0f33c7f905564e
 Tiss Admin 94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2
+
+December 21 Shopping Guide staff and locale scope
+Consumer e3dc849b3d4590b22994e90f8121510ffb13946e
+Tiss Admin fe9031bdcd2a560de3b60567b2a7e30c1c4908af

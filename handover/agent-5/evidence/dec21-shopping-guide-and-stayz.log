@@ -1,0 +1,57 @@
+Agent 5 Shopping Guide, Stayz and Sticker Studio verification
+Guide Consumer e3dc849b3d4590b22994e90f8121510ffb13946e
+Guide Admin fe9031bdcd2a560de3b60567b2a7e30c1c4908af
+Commands: dec21/SHOPPING-GUIDE-EDITOR.md and dec21/STAYZ-REPLAY.md.
+
+Unpatched Shopping Guide source at the preceding tested Admin base
+not ok 2 - A5-SHOPPING-GUIDE-02 rejects a newer draft even when a concurrent editor reused its id and version
+not ok 3 - A5-SHOPPING-GUIDE-03 rejects writes after a concurrent publication or a staff grant change
+not ok 4 - A5-SHOPPING-GUIDE-04 hides earlier editable copy at staff switch and blocks retained handlers
+# tests 4
+# pass 1
+# fail 3
+
+Current Guide candidate, General job cross-role replay and disposable CMS publication
+    # Subtest: Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+    ok 9 - Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+ok 8 - A5-SHOPPING-GUIDE-01 confirms the exact editable language and published draft
+ok 9 - A5-SHOPPING-GUIDE-02 rejects a newer draft even when a concurrent editor reused its id and version
+ok 10 - A5-SHOPPING-GUIDE-03 rejects writes after a concurrent publication or a staff grant change
+ok 11 - A5-SHOPPING-GUIDE-04 hides earlier editable copy at staff switch and blocks retained handlers
+# tests 23
+# pass 23
+# fail 0
+
+Guide repository regressions, Admin then Consumer
+# tests 2
+# pass 2
+# fail 0
+# tests 6
+# pass 6
+# fail 0
+
+Current Admin Home parity
+# tests 203
+# pass 203
+# fail 0
+
+Stayz same nine source records and role contracts, on Consumer 69f6dca7 and Admin 94f24651
+PASS: Nine Stayz IDs reconcile across four roles. Buyers see only released, published listings and closing the fixture gate withdraws them.
+# tests 1
+# pass 1
+# fail 0
+# tests 9
+# pass 9
+# fail 0
+# tests 8
+# pass 8
+# fail 0
+
+Current Sticker Studio recovery and staged catalogue authority
+# tests 7
+# pass 7
+# fail 0
+
+Admin TypeScript and clean-index patch applicability: exit 0.
+
+Only synthetic records were used. No hosted publication, private account data or payment.

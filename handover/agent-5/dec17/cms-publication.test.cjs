@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
+const { createRequire } = require('node:module');
 const path = require('node:path');
 const { test } = require('node:test');
 
@@ -207,6 +208,40 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       }
       await actor(db, member);
       assert.deepEqual(await live(db, jobKey, 'fr'), first);
+    });
+    await t.test('Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload', async () => {
+      const ts = createRequire(path.join(admin,'package.json'))('typescript');
+      const module = { exports: {} };
+      const source = readFileSync(path.join(admin,'src/features/admin/lib/shoppingGuideContent.ts'),'utf8');
+      const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+      new Function('module','exports',compiled)(module,module.exports);
+      const { SHOPPING_GUIDE_KEY, GUIDE_DEFAULTS, GUIDE_LOCALES, guideCmsLocale } = module.exports;
+      for (const language of GUIDE_LOCALES) {
+        const locale = guideCmsLocale(language);
+        const payload = { ...GUIDE_DEFAULTS[language], title: 'Synthetic Shopping Guide ' + locale };
+        await actor(db, editor);
+        const staged = await draft(db, SHOPPING_GUIDE_KEY, locale, payload);
+        await actor(db, member);
+        assert.deepEqual(await live(db, SHOPPING_GUIDE_KEY, locale), []);
+        await actor(db, publisher);
+        await publish(db, staged);
+        await actor(db, member);
+        assert.deepEqual(await live(db, SHOPPING_GUIDE_KEY, locale), [{ locale, version: 1, payload }]);
+      }
+      const first = await live(db, SHOPPING_GUIDE_KEY, 'zh-CN');
+      await actor(db, editor);
+      const revised = await draft(db, SHOPPING_GUIDE_KEY, 'zh-CN', { ...first[0].payload, title: 'Synthetic replacement Guide' });
+      await actor(db, publisher);
+      await db.exec('begin');
+      try {
+        await publish(db, revised);
+        await actor(db, member);
+        assert.equal((await live(db, SHOPPING_GUIDE_KEY, 'zh-CN'))[0].version, 2);
+      } finally {
+        await db.exec('rollback');
+      }
+      await actor(db, member);
+      assert.deepEqual(await live(db, SHOPPING_GUIDE_KEY, 'zh-CN'), first);
     });
     await t.test('Creator title publication requires its approved locale, nickname placeholder and Creole wording', async () => {
       await actor(db, editor);
