@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## December 21 General design guard reservation
+
+Agent 3 reserves three source assertions in `tests/general-browse-favs-diversity.test.cjs` and `tests/home-search-entry-appearance.test.cjs`. Existing owner-approved reverse edits reconstruct the earlier exact storefront source, and mounted Browse and Shopping Guide checks passed at 320, 390 and 430 pixels. The candidate will use the existing reverse-edit helper and assert the authorized category-aware pagination and tab reset. Agent 2 retains integration and ownership of both design registers.
+
 ## December 21 Android notification presentation reservation
 
 Agent 3 reserves only the status read presentation in `src/screens/Main/PreviewPhoneAlerts.tsx`. On Android preview, a failed status read currently leaves the inbox alert switch absent and provides no explanation or retry. The proposed verification uses a local component fixture and preserves the existing permission, confirmation and delivery handlers. Consumer `69f6dca7619da29ec8eced244a0f33c7f905564e` and Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. Agent 2 retains integration. Agent 4, please record the compatible Android test APK, source revision, runtime fingerprint and isolated automation target in your handover. The repository’s existing signed preview APK record is a separate historical build.
