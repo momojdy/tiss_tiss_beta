@@ -146,6 +146,7 @@ test('selected native image is processed once without reopening the picker; visu
   'expo-camera':{Camera:{},CameraView:'CameraView',useCameraPermissions:()=>[null,()=>{}]},
   'expo-image-picker':{launchImageLibraryAsync:()=>{calls.push('unexpected library');throw Error('picker reopened');}},
   'expo-image-manipulator':{SaveFormat:{JPEG:'jpeg'},manipulateAsync:async uri=>{calls.push(['resize',uri]);return {base64:'/9j/AA=='}}},
+  '../../../lib/cropSearchPhoto':{cropSearchPhoto:async()=>{throw Error('crop not requested');}},'../../../lib/visualCrop':{FULL_VISUAL_CROP:{x:0,y:0,width:1,height:1}},'./VisualCropEditor':{VisualCropEditor:'VisualCropEditor'},
   '../../../lib/generalCommerce':{findGeneralPhoto:async(market,jpeg)=>{calls.push(['visual',market,jpeg]);return {products:[],indexPending:false}}},
   './HomePhotoCamera':{HomePhotoCamera:'HomePhotoCamera'},'./HomeVisualSearchView':{HomeVisualSearchView:'VisualSearchView'},'../../../lib/homeVisualSearchModel':{DEFAULT_VISUAL_FILTERS:{query:'',category:null,sort:'match'}},'../../../lib/generalShoppingCopy':{generalShoppingText:s=>s},'../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale:'en'})},'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
   '../../../lib/GoodiesDiscoveryCards':{GoodiesDiscoveryCards:'Cards'},'../../../lib/homeGoodiesDiscovery':{},
