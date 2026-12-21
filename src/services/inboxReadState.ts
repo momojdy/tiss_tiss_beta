@@ -78,3 +78,10 @@ export function subscribeInboxCursorRefresh(userId: string, onRefresh: RefreshLi
     void supabase.removeChannel(channel).then(complete, complete);
   };
 }
+
+/** Refresh mounted inbox, signature menu and dock after a confirmed database write.
+ * Realtime handles other devices; this avoids waiting for the local socket echo. */
+export function notifyInboxReadChanged(userId:string){
+  const entry=accountChannels.get(userId);
+  if(entry)for(const listener of [...entry.listeners])listener();
+}

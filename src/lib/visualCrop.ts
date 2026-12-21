@@ -15,8 +15,9 @@ export function visualCropPixels(rect:VisualCrop,width:number,height:number){
  const originX=clamp(Math.round(rect.x*width),0,width-1),originY=clamp(Math.round(rect.y*height),0,height-1);
  return {originX,originY,width:clamp(Math.round((rect.x+rect.width)*width)-originX,1,width-originX),height:clamp(Math.round((rect.y+rect.height)*height)-originY,1,height-originY)};
 }
+export const cropsClose=(a:VisualCrop,b:VisualCrop)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height))<.008;
 export const isFullVisualCrop=(crop:VisualCrop)=>crop.x===0&&crop.y===0&&crop.width===1&&crop.height===1;
-export function visualSheetHeight(candidate:number,height:number,inset:number){
- const max=Math.max(1,height-inset-8);
+export function visualSheetHeight(candidate:number,height:number,inset:number,photoSpace=0){
+ const max=Math.max(1,height-inset-8-photoSpace);
  return clamp(candidate,Math.min(max,Math.max(220,height*.30)),max);
 }

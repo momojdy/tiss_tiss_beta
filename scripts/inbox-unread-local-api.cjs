@@ -61,7 +61,7 @@ module.exports = async ({ pg, actors, anonymous, scenario }) => {
     from pg_proc where oid = 'public.${rpc}()'::regprocedure;`);
   const previousLegacy = legacyFingerprint();
   assert.match(previousLegacy, /^[0-9a-f]{32}$/);
-  pg(read('supabase/migrations/20261217143801_wp05_inbox_unread_owner.sql'));
+  pg(read('supabase/migrations/20261221135225_wp05_inbox_unread_owner.sql'));
   pg("notify pgrst, 'reload schema'");
   const paging = override(read('src/shared/inbox/unread.ts'), {});
   const load = actor => override(read('src/services/inboxReadState.ts'), {

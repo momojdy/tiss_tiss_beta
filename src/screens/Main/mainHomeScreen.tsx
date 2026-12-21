@@ -385,7 +385,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <Modal transparent visible={unavailableShortcut!==null} animationType="fade" onRequestClose={closeFeatureNotice}>
       {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
-    {entryActive||resultsActive||captureActive?<Modal visible animationType="slide" onRequestClose={()=>{if(!captureActive&&resultsActive&&searchResultsBack.current?.())return;closeSearch();}}>
+    {entryActive||resultsActive||captureActive?<Modal visible transparent={captureActive&&capture?.mode==='photo'} animationType="slide" onRequestClose={()=>{if(!captureActive&&resultsActive&&searchResultsBack.current?.())return;closeSearch();}}>
      {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+searchOwner+':'+capture.mode+':'+(capture.resume?'resume':capture.initialPhoto?'replay':capture.initialAsset?'selected':'options')} embedded mode={capture.mode} marketId={marketId} ownerId={addressBookOwner??undefined} offline={offline}
       initialAsset={capture.initialAsset} initialPhoto={capture.initialPhoto} initialResume={capture.resume} onRememberPhoto={photoHistory.remember}
       onClose={closeSearch} onOpen={searchGoodies} onOpenGeneral={addressBookOwner?(product,resume)=>searchProduct(product,'product',resume):undefined} onOpenGeneralShop={addressBookOwner?(product,resume)=>searchProduct(product,'shop',resume):undefined}/>:

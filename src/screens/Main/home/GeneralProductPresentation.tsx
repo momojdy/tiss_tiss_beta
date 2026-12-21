@@ -1,9 +1,8 @@
 import {cropSearchPhoto} from '../../../lib/cropSearchPhoto';
-import {isFullVisualCrop,type VisualCrop} from '../../../lib/visualCrop';
+import {isFullVisualCrop,cropsClose,FULL_VISUAL_CROP,type VisualCrop} from '../../../lib/visualCrop';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
 import {useConfirmedWantissLocale,useWantissLanguage} from '../../../lib/wantissLanguage';
 import {continuityKey,useContinuityValue} from '../../../lib/shopperContinuity';
-import {readShopPromotionAlerts,setShopPromotionAlerts} from '../../../lib/generalShopper';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Modal,Pressable,ScrollView,Share,Text,View,type ImageStyle,type StyleProp} from 'react-native';
 import {generalShareLink} from '../../../lib/generalShare';
@@ -160,10 +159,27 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
  const shopPicks=useMemo(()=>shop.slice(0,6).map(row=>asShoppingProduct(row)),[shop]);
  const related=useMemo(()=>shop.filter(row=>row.id!==product.id).slice(0,6).map(row=>asShoppingProduct(row)),[product.id,shop]);
  const similarRows=useRef(new Map<string,GeneralProduct>());
+ const similarSearches=useRef<{mediaId:string;crop:VisualCrop;request:Promise<Awaited<ReturnType<typeof findGeneralPhoto>>>}[]>([]);
  const loadSimilar=useCallback(async(photoIndex:number,crop?:VisualCrop)=>{
   const media=photos?.filter(photo=>!!photo.url)[photoIndex];
   if(!media)throw Error('GENERAL_VISUAL_SOURCE_UNAVAILABLE');
-  const result=crop&&!isFullVisualCrop(crop)&&media.url?await findGeneralPhoto(marketId,await cropSearchPhoto(media.url,crop)):await findGeneralSimilar(marketId,product.id,media.id);
+  const scope=marketId+':'+product.id+':'+media.id;
+  const selected=crop??FULL_VISUAL_CROP;
+  let entry=similarSearches.current.find(item=>item.mediaId===scope&&cropsClose(item.crop,selected));
+  if(!entry){
+   const request=(async()=>{
+    if(crop&&!isFullVisualCrop(crop)){
+   const fresh=(await getPublishedGeneralImages(marketId,product.id)).find(photo=>photo.id===media.id);
+   if(!fresh?.url)throw Error('GENERAL_VISUAL_SOURCE_UNAVAILABLE');
+     return findGeneralPhoto(marketId,await cropSearchPhoto(fresh.url,crop));
+    }
+    return findGeneralSimilar(marketId,product.id,media.id);
+   })();
+   entry={mediaId:scope,crop:selected,request};
+   similarSearches.current=[entry,...similarSearches.current].slice(0,8);
+   void request.catch(()=>{similarSearches.current=similarSearches.current.filter(item=>item.request!==request);});
+  }
+  const result=await entry.request;
   const {indexPending}=result,rows=result.products.filter(row=>row.id!==product.id);
   for(const row of rows)similarRows.current.set(row.id,row);
   return {products:rows.map(row=>asShoppingProduct(row)),indexPending};
@@ -227,10 +243,6 @@ export function GeneralStorefront({product,marketId,ownerId,pane,cartCount,activ
  const locale=useConfirmedWantissLocale();
  const cover=useCover(marketId);
  const resume=useContinuityValue<StorefrontResume|undefined>(ownerId?continuityKey(ownerId,marketId,'storefront-'+product.business_id):undefined,undefined,validStorefrontResume);
- const [shopPromotion,setShopPromotion]=useState<boolean>();
- const following=preferences.followed.includes(product.business_id);
- useEffect(()=>{let alive=true;setShopPromotion(undefined);if(following)void readShopPromotionAlerts(marketId,product.business_id).then(value=>{if(alive)setShopPromotion(value);}).catch(()=>{});return()=>{alive=false;};},[marketId,product.business_id,following,active]);
- const promotionOptions=()=>{if(!following){Alert.alert('Shop promotions','Follow this shop to receive its promotion alerts.');return;}Alert.alert('Shop promotion alerts','Receive a Wantiss notification when a new eligible promotion is available.',[{text:'Cancel',style:'cancel'},{text:shopPromotion?'Turn off':'Turn on',onPress:()=>{void setShopPromotionAlerts(marketId,product.business_id,!shopPromotion).then(setShopPromotion).catch(onPreferenceError);}}]);};
  const loaded=useRef(new Map<string,GeneralProduct>());
  const load=useCallback(async(query:CatalogueStoreQuery,offset:number)=>{
   const page=await discoverGeneralShop(marketId,product.business_id,query,offset);
@@ -243,7 +255,7 @@ export function GeneralStorefront({product,marketId,ownerId,pane,cartCount,activ
  return <PreviewStorefrontScreen sellerId={product.business_id} initialPane={pane} initialQuery={product.title} active={active}
   favorites={preferences.saved} following={preferences.followed.includes(product.business_id)} cartCount={cartCount} onBack={onBack} onCart={onCart} onExitHome={onHome}
   onProduct={id=>{const row=loaded.current.get(id);if(row)onProduct(row);}} onToggleFavorite={id=>{const row=loaded.current.get(id);if(row&&preferences.ready)onSave(row);}} onToggleFollow={()=>void preferences.toggleFollow(product.business_id).catch(onPreferenceError)} onMessage={onMessage} onAddToCart={none}
-  catalogue={{resume:resume.value,remember:resume.set,onSaved,menu:close=><GeneralSignatureMenu close={close} testPrefix="general-store" contextActions={following&&shopPromotion!==undefined?[{label:shopPromotion?'Shop promotion alerts · On':'Shop promotion alerts',onPress:promotionOptions}]:[]}/>,onPrepare:id=>{const row=loaded.current.get(id);if(row)onPrepare(row);},preferencesReady:preferences.ready,seller:product.merchant_name,cover,load,share:()=>{void Share.share({message:product.merchant_name+' · Wantiss\n'+generalShareLink('shop',product.business_id)}).catch(()=>{});}}}/>;
+  catalogue={{resume:resume.value,remember:resume.set,onSaved,menu:close=><GeneralSignatureMenu close={close} testPrefix="general-store"/>,onPrepare:id=>{const row=loaded.current.get(id);if(row)onPrepare(row);},preferencesReady:preferences.ready,seller:product.merchant_name,cover,load,share:()=>{void Share.share({message:product.merchant_name+' · Wantiss\n'+generalShareLink('shop',product.business_id)}).catch(()=>{});}}}/>;
 }
 
 export function GeneralSearchCatalogue({query,marketId,active,onBack,onProduct,saved,onToggleSave,excludeId,visualProductId,categoryId,categoryTitle}:{

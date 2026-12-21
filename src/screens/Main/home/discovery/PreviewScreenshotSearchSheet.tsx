@@ -1,4 +1,4 @@
-import {FULL_VISUAL_CROP,visualSheetHeight,type VisualCrop} from '../../../../lib/visualCrop';
+import {FULL_VISUAL_CROP,cropsClose,visualSheetHeight,type VisualCrop} from '../../../../lib/visualCrop';
 import {VisualCropEditor} from '../VisualCropEditor';
 import {generalShoppingText} from '../../../../lib/generalShoppingCopy';
 import {useMainAppearance} from '../../../../shared/appearance/useAppearance';
@@ -6,7 +6,8 @@ import {MAIN_DARK} from '../../../../shared/appearance/mainStyles';
 import {useWantissLanguage} from '../../../../lib/wantissLanguage';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ActivityIndicator, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageStyle, type StyleProp} from 'react-native';
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+import {Feather} from '@expo/vector-icons';
+import {visualSearchErrorMessage} from '../../../../lib/generalCommerce';
 import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PREVIEW_PRODUCTS, getPreviewBaseProductId, getPreviewSellerOffers} from './previewCatalog';
@@ -38,32 +39,35 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   const resultPhotoSize=Math.max(1,Math.floor((width-16)*.49));
   const gallery = origin === 'gallery';
   const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
-  const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.49,height,insets.top));
+  const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.49,height,insets.top,150));
   const drag=useRef({height:sheetHeight,start:sheetHeight,window:height,inset:insets.top});
   drag.current.height=sheetHeight;drag.current.window=height;drag.current.inset=insets.top;
   const sheetGesture=useRef(PanResponder.create({
     onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:()=>true,
     onPanResponderGrant:()=>{drag.current.start=drag.current.height;},
-    onPanResponderMove:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset));},
-    onPanResponderRelease:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset));},
+    onPanResponderMove:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset,150));},
+    onPanResponderRelease:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset,150));},
   })).current;
-  useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top)),[height,insets.top]);
+  useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top,150)),[height,insets.top]);
   const [crop,setCrop]=useState<VisualCrop>(FULL_VISUAL_CROP),[committedCrop,setCommittedCrop]=useState<VisualCrop>(FULL_VISUAL_CROP);
-  const commitCrop=(value:VisualCrop)=>{setCrop(value);setCommittedCrop(value);setTab('similar');setSort('match');setCategory(null);setCheaper(false);};
-  const choosePhoto=(index:number)=>{setCrop(FULL_VISUAL_CROP);setCommittedCrop(FULL_VISUAL_CROP);setSelectedPhoto(index);setCategory(null);setCheaper(false);};
+  const cropTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  useEffect(()=>()=>clearTimeout(cropTimer.current),[]);
+  const commitCrop=(value:VisualCrop)=>{setCrop(value);clearTimeout(cropTimer.current);if(cropsClose(value,committedCrop))return;
+    cropTimer.current=setTimeout(()=>{setCommittedCrop(value);setTab('similar');setSort('match');setCategory(null);setCheaper(false);},600);};
+  const choosePhoto=(index:number)=>{if(index===selectedPhoto)return;clearTimeout(cropTimer.current);setCrop(FULL_VISUAL_CROP);setCommittedCrop(FULL_VISUAL_CROP);setSelectedPhoto(index);setCategory(null);setCheaper(false);};
 
   const [selectedPhoto, setSelectedPhoto] = useState(() => Math.max(0, Math.min(product.images.length - 1, initialPhotoIndex)));
   const [sort, setSort] = useState<'match' | 'popular' | 'priceLow' | 'priceHigh'>('match');
   const [tab, setTab] = useState<'similar' | 'sellers'>('similar');
   const [category,setCategory]=useState<string|null>(null),[cheaper,setCheaper]=useState(false);
   const [live,setLive]=useState<PreviewProduct[]>([]);
-  const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+  const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState<string|undefined>(undefined),[attempt,setAttempt]=useState(0);
   const load=catalogue?.load;
   useEffect(()=>{
     if(!load)return;
     let current=true;
-    setPending(true);setFailed(false);setLive([]);
-    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(()=>{if(current)setFailed(true);})
+    setPending(true);setFailed(undefined);setLive([]);
+    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(error=>{if(current)setFailed(visualSearchErrorMessage(error));})
       .finally(()=>{if(current)setPending(false);});
     return()=>{current=false;};
   },[load,attempt,selectedPhoto,committedCrop,gallery]);
@@ -87,13 +91,13 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   const canFilterPrice=live.some(item=>item.currency===product.currency&&item.price<=product.price);
   const source=product.images[selectedPhoto]||product.images[0];
   const sourceUri=source&&typeof source==='object'&&'uri' in source&&typeof source.uri==='string'?source.uri:undefined;
-  return <View testID={gallery ? "preview-gallery-similar-sheet" : "preview-screenshot-search-sheet"} style={[s.backdrop,gallery&&catalogue&&{backgroundColor:'#151016'}]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+  return <View testID={gallery ? "preview-gallery-similar-sheet" : "preview-screenshot-search-sheet"} style={[s.backdrop,gallery&&catalogue&&{backgroundColor:'rgba(15,10,18,.82)'}]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
     <Pressable accessibilityRole="button" accessibilityLabel={gallery ? "Close similar products" : "Close screenshot suggestions"} onPress={onClose}
       style={StyleSheet.absoluteFill}/>
     {gallery&&sourceUri&&catalogue?<View style={{flex:1,paddingTop:insets.top}}><VisualCropEditor key={selectedPhoto} uri={sourceUri} crop={crop} onChange={setCrop} onCommit={commitCrop} label={t('Selected photo')}/></View>:null}
     <View role="dialog" accessibilityLabel={gallery ? "Find similar products" : "Screenshot product suggestions"}
       style={[s.sheet, gallery && s.gallerySheet, {height: gallery ? (catalogue?sheetHeight:Math.min(height*.92,height-insets.top-10)) : Math.min(height * 0.64, 650), paddingBottom: Math.max(insets.bottom, 12)}]}>
-      {gallery?<View testID="visual-sheet-drag-handle" accessible accessibilityRole="adjustable" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={event=>setSheetHeight(current=>visualSheetHeight(current+(event.nativeEvent.actionName==='increment'?80:-80),height,insets.top))} style={s.dragHandle} {...sheetGesture.panHandlers}><View style={s.handle}/></View>:<View style={s.handle}/>}
+      {gallery?<View testID="visual-sheet-drag-handle" accessible accessibilityRole="adjustable" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={event=>setSheetHeight(current=>visualSheetHeight(current+(event.nativeEvent.actionName==='increment'?80:-80),height,insets.top,150))} style={s.dragHandle} {...sheetGesture.panHandlers}><View style={s.handle}/></View>:<View style={s.handle}/>}
       <ScrollView testID={gallery ? "preview-gallery-similar-results" : "preview-screenshot-results"} style={s.scroll} keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false}>
 
       <View style={s.topRow}>
@@ -109,14 +113,14 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
             </Pressable>)}
         </ScrollView>
         <Pressable testID="preview-screenshot-search" accessibilityRole="button"
-          accessibilityLabel="Show related products" onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}
+          accessibilityLabel="Show related products" disabled={pending} onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}
           style={s.searchButton}>
-          <MaterialCommunityIcons name="magnify" size={20} color={palette.ink}/>
+          <Feather name="search" size={20} color={palette.ink}/>
           <Text style={s.searchText}>{t('Search')}</Text>
         </Pressable>
         <Pressable testID="preview-screenshot-close" accessibilityRole="button" accessibilityLabel="Close visual search"
           onPress={onClose} style={s.close}>
-          <MaterialCommunityIcons name="close" size={24} color={palette.ink}/>
+          <Feather name="x" size={24} color={palette.ink}/>
         </Pressable>
       </View>
       {gallery ? <>
@@ -125,7 +129,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
             <Text numberOfLines={1} style={s.gallerySourceTitle}>{product.title}</Text>
             <Text style={s.gallerySourcePrice}>{formatShoppingPrice(product)}</Text>
           </View>
-          {onShop?<Pressable accessibilityRole="button" accessibilityLabel={product.sellerName} onPress={()=>onShop(product.sellerId)} style={s.galleryShop}><Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name="chevron-right" size={14} color={palette.ink}/></Pressable>:null}
+          {onShop?<Pressable accessibilityRole="button" accessibilityLabel={product.sellerName} onPress={()=>onShop(product.sellerId)} style={s.galleryShop}><Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><Feather name="chevron-right" size={14} color={palette.ink}/></Pressable>:null}
         </View>
 
       </> : null}
@@ -164,7 +168,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       </ScrollView>:null}
       <View style={[s.grid, gallery && s.galleryGrid]}>
         {catalogue&&pending?<ActivityIndicator color={palette.accent} style={{width:'100%',marginTop:24}}/>:null}
-        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t('Photo search unavailable. Try again.')}</Text></Pressable>:null}
+        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t(failed)}</Text></Pressable>:null}
         {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{t('No visually similar products found.')}</Text> : null}
         {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
@@ -187,12 +191,12 @@ const makeStyles=(dark:boolean)=>StyleSheet.create({
     justifyContent: 'flex-end', elevation: 35},
   sheet: {backgroundColor: dark?MAIN_DARK.background:'#F8F3F7', borderTopLeftRadius: 21, borderTopRightRadius: 21, paddingTop: 11,
     overflow: 'hidden'},
-  gallerySheet: {backgroundColor: dark?MAIN_DARK.background:'#FFF', borderTopLeftRadius: 12, borderTopRightRadius: 12, paddingTop: 7},
+  gallerySheet: {backgroundColor: dark?MAIN_DARK.background:'#FFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 7},
   gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 12, marginVertical: 8, padding: 10, borderRadius: 8, backgroundColor: dark?MAIN_DARK.raised:'#FBEDF3'},
   gallerySourcePhoto: {width: 72, height: 72, borderRadius: 5},
   gallerySourceInfo: {flex: 1, minWidth: 0, gap: 3},
-  gallerySourceTitle: {fontSize: 14, lineHeight: 19, color: dark?MAIN_DARK.ink:'#362C37', fontWeight: '600'},
-  gallerySourcePrice: {fontSize: 17, lineHeight: 22, color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '600'},
+  gallerySourceTitle: {fontSize: 14, lineHeight: 19, color: dark?MAIN_DARK.ink:'#362C37', fontWeight: '400'},
+  gallerySourcePrice: {fontSize: 17, lineHeight: 22, color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '400'},
   gallerySourceSold: {fontSize: 10, lineHeight: 15, color: dark?MAIN_DARK.muted:'#766577', fontWeight: '400'},
   galleryShop: {flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 28},
   galleryShopText: {fontSize: 11, lineHeight: 16, color: dark?MAIN_DARK.ink:'#473D49', flexShrink: 1},
@@ -211,11 +215,11 @@ const makeStyles=(dark:boolean)=>StyleSheet.create({
   thumbnails: {gap: 6, alignItems: 'center'},
   thumbFrame: {width: 51, height: 54, borderWidth: 1.5, borderColor: 'transparent',
     borderRadius: 7, overflow: 'hidden'},
-  thumbFrameSelected: {borderColor: dark?MAIN_DARK.accent:'#BF008E'},
+  thumbFrameSelected: {borderColor: dark?'#D5CED6':'#847D86'},
   thumb: {width: '100%', height: '100%'},
   searchButton: {minHeight: 39, paddingHorizontal: 11, borderRadius: 8, backgroundColor: dark?MAIN_DARK.surface:'#fff',
     flexDirection: 'row', gap: 3, alignItems: 'center'},
-  searchText: {fontSize: 12, color: dark?MAIN_DARK.ink:'#5F3D5F', fontWeight: '600'},
+  searchText: {fontSize: 12, color: dark?MAIN_DARK.ink:'#5F3D5F', fontWeight: '400'},
   close: {width: 35, height: 44, alignItems: 'center', justifyContent: 'center'},
   sourceNote: {fontSize: 9, lineHeight: 12, color: dark?MAIN_DARK.muted:'#8B788A', paddingHorizontal: 14,
     marginTop: 3, marginBottom: 8},
@@ -223,14 +227,14 @@ const makeStyles=(dark:boolean)=>StyleSheet.create({
   tab: {backgroundColor: dark?MAIN_DARK.raised:'#EEE5ED', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 7},
   tabActive: {backgroundColor: dark?MAIN_DARK.pink:'#F5DDEB'},
   tabText: {fontSize: 11, color: dark?MAIN_DARK.muted:'#766577'},
-  tabTextActive: {color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '600'},
+  tabTextActive: {color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '400'},
   scroll: {flex: 1},
   grid: {flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 9, paddingBottom: 8,
     justifyContent: 'space-between', rowGap: 12},
   card: {width: '49%', paddingBottom: 3, backgroundColor: dark?MAIN_DARK.surface:'#fff', borderRadius: 8, overflow: 'hidden'},
   photo: {width: '100%', height: '100%'},
-  title: {fontSize: 13, lineHeight: 18, fontWeight: '500', color: dark?MAIN_DARK.ink:'#362C37', marginHorizontal: 7,
+  title: {fontSize: 13, lineHeight: 18, fontWeight: '400', color: dark?MAIN_DARK.ink:'#362C37', marginHorizontal: 7,
     marginTop: 6, minHeight: 30},
   seller: {fontSize: 11, color: dark?MAIN_DARK.muted:'#8B798B', marginHorizontal: 7, marginTop: 3},
-  price: {fontSize: 16, color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},
+  price: {fontSize: 16, color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '400', marginHorizontal: 7, marginTop: 3},
 });

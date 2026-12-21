@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Image,PanResponder,StyleSheet,View} from 'react-native';
-import {changeVisualCrop,type CropHandle,type VisualCrop} from '../../../lib/visualCrop';
+import {changeVisualCrop,cropsClose,type CropHandle,type VisualCrop} from '../../../lib/visualCrop';
 import Svg,{Path} from 'react-native-svg';
 
 export function VisualCropEditor({uri,crop,onChange,onCommit,label='Photo selection'}:{uri:string;crop:VisualCrop;onChange:(value:VisualCrop)=>void;onCommit:(value:VisualCrop)=>void;label?:string}){
@@ -21,7 +21,7 @@ export function VisualCropEditor({uri,crop,onChange,onCommit,label='Photo select
    onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:()=>true,onPanResponderTerminationRequest:()=>false,
    onPanResponderGrant:()=>{gestureStart.current={crop:latest.current,w:controls.current.w,h:controls.current.h};draft.current=latest.current;},
    onPanResponderMove:(_,gesture)=>{const c=gestureStart.current;if(!c.w||!c.h)return;draft.current=changeVisualCrop(c.crop,handle,gesture.dx/c.w,gesture.dy/c.h);controls.current.onChange(draft.current);},
-   onPanResponderRelease:(_,gesture)=>{const c=gestureStart.current;if(!c.w||!c.h||Math.abs(gesture.dx)+Math.abs(gesture.dy)<=1)return;const rect=changeVisualCrop(c.crop,handle,gesture.dx/c.w,gesture.dy/c.h);controls.current.onChange(rect);controls.current.onCommit(rect);},
+   onPanResponderRelease:(_,gesture)=>{const c=gestureStart.current;if(!c.w||!c.h||Math.abs(gesture.dx)+Math.abs(gesture.dy)<=1)return;const rect=changeVisualCrop(c.crop,handle,gesture.dx/c.w,gesture.dy/c.h);controls.current.onChange(rect);if(!cropsClose(c.crop,rect))controls.current.onCommit(rect);},
    onPanResponderTerminate:()=>{controls.current.onChange(gestureStart.current.crop);},
   });
   responders.current={move:create('move'),nw:create('nw'),ne:create('ne'),sw:create('sw'),se:create('se')};
@@ -41,7 +41,7 @@ export function VisualCropEditor({uri,crop,onChange,onCommit,label='Photo select
      const first=changeVisualCrop(crop,'nw',d,d),next=changeVisualCrop(first,'se',-d,-d);onChange(next);onCommit(next);
     }} style={{position:'absolute',left:x,top:y,width:cw,height:ch}} {...responders.current.move.panHandlers}/>
    <View pointerEvents="none" style={{position:'absolute',left:x,top:y,width:cw,height:ch}}>
-    <Svg width={cw} height={ch} viewBox={'0 0 '+cw+' '+ch} fill="none" stroke="#FFF" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={cw} height={ch} viewBox={'0 0 '+cw+' '+ch} fill="none" stroke="#FFF" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
      <Path d={'M2 '+bracket+' V6 Q2 2 6 2 H'+bracket+' M'+(cw-bracket)+' 2 H'+(cw-6)+' Q'+(cw-2)+' 2 '+(cw-2)+' 6 V'+bracket+' M2 '+(ch-bracket)+' V'+(ch-6)+' Q2 '+(ch-2)+' 6 '+(ch-2)+' H'+bracket+' M'+(cw-bracket)+' '+(ch-2)+' H'+(cw-6)+' Q'+(cw-2)+' '+(ch-2)+' '+(cw-2)+' '+(ch-6)+' V'+(ch-bracket)}/>
     </Svg>
    </View>

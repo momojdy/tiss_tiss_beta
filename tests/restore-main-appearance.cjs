@@ -73,7 +73,9 @@ const visualSearchLocalization=require('../docs/homepage/WTX_DEC21_VISUAL_SEARCH
 const directPhotoCamera=require('../docs/homepage/WTX_DEC21_DIRECT_PHOTO_CAMERA.json');
 const visualScreenReview=require('../docs/homepage/WTX_DEC21_VISUAL_SCREEN_REVIEW.json');
 const meFootprintsVisualCrop=require('../docs/homepage/WTX_DEC21_ME_FOOTPRINTS_VISUAL_CROP.json');
+const visualInboxCompletion=require('../docs/homepage/WTX_DEC21_VISUAL_INBOX_COMPLETION.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,visualInboxCompletion.files[file],'Owner-authorized visual search and unread completion');
  source=reverseEdits(file,source,meFootprintsVisualCrop.files[file],'Owner-authorized Me icons, Footprints and crop search');
  source=reverseEdits(file,source,visualScreenReview.files[file],'Owner-authorized visual screen review');
  source=reverseEdits(file,source,directPhotoCamera.files[file],'Owner-authorized direct photo capture');

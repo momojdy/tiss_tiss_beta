@@ -1,0 +1,514 @@
+{
+  "scope": "Owner-authorized visual search, signature menu, foot icon and read-state completion; preserve prior source exactly",
+  "files": {
+    "src/components/me/MeActionIcon.tsx": {
+      "before": "ad2666673ccf118e437f2994a3c17ef86bf9b804",
+      "after": "06a8974de20d1591e980fd0adc83633938e93f50",
+      "reverseEdits": [
+        [
+          3116,
+          243,
+          "      <Path d=\"M8.2 9.2c-1.6 2.3-2.3 4.9-1.4 7.5.6 1.7 1.6 2.5 2.1 4 .4 1.2 1.7 1.6 2.8 1 1.7-.9 1.4-3.3 1.2-5-.2-1.7 1.4-3.1 2.5-4.7 1.5-2.1.3-5-2.1-5.3-1.8-.2-3.9.9-5.1 2.5Z\"/><Circle cx={16.5} cy={3.8} r={2.05}/><Circle cx={12.3} cy={3} r={1.35}/><Circle cx={9.2} cy={4.4} r={1.1}/><Circle cx={6.5} cy={6.2} r={.9}/><Circle cx={5.1} cy={8.7} r={.75}/>\n"
+        ]
+      ]
+    },
+    "src/lib/generalCommerce.ts": {
+      "before": "a81b1a34aaebdddc347f0a3ecbf172f9e952b8fb",
+      "after": "4662067bbd2a103597e379c8d1e0dadd6af3a1af",
+      "reverseEdits": [
+        [
+          15085,
+          367,
+          ""
+        ]
+      ]
+    },
+    "src/lib/generalShoppingCopy.ts": {
+      "before": "643ded2ba55495c440c049923653ec670e5af883",
+      "after": "98261b426b8bfb019404b6efc4a302b2c5d2a0eb",
+      "reverseEdits": [
+        [
+          34097,
+          256,
+          "  \"Crop photo\": [\"Recadrer la photo\", \"Koupe foto a\", \"Recortar foto\", \"裁剪照片\"],\n  \"Reset crop\": [\"Réinitialiser le cadrage\", \"Retabli kadraj\", \"Restablecer recorte\", \"重置裁剪\"],\n"
+        ]
+      ]
+    },
+    "src/lib/visualCrop.ts": {
+      "before": "a7823951473a16e15076f1ca9a673c6cdf79102c",
+      "after": "72dba9f12220d38315cd53137a0ec94d4ccb758d",
+      "reverseEdits": [
+        [
+          1451,
+          159,
+          ""
+        ],
+        [
+          1716,
+          143,
+          "export function visualSheetHeight(candidate:number,height:number,inset:number){\n const max=Math.max(1,height-inset-8);\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralProductPresentation.tsx": {
+      "before": "940321e3e2451f65398485800c2899cf2252e6aa",
+      "after": "e9f966a75fb7b83aff1efa89470fc30c8956ac91",
+      "reverseEdits": [
+        [
+          62,
+          102,
+          "import {isFullVisualCrop,type VisualCrop} from '../../../lib/visualCrop';\n"
+        ],
+        [
+          406,
+          0,
+          "import {readShopPromotionAlerts,setShopPromotionAlerts} from '../../../lib/generalShopper';\n"
+        ],
+        [
+          12414,
+          133,
+          ""
+        ],
+        [
+          12747,
+          881,
+          "  const result=crop&&!isFullVisualCrop(crop)&&media.url?await findGeneralPhoto(marketId,await cropSearchPhoto(media.url,crop)):await findGeneralSimilar(marketId,product.id,media.id);\n"
+        ],
+        [
+          21476,
+          0,
+          " const [shopPromotion,setShopPromotion]=useState<boolean>();\n const following=preferences.followed.includes(product.business_id);\n useEffect(()=>{let alive=true;setShopPromotion(undefined);if(following)void readShopPromotionAlerts(marketId,product.business_id).then(value=>{if(alive)setShopPromotion(value);}).catch(()=>{});return()=>{alive=false;};},[marketId,product.business_id,following,active]);\n const promotionOptions=()=>{if(!following){Alert.alert('Shop promotions','Follow this shop to receive its promotion alerts.');return;}Alert.alert('Shop promotion alerts','Receive a Wantiss notification when a new eligible promotion is available.',[{text:'Cancel',style:'cancel'},{text:shopPromotion?'Turn off':'Turn on',onPress:()=>{void setShopPromotionAlerts(marketId,product.business_id,!shopPromotion).then(setShopPromotion).catch(onPreferenceError);}}]);};\n"
+        ],
+        [
+          22700,
+          429,
+          "  catalogue={{resume:resume.value,remember:resume.set,onSaved,menu:close=><GeneralSignatureMenu close={close} testPrefix=\"general-store\" contextActions={following&&shopPromotion!==undefined?[{label:shopPromotion?'Shop promotion alerts · On':'Shop promotion alerts',onPress:promotionOptions}]:[]}/>,onPrepare:id=>{const row=loaded.current.get(id);if(row)onPrepare(row);},preferencesReady:preferences.ready,seller:product.merchant_name,cover,load,share:()=>{void Share.share({message:product.merchant_name+' · Wantiss\\n'+generalShareLink('shop',product.business_id)}).catch(()=>{});}}}/>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "b3ba586c0eb3438e7771796e21bf9c48835891a8",
+      "after": "f250ca25eb49c6b7bfce5dcdd167e606151dd831",
+      "reverseEdits": [
+        [
+          62,
+          85,
+          "import {FULL_VISUAL_CROP,type VisualCrop} from '../../../lib/visualCrop';\n"
+        ],
+        [
+          504,
+          134,
+          "import {findGeneralPhoto,type GeneralVisualResults,type GeneralProduct} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          3828,
+          255,
+          ""
+        ],
+        [
+          4217,
+          71,
+          ""
+        ],
+        [
+          4580,
+          133,
+          "  useEffect(()=>{alive.current=true;return()=>{alive.current=false;request.current?.abort();};},[]);\n"
+        ],
+        [
+          6096,
+          184,
+          "  const reset=()=>{setNotice('');setFound(undefined);setVisual(undefined);setVisualError(false);setFilters(DEFAULT_VISUAL_FILTERS);offset.current=0;};\n"
+        ],
+        [
+          6995,
+          254,
+          "    cropRequest.current++;committedCrop.current=undefined;setCrop(FULL_VISUAL_CROP);setCropSearching(false);setPhoto(uri);setSourceAsset(asset);setSourceJpeg(undefined);\n"
+        ],
+        [
+          8065,
+          82,
+          "          setVisual(result);\n"
+        ],
+        [
+          8790,
+          117,
+          "      }catch{if(alive.current)setVisualError(true);}\n"
+        ],
+        [
+          10409,
+          324,
+          "      void run(async()=>{try{const result=await findGeneralPhoto(marketId,initialPhoto);if(alive.current){setVisual(result);onRememberPhoto?.(initialPhoto);}}catch{if(alive.current)setVisualError(true);}});\n"
+        ],
+        [
+          10993,
+          143,
+          ""
+        ],
+        [
+          11169,
+          88,
+          ""
+        ],
+        [
+          11533,
+          617,
+          "      if(alive.current&&sequence===cropRequest.current){setVisual(result);setSourceJpeg(jpeg);}\n    }catch{if(alive.current&&sequence===cropRequest.current)setVisualError(true);}\n    finally{if(alive.current&&sequence===cropRequest.current){setBusy(false);setCropSearching(false);}}\n"
+        ],
+        [
+          12155,
+          401,
+          "  const retry=()=>{if(committedCrop.current){void searchCrop(committedCrop.current);return;}void run(async()=>{\n"
+        ],
+        [
+          12642,
+          245,
+          "      try{const result=await findGeneralPhoto(marketId,sourceJpeg);if(alive.current){setVisual(result);onRememberPhoto?.(sourceJpeg);}}catch{if(alive.current)setVisualError(true);}\n"
+        ],
+        [
+          13894,
+          158,
+          "    busy={busy} photo={photo} visual={visual} failed={visualError} notice={notice} filters={filters} onFilters={setFilters}\n"
+        ],
+        [
+          14154,
+          179,
+          "    onTake={()=>setCameraOpen(true)} onChoose={()=>setCameraOpen(true)} onRetry={retry} crop={crop} cropSearching={cropSearching} onCropChange={setCrop} onCropCommit={value=>{setCrop(value);void searchCrop(value);}}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeVisualSearchView.tsx": {
+      "before": "194e7a89964be16fef433708455e617f47953309",
+      "after": "0be119ab651666a44933f357d38248613946d14b",
+      "reverseEdits": [
+        [
+          230,
+          52,
+          "import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';\n"
+        ],
+        [
+          1460,
+          142,
+          " visual?:GeneralVisualResults;failed:boolean;notice?:string;filters:VisualFilters;onFilters:(value:VisualFilters)=>void;\n"
+        ],
+        [
+          2102,
+          242,
+          " const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,crop=FULL_VISUAL_CROP,cropSearching,onCropChange,onCropCommit,onProduct,onShop,exactMatches}=props;\n"
+        ],
+        [
+          2763,
+          103,
+          " const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.57,height,insets.top));\n"
+        ],
+        [
+          3046,
+          553,
+          " const sheetGesture=useRef(PanResponder.create({onStartShouldSetPanResponder:()=>true,onMoveShouldSetPanResponder:()=>true,onPanResponderGrant:()=>{drag.current.start=drag.current.height;},onPanResponderMove:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset));},onPanResponderRelease:(_,g)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-g.dy,d.window,d.inset));}})).current;\n useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top)),[height,insets.top]);\n"
+        ],
+        [
+          4379,
+          410,
+          " const empty=(message:string,action?:()=>void,actionLabel='Retry')=><View style={s.empty}><Icon name=\"image-search-outline\" size={32} color={c.accent}/><Text style={{...label,textAlign:'center'}} accessibilityLiveRegion=\"polite\">{t(message)}</Text>{action?<Pressable accessibilityRole=\"button\" onPress={action} style={{padding:12}}><Text style={{color:c.accent,fontSize:14}}>{t(actionLabel)}</Text></Pressable>:null}</View>;\n"
+        ],
+        [
+          4893,
+          108,
+          " return <View style={{flex:1,backgroundColor:photo?'#151016':c.bg}} testID=\"home-visual-search\">\n"
+        ],
+        [
+          5264,
+          717,
+          "  <SafeAreaView edges={['bottom']} style={[{backgroundColor:c.bg,overflow:'hidden'},photo?{height:sheetHeight,borderTopLeftRadius:14,borderTopRightRadius:14}:{flex:1}]}>\n  {photo?<View testID=\"home-visual-sheet-drag\" accessible accessibilityRole=\"adjustable\" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={e=>setSheetHeight(current=>visualSheetHeight(current+(e.nativeEvent.actionName==='increment'?80:-80),height,insets.top))} style={{height:26,justifyContent:'center',alignItems:'center'}} {...sheetGesture.panHandlers}><View style={{width:36,height:4,borderRadius:2,backgroundColor:dark?MAIN_DARK.muted:'#BFB7BE'}}/></View>:null}\n"
+        ],
+        [
+          7280,
+          290,
+          "    {filters.query?iconButton('close','Clear filters',()=>change({...filters,query:''})):null}\n    <Pressable accessibilityRole=\"button\" accessibilityLabel={t('Filter visual matches')} onPress={Keyboard.dismiss} style={s.searchIcon}><Icon name=\"magnify\" color={c.accent} size={24}/></Pressable>\n"
+        ],
+        [
+          7581,
+          37,
+          "   {iconButton('close','Close',onClose)}\n"
+        ],
+        [
+          8763,
+          419,
+          "     {sorts.map(([id,name])=><Pressable key={id} accessibilityRole=\"button\" accessibilityState={{selected:filters.sort===id}} onPress={()=>change({...filters,sort:id})} style={{paddingVertical:9,paddingHorizontal:9,borderBottomWidth:filters.sort===id?2:0,borderColor:c.accent}}><Text style={{fontSize:12,color:filters.sort===id?c.accent:c.muted,fontWeight:filters.sort===id?'500':'400'}}>{t(name)}</Text></Pressable>)}\n"
+        ],
+        [
+          9863,
+          203,
+          "      <Icon name={filters.sort==='priceLow'?'arrow-up':filters.sort==='priceHigh'?'arrow-down':'swap-vertical'} color={filters.sort==='priceLow'||filters.sort==='priceHigh'?c.accent:c.muted} size={14}/>\n"
+        ],
+        [
+          10226,
+          109,
+          "    {failed?empty('Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined):null}\n"
+        ],
+        [
+          10843,
+          155,
+          "    {exactMatches?<><Text style={{fontSize:14,fontWeight:'500',color:c.ink,paddingVertical:10}}>{t('Exact listing matches')}</Text>{exactMatches}</>:null}\n"
+        ],
+        [
+          12652,
+          211,
+          "   {photo?.url?<Image source={{uri:photo.url}} resizeMode=\"cover\" style={StyleSheet.absoluteFill}/>:<Icon accessibilityLabel={marketSearchCopy(locale).imageUnavailable} name=\"image-outline\" color={c.muted} size={25}/>}\n"
+        ],
+        [
+          13236,
+          143,
+          "    <Text style={{fontFamily:F_INTER,color:c.accent,fontSize:16,fontWeight:'500'}}>{generalMoney(product.price_minor,product.currency)}</Text>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/VisualCropEditor.tsx": {
+      "before": "6c198573cb586ffa3ff9f2b610a8694edf2e67f4",
+      "after": "da762c0bb0f5ca7e95f979c6551b6539bfcc927d",
+      "reverseEdits": [
+        [
+          120,
+          101,
+          "import {changeVisualCrop,type CropHandle,type VisualCrop} from '../../../lib/visualCrop';\n"
+        ],
+        [
+          1745,
+          303,
+          "   onPanResponderRelease:(_,gesture)=>{const c=gestureStart.current;if(!c.w||!c.h||Math.abs(gesture.dx)+Math.abs(gesture.dy)<=1)return;const rect=changeVisualCrop(c.crop,handle,gesture.dx/c.w,gesture.dy/c.h);controls.current.onChange(rect);controls.current.onCommit(rect);},\n"
+        ],
+        [
+          3816,
+          149,
+          "    <Svg width={cw} height={ch} viewBox={'0 0 '+cw+' '+ch} fill=\"none\" stroke=\"#FFF\" strokeWidth={2.5} strokeLinecap=\"round\" strokeLinejoin=\"round\">\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
+      "before": "c44062df3f96f48374ca383f17a3c245b28bf994",
+      "after": "196ba037099de5f0aa9e1ea2cf945adb4e234d1b",
+      "reverseEdits": [
+        [
+          0,
+          106,
+          "import {FULL_VISUAL_CROP,visualSheetHeight,type VisualCrop} from '../../../../lib/visualCrop';\n"
+        ],
+        [
+          678,
+          118,
+          "import {MaterialCommunityIcons} from '@expo/vector-icons';\n"
+        ],
+        [
+          2408,
+          104,
+          "  const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.49,height,insets.top));\n"
+        ],
+        [
+          2897,
+          275,
+          "    onPanResponderMove:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset));},\n    onPanResponderRelease:(_,gesture)=>{const d=drag.current;setSheetHeight(visualSheetHeight(d.start-gesture.dy,d.window,d.inset));},\n"
+        ],
+        [
+          3187,
+          112,
+          "  useEffect(()=>setSheetHeight(current=>visualSheetHeight(current,height,insets.top)),[height,insets.top]);\n"
+        ],
+        [
+          3434,
+          633,
+          "  const commitCrop=(value:VisualCrop)=>{setCrop(value);setCommittedCrop(value);setTab('similar');setSort('match');setCategory(null);setCheaper(false);};\n  const choosePhoto=(index:number)=>{setCrop(FULL_VISUAL_CROP);setCommittedCrop(FULL_VISUAL_CROP);setSelectedPhoto(index);setCategory(null);setCheaper(false);};\n"
+        ],
+        [
+          4510,
+          142,
+          "  const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);\n"
+        ],
+        [
+          4743,
+          237,
+          "    setPending(true);setFailed(false);setLive([]);\n    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(()=>{if(current)setFailed(true);})\n"
+        ],
+        [
+          7122,
+          240,
+          "  return <View testID={gallery ? \"preview-gallery-similar-sheet\" : \"preview-screenshot-search-sheet\"} style={[s.backdrop,gallery&&catalogue&&{backgroundColor:'#151016'}]} accessibilityViewIsModal onAccessibilityEscape={onClose}>\n"
+        ],
+        [
+          8109,
+          467,
+          "      {gallery?<View testID=\"visual-sheet-drag-handle\" accessible accessibilityRole=\"adjustable\" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={event=>setSheetHeight(current=>visualSheetHeight(current+(event.nativeEvent.actionName==='increment'?80:-80),height,insets.top))} style={s.dragHandle} {...sheetGesture.panHandlers}><View style={s.handle}/></View>:<View style={s.handle}/>}\n"
+        ],
+        [
+          9591,
+          167,
+          "          accessibilityLabel=\"Show related products\" onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}\n"
+        ],
+        [
+          9792,
+          65,
+          "          <MaterialCommunityIcons name=\"magnify\" size={20} color={palette.ink}/>\n"
+        ],
+        [
+          10102,
+          60,
+          "          <MaterialCommunityIcons name=\"close\" size={24} color={palette.ink}/>\n"
+        ],
+        [
+          10492,
+          314,
+          "          {onShop?<Pressable accessibilityRole=\"button\" accessibilityLabel={product.sellerName} onPress={()=>onShop(product.sellerId)} style={s.galleryShop}><Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name=\"chevron-right\" size={14} color={palette.ink}/></Pressable>:null}\n"
+        ],
+        [
+          14865,
+          195,
+          "        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole=\"button\" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t('Photo search unavailable. Try again.')}</Text></Pressable>:null}\n"
+        ],
+        [
+          16624,
+          135,
+          "  gallerySheet: {backgroundColor: dark?MAIN_DARK.background:'#FFF', borderTopLeftRadius: 12, borderTopRightRadius: 12, paddingTop: 7},\n"
+        ],
+        [
+          17069,
+          223,
+          "  gallerySourceTitle: {fontSize: 14, lineHeight: 19, color: dark?MAIN_DARK.ink:'#362C37', fontWeight: '600'},\n  gallerySourcePrice: {fontSize: 17, lineHeight: 22, color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '600'},\n"
+        ],
+        [
+          18740,
+          63,
+          "  thumbFrameSelected: {borderColor: dark?MAIN_DARK.accent:'#BF008E'},\n"
+        ],
+        [
+          19022,
+          86,
+          "  searchText: {fontSize: 12, color: dark?MAIN_DARK.ink:'#5F3D5F', fontWeight: '600'},\n"
+        ],
+        [
+          19661,
+          78,
+          "  tabTextActive: {color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '600'},\n"
+        ],
+        [
+          20068,
+          117,
+          "  title: {fontSize: 13, lineHeight: 18, fontWeight: '500', color: dark?MAIN_DARK.ink:'#362C37', marginHorizontal: 7,\n"
+        ],
+        [
+          20319,
+          119,
+          "  price: {fontSize: 16, color: dark?MAIN_DARK.accent:'#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "a8bd14f7f71cb71d851d4e9edd76fdc653896721",
+      "after": "d3e09c7d76f43ec70bc7e4f44edf0911c8c94021",
+      "reverseEdits": [
+        [
+          40530,
+          247,
+          "    {entryActive||resultsActive||captureActive?<Modal visible animationType=\"slide\" onRequestClose={()=>{if(!captureActive&&resultsActive&&searchResultsBack.current?.())return;closeSearch();}}>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainMessagesScreen.tsx": {
+      "before": "d5e21e5d9974178fbd1d6e1e9760c9b761220f3c",
+      "after": "aa3fc53da2e649861b772b04df52bb0d920864c0",
+      "reverseEdits": [
+        [
+          1235,
+          126,
+          "import { loadMessageUnreadCounts, subscribeInboxCursorRefresh } from '../../services/inboxReadState';\n"
+        ],
+        [
+          50870,
+          154,
+          "  if(activeRef.current?.id===id&&activeRef.current.feature==='general'&&canReadGeneralThread.current&&AppState.currentState==='active'&&chatNearEnd.current){\n"
+        ],
+        [
+          51113,
+          1336,
+          "   if(viewer&&activeRef.current?.id===id&&canReadGeneralThread.current&&AppState.currentState==='active'&&rows.some(m=>m.sender_id!==viewer&&!m.read_at)){\n    const {error:readError}=await withShopRequestDeadline(signal=>supabase.rpc('mark_conversation_read',{p_conv:id}).abortSignal(signal));\n    if(!readError&&!threadOnly)void loadRef.current();\n"
+        ],
+        [
+          58814,
+          62,
+          "  if(c.feature==='group'){const {error:cursorError}=await supabase.from('message_participant_state').upsert({conversation_id:c.id,user_id:viewerId,last_read_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});if(cursorError)setError(cursorError.message);void load();return;}\n"
+        ],
+        [
+          59025,
+          68,
+          "   if(c.feature==='goodies'||c.feature==='general'){\n"
+        ],
+        [
+          59409,
+          37,
+          ""
+        ],
+        [
+          77522,
+          77,
+          "    if(conversation.feature==='group')await supabase.from('message_participant_state').upsert({conversation_id:conversation.id,user_id:auth.user.id,last_read_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});\n"
+        ],
+        [
+          79152,
+          1324,
+          " useEffect(()=>{let alive=true;let uid='';let timer:ReturnType<typeof setTimeout>|undefined;let channel:ReturnType<typeof supabase.channel>|undefined;const schedule=()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>{if(!threadOnly)void loadRef.current();const c=activeRef.current;if(c){void refreshMessages(c.id);if(c.feature==='group'&&uid)void supabase.from('message_participant_state').upsert({conversation_id:c.id,user_id:uid,last_read_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});}},400);};void (async()=>{if(initialGeneralThread){uid=initialGeneralThread.conversation.customer_id;}else{await loadRef.current();if(connectionProfileId&&!activeConversation?.id)return;const {data:{session}}=await supabase.auth.getSession();uid=session?.user?.id||'';}if(!alive||!uid||generalInquiry?.active===false||inquiryDestination)return;const scope=threadOnly&&initialConversationId;channel=supabase.channel('customer-messages-'+uid+'-'+instanceId).on('postgres_changes',{event:'*',schema:'public',table:'messages',...(scope?{filter:'conversation_id=eq.'+scope}:{})},schedule).on('postgres_changes',{event:'*',schema:'public',table:'conversations',...(scope?{filter:'id=eq.'+scope}:{})},schedule).subscribe();})();return()=>{alive=false;if(timer)clearTimeout(timer);if(channel)void supabase.removeChannel(channel)};},[connectionProfileId,connectionProfileId?activeConversation?.id:undefined,generalInquiry?.active,instanceId,inquiryDestination,initialGeneralThread,threadOnly,initialConversationId]);\n"
+        ],
+        [
+          115993,
+          568,
+          " <ScrollView ref={chatScroll} style={{flex:1}} keyboardShouldPersistTaps=\"handled\" contentContainerStyle={s.chatTimeline} onContentSizeChange={()=>{if(chatNearEnd.current)chatScroll.current?.scrollToEnd({animated:false});}} onScroll={e=>{const {contentOffset,layoutMeasurement,contentSize}=e.nativeEvent;chatNearEnd.current=contentOffset.y+layoutMeasurement.height>=contentSize.height-80;setChatAtEnd(chatNearEnd.current);}} scrollEventThrottle={32}>\n"
+        ]
+      ]
+    },
+    "src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx": {
+      "before": "f8e0b0d2a9983c21e47c3fba5c5f9581b5712a23",
+      "after": "66544323ca3bfcf32bb5794e49e417502b7197b8",
+      "reverseEdits": [
+        [
+          6786,
+          955,
+          "  useEffect(() => { rpc('mark_conversation_read', { p_conv: id }).then(app.bump).catch(() => undefined); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps\n  const lastUnread=ms.d?.filter(m=>m.sender_id!==app.userId&&!m.read_at).map(m=>m.id).join(',')||'';\n  useEffect(()=>{if(!lastUnread||conv.d?.feature!=='general'||conv.d?.business_id!==app.biz.id)return;void rpc('mark_conversation_read',{p_conv:id}).then(app.bump).catch(()=>{});},[id,lastUnread,conv.d?.feature,conv.d?.business_id,app.biz.id,app.bump]);\n"
+        ]
+      ]
+    },
+    "src/services/inboxReadState.ts": {
+      "before": "36227c8b0faae1b6ad7d80ee6e30d06ec1aa1ada",
+      "after": "56a1a37270b45ed3b5d3edb90f16a106db42e22c",
+      "reverseEdits": [
+        [
+          3204,
+          337,
+          ""
+        ]
+      ]
+    },
+    "src/shared/inbox/useUnreadSummary.ts": {
+      "before": "e87d7d8ef4ab89061f538ed3f7bda64e705e9ced",
+      "after": "ad58e5537026caa7c0855a10a6ccc4c8923a9e96",
+      "reverseEdits": [
+        [
+          1440,
+          205,
+          "    collectPages<{id:string;feature:string|null;unread_customer:number;business_id:string|null;customer_id:string|null}>(async after=>{\n      let query=supabase.from('conversations').select('id,feature,unread_customer,business_id,customer_id')\n"
+        ],
+        [
+          1798,
+          42,
+          "  const personal = conversations.some(conversation=>!conversation.business_id)\n"
+        ],
+        [
+          1985,
+          132,
+          "  // Business conversations have a server-maintained per-customer counter.\n  // The scoped RPC applies the viewer's personal or group read state.\n"
+        ],
+        [
+          2240,
+          50,
+          "    const count=conversation.business_id ? Number(conversation.unread_customer) : personal.get(conversation.id)??0;\n"
+        ]
+      ]
+    }
+  }
+}

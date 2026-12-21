@@ -123,6 +123,12 @@ export const changeGeneralPreference=(marketId:string,kind:'save'|'follow'|'coll
 export const readGeneralFriendWishlist=(marketId:string,friendId:string)=>readCall<string[]>('wantiss_general_friend_wishlist',{p_market_id:marketId,p_friend_id:friendId});
 
 export type GeneralVisualResults={products:GeneralProduct[];indexPending:boolean};
+export const VISUAL_SEARCH_RETRY='Photo search unavailable. Try again.';
+export const VISUAL_SEARCH_RATE_LIMIT='Too many photo searches. Try again later.';
+export function visualSearchErrorMessage(error:unknown):string{
+ const context=(error as {context?:{status?:number}}|null)?.context;
+ return context?.status===429?VISUAL_SEARCH_RATE_LIMIT:VISUAL_SEARCH_RETRY;
+}
 async function findGeneralVisual(marketId:string,input:{product_id:string;media_id?:string}|{image_base64:string}):Promise<GeneralVisualResults>{
  const {data,error}=await supabase.functions.invoke('wantiss-general-visual-search',{body:{market_id:marketId,...input},timeout:15000});
  if(error||!Array.isArray(data?.product_ids))throw error??Error('GENERAL_VISUAL_UNAVAILABLE');

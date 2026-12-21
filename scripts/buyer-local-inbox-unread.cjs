@@ -34,7 +34,7 @@ module.exports = async ({ actors, pg, scenario, withPage, evidence }) => {
       select gen_random_uuid(),'${newerGroup}','${owner.id}','Synthetic later message '||n,
         '2026-03-01'::timestamptz + n*interval '1 second' from generate_series(1,1001) n;
   `);
-  pg(readFileSync(join(__dirname, '../supabase/migrations/20261217143801_wp05_inbox_unread_owner.sql'), 'utf8'));
+  pg(readFileSync(join(__dirname, '../supabase/migrations/20261221135225_wp05_inbox_unread_owner.sql'), 'utf8'));
   pg("notify pgrst,'reload schema';");
   const rest = actor => actor.sdk.rpc('wantiss_unread_message_counts', { p_expected_owner: actor.id });
   for (let attempt = 0; attempt < 40; attempt++) {

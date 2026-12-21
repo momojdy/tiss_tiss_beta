@@ -76,9 +76,17 @@ export function ConversationPage() {
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [id, app.bump]);
-  useEffect(() => { rpc('mark_conversation_read', { p_conv: id }).then(app.bump).catch(() => undefined); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const lastUnread=ms.d?.filter(m=>m.sender_id!==app.userId&&!m.read_at).map(m=>m.id).join(',')||'';
-  useEffect(()=>{if(!lastUnread||conv.d?.feature!=='general'||conv.d?.business_id!==app.biz.id)return;void rpc('mark_conversation_read',{p_conv:id}).then(app.bump).catch(()=>{});},[id,lastUnread,conv.d?.feature,conv.d?.business_id,app.biz.id,app.bump]);
+  const [foreground,setForeground]=useState(AppState.currentState==='active'||AppState.currentState===null);
+  useEffect(()=>{const listener=AppState.addEventListener('change',state=>setForeground(state==='active'));return()=>listener.remove();},[]);
+  const lastUnread=ms.d?.filter(m=>m.conversation_id===id&&m.sender_id===conv.d?.customer_id&&!m.read_at).map(m=>m.id).join(',')||'';
+  const lastReadAttempt=useRef('');
+  useEffect(()=>{
+    if(!foreground||ms.l||ms.e||!ms.d||conv.d?.id!==id||conv.d?.business_id!==app.biz.id||(!lastUnread&&!conv.d?.unread_business))return;
+    const key=id+':'+lastUnread+':'+conv.d.unread_business;
+    if(lastReadAttempt.current===key)return;
+    lastReadAttempt.current=key;
+    void rpc('mark_conversation_read',{p_conv:id}).then(()=>{app.bump();}).catch(()=>{lastReadAttempt.current='';});
+  },[id,lastUnread,conv.d?.id,conv.d?.unread_business,conv.d?.business_id,app.biz.id,app.bump,foreground,ms.l,ms.e,ms.d]);
   const send = async (stickerKey?:string):Promise<boolean> => {
     const body = stickerKey?encodeStickerMessage(stickerKey):text.trim(); if (!body || sending || sendingRef.current || !c || c.status==='closed' || c.business_id!==app.biz.id) return false;
     if(!stickerKey&&(body.startsWith(STICKER_BODY_PREFIX)||body.startsWith(GENERAL_INQUIRY_PREFIX))){app.toast('Use the sticker picker to send Wantiss stickers.');return false;}

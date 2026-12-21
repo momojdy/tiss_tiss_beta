@@ -30,7 +30,7 @@ test('sales and price use actual returned fields with stable relevance and no cu
  assert.deepEqual(ids(filterVisualProducts(products,{...DEFAULT_VISUAL_FILTERS,sort:'priceHigh'})),['a','b','d','c']);
 });
 test('new tags and photo search controls have five locale entries, including count substitution',()=>{
- const labels=['JUST IN','NEW','SHOWCASE','SHOP','New arrivals','New arrivals calendar','{count} new','{count} products','Live','Followed shops','Saved finds','Rewards','Unavailable','Save {amount}','Current seller','Price drops','Back in stock','New promotions','Search with a photo','Photo search results','Change photo','Take a photo','Choose from photos','Filter visual matches','Best match','Most sold','Price: low to high','Price: high to low','No matches for these filters','Searching your photo…','Photo search unavailable. Try again.'];
+ const labels=['JUST IN','NEW','SHOWCASE','SHOP','New arrivals','New arrivals calendar','{count} new','{count} products','Live','Followed shops','Saved finds','Rewards','Unavailable','Save {amount}','Current seller','Price drops','Back in stock','New promotions','Search with a photo','Photo search results','Change photo','Take a photo','Choose from photos','Filter visual matches','Best match','Most sold','Price: low to high','Price: high to low','No matches for these filters','Searching your photo…','Photo search unavailable. Try again.','Too many photo searches. Try again later.'];
  for(const key of labels)for(const locale of ['en','fr','ht','es','zh-Hans']){
   const text=generalShoppingText(key,locale,{count:12,amount:'USD 3.00'});
   assert.ok(text.trim(),key+' '+locale);
@@ -66,12 +66,12 @@ test('Goodies retains Lokalité for the legacy Localities display while keeping 
 
 test('scanning has no titled header and the results have one compact thumbnail/search/close row',()=>{
  const ui=fs.readFileSync('src/screens/Main/home/HomeVisualSearchView.tsx','utf8');
- assert.match(ui,/if\(photo&&busy\)return <PhotoScan/);
+ assert.match(ui,/if\(photo&&busy&&!cropSearching\)return <PhotoScan/);
  assert.match(ui,/testID="visual-results-search-row"/);
  assert.match(ui,/testID="visual-photo-scanning"/);
  assert.doesNotMatch(ui,/s\.acquire|Photo search results|Choose an image of the item you want to find/);
  assert.match(ui,/onPress=\{onTake\}/);
- assert.match(ui,/iconButton\('close','Close',onClose\)/);
+ assert.match(ui,/iconButton\('x','Close',onClose\)/);
  assert.match(ui,/Animated\.loop/);
  assert.match(ui,/visual-product-photo[^\n]*?aspectRatio:1/);
  assert.match(ui,/resizeMode="cover" style=\{StyleSheet.absoluteFill\}/);

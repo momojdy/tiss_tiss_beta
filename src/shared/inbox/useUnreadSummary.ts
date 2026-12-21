@@ -25,23 +25,23 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
       if(after)query=query.gt('id',after);
       return await query;
     }),
-    collectPages<{id:string;feature:string|null;unread_customer:number;business_id:string|null;customer_id:string|null}>(async after=>{
-      let query=supabase.from('conversations').select('id,feature,unread_customer,business_id,customer_id')
+    collectPages<{id:string;feature:string|null;business_id:string|null;customer_id:string|null}>(async after=>{
+      let query=supabase.from('conversations').select('id,feature,business_id,customer_id')
         .contains('participant_ids',[userId]).order('id').limit(250);
       if(after)query=query.gt('id',after);
       return await query;
     }),
   ]);
-  const personal = conversations.some(conversation=>!conversation.business_id)
+  const personal = conversations.length>0
     ? await loadMessageUnreadCounts(userId)
     : new Map<string,number>();
   let messages=0;
   const messageOrigins:(Feature | undefined)[]=[];
-  // Business conversations have a server-maintained per-customer counter.
-  // The scoped RPC applies the viewer's personal or group read state.
+  // Use the same scoped server receipt count as the main inbox and dock.
+  // Business counters may lag the message receipt state.
   for(const conversation of conversations){
     if(conversation.business_id && conversation.customer_id!==userId)continue;
-    const count=conversation.business_id ? Number(conversation.unread_customer) : personal.get(conversation.id)??0;
+    const count=personal.get(conversation.id)??0;
     if(!Number.isSafeInteger(count)||count<0)throw new Error('Invalid unread counter');
     messages+=count;
     if(count>0)messageOrigins.push(featureOrigin(conversation.feature));
