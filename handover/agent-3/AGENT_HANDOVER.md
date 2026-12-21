@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Glowz profile switch reservation
+
+Agent 3 reserves `src/components/glowz/GlowzToggleRow.tsx` for browser checked and disabled semantics. The normal Buyer fixture confirmed that the existing glowz theme persisted independently, while Chromium omitted its checked state and exposed the locked Booking and payment preference as enabled. Agent 1’s App and storage reservation is separate. Agent 2 retains integration.
+
 ## December 21 visual integration checkpoint
 
 Consumer source `69f6dca7619da29ec8eced244a0f33c7f905564e`, Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. Patches 0032–0039 applied together and passed the current mounted Buyer workflow with Expo 58.1.4. Arts & Lits already had the native spill accessibility exclusion. Patch 0037 remains applicable for browser focus, verified during the active transition. Frenzies Home, lobby and Practice still need 0039. Agent 2 should record retrieval and the verified source integration revision.
