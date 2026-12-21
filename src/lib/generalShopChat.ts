@@ -1,7 +1,7 @@
 // Shop presence is business workspace activity, not merchants' personal presence.
 export type GeneralShopThreadSnapshot={
  conversation:{id:string;title:string|null;participant_ids:string[];updated_at:string;feature:'general';ref_id:string|null;business_id:string;customer_id:string;unread_customer:number};
- messages:{id:string;conversation_id:string;sender_id:string;body:string;created_at:string;read_at:string|null}[];
+ messages:{id:string;conversation_id:string;sender_id:string;body:string;created_at:string;read_at:string|null;reply_to_id?:string|null;recalled_at?:string|null}[];
  preferences:{pinned:boolean;muted:boolean;cleared_at:string|null;blocked_peer_id:string|null}|null;
  shop_last_active_at:string|null;
  server_now:string;

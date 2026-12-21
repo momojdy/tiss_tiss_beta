@@ -29,6 +29,11 @@ import {WantissStickerPicker,StickerMessage,stickerMessagePreview} from '../../s
 import {decodeStickerMessage,encodeStickerMessage,STICKER_BODY_PREFIX} from '../../shared/messaging/stickerCatalogue';
 import {ComposerIcon} from '../Main/home/discovery/PreviewChatComposerExtras';
 import {Keyboard} from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import {conversationText} from '../../lib/conversationText';
+import {canRecallMessage,canCopyMessage,quotedMessage,messageQuoteText,SERVICE_SATISFACTION,type MessageInteractionRow} from '../../shared/messaging/messageInteractions';
+import {MessageActionMenu,QuotePreview,RecalledMessage} from '../../shared/messaging/ConversationMessageActions';
+import {useShopConversationRating} from '../../shared/messaging/useShopConversationRating';
 
 import { FX, FM, useTheme, useS, errText, rpc, useQ, useApp, useArg, Icon, Btn, Chips, Empty, Skel, ErrBox, Loading, Avatar, FIcon, Row, Divided, Pg, q } from "./BusinessSpaceShared";
 
@@ -65,12 +70,36 @@ export function MessagesPage() {
 export function ConversationPage() {
   const app = useApp(), s = useS(), t = useTheme(), { id } = useArg() as { id: string };
   const [text, setText] = useState(''), [sending, setSending] = useState(false), ref = useRef<ScrollView>(null);
+  const {locale}=useWantissLanguage();
+  const msg=(source:string)=>conversationText(locale,source);
   const [stickersOpen,setStickersOpen]=useState(false);
+  const [menu,setMenu]=useState<MessageInteractionRow|null>(null);
+  const [reply,setReply]=useState<{conversationId:string;id:string}|null>(null);
+  const recallLock=useRef(false);
+  const threadRef=useRef(id);threadRef.current=id;
+  const tone={ink:t.ink,muted:t.mute,surface:t.chip,accent:t.blue};
   const [inquiryPanel,setInquiryPanel]=useState<GeneralChatOverlayDestination>();
   const sendingRef=useRef(false),input=useRef<TextInput>(null);
-  useEffect(()=>{setStickersOpen(false);setText('');setInquiryPanel(undefined);},[id,app.userId]);
+  useEffect(()=>{setStickersOpen(false);setText('');setInquiryPanel(undefined);setMenu(null);setReply(null);},[id,app.userId]);
   const conv = useQ(() => q<any>(supabase.from('conversations').select('*').eq('id', id).single()), [id,app.tick]);
-  const ms = useQ(() => q<any[]>(supabase.from('messages').select('*').eq('conversation_id', id).order('created_at')), [id, app.tick]);
+  const ms = useQ(() => q<MessageInteractionRow[]>(supabase.rpc('wantiss_secure_messages_v2',{p_conversation_id:id})), [id, app.tick]);
+  const rows=(ms.d??[]).filter(m=>m.conversation_id===id);
+  const original=reply?.conversationId===id?quotedMessage(rows,id,reply.id):undefined;
+  const selected=menu?quotedMessage(rows,id,menu.id):undefined;
+  const shopRating=useShopConversationRating(conv.d?.id===id&&conv.d?.business_id===app.biz.id&&['general','goodies'].includes(conv.d.feature)?id:undefined,app.userId,app.tick);
+  const nameFor=(message:MessageInteractionRow)=>message.sender_id===app.userId?msg('You'):message.sender_id===conv.d?.customer_id?conv.d?.customer_name??msg('Customer'):msg('Shop team');
+  const jumpTo=(messageId:string)=>{Keyboard.dismiss();requestAnimationFrame(()=>ref.current?.scrollTo({y:Math.max(0,(offsets.current[messageId]??0)-8),animated:true}));};
+  const offsets=useRef<Record<string,number>>({});
+  const recall=(message:MessageInteractionRow)=>{
+   if(!canRecallMessage(message,app.userId)||message.conversation_id!==id||recallLock.current)return;
+   Alert.alert(msg('Recall message?'),msg('This removes the text from both sides of the conversation.'),[
+    {text:msg('Cancel'),style:'cancel'},
+    {text:msg('Recall'),style:'destructive',onPress:()=>{if(recallLock.current||threadRef.current!==id)return;recallLock.current=true;void (async()=>{
+     try{await q(supabase.rpc('wantiss_recall_message',{p_conversation_id:id,p_message_id:message.id}));setReply(prev=>prev?.id===message.id?null:prev);ms.reload();conv.reload();app.bump();}
+     catch(e){app.toast(errText(e));}finally{recallLock.current=false;}
+    })();}}
+   ]);
+  };
   useEffect(() => {
     const channel = supabase.channel('business-goodies-thread-' + id)
       .on('postgres_changes', {event: '*', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + id}, () => app.bump())
@@ -93,12 +122,16 @@ export function ConversationPage() {
     if(!stickerKey&&(body.startsWith(STICKER_BODY_PREFIX)||body.startsWith(GENERAL_INQUIRY_PREFIX))){app.toast('Use the sticker picker to send Wantiss stickers.');return false;}
     sendingRef.current=true;setSending(true);
     try {
-      if (c?.feature === 'goodies') {
+      const target=reply?.conversationId===id?reply.id:undefined;
+      if(target){
+        await q(supabase.rpc('wantiss_send_quoted_message',{p_conversation_id:id,p_body:body,p_reply_to_id:target}));
+        setReply(prev=>prev?.conversationId===id&&prev.id===target?null:prev);
+      }else if (c?.feature === 'goodies') {
         await q(supabase.rpc('goodies_vendor_reply', { p_conversation_id: id, p_body: body }));
       } else {
         await q(supabase.from('messages').insert({ conversation_id: id, sender_id: app.userId, body }));
       }
-      if(!stickerKey)setText(''); ms.reload(); conv.reload(); app.bump();return true;
+      if(!stickerKey&&threadRef.current===id)setText(''); ms.reload(); conv.reload(); app.bump();return true;
     } catch (e) { app.toast(errText(e));return false; } finally { sendingRef.current=false;setSending(false); }
   };
   const c = conv.d;
@@ -107,9 +140,26 @@ export function ConversationPage() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {conv.e?<ErrBox e={conv.e} retry={conv.reload}/>:null}
         {c ? <Pressable onPress={() => c.feature && app.go('feature', { k: c.feature, focus: c.ref_id })} style={[s.card, { padding: 12, marginBottom: 10 }]}><Text style={s.mut}>About</Text><Text style={s.rt}>{c.ref_label ?? 'Conversation'}{c.feature ? ` · ${FX.FM[c.feature]?.name} ›` : ''}</Text></Pressable> : null}
-        <ScrollView ref={ref} style={{ flex: 1 }} onContentSizeChange={() => ref.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-          {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : (ms.d ?? []).length ? (ms.d ?? []).map(m => { const mine = m.sender_id === app.userId; const inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null; if(inquiry)return <View key={m.id} style={{maxWidth:'100%',alignSelf:mine?'flex-end':'flex-start'}}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></View>; return <View key={m.id} style={{ maxWidth: '78%', alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: decodeStickerMessage(m.body)?'transparent':mine ? t.blue : t.chip, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 }}>{decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{ color: mine ? '#fff' : t.ink, fontSize: 13 }}>{m.body}</Text>}</View>; }) : <Empty icon="message-text-outline" title="No messages yet" />}
+        {shopRating.ready&&shopRating.score!==null?<Text style={{color:t.mute,fontSize:12,fontWeight:'400',paddingVertical:5}}>{msg('Service rating')} · {msg(SERVICE_SATISFACTION[shopRating.score-1])}</Text>:null}
+        <ScrollView ref={ref} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} onContentSizeChange={() => ref.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
+          {ms.e ? <ErrBox e={ms.e} retry={ms.reload} /> : ms.l && !ms.d ? <Loading n={3} h={44} /> : rows.length ? rows.map(m => {
+            const mine=m.sender_id===app.userId, inquiry=c?.feature==='general'?decodeGeneralInquiry(m.body):null, quoted=quotedMessage(rows,id,m.reply_to_id);
+            if(m.recalled_at)return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}}><RecalledMessage mine={mine} tone={tone} translate={msg}/></View>;
+            return <View key={m.id} onLayout={e=>{offsets.current[m.id]=e.nativeEvent.layout.y;}} style={{maxWidth:inquiry?'100%':'78%',alignSelf:mine?'flex-end':'flex-start',gap:4}}>
+              {inquiry?<Pressable onLongPress={()=>setMenu(m)} delayLongPress={350}><GeneralInquiryCard inquiry={inquiry} dark={app.dark} merchant onService={item=>{Keyboard.dismiss();setStickersOpen(false);setInquiryPanel({kind:'service',marketId:item.market_id,productId:item.product_id,title:item.title});}}/></Pressable>:
+               <Pressable accessibilityRole="button" accessibilityHint={msg('Hold for message actions')} onLongPress={()=>setMenu(m)} delayLongPress={350} accessibilityActions={[{name:'longpress',label:msg('Message actions')}]} onAccessibilityAction={event=>{if(event.nativeEvent.actionName==='longpress')setMenu(m);}} style={{backgroundColor:decodeStickerMessage(m.body)?'transparent':mine?t.blue:t.chip,borderRadius:14,paddingHorizontal:13,paddingVertical:10}}>
+                {decodeStickerMessage(m.body)?<StickerMessage body={m.body}/>:<Text style={{color:mine?'#fff':t.ink,fontSize:13,fontWeight:'400'}}>{m.body}</Text>}
+               </Pressable>}
+              {m.reply_to_id?<View style={{minWidth:150}}><QuotePreview tone={tone} translate={msg} name={quoted?nameFor(quoted):undefined} body={messageQuoteText(quoted,msg)} onJump={quoted?()=>jumpTo(quoted.id):undefined}/></View>:null}
+              {mine&&['general','goodies'].includes(c?.feature)?<Text style={{color:m.read_at?t.mute:t.blue,fontSize:10,fontWeight:'400',textAlign:'right'}}>{msg(m.read_at?'Read':'Unread')}</Text>:null}
+            </View>;
+          }) : <Empty icon="message-text-outline" title="No messages yet" />}
         </ScrollView>
+        {reply?.conversationId===id?<QuotePreview tone={tone} translate={msg} name={original?nameFor(original):undefined} body={messageQuoteText(original,msg)} onDismiss={()=>setReply(null)}/>:null}
+        {selected&&!selected.recalled_at?<MessageActionMenu tone={tone} translate={msg} onClose={()=>setMenu(null)}
+         onReply={()=>{setReply({conversationId:id,id:selected.id});setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}}
+         onCopy={canCopyMessage(selected)?()=>{void Clipboard.setStringAsync(selected.body).catch(()=>app.toast(msg('Could not copy message')));}:undefined}
+         onRecall={canRecallMessage(selected,app.userId)?()=>recall(selected):undefined}/>:null}
         <View style={[s.row, { paddingTop: 8 }]}><TextInput ref={input} onFocus={()=>setStickersOpen(false)} style={[s.fld, { flex: 1 }]} value={text} onChangeText={setText} maxLength={c?.feature === 'goodies' ? 2000 : undefined} placeholder="Write a reply" placeholderTextColor={t.mute} onSubmitEditing={()=>void send()} returnKeyType="send" /><Pressable accessibilityRole="button" accessibilityLabel={stickersOpen?"Phone keyboard":"Wantiss stickers"} onPress={()=>{if(stickersOpen){setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}else{Keyboard.dismiss();setStickersOpen(true);}}} style={{padding:10}}><ComposerIcon name={stickersOpen?"keyboard":"smile"} color={t.ink}/></Pressable><Btn label="Send" small busy={sending} disabled={!text.trim() || !c || c.status==='closed'} onPress={()=>void send()} style={{ minHeight: 46 }} /></View>
         {stickersOpen?<WantissStickerPicker key={id+':'+app.userId} owner={app.userId} disabled={sending||!c||c.status==='closed'} onSend={send} onKeyboard={()=>{setStickersOpen(false);requestAnimationFrame(()=>input.current?.focus());}} ink={t.ink} surface={t.chip} muted={t.mute}/>:null}
         {inquiryPanel?<GeneralChatProductOverlay destination={inquiryPanel} dark={app.dark} onClose={()=>setInquiryPanel(undefined)}/>:null}

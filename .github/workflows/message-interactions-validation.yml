@@ -1,0 +1,26 @@
+name: Message interaction validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/shared/messaging/**'
+      - 'src/screens/Main/mainMessagesScreen.tsx'
+      - 'src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx'
+      - 'src/lib/conversationText.ts'
+      - 'tests/message-interactions*'
+      - 'supabase/migrations/*message_quotes_recall_service_satisfaction.sql'
+      - '.github/workflows/message-interactions-validation.yml'
+  workflow_dispatch:
+jobs:
+  interactions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: node --test tests/message-interactions.test.cjs tests/general-chat-actions.test.cjs tests/general-shop-thread-presence.test.cjs tests/inbox-read-refresh.test.cjs

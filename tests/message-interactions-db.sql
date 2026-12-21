@@ -1,0 +1,81 @@
+-- Rollback-only integration test. Reuses authorized account identities, not real threads.
+-- No message, notification, rating or conversation is retained.
+begin;
+do $$
+declare buyer uuid; merchant uuid; outsider uuid; shop uuid; thread uuid:=gen_random_uuid(); other_thread uuid:=gen_random_uuid(); food_thread uuid:=gen_random_uuid();
+ original uuid; reply uuid; response uuid; other_message uuid; food_message uuid; food_reply uuid;
+ unread_before integer; unread_after integer; caught boolean; receipt timestamptz;
+begin
+ select c.customer_id,c.business_id into buyer,shop from public.conversations c where c.feature='general' and c.business_id is not null and c.customer_id is not null limit 1;
+ select bm.user_id into merchant from public.business_members bm where bm.business_id=shop and bm.user_id<>buyer limit 1;
+ select id into outsider from auth.users where id<>buyer and id<>merchant and not exists(select 1 from public.business_members where business_id=shop and user_id=auth.users.id) limit 1;
+ if buyer is null or merchant is null or outsider is null then raise exception 'Test requires an existing marketplace buyer, seller and unrelated account'; end if;
+ insert into public.conversations(id,participant_ids,title,feature,business_id,customer_id,status)
+ values(thread,array[buyer],'Rollback test','general',shop,buyer,'active'),
+ (other_thread,array[buyer],'Rollback test other','general',shop,buyer,'active'),
+ (food_thread,array[buyer],'Rollback test Goodies','goodies',shop,buyer,'active');
+ perform set_config('request.jwt.claim.sub',buyer::text,true);
+ execute 'set local role authenticated';
+ insert into public.messages(conversation_id,sender_id,body) values(thread,buyer,'Quote integration test original') returning id into original;
+ insert into public.messages(conversation_id,sender_id,body) values(other_thread,buyer,'Other thread') returning id into other_message;
+ caught:=false;
+ begin perform public.wantiss_send_quoted_message(thread,'Invalid cross-thread quote',other_message); exception when invalid_parameter_value then caught:=true; end;
+ if not caught then raise exception 'Cross-thread quote accepted'; end if;
+ caught:=false;
+ begin perform public.wantiss_rate_shop_conversation(thread,5); exception when insufficient_privilege then caught:=true; end;
+ if not caught then raise exception 'Rating before vendor reply accepted'; end if;
+ food_message:=public.goodies_send_store_message(food_thread,'Goodies original');
+ execute 'reset role';
+ perform set_config('request.jwt.claim.sub',merchant::text,true);
+ execute 'set local role authenticated';
+ response:=public.wantiss_send_quoted_message(thread,'Vendor reply',original);
+ food_reply:=public.wantiss_send_quoted_message(food_thread,'Goodies vendor reply',food_message);
+ if not exists(select 1 from public.wantiss_secure_messages_v2(thread) m where m.id=response and m.reply_to_id=original) then raise exception 'Vendor quote not persisted'; end if;
+ caught:=false;
+ begin perform public.wantiss_recall_message(thread,original); exception when insufficient_privilege then caught:=true; end;
+ if not caught then raise exception 'Vendor recalled customer text'; end if;
+ caught:=false;
+ begin perform public.wantiss_rate_shop_conversation(thread,5); exception when insufficient_privilege then caught:=true; end;
+ if not caught then raise exception 'Vendor rated own service'; end if;
+ perform public.mark_conversation_read(thread);
+ execute 'reset role';
+ perform set_config('request.jwt.claim.sub',buyer::text,true);
+ execute 'set local role authenticated';
+ if not exists(select 1 from public.wantiss_secure_messages_v2(thread) m where m.id=original and m.read_at is not null) then raise exception 'Vendor mark read not reflected in customer read receipt'; end if;
+ execute 'reset role';
+ update public.messages set created_at=now()-interval '1 second' where conversation_id=thread;
+ execute 'set local role authenticated';
+ reply:=public.wantiss_send_quoted_message(thread,'Customer quoted reply',response);
+ if public.wantiss_rate_shop_conversation(thread,4)<>4 or public.wantiss_rate_shop_conversation(thread,5)<>5 then raise exception 'Rating save failed'; end if;
+ if (select count(*) from public.shop_conversation_ratings where conversation_id=thread)<>1 then raise exception 'Rating duplicated'; end if;
+ caught:=false;
+ begin perform public.wantiss_rate_shop_conversation(thread,6); exception when invalid_parameter_value then caught:=true; end;
+ if not caught then raise exception 'Out-of-range rating accepted'; end if;
+ execute 'reset role';
+ select unread_business into unread_before from public.conversations where id=thread;
+ execute 'set local role authenticated';
+ receipt:=public.wantiss_recall_message(thread,reply);
+ if public.wantiss_recall_message(thread,reply) is distinct from receipt then raise exception 'Recall not idempotent'; end if;
+ if not exists(select 1 from public.wantiss_secure_messages_v2(thread) m where m.id=reply and m.body='Message recalled' and m.recalled_at=receipt and m.reply_to_id is null) then raise exception 'Recall redaction missing'; end if;
+ execute 'reset role';
+ select unread_business into unread_after from public.conversations where id=thread;
+ if unread_before<>unread_after then raise exception 'Recall modified unread counters'; end if;
+ if (select last_body from public.conversations where id=thread)<>'Message recalled' then raise exception 'Last-message preview stale'; end if;
+ perform set_config('request.jwt.claim.sub',merchant::text,true);
+ execute 'set local role authenticated';
+ if (select score from public.shop_conversation_ratings where conversation_id=thread)<>5 then raise exception 'Vendor could not read customer rating'; end if;
+ if not exists(select 1 from public.wantiss_secure_messages_v2(thread) m where m.id=reply and m.body='Message recalled') then raise exception 'Vendor sees old text'; end if;
+ perform public.wantiss_recall_message(food_thread,food_reply);
+ execute 'reset role';
+ if not exists(select 1 from public.notifications where metadata->>'message_id'=food_reply::text and body='Message recalled') then raise exception 'Goodies notification preview not redacted'; end if;
+ perform set_config('request.jwt.claim.sub',outsider::text,true);
+ execute 'set local role authenticated';
+ if exists(select 1 from public.wantiss_secure_messages_v2(thread)) or exists(select 1 from public.shop_conversation_ratings where conversation_id=thread) then raise exception 'Cross-account data exposure'; end if;
+ caught:=false;
+ begin perform public.wantiss_recall_message(thread,reply); exception when insufficient_privilege then caught:=true; end;
+ if not caught then raise exception 'Outsider recall accepted'; end if;
+ execute 'reset role';
+ if has_function_privilege('anon','public.wantiss_recall_message(uuid,uuid)','execute') or has_function_privilege('anon','public.wantiss_rate_shop_conversation(uuid,integer)','execute') then raise exception 'Anonymous write RPC access'; end if;
+end $$;
+select 'quote scope, customer/vendor receipts and recalls, notification redaction, rating upsert and access isolation passed' as result;
+rollback;

@@ -53,7 +53,7 @@ test('direct shop chat uses one snapshot request; no inbox cascade; foreground a
  assert.match(chat,/if\(initialGeneralThread\)return Promise.resolve\(\)/);
  assert.match(chat,/filter:'conversation_id=eq.'\+scope/);
  assert.match(chat,/if\(!currentUserId\|\|connectionProfileId\|\|threadOnly\)return/);
- assert.match(chat,/label=\{shopStatus.label\}/);
+ assert.match(chat,/label=\{presenceText\(locale,shopStatus.online,shopPresence\?\.lastActive,Date.now\(\)\+shopPresenceClock.current\)\}/);
  assert.doesNotMatch(chat,/Availability not available/);
  assert.match(merchant,/generalShopHeartbeat\(biz.id,controller.signal\)/);
  assert.match(merchant,/AppState.currentState!==\x27active\x27/);
