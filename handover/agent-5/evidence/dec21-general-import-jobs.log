@@ -1,0 +1,33 @@
+Agent 5 General import job confirmation and monitoring
+Consumer 69f6dca7619da29ec8eced244a0f33c7f905564e
+Admin 94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2
+Replay: dec21/GENERAL-MERCHANT-OPERATIONS.md
+
+Scoped component, canonical routine projection and real disposable CMS publication
+    # Subtest: General import job copy publishes by locale and a rolled-back publication preserves the current version
+    ok 8 - General import job copy publishes by locale and a rolled-back publication preserves the current version
+ok 2 - A5-GENERAL-JOB-06 tracked merchant and Admin routines read the same running job and retained reservation
+ok 3 - A5-GENERAL-JOB-01 binds a cancellation receipt to the original exact job and source
+ok 4 - A5-GENERAL-JOB-02 validates Admin monitoring rows and retains pending costs in the server projection
+ok 5 - A5-GENERAL-JOB-03 shows one pending cancellation under the same job reference and hides stale controls
+ok 6 - A5-GENERAL-JOB-04 resolves a lost receipt from the fresh exact job read and reports an unconfirmed one
+ok 7 - A5-GENERAL-JOB-05 pairs Account Studio fields and excludes job identity, terms and balances
+# tests 18
+# pass 18
+# fail 0
+
+Consumer General repository suite
+# tests 35
+# pass 35
+# fail 0
+
+Admin General repository suite
+# tests 7
+# pass 7
+# fail 0
+
+Consumer TypeScript, configured lint and Admin TypeScript: exit 0.
+
+Dependencies installed from each pinned lockfile. Both patches apply independently.
+
+Results use synthetic business, job, participants and budget projections. No hosted data or production publication.

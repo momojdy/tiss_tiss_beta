@@ -179,6 +179,35 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
         assert.deepEqual(await live(db, galleryKey, locale), [{ locale, version: 1, payload }]);
       }
     });
+    await t.test('General import job copy publishes by locale and a rolled-back publication preserves the current version', async () => {
+      const jobKey = 'dictionary.account.vendor.generalimportjobs';
+      for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
+        const payload = { copy_import_job_reference: `Synthetic reference in ${locale}`,
+          copy_import_job_cancel_requested: `Synthetic pending cancellation in ${locale}` };
+        await actor(db, editor);
+        const staged = await draft(db, jobKey, locale, payload);
+        await actor(db, member);
+        assert.deepEqual(await live(db, jobKey, locale), []);
+        await actor(db, publisher);
+        await publish(db, staged);
+        await actor(db, member);
+        assert.deepEqual(await live(db, jobKey, locale), [{ locale, version: 1, payload }]);
+      }
+      const first = await live(db, jobKey, 'fr');
+      await actor(db, editor);
+      const replacement = await draft(db, jobKey, 'fr', { copy_import_job_reference: 'Synthetic replacement' });
+      await actor(db, publisher);
+      await db.exec('begin');
+      try {
+        await publish(db, replacement);
+        await actor(db, member);
+        assert.equal((await live(db, jobKey, 'fr'))[0].payload.copy_import_job_reference, 'Synthetic replacement');
+      } finally {
+        await db.exec('rollback');
+      }
+      await actor(db, member);
+      assert.deepEqual(await live(db, jobKey, 'fr'), first);
+    });
     await t.test('Creator title publication requires its approved locale, nickname placeholder and Creole wording', async () => {
       await actor(db, editor);
       const wrongCreole = await draft(db, creator, 'ht', { friend_works_title: 'Travay {nickname}' });

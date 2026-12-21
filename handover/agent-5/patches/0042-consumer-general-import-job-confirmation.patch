@@ -1,0 +1,238 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d372ee66998f7be7bf39e038cf8704e99..ae1b6bef07334f6e843d7778037681a15c68c706 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -4519,6 +4519,77 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.generalimportjobs",
++    "group": "Vendor",
++    "title": "General supplier import jobs",
++    "fields": [
++      {
++        "id": "copy_import_jobs_title",
++        "fallback": "Supplier imports"
++      },
++      {
++        "id": "copy_import_jobs_in_progress",
++        "fallback": "Import in progress"
++      },
++      {
++        "id": "copy_import_jobs_loading",
++        "fallback": "Loading import jobs…"
++      },
++      {
++        "id": "copy_import_jobs_unavailable",
++        "fallback": "Import jobs could not be loaded."
++      },
++      {
++        "id": "copy_import_jobs_empty",
++        "fallback": "No supplier import jobs yet."
++      },
++      {
++        "id": "copy_import_job_queued",
++        "fallback": "Queued"
++      },
++      {
++        "id": "copy_import_job_dispatching",
++        "fallback": "Dispatching"
++      },
++      {
++        "id": "copy_import_job_running",
++        "fallback": "Running"
++      },
++      {
++        "id": "copy_import_job_reconcile",
++        "fallback": "Awaiting provider reconciliation"
++      },
++      {
++        "id": "copy_import_job_ready",
++        "fallback": "Ready"
++      },
++      {
++        "id": "copy_import_job_failed",
++        "fallback": "Failed"
++      },
++      {
++        "id": "copy_import_job_cancelled",
++        "fallback": "Cancelled"
++      },
++      {
++        "id": "copy_import_job_cancel_requested",
++        "fallback": "Cancellation requested"
++      },
++      {
++        "id": "copy_import_job_reference",
++        "fallback": "Job reference"
++      },
++      {
++        "id": "copy_import_job_cancel",
++        "fallback": "Cancel import"
++      },
++      {
++        "id": "copy_import_job_cancel_unconfirmed",
++        "fallback": "Cancellation could not be confirmed. Check the updated job status before trying again."
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.vendor.businessspacehomescreen",
+     "group": "Vendor",
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index b02a7eed5857525da0aec68908d81a32a99d6c52..ef270f929986cddbb92bc7ae69817d49a7f9f29f 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -4,6 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
+ import * as ImagePicker from 'expo-image-picker';
+ import {ImageManipulator,SaveFormat} from 'expo-image-manipulator';
+ import {supabase} from '../../lib/supabase';
++import {useManagedAccountCopy} from '../../lib/useManagedAccountCopy';
+ import {Btn,Chips,Empty,ErrBox,Field,Icon,Loading,MerchantTabs,Pill,Row,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+ import {readGeneralVariantPhotos,setGeneralVariantPhoto} from '../../lib/generalCommerce';
+ import {GeneralVoucherDrafts} from './GeneralVoucherDrafts';
+@@ -14,15 +15,19 @@ import {taxonomyToken,useGeneralCategories} from '../../lib/generalCategories';
+ import {GeneralCategoryPicker} from './general-category-picker';
+ import {downloadGeneralPhoto} from './generalPhotoDownload';
+ import {extrasFor,listingIssues,photoPlan} from './generalDraftReadiness';
++import {confirmsImportCancellation,isActiveImportJob,isImportJob,type ImportJob} from './generalImportJobs';
+ type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
+-type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
+ type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
+ type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
+ type Draft=Summary&{listing_markets?:ListingMarket[];stored_sources?:Record<string,string>;pending_photos?:number;requires_specific_category?:boolean;source_mode?:string;description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
+ type Asset={id:string;url:string|null;width:number;height:number};
+ type ListingMarket={id:string;name:string;is_primary:boolean;selected:boolean;delivery_configured:boolean;publication_enabled:boolean};
++const importStateCopy={
++ queued:['copy_import_job_queued','Queued'],dispatching:['copy_import_job_dispatching','Dispatching'],
++ running:['copy_import_job_running','Running'],reconcile:['copy_import_job_reconcile','Awaiting provider reconciliation'],
++ ready:['copy_import_job_ready','Ready'],failed:['copy_import_job_failed','Failed'],cancelled:['copy_import_job_cancelled','Cancelled'],
++} as const;
+ const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
+-const activeStates=new Set(['queued','dispatching','running','reconcile']);
+ const currencies=['USD','HTG','DOP','PHP','CAD'];
+ const amount=(n:number|null)=>n===null?'':(n/100).toFixed(2);
+ function supplierPreviewUrl(value:unknown): value is string {
+@@ -80,12 +85,29 @@ function DraftCover({url}:{url?:string}){
+ 
+ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;verified:boolean}){
+  const app=useApp(),s=useS(),t=useTheme();
++ const jobCopy=useManagedAccountCopy('dictionary.account.vendor.generalimportjobs');
+  const b=app.biz.id,[link,setLink]=useState(''),[open,setOpen]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0);
+  const [query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[showImports,setShowImports]=useState(false),[categoryWork,setCategoryWork]=useState(false);
+  const lock=useRef(false),operation=useRef<{source:string;key:string}|null>(null),manualOp=useRef<string|null>(null);
+  const drafts=useQ(()=>rpc<Summary[]>(categoryWork?'wantiss_general_list_category_work':'wantiss_general_list_drafts',{p_business_id:b,p_offset:page*30,p_limit:30}),[b,app.userId,app.tick,page,categoryWork]);
+- const jobs=useQ(()=>verified?rpc<Job[]>('wantiss_import_list_jobs',{p_business_id:b,p_offset:0,p_limit:25}):Promise.resolve([]),[b,app.userId,app.tick,verified]);
+- const running=(jobs.d??[]).some(j=>activeStates.has(j.state));
++ const jobScope=JSON.stringify([app.userId,b,app.tick,verified]);
++ const jobs=useQ(async()=>{
++  if(!verified)return null;
++  try{
++   const rows=await rpc<unknown>('wantiss_import_list_jobs',{p_business_id:b,p_offset:0,p_limit:25});
++   if(Array.isArray(rows)&&rows.every(isImportJob))return {scope:jobScope,rows};
++  }catch{/* Render a scoped failure and allow retry. */}
++  return {scope:jobScope,rows:null};
++ },[jobScope]);
++ const jobSnapshot=verified&&jobs.d?.scope===jobScope?jobs.d:undefined;
++ const currentJobs=jobSnapshot?.rows??undefined;
++ const jobsUnavailable=!jobs.l&&jobSnapshot?.rows===null;
++ const running=currentJobs?.some(isActiveImportJob)??false;
++ const [cancelFailure,setCancelFailure]=useState<{scope:string;job:ImportJob}>();
++ const latestJobScope=useRef(jobScope);
++ latestJobScope.current=jobScope;
++ const actionJobs=useRef(currentJobs);
++ actionJobs.current=jobs.l?undefined:currentJobs;
+  const reloadJobs=jobs.reload,reloadDrafts=drafts.reload;
+  useEffect(()=>{if(!running)return;const timer=setInterval(()=>{void reloadJobs();void reloadDrafts();},8000);return()=>clearInterval(timer);},[running,reloadJobs,reloadDrafts]);
+  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
+@@ -97,24 +119,49 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
+   await rpc('wantiss_import_start_job',{p_business_id:b,p_operation_key:operation.current.key,p_platform:source.platform,p_source_product_id:source.source_product_id});
+   setLink('');operation.current=null;await jobs.reload();await drafts.reload();
+  });
++ const cancel=(job:ImportJob)=>{
++  if(latestJobScope.current!==jobScope||!actionJobs.current?.includes(job)
++   ||!isActiveImportJob(job)||job.cancellation_requested)return;
++  void run(async()=>{
++   setCancelFailure(undefined);
++   try{
++    const receipt=await rpc<unknown>('wantiss_import_cancel_job',{p_business_id:b,p_job_id:job.id});
++    if(!confirmsImportCancellation(job,receipt))throw new Error('Import cancellation unconfirmed');
++   }catch{
++    if(latestJobScope.current===jobScope)setCancelFailure({scope:jobScope,job});
++   }finally{
++    if(latestJobScope.current===jobScope)await jobs.reload();
++   }
++  });
++ };
+  const create=()=>run(async()=>{manualOp.current??=uuid();const d=await rpc<Draft>('wantiss_general_create_manual',{p_business_id:b,p_operation_key:manualOp.current});manualOp.current=null;setOpen(d.id);await drafts.reload();});
+  const all=drafts.d??[];
+  const [coverRefresh,setCoverRefresh]=useState(0);
+  const covers=useDraftCovers(b,app.userId,all,coverRefresh);
+  const shown=all.filter(d=>(filter==='All'||d.status===filter)&&(!query.trim()||d.title.toLowerCase().includes(query.trim().toLowerCase())));
+- const importJobs=(jobs.d??[]).filter(j=>j.state!=='ready'||!all.some(d=>d.job_id===j.id));
++ const importJobs=currentJobs?.filter(j=>j.state!=='ready'||!all.some(d=>d.job_id===j.id));
++ const cancellationUnconfirmed=cancelFailure?.scope===jobScope&&!jobs.l
++  &&!currentJobs?.some(job=>confirmsImportCancellation(cancelFailure.job,job));
+  return <>
+   <View style={s.row}><Text style={[s.title,s.g]}>Products</Text><Btn small kind="text" label="Refresh" disabled={busy} onPress={()=>{setCoverRefresh(value=>value+1);void drafts.reload();void jobs.reload();}}/><Btn small label="+ Add product" disabled={busy} onPress={create}/></View>
+   {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
+   <GeneralVoucherDrafts/>
+-  <Row title="Supplier imports" sub={running?'Import in progress':access?.capability_enabled&&!!access.quota?.imports_remaining?'Import from Taobao or 1688':'Import approval and allowance required'} right={<Icon name={showImports?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>setShowImports(v=>!v)}/>
++  <Row title={jobCopy('copy_import_jobs_title','Supplier imports')} sub={running?jobCopy('copy_import_jobs_in_progress','Import in progress'):access?.capability_enabled&&!!access.quota?.imports_remaining?'Import from Taobao or 1688':'Import approval and allowance required'} right={<Icon name={showImports?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>setShowImports(v=>!v)}/>
+   {showImports?<View style={{gap:8,paddingBottom:8}}>
+     {access?.capability_enabled&&!!access.quota?.imports_remaining?<><Field label="Supplier product link" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} maxLength={4096} multiline placeholder="Paste a Taobao or 1688 product link"/><Btn label="Import product" disabled={busy||!link.trim()} busy={busy} onPress={start}/></>:<Text style={s.mut}>Manual products do not require import approval. Manage supplier access in the Import access tab.</Text>}
+-    {jobs.e?<ErrBox e={jobs.e} retry={jobs.reload}/>:null}
+-    {importJobs.map(j=><View key={j.id} style={[s.div,s.row,{paddingVertical:8}]}>
+-      <View style={s.g}><Text style={s.rt}>{j.platform==='taobao'?'Taobao':'1688'} · {j.source_product_id}</Text><Text style={s.mut}>{j.state==='reconcile'?'Awaiting provider reconciliation':j.state.replaceAll('_',' ')}{j.error_code?' · '+j.error_code.replaceAll('_',' '):''}</Text></View>
+-      {activeStates.has(j.state)?<Btn small kind="text" label="Cancel" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_import_cancel_job',{p_business_id:b,p_job_id:j.id});await jobs.reload();})}/>:null}
+-    </View>)}
++    {verified&&(jobsUnavailable?<ErrBox description={jobCopy('copy_import_jobs_unavailable','Import jobs could not be loaded.')} retry={jobs.reload}/>
++      :!importJobs?<Text style={s.mut}>{jobCopy('copy_import_jobs_loading','Loading import jobs…')}</Text>
++      :!currentJobs?.length?<Text style={s.mut}>{jobCopy('copy_import_jobs_empty','No supplier import jobs yet.')}</Text>
++      :importJobs.map(j=><View key={j.id} style={[s.div,s.row,{paddingVertical:8}]}>
++        <View style={s.g}>
++          <Text style={s.rt}>{j.platform==='taobao'?'Taobao':'1688'} · {j.source_product_id}</Text>
++          <Text style={s.mut}>{jobCopy(importStateCopy[j.state][0],importStateCopy[j.state][1])}</Text>
++          {isActiveImportJob(j)&&j.cancellation_requested?<Text style={s.mut}>{jobCopy('copy_import_job_cancel_requested','Cancellation requested')}</Text>:null}
++          <Text selectable style={s.mut}>{jobCopy('copy_import_job_reference','Job reference')} · {j.id}</Text>
++        </View>
++        {isActiveImportJob(j)&&!j.cancellation_requested?<Btn small kind="text" label={jobCopy('copy_import_job_cancel','Cancel import')} disabled={busy||jobs.l} onPress={()=>cancel(j)}/>:null}
++      </View>))}
++    {cancellationUnconfirmed?<Text accessibilityRole="alert" style={{color:t.bad}}>{jobCopy('copy_import_job_cancel_unconfirmed','Cancellation could not be confirmed. Check the updated job status before trying again.')}</Text>:null}
+   </View>:null}
+   <View style={s.row}><Text style={[s.mut,s.g]}>{categoryWork?'Products needing a specific category':'All products'}</Text><Btn small kind="text" label={categoryWork?'Show all':'Needs category'} disabled={busy||drafts.l} onPress={()=>{setCategoryWork(v=>!v);setPage(0);setFilter('All');setQuery('');}}/></View>
+   <Field value={query} onChangeText={setQuery} placeholder="Search this page of products" accessibilityLabel="Search this page of products" autoCorrect={false}/>
+diff --git a/src/screens/businessSpace/generalImportJobs.ts b/src/screens/businessSpace/generalImportJobs.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..93f6b2e89d45790ef16ee40a71fb6a3ed599c3a3
+--- /dev/null
++++ b/src/screens/businessSpace/generalImportJobs.ts
+@@ -0,0 +1,27 @@
++export const importJobStates = ['queued', 'dispatching', 'running', 'reconcile', 'ready', 'failed', 'cancelled'] as const;
++
++export type ImportJob = {
++  id: string;
++  platform: 'taobao' | '1688';
++  source_product_id: string;
++  state: typeof importJobStates[number];
++  cancellation_requested: boolean;
++};
++
++export function isImportJob(value: unknown): value is ImportJob {
++  if (!value || typeof value !== 'object') return false;
++  const job = value as Record<string, unknown>;
++  return typeof job.id === 'string' && !!job.id
++    && (job.platform === 'taobao' || job.platform === '1688')
++    && typeof job.source_product_id === 'string' && /^[0-9]{1,32}$/.test(job.source_product_id)
++    && importJobStates.some(state => job.state === state) && typeof job.cancellation_requested === 'boolean';
++}
++
++export const isActiveImportJob = (job: ImportJob) =>
++  job.state === 'queued' || job.state === 'dispatching' || job.state === 'running' || job.state === 'reconcile';
++
++export function confirmsImportCancellation(expected: ImportJob, value: unknown) {
++  return isImportJob(value) && value.id === expected.id && value.platform === expected.platform
++    && value.source_product_id === expected.source_product_id
++    && (value.state === 'cancelled' || (isActiveImportJob(value) && value.cancellation_requested));
++}

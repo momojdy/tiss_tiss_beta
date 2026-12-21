@@ -1,0 +1,157 @@
+diff --git a/src/features/admin/screens/content/accountSurfaceCopy.json b/src/features/admin/screens/content/accountSurfaceCopy.json
+index e75d175d372ee66998f7be7bf39e038cf8704e99..ae1b6bef07334f6e843d7778037681a15c68c706 100644
+--- a/src/features/admin/screens/content/accountSurfaceCopy.json
++++ b/src/features/admin/screens/content/accountSurfaceCopy.json
+@@ -4519,6 +4519,77 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.generalimportjobs",
++    "group": "Vendor",
++    "title": "General supplier import jobs",
++    "fields": [
++      {
++        "id": "copy_import_jobs_title",
++        "fallback": "Supplier imports"
++      },
++      {
++        "id": "copy_import_jobs_in_progress",
++        "fallback": "Import in progress"
++      },
++      {
++        "id": "copy_import_jobs_loading",
++        "fallback": "Loading import jobs…"
++      },
++      {
++        "id": "copy_import_jobs_unavailable",
++        "fallback": "Import jobs could not be loaded."
++      },
++      {
++        "id": "copy_import_jobs_empty",
++        "fallback": "No supplier import jobs yet."
++      },
++      {
++        "id": "copy_import_job_queued",
++        "fallback": "Queued"
++      },
++      {
++        "id": "copy_import_job_dispatching",
++        "fallback": "Dispatching"
++      },
++      {
++        "id": "copy_import_job_running",
++        "fallback": "Running"
++      },
++      {
++        "id": "copy_import_job_reconcile",
++        "fallback": "Awaiting provider reconciliation"
++      },
++      {
++        "id": "copy_import_job_ready",
++        "fallback": "Ready"
++      },
++      {
++        "id": "copy_import_job_failed",
++        "fallback": "Failed"
++      },
++      {
++        "id": "copy_import_job_cancelled",
++        "fallback": "Cancelled"
++      },
++      {
++        "id": "copy_import_job_cancel_requested",
++        "fallback": "Cancellation requested"
++      },
++      {
++        "id": "copy_import_job_reference",
++        "fallback": "Job reference"
++      },
++      {
++        "id": "copy_import_job_cancel",
++        "fallback": "Cancel import"
++      },
++      {
++        "id": "copy_import_job_cancel_unconfirmed",
++        "fallback": "Cancellation could not be confirmed. Check the updated job status before trying again."
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.vendor.businessspacehomescreen",
+     "group": "Vendor",
+diff --git a/src/features/admin/screens/general/GeneralImportAdminScreen.tsx b/src/features/admin/screens/general/GeneralImportAdminScreen.tsx
+index 913745a2c86cdd1301ae3f703f7c9b0f7d3cf942..fa52e4ddc45e6cf3199f3ae229cf62ed66c7462f 100644
+--- a/src/features/admin/screens/general/GeneralImportAdminScreen.tsx
++++ b/src/features/admin/screens/general/GeneralImportAdminScreen.tsx
+@@ -12,6 +12,7 @@ import { Btn, Chips, OutlineBtn, Pill, Row, SearchInput, StatusPill } from '../.
+ import { useForm, type FieldSpec, type FormValues } from '../../ui/FormSheet';
+ import { Txt } from '../../ui/Txt';
+ import { useToast } from '../../ui/Toast';
++import { useWantissLanguage } from '../../lib/wantissLanguage';
+ import { importerRpc, integer, listGeneralImport, operationUuid, SECTION_PERMISSION, showUsd, usdMicros,
+   reviewMedia, type ReviewRow, type ReadinessRow, type BudgetRow, type BudgetView, type ImportSection, type JobRow, type ListResult, type MerchantRow, type DiscountRow, type LifetimeRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
+ 
+@@ -22,6 +23,8 @@ const FILTERS: Record<ImportSection, readonly string[]> = {
+ };
+ const PAGE_LIMIT = 25;
+ const label = (s: string) => s.replaceAll('_', ' ');
++const jobReferenceCopy = { en: 'Job reference', ht: 'Referans travay', fr: 'Référence de la tâche',
++  es: 'Referencia de la tarea', 'zh-Hans': '任务编号' } as const;
+ const reasonField: FieldSpec = { id: 'reason', label: 'Reason (audit log)', type: 'textarea', required: true, maxLength: 500 };
+ const numField = (id: string, name: string, value?: number): FieldSpec => ({ id, label: name, type: 'number', required: true, value: value ?? null });
+ const limitFields = (q?: QuotaRow | LifetimeRow | PlanRow | null): FieldSpec[] => [
+@@ -43,6 +46,7 @@ const dateText = (value: string) => value === 'infinity' ? 'No expiry' : new Dat
+ 
+ export function GeneralImportAdminScreen() {
+   useDb();
++  const { locale } = useWantissLanguage();
+   const { go } = useNav(), form = useForm(), toast = useToast();
+   const allowedSections = SECTIONS.filter(key => hasServerPermission(SECTION_PERMISSION[key], 'view'));
+   const [selected, setSelected] = useState<ImportSection>('Requests');
+@@ -248,10 +252,11 @@ export function GeneralImportAdminScreen() {
+       </Section> : null}
+       {section === 'Jobs' && Array.isArray(data) ? (data as JobRow[]).map(j => <Section key={j.id} title={j.business_name} right={<StatusPill label={label(j.state)} />}>
+         <Txt mut size={10}>{j.platform} · {j.source_product_id} · {dateText(j.created_at)}</Txt>
++        <Txt selectable mut size={10}>{jobReferenceCopy[locale]} · {j.id}</Txt>
+         <Txt size={11}>{j.cache_hit ? 'Cache hit' : 'Attempt ' + j.attempt_no} · {j.reservation_state}{j.cancellation_requested ? ' · Cancellation requested' : ''}</Txt>
+         <Txt size={11}>Reserved cap: ${showUsd(j.reserved_cap_microusd)} · Actual: {j.actual_cost_microusd === null ? 'Unconfirmed' : showUsd(j.actual_cost_microusd) + ' USD'}</Txt>
+         {j.error_code ? <Txt mut size={11}>{label(j.error_code)}</Txt> : null}
+-        {j.state === 'reconcile' ? <Txt size={11}>Reconciliation required. No automatic redispatch; reservation is held. Job: {j.id}</Txt> : null}
++        {j.state === 'reconcile' ? <Txt size={11}>Reconciliation required. No automatic redispatch; reservation is held.</Txt> : null}
+       </Section>) : null}
+       {section === 'Budgets' && data && !Array.isArray(data) ? <>
+         <Section title="Application policy">
+diff --git a/src/features/admin/screens/general/generalImportApi.ts b/src/features/admin/screens/general/generalImportApi.ts
+index 6b2a98885ac9626b27d4cb64213140324ccfd498..79e10555e5ab5b1e7d3d9a130d68e1ffff6e0370 100644
+--- a/src/features/admin/screens/general/generalImportApi.ts
++++ b/src/features/admin/screens/general/generalImportApi.ts
+@@ -42,6 +42,18 @@ export type ReviewRow = {id:string;draft_id:string;business_id:string;business_n
+ export type ReadinessRow={id:string;key:string;value:string};
+ export type ListResult = DiscountRow[] | ReviewRow[] | ReadinessRow[] | RequestRow[] | MerchantRow[] | PlanRow[] | JobRow[] | BudgetView;
+ 
++function validJobRow(value: unknown): value is JobRow {
++  if (!value || typeof value !== 'object') return false;
++  const row = value as Record<string, unknown>;
++  return typeof row.id === 'string' && !!row.id && typeof row.business_id === 'string' && !!row.business_id
++    && typeof row.business_name === 'string' && (row.platform === 'taobao' || row.platform === '1688')
++    && typeof row.source_product_id === 'string' && /^[0-9]{1,32}$/.test(row.source_product_id)
++    && typeof row.state === 'string' && typeof row.cancellation_requested === 'boolean' && typeof row.created_at === 'string'
++    && typeof row.attempt_no === 'number' && typeof row.cache_hit === 'boolean' && typeof row.reservation_state === 'string'
++    && (row.error_code === null || typeof row.error_code === 'string') && typeof row.reserved_cap_microusd === 'number'
++    && (row.actual_cost_microusd === null || typeof row.actual_cost_microusd === 'number');
++}
++
+ const ERROR_MAP: Record<string, string> = {
+   IMPORT_ADMIN_PERMISSION_REQUIRED: 'This action requires the corresponding General importer permission.',
+   IMPORT_SELF_MANAGEMENT_FORBIDDEN: 'You cannot manage allowances for your own business.',
+@@ -92,6 +104,9 @@ export async function listGeneralImport(section: ImportSection, filter: string,
+   if (section === 'Budgets' ? !result || Array.isArray(result) || !result.settings || !Array.isArray(result.budgets) : !Array.isArray(result)) {
+     throw new Error('General importer data was unavailable. Refresh to retry.');
+   }
++  if (section === 'Jobs' && (!Array.isArray(result) || !result.every(validJobRow))) {
++    throw new Error('Import jobs could not be loaded. Refresh to retry.');
++  }
+   return result;
+ }
+ export const operationUuid = () => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {

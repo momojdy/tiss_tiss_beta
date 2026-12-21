@@ -1,0 +1,35 @@
+Agent 5 current Home mirror, Works applicability and staff localization
+Consumer 69f6dca7619da29ec8eced244a0f33c7f905564e
+Admin 94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2
+Replay: dec21/HOME-STAFF-RECONCILIATION.md
+
+Before the refreshed mirror patch
+not ok 88 - Phase 2.4 shared scroll memory and vertical body mirror Consumer
+not ok 107 - Phase 2.8 shared gesture policy, responder and body exactly mirror consumer
+# tests 203
+# pass 201
+# fail 2
+
+Patched Admin scroll body mirrored exactly
+# tests 203
+# pass 203
+# fail 0
+
+Admin Home scroll and gestures
+# tests 14
+# pass 14
+# fail 0
+
+Existing staff localization and Auth tests
+# tests 24
+# pass 24
+# fail 0
+
+0036 and 0037 replay with current integrated Wishlist and existing CMS tests
+# tests 30
+# pass 30
+# fail 0
+
+Current Admin typecheck and patch applicability: exit 0.
+
+Mounted staff-role switching and hosted validation require a separate integration run.

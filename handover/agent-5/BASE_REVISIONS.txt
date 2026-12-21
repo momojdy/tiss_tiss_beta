@@ -117,3 +117,7 @@ Tiss Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055
 Rebased Business Tools overview counts on the restored grid
 Consumer 4b387474bceba7b500e03d6b2c0249d89d551c04
 Tiss Admin 3eba38bdde7b0f242f4349b5e80b880eb2e9e055
+
+December 21 General import job receipt, Published Works replay and Home scroll restore
+Consumer 69f6dca7619da29ec8eced244a0f33c7f905564e
+Tiss Admin 94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2

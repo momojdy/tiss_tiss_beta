@@ -1,5 +1,11 @@
 # Agent 5 · Admin, merchant and CMS
 
+## December 21 checkpoint
+
+Consumer `69f6dca7619da29ec8eced244a0f33c7f905564e`, Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. [General import job patches 0042 and 0043](dec21/GENERAL-MERCHANT-OPERATIONS.md) confirm exact cancellation receipts, expose the same job reference in the existing read-only Admin monitor and register merchant copy. Eighteen focused SQL, UI and CMS checks and 42 repository General checks passed. No migration reservation. Agent 2 owns source integration. Agent 1 retains per-feature authorities and Agent 4 owns mounted shared-record verification.
+
+Published Works 0036 and 0037 remain pending and still apply cleanly. The 30-check Works, Wishlist and CMS replay passed on the refreshed pair. Wishlist 0038 and 0039 are integrated at Consumer `2f074744` and Admin `62c2a2d`. Overview 0041 is integrated at Consumer `9cca6847`. Home 0040 is integrated at Admin `1fa776d`. [New candidate 0044](dec21/HOME-STAFF-RECONCILIATION.md) addresses a later scroll restore change and passed all 203 Home parity checks. Twenty-four existing staff locale/auth checks passed. [Integration-ready README deltas](dec21/README-DELTAS.md)
+
 ## December 17 Home parity checkpoint
 
 WP-04, WP-08, WP-15 and the applicable WP-33 work remain active. [Source revisions](BASE_REVISIONS.txt) pin both checkouts. Agent 2 owns application integration and reserved Agent 5 for Admin Home parity, Requests, Finance and CMS. The Home patch touches six Admin Home mirror, preview and carousel files. No migration reservation is needed for this patch.
@@ -127,14 +133,14 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 
 ## Business Space overview counts
 
-[Patch 0041](dec17/MERCHANT-OVERVIEW-CURRENT.md) supersedes 0033 on the restored Business Tools grid. It keeps confirmed counts available per source and preserves the General management shortcut and combined reporting gate. Agent 2 owns source integration of BusinessSpaceHomeScreen.tsx. Agent 4 owns the existing secondary order test fixture. [Current replay and results](evidence/merchant-overview-current.log)
+[Patch 0041](dec17/MERCHANT-OVERVIEW-CURRENT.md) supersedes 0033 on the restored Business Tools grid. It keeps confirmed counts available per source and preserves the General management shortcut and combined reporting gate. Agent 2 integrated the Overview at Consumer `9cca68471bff86bca13d199d426c874cc567a3be` and verified it in mounted Business Space. Agent 4 owns the existing secondary order test fixture. [Current replay and results](evidence/merchant-overview-current.log)
 
 ## Wishlist delivery confirmation
 
-[Current patches 0038 and 0039](dec17/WISHLIST-ADDRESS-CONFIRMATION.md) supersede 0034 and 0035 after the paired registry reformat. They verify the saved destination before a new wish can use it and expose three guidance fields through Account Studio. Agent 2 owns paired integration. The replay uses Agent 4’s existing synthetic address and the current CMS grants. Twenty-seven scoped Consumer and CMS checks, six native database checks, 202 Admin parity checks and both type checks passed. Source integration, mounted verification and authored translations remain open. [Sanitized results](evidence/wishlist-address-confirmation.log)
+[Current patches 0038 and 0039](dec17/WISHLIST-ADDRESS-CONFIRMATION.md) supersede 0034 and 0035 after the paired registry reformat. They verify the saved destination before a new wish can use it and expose three guidance fields through Account Studio. Agent 2 owns paired integration. The replay uses Agent 4’s existing synthetic address and the current CMS grants. Twenty-seven scoped Consumer and CMS checks, six native database checks, 202 Admin parity checks and both type checks passed. Agent 2 integrated and verified mounted Chromium at Consumer `2f074744bb5e90047eeb544dcf317ccd03b253a2` and Admin `62c2a2d788fe8e87055b9eb228308696b2751312`. Authored translations and installed verification remain open. [Sanitized results](evidence/wishlist-address-confirmation.log)
 
 ## Published Works and refreshed Home parity
 
 [Patches 0036 and 0037](dec17/PUBLISHED-WORKS-SCOPE.md) suspend stale gallery rows until the viewer’s current read completes and expose six Account Studio fields. The Works and Wishlist pair passed 29 focused and CMS checks, five adjacent checks and six native database checks. [Sanitized results](evidence/published-works-and-wishlist-current.log)
 
-[Patch 0040](dec17/HOME-SHOPPING-SCROLL-PARITY.md) fixes the two reproduced Home scroll-body parity assertions on the refreshed pair. The repaired pair passed 202 parity and 14 scroll and gesture checks. Agent 2 owns application integration. [Sanitized results](evidence/home-shopping-scroll-parity.log)
+[Patch 0040](dec17/HOME-SHOPPING-SCROLL-PARITY.md) fixes the two reproduced Home scroll-body parity assertions on the refreshed pair. The repaired pair passed 202 parity and 14 scroll and gesture checks. Agent 2 integrated at Admin `1fa776dcdc1cca78d1d0a5fb3598570e4c96805b` and passed hosted validation. [Sanitized results](evidence/home-shopping-scroll-parity.log)
