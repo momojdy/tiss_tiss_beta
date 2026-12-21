@@ -1,4 +1,4 @@
-3216a361e1989d37eace6ee6025c96019d92ebe8cee18c8a7ff6f235da2329b1  ./AGENT_HANDOVER.md
+71fb1f1f857ac3d669a0ba2c565ff450b4319d6fbef1039db66093bbb9e498c3  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 8e3435af569d19f6a2b7d736e1d4ca9cab20f764ccb42cd9c8a03a970c90ad11  ./baseline-gate/baseline/effective-permissions.sql
@@ -40,7 +40,7 @@ c87735aaa96abb02f5a7d66a4b7040e775d525168ba6045b4ea8ee8f4719deb9  ./dec17/wallet
 c08bbc41e977650613ab1bf29607aca33a9354e5f3d6778e0df0497b00616704  ./dec17/wallet/wallet-activity-cursor.rollback.sql
 7e3642cc67a0ca86b27c317e06e3fcb8d50629bc3825ab3a99d86ea96fb45885  ./dec17/wallet/wallet-activity-cursor.unversioned.sql
 f8a08078d150e2337760545d9ddf425d6cec031ee31cbb0c21367c988ab7c2c0  ./dec17/wallet/wallet-contracts.native.test.cjs
-2bb7a4a67045d8e37d0c90c401a46f666b7ffd5dcb9522d5a429e956405a80fe  ./dec21/README.md
+02e8fad449d28ca04c79c24ac06ba88526dcd654e3845a5c80098108b561ad60  ./dec21/README.md
 33b4c4090ef4b61829ef04b3beced2d507e41585e290647b89dccfa92b34ab19  ./dec21/arrivals.fixture.sql
 336b43385c4122cbfc8a3caf10a21ab38331f7dc97c8a0ffb6fc89b8016e45cb  ./dec21/arrivals.recovery-only.sql
 305cb21d15471b359466acf2fab67c2297d5bf802a759c5d84890eecf27a3f25  ./dec21/authorities.json
@@ -55,6 +55,11 @@ ad0fd79fed5bc5e52c71916e8fad965d6d0502e9ad93589ad701bed791c2dcad  ./dec21/define
 f935d467530f15ea8c590d2229b6114ae96aa6acda641203b9918ba245f49ee2  ./dec21/definers.sql
 7ad1bd22beace016ae94db5cbdab6492a3ba99abdd814906ce21a43da193341b  ./dec21/fingerprint.sql
 56ac734bd5dfb085e96d7a9ac8fb6d3c333a4726451eaa8d3f0f2c41631f125a  ./dec21/fingerprints.json
+814e73d0b89cf0272fe83f0a7e3057f43f8afef68fd5e12a230c0e32ac309ab6  ./dec21/glowz-account.patch
+41f12baea782117964fcea45f6df4bb74110bae039599418ba2f98bd71f2e1d3  ./dec21/glowz-auth.sh
+91ff008e73d5a6f40d4fa8d57e0942aeefd2283adef0dc2db57acd5c1570bb6c  ./dec21/glowz.log
+d97671af17e66530344de4caa9a2a1eadba974eb566dae70d18f929d02e3db23  ./dec21/glowz.sql
+43c57fb8fd5226e2ede374703b22362c7e1e50d969bab555841b35b3be743977  ./dec21/glowz.test.cjs
 c73e396f0355797bc8a3a9459bd3e83cfa31b5bc85eb701c7de2929a3be5d1fa  ./dec21/ledger.json
 884c66333d0e89d00ff1cfbdc8d815043f14b9866379a7eb79206cd424341455  ./dec21/manager-lock.unversioned.sql
 2f61cf9d96ac32f07eb8b6f37cb903fb9e588d0abda5942ad14f56a183be7048  ./dec21/merchant-bodies.json

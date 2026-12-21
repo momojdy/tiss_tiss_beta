@@ -1,0 +1,4 @@
+named_relations=0 named_routines=0 named_buckets=0
+PASS two isolated GoTrue accounts, scoped state and theme, guest isolation, delayed write, removal and legacy preservation
+node_modules/.bin/tsc --noEmit exit 0
+npm run lint exit 0

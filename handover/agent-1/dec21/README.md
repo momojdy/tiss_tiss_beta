@@ -77,3 +77,18 @@ Consumer c7e72554b250be7ad1a963857cb4763873eb276c. Hosted metadata supersedes th
 The current quote routine admitted an expired booking when the Wallet wait crossed the deadline in isolated PostgreSQL. The unversioned Stayz deadline candidate checks real time again immediately after the Wallet lock, before reservation and debit. A previously completed quote still returns its booking on retry. Existing cancellation, host payout, promo and refund rules stay untouched. The corresponding rollback validates the reconstructed original digest before removing the guard. Agent 2 should check the current function digest and definition metadata before reserving a version.
 
 Agent 4 can run stayz-body.private-input.sql through approved read-only catalog access. Save the returned single-row JSON array in a protected location outside any repository. Set WANTISS_STAYZ_BODY to that file and run node handover/agent-1/dec21/stayz-deadline.test.cjs with the native test environment. The test pins the body before use. It uses synthetic relations, availability and notification helpers, without external delivery. See stayz.log. It verifies time of arrival, deadline, cross-account denial, one concurrent USD 12.34 debit from USD 100, retry after expiry, grant preservation and rollback. It does not establish live trigger, inventory, payout or refund parity.
+
+## WP-21 Glowz persistence
+
+Consumer d3b016e11be62dad02135a3e2947e60df4a85302, Admin 94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2. Agent 2 owns both hunks in glowz-account.patch, including the unreserved App.tsx wiring. Apply only in an isolated checkout. The host remounts on the authenticated buyer session key. The adapter captures the account for every read, write and removal. Guest state stays in memory. Never auto-assign the earlier shared snapshot to a signed-in buyer. Preserve its bytes until approved cleanup. The original local sample data remains a placeholder.
+
+```bash
+git apply --check handover/agent-1/dec21/glowz-account.patch
+git apply handover/agent-1/dec21/glowz-account.patch
+npm ci --ignore-scripts
+WANTISS_CONSUMER_ROOT="$PWD" bash handover/agent-1/dec21/glowz-auth.sh
+node_modules/.bin/tsc --noEmit
+npm run lint
+```
+
+Use Docker with the three pinned images, openssl and jq. The two real local GoTrue sessions exercise the adapter with a synthetic shared memory store and a host source check. This does not cover native AsyncStorage, encryption at rest or mounted navigation. Agent 4 should switch accounts in an installed app with delayed persistence. Agent 3 retains presentation. The catalog probe found no named Glowz relations, routines or buckets. It cannot rule out shared authority under other names. Agent 5 should identify approved provider and schedule ownership before adding booking mutations. Do not infer pricing, deposits, cancellation or settlement from the sample.

@@ -1,0 +1,35 @@
+diff --git a/App.tsx b/App.tsx
+index 6c355a43..213313e4 100644
+--- a/App.tsx
++++ b/App.tsx
+@@ -95,2 +95,3 @@ import BusinessSpaceScreen from './src/features/BusinessSpace/BusinessSpaceStand
+ import GoodiesCourierScreen from './src/features/Goodies/GoodiesCourierScreen';
++import { createGlowzAccountStorage } from './src/util/Glowz/storage';
+ import { GlowzEntry } from './src/features/Glowz/GlowzStandaloneEntry';
+@@ -174,2 +175,4 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
+   };
++  const glowzOwner = authenticated && appMode === 'buyer' ? shoppingOwner?.userId : undefined;
++  const glowzStorage = useMemo(() => createGlowzAccountStorage(AsyncStorage, glowzOwner), [glowzOwner]);
+   const shopping = useLoginShoppingMarket(authenticated ? shoppingOwner?.key ?? null : null, authenticated && appMode === 'buyer', authenticated ? shoppingOwner?.userId : undefined);
+@@ -648,3 +651,3 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
+       }} />;
+-      if (buyerScreen === 'glowz') return <GlowzEntry storage={AsyncStorage} onExit={() => returnFromFootprintsFeature('glowz')} />;
++      if (buyerScreen === 'glowz') return <GlowzEntry key={glowzOwner ? shoppingOwner?.key : 'guest'} storage={glowzStorage} onExit={() => returnFromFootprintsFeature('glowz')} />;
+        if (buyerScreen === 'prezo') return <PrezoStandaloneEntry addressOwner={shoppingOwner?.userId} onExitRequested={() => returnFromFootprintsFeature('prezo')} />;
+diff --git a/src/util/Glowz/storage.ts b/src/util/Glowz/storage.ts
+index 6beeb432..c64ae639 100644
+--- a/src/util/Glowz/storage.ts
++++ b/src/util/Glowz/storage.ts
+@@ -23 +23,12 @@ export const THEME_KEY = 'glowz-theme';
+ export const STATE_VERSION = 2;
++
++/** Capture the account at mount. Never attribute a legacy unowned snapshot to the next buyer. */
++export function createGlowzAccountStorage(storage: GlowzStorage, owner?: string): GlowzStorage {
++  if (!owner?.trim()) return createMemoryStorage();
++  const prefix = 'glowz:buyer:' + encodeURIComponent(owner) + ':';
++  return {
++    getItem: key => storage.getItem(prefix + key),
++    setItem: (key, value) => storage.setItem(prefix + key, value),
++    removeItem: key => storage.removeItem(prefix + key),
++  };
++}
