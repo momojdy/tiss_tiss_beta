@@ -24,3 +24,19 @@ bash "$h/dec21/staged.sh"
 ```
 
 Synthetic fixtures only. The expanded comparator initially rejected the old one-table fixture expectation. The expected five tables now include one RLS probe per added schema. The negative tests remain required.
+
+## WP-35 advisory and preview alerts
+
+Base 4da011f133106c39526543ff9656db107e6239fe, paired Admin unchanged. Run node handover/agent-1/dec21/preview.test.cjs with the native variables above, then node supabase/operations/preview-inbox/worker-test.cjs. PostgreSQL uses a local net.http_post sink. The worker runs with mocked fetch. No external send. Tests cover session ownership, role grants, confirmation, wrong guesses, concurrent claims, preference checks, muted messages, token transfer, stale jobs, revocation and teardown. See preview.log. Consumer lint and tsc --noEmit passed in a clean main checkout after npm ci --ignore-scripts. The older dependency tree lacked expo-updates.
+
+Agent 2 can reserve preview-guard.unversioned.sql after 20261220072600. It enforces the existing one-minute limit across concurrent sessions, confirmation and opt-out. It retains only hashed throttle keys and expiry, with opportunistic cleanup on registration. Opt-out remains immediate. For teardown run preview-guard.rollback.sql before the existing operations/preview-inbox/disable.sql. In-flight sends already claimed cannot be recalled. The worker returns generic content, apart from verification codes. Expiry blocks use, it does not guarantee physical deletion during inactivity. No changes applied to hosted services.
+
+The security advisor still reports all five categories. contracts.sql and authorities.sql are read-only. The guard field is a text hint, never authorization evidence.
+
+* Anonymous definer execution covers nine public functions for published CMS, public Goodies, Stayz bookability, Konsoliss and Frenzies. Public reads are plausible. Verify exposed fields, moderation and feature activation per RPC before closure. Avoid revoking required discovery access wholesale.
+* Authenticated callers have 484 public definers. The worker claim is denied to both client roles. Registration is session-bound but its original resend control failed in isolation. Apply the tested guard only after approval. Individual role checks outside the exercised contracts remain open.
+* All 166 no-policy application tables default to deny under RLS for ordinary non-owner roles. Service, owner, definer and bypass paths require separate review. Do not add permissive policies to silence this warning.
+* pg_net is the public-schema extension. Review provider-supported relocation and its dependencies including preview delivery before changing it. Avoid dropping it.
+* Leaked-password protection is a hosted Auth setting. Request separate founder authorization to enable it, then verify signup and password reset with isolated Auth and retain the previous setting for rollback.
+
+All hosted SQL, Auth and extension changes require separate approval. Independent acceptance by Agent 4 remains pending.

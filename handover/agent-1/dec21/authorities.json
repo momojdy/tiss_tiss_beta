@@ -1,0 +1,128 @@
+[
+  {
+    "proname": "claim_preview_inbox",
+    "prosecdef": true,
+    "a": false,
+    "u": false,
+    "guard": false
+  },
+  {
+    "proname": "frenzies_get_tournaments",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "goodies_public_promotions",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "goodies_public_store_review_stats",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "goodies_public_store_reviews",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "goodies_vendor_save_product",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": true
+  },
+  {
+    "proname": "goodies_vendor_set_product_availability",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": true
+  },
+  {
+    "proname": "konsoliss_booking_estimate",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "konsoliss_public_booking_copy",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "preview_inbox_phone",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": true
+  },
+  {
+    "proname": "stayz_listing_is_bookable",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "stayz_save_property",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "submit_business_application_document",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": true
+  },
+  {
+    "proname": "wantiss_admin_review_business_application",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": true
+  },
+  {
+    "proname": "wantiss_admin_set_application_document_status",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": true
+  },
+  {
+    "proname": "wantiss_cms_published_assets",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "wantiss_cms_published_content",
+    "prosecdef": true,
+    "a": true,
+    "u": true,
+    "guard": false
+  },
+  {
+    "proname": "wantiss_import_get_access",
+    "prosecdef": true,
+    "a": false,
+    "u": true,
+    "guard": true
+  }
+]

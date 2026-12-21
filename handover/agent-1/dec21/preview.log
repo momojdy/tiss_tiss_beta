@@ -1,0 +1,11 @@
+Reproduced original resend after disable
+✔ preview alerts use one-time, session-bound registration and delivery (1404.661196ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1409.882663
+Mock Edge claim and delivery passed
