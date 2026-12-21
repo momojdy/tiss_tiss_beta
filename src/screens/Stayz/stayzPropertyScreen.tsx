@@ -135,7 +135,8 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
     }
   };
 
-  const openMaps = () => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`);
+  const validCoordinates = Number.isFinite(l.lat) && Number.isFinite(l.lng);
+  const openMaps = () => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(validCoordinates ? l.lat+','+l.lng : [l.address,l.city,l.country].filter(Boolean).join(', '))}`);
 
   return (
     <StayzScreen
@@ -329,11 +330,11 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
         ) : null}
 
         <StayzSection title="Location">
-          <View style={styles.map}>
+          {validCoordinates ? <View style={styles.map}>
             <MapView style={StyleSheet.absoluteFill} scrollEnabled={false} zoomEnabled={false} pitchEnabled={false} rotateEnabled={false} initialRegion={{ latitude: l.lat, longitude: l.lng, latitudeDelta: 0.02, longitudeDelta: 0.02 }} onPress={openMaps}>
               <Marker coordinate={{ latitude: l.lat, longitude: l.lng }} title={l.title} />
             </MapView>
-          </View>
+          </View> : null}
           <StayzRow icon="navigate-outline" label="Open in Maps" sub={`${l.address}, ${l.city}`} onPress={openMaps} />
         </StayzSection>
 

@@ -9,9 +9,10 @@ interface Props {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  pinned?: React.ReactNode;
 }
 
-export const StayzSheet = ({ visible, title, onClose, children }: Props) => {
+export const StayzSheet = ({ visible, title, onClose, children, pinned }: Props) => {
   const { colors } = useStayzTheme();
   const insets = useSafeAreaInsets();
   const pan = useMemo(() => PanResponder.create({
@@ -21,7 +22,7 @@ export const StayzSheet = ({ visible, title, onClose, children }: Props) => {
   }), [onClose]);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.fill}>
         <Pressable style={[styles.fill, { backgroundColor: colors.overlay }]} onPress={onClose} accessibilityLabel="Close" />
         <View style={[styles.sheet, { backgroundColor: colors.bg, paddingBottom: insets.bottom + 12 }]}>
           <View {...pan.panHandlers}>
@@ -35,7 +36,8 @@ export const StayzSheet = ({ visible, title, onClose, children }: Props) => {
             </Pressable>
           </View>
         </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+          {pinned ? <View style={{ paddingBottom: 10 }}>{pinned}</View> : null}
+          <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={styles.body}>
             {children}
           </ScrollView>
         </View>
@@ -46,7 +48,7 @@ export const StayzSheet = ({ visible, title, onClose, children }: Props) => {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { maxHeight: '86%', borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#F0E4DF', shadowColor: '#20130F', shadowOpacity: 0.14, shadowRadius: 22, shadowOffset: { width: 0, height: -5 }, elevation: 12 },
+  sheet: { flexShrink: 1, maxHeight: '86%', borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#F0E4DF', shadowColor: '#20130F', shadowOpacity: 0.14, shadowRadius: 22, shadowOffset: { width: 0, height: -5 }, elevation: 12 },
   grab: { width: 42, height: 4, borderRadius: 3, alignSelf: 'center', marginBottom: 14 },
   title: { marginBottom: 14 },
   body: { paddingBottom: 12, gap: 12 },

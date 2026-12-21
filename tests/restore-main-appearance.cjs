@@ -65,7 +65,9 @@ function restoreLocalization(file,source){return reverseEdits(file,source,genera
 const pullPresentation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_PRESENTATION_FIX.json'),'utf8'));
 function restorePullPresentation(file,source){return reverseEdits(file,source,pullPresentation.files[file],'Owner-authorized pull presentation correction');}
 const mobileSession=require('../docs/homepage/WTX_MOBILE_SESSION.json');
+const mobileStability=require('../docs/homepage/WTX_DEC21_ANDROID_STAYZ_BROWSE.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,mobileStability.files[file],'Owner-authorized Android, Browse and pull stability');
  return reverseEdits(file,source,mobileSession.files[file],'Owner-authorized shopper functional continuity (mobile sign-in)');
 }
 function restoreBeforePullRefresh(file,source){

@@ -1,10 +1,10 @@
 import React,{useCallback,useLayoutEffect,useMemo,useRef,type ReactElement,type ReactNode,type MutableRefObject} from 'react';
-import {Image,Text,View,StyleSheet} from 'react-native';
+import {AppState,Image,Platform,RefreshControl,Text,View,StyleSheet} from 'react-native';
 import {Feather} from '@expo/vector-icons';
 import {LinearGradient} from 'expo-linear-gradient';
 import Svg,{Path} from 'react-native-svg';
 import {Gesture,GestureDetector} from 'react-native-gesture-handler';
-import Animated,{cancelAnimation,useAnimatedStyle,useSharedValue,withSpring,type SharedValue} from 'react-native-reanimated';
+import Animated,{cancelAnimation,useAnimatedStyle,useAnimatedReaction,useSharedValue,withSpring,withRepeat,withTiming,Easing,type SharedValue} from 'react-native-reanimated';
 import {scheduleOnRN} from 'react-native-worklets';
 import {homePullAction,homePullIntent,homePullReveal,homePullStage,type HomePullAction,type HomePullStage} from './homePullPolicy';
 import {useReducedMotion} from '../shared/featurePalette/UnreadDot';
@@ -23,7 +23,24 @@ export function useHomePullMotion():HomePullMotion{
 export type HomePullBinding={enabled:boolean;refreshing:boolean;onAction:(action:Exclude<HomePullAction,'none'>)=>boolean;motion?:HomePullMotion;allowHub?:boolean;externalCurtain?:boolean};
 const settle={duration:300,dampingRatio:1,overshootClamping:true} as const;
 
-export function HomePullSurface({children,overlay,pull,offsetRef,reportOffsetRef}:{children:ReactElement;overlay?:ReactNode;pull:HomePullBinding;offsetRef:MutableRefObject<number>;reportOffsetRef:MutableRefObject<((y:number)=>void)|null>}){
+type PullSurfaceProps={children:ReactElement;overlay?:ReactNode;pull:HomePullBinding;offsetRef:MutableRefObject<number>;reportOffsetRef:MutableRefObject<((y:number)=>void)|null>};
+export function HomePullSurface(props:PullSurfaceProps){
+ // WANTISS-CONSUMER-5: Android RNGH 3.3 can move a manually controlled
+ // gesture after its host detector is detached. The native SwipeRefreshLayout
+ // has no competing JS/manual detector. More still opens the channel directory.
+ return Platform.OS==='android'?<AndroidPullSurface {...props}/>:<GesturePullSurface {...props}/>;
+}
+function AndroidPullSurface({children,overlay,pull}:PullSurfaceProps){
+ const {dark}=useMainAppearance();
+ const accent=dark?MAIN_DARK.accent:'#A43879';
+ const control=<RefreshControl refreshing={pull.refreshing} enabled={pull.enabled||pull.refreshing}
+   onRefresh={()=>{if(pull.enabled&&!pull.refreshing)pull.onAction('refresh');}}
+   colors={[accent]} progressBackgroundColor={dark?MAIN_DARK.raised:'#fff'}
+   progressViewOffset={pull.externalCurtain?56:0}/>;
+ return <View style={{flex:1}}>{React.cloneElement(children as ReactElement<{refreshControl?:ReactElement}>,{refreshControl:control})}{overlay}</View>;
+}
+
+function GesturePullSurface({children,overlay,pull,offsetRef,reportOffsetRef}:PullSurfaceProps){
  const local=useHomePullMotion(),{reveal,phase,limit}=pull.motion??local;
  const reduced=useReducedMotion(),allowHub=pull.allowHub!==false;
  const latest=useRef(pull);useLayoutEffect(()=>{latest.current=pull;},[pull]);
@@ -45,7 +62,15 @@ export function HomePullSurface({children,overlay,pull,offsetRef,reportOffsetRef
   if(wasRefreshing.current){wasRefreshing.current=false;if(phase.get()==='refreshing')reset();}
  });
  const native=useMemo(()=>Gesture.Native(),[]),enabled=pull.enabled;
- useLayoutEffect(()=>{if(!enabled&&!pull.externalCurtain&&phase.get()!=='idle')reset();},[enabled,pull.externalCurtain,phase,reset]);
+ useLayoutEffect(()=>{
+  if(!enabled&&phase.get()!=='idle'&&phase.get()!=='opened'&&phase.get()!=='refreshing')reset();
+ },[enabled,phase,reset]);
+ useLayoutEffect(()=>{
+  const sub=AppState.addEventListener('change',state=>{
+   if(state!=='active'&&phase.get()!=='opened'&&phase.get()!=='refreshing'){valid.set(false);claimed.set(false);reset();}
+  });
+  return()=>sub.remove();
+ },[phase,valid,claimed,reset]);
  const pan=useMemo(()=>Gesture.Pan().enabled(enabled).manualActivation(true).maxPointers(1).blocksExternalGesture(native)
   .onTouchesDown((e,manager)=>{
    'worklet';
@@ -69,6 +94,7 @@ export function HomePullSurface({children,overlay,pull,offsetRef,reportOffsetRef
    reveal.set(homePullReveal(distance.get(),allowHub,limit.get()));
    phase.set(homePullStage(distance.get(),allowHub));
   })
+  .onTouchesUp((_e,manager)=>{'worklet';if(!claimed.get()){valid.set(false);manager.fail();}})
   .onTouchesCancelled((_e,manager)=>{'worklet';valid.set(false);manager.fail();})
   .onEnd((_e,success)=>{
    'worklet';
@@ -97,6 +123,17 @@ export function HomePullSurface({children,overlay,pull,offsetRef,reportOffsetRef
 function PullIndicator({motion,curtain=false,full=1,header=0}:{motion:HomePullMotion;curtain?:boolean;full?:number;header?:number}){
  const {dark}=useMainAppearance(),{locale}=useWantissLanguage(),copy=directoryCopy(locale),hintCopy=directoryPullHint(locale);
  const {phase,reveal}=motion;
+ const reduced=useReducedMotion(),turn=useSharedValue(0);
+ useAnimatedReaction(()=>phase.get()==='refreshing',(refreshing,previous)=>{
+  if(refreshing===previous)return;
+  cancelAnimation(turn);turn.set(0);
+  if(refreshing&&!reduced)turn.set(withRepeat(withTiming(360,{duration:950,easing:Easing.linear}),-1,false));
+ },[reduced]);
+ useLayoutEffect(()=>()=>cancelAnimation(turn),[turn]);
+ const logoMotion=useAnimatedStyle(()=>{
+  const refreshing=phase.get()==='refreshing',progress=Math.min(1,reveal.get()/56);
+  return {opacity:Math.min(1,progress+.25),transform:[{scale:reduced?1:.72+.28*progress},{rotate:refreshing&&!reduced?`${turn.get()}deg`:'0deg'}]};
+ });
  const pulling=useAnimatedStyle(()=>({opacity:phase.get()==='pulling'?1:0}));
  const armed=useAnimatedStyle(()=>({opacity:phase.get()==='refreshArmed'?1:0}));
  const refreshing=useAnimatedStyle(()=>({opacity:phase.get()==='refreshing'?1:0}));
@@ -107,7 +144,7 @@ function PullIndicator({motion,curtain=false,full=1,header=0}:{motion:HomePullMo
  const ink=curtain?'#fff':dark?MAIN_DARK.ink:'#4B3C49';
  return <Animated.View pointerEvents="none" style={[styles.indicator,curtain&&styles.curtainIndicator,visible]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
   <Animated.View style={[styles.brand,brand]}>
-   <Image source={require('../assets/wantiss-pull-logo.png')} style={curtain?styles.curtainLogo:styles.inlineLogo} resizeMode="contain"/>
+   <Animated.View style={logoMotion}><Image source={require('../assets/wantiss-pull-logo.png')} style={curtain?styles.curtainLogo:styles.inlineLogo} resizeMode="contain"/></Animated.View>
    <View style={styles.labels}>
     <Animated.Text style={[styles.label,{color:ink},pulling]}>{copy.pullRefresh}</Animated.Text>
     <Animated.Text style={[styles.label,{color:ink},armed]}>{copy.releaseRefresh}</Animated.Text>

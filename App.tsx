@@ -19,9 +19,10 @@ import {PreviewShopMessagingContext} from './src/screens/Main/home/discovery/Pre
 import {createScopedPreviewShopMessaging,effectivePreviewShopMessaging,reduceScopedPreviewShopMessaging,type PreviewShopMessagingAction,type PreviewShopMessagingBridge} from './src/screens/Main/home/discovery/previewShopNotificationPreferences';
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useFonts } from 'expo-font';
+import * as Sentry from '@sentry/react-native';
 import { NavigationBar } from 'expo-navigation-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, AppState, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, BackHandler, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as Linking from 'expo-linking';
@@ -151,7 +152,7 @@ function ChallengePlaceholder({ count, onPress, onDismiss }: { count: number; on
 
 function AppContent({ registerChallengePress, registerChallengeDismiss, registerAuthenticated, registerVendorMode, registerBuyerScreen }: { registerChallengePress: (fn: () => void) => void; registerChallengeDismiss: (fn: () => void) => void; registerAuthenticated: (value: boolean) => void; registerVendorMode: (value: boolean) => void; registerBuyerScreen: (value: BuyerScreen) => void }) {
   useWantissLanguageBootstrap();
-  const [fontsLoaded] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });
+  const [fontsLoaded, fontError] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });
   const [screen, setScreen] = useState<Screen>('auth');
   const [authenticated, setAuthenticated] = useState(false);
   const authEpoch = useRef(0);
@@ -491,9 +492,19 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     });
     return () => { active = false; };
   }, [authenticated, appMode, previewModeVersion, shoppingOwner?.key]);
-  if (!fontsLoaded || !authReady) return null;
+  // Register a single host fallback before child passive listeners. Child
+  // navigators and native Modals retain first refusal of Android hardware back.
+  const hostBack=useRef<()=>boolean>(()=>false);
+  useLayoutEffect(()=>{
+    if(Platform.OS!=='android')return;
+    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>hostBack.current());
+    return()=>subscription.remove();
+  },[]);
+  const renderRoute=():React.ReactElement|null=>{
+  if ((!fontsLoaded && !fontError) || !authReady) return <AppLoading/>;
+
   if (INTERNAL_GOODIES_PREVIEW_MODE && authenticated) {
-    if (previewModeAck?.version !== previewModeVersion) return null;
+    if (previewModeAck?.version !== previewModeVersion) return <AppLoading/>;
     if (previewModeAck.error) return <AppError title="Internal preview unavailable" error="The server could not confirm this workspace. Restart the test app and sign in again." />;
   }
   if (authenticated && appMode === 'courier') {
@@ -884,6 +895,42 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       ? 'B&P 2P registration started. Check your email to confirm your account, then sign in with B&P 2P selected.'
       : 'Buyer registration started. Check your email to confirm your account, then sign in with Buyer selected.';
   }} />;
+  };
+  const route=renderRoute();
+  useLayoutEffect(()=>{
+    hostBack.current=()=>{
+      if(!authReady)return false;
+      // Use exactly the same callback as the visible screen's own back button.
+      // The Frenzies layer is just a decorative wrapper around its screen.
+      let target=route;
+      if(target?.type===FrenziesChallengeLayer){
+        const child=(target.props as {children?:React.ReactNode}).children;
+        target=React.isValidElement(child)?child:null;
+      }
+      if(target){
+        const props=target.props as {onBack?:()=>void;onExit?:()=>void;onExitRequested?:()=>void};
+        const back=props.onBack??props.onExit??props.onExitRequested;
+        if(typeof back==='function'){back();return true;}
+      }
+      if(authenticated&&appMode==='buyer'&&buyerScreen==='me'){setBuyerScreen('home');return true;}
+      return false;
+    };
+    return()=>{hostBack.current=()=>false;};
+  });
+  return route;
+}
+
+function AppLoading(){
+  const {dark}=useMainAppearance();
+  return <View style={{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:dark?MAIN_DARK.background:'#fff'}}><ActivityIndicator color={dark?MAIN_DARK.accent:'#AB326D'} accessibilityLabel="Loading Wantiss"/></View>;
+}
+
+function AppRecovery({retry}:{retry:()=>void}){
+  const {dark}=useMainAppearance();
+  return <View style={{flex:1,alignItems:'center',justifyContent:'center',padding:24,backgroundColor:dark?MAIN_DARK.background:'#fff',gap:14}}>
+    <Text style={{fontSize:16,color:dark?MAIN_DARK.ink:'#28232B',textAlign:'center'}}>Wantiss could not display this screen.</Text>
+    <Pressable accessibilityRole="button" onPress={retry} style={{padding:12}}><Text style={{color:dark?MAIN_DARK.accent:'#AB326D',fontSize:15}}>Try again</Text></Pressable>
+  </View>;
 }
 
 function AndroidNavigationSafeArea({ children, authenticated }: { children: React.ReactNode; authenticated: boolean }) {
@@ -913,5 +960,5 @@ export default function App() {
   const registerChallengeDismiss = React.useCallback((fn: () => void) => { challengeDismiss.current = fn; }, []);
   const [buyerScreen, setBuyerScreen] = useState<BuyerScreen>('home');
   const registerBuyerScreen = React.useCallback((value: BuyerScreen) => { setBuyerScreen(value); }, []);
-  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><ManagedAccountCopyProvider><AndroidNavigationSafeArea authenticated={isAuthenticated}><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} />{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></ManagedAccountCopyProvider></SafeAreaProvider></GestureHandlerRootView>;
+  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><ManagedAccountCopyProvider><AndroidNavigationSafeArea authenticated={isAuthenticated}><Sentry.ErrorBoundary fallback={({resetError})=><AppRecovery retry={resetError}/>}><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} /></Sentry.ErrorBoundary>{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></ManagedAccountCopyProvider></SafeAreaProvider></GestureHandlerRootView>;
 }

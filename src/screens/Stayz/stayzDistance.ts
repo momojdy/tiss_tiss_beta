@@ -1,3 +1,5 @@
+export const STAYZ_SEARCH_RADIUS_KM = 50;
+
 export const distKm = (aLat: number, aLng: number, bLat: number, bLng: number) => {
   const r = Math.PI / 180;
   const dLat = (bLat - aLat) * r;

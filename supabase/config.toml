@@ -90,3 +90,6 @@ verify_jwt = false
 # Only service-side, one-time jobs can select a device.
 [functions.preview-inbox]
 verify_jwt = true
+
+[functions.wantiss-stayz-places]
+verify_jwt = true

@@ -290,6 +290,14 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     if(!homeRefreshing||homeCataloguePending||home.presentationStatus==='refreshing'||home.presentationStatus==='loading'||['initialLoading','refreshing','loadingMore'].includes(activeController.resource.status))return;
     homeRefreshRequest.current=null;setHomeRefreshing(false);
   },[homeRefreshing,homeCataloguePending,home.presentationStatus,activeController.resource.status]);
+  useLayoutEffect(()=>{
+    if(!homeRefreshing)return;
+    const token=homeRefreshRequest.current;
+    const watchdog=setTimeout(()=>{
+      if(homeRefreshRequest.current===token){homeRefreshRequest.current=null;setHomeCataloguePending(false);setHomeRefreshing(false);}
+    },15000);
+    return()=>clearTimeout(watchdog);
+  },[homeRefreshing]);
   const onCategoryPress=(label:string)=>{
     if(label==='More'){openChannelHub();return;}
     if(label==='Goodies'){closeFeatureNotice();onGoodiesPress();return;}

@@ -7,12 +7,14 @@ import {
   Listing,
   Notice,
   PaymentMethod,
+  Place,
   Review,
   SearchQuery,
   Thread,
 } from './stayzTypes';
 
 export interface StayzApi {
+  searchPlaces?(query: string, signal: AbortSignal): Promise<Place[]>;
   searchListings(q: SearchQuery): Promise<Listing[]>;
   checkAvailability(listingId: string, q: SearchQuery): Promise<boolean>;
   getListing(id: string): Promise<Listing>;

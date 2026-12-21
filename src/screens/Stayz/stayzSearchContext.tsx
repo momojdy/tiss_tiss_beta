@@ -1,5 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Linking } from 'react-native';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Filters, Place, SearchState } from './stayzTypes';
 import { addDays, today } from './stayzDates';
 import { defaultFilters } from './stayzListings';
@@ -37,20 +36,23 @@ export const StayzSearchProvider = ({ children }: { children: React.ReactNode })
   const [filters, setFilters] = useState<Filters>(defaultFilters());
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('unavailable');
 
-  const setSearch = useCallback((patch: Partial<SearchState>) => setSearchState(prev => ({ ...prev, ...patch })), []);
+  const locateVersion = useRef(0);
+  const setSearch = useCallback((patch: Partial<SearchState>) => {
+    if ('place' in patch) { locateVersion.current++; setLocationStatus('unavailable'); }
+    setSearchState(prev => ({ ...prev, ...patch }));
+  }, []);
 
   const locate = useCallback(async () => {
+    const version = ++locateVersion.current;
     setLocationStatus('locating');
     const r = await getCurrentPlace();
+    if (version !== locateVersion.current) return false;
     if (r.status === 'granted') {
       setSearchState(prev => ({ ...prev, place: r.place as Place }));
       setLocationStatus('granted');
       return true;
     }
     setLocationStatus(r.status);
-    if (r.status === 'denied') {
-      try { await Linking.openSettings(); } catch { /* Keep the empty current-location state if settings cannot open. */ }
-    }
     return false;
   }, []);
 

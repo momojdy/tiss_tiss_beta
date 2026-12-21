@@ -18,6 +18,7 @@ import { RootStackParamList } from './stayzNavigationTypes';
 import { useStayzApi } from './stayzApiContext';
 import { useStayzSearch } from './stayzSearchContext';
 import { useStayzTheme } from './stayzThemeContext';
+import { STAYZ_SEARCH_RADIUS_KM } from './stayzDistance';
 import { SortKey } from './stayzTypes';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -39,8 +40,8 @@ export const StayzResultsScreen = () => {
   const range = search.mode === 'overnight' || search.mode === 'extended';
 
   const { data, loading, error, reload } = useStayzAsync(
-    () => api.searchListings({ mode: search.mode, start: search.date, end: range ? search.endDate : addDays(search.date, 1) }),
-    [api, search.mode, search.date, search.endDate],
+    () => api.searchListings({ place: search.place, mode: search.mode, start: search.date, end: range ? search.endDate : addDays(search.date, 1) }),
+    [api, search.mode, search.date, search.endDate, search.place],
   );
 
   const list = useMemo(() => sortListings(applyFilters(data ?? [], filters, search), filters, search), [data, filters, search]);
@@ -91,7 +92,7 @@ export const StayzResultsScreen = () => {
       ) : error ? (
         <StayzErrorView message={error} onRetry={reload} />
       ) : list.length === 0 ? (
-        <StayzStateView icon="search-outline" title="No stays match" body="Change your dates or clear some filters." action={count ? 'Clear filters' : 'Change search'} onAction={() => (count ? setFilters(defaultFilters()) : nav.goBack())} />
+        <StayzStateView icon="search-outline" title="No stays match" body={search.place ? `No matching properties within ${STAYZ_SEARCH_RADIUS_KM} km. Try another location or date.` : "Change your dates or clear some filters."} action={count ? 'Clear filters' : 'Change search'} onAction={() => (count ? setFilters(defaultFilters()) : nav.goBack())} />
       ) : map ? (
         <StayzResultsMap listings={list} onOpen={id => nav.navigate('Property', { id })} />
       ) : (

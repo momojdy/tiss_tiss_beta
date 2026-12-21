@@ -87,12 +87,12 @@ export const StayzHomeScreen = () => {
 
   const nearby = useStayzAsync(
     () =>
-      api.searchListings({ mode: search.mode, start: search.date, end: search.mode === 'overnight' || search.mode === 'extended' ? search.endDate : addDays(search.date, 1) }),
-    [api, search.mode, search.date, search.endDate],
+      api.searchListings({ place: search.place, mode: search.mode, start: search.date, end: search.mode === 'overnight' || search.mode === 'extended' ? search.endDate : addDays(search.date, 1) }),
+    [api, search.mode, search.date, search.endDate, search.place],
   );
   const hourly = useStayzAsync(
-    () => api.searchListings({ mode: 'hourly', start: search.date, end: addDays(search.date, 1) }),
-    [api, search.date],
+    () => api.searchListings({ place: search.place, mode: 'hourly', start: search.date, end: addDays(search.date, 1) }),
+    [api, search.date, search.place],
   );
 
   useFocusEffect(

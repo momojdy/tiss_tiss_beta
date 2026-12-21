@@ -1,0 +1,220 @@
+{
+  "scope": "Owner-requested Android system back and recovery, Browse context refresh, and resilient Wantiss pull gesture. Exact reverse edits preserve older protected source checks.",
+  "files": {
+    "App.tsx": {
+      "before": "863feebf1f39334ca28c58775c58eb217d4388b6",
+      "after": "6c355a4321a3dd6f881fadc068c71bf46fdd6c91",
+      "reverseEdits": [
+        [
+          1937,
+          48,
+          ""
+        ],
+        [
+          2108,
+          113,
+          "import { Alert, AppState, Platform, Pressable, Text, View } from 'react-native';\n"
+        ],
+        [
+          13362,
+          403,
+          "  const [fontsLoaded] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });\n"
+        ],
+        [
+          38043,
+          534,
+          "  if (!fontsLoaded || !authReady) return null;\n"
+        ],
+        [
+          38633,
+          78,
+          "    if (previewModeAck?.version !== previewModeVersion) return null;\n"
+        ],
+        [
+          85114,
+          1775,
+          ""
+        ],
+        [
+          88765,
+          957,
+          "  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><ManagedAccountCopyProvider><AndroidNavigationSafeArea authenticated={isAuthenticated}><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} />{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></ManagedAccountCopyProvider></SafeAreaProvider></GestureHandlerRootView>;\n"
+        ]
+      ]
+    },
+    "src/lib/HomeChannelScrollView.tsx": {
+      "before": "732311bc7a4b3dc503b92781e0671fd5c645c947",
+      "after": "94242ddb524891f27819e1a48882de79018273a6",
+      "reverseEdits": [
+        [
+          2044,
+          585,
+          "    const init=(seed:Partial<Record<HomeChannelId,number>>={})=>{if(alive)setSnapshot({key:persistKey,memory:createHomeScrollMemory(seed,rows=>{pending=rows;if(!timer)timer=setTimeout(flush,250);})});};\n    if(persistKey)void loadContinuity<Partial<Record<HomeChannelId,number>>>(persistKey).then(rows=>init(rows&&typeof rows==='object'?rows:{}));else init();\n    return()=>{alive=false;flush();};\n"
+        ]
+      ]
+    },
+    "src/lib/HomePullSurface.tsx": {
+      "before": "11c418d178e5642afc0cab1e396c843a1371900d",
+      "after": "0fe37f69d4cd38dea3a413a47b54b7132fdea356",
+      "reverseEdits": [
+        [
+          127,
+          90,
+          "import {Image,Text,View,StyleSheet} from 'react-native';\n"
+        ],
+        [
+          427,
+          175,
+          "import Animated,{cancelAnimation,useAnimatedStyle,useSharedValue,withSpring,type SharedValue} from 'react-native-reanimated';\n"
+        ],
+        [
+          1876,
+          1285,
+          "export function HomePullSurface({children,overlay,pull,offsetRef,reportOffsetRef}:{children:ReactElement;overlay?:ReactNode;pull:HomePullBinding;offsetRef:MutableRefObject<number>;reportOffsetRef:MutableRefObject<((y:number)=>void)|null>}){\n"
+        ],
+        [
+          4571,
+          413,
+          " useLayoutEffect(()=>{if(!enabled&&!pull.externalCurtain&&phase.get()!=='idle')reset();},[enabled,pull.externalCurtain,phase,reset]);\n"
+        ],
+        [
+          6294,
+          95,
+          ""
+        ],
+        [
+          7936,
+          666,
+          ""
+        ],
+        [
+          9618,
+          188,
+          "   <Image source={require('../assets/wantiss-pull-logo.png')} style={curtain?styles.curtainLogo:styles.inlineLogo} resizeMode=\"contain\"/>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "9712ab89c069dfb33c7d1718680d51c601fd295b",
+      "after": "d538886beaa2965bf31118f6655a24922f288792",
+      "reverseEdits": [
+        [
+          2575,
+          307,
+          "export type SearchResultsPreferences={scrollOffset?:number;kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;browseColumns?:2|3;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};\n"
+        ],
+        [
+          4979,
+          280,
+          ""
+        ],
+        [
+          7449,
+          267,
+          "  const openProduct=(p:GeneralProduct)=>{savePreferences({scrollOffset:position.current});if(owner&&marketId&&onOpenGeneral)void rememberSearchProduct(owner,marketId,p.id);onOpenGeneral?.(p);};\n"
+        ],
+        [
+          8372,
+          478,
+          "  useEffect(()=>{registerBack?.(()=>{if(filterPanel){setFilterPanel(undefined);return true;}if(panel==='results')return false;if(panel==='saved')onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,savedOpen:false});setPanel('results');return true;});return()=>registerBack?.(undefined);},[panel,filterPanel,registerBack,kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,onPreferencesChange]);\n"
+        ],
+        [
+          8883,
+          578,
+          ""
+        ],
+        [
+          10066,
+          66,
+          "  const facetScope=JSON.stringify([owner,marketId,effectiveQuery]);\n"
+        ],
+        [
+          10506,
+          213,
+          "  const key=JSON.stringify([owner,effectiveQuery,marketId,kind,tab,revision,filters]);\n  const dataKey=JSON.stringify([owner,marketId,effectiveQuery,rpcMode,filters]);\n"
+        ],
+        [
+          11606,
+          119,
+          "    readMarketSearch(marketId,effectiveQuery,controller.signal,rpcMode,filters,0,owner?{}:undefined).then(page=>{\n"
+        ],
+        [
+          12305,
+          107,
+          "  },[generalEnabled,key,marketId,effectiveQuery,rpcMode,filters,facetScope,dataKey,owner,readCache]);\n"
+        ],
+        [
+          12713,
+          348,
+          "  const openResultProduct=(p:GeneralProduct)=>{exposure.click(p.id);openProduct(p);};\n"
+        ],
+        [
+          16194,
+          175,
+          "    readMarketSearch(marketId,effectiveQuery,operation.signal,rpcMode,filters,offset,generalResult?.sessionId?{sessionId:generalResult.sessionId}:undefined).then(page=>{\n"
+        ],
+        [
+          20703,
+          101,
+          "    if(!emptyCatalogue||!hasChangedFilters||!marketId||tab==='shops'||tab==='content')return;\n"
+        ],
+        [
+          21207,
+          79,
+          "  },[emptyCatalogue,hasChangedFilters,key,marketId,effectiveQuery,tab]);\n"
+        ],
+        [
+          21486,
+          269,
+          "  const savePreferences=(next:Partial<SearchResultsPreferences>)=>onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,savedOpen:panel==='saved',scrollOffset:position.current,...next});\n"
+        ],
+        [
+          22037,
+          31,
+          ""
+        ],
+        [
+          22182,
+          163,
+          "    savePreferences({refinement:value,kind:'product',tab:'products',filters:DEFAULT_MARKET_FILTERS,list:false,guideMode,guideJourney:true});\n"
+        ],
+        [
+          22419,
+          359,
+          "  const updateFilters=(value:MarketSearchFilters)=>{position.current=guideHeight.current;restoreOffset.current=0;setFilterPanel(undefined);const next=tab==='recent'?{...value,recent:true}:value;setFilters(next);savePreferences({filters:next});scroll.current?.scrollTo({y:guideHeight.current,animated:false});};\n"
+        ],
+        [
+          22855,
+          31,
+          ""
+        ],
+        [
+          23134,
+          231,
+          "    position.current=0;restoreOffset.current=0;setFilterPanel(undefined);setTab(nextTab);setKind(value);setFilters(next);setList(nextList);savePreferences({kind:value,tab:nextTab,filters:next,list:nextList});\n"
+        ],
+        [
+          26816,
+          627,
+          ""
+        ],
+        [
+          37813,
+          868,
+          "        {filterPanel&&filterPanel!=='all'?<Pressable accessibilityRole=\"button\" accessibilityLabel={g.close} onPress={()=>setFilterPanel(undefined)} style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0005'}}/>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "8bad4af03409867bf512a4a79dba71636d1b68c5",
+      "after": "3cb43a455f439be65c7315d4d601067d922d439b",
+      "reverseEdits": [
+        [
+          28178,
+          345,
+          ""
+        ]
+      ]
+    }
+  }
+}

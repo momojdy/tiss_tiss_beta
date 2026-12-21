@@ -30,6 +30,7 @@ export interface SearchState {
 }
 
 export interface SearchQuery {
+  place?: Place | null;
   mode: StayMode;
   start: string;
   end: string;

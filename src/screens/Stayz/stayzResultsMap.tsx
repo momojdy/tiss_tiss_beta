@@ -15,8 +15,8 @@ interface Props {
 }
 
 const regionFor = (list: Listing[], place: { lat: number; lng: number } | null): Region => {
-  const pts = list.map(l => ({ lat: l.lat, lng: l.lng }));
-  if (place) pts.push(place);
+  const pts = list.filter(l => Number.isFinite(l.lat) && Number.isFinite(l.lng)).map(l => ({ lat: l.lat, lng: l.lng }));
+  if (place && Number.isFinite(place.lat) && Number.isFinite(place.lng)) pts.push(place);
   if (!pts.length) return { latitude: 18.9712, longitude: -72.2852, latitudeDelta: 3, longitudeDelta: 3 };
   const lats = pts.map(p => p.lat);
   const lngs = pts.map(p => p.lng);
@@ -48,7 +48,7 @@ export const StayzResultsMap = ({ listings, onOpen }: Props) => {
   return (
     <View style={styles.fill}>
       <MapView ref={ref} style={styles.fill} initialRegion={region} showsUserLocation showsMyLocationButton onPress={() => setSelected(null)}>
-        {listings.map(l => {
+        {listings.filter(l => Number.isFinite(l.lat) && Number.isFinite(l.lng)).map(l => {
           const sp = startingPrice(l, search.mode, search.hours, search.windowIndex);
           const on = l.id === selected;
           return (

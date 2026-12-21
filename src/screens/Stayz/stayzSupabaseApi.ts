@@ -1,6 +1,7 @@
 import { SupabaseClient } from '@supabase/supabase-js';
-import { Booking, BookingInput, BookingResult, CardInput, ChatMessage, Listing, Notice, PaymentMethod, Review, Thread } from './stayzTypes';
+import { Booking, BookingInput, BookingResult, CardInput, ChatMessage, Listing, Notice, PaymentMethod, Place, Review, Thread } from './stayzTypes';
 import { StayzApi } from './stayzApi';
+import { distKm, STAYZ_SEARCH_RADIUS_KM } from './stayzDistance';
 
 const fail = (e: { message: string } | null) => {
   if (e) throw new Error(e.message);
@@ -18,8 +19,8 @@ export const mapListing = (row: any): Listing => {
     address: a.address ?? '',
     city: a.city ?? '',
     country: a.country ?? '',
-    lat: Number(a.lat ?? 0),
-    lng: Number(a.lng ?? 0),
+    lat: a.lat == null ? NaN : Number(a.lat),
+    lng: a.lng == null ? NaN : Number(a.lng),
     photos: row.photos ?? [],
     photoCats: a.photoCats ?? [],
     modes: (a.modes ?? ['Overnight']).map((m: string) => m.toLowerCase().replace(' ', '')),
@@ -72,11 +73,41 @@ export const createSupabaseApi = (db: SupabaseClient): StayzApi => {
   };
 
   return {
+    async searchPlaces(query, signal) {
+      const { data, error } = await db.functions.invoke('wantiss-stayz-places', { body: { query }, signal, timeout: 8000 });
+      if (error || !Array.isArray(data?.places)) throw new Error('Location search unavailable');
+      return (data.places as Place[]).filter(p => typeof p.label === 'string' && p.label.length > 0 &&
+        Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 && Number.isFinite(p.lng) && Math.abs(p.lng) <= 180).slice(0, 8);
+    },
     async searchListings(q) {
-      const { data, error } = await db.from('stayz_listings_view').select('*');
-      fail(error);
-      const hidden = await rpc<string[]>('stayz_unavailable_listings', { p_mode: q.mode, p_start: q.start, p_end: q.end });
-      return (data ?? []).map(mapListing).filter(l => l.modes.includes(q.mode) && !hidden.includes(l.id));
+      // The published/bookable view enforces the same existing access rules.
+      // Restrict geography before pagination; precise radius is checked below.
+      const place = q.place;
+      const radius = STAYZ_SEARCH_RADIUS_KM;
+      const validPlace = place && Number.isFinite(place.lat) && Math.abs(place.lat) <= 90 && Number.isFinite(place.lng) && Math.abs(place.lng) <= 180;
+      if (place && !validPlace) throw new Error('Select a valid location');
+      const unavailable = await rpc<string[]>('stayz_unavailable_listings', { p_mode: q.mode, p_start: q.start, p_end: q.end });
+      if (!Array.isArray(unavailable)) throw new Error('Availability could not be checked');
+      const hidden = new Set(unavailable);
+      const listings: Listing[] = [];
+      const mode = {hourly:'Hourly',dayuse:'Day use',overnight:'Overnight',extended:'Extended'}[q.mode];
+      for (let offset = 0; offset < 2000; offset += 100) {
+        let request = db.from('stayz_listings_view').select('*').contains('attributes->modes', JSON.stringify([mode])).order('id').range(offset, offset + 99);
+        if (validPlace) {
+          const latDelta = radius / 110.5;
+          request = request.gte('attributes->lat', Math.max(-90, place.lat - latDelta)).lte('attributes->lat', Math.min(90, place.lat + latDelta));
+          const lngDelta = radius / (110.5 * Math.cos(Math.min(89.99, Math.abs(place.lat) + latDelta) * Math.PI / 180));
+          if (place.lng - lngDelta >= -180 && place.lng + lngDelta <= 180) request = request.gte('attributes->lng', place.lng - lngDelta).lte('attributes->lng', place.lng + lngDelta);
+        }
+        const { data, error } = await request;
+        fail(error);
+        for (const l of (data ?? []).map(mapListing)) {
+          if (l.modes.includes(q.mode) && !hidden.has(l.id) && (!validPlace ||
+            (Number.isFinite(l.lat) && Number.isFinite(l.lng) && distKm(place.lat, place.lng, l.lat, l.lng) <= radius))) listings.push(l);
+        }
+        if (!data || data.length < 100) break;
+      }
+      return listings;
     },
     async checkAvailability(id, q) {
       const hidden = await rpc<string[]>('stayz_unavailable_listings', { p_mode: q.mode, p_start: q.start, p_end: q.end });

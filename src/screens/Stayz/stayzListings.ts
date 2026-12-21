@@ -12,7 +12,7 @@ export const defaultFilters = (): Filters => ({ types: [], minPrice: 0, maxPrice
 
 export const isInspected = (l: Listing) => l.stays > 30;
 
-export const distanceFrom = (l: Listing, place: Place | null) => (place ? distKm(place.lat, place.lng, l.lat, l.lng) : null);
+export const distanceFrom = (l: Listing, place: Place | null) => (place && Number.isFinite(l.lat) && Number.isFinite(l.lng) ? distKm(place.lat, place.lng, l.lat, l.lng) : null);
 
 export const applyFilters = (list: Listing[], f: Filters, s: SearchState) =>
   list.filter(l => {

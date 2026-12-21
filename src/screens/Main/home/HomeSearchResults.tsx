@@ -29,7 +29,7 @@ import type {LiveSearchReadCache} from '../../../lib/liveSearchReadCache';
 
 export type GuideMode='closed'|'preview'|'expanded';
 import {rememberArticleFootprint} from '../../../lib/searchFootprint';
-export type SearchResultsPreferences={scrollOffset?:number;kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;browseColumns?:2|3;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};
+export type SearchResultsPreferences={browseFocus?:{category:string;productId:string;at:number};scrollOffset?:number;kind:SearchKind|undefined;tab?:MarketSearchTab;filters:MarketSearchFilters;list:boolean;browseColumns?:2|3;guideMode?:GuideMode;refinement?:string;guideJourney?:boolean;savedOpen?:boolean};
 type Props={readCache?:LiveSearchReadCache;onMenuUniversal?:(action:GeneralQuickAction)=>void;onMenuHome?:()=>void;onMenuMessages?:()=>void;onMenuMe?:()=>void;onMenuCart?:()=>void;onMenuOrders?:()=>void;preferences?:SearchResultsPreferences;onPreferencesChange?:(preferences:SearchResultsPreferences)=>void;owner?:string;onPhoto?:()=>void;onSearch?:(term:string,guide:boolean)=>void;registerBack?:(callback:(()=>boolean)|undefined)=>void;onGuideChange?:(visible:boolean)=>void;guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void;onOpenGeneralShop?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const defaultList=(mode:MarketSearchTab)=>mode==='content';
@@ -44,6 +44,8 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const [guideMode,setGuideMode]=useState<GuideMode>(preferences?.guideMode??(guide?'preview':'closed'));
   const guideVisible=guideMode!=='closed';
   const {height}=useWindowDimensions();
+  const [browseFocus,setBrowseFocus]=useState(()=>preferences?.browseFocus&&Number.isFinite(preferences.browseFocus.at)&&Date.now()-preferences.browseFocus.at>=0&&Date.now()-preferences.browseFocus.at<15*60_000?preferences.browseFocus:undefined);
+  const departing=useRef(false);
   const [refinement,setRefinement]=useState<string|undefined>(preferences?.refinement);
   const effectiveQuery=refinement??query;
   const guideJourney=preferences?.guideJourney??(guide||!!preferences?.refinement);
@@ -63,15 +65,23 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const [saved,setSaved]=useState<{key:string;rows:GeneralProduct[];error?:boolean}>();
   useEffect(()=>{if((panel!=='saved'&&panel!=='footprint')||!owner||!marketId||offline)return;let active=true;const timer=setTimeout(()=>{if(active){active=false;setSaved({key:savedKey,rows:[],error:true});}},8500);void (panel==='footprint'?readSearchFootprint(owner,marketId):readGeneralPreferences(marketId).then(value=>value.saved)).then(ids=>readGeneralProductCards(marketId,ids)).then(rows=>{if(active)setSaved({key:savedKey,rows});}).catch(()=>{if(active)setSaved({key:savedKey,rows:[],error:true});}).finally(()=>clearTimeout(timer));return()=>{active=false;clearTimeout(timer);};},[panel,owner,marketId,offline,savedKey]);
 
-  const openProduct=(p:GeneralProduct)=>{savePreferences({scrollOffset:position.current});if(owner&&marketId&&onOpenGeneral)void rememberSearchProduct(owner,marketId,p.id);onOpenGeneral?.(p);};
+  const openProduct=(p:GeneralProduct,next:Partial<SearchResultsPreferences>={})=>{savePreferences({scrollOffset:position.current,...next});departing.current=true;if(owner&&marketId&&onOpenGeneral)void rememberSearchProduct(owner,marketId,p.id);onOpenGeneral?.(p);};
   const filtered=filters.sort!=='relevance'||!!filters.color||!!filters.category||filters.stock||filters.recent||!!filters.deals||!!filters.currency||Object.keys(filters.attributes??{}).length>0;
   const {dark}=useMainAppearance();
   const tint=dark?MAIN_DARK.accent:MAGENTA;
   const [kind,setKind]=useState<SearchKind|undefined>(preferences?preferences.kind:guide?'product':undefined);
   const layouts=useRef<Partial<Record<MarketSearchTab,boolean>>>({});
   const [tab,setTab]=useState<MarketSearchTab>(preferences?.tab??(preferences?.kind==='merchant'?'shops':preferences?.filters.recent?'recent':preferences?.kind==='product'||guide?'products':'all'));
-  useEffect(()=>{registerBack?.(()=>{if(filterPanel){setFilterPanel(undefined);return true;}if(panel==='results')return false;if(panel==='saved')onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,savedOpen:false});setPanel('results');return true;});return()=>registerBack?.(undefined);},[panel,filterPanel,registerBack,kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,onPreferencesChange]);
+  useEffect(()=>{registerBack?.(()=>{if(filterPanel){setFilterPanel(undefined);return true;}if(panel==='results')return false;if(panel==='saved')onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,browseFocus,savedOpen:false});setPanel('results');return true;});return()=>registerBack?.(undefined);},[panel,filterPanel,registerBack,kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,browseFocus,onPreferencesChange]);
   const rpcMode=modeForTab(tab);
+  // Browse is a discovery lane, not an exact search-results list. A detail visit
+  // is a new explicit contextual intent; never change the other tabs or filters.
+  const focus=tab==='browse'&&filters.sort==='relevance'&&!filters.category&&browseFocus&&
+    typeof browseFocus.category==='string'&&validHomeSearchQuery(browseFocus.category)&&
+    Number.isFinite(browseFocus.at)?browseFocus:undefined;
+  const requestQuery=focus?.category??effectiveQuery;
+  const requestFilters=React.useMemo(()=>focus?{...filters,category:focus.category}:filters,[filters,focus?.category]);
+
   const [revision,setRevision]=useState(0);
   const [result,setResult]=useState<Result>();
   const [state,setState]=useState<'loading'|'ready'|'error'|'unavailable'|'invalid'>('loading');
@@ -79,14 +89,14 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const [elapsed,setElapsed]=useState(false);
   const [general,setGeneral]=useState<{key:string;rows:GeneralProduct[];categories:string[];colors:string[];attributes?:MarketFacets;priceRanges?:PriceRange[];content?:ShoppingContent;metadata?:SearchMetadata;sessionId?:string;nextOffset?:number;error?:boolean}>();
   const [generalPaging,setGeneralPaging]=useState<string>();
-  const facetScope=JSON.stringify([owner,marketId,effectiveQuery]);
+  const facetScope=JSON.stringify([owner,marketId,requestQuery]);
   const [lastFacets,setLastFacets]=useState<{scope:string;colors:string[];categories:string[];facets:MarketFacets;priceRanges:PriceRange[]}>();
   const [guideTerms,setGuideTerms]=useState<{key:string;terms:string[]}>();
   const generalRequest=useRef<AbortController|undefined>(undefined);
   const pending=useRef<AbortController|null>(null);
   const submitted=useRef(false);
-  const key=JSON.stringify([owner,effectiveQuery,marketId,kind,tab,revision,filters]);
-  const dataKey=JSON.stringify([owner,marketId,effectiveQuery,rpcMode,filters]);
+  const key=JSON.stringify([owner,requestQuery,marketId,kind,tab,revision,requestFilters,focus?.at]);
+  const dataKey=JSON.stringify([owner,marketId,requestQuery,rpcMode,requestFilters,...(focus?[focus.at]:[])]);
   const cachedPage=owner&&!offline?readCache?.results.get(dataKey):undefined;
   const generalEnabled=!!marketId&&!offline&&(kind==='merchant'?!!onOpenGeneralShop:!!onOpenGeneral);
   const serviceEnabled=!filtered&&!offline&&!!marketId&&!refinement&&(tab==='all'||tab==='products');
@@ -97,7 +107,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
     if(warm){setGeneral(toGeneral(key,warm));setLastFacets({scope:facetScope,colors:warm.colors,categories:warm.categories,facets:warm.attributes,priceRanges:warm.priceRanges});return()=>{generalRequest.current?.abort();generalRequest.current=undefined;};}
     let active=true;const controller=new AbortController();
     const timer=setTimeout(()=>{controller.abort();if(active)setGeneral({key,rows:[],categories:[],colors:[],error:true});},8500);
-    readMarketSearch(marketId,effectiveQuery,controller.signal,rpcMode,filters,0,owner?{}:undefined).then(page=>{
+    readMarketSearch(marketId,requestQuery,controller.signal,rpcMode,requestFilters,0,owner?{}:undefined).then(page=>{
       if(active&&!controller.signal.aborted){
         if(owner)readCache?.results.set(dataKey,page);
         setGeneral(toGeneral(key,page));
@@ -105,11 +115,17 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
       }
     }).catch(()=>{if(active&&!controller.signal.aborted)setGeneral({key,rows:[],categories:[],colors:[],error:true});}).finally(()=>clearTimeout(timer));
     return()=>{active=false;controller.abort();clearTimeout(timer);generalRequest.current?.abort();generalRequest.current=undefined;};
-  },[generalEnabled,key,marketId,effectiveQuery,rpcMode,filters,facetScope,dataKey,owner,readCache]);
+  },[generalEnabled,key,marketId,requestQuery,rpcMode,requestFilters,facetScope,dataKey,owner,readCache]);
   const generalResult=generalEnabled?(general?.key===key?general:cachedPage?toGeneral(key,cachedPage):undefined):undefined;
   const showGeneral=!!generalResult?.rows.length;
   const exposure=useSearchExposure(marketId,generalResult?.sessionId,panel==='results'&&!filterPanel&&!offline,scroll,sticky);
-  const openResultProduct=(p:GeneralProduct)=>{exposure.click(p.id);openProduct(p);};
+  const openResultProduct=(p:GeneralProduct)=>{
+    exposure.click(p.id);
+    const category=p.category?.trim();
+    if(tab==='browse'&&filters.sort==='relevance'&&!filters.category&&category&&validHomeSearchQuery(category)){
+      openProduct(p,{browseFocus:{category,productId:p.id,at:Date.now()},scrollOffset:0});
+    }else openProduct(p);
+  };
   const openResultShop=onOpenGeneralShop?(p:GeneralProduct)=>{exposure.click(p.id);savePreferences({scrollOffset:position.current});onOpenGeneralShop(p);}:undefined;
   const [shopExamples,setShopExamples]=useState<{key:string;rows:ShopSearchPreviews}>();
   useEffect(()=>{
@@ -142,7 +158,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
     if(!marketId||offset===undefined||generalRequest.current)return;
     const operation=new AbortController();generalRequest.current=operation;setGeneralPaging(key);
     const timer=setTimeout(()=>{if(generalRequest.current===operation){operation.abort();generalRequest.current=undefined;setGeneralPaging(undefined);setGeneral(previous=>previous?.key===key?{...previous,error:true}:previous);}},8500);
-    readMarketSearch(marketId,effectiveQuery,operation.signal,rpcMode,filters,offset,generalResult?.sessionId?{sessionId:generalResult.sessionId}:undefined).then(page=>{
+    readMarketSearch(marketId,requestQuery,operation.signal,rpcMode,requestFilters,offset,generalResult?.sessionId?{sessionId:generalResult.sessionId}:undefined).then(page=>{
       if(generalRequest.current!==operation||operation.signal.aborted)return;
       setGeneral(previous=>previous?.key===key?{...previous,rows:[...previous.rows,...page.products.filter(row=>!previous.rows.some(item=>item.id===row.id))],content:{...previous.content,...page.content},metadata:{...previous.metadata,...page.metadata},nextOffset:page.has_more?offset+MARKET_SEARCH_PAGE:undefined,error:false}:previous);
     }).catch(error=>{if(generalRequest.current===operation){if(String(error?.message??'').includes('SEARCH_SESSION_UNAVAILABLE')){readCache?.results.delete(dataKey);setRevision(v=>v+1);}else setGeneral(previous=>previous?.key===key?{...previous,error:true}:previous);}})
@@ -208,29 +224,31 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const hasChangedFilters=filters.sort!==defaultTabFilters(tab).sort||!!filters.color||!!filters.category||!!filters.stock||!!filters.deals||!!filters.currency||filters.minPrice!==undefined||filters.maxPrice!==undefined||Object.keys(filters.attributes??{}).length>0||(filters.recent&&tab!=='recent');
   const emptyCatalogue=noMatches&&!!generalResult&&!generalResult.error&&!offline&&!!marketId;
   useEffect(()=>{
-    if(!emptyCatalogue||!hasChangedFilters||!marketId||tab==='shops'||tab==='content')return;
+    if(focus||!emptyCatalogue||!hasChangedFilters||!marketId||tab==='shops'||tab==='content')return;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8500);
     readMarketSearch(marketId,effectiveQuery,controller.signal,'products',DEFAULT_MARKET_FILTERS).then(page=>{if(!controller.signal.aborted)setAlternatives({key,rows:page.products,metadata:page.metadata});}).catch(()=>{}).finally(()=>clearTimeout(timer));
     return()=>{controller.abort();clearTimeout(timer);};
-  },[emptyCatalogue,hasChangedFilters,key,marketId,effectiveQuery,tab]);
+  },[emptyCatalogue,hasChangedFilters,key,marketId,effectiveQuery,tab,focus]);
   const message=offline?g.offline:!marketId?g.market:noMatches?(generalResult?.error?words.unavailable:generalEnabled?g.noResults:state==='error'||state==='unavailable'?g.unavailable:g.noResults):'';
-  const savePreferences=(next:Partial<SearchResultsPreferences>)=>onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,savedOpen:panel==='saved',scrollOffset:position.current,...next});
+  const savePreferences=(next:Partial<SearchResultsPreferences>)=>{if(departing.current)return;onPreferencesChange?.({kind,tab,filters,list,browseColumns,guideMode,refinement,guideJourney,browseFocus,savedOpen:panel==='saved',scrollOffset:position.current,...next});};
   const changeGuide=(mode:GuideMode)=>{
     position.current=0;restoreOffset.current=0;setGuideMode(mode);scroll.current?.scrollTo({y:0,animated:false});onGuideChange?.(mode!=='closed');savePreferences({guideMode:mode,guideJourney});
   };
   const refine=(value:string|undefined)=>{
+    setBrowseFocus(undefined);
     setRefinement(value);setKind('product');setTab('products');setList(false);setFilters(DEFAULT_MARKET_FILTERS);
-    savePreferences({refinement:value,kind:'product',tab:'products',filters:DEFAULT_MARKET_FILTERS,list:false,guideMode,guideJourney:true});
+    savePreferences({browseFocus:undefined,refinement:value,kind:'product',tab:'products',filters:DEFAULT_MARKET_FILTERS,list:false,guideMode,guideJourney:true});
     scroll.current?.scrollTo({y:guideHeight.current,animated:true});
   };
-  const updateFilters=(value:MarketSearchFilters)=>{position.current=guideHeight.current;restoreOffset.current=0;setFilterPanel(undefined);const next=tab==='recent'?{...value,recent:true}:value;setFilters(next);savePreferences({filters:next});scroll.current?.scrollTo({y:guideHeight.current,animated:false});};
+  const updateFilters=(value:MarketSearchFilters)=>{setBrowseFocus(undefined);position.current=guideHeight.current;restoreOffset.current=0;setFilterPanel(undefined);const next=tab==='recent'?{...value,recent:true}:value;setFilters(next);savePreferences({filters:next,browseFocus:undefined});scroll.current?.scrollTo({y:guideHeight.current,animated:false});};
   const chooseMode=(nextTab:MarketSearchTab)=>{
     if(nextTab===tab)return;
+    setBrowseFocus(undefined);
     const value=nextTab==='all'?undefined:nextTab==='shops'?'merchant':'product';
     const next=defaultTabFilters(nextTab);
     layouts.current[tab]=list;
     const nextList=nextTab==='browse'?false:layouts.current[nextTab]??defaultList(nextTab);
-    position.current=0;restoreOffset.current=0;setFilterPanel(undefined);setTab(nextTab);setKind(value);setFilters(next);setList(nextList);savePreferences({kind:value,tab:nextTab,filters:next,list:nextList});
+    position.current=0;restoreOffset.current=0;setFilterPanel(undefined);setTab(nextTab);setKind(value);setFilters(next);setList(nextList);savePreferences({kind:value,tab:nextTab,filters:next,list:nextList,browseFocus:undefined});
     scroll.current?.scrollTo({y:0,animated:false});
   };
   // Only advertise the New Arrivals route when the current real catalogue page
@@ -250,6 +268,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
        </Pressable>})}
       </ScrollView>}
       {generalEnabled?<SearchFilterBar {...{filters,dark,words,list,browseColumns}} onBrowseColumns={columns=>{setFilterPanel(undefined);setBrowseColumns(columns);savePreferences({browseColumns:columns,list:false});}} allowLayout={!guideJourney&&tab!=='shops'&&tab!=='content'} tab={tab} guide={guideJourney} setFilters={updateFilters} onLayout={()=>{setFilterPanel(undefined);setList(!list);layouts.current[tab]=!list;savePreferences({list:!list});}} facets={facetProps.facets} colors={facetProps.colors} categories={facetProps.categories} open={filterPanel} onSection={toggleSection} onFilter={()=>setFilterPanel('all')}/>:null}
+      {focus?<Pressable accessibilityRole="button" accessibilityLabel={words.clear+' '+focus.category} onPress={()=>{setBrowseFocus(undefined);savePreferences({browseFocus:undefined,scrollOffset:0});scroll.current?.scrollTo({y:0,animated:false});}} style={{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',marginHorizontal:9,marginBottom:4,paddingHorizontal:9,paddingVertical:5,gap:5,borderRadius:10,backgroundColor:dark?MAIN_DARK.raised:'#F5F0F4'}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:tint}}>{focus.category}</Text><MaterialCommunityIcons name="close" size={14} color={tint}/></Pressable>:null}
       {filterPanel&&filterPanel!=='all'?<SearchInlineFilter {...facetProps} {...{filters,dark,words}} section={filterPanel} onApply={updateFilters}/>:null}
   </View>;
   const body=<SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
@@ -300,7 +319,8 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
         {showStays?<StayzDiscoveryCards dark={dark} results={stays} copy={copy}/>:null}
         {marketId&&!offline&&(generalResult?.error&&generalResult.nextOffset===undefined||(!generalEnabled&&!showStays&&(state==='error'||state==='unavailable'||elapsed)))?<Pressable accessibilityRole="button"
           style={{padding:12}} onPress={retry}><Text style={{color:tint}}>{g.retry}</Text></Pressable>:null}
-        {filterPanel&&filterPanel!=='all'?<Pressable accessibilityRole="button" accessibilityLabel={g.close} onPress={()=>setFilterPanel(undefined)} style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0005'}}/>:null}
+        {focus?<Pressable accessibilityRole="button" accessibilityLabel={words.clear+' '+focus.category} onPress={()=>{setBrowseFocus(undefined);savePreferences({browseFocus:undefined,scrollOffset:0});scroll.current?.scrollTo({y:0,animated:false});}} style={{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',marginHorizontal:9,marginBottom:4,paddingHorizontal:9,paddingVertical:5,gap:5,borderRadius:10,backgroundColor:dark?MAIN_DARK.raised:'#F5F0F4'}}><Text style={{fontFamily:F_INTER,fontSize:11.5,color:tint}}>{focus.category}</Text><MaterialCommunityIcons name="close" size={14} color={tint}/></Pressable>:null}
+      {filterPanel&&filterPanel!=='all'?<Pressable accessibilityRole="button" accessibilityLabel={g.close} onPress={()=>setFilterPanel(undefined)} style={{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#0005'}}/>:null}
         </View>
       </ScrollView>
       {owner&&!offline?<Pressable accessibilityRole="button" accessibilityLabel={g.feedback} onPress={()=>openFeedback()} style={{position:'absolute',right:10,bottom:20,backgroundColor:dark?MAIN_DARK.raised:'#FFF',borderRadius:21,width:40,height:40,alignItems:'center',justifyContent:'center',borderWidth:.5,borderColor:dark?MAIN_DARK.line:'#EEE8ED',shadowColor:'#000',shadowOpacity:0.06,shadowRadius:4,elevation:2}}><GeneralShoppingLineIcon name="feedback" size={20} color={tint}/></Pressable>:null}
