@@ -13,3 +13,5 @@ General's existing read-only Jobs tab validates each monitoring row and shows th
 ## Stayz Consumer and Admin readiness
 
 The mounted Consumer and Admin apps verified a shared Stayz property in Chromium at Consumer `518b9193` and Admin `9c6d29b0`, with scoped database actors and synthetic browser Auth. Staff withdrawal removed the property from Buyer discovery. Business Space reopened the paused property with its persisted title. Hosted adapter activation and installed verification remain open. [Reproduction and evidence](STAYZ-MOUNTED-CROSS-ROLE.md)
+
+Once 0046 is integrated, record the revision where the Stayz editor preserves moderation state and version when merchants navigate an unchanged form. The mounted candidate also verifies one version-bound save of a real edit against the same property ID. [Patch and candidate verification](STAYZ-UNCHANGED-EDITOR.md)

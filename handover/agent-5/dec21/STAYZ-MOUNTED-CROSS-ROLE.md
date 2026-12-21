@@ -15,7 +15,7 @@ The reused native test reconciles all nine states and denies a foreign merchant,
 
 ## Reproduce
 
-Use Node 24, Chromium and PostgreSQL 17.6 with the `pg` client package. Check out the pinned revisions in detached directories. Install locked dependencies in the two app checkouts and the delivery checkout, which supplies Playwright. Admin's native package omits browser peers, so run `npm install --no-save --package-lock=false --no-audit --no-fund react-dom@19.3.1 react-native-web@0.21.4` in the isolated Admin checkout. This adds only local test dependencies.
+Use Node 24, Chromium and PostgreSQL 17.6 with the `pg` client package. Check out the pinned revisions in detached directories and install locked app dependencies. Install Playwright 1.62.1 in the delivery checkout with `npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.62.1`. Admin's native package omits browser peers, so run `npm install --no-save --package-lock=false --no-audit --no-fund react-dom@19.3.1 react-native-web@0.21.4` in the isolated Admin checkout. These commands add local test dependencies.
 
 Set local paths for `WANTISS_CONSUMER_ROOT`, `TISS_ADMIN_ROOT`, `WANTISS_CONSUMER_EXPORT`, `WANTISS_ADMIN_EXPORT`, `WANTISS_NATIVE_PG_BIN`, `WANTISS_PG_CLIENT` and `WANTISS_STAYZ_OUTPUT`. Optional `CHROMIUM` defaults to `/usr/bin/chromium`. Run from the delivery checkout.
 

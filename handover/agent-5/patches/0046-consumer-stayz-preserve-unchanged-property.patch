@@ -1,0 +1,95 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceShared.tsx b/src/screens/businessSpace/BusinessSpaceShared.tsx
+index d8865c95749b060ff9c25497ae37d8f8065a905e..0acf0a1e3907485d136f0a9c76b7711fc0a05c0b 100644
+--- a/src/screens/businessSpace/BusinessSpaceShared.tsx
++++ b/src/screens/businessSpace/BusinessSpaceShared.tsx
+@@ -732,6 +732,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
+   const key = useRef(uuid());
+   const stayzRef = useRef<{ id: string; version: string; status: string } | null>(null);
+   const firstStayzDraft = useRef<string | undefined>(undefined);
++  const savedStayzFields = useRef<string | null>(null);
+   const stayzEditorBusy = useRef(false);
+   const stayzPhotoBusy = useRef(false);
+   const bodyRef = useRef<ScrollView>(null);
+@@ -752,8 +753,10 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
+             return;
+           }
+           stayzRef.current = property;
++          const fields = { ...FX.defaults(fe), ...property.fields, lat: String(property.fields.lat ?? ''), lng: String(property.fields.lng ?? '') };
++          savedStayzFields.current = JSON.stringify(fields);
+           setStatus(property.status);
+-          setV({ ...FX.defaults(fe), ...property.fields, lat: String(property.fields.lat ?? ''), lng: String(property.fields.lng ?? '') });
++          setV(fields);
+           setReady(true);
+           return;
+         }
+@@ -792,6 +795,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
+       property = await saveProperty(property);
+       stayzRef.current = property;
+     }
++    savedStayzFields.current = JSON.stringify(v);
+     setId(property.id);
+     setStatus(property.status);
+     return property.id;
+@@ -947,6 +951,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
+   };
+ 
+   const stepErrors = (i: number) => FX.validate(fe, v, 'publish', fe.steps[i].f);
++  const hasUnsavedStayzFields = () => JSON.stringify(v) !== savedStayzFields.current;
+   const acquire = () => {
+     if (stayz && (stayzEditorBusy.current || stayzPhotoBusy.current)) return false;
+     if (stayz) stayzEditorBusy.current = true;
+@@ -961,7 +966,10 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
+     const e = stepErrors(step); setErr(e); setExpandedRows({});
+     if (Object.keys(e).length) { onToast('Complete the highlighted fields'); return; }
+     if (!acquire()) return;
+-    try { if (FX.titleOf(fe, v) || id) await save(); setStep(step + 1); } catch (x) { onToast(errText(x)); } finally { release(); }
++    try {
++      if ((FX.titleOf(fe, v) || id) && (!stayz || hasUnsavedStayzFields())) await save();
++      setStep(step + 1);
++    } catch (x) { onToast(errText(x)); } finally { release(); }
+   };
+   const draft = async () => {
+     const e = FX.validate(fe, v, 'draft');
+@@ -997,8 +1005,11 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
+     }
+     if (!acquire()) return;
+     try {
+-      if (FX.titleOf(fe, v) && v.ptype) await save();
+-      else if (FX.titleOf(fe, v)) onToast('Draft discarded. A property type is required to save.');
++      if (hasUnsavedStayzFields()) {
++        const title = FX.titleOf(fe, v);
++        if (title && v.ptype) await save();
++        else if (title) onToast('Draft discarded. A property type is required to save.');
++      }
+       onClose();
+     } catch (error) { onToast(errText(error)); }
+     finally { release(); }
+diff --git a/tests/stayz-vendor-discovery-status.test.cjs b/tests/stayz-vendor-discovery-status.test.cjs
+index ebd7d057e60033279652575515e7b9640eb576f1..503146ff93c380e28c9f875e87c78538df06a890 100644
+--- a/tests/stayz-vendor-discovery-status.test.cjs
++++ b/tests/stayz-vendor-discovery-status.test.cjs
+@@ -92,6 +92,7 @@ test('the real wizard writes drafts and review submissions to the same Stayz rec
+ 
+   const module = { exports: {} }, calls = [], fields = { title: 'Property', ptype: 'House' };
+   const stayzRef = { current: null };
++  const savedStayzFields = { current: null };
+   let failFirst = true;
+   const rpc = async (name, args) => {
+     calls.push({ name, args });
+@@ -103,13 +104,15 @@ test('the real wizard writes drafts and review submissions to the same Stayz rec
+   };
+   vm.runInNewContext(compiled, {
+     module, stayzRef, v: fields, FX: { titleOf: (_feature, value) => value.title }, fe: {},
+-    firstStayzDraft: {}, biz: { id: 'business' }, key: { current: 'request' },
++    firstStayzDraft: {}, savedStayzFields, biz: { id: 'business' }, key: { current: 'request' },
+     setId() {}, setStatus() {}, rpc,
+   });
+   const save = module.exports;
+   await assert.rejects(save(), /Reply lost/);
++  assert.equal(savedStayzFields.current, null);
+   fields.title = 'Edited after reply was lost';
+   assert.equal(await save(), 'listing');
++  assert.deepEqual(JSON.parse(savedStayzFields.current), fields);
+   await save(true);
+   assert.ok(calls.every(call => call.name === 'wantiss_stayz_vendor_save_v1'));
+   assert.equal(calls[0].args.p_listing, null);

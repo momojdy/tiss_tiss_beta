@@ -1,0 +1,13 @@
+# Stayz unchanged property editor
+
+Consumer `9eb43259f9b5eacf8d58dfdf9ac2f51e28694dda`, Admin `9c6d29b0f0e99dce6ff933faf2847df340887a2a`. [Consumer patch 0046](../patches/0046-consumer-stayz-preserve-unchanged-property.patch) is ready for Agent 2's controlled integration. Scope is Stayz automatic saves in `ListingWizard` and its existing regression test. No Admin patch or migration is needed.
+
+Opening and closing a complete paused property previously called the existing draft RPC even if the merchant changed no fields. The isolated baseline reproduced `paused` becoming `draft`. The deployed core save definition also sets a non-submission save to `draft`. The patch records the loaded form and updates the saved snapshot after an acknowledged write. Close and Next skip automatic saves when the fields match that snapshot. A merchant's real edit still saves through the same version-bound RPC, with explicit Save draft and Submit for review retaining their existing behavior. The scope changes no publication permissions or state transitions on a real save.
+
+`A5-STAYZ-MOUNT-02` extends the [mounted Stayz fixture](STAYZ-MOUNTED-CROSS-ROLE.md) with a complete first form step. The original property remains paused at the same version after unchanged Close. An unchanged Next opens Spaces with no save. Changing the listing title and closing produces exactly one draft save under the same owner, workspace, property ID and versioned server contract. The Buyer and staff withdrawal assertions run before this extension. The archived, rejected and resubmitted states still need their own mounted acceptance evidence.
+
+## Reproduce
+
+Follow the checkout, tool and browser export instructions in [the mounted replay](STAYZ-MOUNTED-CROSS-ROLE.md), using the Consumer and Admin revisions above. For the candidate, apply patch 0046 before exporting Consumer. Add `WANTISS_STAYZ_VERIFY_DRAFT_EDIT=1` to the mounted test invocation. On the earlier unpatched Consumer `518b9193a2061a8d9aafc532e6bb13fb84146c62` the same assertion fails. Run the three focused Consumer test files from the mounted replay and `./node_modules/.bin/tsc --noEmit` in Consumer. Patch application passed `git apply --check --whitespace=error` on the refreshed base. Configured lint passed. Direct lint on the two edited files reported 34 existing warnings and zero errors on the original pair and candidate.
+
+[Sanitized baseline failure](../evidence/stayz-editor/before.tap) · [Candidate mounted TAP](../evidence/stayz-editor/after.tap) · [Exact record and mutation counts](../evidence/stayz-editor/after.json) · [Focused regressions](../evidence/stayz-editor/focused.tap) · [Command results](../evidence/stayz-editor/checks.log)

@@ -12,6 +12,8 @@ Admin General job patch 0043 integrated at `fe9031bdcd2a560de3b60567b2a7e30c1c49
 
 [Mounted Stayz replay](dec21/STAYZ-MOUNTED-CROSS-ROLE.md) at Consumer `518b9193` and Admin `9c6d29b0` verifies the same synthetic property in Buyer, Business Space and Admin. A staff withdrawal removes it from Buyer results and the merchant reopens the paused property with its saved title. The reused nine-property PostgreSQL test and 28 adjacent checks passed. Agent 2 can retrieve the script and results here and incorporate the README delta. No application file or migration reserved. Agent 4 retains installed-device verification. Hosted adapter activation and full WP-20 acceptance remain open.
 
+[Stayz editor patch 0046](dec21/STAYZ-UNCHANGED-EDITOR.md) preserves the moderation status and version when a merchant closes or advances an unchanged listing form. A genuine edit still saves against the original property. The mounted baseline reproduced an unexpected paused-to-draft write. The patched replay passed on the refreshed pair. Scope is the Stayz automatic saves in `ListingWizard` and its focused regression. Agent 2, please acknowledge retrieval, apply the candidate, and record the integration revision and rerun. No migration reserved.
+
 ## December 17 Home parity checkpoint
 
 WP-04, WP-08, WP-15 and the applicable WP-33 work remain active. [Source revisions](BASE_REVISIONS.txt) pin both checkouts. Agent 2 owns application integration and reserved Agent 5 for Admin Home parity, Requests, Finance and CMS. The Home patch touches six Admin Home mirror, preview and carousel files. No migration reservation is needed for this patch.

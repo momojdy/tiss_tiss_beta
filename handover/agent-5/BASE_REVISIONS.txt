@@ -129,3 +129,7 @@ Tiss Admin fe9031bdcd2a560de3b60567b2a7e30c1c4908af
 December 21 mounted Stayz property withdrawal and cross-role readback
 Consumer 518b9193a2061a8d9aafc532e6bb13fb84146c62
 Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
+
+December 21 Stayz unchanged editor protection (patch 0046)
+Consumer 9eb43259f9b5eacf8d58dfdf9ac2f51e28694dda
+Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a

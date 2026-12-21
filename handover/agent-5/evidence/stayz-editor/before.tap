@@ -1,0 +1,28 @@
+TAP version 13
+# Synthetic browser body and local stack paths omitted.
+# Subtest: Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL
+not ok 1 - Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL
+  ---
+  duration_ms: 8784.524094
+  type: 'test'
+  failureType: 'testCodeFailure'
+  error: |-
+    Closing an unchanged property must preserve its moderation state
+
+    'draft' !== 'paused'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'paused'
+  actual: 'draft'
+  operator: 'strictEqual'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9316.471308

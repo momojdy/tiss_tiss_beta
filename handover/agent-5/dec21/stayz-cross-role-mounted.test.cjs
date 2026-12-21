@@ -10,6 +10,7 @@ const fixtureFile = require.resolve('../../agent-4/scripts/stayz-publication.nat
 const consumerExport = process.env.WANTISS_CONSUMER_EXPORT;
 const adminExport = process.env.WANTISS_ADMIN_EXPORT;
 const output = process.env.WANTISS_STAYZ_OUTPUT;
+const testDraftEdits = process.env.WANTISS_STAYZ_VERIFY_DRAFT_EDIT === '1';
 assert(consumerExport && adminExport && output, 'Set the two detached web exports and an evidence directory');
 const supabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 
@@ -130,7 +131,22 @@ async function verifyMounted({ owner, reviewer, business, ownerId, reviewerId, b
         // The minimal native fixture returns name. The deployed core returns
         // fields.title from stayz_listings.name, which the workspace RPC forwards.
         const { name, ...fields } = row.fields;
-        return json({ ...row, fields: { ...fields, title: name } });
+        const propertyDetails = testDraftEdits ? {
+          ptype: 'Apartment', desc: 'Synthetic property with a complete first editing step for automated testing.',
+          address: 'Synthetic address', city: 'Synthetic town', country: 'Haiti',
+          lat: 18, lng: -72, timezone: 'America/Port-au-Prince',
+        } : {};
+        return json({ ...row, fields: { ...fields, ...propertyDetails, title: name } });
+      }
+      if (testDraftEdits && endpoint.endsWith('/wantiss_stayz_vendor_save_v1') && role === 'merchant') {
+        const args = request.postDataJSON();
+        assert.equal(args.p_listing, first.id);
+        assert.equal(args.p_business, business);
+        assert.equal(args.p_submit, false);
+        const row = await query(owner, 'wantiss_stayz_vendor_save_v1',
+          [business, first.id, args.p_request, args.p_version, { ...args.p_fields, name: args.p_fields.title }, false]);
+        evidence.writes.push({ action: 'save draft', property: row.id });
+        return json(row);
       }
       if (endpoint.endsWith('/wantiss_stayz_country_review_v1') && role === 'reviewer') {
         const { p_after } = request.postDataJSON();
@@ -231,6 +247,38 @@ async function verifyMounted({ owner, reviewer, business, ownerId, reviewerId, b
     await merchantClient.page.screenshot({ path: path.join(output, 'merchant-editor-property.png'), animations: 'disabled' });
     evidence.assertions.push('The merchant reopened the exact withdrawn property with its saved title');
     assert.deepEqual(evidence.writes, [{ action: 'withdraw', property: first.id }]);
+    if (testDraftEdits) {
+      await merchantClient.label('Close').click();
+      await title.waitFor({ state: 'hidden' });
+      const unchanged = await query(owner, 'wantiss_stayz_vendor_workspace_v1', [business, first.id]);
+      assert.equal(unchanged.status, 'paused', 'Closing an unchanged property must preserve its moderation state');
+      assert.equal(unchanged.version, row.version);
+      assert.deepEqual(evidence.writes, [{ action: 'withdraw', property: first.id }]);
+      evidence.assertions.push('Closing without edits preserved the paused state and record version with zero saves');
+
+      await pausedRow.getByRole('button', { name: 'Edit', exact: true }).click();
+      await title.waitFor();
+      await merchantClient.button('Next').click();
+      await merchantClient.page.getByText('Maximum guests', { exact: false }).waitFor();
+      assert.deepEqual(evidence.writes, [{ action: 'withdraw', property: first.id }]);
+      await merchantClient.label('Close').click();
+      await merchantClient.label('Edit listing').waitFor({ state: 'hidden' });
+      evidence.assertions.push('Advancing an unchanged property form opened the next step with zero saves');
+
+      await pausedRow.getByRole('button', { name: 'Edit', exact: true }).click();
+      await title.waitFor();
+      const editedTitle = first.title + ' revised';
+      await title.fill(editedTitle);
+      await merchantClient.label('Close').click();
+      await title.waitFor({ state: 'hidden' });
+      const saved = await query(owner, 'wantiss_stayz_vendor_workspace_v1', [business, first.id]);
+      assert.equal(saved.id, first.id);
+      assert.equal(saved.fields.name, editedTitle);
+      assert.notEqual(saved.version, row.version);
+      assert.equal(saved.status, 'draft');
+      assert.deepEqual(evidence.writes, [{ action: 'withdraw', property: first.id }, { action: 'save draft', property: first.id }]);
+      evidence.assertions.push('Closing after a real edit saved one draft against the original property ID');
+    }
     for (const role of ['buyer', 'merchant', 'reviewer', 'merchant editor']) {
       assert(evidence.propertyReads.some(read => read.role === role && read.id === first.id), role + ' read the same record');
     }
