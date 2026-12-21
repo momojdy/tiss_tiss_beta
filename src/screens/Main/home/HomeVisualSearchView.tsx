@@ -1,3 +1,5 @@
+import {VisualSearchLimitNotice,useVisualSearchRemaining} from './VisualSearchLimitNotice';
+import type {VisualSearchFailure} from '../../../lib/visualSearchLimit';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Animated,Image,Keyboard,PanResponder,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {Feather as Icon} from '@expo/vector-icons';
@@ -18,14 +20,14 @@ import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
 type Props={
  dark:boolean;marketId?:string;ownerId?:string;offline:boolean;busy:boolean;photo?:string;
- visual?:GeneralVisualResults;failed:boolean;errorMessage?:string;notice?:string;filters:VisualFilters;onFilters:(value:VisualFilters)=>void;
+ visual?:GeneralVisualResults;failed:boolean;failure?:VisualSearchFailure;notice?:string;filters:VisualFilters;onFilters:(value:VisualFilters)=>void;
  initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;crop?:VisualCrop;cropSearching?:boolean;onCropChange?:(value:VisualCrop)=>void;onCropCommit?:(value:VisualCrop)=>void;
  onProduct?:(product:GeneralProduct)=>void;onShop?:(product:GeneralProduct)=>void;exactMatches?:React.ReactNode;
 };
 const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold']];
 
 export function HomeVisualSearchView(props:Props){
- const {dark,marketId,ownerId,offline,busy,photo,visual,failed,errorMessage,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,crop=FULL_VISUAL_CROP,cropSearching,onCropChange,onCropCommit,onProduct,onShop,exactMatches}=props;
+ const {dark,marketId,ownerId,offline,busy,photo,visual,failed,failure,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,crop=FULL_VISUAL_CROP,cropSearching,onCropChange,onCropCommit,onProduct,onShop,exactMatches}=props;
  const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
  const c={bg:dark?MAIN_DARK.background:'#FFF',surface:dark?MAIN_DARK.surface:'#FFF',ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',accent:dark?MAIN_DARK.accent:MAGENTA,soft:dark?MAIN_DARK.pink:PINK_BG,line:dark?MAIN_DARK.line:'#EDE5E9'};
  const {height}=useWindowDimensions(),insets=useSafeAreaInsets();
@@ -37,6 +39,7 @@ export function HomeVisualSearchView(props:Props){
  const categories=useMemo(()=>visualCategories(visual?.products??[]),[visual]);
  const list=useRef<ScrollView>(null),restore=useRef(props.initialOffset??0);
  const change=(value:VisualFilters)=>{restore.current=0;list.current?.scrollTo({y:0,animated:false});onOffset(0);onFilters(value);};
+ const remaining=useVisualSearchRemaining(failure?.retryAt);
  const ready=!!marketId&&!offline;
  const label={fontSize:13,color:c.ink};
  const iconButton=(name:React.ComponentProps<typeof Icon>['name'],text:string,action:()=>void,disabled=false)=><Pressable accessibilityRole="button" accessibilityLabel={t(text)} disabled={disabled} onPress={action} style={[s.icon,{opacity:disabled ? .45 : 1}]}><Icon name={name} size={23} color={c.ink}/></Pressable>;
@@ -50,7 +53,7 @@ export function HomeVisualSearchView(props:Props){
   {photo?<View testID="home-visual-sheet-drag" accessible accessibilityRole="adjustable" accessibilityLabel={t('Resize results')} accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={e=>setSheetHeight(current=>visualSheetHeight(current+(e.nativeEvent.actionName==='increment'?80:-80),height,insets.top,150))} style={{height:26,justifyContent:'center',alignItems:'center'}} {...sheetGesture.panHandlers}><View style={{width:36,height:4,borderRadius:2,backgroundColor:dark?MAIN_DARK.muted:'#BFB7BE'}}/></View>:null}
   <ScrollView ref={list} testID="home-visual-sheet-scroll" style={{flex:1}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>
   <View style={[s.header,{backgroundColor:c.surface,borderColor:c.line}]} testID="visual-results-search-row">
-   {photo?<Pressable accessibilityRole="button" accessibilityLabel={t('Change photo')} disabled={!ready||busy} onPress={onTake}>
+   {photo?<Pressable accessibilityRole="button" accessibilityLabel={t('Change photo')} disabled={!ready||busy||remaining>0} onPress={onTake}>
     <Image source={{uri:photo}} style={{width:49,height:49,borderRadius:7,backgroundColor:c.soft}} resizeMode="cover" accessibilityLabel={t('Selected photo')}/>
    </Pressable>:null}
    <View style={[s.inputFrame,{backgroundColor:c.soft}]}>
@@ -78,7 +81,7 @@ export function HomeVisualSearchView(props:Props){
    </View>:null}
    <View style={{paddingHorizontal:6,paddingTop:5}}>
     {busy?<ActivityIndicator color={c.accent}/>:null}
-    {failed?empty(errorMessage||'Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined):null}
+    {failed?(failure?.retryAt!==undefined?<VisualSearchLimitNotice failure={failure} remaining={remaining} ink={c.ink} muted={c.muted} accent={c.accent} onRetry={ready&&!busy?onRetry:undefined}/>:empty(failure?.message||'Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined)):null}
     {visual?<>
      {matches.length&&marketId&&ownerId&&onProduct?<GeneralCoverMedia marketId={marketId} ownerId={ownerId}><VisualProductGrid products={matches} marketId={marketId} dark={dark} locale={locale} onProduct={onProduct} onShop={onShop}/></GeneralCoverMedia>:!visual.products.length?empty('No visually similar products found.',ready?onChoose:undefined,'Change photo'):!matches.length?empty('No matches for these filters',()=>change({...DEFAULT_VISUAL_FILTERS}),'Clear filters'):null}
     </>:null}

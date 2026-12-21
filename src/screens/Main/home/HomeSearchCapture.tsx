@@ -1,3 +1,4 @@
+import {visualSearchFailure,remainingSearchSeconds,type VisualSearchFailure} from '../../../lib/visualSearchLimit';
 import {cropSearchPhoto} from '../../../lib/cropSearchPhoto';
 import {FULL_VISUAL_CROP,cropsClose,type VisualCrop} from '../../../lib/visualCrop';
 import React,{useEffect,useRef,useState} from 'react';
@@ -5,7 +6,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'rea
 import { Camera, CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
-import {findGeneralPhoto,visualSearchErrorMessage,type GeneralVisualResults,type GeneralProduct} from '../../../lib/generalCommerce';
+import {findGeneralPhoto,type GeneralVisualResults,type GeneralProduct} from '../../../lib/generalCommerce';
 import {HomePhotoCamera} from './HomePhotoCamera';
 import {HomeVisualSearchView} from './HomeVisualSearchView';
 import {DEFAULT_VISUAL_FILTERS,type VisualFilters} from '../../../lib/homeVisualSearchModel';
@@ -49,7 +50,9 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
   const cropRequest=useRef(0);
   const offset=useRef(initialResume?.offset??0);
   const [visualError,setVisualError]=useState(false);
-  const [visualErrorMessage,setVisualErrorMessage]=useState<string>();
+  const [visualFailure,setVisualFailure]=useState<VisualSearchFailure>();
+  const quotaUntil=useRef<number|undefined>(undefined);
+  const showVisualFailure=(error:unknown)=>{const failure=visualSearchFailure(error);quotaUntil.current=failure.retryAt;setVisualError(true);setVisualFailure(failure);};
   const [found,setFound]=useState<{page:HomeSearchPage;deadline:number}|undefined>(initialResume?.found&&initialResume.found.deadline>performance.now()?initialResume.found:undefined);
   const alive=useRef(true);
   const lock=useRef(false);
@@ -82,7 +85,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
     }finally{clearTimeout(timeout);}
   };
 
-  const reset=()=>{setNotice('');setFound(undefined);setVisual(undefined);setVisualError(false);setVisualErrorMessage(undefined);setFilters(DEFAULT_VISUAL_FILTERS);offset.current=0;};
+  const reset=()=>{setNotice('');setFound(undefined);setVisual(undefined);setVisualError(false);setVisualFailure(undefined);setFilters(DEFAULT_VISUAL_FILTERS);offset.current=0;};
   const run=async(action:()=>Promise<void>,clear=true)=>{
     if(lock.current||!marketId||offline)return;
     lock.current=true;setBusy(true);if(clear)reset();
@@ -120,7 +123,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
             }catch{/* History retention must not turn successful visual search into an error. */}
           }
         }
-      }catch(error){if(alive.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}
+      }catch(error){if(alive.current){showVisualFailure(error);}}
     };
     await Promise.allSettled([original(),general()]);
   };
@@ -150,7 +153,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
     if(initialPhoto){
       initialHandled.current=true;
       if(!onOpenGeneral){setBusy(false);setNotice('Sign in to search by photo.');return;}
-      void run(async()=>{try{const result=await findGeneralPhoto(marketId,initialPhoto);if(alive.current){setVisual(result);cropResults.current=[{crop:FULL_VISUAL_CROP,result}];onRememberPhoto?.(initialPhoto);}}catch(error){if(alive.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}});
+      void run(async()=>{try{const result=await findGeneralPhoto(marketId,initialPhoto);if(alive.current){setVisual(result);cropResults.current=[{crop:FULL_VISUAL_CROP,result}];onRememberPhoto?.(initialPhoto);}}catch(error){if(alive.current){showVisualFailure(error);}}});
     }else if(initialAsset){
       initialHandled.current=true;
       void run(()=>searchPhoto(initialAsset));
@@ -158,6 +161,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
   },[mode,marketId,offline,initialPhoto,initialAsset]);
   const searchCrop=async(value:VisualCrop)=>{
     if(!photo||!marketId||offline)return;
+    if(remainingSearchSeconds(quotaUntil.current)>0){committedCrop.current=value;return;}
     if(cropInFlight.current){queuedCrop.current=value;return;}
     const cached=cropResults.current.find(entry=>cropsClose(entry.crop,value));
     committedCrop.current=value;
@@ -170,7 +174,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
       if(!alive.current||sequence!==cropRequest.current)return;
       const result=await findGeneralPhoto(marketId,jpeg);
       if(alive.current&&sequence===cropRequest.current){setVisual(result);setSourceJpeg(jpeg);cropResults.current=[{crop:value,result},...cropResults.current].slice(0,8);}
-    }catch(error){if(alive.current&&sequence===cropRequest.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}
+    }catch(error){if(alive.current&&sequence===cropRequest.current){showVisualFailure(error);}}
     finally{
       cropInFlight.current=false;
       if(alive.current&&sequence===cropRequest.current){
@@ -185,10 +189,10 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
     if(cropsClose(value,committedCrop.current??FULL_VISUAL_CROP))return;
     cropTimer.current=setTimeout(()=>{if(alive.current)void searchCrop(value);},600);
   };
-  const retry=()=>{clearTimeout(cropTimer.current);if(committedCrop.current){void searchCrop(committedCrop.current);return;}void run(async()=>{
+  const retry=()=>{if(remainingSearchSeconds(quotaUntil.current)>0)return;clearTimeout(cropTimer.current);if(committedCrop.current){void searchCrop(committedCrop.current);return;}void run(async()=>{
     if(sourceAsset)await searchPhoto(sourceAsset);
     else if(sourceJpeg&&marketId){
-      try{const result=await findGeneralPhoto(marketId,sourceJpeg);if(alive.current){setVisual(result);onRememberPhoto?.(sourceJpeg);}}catch(error){if(alive.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}
+      try{const result=await findGeneralPhoto(marketId,sourceJpeg);if(alive.current){setVisual(result);onRememberPhoto?.(sourceJpeg);}}catch(error){if(alive.current){showVisualFailure(error);}}
     }else setVisualError(true);
   });};
   const resume=():PhotoSearchResume|undefined=>photo?{photo,visual,found:found&&performance.now()<found.deadline?found:undefined,filters,offset:offset.current,sourceAsset,sourceJpeg,crop:committedCrop.current}:undefined;
@@ -202,7 +206,7 @@ export function HomeSearchCapture({mode,marketId,ownerId,offline,embedded=false,
     onClose={()=>{if(photo)setCameraOpen(false);else onClose();}}
     onSelected={asset=>{if(lock.current||offline||!marketId)return;setCameraOpen(false);void run(()=>searchPhoto(asset));}}/>;
   const photoBody=<HomeVisualSearchView dark={dark} marketId={marketId} ownerId={ownerId} offline={offline}
-    busy={busy} photo={photo} visual={visual} failed={visualError} errorMessage={visualErrorMessage} notice={notice} filters={filters} onFilters={setFilters}
+    busy={busy} photo={photo} visual={visual} failed={visualError} failure={visualFailure} notice={notice} filters={filters} onFilters={setFilters}
     initialOffset={initialResume?.offset} onOffset={value=>{offset.current=value;}} onClose={onClose}
     onTake={()=>setCameraOpen(true)} onChoose={()=>setCameraOpen(true)} onRetry={retry} crop={crop} cropSearching={cropSearching} onCropChange={setCrop} onCropCommit={commitCrop}
     onProduct={onOpenGeneral?product=>onOpenGeneral(product,resume()):undefined}

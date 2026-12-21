@@ -7,7 +7,8 @@ import {useWantissLanguage} from '../../../../lib/wantissLanguage';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ActivityIndicator, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageStyle, type StyleProp} from 'react-native';
 import {Feather} from '@expo/vector-icons';
-import {visualSearchErrorMessage} from '../../../../lib/generalCommerce';
+import {visualSearchFailure,remainingSearchSeconds,type VisualSearchFailure} from '../../../../lib/visualSearchLimit';
+import {VisualSearchLimitNotice,useVisualSearchRemaining} from '../VisualSearchLimitNotice';
 import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PREVIEW_PRODUCTS, getPreviewBaseProductId, getPreviewSellerOffers} from './previewCatalog';
@@ -61,13 +62,15 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   const [tab, setTab] = useState<'similar' | 'sellers'>('similar');
   const [category,setCategory]=useState<string|null>(null),[cheaper,setCheaper]=useState(false);
   const [live,setLive]=useState<PreviewProduct[]>([]);
-  const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState<string|undefined>(undefined),[attempt,setAttempt]=useState(0);
+  const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState<VisualSearchFailure|undefined>(undefined),[attempt,setAttempt]=useState(0);
+  const quotaUntil=useRef<number|undefined>(undefined);
+  const remaining=useVisualSearchRemaining(failed?.retryAt);
   const load=catalogue?.load;
   useEffect(()=>{
-    if(!load)return;
+    if(!load||remainingSearchSeconds(quotaUntil.current)>0)return;
     let current=true;
     setPending(true);setFailed(undefined);setLive([]);
-    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(error=>{if(current)setFailed(visualSearchErrorMessage(error));})
+    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(error=>{if(current){const failure=visualSearchFailure(error);quotaUntil.current=failure.retryAt;setFailed(failure);}})
       .finally(()=>{if(current)setPending(false);});
     return()=>{current=false;};
   },[load,attempt,selectedPhoto,committedCrop,gallery]);
@@ -113,7 +116,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
             </Pressable>)}
         </ScrollView>
         <Pressable testID="preview-screenshot-search" accessibilityRole="button"
-          accessibilityLabel="Show related products" disabled={pending} onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}
+          accessibilityLabel="Show related products" disabled={pending||remaining>0} onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}
           style={s.searchButton}>
           <Feather name="search" size={20} color={palette.ink}/>
           <Text style={s.searchText}>{t('Search')}</Text>
@@ -168,7 +171,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       </ScrollView>:null}
       <View style={[s.grid, gallery && s.galleryGrid]}>
         {catalogue&&pending?<ActivityIndicator color={palette.accent} style={{width:'100%',marginTop:24}}/>:null}
-        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t(failed)}</Text></Pressable>:null}
+        {catalogue&&failed?(failed.retryAt!==undefined?<VisualSearchLimitNotice failure={failed} remaining={remaining} ink={palette.ink} muted={palette.muted} accent={palette.accent} onRetry={()=>setAttempt(value=>value+1)}/>:<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t(failed.message)}</Text></Pressable>):null}
         {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{t('No visually similar products found.')}</Text> : null}
         {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}

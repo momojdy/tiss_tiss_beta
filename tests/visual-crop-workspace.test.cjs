@@ -28,7 +28,7 @@ test('crop release actually reruns the server visual search and controls scroll 
 test('Me icon strokes and sizes stay shared; a thin outlined foot replaces the clock',()=>{
  const icon=read('src/components/me/MeActionIcon.tsx');
  assert.match(icon,/ME_ACTION_STROKE=1.2/);assert.match(icon,/strokeWidth=\{ME_ACTION_STROKE\}/);
- assert.doesNotMatch(icon,/M480,208H308|M3.1 10.3a9/);assert.match(icon,/M9 2.5v6.2/);
+ assert.doesNotMatch(icon,/M480,208H308|M3.1 10.3a9/);const feet=icon.split("name==='footprints'?<>")[1].split("name==='history'?<>")[0];assert.equal((feet.match(/<Circle /g)||[]).length,5);assert.match(feet,/M7.4 9.8/);assert.doesNotMatch(feet,/fill=|M9 2.5v6.2/);
  for(const file of ['MeQuickLinksRow','MeOrdersCard'])assert.match(read('src/components/me/'+file+'.tsx'),/<MeActionIcon[^>]+size=\{22\}/);
 });
 

@@ -1,0 +1,181 @@
+{
+  "scope": "Owner-authorized 50 scan limit countdown and thin original footprint; preserve exact prior source",
+  "files": {
+    "src/components/me/MeActionIcon.tsx": {
+      "before": "06a8974de20d1591e980fd0adc83633938e93f50",
+      "after": "b017bb002a75b6d9a91e35627a43aa6c4e66c3d5",
+      "reverseEdits": [
+        [
+          3116,
+          360,
+          "      <Path d=\"M9 2.5v6.2c0 2.3-1 4-2.2 5.7-1.4 2-1.5 4.4.4 5.7 1.7 1.2 4.3 1.3 6.8 1.3h5.4c1.5 0 2.6-1 2.1-2.3-.4-1-1.4-1.6-2.7-1.8l-4.1-.8c-1.9-.4-2.3-1.8-1.8-3.5l2.2-7.7\"/>\n      <Path d=\"M18.3 17.2c-.9-.8-.3-2.1.8-2.1.8 0 1.3.6 1.3 1.5\"/>\n"
+        ]
+      ]
+    },
+    "src/lib/generalCommerce.ts": {
+      "before": "4662067bbd2a103597e379c8d1e0dadd6af3a1af",
+      "after": "7a6d746759040a630a764d52a0413189c5bb7bf4",
+      "reverseEdits": [
+        [
+          0,
+          61,
+          ""
+        ],
+        [
+          15146,
+          0,
+          "export const VISUAL_SEARCH_RETRY='Photo search unavailable. Try again.';\nexport const VISUAL_SEARCH_RATE_LIMIT='Too many photo searches. Try again later.';\nexport function visualSearchErrorMessage(error:unknown):string{\n const context=(error as {context?:{status?:number}}|null)?.context;\n return context?.status===429?VISUAL_SEARCH_RATE_LIMIT:VISUAL_SEARCH_RETRY;\n}\n"
+        ],
+        [
+          15429,
+          135,
+          " if(error||!Array.isArray(data?.product_ids))throw error??Error('GENERAL_VISUAL_UNAVAILABLE');\n"
+        ]
+      ]
+    },
+    "src/lib/generalShoppingCopy.ts": {
+      "before": "98261b426b8bfb019404b6efc4a302b2c5d2a0eb",
+      "after": "84b7c3a50d598b340a4b7af42c714dcd7bdd8ced",
+      "reverseEdits": [
+        [
+          34097,
+          625,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "f250ca25eb49c6b7bfce5dcdd167e606151dd831",
+      "after": "1e0d6e15b2aabdc33fd80cceda7a90ae00719844",
+      "reverseEdits": [
+        [
+          0,
+          116,
+          ""
+        ],
+        [
+          620,
+          109,
+          "import {findGeneralPhoto,visualSearchErrorMessage,type GeneralVisualResults,type GeneralProduct} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          4308,
+          300,
+          "  const [visualErrorMessage,setVisualErrorMessage]=useState<string>();\n"
+        ],
+        [
+          6416,
+          179,
+          "  const reset=()=>{setNotice('');setFound(undefined);setVisual(undefined);setVisualError(false);setVisualErrorMessage(undefined);setFilters(DEFAULT_VISUAL_FILTERS);offset.current=0;};\n"
+        ],
+        [
+          9105,
+          66,
+          "      }catch(error){if(alive.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}\n"
+        ],
+        [
+          10673,
+          273,
+          "      void run(async()=>{try{const result=await findGeneralPhoto(marketId,initialPhoto);if(alive.current){setVisual(result);cropResults.current=[{crop:FULL_VISUAL_CROP,result}];onRememberPhoto?.(initialPhoto);}}catch(error){if(alive.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}});\n"
+        ],
+        [
+          11206,
+          90,
+          ""
+        ],
+        [
+          12008,
+          96,
+          "    }catch(error){if(alive.current&&sequence===cropRequest.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}\n"
+        ],
+        [
+          12664,
+          199,
+          "  const retry=()=>{clearTimeout(cropTimer.current);if(committedCrop.current){void searchCrop(committedCrop.current);return;}void run(async()=>{\n"
+        ],
+        [
+          12949,
+          194,
+          "      try{const result=await findGeneralPhoto(marketId,sourceJpeg);if(alive.current){setVisual(result);onRememberPhoto?.(sourceJpeg);}}catch(error){if(alive.current){setVisualError(true);setVisualErrorMessage(visualSearchErrorMessage(error));}}\n"
+        ],
+        [
+          14150,
+          148,
+          "    busy={busy} photo={photo} visual={visual} failed={visualError} errorMessage={visualErrorMessage} notice={notice} filters={filters} onFilters={setFilters}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeVisualSearchView.tsx": {
+      "before": "0be119ab651666a44933f357d38248613946d14b",
+      "after": "9f56e15486692e080f3499b58a4a6fed17007c2f",
+      "reverseEdits": [
+        [
+          0,
+          165,
+          ""
+        ],
+        [
+          1625,
+          150,
+          " visual?:GeneralVisualResults;failed:boolean;errorMessage?:string;notice?:string;filters:VisualFilters;onFilters:(value:VisualFilters)=>void;\n"
+        ],
+        [
+          2275,
+          237,
+          " const {dark,marketId,ownerId,offline,busy,photo,visual,failed,errorMessage,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,crop=FULL_VISUAL_CROP,cropSearching,onCropChange,onCropCommit,onProduct,onShop,exactMatches}=props;\n"
+        ],
+        [
+          4154,
+          61,
+          ""
+        ],
+        [
+          6786,
+          142,
+          "   {photo?<Pressable accessibilityRole=\"button\" accessibilityLabel={t('Change photo')} disabled={!ready||busy} onPress={onTake}>\n"
+        ],
+        [
+          10468,
+          298,
+          "    {failed?empty(errorMessage||'Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined):null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
+      "before": "196ba037099de5f0aa9e1ea2cf945adb4e234d1b",
+      "after": "c5856dc3bb3a0e1572144a6d132bc082eb4a9756",
+      "reverseEdits": [
+        [
+          722,
+          212,
+          "import {visualSearchErrorMessage} from '../../../../lib/generalCommerce';\n"
+        ],
+        [
+          4648,
+          272,
+          "  const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState<string|undefined>(undefined),[attempt,setAttempt]=useState(0);\n"
+        ],
+        [
+          4968,
+          67,
+          "    if(!load)return;\n"
+        ],
+        [
+          5112,
+          236,
+          "    load(selectedPhoto,gallery?committedCrop:undefined).then(result=>{if(current){setLive(result.products);}}).catch(error=>{if(current)setFailed(visualSearchErrorMessage(error));})\n"
+        ],
+        [
+          9959,
+          180,
+          "          accessibilityLabel=\"Show related products\" disabled={pending} onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}\n"
+        ],
+        [
+          15246,
+          403,
+          "        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole=\"button\" style={{width:'100%'}}><Text style={s.galleryEmpty}>{t(failed)}</Text></Pressable>:null}\n"
+        ]
+      ]
+    }
+  }
+}

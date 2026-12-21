@@ -1,7 +1,13 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.117.2';
 import {indexMedia,jpegFingerprint} from './indexMedia.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
-const reply=(body:unknown,status=200)=>Response.json(body,{status,headers});
+const reply=(body:unknown,status=200,extra:Record<string,string>={})=>Response.json(body,{status,headers:{...headers,...extra}});
+function searchUnavailable(error?:{message:string;details?:string}|null){
+ if(error?.message!=='GENERAL_VISUAL_RATE_LIMIT')return reply({error:'SEARCH_NOT_AVAILABLE'},403);
+ const seconds=Number(error.details);
+ if(!Number.isInteger(seconds)||seconds<1||seconds>3600)return reply({error:'PHOTO_SEARCH_LIMIT'},429);
+ return reply({error:'PHOTO_SEARCH_LIMIT',retry_after_seconds:seconds},429,{'Retry-After':String(seconds),'Access-Control-Expose-Headers':'Retry-After'});
+}
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
@@ -23,12 +29,12 @@ Deno.serve(async req=>{
   if(typeof input.image_base64==='string'){
    if(input.image_base64.length>700000||!(/^[A-Za-z0-9+/]+={0,2}$/).test(input.image_base64))return reply({error:'SIZE'},413);
    const permit=await db.rpc('wantiss_general_visual_upload_permit',{p_actor:user.id,p_market_id:input.market_id});
-   if(permit.error||permit.data!==true)return reply({error:'SEARCH_NOT_AVAILABLE'},permit.error?.message.includes('RATE_LIMIT')?429:403);
+   if(permit.error||permit.data!==true)return searchUnavailable(permit.error);
    const bytes=Uint8Array.from(atob(input.image_base64),c=>c.charCodeAt(0));
    const f=jpegFingerprint(bytes,true);
    // The query photo stays in memory and is not stored or sent to a third party.
    const result=await db.rpc('wantiss_general_visual_query',{p_actor:user.id,p_market_id:input.market_id,p_fingerprint:f.fingerprint,p_red:f.red,p_green:f.green,p_blue:f.blue,p_product_id:null});
-   if(result.error)return reply({error:'SEARCH_NOT_AVAILABLE'},result.error.message.includes('RATE_LIMIT')?429:403);
+   if(result.error)return searchUnavailable(result.error);
    return reply(result.data);
   }
   if(!uuid(input.product_id)||!(input.media_id===undefined||uuid(input.media_id)))return reply({error:'INPUT'},400);
@@ -41,7 +47,7 @@ Deno.serve(async req=>{
   }
   const args={p_actor:user.id,p_market_id:input.market_id,p_product_id:input.product_id,p_media_id:mediaId};
   const batch=await db.rpc('wantiss_general_visual_batch',args);
-  if(batch.error||!batch.data?.source)return reply({error:'SEARCH_NOT_AVAILABLE'},batch.error?.message.includes('RATE_LIMIT')?429:403);
+  if(batch.error||!batch.data?.source)return searchUnavailable(batch.error);
   await indexMedia(db,batch.data.source);
   const matches=await db.rpc('wantiss_general_visual_source_results',args);
   if(matches.error||!Array.isArray(matches.data?.product_ids))return reply({error:'SEARCH_NOT_AVAILABLE'},503);
