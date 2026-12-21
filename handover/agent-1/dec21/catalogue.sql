@@ -1,0 +1,3 @@
+begin read only;
+select pg_get_function_identity_arguments(p.oid) as args,n.nspname||'.'||p.proname as routine,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') body, p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','wantiss_import_private') and p.proname in ('catalogue_visible','general_buyer_skus','catalogue_discover','wantiss_general_shop_discover','wantiss_general_arrivals','general_visible_catalogue_ids','general_price','catalogue_publication_allowed','catalogue_pilot_can_publish','catalogue_pilot_can_publish_directly') order by 1;
+commit;

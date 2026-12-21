@@ -1,0 +1,68 @@
+[
+  {
+    "args": "p_business uuid, p_market uuid, p_actor uuid",
+    "routine": "wantiss_import_private.catalogue_pilot_can_publish",
+    "body": "e0fcc01051f1f95073b204ef8dcc9fe894ffec73806c3e07230b5b827e0a517c",
+    "prosecdef": false
+  },
+  {
+    "args": "p_business uuid, p_market uuid, p_actor uuid",
+    "routine": "wantiss_import_private.catalogue_pilot_can_publish_directly",
+    "body": "4dbaaaf01c8fb5e292fef5306bd5fbcad82a7172bd0a871800b44f7d71c7d4c2",
+    "prosecdef": false
+  },
+  {
+    "args": "p_business uuid, p_market uuid, p_draft uuid, p_actor uuid",
+    "routine": "wantiss_import_private.catalogue_publication_allowed",
+    "body": "5321d86e261bdb39c9fedd6968f9e8dc53fab998871295d9783b3504d3092e96",
+    "prosecdef": false
+  },
+  {
+    "args": "p_market uuid, p_actor uuid, p_ids uuid[], p_business uuid",
+    "routine": "wantiss_import_private.general_visible_catalogue_ids",
+    "body": "4d3641f6c014fcec51bfcbbcaf1fa19648e7f73bc92c1c8e4bbe552144bfcb11",
+    "prosecdef": false
+  },
+  {
+    "args": "p_market_id uuid, p_business_id uuid, p_offset integer, p_limit integer, p_query text, p_recent boolean",
+    "routine": "wantiss_import_private.catalogue_discover",
+    "body": "89069db3c54c001ead3e9c25fe4ae98b0be43492a1dcdb9985df8586836f742f",
+    "prosecdef": false
+  },
+  {
+    "args": "p_market_id uuid, p_business_id uuid, p_offset integer, p_limit integer, p_query text, p_recent boolean, p_start timestamp with time zone, p_end timestamp with time zone",
+    "routine": "wantiss_import_private.catalogue_discover",
+    "body": "59331e675cdbb978426a7dbb11082408f157a7b483e225f23274596eaf12e335",
+    "prosecdef": false
+  },
+  {
+    "args": "p_market_id uuid, p_business_id uuid, p_query text, p_sort text, p_filter text, p_day date, p_offset integer",
+    "routine": "public.wantiss_general_shop_discover",
+    "body": "27e4cbb79a2a3dccef62ab88542db0e86723e663d278355b280593b71cafa1aa",
+    "prosecdef": true
+  },
+  {
+    "args": "p_market_id uuid, p_day date, p_offset integer",
+    "routine": "public.wantiss_general_arrivals",
+    "body": "13b4d220ca703fa13d0906a244a4c5311dd517dc3519df8e6f59b2ca3d93788e",
+    "prosecdef": true
+  },
+  {
+    "args": "p_product uuid, p_market uuid",
+    "routine": "wantiss_import_private.catalogue_visible",
+    "body": "0663ca38d5836590b6302c38c2e3e2d8347eb9b35831703575be7dc70d63e098",
+    "prosecdef": false
+  },
+  {
+    "args": "p_product uuid, p_market uuid, p_actor uuid",
+    "routine": "wantiss_import_private.catalogue_visible",
+    "body": "bb6551ee219248f212788bceab72f1f9c462f77574f86046a972cc026cd84cb5",
+    "prosecdef": false
+  },
+  {
+    "args": "p_product uuid, p_unit bigint, p_bps integer",
+    "routine": "wantiss_import_private.general_price",
+    "body": "5d7daf80897f6ff9894685bad19bf048eba73f1e9a5ca0b4a12ca24e5aadaab5",
+    "prosecdef": false
+  }
+]

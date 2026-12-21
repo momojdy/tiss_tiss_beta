@@ -1,0 +1,24 @@
+[
+  {
+    "role": "anon",
+    "total": 9,
+    "volatile": 1,
+    "path_unset": 0,
+    "actor_reference": 0,
+    "staff_reference": 0,
+    "membership_reference": 0,
+    "dynamic_reference": 0,
+    "write_reference": 0
+  },
+  {
+    "role": "authenticated",
+    "total": 484,
+    "volatile": 335,
+    "path_unset": 0,
+    "actor_reference": 357,
+    "staff_reference": 77,
+    "membership_reference": 118,
+    "dynamic_reference": 0,
+    "write_reference": 280
+  }
+]

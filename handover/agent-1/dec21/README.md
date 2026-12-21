@@ -52,7 +52,7 @@ d=handover/agent-1/dec21
 python3 "$d/verify-bodies.py"
 node "$d/merchant.test.cjs"
 bash "$d/stayz-qa.sh"
-for target in goodies stayz general
+for target in goodies stayz general publication
 do
   python3 "$d/merchant-upgrade.py" "$target"
 done
@@ -61,3 +61,11 @@ done
 See merchant.log. The native harness uses the existing synthetic Stayz core and scoped authority fixtures. It reproduces the original stock race and checks six real PostgreSQL lock waits, cross-tenant isolation, staff denial, stock validation, publication, moderation reset, rejected products, General revision handling, disabled feature, revoked manager, revoked reviewer and rollback body parity. The QA script injects only candidate setup into a temporary copy of Agent 4's nine-record test. Agent 4 still owns independent acceptance.
 
 Agent 5 should keep application documents under submit_business_application_document and the current staff verdict and review RPCs. Keep open_my_catalogue_workspace scoped to its existing application and account gates. General uses general_member plus the active feature for drafts, wantiss_general_publish for publication and its separate moderation and market checks. Importer member_allowed requires verification and distinguishes owner from admin. Goodies retains its availability and restricted-product moderation rules. Stayz uses property and staff publication authorities. See the existing next/merchant projections for workspace and Finance. The six generic legacy functions and business-docs remain absent. Keep unsupported promotions, reporting, exports and generic stock operations unavailable. No commercial authority, pilot or settlement was added.
+
+## General publication and recovery increment
+
+Base 69f6dca7619da29ec8eced244a0f33c7f905564e, Admin unchanged. Use the publication target after general. It locks the existing product and rechecks current workspace membership, General restrictions and publication grants after the wait. An absent settings row now denies publication. The additional seventh blocked-write case covers publication. Two sessions publishing a reviewed draft returned the same product with one SKU, exact stock and one media link. Negative tests require staff review and ready photos. No pilot was enabled. Synthetic settings belong only to publication.fixture.sql. Remove all fixtures with the disposable cluster.
+
+Run catalogue.sql privately and python3 handover/agent-1/dec21/catalogue.py against the approved receipt. All 11 scoped current bodies match after accounting for two tracked dynamic edits by 20261219182202 and the recovered Arrivals visibility predicate. The hosted-only 20261219113045 changed three reads. Later tracked replacements superseded the earlier shop and discovery definitions. The recovery-only SQL reproduces the remaining Arrivals effect from 20261219065911 and the 20261218201843 visibility authority. It refuses unexpected bodies, verifies the resulting fingerprint and skips an already reconciled definition. Never run this on hosted Supabase or assign it a ledger version. The ledger entry remains hosted-only. This is current-body equivalence, not an authentic replay. The calendar test isolates counts with synthetic detail projections. It checks the actual set-returning visibility rule, restrictions, feature withdrawal, grants and rollback. See catalogue.log.
+
+definers.sql summarizes all exposed public SECURITY DEFINER bodies. All have a configured search path. The nine anonymous functions have no direct write keywords. Counts are overlapping text indicators and do not prove authorization or absence of delegated writes. The authenticated role has 280 write-keyword candidates. Keep the advisory open until role-by-role checks cover the remaining contracts.

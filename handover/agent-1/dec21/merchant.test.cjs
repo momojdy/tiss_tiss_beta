@@ -42,6 +42,17 @@ test('restore existing authorities, enforce membership after waits and roll back
   await db.query(general.slice(general.indexOf('create function wantiss_import_private.draft_view'),general.indexOf('create function public.wantiss_general_list_drafts')));
   await db.query(sql('general','--rollback'));
   await db.query('insert into wantiss_import_private.general_drafts(id,business_id,operation_key) values($1,$2,$3)',[product,biz,id(33)]);
+  await db.query(read(__dirname+'/publication.fixture.sql'));
+  for (const [file,fn] of [
+    ['20261217172230_general_publication_without_business_verification','catalogue_pilot_can_publish'],
+    ['20261217174120_general_pilot_direct_publication','catalogue_pilot_can_publish_directly'],
+    ['20261217161745_wantiss_general_restricted_catalogue_pilot','catalogue_publication_allowed']
+  ]) {
+    const src=migration(file), start=src.indexOf('function wantiss_import_private.'+fn+'(');
+    assert.ok(start>0);
+    await db.query('create '+src.slice(start,src.indexOf('$$;',start)+3));
+  }
+  await db.query(sql('publication','--rollback'));
   const onboarding=migration('20261217203133_wantiss_general_goodies_catalogue_onboarding');
   await db.query(onboarding.slice(onboarding.indexOf('create or replace function private.goodies_merchant_can_operate')));
   await db.query(migration('20261217174815_goodies_merchant_product_publication'));
@@ -83,14 +94,14 @@ test('restore existing authorities, enforce membership after waits and roll back
       return await pending;
     } finally {await db.query('rollback');}
   }
-  const digest=()=>value("select md5(string_agg(pg_get_functiondef(oid),'' order by proname,pronamespace::regnamespace::text)) from pg_proc where proname in ('wantiss_general_save_draft','goodies_vendor_save_product','goodies_vendor_set_product_availability','wantiss_stayz_vendor_save_v1','wantiss_stayz_review_decision_v1')");
+  const digest=()=>value("select md5(string_agg(pg_get_functiondef(oid),'' order by proname,pronamespace::regnamespace::text)) from pg_proc where proname in ('wantiss_general_publish','wantiss_general_save_draft','goodies_vendor_save_product','goodies_vendor_set_product_availability','wantiss_stayz_vendor_save_v1','wantiss_stayz_review_decision_v1')");
   const original=await digest();
   await assert.rejects(db.query(sql("goodies")),/Missing dependency/);await db.query("rollback");
   assert.equal(await race('goodies_products',manager,()=>stock(manager,5),revoke),null);
   assert.equal(await value('select stock from goodies_products'),5);
   await restore();
   await db.query(read(__dirname+'/manager-lock.unversioned.sql'));
-  for(const target of ['goodies','stayz','general'])await db.query(sql(target));
+  for(const target of ['goodies','stayz','general','publication'])await db.query(sql(target));
   const draft=(c,n,rev=1,b=biz)=>c.query("select wantiss_general_save_draft($1,$2,$3,'Tea','Green','USD',250,null,$4,'[]','Tea',null,10,true) result",[b,product,rev,n]);
   await assert.rejects(draft(staff,2),{code:'42501'});
   await assert.rejects(draft(outside,2,1,other),{code:'P0002'});
@@ -103,6 +114,56 @@ test('restore existing authorities, enforce membership after waits and roll back
   const updated=(await draft(manager,3)).rows[0].result;
   assert.equal(updated.revision,2);assert.equal(updated.stock,3);assert.equal(updated.business_id,undefined);
   await assert.rejects(draft(manager,6),{code:'40001'});
+  const post=async(c=manager,b=biz)=>c.query('select public.wantiss_general_publish($1,$2,2) published',[b,product]);
+  await assert.rejects(post(),{code:'55000'}); // Missing singleton must fail closed.
+  await db.query('insert into wantiss_import_private.settings values(true,false)');
+  await assert.rejects(post(),{code:'55000'});
+  await db.query('update wantiss_import_private.settings set catalogue_enabled=true');
+  await assert.rejects(post(outside,other),{code:'P0002'});
+  await assert.rejects(post(),/GENERAL_REVIEW_REQUIRED/);
+  await db.query('insert into public.wantiss_shopping_markets values($1,true)',[id(55)]);
+  await db.query("update wantiss_import_private.general_drafts set status='approved',market_id=$1",[id(55)]);
+  await assert.rejects(post(),/GENERAL_PHOTO_REQUIRED/);
+  await db.query("insert into wantiss_import_private.general_media(draft_id,state) values($1,'ready')",[product]);
+  await assert.rejects(post(),/GENERAL_REVIEW_REQUIRED/);
+  await db.query("insert into wantiss_import_private.general_reviews(draft_id,review_revision,status) values($1,1,'approved')",[product]);
+  assert.equal(await race('wantiss_import_private.general_drafts',manager,()=>post(),revoke),'42501');
+  await restore();
+  assert.equal(await value('select count(*)::int from wantiss_import_private.general_catalogue'),0);
+  const secondPublisher=await actor(owner);
+  const [a,b]=await Promise.all([post(),post(secondPublisher)]);
+  assert.equal(a.rows[0].published,b.rows[0].published);
+  assert.equal(await value('select count(*)::int from wantiss_import_private.general_catalogue_skus'),1);
+  assert.equal(await value('select inventory from wantiss_import_private.general_catalogue_skus'),3);
+  assert.equal(await value('select count(*)::int from wantiss_import_private.general_catalogue_media'),1);
+  await db.query(read(__dirname+'/arrivals.fixture.sql'));
+  const cards=migration('20261219065911_wantiss_general_card_engagement_recommendations');
+  const arrivals=cards.slice(cards.indexOf('CREATE OR REPLACE FUNCTION public.wantiss_general_arrivals('),cards.indexOf('CREATE OR REPLACE FUNCTION public.wantiss_general_shop_directory('));
+  const recovery=read(__dirname+'/arrivals.recovery-only.sql');
+  await db.query(arrivals);
+  await db.query('revoke execute on function public.wantiss_general_arrivals(uuid,date,integer) from public;grant execute on function public.wantiss_general_arrivals(uuid,date,integer) to authenticated');
+  await assert.rejects(db.query(recovery),/Missing catalogue visibility/);
+  const visibility=migration('20261218201843_wantiss_general_favs_fast_reads');
+  await db.query(visibility.slice(0,visibility.indexOf('create or replace function wantiss_import_private.general_favs_sources')));
+  const calendar=async()=> (await manager.query('select public.wantiss_general_arrivals($1) result',[id(55)])).rows[0].result.days.reduce((sum,x)=>sum+x.count,0);
+  assert.equal(await calendar(),1);
+  await db.query('begin');
+  await db.query(recovery); await db.query(recovery);
+  await db.query('commit');
+  assert.equal(await calendar(),1);
+  assert.equal(await value("select has_function_privilege('anon','public.wantiss_general_arrivals(uuid,date,integer)','execute')"),false);
+  await db.query("update public.businesses set verification='restricted'");
+  assert.equal(await calendar(),0);
+  await db.query("update public.businesses set verification='verified'");
+  await db.query("update public.business_features set status='inactive'");
+  assert.equal(await calendar(),0);
+  await db.query("update public.business_features set status='active'");
+  await db.query('begin');
+  await db.query(arrivals.replace('declare','declare\n-- synthetic drift'));
+  await assert.rejects(db.query(recovery),/Unexpected arrivals body/);
+  await db.query('rollback');
+  assert.equal(await calendar(),1);
+  console.log('PASS current arrivals fingerprint, missing dependency, preserved ACL, calendar visibility, drift rejection and rollback');
   await db.query("update public.businesses set verification='verified'");
   await assert.rejects(manager.query('select private.wantiss_lock_workspace_manager($1)',[biz]),{code:'42501'});
   await assert.rejects(stock(staff,2),{code:'42501'});
@@ -126,9 +187,9 @@ test('restore existing authorities, enforce membership after waits and roll back
   await db.query("update stayz_listings set moderation_status='in_review'");
   assert.equal(await race('stayz_listings',admin,review,"delete from private.fixture_stayz_permissions where capability='content.publish'"),'42501');
   assert.equal(await value('select published from stayz_listings'),false);
-  for(const target of ['general','stayz','goodies'])await db.query(sql(target,'--rollback'));
+  for(const target of ['publication','general','stayz','goodies'])await db.query(sql(target,'--rollback'));
   await db.query('drop function private.wantiss_lock_workspace_manager(uuid)');
   assert.equal(await digest(),original);
-  console.log('PASS importer scope, Goodies stock and moderation, General stock, six deterministic blocked writes, rollback function parity');
+  console.log('PASS importer scope, Goodies stock and moderation, General stock, reviewed publication and idempotent stock, seven deterministic blocked writes, rollback function parity');
  });
 });

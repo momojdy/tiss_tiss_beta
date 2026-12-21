@@ -1,0 +1,22 @@
+wantiss_import_private.catalogue_pilot_can_publish p_business uuid, p_market uuid, p_actor uuid 20261217172230
+wantiss_import_private.catalogue_pilot_can_publish_directly p_business uuid, p_market uuid, p_actor uuid 20261217174120
+wantiss_import_private.catalogue_publication_allowed p_business uuid, p_market uuid, p_draft uuid, p_actor uuid 20261217161745
+wantiss_import_private.general_visible_catalogue_ids p_market uuid, p_actor uuid, p_ids uuid[], p_business uuid 20261218201843
+wantiss_import_private.catalogue_discover p_market_id uuid, p_business_id uuid, p_offset integer, p_limit integer, p_query text, p_recent boolean 20261218041226
+wantiss_import_private.catalogue_discover p_market_id uuid, p_business_id uuid, p_offset integer, p_limit integer, p_query text, p_recent boolean, p_start timestamp with time zone, p_end timestamp with time zone 20261219134642 + 20261219182202
+public.wantiss_general_shop_discover p_market_id uuid, p_business_id uuid, p_query text, p_sort text, p_filter text, p_day date, p_offset integer 20261219134642 + 20261219182202
+public.wantiss_general_arrivals p_market_id uuid, p_day date, p_offset integer 20261219065911 + reconstructed arrival predicate
+wantiss_import_private.catalogue_visible p_product uuid, p_market uuid 20261217161745
+wantiss_import_private.catalogue_visible p_product uuid, p_market uuid, p_actor uuid 20261218201843
+wantiss_import_private.general_price p_product uuid, p_unit bigint, p_bps integer 20261217122204
+PASS current arrivals fingerprint, missing dependency, preserved ACL, calendar visibility, drift rejection and rollback
+PASS importer scope, Goodies stock and moderation, General stock, reviewed publication and idempotent stock, seven deterministic blocked writes, rollback function parity
+✔ restore existing authorities, enforce membership after waits and roll back (1921.535099ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1948.4192

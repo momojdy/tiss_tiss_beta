@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
-parser.add_argument('target', choices=['goodies','stayz','general'])
+parser.add_argument('target', choices=['goodies','stayz','general','publication'])
 parser.add_argument('--rollback', action='store_true')
 args = parser.parse_args()
 
@@ -13,7 +13,7 @@ args = parser.parse_args()
 def routine(version, name):
     file, = Path('supabase/migrations').glob(version + '_*.sql')
     found, = re.finditer(r'create (?:or replace )?function ' + re.escape(name) +
-                         r'\(.*?as (\$\w*\$).*?\1;', file.read_text(), re.S | re.I)
+                         r'\(.*?as (\$\w*\$).*?\1\s*;', file.read_text(), re.S | re.I)
     body = found.group().split(found[1])[1]
     digest = hashlib.sha256(body.encode()).hexdigest()
     schema, routine_name = name.split('.')
@@ -37,7 +37,26 @@ def replace(sql, before, after):
 
 check = 'perform private.wantiss_lock_workspace_manager(p_business);'
 print("begin;\nset local lock_timeout='3s';")
-if args.target == 'general':
+if args.target == 'publication':
+    publish = routine('20261218135223', 'public.wantiss_general_publish')
+    start = publish.index('  if not wantiss_import_private.catalogue_publication_allowed')
+    end = publish.index('  if product.status=', start)
+    gate = publish[start:end]
+    lock = '  select * into product from wantiss_import_private.general_catalogue where draft_id=draft.id for update;'
+    if gate.count(lock) != 1:
+        raise ValueError('Unexpected product lock')
+    final = gate.replace(lock,'').replace('if not wantiss_import_private.catalogue_publication_allowed',
+                                         'if wantiss_import_private.catalogue_publication_allowed').replace(
+                                         'draft.id,auth.uid()) then','draft.id,auth.uid()) is not true then')
+    print(replace(publish, gate, lock + """
+  perform private.wantiss_lock_workspace_manager(p_business_id);
+  if wantiss_import_private.general_member(p_business_id,auth.uid()) is not true then
+    raise exception 'GENERAL_NOT_AUTHORIZED' using errcode='42501';
+  end if;
+  perform 1 from wantiss_import_private.general_catalogue_pilot_grants
+    where business_id=p_business_id and capability='publish' for share;
+""" + final))
+elif args.target == 'general':
     save = routine('20261217110401', 'public.wantiss_general_save_draft')
     anchor = ' if d.revision is distinct from p_revision'
     print(replace(save, anchor, """ perform private.wantiss_lock_workspace_manager(p_business_id);
