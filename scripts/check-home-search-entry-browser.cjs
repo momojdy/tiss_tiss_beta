@@ -125,11 +125,16 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   await cameraPage.mouse.move(before.x+before.width/2,before.y+before.height/2);
   await cameraPage.mouse.down();await cameraPage.mouse.move(before.x+before.width/2,before.y-200,{steps:12});await cameraPage.mouse.up();
   const after=await grip.boundingBox();assert.ok(after&&after.y<before.y-100,'sheet expands without a fixed snap');
+  const resultPhotos=similar.getByTestId('visual-similar-product-photo');
+  const square=await resultPhotos.first().boundingBox();
+  assert.ok(square&&Math.abs(square.width-square.height)<3,'Similar results have square product images');
   await cameraPage.screenshot({path:path.join(out,'similar-expanded-390.png')});
   const scroll=similar.getByTestId('preview-gallery-similar-results');
-  await scroll.evaluate(el=>el.scrollTop=420);
+  await scroll.evaluate(el=>el.scrollTop=380);
   await cameraPage.waitForTimeout(200);
   assert.ok(await scroll.evaluate(el=>el.scrollTop)>100,'results and controls scroll in one container');
+  const toolbar=await similar.getByTestId('preview-screenshot-search').boundingBox(), scrollBox=await scroll.boundingBox();
+  assert.ok(toolbar&&scrollBox&&toolbar.y+toolbar.height<scrollBox.y,'Search toolbar scrolls fully out of view');
   await cameraPage.screenshot({path:path.join(out,'similar-scrolled-390.png')});
   await cameraPage.goto(base+'/?visual=scan',{waitUntil:'domcontentloaded'});
   await cameraPage.getByTestId('visual-photo-scanning').waitFor({timeout:45000});

@@ -361,7 +361,7 @@
     },
     "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
       "before": "cac6ae1b847d5c1a9e538e58c84db774950acaf8",
-      "after": "cbf210ab2d06e3dbd0f7833d0554afe227f9cf19",
+      "after": "41cac82252698867e1c4d4405fa6523c7d5ab97a",
       "reverseEdits": [
         [
           0,
@@ -374,157 +374,167 @@
           "  load: (photoIndex:number) => Promise<{products:PreviewProduct[];indexPending:boolean}>;\n"
         ],
         [
-          1824,
+          1742,
+          112,
+          "  const {height} = useWindowDimensions();\n"
+        ],
+        [
+          1894,
           1418,
           ""
         ],
         [
-          3532,
+          3602,
           97,
           ""
         ],
         [
-          3804,
+          3874,
           0,
           "  const [indexPending,setIndexPending]=useState(false);\n"
         ],
         [
-          3895,
+          3965,
           203,
           "    setPending(true);setFailed(false);setLive([]);setIndexPending(false);\n    load(selectedPhoto).then(result=>{if(current){setLive(result.products);setIndexPending(result.indexPending);}}).catch(()=>{if(current)setFailed(true);})\n"
         ],
         [
-          4183,
+          4253,
           57,
           "  },[load,attempt,selectedPhoto]);\n"
         ],
         [
-          4579,
+          4649,
           0,
           "    // Gallery scans use the known local item identity, NOT the image pixels.\n"
         ],
         [
-          4927,
+          4997,
           124,
           ""
         ],
         [
-          5644,
+          5714,
           825,
           "  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live]);\n  return <View testID={gallery ? \"preview-gallery-similar-sheet\" : \"preview-screenshot-search-sheet\"} style={s.backdrop} accessibilityViewIsModal onAccessibilityEscape={onClose}>\n"
         ],
         [
-          6658,
+          6728,
           226,
           ""
         ],
         [
-          6998,
+          7068,
           891,
           "      style={[s.sheet, gallery && s.gallerySheet, {height: gallery ? Math.min(height * 0.92, height - insets.top - 10) : Math.min(height * 0.64, 650), paddingBottom: Math.max(insets.bottom, 12)}]}>\n      <View style={s.handle}/>\n"
         ],
         [
-          8351,
+          8421,
           45,
           "              onPress={() => setSelectedPhoto(i)}\n"
         ],
         [
-          8949,
+          9019,
           58,
           "          <Text style={s.searchText}>Search</Text>\n"
         ],
         [
-          9363,
+          9433,
           0,
           "          <PreviewImage source={product.images[selectedPhoto] || product.images[0]} contentFit=\"cover\" style={s.gallerySourcePhoto}/>\n"
         ],
         [
-          9408,
+          9478,
           173,
           "            <Text numberOfLines={2} style={s.gallerySourceTitle}>{product.title}</Text>\n            <Text style={s.gallerySourcePrice}>{formatShoppingPrice(product)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>\n            {onShop ? <Pressable accessibilityRole=\"button\" accessibilityLabel={`Visit ${product.sellerName}`} onPress={() => onShop(product.sellerId)} style={s.galleryShop}>\n              <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name=\"chevron-right\" size={14} color=\"#473D49\"/>\n            </Pressable> : <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text>}\n"
         ],
         [
-          9599,
+          9669,
           325,
           ""
         ],
         [
-          9940,
+          10010,
           534,
           ""
         ],
         [
-          10492,
+          10562,
           0,
           "      {catalogue?<Text style={s.gallerySourceNote}>{indexPending?'Visually similar photos · catalogue indexing in progress':'Visually similar product photos'}</Text>:null}\n"
         ],
         [
-          10602,
+          10672,
           134,
           "          accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}\n"
         ],
         [
-          10797,
+          10867,
           102,
           "          <Text style={[s.tabText, tab === 'similar' && s.tabTextActive]}>Similar items</Text>\n"
         ],
         [
-          11002,
+          11072,
           134,
           "          accessibilityState={{selected: tab === 'sellers'}} onPress={() => setTab('sellers')}\n"
         ],
         [
-          11197,
+          11267,
           102,
           "          <Text style={[s.tabText, tab === 'sellers' && s.tabTextActive]}>Other sellers</Text>\n"
         ],
         [
-          11380,
+          11450,
           659,
           "        <Pressable testID=\"preview-gallery-sort-match\" accessibilityRole=\"button\" accessibilityState={{selected: sort === 'match'}} onPress={() => setSort('match')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'match' && s.tabTextActive]}>Best match</Text></Pressable>\n        {!catalogue?<Pressable testID=\"preview-gallery-sort-popular\" accessibilityRole=\"button\" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>:null}\n"
         ],
         [
-          12624,
+          12694,
           122,
           "          <Text style={[s.tabText, (sort === 'priceLow' || sort === 'priceHigh') && s.tabTextActive]}>Price</Text>\n"
         ],
         [
-          13220,
-          1164,
+          13290,
+          1162,
           "      <ScrollView testID={gallery ? \"preview-gallery-similar-results\" : \"preview-screenshot-results\"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}\n        nestedScrollEnabled showsVerticalScrollIndicator={false}>\n"
         ],
         [
-          14491,
+          14559,
           365,
           "        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole=\"button\" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not search product photos. Tap to retry.</Text></Pressable>:null}\n        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>{indexPending?'No matching photos indexed yet. Try again later.':'No matching products.'}</Text> : null}\n"
         ],
         [
-          15702,
+          15276,
+          282,
+          "          {catalogue?catalogue.cover(item.id,s.photo):<PreviewImage source={item.images[0]} style={s.photo} contentFit=\"cover\" showSkeleton/>}\n"
+        ],
+        [
+          15909,
           14,
           ""
         ],
         [
-          16203,
+          16410,
           171,
           "  gallerySource: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 5},\n"
         ],
         [
-          16931,
+          17138,
           0,
           "  gallerySourceNote: {fontSize: 10, lineHeight: 14, color: '#766577', paddingHorizontal: 14, marginBottom: 9},\n"
         ],
         [
-          17378,
+          17585,
           461,
           ""
         ],
         [
-          19377,
-          98,
-          "  title: {fontSize: 11, lineHeight: 15, fontWeight: '500', color: '#362C37', marginHorizontal: 7,\n"
+          19542,
+          140,
+          "  photo: {width: '100%', aspectRatio: 1},\n  title: {fontSize: 11, lineHeight: 15, fontWeight: '500', color: '#362C37', marginHorizontal: 7,\n"
         ],
         [
-          19509,
+          19716,
           176,
           "  seller: {fontSize: 9, color: '#8B798B', marginHorizontal: 7, marginTop: 3},\n  price: {fontSize: 14, color: '#BF008E', fontWeight: '600', marginHorizontal: 7, marginTop: 3},\n"
         ]

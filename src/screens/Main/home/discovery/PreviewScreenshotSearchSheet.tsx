@@ -29,7 +29,8 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   catalogue?: CatalogueSimilarBindings;
 }) {
   const insets = useSafeAreaInsets();
-  const {height} = useWindowDimensions();
+  const {height,width} = useWindowDimensions();
+  const resultPhotoSize=Math.max(1,Math.floor((width-16)*.49));
   const gallery = origin === 'gallery';
   const {locale}=useWantissLanguage(),t=(source:string)=>generalShoppingText(source,locale);
   const [sheetHeight,setSheetHeight]=useState(()=>visualSheetHeight(height*.49,height,insets.top));
@@ -163,7 +164,9 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
         {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
           onPress={() => catalogue?catalogue.onProduct(item.id):onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>
-          {catalogue?catalogue.cover(item.id,s.photo):<PreviewImage source={item.images[0]} style={s.photo} contentFit="cover" showSkeleton/>}
+          <View testID="visual-similar-product-photo" style={{width:'100%',height:resultPhotoSize,overflow:'hidden'}}>
+            {catalogue?catalogue.cover(item.id,s.photo):<PreviewImage source={item.images[0]} style={s.photo} contentFit="cover" showSkeleton/>}
+          </View>
           <Text numberOfLines={2} style={s.title}>{item.title}</Text>
           <Text numberOfLines={1} style={s.seller}>{item.sellerName}</Text>
           <Text style={s.price}>{formatShoppingPrice(item)}{gallery ? <Text style={s.gallerySourceSold}>  {item.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text> : null}</Text>
@@ -222,7 +225,7 @@ const s = StyleSheet.create({
   grid: {flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 9, paddingBottom: 8,
     justifyContent: 'space-between', rowGap: 12},
   card: {width: '49%', paddingBottom: 3, backgroundColor: '#fff', borderRadius: 8, overflow: 'hidden'},
-  photo: {width: '100%', aspectRatio: 1},
+  photo: {width: '100%', height: '100%'},
   title: {fontSize: 13, lineHeight: 18, fontWeight: '500', color: '#362C37', marginHorizontal: 7,
     marginTop: 6, minHeight: 30},
   seller: {fontSize: 11, color: '#8B798B', marginHorizontal: 7, marginTop: 3},

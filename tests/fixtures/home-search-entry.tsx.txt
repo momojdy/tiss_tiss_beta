@@ -80,10 +80,10 @@ function VisualFixture({stage}:{stage:string}){
 function SimilarFixture(){
  const [action,setAction]=useState(''),[closed,setClosed]=useState(false);
  const photos=photosByProduct.map(image=>({uri:image.uri,width:image.width??800,height:image.height??800}));
- const source={...PREVIEW_PRODUCTS[0],id:'fixture-source',title:'Cotton graphic shirt',sellerName:'Studio',sellerId:'fixture-source-shop',price:18.17,images:photos};
+ const source={...PREVIEW_PRODUCTS[0],id:'fixture-source',title:'Cotton graphic shirt',sellerName:'Studio',sellerId:'fixture-source-shop',price:18.17,currency:'USD' as const,category:'Fashion',sourceLabel:'Fashion',images:photos};
  const matches=products.filter(p=>p.category==='Fashion').map((p,i)=>({...source,id:p.id,title:p.title,sellerId:p.business_id,sellerName:p.merchant_name,price:p.price_minor/100,soldLabel:'',images:[photos[1]]}));
  const load=useCallback(async(index:number,crop?:VisualCrop)=>{setAction(JSON.stringify({index,crop}));return {products:matches,indexPending:false};},[]);
- return <View style={{flex:1,backgroundColor:'#151016'}}>{!closed?<PreviewScreenshotSearchSheet origin="gallery" product={source} initialPhotoIndex={1} onClose={()=>setClosed(true)} onProduct={id=>setAction(id)} catalogue={{load,cover:(id,style)=><Image source={photos[1]} style={style}/>,onProduct:id=>setAction(id)}}/>:null}<Text testID="fixture-crop-action" style={{position:'absolute',top:0,left:0,opacity:.01,fontSize:1}}>{action}</Text></View>;
+ return <View style={{flex:1,backgroundColor:'#151016'}}>{!closed?<PreviewScreenshotSearchSheet origin="gallery" product={source} initialPhotoIndex={1} onClose={()=>setClosed(true)} onProduct={id=>setAction(id)} onShop={id=>setAction('shop:'+id)} catalogue={{load,cover:(id,style)=><Image source={photos[1]} resizeMode="cover" style={style}/>,onProduct:id=>setAction(id)}}/>:null}<Text testID="fixture-crop-action" style={{position:'absolute',top:0,left:0,opacity:.01,fontSize:1}}>{action}</Text></View>;
 }
 const stage=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('visual'):null;
 registerRootComponent(()=> <SafeAreaProvider>{stage==='similar'?<SimilarFixture/>:stage==='me-icons'?<View style={{flex:1,backgroundColor:'#FBE8EF',paddingTop:90}} testID="me-icons-fixture"><MeQuickLinksRow/><MeOrdersCard/></View>:stage?<VisualFixture stage={stage}/>:<Fixture/>}</SafeAreaProvider>);
