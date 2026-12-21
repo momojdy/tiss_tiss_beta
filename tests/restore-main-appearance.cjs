@@ -71,7 +71,9 @@ const favsOptionsRemoval=require('../docs/homepage/WTX_DEC21_FAVS_OPTIONS_REMOVA
 const stationaryPullRefresh=require('../docs/homepage/WTX_DEC21_STATIONARY_PULL_REFRESH.json');
 const visualSearchLocalization=require('../docs/homepage/WTX_DEC21_VISUAL_SEARCH_LOCALIZATION.json');
 const directPhotoCamera=require('../docs/homepage/WTX_DEC21_DIRECT_PHOTO_CAMERA.json');
+const visualScreenReview=require('../docs/homepage/WTX_DEC21_VISUAL_SCREEN_REVIEW.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,visualScreenReview.files[file],'Owner-authorized visual screen review');
  source=reverseEdits(file,source,directPhotoCamera.files[file],'Owner-authorized direct photo capture');
  source=reverseEdits(file,source,visualSearchLocalization.files[file],'Owner-authorized shopping tags and photo search');
  source=reverseEdits(file,source,stationaryPullRefresh.files[file],'Owner-authorized stationary pull refresh');

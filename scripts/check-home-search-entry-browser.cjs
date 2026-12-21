@@ -114,12 +114,13 @@ const server=serve(root);let browser;const report={scope:'Actual HomeSearchEntry
   await cameraPage.goto(base+'/?visual=results',{waitUntil:'domcontentloaded'});
   const header=cameraPage.getByTestId('visual-results-search-row');await header.waitFor({timeout:45000});
   const bounds=await header.boundingBox();assert.ok(bounds&&Math.abs(bounds.height-100)<2,'single compact toolbar');
-  await cameraPage.getByTestId('search-card-browse').first().waitFor();
+  await cameraPage.getByTestId('visual-product-card').first().waitFor();
+  const firstPhoto=await cameraPage.getByTestId('visual-product-photo').first().boundingBox();assert.ok(firstPhoto&&Math.abs(firstPhoto.width-firstPhoto.height)<2,'Visual matches use square product photos');
   await cameraPage.getByText('Cotton shirt 2',{exact:true}).first().waitFor();
   await cameraPage.waitForTimeout(600);
   await cameraPage.screenshot({path:path.join(out,'visual-photo-results-390.png')});
   await cameraPage.getByRole('textbox',{name:'Filter visual matches'}).fill('Cotton shirt 2');
-  assert.ok(await cameraPage.getByTestId('search-card-browse').count()>0);
+  assert.ok(await cameraPage.getByTestId('visual-product-card').count()>0);
   await cameraPage.goto(base+'/?visual=camera',{waitUntil:'domcontentloaded'});
   await cameraPage.getByTestId('home-photo-camera').waitFor({timeout:45000});
   await cameraPage.getByTestId('visual-camera-gallery').waitFor();

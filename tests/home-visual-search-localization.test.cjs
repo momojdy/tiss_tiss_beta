@@ -53,7 +53,7 @@ test('photo results reuse scoped real catalogue cards and the 100px themed heade
  const ui=fs.readFileSync('src/screens/Main/home/HomeVisualSearchView.tsx','utf8');
  assert.match(ui,/height:100,flexDirection:'row',alignItems:'flex-end'/);
  assert.match(ui,/GeneralCoverMedia marketId=\{marketId\} ownerId=\{ownerId\}/);
- assert.match(ui,/SearchProductResults products=\{matches\}/);
+ assert.match(ui,/VisualProductGrid products=\{matches\}/);
  assert.match(ui,/onProduct=\{onProduct\} onShop=\{onShop\}/);
  assert.doesNotMatch(ui,/PREVIEW_PRODUCTS|previewCatalog|dummy|mockProduct/);
 });
@@ -73,4 +73,6 @@ test('scanning has no titled header and the results have one compact thumbnail/s
  assert.match(ui,/onPress=\{onTake\}/);
  assert.match(ui,/iconButton\('close','Close',onClose\)/);
  assert.match(ui,/Animated\.loop/);
+ assert.match(ui,/visual-product-photo[^\n]*?aspectRatio:1/);
+ assert.match(ui,/resizeMode="cover" style=\{StyleSheet.absoluteFill\}/);
 });

@@ -4,11 +4,14 @@ import {MaterialCommunityIcons as Icon} from '@expo/vector-icons';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
-import {type GeneralProduct,type GeneralVisualResults} from '../../../lib/generalCommerce';
+import {generalMoney,type GeneralProduct,type GeneralVisualResults} from '../../../lib/generalCommerce';
+import {generalCardTitle} from '../../../lib/generalCardFacts';
+import {displayedComparison} from '../../../lib/marketSearch';
+import type {WantissLocale} from '../../../lib/locales';
 import {DEFAULT_VISUAL_FILTERS,filterVisualProducts,visualCategories,type VisualFilters,type VisualSort} from '../../../lib/homeVisualSearchModel';
-import {GeneralCoverMedia} from './GeneralCoverMedia';
-import {marketSearchCopy,SearchProductResults} from './MarketSearchPresentation';
-import {MAGENTA,PINK_BG} from './homeConstants';
+import {GeneralCoverMedia,useGeneralCover} from './GeneralCoverMedia';
+import {generalEngagementLabel,marketSearchCopy} from './MarketSearchPresentation';
+import {F_INTER,MAGENTA,PINK_BG} from './homeConstants';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
 type Props={
@@ -17,7 +20,7 @@ type Props={
  initialOffset?:number;onOffset:(offset:number)=>void;onClose:()=>void;onTake:()=>void;onChoose:()=>void;onRetry:()=>void;
  onProduct?:(product:GeneralProduct)=>void;onShop?:(product:GeneralProduct)=>void;exactMatches?:React.ReactNode;
 };
-const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold'],['priceLow','Price: low to high'],['priceHigh','Price: high to low']];
+const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold']];
 
 export function HomeVisualSearchView(props:Props){
  const {dark,marketId,ownerId,offline,busy,photo,visual,failed,notice,filters,onFilters,onOffset,onClose,onTake,onChoose,onRetry,onProduct,onShop,exactMatches}=props;
@@ -54,6 +57,12 @@ export function HomeVisualSearchView(props:Props){
     </ScrollView>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.sortRow}>
      {sorts.map(([id,name])=><Pressable key={id} accessibilityRole="button" accessibilityState={{selected:filters.sort===id}} onPress={()=>change({...filters,sort:id})} style={{paddingVertical:9,paddingHorizontal:9,borderBottomWidth:filters.sort===id?2:0,borderColor:c.accent}}><Text style={{fontSize:12,color:filters.sort===id?c.accent:c.muted,fontWeight:filters.sort===id?'500':'400'}}>{t(name)}</Text></Pressable>)}
+     <Pressable accessibilityRole="button" accessibilityLabel={t(filters.sort==='priceLow'?'Price: low to high':filters.sort==='priceHigh'?'Price: high to low':'Price')}
+      accessibilityState={{selected:filters.sort==='priceLow'||filters.sort==='priceHigh'}} onPress={()=>change({...filters,sort:filters.sort==='priceLow'?'priceHigh':'priceLow'})}
+      style={{flexDirection:'row',alignItems:'center',gap:4,paddingVertical:9,paddingHorizontal:12,borderBottomWidth:filters.sort==='priceLow'||filters.sort==='priceHigh'?2:0,borderColor:c.accent}}>
+      <Text style={{fontSize:12,color:filters.sort==='priceLow'||filters.sort==='priceHigh'?c.accent:c.muted}}>{t('Price')}</Text>
+      <Icon name={filters.sort==='priceLow'?'arrow-up':filters.sort==='priceHigh'?'arrow-down':'swap-vertical'} color={filters.sort==='priceLow'||filters.sort==='priceHigh'?c.accent:c.muted} size={14}/>
+     </Pressable>
     </ScrollView>
    </View>:null}
    <ScrollView ref={list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:6,paddingTop:5,paddingBottom:24}} scrollEventThrottle={32} onScroll={event=>onOffset(Math.max(0,event.nativeEvent.contentOffset.y))} onScrollBeginDrag={()=>{restore.current=0;}} onContentSizeChange={()=>{if(restore.current>0){list.current?.scrollTo({y:restore.current,animated:false});restore.current=0;}}}>
@@ -61,13 +70,42 @@ export function HomeVisualSearchView(props:Props){
     {failed?empty('Photo search unavailable. Try again.',ready&&!busy?onRetry:undefined):null}
     {visual?<>
      {visual.indexPending?<View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:10}}><Text accessibilityLiveRegion="polite" style={{flex:1,color:c.muted,fontSize:12}}>{t('Some catalogue photos are still being indexed.')}</Text><Pressable accessibilityRole="button" disabled={!ready||busy} onPress={onRetry} style={{padding:8}}><Text style={{color:c.accent}}>{t('Retry')}</Text></Pressable></View>:null}
-     {matches.length&&marketId&&ownerId&&onProduct?<GeneralCoverMedia marketId={marketId} ownerId={ownerId}><SearchProductResults products={matches} marketId={marketId} dark={dark} words={marketSearchCopy(locale)} locale={locale} list={false} shops={false} tab="browse" browseColumns={2} onProduct={onProduct} onShop={onShop}/></GeneralCoverMedia>:!visual.products.length?empty('No visually similar products found.',ready?onChoose:undefined,'Change photo'):!matches.length?empty('No matches for these filters',()=>change({...DEFAULT_VISUAL_FILTERS}),'Clear filters'):null}
+     {matches.length&&marketId&&ownerId&&onProduct?<GeneralCoverMedia marketId={marketId} ownerId={ownerId}><VisualProductGrid products={matches} marketId={marketId} dark={dark} locale={locale} onProduct={onProduct} onShop={onShop}/></GeneralCoverMedia>:!visual.products.length?empty('No visually similar products found.',ready?onChoose:undefined,'Change photo'):!matches.length?empty('No matches for these filters',()=>change({...DEFAULT_VISUAL_FILTERS}),'Clear filters'):null}
     </>:null}
     {exactMatches?<><Text style={{fontSize:14,fontWeight:'500',color:c.ink,paddingVertical:10}}>{t('Exact listing matches')}</Text>{exactMatches}</>:null}
     {notice?<Text accessibilityLiveRegion="polite" style={{color:c.muted,padding:12}}>{t(notice)}</Text>:null}
    </ScrollView>
   </>}
  </SafeAreaView>;
+}
+/** A photo-first comparison grid for image matching, separate from text search. */
+function VisualProductGrid({products,...props}:{products:GeneralProduct[];marketId:string;dark:boolean;locale:WantissLocale;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
+ return <View style={{flexDirection:'row',gap:6}} testID="visual-product-grid">
+  {[0,1].map(column=><View key={column} style={{flex:1,minWidth:0,gap:14}}>{products.filter((_,index)=>index%2===column).map(product=><VisualProductCard key={product.id} product={product} {...props}/>)}</View>)}
+ </View>;
+}
+function VisualProductCard({product,marketId,dark,locale,onProduct,onShop}:{product:GeneralProduct;marketId:string;dark:boolean;locale:WantissLocale;onProduct:(p:GeneralProduct)=>void;onShop?:(p:GeneralProduct)=>void}){
+ const c={ink:dark?MAIN_DARK.ink:'#29232A',muted:dark?MAIN_DARK.muted:'#786F79',accent:dark?MAIN_DARK.accent:MAGENTA,soft:dark?MAIN_DARK.pink:PINK_BG};
+ const photo=useGeneralCover(marketId,product.id),comparison=displayedComparison(product),saving=Math.max(0,comparison-product.price_minor),engagement=generalEngagementLabel(product,locale);
+ return <View testID="visual-product-card" style={{gap:4,minWidth:0}}>
+  <Pressable accessibilityRole="button" accessibilityLabel={product.title} onPress={()=>onProduct(product)} testID="visual-product-photo" style={{aspectRatio:1,borderRadius:7,overflow:'hidden',backgroundColor:c.soft,alignItems:'center',justifyContent:'center'}}>
+   {photo?.url?<Image source={{uri:photo.url}} resizeMode="cover" style={StyleSheet.absoluteFill}/>:<Icon accessibilityLabel={marketSearchCopy(locale).imageUnavailable} name="image-outline" color={c.muted} size={25}/>}
+  </Pressable>
+  <View style={{paddingHorizontal:3,gap:3}}>
+   <Pressable accessibilityRole="button" onPress={()=>onProduct(product)}><Text numberOfLines={2} style={{fontFamily:F_INTER,color:c.ink,fontSize:14,lineHeight:18,fontWeight:'400'}}>{generalCardTitle(product)}</Text></Pressable>
+   <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'baseline',gap:5}}>
+    <Text style={{fontFamily:F_INTER,color:c.accent,fontSize:16,fontWeight:'500'}}>{generalMoney(product.price_minor,product.currency)}</Text>
+    {engagement?<Text style={{fontFamily:F_INTER,color:c.muted,fontSize:11}}>{engagement}</Text>:null}
+   </View>
+   {saving>0?<View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'baseline',gap:5}}>
+    <Text style={{fontSize:11,color:c.accent}}>{generalShoppingText('Save {amount}',locale,{amount:generalMoney(saving,product.currency)})}</Text>
+    <Text style={{fontSize:11,color:c.muted,textDecorationLine:'line-through'}}>{generalMoney(comparison,product.currency)}</Text>
+   </View>:null}
+   {onShop?<Pressable accessibilityRole="button" accessibilityLabel={marketSearchCopy(locale).shop+' '+product.merchant_name} onPress={()=>onShop(product)} style={{flexDirection:'row',alignItems:'center',gap:2,alignSelf:'flex-start',maxWidth:'100%',paddingVertical:4,paddingHorizontal:6,backgroundColor:c.soft,borderRadius:5}}>
+    <Text numberOfLines={1} style={{fontSize:11,color:c.muted,flexShrink:1}}>{product.merchant_name}</Text><Icon name="chevron-right" color={c.muted} size={13}/>
+   </Pressable>:null}
+  </View>
+ </View>;
 }
 /** Full photo while matching; the results toolbar mounts only after scanning. */
 function PhotoScan({photo,accent,onClose}:{photo:string;accent:string;onClose:()=>void}){
@@ -82,8 +120,8 @@ function PhotoScan({photo,accent,onClose}:{photo:string;accent:string;onClose:()
   loop.start();return()=>loop.stop();
  },[progress]);
  return <View style={s.scanning} testID="visual-photo-scanning">
-  <StatusBar barStyle="light-content" backgroundColor="#000"/>
-  <Image source={{uri:photo}} resizeMode="contain" style={StyleSheet.absoluteFill} accessibilityLabel={t('Selected photo')}/>
+  <StatusBar barStyle="light-content"/>
+  <Image source={{uri:photo}} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityLabel={t('Selected photo')}/>
   <View style={s.scrim}/>
   <Animated.View pointerEvents="none" style={[s.scanLine,{backgroundColor:accent,transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[height*.12,height*.77]})}]}]}/>
   <SafeAreaView edges={['bottom']} style={s.scanBottom} pointerEvents="box-none">
@@ -98,7 +136,7 @@ const s=StyleSheet.create({
  searchIcon:{width:38,height:46,alignItems:'center',justifyContent:'center'},
  scanning:{flex:1,backgroundColor:'#000'},
  scrim:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#0002'},
- scanLine:{position:'absolute',left:18,right:18,top:0,height:2,opacity:.85},
+ scanLine:{position:'absolute',left:0,right:0,top:0,height:2,opacity:.85},
  scanBottom:{position:'absolute',bottom:0,left:0,right:0,alignItems:'center',gap:12,paddingBottom:14},
  scanNotice:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,paddingVertical:7,backgroundColor:'#0008',borderRadius:8},
  cancel:{paddingVertical:12,paddingHorizontal:25,backgroundColor:'#0008',borderRadius:18},

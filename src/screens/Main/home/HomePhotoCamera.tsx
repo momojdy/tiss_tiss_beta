@@ -62,7 +62,7 @@ export function HomePhotoCamera({enabled,offline,onClose,onSelected}:Props){
  };
  const live=enabled&&active&&permission?.granted&&pending!=='gallery'&&!mountFailed;
  return <View style={s.root} testID="home-photo-camera">
-  <StatusBar barStyle="light-content" backgroundColor="#000" />
+  <StatusBar barStyle="light-content" />
   {live?<CameraView ref={camera} facing="back" enableTorch={torch} style={StyleSheet.absoluteFill}
    onCameraReady={()=>setReady(true)} onMountError={()=>{setReady(false);setMountFailed(true);}}/>:null}
   <SafeAreaView edges={['top','bottom']} style={s.controls} pointerEvents="box-none">

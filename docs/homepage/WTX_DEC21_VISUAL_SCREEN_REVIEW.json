@@ -1,0 +1,51 @@
+{
+  "scope": "Screenshot-reviewed visual search grid and scanning refinement",
+  "files": {
+    "src/screens/Main/home/HomeVisualSearchView.tsx": {
+      "before": "72137e134b0145636e64eb8b08553eb2950fab5e",
+      "after": "e37e86a57de0ed86c42524c79f62f809ffae5457",
+      "reverseEdits": [
+        [
+          471,
+          289,
+          "import {type GeneralProduct,type GeneralVisualResults} from '../../../lib/generalCommerce';\n"
+        ],
+        [
+          908,
+          212,
+          "import {GeneralCoverMedia} from './GeneralCoverMedia';\nimport {marketSearchCopy,SearchProductResults} from './MarketSearchPresentation';\nimport {MAGENTA,PINK_BG} from './homeConstants';\n"
+        ],
+        [
+          1650,
+          91,
+          "const sorts:readonly [VisualSort,string][]=[['match','Best match'],['sales','Most sold'],['priceLow','Price: low to high'],['priceHigh','Price: high to low']];\n"
+        ],
+        [
+          6520,
+          902,
+          ""
+        ],
+        [
+          8492,
+          479,
+          "     {matches.length&&marketId&&ownerId&&onProduct?<GeneralCoverMedia marketId={marketId} ownerId={ownerId}><SearchProductResults products={matches} marketId={marketId} dark={dark} words={marketSearchCopy(locale)} locale={locale} list={false} shops={false} tab=\"browse\" browseColumns={2} onProduct={onProduct} onShop={onShop}/></GeneralCoverMedia>:!visual.products.length?empty('No visually similar products found.',ready?onChoose:undefined,'Change photo'):!matches.length?empty('No matches for these filters',()=>change({...DEFAULT_VISUAL_FILTERS}),'Clear filters'):null}\n"
+        ],
+        [
+          9293,
+          3252,
+          ""
+        ],
+        [
+          13246,
+          164,
+          "  <StatusBar barStyle=\"light-content\" backgroundColor=\"#000\"/>\n  <Image source={{uri:photo}} resizeMode=\"contain\" style={StyleSheet.absoluteFill} accessibilityLabel={t('Selected photo')}/>\n"
+        ],
+        [
+          14507,
+          75,
+          " scanLine:{position:'absolute',left:18,right:18,top:0,height:2,opacity:.85},\n"
+        ]
+      ]
+    }
+  }
+}
