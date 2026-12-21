@@ -61,7 +61,11 @@ const footprintFeatureChannels=JSON.parse(fs.readFileSync(path.join(root,'docs/h
 const correctedPullRefresh=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_REFRESH_CORRECTION.json'),'utf8'));
 const shopperContinuity=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_SHOPPER_CONTINUITY.json'),'utf8'));
 const generalLocalization=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_GENERAL_LOCALIZATION.json'),'utf8'));
-function restoreLocalization(file,source){return reverseEdits(file,source,generalLocalization.files[file],'Owner-authorized General localization');}
+const formKeyboardAccess=require('../docs/homepage/WTX_DEC22_FORM_KEYBOARD_ACCESS.json');
+function restoreLocalization(file,source){
+ if(formKeyboardAccess.files[file]&&generalLocalization.files[file])source=reverseEdits(file,source,formKeyboardAccess.files[file],'Owner-authorized form keyboard access');
+ return reverseEdits(file,source,generalLocalization.files[file],'Owner-authorized General localization');
+}
 const pullPresentation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC19_PULL_PRESENTATION_FIX.json'),'utf8'));
 function restorePullPresentation(file,source){return reverseEdits(file,source,pullPresentation.files[file],'Owner-authorized pull presentation correction');}
 const mobileSession=require('../docs/homepage/WTX_MOBILE_SESSION.json');
@@ -84,6 +88,7 @@ const personalizedDiscovery=require('../docs/homepage/WTX_DEC21_PERSONALIZED_DIS
 const messageInteractions=require('../docs/homepage/WTX_DEC21_MESSAGE_INTERACTIONS.json');
 const voiceChatKeyboard=require('../docs/homepage/WTX_DEC22_VOICE_CHAT_KEYBOARD.json');
 function restoreMobileSession(file,source){
+ if(formKeyboardAccess.files[file]&&!generalLocalization.files[file])source=reverseEdits(file,source,formKeyboardAccess.files[file],'Owner-authorized form keyboard access');
  source=reverseEdits(file,source,voiceChatKeyboard.files[file],'Owner-authorized voice chat and keyboard');
  source=reverseEdits(file,source,messageInteractions.files[file],'Owner-authorized messaging interactions');
  source=reverseEdits(file,source,personalizedDiscovery.files[file],'Owner-authorized personalized discovery');

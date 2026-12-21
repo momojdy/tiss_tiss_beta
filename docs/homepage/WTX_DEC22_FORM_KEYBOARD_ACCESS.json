@@ -1,0 +1,90 @@
+{
+  "scope": "Owner-authorized keyboard access for account forms and General cart/collection editors; exact reversal only, no homepage or root router changes",
+  "files": {
+    "src/screens/Main/mainAccountSecurityScreen.tsx": {
+      "before": "a497db54512c356447e971396e24b30e12806d5c",
+      "after": "42d3ba3ebdf7107c5e7c451916b868fcfbdbcb7f",
+      "reverseEdits": [
+        [
+          30045,
+          16,
+          ""
+        ],
+        [
+          30093,
+          51,
+          ""
+        ],
+        [
+          31999,
+          16,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/mainAddressesScreen.tsx": {
+      "before": "9cdf79e4b94bfa9e146ca15d1e89b0e6e4c31437",
+      "after": "1bb472dd405e28b40afa91698d7de27333db72a4",
+      "reverseEdits": [
+        [
+          19866,
+          34,
+          ""
+        ],
+        [
+          19934,
+          30,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/mainPersonalInformationScreen.tsx": {
+      "before": "e40082c9b7defd90c86009b06420ffe07d45eebd",
+      "after": "11f4822285ce93795efc97668d09d2366678672f",
+      "reverseEdits": [
+        [
+          12160,
+          16,
+          ""
+        ],
+        [
+          12200,
+          51,
+          ""
+        ],
+        [
+          13321,
+          16,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralCartWorkspace.tsx": {
+      "before": "f4070a1dd68829b1cb2c040047a8f2ed78bd01bb",
+      "after": "e69c4c28fa34734108c8fbbfc521496536fd5257",
+      "reverseEdits": [
+        [
+          235,
+          9,
+          ""
+        ],
+        [
+          17422,
+          49,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralShopperPanels.tsx": {
+      "before": "45ba353f4a5043c28eccfba97e0af8da91630adb",
+      "after": "8ade32077ead0493eefa3fbd630ecfc448f7d716",
+      "reverseEdits": [
+        [
+          10700,
+          100,
+          ""
+        ]
+      ]
+    }
+  }
+}

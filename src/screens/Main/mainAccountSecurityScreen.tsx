@@ -388,7 +388,7 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
         </View>
       </Modal>
       <Modal visible={countryPickerOpen} transparent animationType="slide" onRequestClose={closeCountryPicker}>
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS==='ios'?'padding':undefined}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeCountryPicker} />
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 18), maxHeight: '72%' }]}>
             <View style={styles.sheetHandle} />
@@ -407,7 +407,7 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
               ))}
             </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

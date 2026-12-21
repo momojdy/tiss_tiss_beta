@@ -1,7 +1,7 @@
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ActivityIndicator,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Platform,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
 import {BOTTOM_NAV_GAP} from '../../../shared/ui/bottomNavigation';
 import {WantissBottomDock} from '../../../shared/ui/WantissBottomDock';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
@@ -214,7 +214,7 @@ export function GeneralCartWorkspace(props:Props){
   </View>
   {sheet==='address'?<CartAddressSheet delivery={props.delivery} onChange={props.onDelivery} onClose={()=>{setSheet(returnToFulfillment?'fulfillment':undefined);setReturnToFulfillment(false);}} backRef={addressBack}/>:
    sheet?<CartSheet title={{filter:'Filter',compare:'Compare products',groups:'Cart groups',again:'Buy again',terms:'Returns',amount:'Price details',remove:'Remove items?',cleanup:'Batch cleanup',fulfillment:'Delivery & pickup'}[sheet]}
-   onClose={()=>setSheet(undefined)} footer={
+   onClose={()=>setSheet(undefined)} keyboard={sheet==='groups'&&Platform.OS==='ios'} footer={
     sheet==='remove'?<CartButton label={'Delete ('+chosen.length+')'} danger disabled={!chosen.length||busy||!canEdit} onPress={()=>remove(chosen)}/>:
     sheet==='cleanup'?<CartButton label="Select unavailable items" disabled={!rows.some(row=>!row.available)} onPress={()=>{setManage(true);setPicked(rows.filter(row=>!row.available).map(row=>row.sku_id));setSheet(undefined);}}/>:
     sheet==='groups'?<CartButton label="Create group" disabled={!newGroup.trim()||!selected.length} onPress={()=>{const name=newGroup.trim();setGroups(previous=>({...previous,[name]:selected.map(row=>row.sku_id)}));setGroup(name);setNewGroup('');setSheet(undefined);}}/>:undefined}>

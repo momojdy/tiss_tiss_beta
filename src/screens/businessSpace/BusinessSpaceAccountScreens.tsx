@@ -350,7 +350,7 @@ export function BusinessInfoPage() {
       </Pg>
       {picker ? (
         <View role="dialog" accessibilityLabel={pickerTitle} accessibilityViewIsModal aria-modal onAccessibilityEscape={closePicker} style={{ ...StyleSheet.absoluteFill, zIndex: 35, backgroundColor: t.bg, paddingTop: 60 }}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <View style={{ paddingHorizontal: 16, gap: 10, flex: 1 }}>
             <View style={s.row}>
               <Text style={[s.h1, { flex: 1, fontSize: 20 }]}>{pickerTitle}</Text>

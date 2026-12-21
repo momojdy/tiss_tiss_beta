@@ -1,7 +1,7 @@
 import {accountAccessText,regionLabel} from '../../lib/accountAccessText';
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import { supabase } from '../../lib/supabase';
 import { useWantissLanguage } from '../../lib/wantissLanguage';
@@ -149,7 +149,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
       </Pressable>
 
       <Modal transparent animationType="slide" visible={open} onRequestClose={close}>
-        <View style={styles.scrim}>
+        <KeyboardAvoidingView style={styles.scrim} behavior={Platform.OS==='ios'?'padding':undefined}>
           <View accessibilityViewIsModal style={styles.sheet}>
             <View style={styles.header}>
               <Text accessibilityRole="header" style={styles.title}>{accountCopy("copy_9afc2b10ddf0", "What’s your nationality?")}</Text>
@@ -198,7 +198,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                     </Pressable>
                   ) : null}
                 </View>
-                <FlatList data={visibleCountries} keyExtractor={country => country.code} keyboardShouldPersistTaps="handled"
+                <FlatList data={visibleCountries} keyExtractor={country => country.code} style={{flex:1,minHeight:0}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
                   ListEmptyComponent={<Text style={styles.muted}>{accountCopy("copy_66256f485199", "No countries match your search.")}</Text>}
                   renderItem={({ item }) => {
                     const selected = draft.includes(item.code);
@@ -226,7 +226,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
               </>
             )}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );

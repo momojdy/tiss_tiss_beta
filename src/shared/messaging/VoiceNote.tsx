@@ -69,16 +69,39 @@ export function VoiceRecorder({tone,translate=identity,disabled,onSend,onClose}:
   </View>
  </View>;
 }
-function VoicePlayback({uri,duration,tone,translate}:{uri:string;duration:number;tone:Tone;translate:Translate}){
- const player=useAudioPlayer(uri),status=useAudioPlayerStatus(player);
- const [error,setError]=useState(false);
- return <Pressable accessibilityRole="button" accessibilityLabel={translate(status.playing?'Pause voice message':'Play voice message')} onPress={()=>{void (async()=>{try{setError(false);if(status.playing){player.pause();return;}await setAudioModeAsync({allowsRecording:false,playsInSilentMode:true});if(status.didJustFinish||status.currentTime>=status.duration&&status.duration>0)await player.seekTo(0);player.play();}catch{setError(true);}})();}} style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:40,minWidth:120}}>
-  <Svg accessible={false} width={23} height={23} viewBox="0 0 24 24"><Path d={status.playing?'M9 5v14M15 5v14':'M8 5l12 7-12 7z'} strokeWidth={1.25} stroke={tone.ink} fill="none" strokeLinecap="round" strokeLinejoin="round"/></Svg><View style={{flex:1,gap:5}}><View style={{height:3,borderRadius:2,backgroundColor:tone.muted,overflow:'hidden'}}><View style={{height:3,backgroundColor:tone.accent,width:Math.min(100,100*status.currentTime/Math.max(.01,status.duration||duration/1000))+'%' as `${number}%`}}/></View><Text style={{fontSize:11,color:tone.ink}}>{error?translate('Playback unavailable'):voiceTime(status.currentTime*1000)+' / '+voiceTime(duration)}</Text></View>
+function VoicePlayback({uri,resolveUri,duration,tone,translate}:{uri?:string;resolveUri?:()=>Promise<string>;duration:number;tone:Tone;translate:Translate}){
+ const player=useAudioPlayer(uri??null),status=useAudioPlayerStatus(player);
+ const [error,setError]=useState(false),[loading,setLoading]=useState(false);
+ const alive=useRef(true),request=useRef(false),issuedAt=useRef(0),watchdog=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;clearTimeout(watchdog.current);};},[]);
+ useEffect(()=>{if(status.playing||status.didJustFinish){clearTimeout(watchdog.current);setLoading(false);}},[status.playing,status.didJustFinish]);
+ const play=async()=>{
+  if(request.current)return;
+  if(player.playing){clearTimeout(watchdog.current);player.pause();setLoading(false);return;}
+  request.current=true;setError(false);setLoading(true);clearTimeout(watchdog.current);
+  try{
+   await setAudioModeAsync({allowsRecording:false,playsInSilentMode:true});
+   if(!alive.current)return;
+   if(resolveUri&&(error||!issuedAt.current||Date.now()-issuedAt.current>=240_000||status.didJustFinish)){
+    const fresh=await resolveUri();if(!alive.current)return;
+    player.replace(fresh);issuedAt.current=Date.now();
+   }else if(status.didJustFinish||status.currentTime>=status.duration&&status.duration>0)await player.seekTo(0);
+   if(!alive.current)return;
+   player.play();
+   watchdog.current=setTimeout(()=>{if(alive.current&&!player.playing){player.pause();issuedAt.current=0;setError(true);setLoading(false);}else if(alive.current){setLoading(false);}},12000);
+  }catch{if(alive.current){issuedAt.current=0;setError(true);setLoading(false);}}
+  finally{request.current=false;}
+ };
+ return <Pressable accessibilityRole="button" accessibilityLabel={translate(status.playing?'Pause voice message':error?'Voice message unavailable · Retry':'Play voice message')} disabled={loading&&!status.playing} onPress={()=>void play()} style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:40,minWidth:120}}>
+  {loading&&!status.playing?<ActivityIndicator size="small" color={tone.accent}/>:<Svg accessible={false} width={23} height={23} viewBox="0 0 24 24"><Path d={status.playing?'M9 5v14M15 5v14':'M8 5l12 7-12 7z'} strokeWidth={1.25} stroke={tone.ink} fill="none" strokeLinecap="round" strokeLinejoin="round"/></Svg>}<View style={{flex:1,gap:5}}><View style={{height:3,borderRadius:2,backgroundColor:tone.muted,overflow:'hidden'}}><View style={{height:3,backgroundColor:tone.accent,width:Math.min(100,100*status.currentTime/Math.max(.01,status.duration||duration/1000))+'%' as `${number}%`}}/></View><Text style={{fontSize:11,color:tone.ink}}>{error?translate('Voice message unavailable · Retry'):voiceTime(status.currentTime*1000)+' / '+voiceTime(duration)}</Text></View>
  </Pressable>;
 }
 export function VoiceMessage({body,conversationId,senderId,messageId,tone,translate=identity}:{body:string;conversationId:string;senderId:string;messageId:string;tone:Tone;translate?:Translate}){
- const note=readVoiceNote(body,conversationId,senderId,messageId),path=note?.path,[url,setUrl]=useState(''),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
- useEffect(()=>{let active=true;setUrl('');setError(false);if(!path)return;void supabase.storage.from(VOICE_BUCKET).createSignedUrl(path,900).then(({data,error})=>{if(active){setUrl(data?.signedUrl||'');setError(!!error||!data?.signedUrl);}}).catch(()=>{if(active)setError(true);});return()=>{active=false;};},[path,attempt]);
+ const note=readVoiceNote(body,conversationId,senderId,messageId);
  if(!note)return <Text style={{color:tone.muted,fontSize:12}}>{translate('Voice message unavailable')}</Text>;
- return url?<VoicePlayback uri={url} duration={note.duration_ms} tone={tone} translate={translate}/>:<Pressable accessibilityRole="button" disabled={!error} onPress={()=>setAttempt(n=>n+1)}><Text style={{color:tone.ink,fontSize:12}}>{translate(error?'Voice message unavailable · Retry':'Loading voice message…')}</Text></Pressable>;
+ return <VoicePlayback key={note.path} resolveUri={async()=>{
+  const {data,error}=await supabase.storage.from(VOICE_BUCKET).createSignedUrl(note.path,300);
+  if(error||!data?.signedUrl)throw error??Error('Voice message unavailable');
+  return data.signedUrl;
+ }} duration={note.duration_ms} tone={tone} translate={translate}/>;
 }

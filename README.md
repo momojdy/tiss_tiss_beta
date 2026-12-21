@@ -2205,3 +2205,9 @@ Verification: 98 focused search/crop/quota/protection tests and 23 targeted gall
 - CI follow-up: Help Pay opened from embedded Goodies chat uses the existing wallet screen within the Goodies host. The protected App.tsx router is restored byte-for-byte, and the chat-theme regression asserts the replacement recorder/playback use the existing interaction tone.
 
 - Voice chat protection: the new exact reversible record covers only the two authorized live chat screens. It restores their prior Git blobs and rejects any other edit; the homepage and root router have no protection exceptions added.
+
+### December 22 — voice playback and keyboard-access follow-up
+
+- Shared buyer/vendor voice playback obtains a new short-lived private Storage URL on demand, with retry feedback rather than signing every message when the conversation renders.
+- Keyboard access was reviewed across 112 customer input-containing source files. Independent account and wallet modals, General cart/collection forms, Stayz and Business Space sheets, and Goodies contact/review forms now use bounded scroll or platform-appropriate keyboard avoidance; Android relies on its native resize instead of additional height avoidance. The existing protected homepage and root router remain untouched. The five scoped account/General form changes have an exact reversible integrity record; unrelated edits remain rejected.
+- Production rollback-only SQL tests verified voice message authorization and duplicate protection, quoted replies, Goodies first-reply activation, and unrelated-account denial. The production data was unchanged. Local Goodies (338), host regression (304), Footprints (26), and focused voice/keyboard (10) tests passed. Native microphone recording, actual audio playback on hardware, and physical keyboard layouts still require device acceptance. A new compatible Android preview APK must be installed before the OTA runtime safety check can pass.

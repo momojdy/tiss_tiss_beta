@@ -360,7 +360,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
     {tagProblem ? <View style={styles.inlineNotice}><Text style={styles.notice}>{accountCopy("copy_8fed157129ab", "Wishlist tag unavailable.")}</Text>{control('Retry', () => void load(), accent)}</View> : null}
     {loading && rows.length === 0 ? <View style={styles.empty}><ActivityIndicator color={accent} /><Text style={styles.muted}>{accountCopy("copy_c8b4371aaf72", "Loading saved addresses…")}</Text></View>
       : loadProblem ? <View style={styles.empty}><Text accessibilityRole="alert" style={styles.muted}>{tx(loadProblem)}</Text>{control('Try again', () => void load(), accent)}</View>
-      : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
+      : <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
         {!visibleRows.length ? <View style={styles.empty}><Text style={styles.muted}>{search ? accountCopy("copy_e988e702d176", "No addresses match your search.") : accountCopy("copy_c6b9cb45e6d7", "No saved addresses yet.")}</Text>
           {embedded && !search ? control('Add address', openNew, accent) : null}</View> : null}
         {visibleRows.map(address => {

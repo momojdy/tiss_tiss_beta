@@ -65,7 +65,7 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
     </View>
   </View>
  );
- return <KeyboardAvoidingView style={s.page} behavior={Platform.OS==='ios'?'padding':'height'}>
+ return <KeyboardAvoidingView style={s.page} behavior={Platform.OS==='ios'?'padding':undefined}>
   <WalletPageHeader title={accountCopy("copy_9f79db2fd96f", "Wallet recipient")} onBack={onBack} />
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
    <Text accessibilityRole="header" style={s.sectionLabel}>{accountCopy("copy_wallet_send_to", "Sending to")}</Text>

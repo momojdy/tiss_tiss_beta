@@ -537,17 +537,17 @@ export const Divided = ({ children }: any) => { const s = useS(); const a = Reac
 export function Pg({ title, onBack, right, toolbar, footer, children, scroll = true, refreshing, onRefresh }: any) {
   const t = useTheme(), s = useS(), ins = useSafeAreaInsets();
   return (
-    <View style={{ ...StyleSheet.absoluteFill, backgroundColor: t.bg, zIndex: 25, paddingTop: ins.top }}>
+    <KeyboardAvoidingView enabled={!!footer && scroll} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ ...StyleSheet.absoluteFill, backgroundColor: t.bg, zIndex: 25, paddingTop: ins.top }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: 12, gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.line }}>
         <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-left" size={24} color={t.blue} /></Pressable>
         <Text style={[s.h1, { flex: 1 }]} numberOfLines={1}>{displayText(title)}</Text>{right}
       </View>
       {toolbar}
       {scroll ? (
-        <ScrollView style={{flex:1}} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingTop: 12, paddingBottom: footer?16:ins.bottom + 24, gap: 12 }} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.blue} /> : undefined}>{children}</ScrollView>
+        <ScrollView style={{flex:1}} automaticallyAdjustKeyboardInsets={!footer} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingTop: 12, paddingBottom: footer?16:ins.bottom + 24, gap: 12 }} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.blue} /> : undefined}>{children}</ScrollView>
       ) : <View style={{ flex: 1, padding: 16 }}>{children}</View>}
       {footer?<View style={{paddingHorizontal:16,paddingTop:10,paddingBottom:Math.max(ins.bottom,12),borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line}}>{footer}</View>:null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -585,7 +585,7 @@ export function SheetShell({ title, onClose, children, tall, footer }: any) {
   return (
     <View style={{ ...StyleSheet.absoluteFill, zIndex: 30, justifyContent: 'flex-end' }}>
       <Pressable style={{ ...StyleSheet.absoluteFill, backgroundColor: t.scrim }} onPress={onClose} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{maxHeight:'100%',flexShrink:1}}>
         <Animated.View style={{ transform: [{ translateY }], backgroundColor: t.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 18, paddingTop: 10, paddingBottom: ins.bottom + 16, maxHeight: H * (tall ? 0.9 : 0.8) }}>
           <View style={[s.row, { marginBottom: 6 }]}>
             <View {...pan.panHandlers} style={{ flex: 1 }}>
@@ -594,7 +594,7 @@ export function SheetShell({ title, onClose, children, tall, footer }: any) {
             </View>
             <Pressable onPress={onClose} accessibilityLabel="Close"><Icon name="close" size={24} /></Pressable>
           </View>
-          <ScrollView style={{flexShrink:1}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+          <ScrollView style={{flexShrink:1,minHeight:0}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>{children}</ScrollView>
           {footer?<View style={{paddingTop:10,borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line}}>{footer}</View>:null}
         </Animated.View>
       </KeyboardAvoidingView>

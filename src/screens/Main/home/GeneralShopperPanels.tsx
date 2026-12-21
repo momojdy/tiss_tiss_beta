@@ -81,7 +81,7 @@ export function GeneralSavedManage({marketId,products,collection,onBack,onAdd,on
  const selected=Object.values(picked).filter((x):x is SavedCartSelection=>!!x);
  const perform=async(fn:()=>Promise<void>,success:string)=>{if(lock.current)return;lock.current=true;setBusy(true);try{await fn();Alert.alert('Saved products',success);}catch{Alert.alert('Could not complete','Availability or cart contents may have changed. Refresh and retry.');}finally{lock.current=false;setBusy(false);}};
  return <Panel title="Manage saved products" onBack={onBack}>
-  <ScrollView contentContainerStyle={{paddingHorizontal:14,paddingBottom:22}}>
+  <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{paddingHorizontal:14,paddingBottom:22}}>
    {collection?<View style={{paddingVertical:10,borderBottomWidth:.5,borderColor:c.line,gap:8}}>
     <Text style={{fontFamily:F_INTER,color:c.ink,fontSize:14}}>{collection}</Text>
     {editName?<><TextInput accessibilityLabel="Collection name" value={name} onChangeText={setName} maxLength={40} style={{borderWidth:.5,borderColor:c.line,borderRadius:7,padding:10,color:c.ink,fontFamily:F_INTER}}/><Action label="Save name" disabled={busy||!name.trim()} onPress={()=>void perform(async()=>{await onRename(name.trim());setEditName(false);},'Collection renamed.')}/></>:<View style={{flexDirection:'row',gap:8}}><Action label="Rename collection" disabled={busy} onPress={()=>setEditName(true)}/><Action label="Delete collection" disabled={busy} onPress={()=>Alert.alert('Delete collection?','Products stay saved.',[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>void perform(onRemoveCollection,'Collection removed.')}])}/></View>}
