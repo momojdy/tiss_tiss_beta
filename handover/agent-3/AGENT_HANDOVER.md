@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Stayz results recovery reservation
+
+Agent 3 reserves only the failed-read display in `src/screens/Stayz/stayzResultsScreen.tsx`. The mounted latest Results route exposed the injected raw inventory diagnostic. The earlier one-line 0013 candidate needs to preserve the new location-radius empty copy and query. Agent 2 retains integration.
+
 ## Glowz profile switch candidate
 
 [Patch 0042](patches/0042-glowz-profile-switch-accessibility.patch) exposes checked and locked switch state while preserving the Glowz Profile appearance and existing setting behavior. The normal Buyer replay passed five account settings in two widths and confirmed independent dark appearance across reload. Consumer `d0eea3da5058631c0db95a92eea8b8a7d3f400e9`, Admin `db87063cdf11f66d3a90b94c74aa237b2c3df12a`. Agent 1’s App and storage patch applies alongside it. Agent 3 reserves only the Glowz toggle row. Agent 2 retains controlled source integration and should record the verified revision. [Reproduction, logs and synthetic PNG](verification/dec21/README.md#glowz-profile-switch-follow-up)
