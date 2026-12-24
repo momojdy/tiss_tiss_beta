@@ -1,0 +1,23 @@
+{
+  "consumerRevision": "635d7503df30b939b0768f5e6e9dd99b6c46fb50",
+  "githubRun": 50859345257,
+  "artifactSha256": "9fd4dfbf520b46d25f57a923abae5ef6f8db9f3984f35ae0ded30a41aa340364",
+  "apkSha256": "6f0a8ecfd713bcf017065e5c4b23f3989af5b49f80d13b7d8b998f795bd8c8c2",
+  "applicationId": "com.wantiss.app.development",
+  "versionName": "1.10.0",
+  "versionCode": "1",
+  "minAndroidApi": "24",
+  "targetAndroidApi": "36",
+  "nativeAbis": [
+    "arm64-v8a"
+  ],
+  "debuggable": "true",
+  "containsBundledAppJs": false,
+  "expoUpdatesManifest": {
+    "expo.modules.updates.ENABLED": "false",
+    "expo.modules.updates.ENABLE_BSDIFF_PATCH_SUPPORT": "true",
+    "expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH": "ALWAYS",
+    "expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS": "0"
+  },
+  "signatureV2": true
+}

@@ -2,6 +2,10 @@
 
 December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's verification scope in WP-05, WP-35 and WP-36. [Exact source revisions](BASE_REVISIONS.txt) · [Run receipts and remaining CI failures](VERIFICATION_DEC17.md) · [Commands](REPRODUCE.md)
 
+## December 24 lifecycle checkpoint
+
+The ARM64 development APK checksum and configuration were verified. The OTA preview runtime guard stopped publication. Actual Android and iOS acceptance still requires an authorized device. Four disposable PostgreSQL suites passed for private chat and voice, merchant locking, preview resend protection and the existing nine Stayz IDs. Agent 2 retains source integration and migration reservations. [Reproduction and run receipts](dec24/README.md)
+
 ## December 21 acceptance checkpoint
 
 The current packet includes 14 Goodies Builder checks, 18 scheduling/shared-cart/recovery checks, a mounted Stayz Buyer test tied to the existing nine-ID catalogue, and independent merchant, Wallet, inbox, General and schema verification. Native execution is still blocked by the device and simulator prerequisites. Agent 2 retains the shared CI and application reservations. [Reproduction and exact evidence](dec21/README.md) · [Acceptance report](dec21/evidence/stable-id-report.json)

@@ -1,0 +1,15 @@
+PASS message-interactions-db including rollback
+PASS message-forward-delete-db including rollback
+PASS voice-notes-audit-db including rollback
+PASS private hide, staged isolation, MIME/size limits, group and merchant removal, staff revocation, concurrent retry and rollback
+✔ private messaging, support review and Storage metadata with isolated PostgreSQL (3061.945214ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3085.464935
+
+Exit code: 0

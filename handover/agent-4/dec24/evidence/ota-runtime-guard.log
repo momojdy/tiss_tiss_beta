@@ -1,0 +1,11 @@
+Workflow run: 50859345141
+Job: 156976732702
+Consumer revision: 635d7503df30b939b0768f5e6e9dd99b6c46fb50
+46 preliminary tests passed.
+The installed preview runtime comparison failed before EAS Update.
+Android runtime changed. Build and install a new preview APK before updating the build ID.
+
+Separate build-only run: 50859345257
+Job: 156976733606
+Artifact: 17464450699
+The ARM64 development APK built successfully and the workflow verified its v2 signature.

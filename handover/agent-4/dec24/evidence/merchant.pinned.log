@@ -1,0 +1,13 @@
+PASS current arrivals fingerprint, missing dependency, preserved ACL, calendar visibility, drift rejection and rollback
+PASS importer scope, Goodies stock and moderation, General stock, reviewed publication and idempotent stock, seven deterministic blocked writes, rollback function parity
+✔ restore existing authorities, enforce membership after waits and roll back (4224.634849ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4573.804239
+
+Exit code: 0
