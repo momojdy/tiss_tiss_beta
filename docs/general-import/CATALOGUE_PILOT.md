@@ -1,5 +1,7 @@
 # Restricted General catalogue pilot
 
+> **Current policy (December 24, 2026):** The descriptions below document the historical pilot. Normal publication is now enabled for eligible General owners/admins without a time-limited grant, through the standard moderation process. Existing active publication grants are permanent until revoked; existing checkout restrictions, buyer grants and pilot-only audience rules remain. See the General Shopping README and migration `20261224154215`.
+
 The catalogue pilot uses the existing General draft, moderation, publication, private storage and saved cart contracts. General remains a self-service Business Space feature. Supplier importer approval, allowances, budgets and worker controls are separate.
 
 ## Additional selling markets
