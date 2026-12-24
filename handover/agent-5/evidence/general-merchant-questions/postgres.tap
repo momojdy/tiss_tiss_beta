@@ -1,0 +1,19 @@
+TAP version 13
+PASS same question, seller answer, verified review and owning order through private intake, moderation and public readback
+PASS anonymous, foreign merchant, view only and self-review gates, reason validation, exact audit and duplicate false receipt
+PASS stable two-page queue, same-record alternate staff read and revoked staff read/write denial
+# Subtest: General feedback follows the same product and order across shopper, merchant, moderation and readback
+ok 1 - General feedback follows the same product and order across shopper, merchant, moderation and readback
+  ---
+  duration_ms: 2728.002039
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2810.437529

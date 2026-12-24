@@ -1,0 +1,182 @@
+diff --git a/src/screens/businessSpace/GeneralProductQuestions.tsx b/src/screens/businessSpace/GeneralProductQuestions.tsx
+new file mode 100644
+index 00000000..6cc9176f
+--- /dev/null
++++ b/src/screens/businessSpace/GeneralProductQuestions.tsx
+@@ -0,0 +1,155 @@
++import {useEffect, useLayoutEffect, useRef, useState} from 'react';
++import {Text, View} from 'react-native';
++import {answerGeneralQuestion, generalOperationId, readGeneralCommunity, type GeneralCommunity} from '../../lib/generalCommerce';
++import {isGeneralId} from '../../lib/generalShare';
++import {Btn, ErrBox, Field, Loading, useApp, useS, useTheme} from './BusinessSpaceShared';
++
++const pageSize = 20;
++const maximumOffset = 10000;
++type Market = {id: string; name: string; selected: boolean};
++type Question = GeneralCommunity['questions'][number];
++type Props = {productId: string; primaryMarket: string | null; markets: readonly Market[]};
++
++export function GeneralProductQuestions(props: Props) {
++  const {biz, userId} = useApp();
++  if (!userId || !['owner', 'admin'].includes(biz.role) || !isGeneralId(props.productId)) return null;
++  return <ProductQuestions key={[userId, biz.id, biz.role, props.productId].join(':')} {...props} />;
++}
++
++function ProductQuestions({productId, primaryMarket, markets}: Props) {
++  const s = useS();
++  const [open, setOpen] = useState(false);
++  const [chosen, choose] = useState('');
++  const operations = useRef(new Map<string, string>());
++  function getOperation(attempt: string) {
++    const operation = operations.current.get(attempt) ?? generalOperationId();
++    operations.current.set(attempt, operation);
++    return operation;
++  }
++  function confirmOperation(attempt: string) {
++    operations.current.delete(attempt);
++  }
++  const publishedMarkets = markets.filter(market => market.selected && isGeneralId(market.id));
++  const current = publishedMarkets.find(market => market.id === chosen)
++    ?? publishedMarkets.find(market => market.id === primaryMarket) ?? publishedMarkets[0];
++  const marketId = current?.id || (isGeneralId(primaryMarket) ? primaryMarket : null);
++  if (!marketId) return null;
++  return <View style={[s.card, {gap: 8}]}>
++    <Btn kind="soft" label={open ? 'Close product questions' : 'Product questions'} onPress={() => setOpen(value => !value)} />
++    {open ? <>
++      {publishedMarkets.length > 1 ? <View style={[s.row, {flexWrap: 'wrap'}]}>{publishedMarkets.map(market =>
++        <Btn key={market.id} small kind={market.id === marketId ? 'primary' : 'soft'} label={market.name}
++          disabled={market.id === marketId} onPress={() => choose(market.id)} />)}</View> : null}
++      <QuestionsForMarket key={marketId} productId={productId} marketId={marketId} getOperation={getOperation} confirmOperation={confirmOperation} />
++    </> : null}
++  </View>;
++}
++
++function validQuestion(row: Question) {
++  return !!row && isGeneralId(row.id) && typeof row.body === 'string' &&
++    ['pending', 'approved', 'rejected'].includes(row.state) && Array.isArray(row.answers)
++    && row.answers.every(answer => !!answer && isGeneralId(answer.id) && typeof answer.body === 'string'
++      && typeof answer.own === 'boolean' && ['pending', 'approved', 'rejected'].includes(answer.state)
++      && ['seller', 'verified_buyer'].includes(answer.author_kind));
++}
++
++function QuestionsForMarket({productId, marketId, getOperation, confirmOperation}: {
++  productId: string; marketId: string; getOperation: (attempt: string) => string; confirmOperation: (attempt: string) => void;
++}) {
++  const s = useS(), t = useTheme(), app = useApp();
++  const [request, setRequest] = useState({offset: 0});
++  const [result, setResult] = useState<{request: typeof request; rows: Question[] | null}>();
++  const [target, setTarget] = useState<string>();
++  const [body, setBody] = useState('');
++  const [busy, setBusy] = useState(false);
++  const [failure, setFailure] = useState(false);
++  const mounted = useRef(true), saving = useRef(false);
++  const rows = result?.request === request ? result.rows : undefined;
++  const questions = rows?.filter(row => row.state === 'approved');
++
++  useLayoutEffect(() => {
++    mounted.current = true;
++    return () => { mounted.current = false; };
++  }, []);
++
++  useEffect(() => {
++    let active = true;
++    void readGeneralCommunity(marketId, productId, request.offset).then(snapshot => {
++      if (!active) return;
++      const list = snapshot?.questions;
++      setResult({request, rows: Array.isArray(list) && list.length <= pageSize && list.every(validQuestion) ? list : null});
++    }).catch(() => {
++      if (active) setResult({request, rows: null});
++    });
++    return () => { active = false; };
++  }, [marketId, productId, request]);
++
++  function changeQuestion(question?: string) {
++    if (saving.current) return;
++    setTarget(question);
++    setBody('');
++    setFailure(false);
++  }
++
++  async function submit(question: string) {
++    const text = body.trim();
++    if (!mounted.current || saving.current || target !== question || !questions?.some(row => row.id === question)
++      || text.length < 2 || text.length > 1000) return;
++    const attempt = JSON.stringify([marketId, question, text]);
++    const operation = getOperation(attempt);
++    saving.current = true;
++    setBusy(true);
++    setFailure(false);
++    let receipt: string | undefined;
++    try {
++      receipt = await answerGeneralQuestion(question, operation, text);
++    } catch {
++      // Reuse this operation ID while this question and its entered answer remain the same.
++    } finally {
++      saving.current = false;
++    }
++    if (isGeneralId(receipt)) confirmOperation(attempt);
++    if (!mounted.current) return;
++    setBusy(false);
++    if (!isGeneralId(receipt)) {
++      setFailure(true);
++      return;
++    }
++    changeQuestion();
++    setRequest(previous => ({offset: previous.offset}));
++    app.toast('Answer submitted for moderation');
++  }
++
++  function page(offset: number) {
++    changeQuestion();
++    setRequest({offset});
++  }
++
++  return <>
++    <Text style={s.mut}>Respond to approved product questions. Seller answers are reviewed before buyers can see them.</Text>
++    {rows === undefined ? <Loading /> : rows === null ?
++      <ErrBox description="Could not load product questions." retry={() => setRequest(previous => ({offset: previous.offset}))} /> : <>
++        {!questions?.length ? <Text style={s.mut}>No approved questions on this page.</Text> : null}
++        {questions?.map(row => <View key={row.id} style={[s.card, {gap: 6}]}>
++          <Text style={s.rt}>{row.body}</Text>
++          {row.answers.map(answer => <View key={answer.id}>
++            <Text style={s.mut}>{answer.author_kind === 'seller' ? 'Seller' : 'Verified buyer'}
++              {answer.own && answer.state !== 'approved' ? ' · ' + answer.state : ''}</Text>
++            <Text style={s.sub}>{answer.body}</Text>
++          </View>)}
++          {target === row.id ? <>
++            <Field label="Seller answer" accessibilityLabel="Seller answer" multiline value={body} onChangeText={setBody}
++              editable={!busy} maxLength={1000} />
++            {failure ? <Text accessibilityRole="alert" style={{color: t.bad}}>Could not confirm the answer. Retry this answer to check the submission.</Text> : null}
++            <Btn label="Submit seller answer" onPress={() => void submit(row.id)} disabled={busy || body.trim().length < 2} busy={busy} />
++            <Btn small kind="soft" label="Cancel answer" disabled={busy} onPress={() => changeQuestion()} />
++          </> : <Btn small kind="soft" label="Answer as seller" disabled={busy} onPress={() => changeQuestion(row.id)} />}
++        </View>)}
++        <View style={s.row}>
++          {request.offset > 0 ? <Btn small kind="soft" label="Previous questions" disabled={busy} onPress={() => page(request.offset - pageSize)} /> : null}
++          {rows.length === pageSize && request.offset < maximumOffset ?
++            <Btn small kind="soft" label="Next questions" disabled={busy} onPress={() => page(request.offset + pageSize)} /> : null}
++        </View>
++      </>}
++  </>;
++}
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index b02a7eed..30cde418 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -8,6 +8,7 @@ import {Btn,Chips,Empty,ErrBox,Field,Icon,Loading,MerchantTabs,Pill,Row,rpc,useA
+ import {readGeneralVariantPhotos,setGeneralVariantPhoto} from '../../lib/generalCommerce';
+ import {GeneralVoucherDrafts} from './GeneralVoucherDrafts';
+ import {GeneralProductControls} from './GeneralCommerceWorkspace';
++import {GeneralProductQuestions} from './GeneralProductQuestions';
+ import {parseSupplierLink,type Source} from './generalImportLinks';
+ import {moveGeneralPhoto} from './generalPhotoOrder';
+ import {taxonomyToken,useGeneralCategories} from '../../lib/generalCategories';
+@@ -454,7 +455,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
+   {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||checkingPhotos||issues.length>0||(editable&&!categoryReady)} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
+   {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+  </View>:null}
+- {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}
++ {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductQuestions productId={d.product_id} primaryMarket={d.market_id} markets={d.listing_markets??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}
+  {['published','withdrawn'].includes(d.status)?<Btn kind="soft" label="Edit and republish product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_published',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+  {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_withdraw',{p_business_id:b,p_product_id:d.product_id});await refresh();})}/>:null}
+ 

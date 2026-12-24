@@ -1,0 +1,224 @@
+(node:55017) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec24-general-feedback-merchant/src/screens/businessSpace/generalImportLinks.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec24-general-feedback-merchant/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: General feedback is backed by paid delivered order lines, never publication review fixtures
+ok 1 - General feedback is backed by paid delivered order lines, never publication review fixtures
+  ---
+  duration_ms: 2.421401
+  type: 'test'
+  ...
+# Subtest: friend sharing requires accepted friendship, excludes blocks, and filters visible catalogue
+ok 2 - friend sharing requires accepted friendship, excludes blocks, and filters visible catalogue
+  ---
+  duration_ms: 0.417578
+  type: 'test'
+  ...
+# Subtest: variant images have composite product ownership and cleared removed gallery links
+ok 3 - variant images have composite product ownership and cleared removed gallery links
+  ---
+  duration_ms: 0.29266
+  type: 'test'
+  ...
+# Subtest: image fingerprints depend on pixels, not filenames or category text
+ok 4 - image fingerprints depend on pixels, not filenames or category text
+  ---
+  duration_ms: 19.005153
+  type: 'test'
+  ...
+# Subtest: invoice notes use buyer/merchant ownership, paid order state, and not payment mutation
+ok 5 - invoice notes use buyer/merchant ownership, paid order state, and not payment mutation
+  ---
+  duration_ms: 0.323517
+  type: 'test'
+  ...
+# Subtest: merchant and platform voucher authoring cannot enable redemption
+ok 6 - merchant and platform voucher authoring cannot enable redemption
+  ---
+  duration_ms: 0.195374
+  type: 'test'
+  ...
+# Subtest: service profiles use merchant authorization, private RLS and validated schedules
+ok 7 - service profiles use merchant authorization, private RLS and validated schedules
+  ---
+  duration_ms: 0.524209
+  type: 'test'
+  ...
+# Subtest: Flash uses paid delivered local evidence and never a merchant-only claim
+ok 8 - Flash uses paid delivered local evidence and never a merchant-only claim
+  ---
+  duration_ms: 0.305158
+  type: 'test'
+  ...
+# Subtest: merchant vouchers reuse server pricing, authorization and operation scope
+ok 9 - merchant vouchers reuse server pricing, authorization and operation scope
+  ---
+  duration_ms: 0.444067
+  type: 'test'
+  ...
+# Subtest: Favs keeps existing real media layouts, WalletPoints and factual sales
+ok 10 - Favs keeps existing real media layouts, WalletPoints and factual sales
+  ---
+  duration_ms: 0.482585
+  type: 'test'
+  ...
+# Subtest: client and server use identical canonical source parser
+ok 11 - client and server use identical canonical source parser
+  ---
+  duration_ms: 38.808376
+  type: 'test'
+  ...
+# Subtest: source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+ok 12 - source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+  ---
+  duration_ms: 0.434653
+  type: 'test'
+  ...
+# Subtest: General editor never makes supplier cost a retail price or invents fulfillment
+ok 13 - General editor never makes supplier cost a retail price or invents fulfillment
+  ---
+  duration_ms: 4.580858
+  type: 'test'
+  ...
+# Subtest: published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+ok 14 - published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+  ---
+  duration_ms: 0.383837
+  type: 'test'
+  ...
+# Subtest: General production cart and merchant workspace are gated and use canonical RPCs
+ok 15 - General production cart and merchant workspace are gated and use canonical RPCs
+  ---
+  duration_ms: 1.014665
+  type: 'test'
+  ...
+# Subtest: Published General products replace the neutral For you mosaic with the two-column shopping grid
+ok 16 - Published General products replace the neutral For you mosaic with the two-column shopping grid
+  ---
+  duration_ms: 1.123189
+  type: 'test'
+  ...
+# Subtest: physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+ok 17 - physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+  ---
+  duration_ms: 0.24609
+  type: 'test'
+  ...
+# Subtest: confirmed financial requests persist their operation and exact quote/terms before RPC
+ok 18 - confirmed financial requests persist their operation and exact quote/terms before RPC
+  ---
+  duration_ms: 0.588564
+  type: 'test'
+  ...
+# Subtest: native Stripe PaymentSheet is excluded from web bundling and availability
+ok 19 - native Stripe PaymentSheet is excluded from web bundling and availability
+  ---
+  duration_ms: 0.298348
+  type: 'test'
+  ...
+# Subtest: New Arrivals shares the preview calendar and automatically requests further authorized products
+ok 20 - New Arrivals shares the preview calendar and automatically requests further authorized products
+  ---
+  duration_ms: 0.913834
+  type: 'test'
+  ...
+# Subtest: General Group Buy drafts use the approved price and timer presentation without opening a session
+ok 21 - General Group Buy drafts use the approved price and timer presentation without opening a session
+  ---
+  duration_ms: 0.391118
+  type: 'test'
+  ...
+# Subtest: live Showcase, details and shop mount the original screens and retain routes on Back
+ok 22 - live Showcase, details and shop mount the original screens and retain routes on Back
+  ---
+  duration_ms: 0.969167
+  type: 'test'
+  ...
+# Subtest: General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+ok 23 - General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+  ---
+  duration_ms: 0.987164
+  type: 'test'
+  ...
+# Subtest: General buyer actions reuse the preview shell while checkout stays paused
+ok 24 - General buyer actions reuse the preview shell while checkout stays paused
+  ---
+  duration_ms: 1.029477
+  type: 'test'
+  ...
+# Subtest: General cover batches and shop messages reuse scoped live contracts
+ok 25 - General cover batches and shop messages reuse scoped live contracts
+  ---
+  duration_ms: 2.348536
+  type: 'test'
+  ...
+# Subtest: General merchant thumbnails and live related search use authenticated catalogue data only
+ok 26 - General merchant thumbnails and live related search use authenticated catalogue data only
+  ---
+  duration_ms: 1.146253
+  type: 'test'
+  ...
+# Subtest: General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+ok 27 - General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+  ---
+  duration_ms: 0.65206
+  type: 'test'
+  ...
+# Subtest: live checkout shares approved preview geometry and never substitutes illustrative commerce data
+ok 28 - live checkout shares approved preview geometry and never substitutes illustrative commerce data
+  ---
+  duration_ms: 0.753803
+  type: 'test'
+  ...
+# Subtest: product delivery opens account-backed picker; cart related results use the original listing as context
+ok 29 - product delivery opens account-backed picker; cart related results use the original listing as context
+  ---
+  duration_ms: 0.930419
+  type: 'test'
+  ...
+# Subtest: staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+ok 30 - staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+  ---
+  duration_ms: 0.497098
+  type: 'test'
+  ...
+# Subtest: native sharing uses exact canonical product/shop IDs, rejects injected routes and malformed links
+ok 31 - native sharing uses exact canonical product/shop IDs, rejects injected routes and malformed links
+  ---
+  duration_ms: 0.639331
+  type: 'test'
+  ...
+# Subtest: durable home offsets seed independently by channel and preserve the target while pages grow
+ok 32 - durable home offsets seed independently by channel and preserve the target while pages grow
+  ---
+  duration_ms: 0.859142
+  type: 'test'
+  ...
+# Subtest: footprint identity and media records stay distinct, capped and removable
+ok 33 - footprint identity and media records stay distinct, capped and removable
+  ---
+  duration_ms: 10.673717
+  type: 'test'
+  ...
+# Subtest: new functionality is attached to canonical routes and services without a parallel checkout
+ok 34 - new functionality is attached to canonical routes and services without a parallel checkout
+  ---
+  duration_ms: 1.63593
+  type: 'test'
+  ...
+# Subtest: authorized functional changes can be reversed to byte-exact preexisting approved sources
+ok 35 - authorized functional changes can be reversed to byte-exact preexisting approved sources
+  ---
+  duration_ms: 202.90221
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 702.608279

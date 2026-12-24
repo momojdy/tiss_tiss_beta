@@ -1,0 +1,7 @@
+Consumer application base 4f97ee6b6ab2052bd0a1312866e18968e6d9ec8e
+Admin reference a46015c19e766df0032fc39fedf4541f18a809d9
+PASS exact patch application check
+PASS Consumer TypeScript, new component ESLint and 35 General repository checks
+PASS existing Product Workspace lint with one unchanged apostrophe warning, confirmed on baseline
+PASS offline Expo web fixture and mounted merchant retry, identical operation ID, role and market switch checks
+PASS native PostgreSQL seller identity and same pending answer UUID through staff approval and Buyer readback

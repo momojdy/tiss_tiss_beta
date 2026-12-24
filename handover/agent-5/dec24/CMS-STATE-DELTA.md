@@ -17,3 +17,7 @@ The proposed copy surfaces require isolated draft/save/publish/read-back and rol
 ### General fulfillment status presentation
 
 `dictionary.account.vendor.generalfulfillment` adds nine managed Business Space loading, read failure, write recovery and confirmed save fields for delivery, pickup and shop availability. The Consumer and Admin registries match and retain the current default Vendor selection. Exact area fees, availability, service hours and address values are merchant operations. Market eligibility, display of verified fast delivery and permissions are server rules. [Patches and publication replay](GENERAL-FULFILLMENT-RECEIPTS.md#managed-fulfillment-presentation)
+
+### General product questions and moderation
+
+Business Space and Admin now have candidates covering loading, unavailable read, retry, empty, seller labels and receipt feedback in the existing General product question workflow. Titles, button labels and recovery instructions are presentation fields. Current candidates use local application copy. Questions, responses, verified purchase provenance, author roles, eligibility and moderation remain in the canonical General contracts. [Cross-role mapping](GENERAL-FEEDBACK.md)

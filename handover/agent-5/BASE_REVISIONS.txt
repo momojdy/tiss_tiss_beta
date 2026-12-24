@@ -177,3 +177,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
 December 24 General Customer Feedback receipt and staff scope (patch 0064)
 Consumer a5dc1c21be7a49eb65343fcd1809f442200d82e5
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
+
+December 24 General Business Space seller questions (patch 0065)
+Consumer 4f97ee6b6ab2052bd0a1312866e18968e6d9ec8e
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9 with paired patch 0064 available

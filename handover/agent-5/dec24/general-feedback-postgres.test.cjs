@@ -107,7 +107,8 @@ test('General feedback follows the same product and order across shopper, mercha
 
     assert.equal(await decide(admin, 'question', question, true), true);
     assert.equal(await decide(second, 'question', question, false), false);
-    assert.equal((await community(bystander)).questions[0].id, question);
+    const publishedQuestion = (await community(bystander)).questions[0];
+    assert.equal(publishedQuestion.id, question);
     await assert.rejects(answer(bystander), {code: '42501'});
     const answerId = await answer(merchant);
     assert.equal(await answer(merchant), answerId);
@@ -117,6 +118,15 @@ test('General feedback follows the same product and order across shopper, mercha
     assert.equal(await decide(admin, 'answer', answerId, false), true);
     assert.deepEqual((await community(customer)).questions[0].answers, []);
     assert.equal((await community(merchant)).questions[0].answers[0].state, 'rejected');
+    const publishedAnswerId = await rpc(merchant, 'answer_question', question, id(52), 'Synthetic seller follow-up');
+    const pendingAnswer = (await community(merchant)).questions[0].answers.find(row => row.id === publishedAnswerId);
+    assert.equal(pendingAnswer.author_kind, 'seller');
+    assert.equal(pendingAnswer.state, 'pending');
+    assert.deepEqual((await community(customer)).questions[0].answers, []);
+    assert.equal(await decide(second, 'answer', publishedAnswerId, true), true);
+    const approvedAnswer = (await community(customer)).questions[0].answers[0];
+    assert.equal(approvedAnswer.id, publishedAnswerId);
+    assert.equal(approvedAnswer.author_kind, 'seller');
     const decisions = await Promise.all([decide(admin, 'review', review, true), decide(second, 'review', review, true)]);
     assert.deepEqual(decisions.sort(), [false, true]);
     assert.equal((await community(bystander)).reviews[0].id, review);
@@ -145,7 +155,7 @@ test('General feedback follows the same product and order across shopper, mercha
     console.log('PASS stable two-page queue, same-record alternate staff read and revoked staff read/write denial');
 
     if (process.env.WANTISS_FEEDBACK_RECORDS) {
-      fs.writeFileSync(process.env.WANTISS_FEEDBACK_RECORDS, JSON.stringify({initial, firstPage, secondPage}, null, 2) + '\n');
+      fs.writeFileSync(process.env.WANTISS_FEEDBACK_RECORDS, JSON.stringify({initial, firstPage, secondPage, merchantFixture: {shop, owner, market, product, publishedQuestion, pendingAnswer, approvedAnswer}}, null, 2) + '\n');
     }
   });
 });

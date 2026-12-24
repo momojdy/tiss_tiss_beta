@@ -1,0 +1,27 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {Button, ScrollView, Text, View} from 'react-native';
+import {AppCtx, type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {GeneralProductQuestions} from './src/screens/businessSpace/GeneralProductQuestions';
+
+const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const markets = [{id: id(11), name: 'Synthetic primary market', selected: true},
+  {id: id(99), name: 'Synthetic additional market', selected: true}];
+function Fixture() {
+  const [grant, setGrant] = useState(true);
+  const [notices, setNotices] = useState<string[]>([]);
+  const app = {
+    userId: id(grant ? 3 : 2), biz: {id: id(grant ? 10 : 12), role: grant ? 'owner' : 'staff'},
+    toast: (message: string) => setNotices(previous => [...previous, message]),
+  } as App;
+  return <AppCtx.Provider value={app}>
+    <View style={{flex: 1}}>
+      <Button title="Switch merchant fixture" onPress={() => setGrant(value => !value)} />
+      <Text testID="merchant-question-notices">{notices.join(' | ')}</Text>
+      <ScrollView contentContainerStyle={{padding: 16}}>
+        <GeneralProductQuestions productId={id(21)} primaryMarket={id(11)} markets={markets}/>
+      </ScrollView>
+    </View>
+  </AppCtx.Provider>;
+}
+registerRootComponent(Fixture);

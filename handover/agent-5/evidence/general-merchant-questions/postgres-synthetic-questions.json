@@ -1,0 +1,32 @@
+{
+  "merchantFixture": {
+    "shop": "00000000-0000-4000-8000-000000000010",
+    "owner": "00000000-0000-4000-8000-000000000003",
+    "market": "00000000-0000-4000-8000-000000000011",
+    "product": "00000000-0000-4000-8000-000000000021",
+    "publishedQuestion": {
+      "id": "8f6885c4-e784-481c-a099-203eee33ae8a",
+      "own": false,
+      "body": "Synthetic question about the same product",
+      "state": "approved",
+      "answers": [],
+      "created_at": "2026-12-24T06:58:42.610622+00:00"
+    },
+    "pendingAnswer": {
+      "id": "28602029-18f7-4c86-a7f1-45a3c6a25b23",
+      "own": true,
+      "body": "Synthetic seller follow-up",
+      "state": "pending",
+      "created_at": "2026-12-24T06:58:42.803244+00:00",
+      "author_kind": "seller"
+    },
+    "approvedAnswer": {
+      "id": "28602029-18f7-4c86-a7f1-45a3c6a25b23",
+      "own": false,
+      "body": "Synthetic seller follow-up",
+      "state": "approved",
+      "created_at": "2026-12-24T06:58:42.803244+00:00",
+      "author_kind": "seller"
+    }
+  }
+}
