@@ -1,4 +1,4 @@
-7a74a1357da738e2515272c33326f8b68d13bdf2bdc13106ad8b205e9d21527c  ./AGENT_HANDOVER.md
+730a651d4423e7337afaa5fd984dadf95251df5d98a33176b667c58c05757e0d  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 bd68b5858d1778c664439e9f4dfffe71894eb502d25ab33846a49b842c093ce1  ./fixtures/voice/audio.ts.txt
@@ -55,7 +55,8 @@ c7f0adc1725b2fa9dc2e52f4bef112d1076e700d83f00095b5c287a07279a011  ./patches/0039
 cd77237a35a34f48871467c9f55d1e70a2d880af35bb0563b638452e0d811b13  ./patches/0043-stayz-current-results-recovery.patch
 45d89fcabf05d49c993de65e0f6f79ecbc26448cc5a3165e25a5630bc0a34eb6  ./patches/0044-general-current-storefront-lock.patch
 a471663d3d9f09c24dffaff63f61d358a02fa0aa155d79f66673af9aac046571  ./patches/0045-voice-playback-busy-state.patch
-db53d328b4151512136c44b9e0e7387cb4d49380fdfd5b6273d6da7ca7ae2bf1  ./patches/0046-glowz-booking-choice-state.patch
+61f96414be4e65f28fdda1b2e4e6719227fa89075a37196bb5d34a69d8c6c9be  ./patches/0046-glowz-booking-choice-state.patch
+49a515e013cf9b528f195be2e9176696fdb8bbe26b9df62ef9bfb0c5f0420b94  ./patches/0047-gatherz-ticket-tab-state.patch
 e3d78187ec2d726b76389e62d177867daac7735baf659b8671b0c9ec159a39d3  ./scripts/README.md
 c04d282afae5d5929839355b72b72bea3df96109d288497798dc82e9d4759183  ./scripts/address-keyboard-visual.cjs
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
@@ -69,6 +70,7 @@ fb6f0166deaa2bce610c6c20cf9d8125a3b9998bf88b2092cafede0a2871a989  ./scripts/feat
 2bfff0a13469c79e104f08617ca6cfcfcf574d49fa4f699d148e03be1dafc0cd  ./scripts/fixture.cjs
 b568739e61d3daac8c96039d7812bcbc509e0e510af1665481f57c749d48d123  ./scripts/flyz-visual.cjs
 b71027bdbb29e0083d5ff93e785f4a9250cf564b20e38b936a3ee63d73f45ac5  ./scripts/frenzies-practice-visual.cjs
+738ae78576818bbdeea26724f393018a3bef29e893ac5a24e0a948783f3f8ef4  ./scripts/gatherz-ticket-visual.cjs
 fd83f2e7c58af8d4d40c98059de39a0a7d095fd13217f033be5c348d017d1ee9  ./scripts/gatherz-visual.cjs
 55bdefa9c4da996967cac232b915fad9321c0bc5f2fa2848a81fccf61ed56314  ./scripts/general-pilot-visual.cjs
 cf600c0dde035ca9917bfb0e5b5fb86275d10c321facc2b64acf5461596e7c51  ./scripts/glowz-booking-visual.cjs
@@ -233,13 +235,19 @@ c7d001c5149a54ce399449246900dc3cfa662237322ecf734fce9a6e2eea3287  ./verification
 a742c46ec5de941918957ea55e2651f0ef05abe186b678c5bf9c718abd1caf72  ./verification/dec21/stayz-recovery-fr-dark.log
 034587f61e7ac92cadc4ec7f9bd014b8aee30ce15688ec27ccb9c3137ecd2696  ./verification/dec21/vertical-source-tests.log
 dfb45967a0ef1134221267b6415b619d858914c4c11cdb6cba608331339903bd  ./verification/dec21/woulib.log
-e09d621983cc436ca46970f7d5d1b882faa3e4d0e541eaa958d3100067c6d447  ./verification/dec24/README.md
+17ccaca1fdf800f05ec1f1e39e23dfe3827bed4045c0fbef726980858e3630a7  ./verification/dec24/README.md
 a2e7fb6e00971a1c39cb3259c65e8b26674b75db2f256918ba0b3867652a9053  ./verification/dec24/address-browser.log
 a5d03764703827a553400ccaad7e43bb7c555c3de95e4c00867857e905a03984  ./verification/dec24/discovery-guards.log
+a4d5c153abf4d47ace57eab628b016e3a31efcd8d524cd19de1ab144b0a7f795  ./verification/dec24/final-all-typecheck.log
 5fa3e9b8a1fd774c592174b60b2a846451698cb23c0edcafbf0e72e2c1b3b197  ./verification/dec24/final-glowz-typecheck.log
+e285b03bfe6c6934a7e5f0e3f94b4b968abc1e26bdaf8f45234171c00870a536  ./verification/dec24/final-protected-guard.log
+5b18372db2f13126cad96177b64d9b4d91d56ad980237ae6a2fa44e23d8868a7  ./verification/dec24/final-purchase-guard.log
 c8d9f80495a6b4b51117f07242ced73b6ace6b3e672815a7b83c317c5ea347d0  ./verification/dec24/focused-baseline.log
 ad7fe4a8aaa5119babf8af9b8e34b1125179066fd202b30ab37755dab61a7cf1  ./verification/dec24/focused-candidate.log
 b987c551ab58dc1714ae8ff39277ecf4bf36c1eec5f39c1080cfb8e9f0e49e48  ./verification/dec24/frenzies.log
+511a821322f9344d49d0703d8d7cc7337a79e8435f30a97ae3fe87acf7b508a9  ./verification/dec24/gatherz-ticket-baseline.log
+27df798d0cda269f030a17a82c49fa6d3872446971f0b45255c1eef7383cfc37  ./verification/dec24/gatherz-ticket-candidate.log
+3ced08069d845792f89bfa63a542bca7a5bb959aeaa656915a8295dbebceabd9  ./verification/dec24/gatherz-transferred-empty-320-dark.png
 c6711030eb49528864d6b44829f63328c786b7916187a772f01a8c55f2a0c341  ./verification/dec24/general-search.json
 eef06677cf87a1a67b5ae4eb3623a7e0200f7b9c515fc5111476d3a032320311  ./verification/dec24/glowz-booking-baseline.log
 044489eaee5361e3f5fd5db864e4955995552d48059a4b276c4d20522d3fbe6f  ./verification/dec24/glowz-booking-candidate.log
@@ -249,6 +257,9 @@ c361d8be13a90c59614c6e1fb4d21a86b178cfe77eb7afd8caf6f995517cda48  ./verification
 fe5c3987c213ccea3aff4595fd2fa15cef34a18c109bf3cc31dac84e30fd4b84  ./verification/dec24/patch-matrix.log
 8f45fbf0f916ad9ad88f29e3ac459495951a7c83e8844268306e533e21afb230  ./verification/dec24/phone.log
 b26f9e0f810fc5ababb1fbf7a02c8e56761711bdfef6b78822d6752eed4aa832  ./verification/dec24/purchase-guard.log
+fb97fc6a1e1270ffe3fc0a6460590ad9990e7e79671f1aa6747977cbba01c2a2  ./verification/dec24/scoped-lint-baseline.log
+6673e36b77ab0a9ef61fb0e8e71c61422d4aebc4bbcb8c71e92b3f22be285615  ./verification/dec24/scoped-lint.log
+e86967f9355f4c90f872c457e6fc9f82c29925e29f0d201b9e39df1ded31d893  ./verification/dec24/shop-messages-candidate.log
 4c9e843e67f9b4a3bf30a022785f6cd1a53896acf73d2d11461df5a2bf82a880  ./verification/dec24/similar-dark-390.png
 7f2a4b59fdfd76f9d5d831470b305bedecd9f7ede0a9db14c21730f6d1b98eca  ./verification/dec24/slice-guards.log
 888ad32e755d18a6eaff0d5267b89165e1c7c5952ef5d0cd3497426dc8d39113  ./verification/dec24/stayz.log

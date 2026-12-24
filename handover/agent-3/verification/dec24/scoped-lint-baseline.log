@@ -1,0 +1,86 @@
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/screens/Gatherz/GatherzTicketsScreen.tsx
+   2:26  warning  '/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/node_modules/react-native/index.js' imported multiple times                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    import/no-duplicates
+   3:72  warning  '/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/node_modules/react-native/index.js' imported multiple times                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    import/no-duplicates
+  26:19  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/screens/Gatherz/GatherzTicketsScreen.tsx:26:19
+  24 |   const open = (r: TicketRow) => nav.push('ticket', r.admission.id);
+  25 |   const gap = 12, cardW = Math.round(width * 0.78);
+> 26 |   const scrollX = useRef(new Animated.Value(0)).current;
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  27 |   const swayCard = (r: TicketRow, index: number) => {
+  28 |     const stride = cardW + gap;
+  29 |     const rotate = scrollX.interpolate({                         react-hooks/refs
+  26:19  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/screens/Gatherz/GatherzTicketsScreen.tsx:26:19
+  24 |   const open = (r: TicketRow) => nav.push('ticket', r.admission.id);
+  25 |   const gap = 12, cardW = Math.round(width * 0.78);
+> 26 |   const scrollX = useRef(new Animated.Value(0)).current;
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  27 |   const swayCard = (r: TicketRow, index: number) => {
+  28 |     const stride = cardW + gap;
+  29 |     const rotate = scrollX.interpolate({                         react-hooks/refs
+  26:19  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/screens/Gatherz/GatherzTicketsScreen.tsx:26:19
+  24 |   const open = (r: TicketRow) => nav.push('ticket', r.admission.id);
+  25 |   const gap = 12, cardW = Math.round(width * 0.78);
+> 26 |   const scrollX = useRef(new Animated.Value(0)).current;
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  27 |   const swayCard = (r: TicketRow, index: number) => {
+  28 |     const stride = cardW + gap;
+  29 |     const rotate = scrollX.interpolate({                         react-hooks/refs
+  26:19  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/screens/Gatherz/GatherzTicketsScreen.tsx:26:19
+  24 |   const open = (r: TicketRow) => nav.push('ticket', r.admission.id);
+  25 |   const gap = 12, cardW = Math.round(width * 0.78);
+> 26 |   const scrollX = useRef(new Animated.Value(0)).current;
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  27 |   const swayCard = (r: TicketRow, index: number) => {
+  28 |     const stride = cardW + gap;
+  29 |     const rotate = scrollX.interpolate({                         react-hooks/refs
+  26:19  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/screens/Gatherz/GatherzTicketsScreen.tsx:26:19
+  24 |   const open = (r: TicketRow) => nav.push('ticket', r.admission.id);
+  25 |   const gap = 12, cardW = Math.round(width * 0.78);
+> 26 |   const scrollX = useRef(new Animated.Value(0)).current;
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Passing a ref to a function may read its value during render
+  27 |   const swayCard = (r: TicketRow, index: number) => {
+  28 |     const stride = cardW + gap;
+  29 |     const rotate = scrollX.interpolate({  react-hooks/refs
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/shared/messaging/VoiceNote.tsx
+  47:4   warning  React Hook useEffect has a missing dependency: 'stop'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           react-hooks/exhaustive-deps
+  77:89  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/workspace/work/wantiss-agent3/consumer-dec24-Mcdf0e/src/shared/messaging/VoiceNote.tsx:77:89
+  75 |  const alive=useRef(true),request=useRef(false),issuedAt=useRef(0),watchdog=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  76 |  useEffect(()=>{alive.current=true;return()=>{alive.current=false;clearTimeout(watchdog.current);};},[]);
+> 77 |  useEffect(()=>{if(status.playing||status.didJustFinish){clearTimeout(watchdog.current);setLoading(false);}},[status.playing,status.didJustFinish]);
+     |                                                                                         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  78 |  const play=async()=>{
+  79 |   if(request.current)return;
+  80 |   if(player.playing){clearTimeout(watchdog.current);player.pause();setLoading(false);return;}  react-hooks/set-state-in-effect
+
+✖ 9 problems (0 errors, 9 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
