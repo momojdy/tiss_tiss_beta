@@ -1,5 +1,11 @@
 # Agent 5 · Admin, merchant and CMS
 
+## December 24 checkpoint
+
+Consumer `a4206cb9d43e15d03bd8f23c8f4b66d673051239` and Admin `e4959c62a76e1fd6b3f8071be0deb80500db98c7`. [Integration packet](dec24/INTEGRATION.md) verifies the eight requested patches still apply together on the refreshed pair. Integrated application revisions and Agent 2’s receipt are pending. Apply 0036 with 0052 for its Published Works loading locale fallback. Use 0046 with 0054 for unchanged Stayz edits and the scoped rejected and archived listing filters. [Admin 0053](dec24/MESSAGE-REPORTS.md) resets Operations paging and pending status actions at the staff boundary. The focused checks passed 72 Consumer, 26 Admin with two TODOs, and 43 handover tests. Both type checks and Consumer configured lint passed.
+
+[Buyer and Business Space sticker replay](dec21/STICKER-MERCHANT-READBACK.md) follows the same synthetic thread through the patched Admin catalogue, Buyer and merchant. It verifies readback, the retained asset, Recent, Favorites and separate workspace visibility. [CMS/state delta](dec24/CMS-STATE-DELTA.md) and [README deltas](dec24/README-DELTAS.md) are ready for Agent 2. The next Stayz lifecycle slice requires reviewed adapter and lock provenance. Glowz and Gatherz operational writes require the approved provider, calendar and organizer authorities. Native picker and approved artwork delivery remain open. No production writes or migrations were requested.
+
 ## December 21 checkpoint
 
 Consumer `69f6dca7619da29ec8eced244a0f33c7f905564e`, Admin `94f24651a2ec8d7a4d58a9ebaa3cc5f706c567f2`. [General import job patches 0042 and 0043](dec21/GENERAL-MERCHANT-OPERATIONS.md) confirm exact cancellation receipts, expose the same job reference in the existing read-only Admin monitor and register merchant copy. Eighteen focused SQL, UI and CMS checks and 42 repository General checks passed. No migration reservation. Agent 2 owns source integration. Agent 1 retains per-feature authorities and Agent 4 owns mounted shared-record verification.

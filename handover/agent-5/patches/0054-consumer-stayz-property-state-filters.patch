@@ -1,0 +1,80 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx b/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
+index 39c19190..d4e765ba 100644
+--- a/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
++++ b/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
+@@ -150,7 +150,13 @@ export function FeaturePage() {
+   const listingCount = total === undefined ? undefined : String(total);
+   const os = !orders.l && orders.d?.scope === listingScope ? orders.d.rows : undefined;
+   const fo = os?.filter(o => of === 'All' || o.status === of) ?? [];
+-  const filterStatus = (l: { status: string }) => lf === 'All' || l.status === lf;
++  const listingStatuses = ['All', 'draft', 'published', 'paused', 'in_review'];
++  if (k === 'stayz') {
++    listingStatuses.push('rejected');
++    if (stayzRows?.some(property => property.status === 'archived')) listingStatuses.push('archived');
++  }
++  const listingStatus = listingStatuses.includes(lf) ? lf : 'All';
++  const filterStatus = (l: { status: string }) => listingStatus === 'All' || l.status === listingStatus;
+   const listingRows = k === 'stayz'
+     ? stayzRows?.filter(filterStatus).map(l => <StayzDiscoveryRow key={l.id} listing={l} />)
+     : legacyRows?.filter(filterStatus).map(l => <ListingRow key={l.id} l={l} />);
+@@ -183,7 +189,7 @@ export function FeaturePage() {
+       {k === 'stayz' && (stayzProperties?.length ?? 0) > 100
+         ? <Text style={s.mut}>Showing the 100 most recently updated properties.</Text>
+         : null}
+-      <Chips items={['All', 'draft', 'published', 'paused', 'in_review']} value={lf} onChange={setLf} />
++      <Chips items={listingStatuses} value={listingStatus} onChange={setLf} />
+       {listings.e ? <ErrBox e={listings.e} retry={listings.reload} /> : (
+         <View style={s.cardFlat}>
+           {(k === 'stayz' ? !stayzProperties : !legacyRows) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : listingRows?.length ? <Divided>{listingRows}</Divided> : <Empty icon="format-list-bulleted" title={total ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && canAdd && !total ? fe.add : undefined} onCta={() => app.wizard(k)} />}
+diff --git a/tests/stayz-vendor-discovery-status.test.cjs b/tests/stayz-vendor-discovery-status.test.cjs
+index 503146ff..750683a9 100644
+--- a/tests/stayz-vendor-discovery-status.test.cjs
++++ b/tests/stayz-vendor-discovery-status.test.cjs
+@@ -19,15 +19,16 @@ const compiled = ts.transpileModule('module.exports = ' + feature.getText(ast).r
+   compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 },
+ }).outputText;
+ 
+-function renderFeature({ payload, businessId = 'business', userId = 'vendor', tick = 0, loading = false, error = null, response = payload.properties }) {
++function renderFeature({ payload, businessId = 'business', userId = 'vendor', tick = 0, listingStatus = 'All', loading = false, error = null, response = payload.properties }) {
+   const calls = [], loaders = [], module = { exports: {} };
++  let stateIndex = 0;
+   const app = { biz: { id: businessId }, userId, meta: { feats: [{ feature: 'stayz' }] }, tick };
+   vm.runInNewContext(compiled, {
+     ...Object.fromEntries([...tags].map(tag => [tag, tag])),
+     module, React,
+     canManageStayzProperty: () => true,
+     useApp: () => app, useS: () => ({}), useTheme: () => ({}), useArg: () => ({ k: 'stayz' }), useAct: () => ({}),
+-    useState: initial => [initial, () => {}],
++    useState: initial => [++stateIndex === 2 ? listingStatus : initial, () => {}],
+     useQ: load => {
+       const i = loaders.push(load);
+       return i === 3 ? {d: payload, l: loading, e: error} : {d: []};
+@@ -79,6 +80,28 @@ test('Stayz suppresses old rows and false empty states until the current workspa
+   }
+ });
+ 
++test('Stayz filters returned rejected and archived properties within the current workspace', () => {
++  const { properties: fixtures } = require('../handover/agent-4/manifests/stayz-publication-fixtures.json');
++  const [published, rejected, archived] = fixtures.slice(0, 3).map(({id, title}, index) => ({
++    id, title, status: ['published', 'rejected', 'archived'][index], country_code: 'HT', source_eligible: index === 0,
++  }));
++  const current = {...payload, properties: [published, rejected, archived]};
++  const filter = view => nodes(view).find(element => element.type === 'Chips' && element.props.items.includes('draft'));
++  for (const property of [rejected, archived]) {
++    const {view} = renderFeature({payload: current, listingStatus: property.status});
++    assert.ok(filter(view).props.items.includes(property.status));
++    assert.equal(filter(view).props.value, property.status);
++    assert.deepEqual(rows(view).map(row => row.props.listing.id), [property.id]);
++  }
++  const {view} = renderFeature({payload: {...current, properties: [published]}, listingStatus: 'archived'});
++  assert.ok(!filter(view).props.items.includes('archived'));
++  assert.equal(filter(view).props.value, 'All');
++  assert.deepEqual(rows(view).map(row => row.props.listing.id), [published.id]);
++  const switched = renderFeature({payload: current, listingStatus: 'archived', businessId: 'another workspace'}).view;
++  assert.equal(rows(switched).length, 0);
++  assert.ok(!filter(switched).props.items.includes('archived'));
++});
++
+ test('the real wizard writes drafts and review submissions to the same Stayz record', async () => {
+   const file = join(__dirname, '../src/screens/businessSpace/BusinessSpaceShared.tsx');
+   const ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);

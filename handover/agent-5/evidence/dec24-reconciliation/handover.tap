@@ -1,0 +1,39 @@
+TAP version 13
+ok 1 - changing language or screen invalidates an older edit even when the user returns to that selection
+ok 2 - Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+ok 3 - a changed field triggers reload and prevents a stale submission
+ok 4 - a changed draft or newer live publication blocks an old publish form
+ok 5 - permission revocation or staff switch during preflight blocks the mutation
+ok 6 - a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+ok 7 - an uncertain publication reloads before another submission
+ok 8 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+ok 9 - A5-PUBLISHED-WORKS-01 uses paired copy with the existing locale and title fallbacks
+ok 10 - A5-PUBLISHED-WORKS-02 suspends old rows and actions until foreground refresh returns
+ok 11 - A5-PUBLISHED-WORKS-03 recovers from a failed read with no previous rows or retry actions during reload
+ok 12 - A5-PUBLISHED-WORKS-04 keeps the existing owner-only boundary and rejects wrong-profile rows
+ok 13 - A5-PUBLISHED-WORKS-05 rejects unresolved or changed viewer sessions before rendering the gallery
+ok 14 - A5-PUBLISHED-WORKS-06 discards overlapping results and ignores activity completion after viewer change
+ok 15 - the staged Sticker Studio gate binds the same synthetic artwork across CMS, picker and retained message
+ok 16 - web uses the Admin confirmation sheet for publication and restore
+ok 17 - Studio confirms the exact live catalogue before announcing success
+ok 18 - failed or stale publication readback requires reload before another write
+ok 19 - a confirmation from a revoked grant, old staff identity or earlier load never writes
+ok 20 - an unconfirmed private save cannot show success or be repeated without a new read
+ok 21 - draft success requires the exact saved CMS row and parsed contents
+ok 22 - when the picker returns after a staff scope change no asset operation starts
+ok 23 - organizer read and actions use the same exact identity and event subset
+ok 24 - pending, previous-organizer and previous-repository snapshots suppress profile actions
+ok 25 - errors can retry, blank organizer hides actions, and a confirmed empty catalogue retains the profile
+ok 26 - A5-GENERAL-JOB-06 tracked merchant and Admin routines read the same running job and retained reservation
+ok 27 - A5-GENERAL-JOB-01 binds a cancellation receipt to the original exact job and source
+ok 28 - A5-GENERAL-JOB-02 validates Admin monitoring rows and retains pending costs in the server projection
+ok 29 - A5-GENERAL-JOB-03 shows one pending cancellation under the same job reference and hides stale controls
+ok 30 - A5-GENERAL-JOB-04 resolves a lost receipt from the fresh exact job read and reports an unconfirmed one
+ok 31 - A5-GENERAL-JOB-05 pairs Account Studio fields and excludes job identity, terms and balances
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

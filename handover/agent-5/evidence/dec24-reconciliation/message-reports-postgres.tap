@@ -1,0 +1,7 @@
+PASS Buyer and merchant stable receipts, owner readback, unrelated and anonymous denial
+PASS Operations projection, stable page boundary, media reference privacy, and view-only or unrelated write denial
+PASS confirmed status and stale receipt handling, field permissions, grant revocation and staff suspension
+ok 1 - The tracked support policy authorizes exact Buyer and merchant report receipts and staff decisions
+# tests 1
+# pass 1
+# fail 0

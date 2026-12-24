@@ -1,0 +1,5 @@
+not ok 4 - Stayz filters returned rejected and archived properties within the current workspace
+      assert.ok(filter(view).props.items.includes(property.status))
+# tests 5
+# pass 4
+# fail 1

@@ -1,0 +1,5 @@
+not ok 1 - Message reports scope paging, retries and receipts to the current staff mount
+  error: 'New staff starts at the first page'
+# tests 1
+# pass 0
+# fail 1

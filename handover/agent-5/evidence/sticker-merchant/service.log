@@ -1,0 +1,8 @@
+PASS: Unpatched Admin cannot read a browser selected PNG or open the publish confirmation
+PASS: Browser uploads six Ti Wi PNGs and one separate Mango PNG as private drafts
+PASS: Publication reads through the buyer RPC and actual Edge download with exact PNG bytes
+PASS: Hiding denies new sends and retains the original message and artwork bytes
+PASS: Mounted Consumer loads the retained artwork and omits the hidden sticker from the picker
+PASS: Business Space opens the same scoped thread, decodes old artwork and saves one merchant sticker reply
+PASS: Other Business Space workspace opens only its own thread
+PASS: The browser restore confirmation stages the earlier catalogue and republishes it

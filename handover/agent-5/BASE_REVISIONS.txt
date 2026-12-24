@@ -149,3 +149,7 @@ Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
 December 21 Consumer sticker picker grid (patch 0051)
 Consumer e1eacf060bdbb603ffafdacee66782c4a8829500
 Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
+
+December 24 reconciled application patch series and Message Reports
+Consumer a4206cb9d43e15d03bd8f23c8f4b66d673051239
+Tiss Admin e4959c62a76e1fd6b3f8071be0deb80500db98c7

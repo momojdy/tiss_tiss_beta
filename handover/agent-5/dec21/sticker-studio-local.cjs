@@ -15,10 +15,22 @@ const candidate = process.env.WANTISS_STICKER_ADMIN_EXPORT;
 const baseline = process.env.WANTISS_STICKER_BASELINE_EXPORT;
 const consumer = process.env.WANTISS_STICKER_CONSUMER_EXPORT;
 const verifyPickerSend = process.env.WANTISS_STICKER_VERIFY_PICKER_SEND === '1';
+const verifyMerchant = process.env.WANTISS_STICKER_VERIFY_MERCHANT === '1';
 const cmsBucket = 'wantiss-cms-assets';
 const conversationId = '00000000-0000-4000-8000-000000000913';
+const merchantWorkspace = '00000000-0000-4000-8000-000000000914';
+const otherWorkspace = '00000000-0000-4000-8000-000000000915';
+const otherConversation = '00000000-0000-4000-8000-000000000916';
 assert(output && candidate && baseline && consumer, 'Set the evidence path and the Consumer and both Admin exports');
 assert(process.argv.includes('--storage') && process.argv.includes('--deno-bin'), 'Use the real Storage and public CMS Edge services');
+assert(!verifyMerchant || verifyPickerSend, 'Verify the Buyer send before its merchant counterpart');
+
+function section(source, start, end) {
+  const first = source.indexOf(start);
+  const last = end ? source.indexOf(end, first + start.length) : source.length;
+  assert(first >= 0 && last > first, 'Reconcile the tracked SQL excerpt beginning ' + start);
+  return source.slice(first, last);
+}
 
 function prepareSchema(pg) {
   const migration = file => fs.readFileSync(path.join(migrations, file), 'utf8');
@@ -39,15 +51,48 @@ function prepareSchema(pg) {
       using (conversation_id = '${conversationId}' and exists (select 1 from public.conversations c where c.id = conversation_id));
     create policy sticker_fixture_message_send on public.messages for insert to authenticated
       with check (sender_id = auth.uid() and conversation_id = '${conversationId}' and exists (select 1 from public.conversations c where c.id = conversation_id));
-    create function public.wantiss_secure_messages(p_conversation_id uuid) returns setof public.messages
-      language sql stable security invoker set search_path = '' as $fn$
-      select * from public.messages where conversation_id = p_conversation_id order by created_at
-      $fn$;
-    revoke execute on function public.wantiss_secure_messages(uuid) from public, anon;
-    grant execute on function public.wantiss_secure_messages(uuid) to authenticated;
+    create table public.user_profile_visibility (user_id uuid primary key, show_read_receipts boolean);
     grant select on public.wantiss_cms_assets to service_role;
     grant execute on function public.wantiss_cms_published_content(text) to service_role;`);
+  // The compact Goodies baseline omits this key required by the tracked chat relations.
+  pg('alter table public.messages add primary key (id);');
+  const messageActions = migration('20261221151725_wantiss_message_quotes_recall_service_satisfaction.sql');
+  const privateHistory = migration('20261221152603_wantiss_private_message_deletion_and_forwarding.sql');
+  pg(section(privateHistory, 'create table public.message_hidden_for_user', 'CREATE OR REPLACE FUNCTION public.wantiss_unread_message_counts()'));
+  pg(`revoke execute on function public.wantiss_secure_messages(uuid) from public, anon;
+      grant execute on function public.wantiss_secure_messages(uuid) to authenticated;`);
+  pg(section(messageActions, 'alter table public.messages', '-- Reply insertion'));
   pg(fs.readFileSync(path.join(__dirname, '../../../docs/stickers/sticker_guard.sql'), 'utf8'));
+  if (verifyMerchant) {
+    const modes = migration('20261010104513_separate_account_modes.sql');
+    const workspace = migration('20261010101709_business_access_and_auth_hardening.sql');
+    const features = migration('202610100001_business_space_compatibility.sql');
+    const inbox = migration('20261029140929_goodies_store_chat_and_schedule_canonical.sql');
+    const catalogue = migration('20261217203133_wantiss_general_goodies_catalogue_onboarding.sql');
+    const catalogueColumn = catalogue.match(/alter table public\.businesses\s+add column catalogue_onboarding boolean not null default false;/)?.[0];
+    assert(catalogueColumn, 'Reconcile the tracked Business Space catalogue column');
+    pg(section(modes, 'create table if not exists public.account_modes', '-- Preserve legacy Buyer'));
+    pg(section(modes, 'create or replace function public.get_my_account_modes('));
+    pg(section(features, 'create table if not exists public.business_features', 'create table if not exists public.business_activity'));
+    pg(catalogueColumn);
+    pg(`alter table public.businesses enable row level security;
+      alter table public.business_features enable row level security;
+      alter table public.notifications enable row level security;
+      grant select on public.businesses, public.business_members, public.business_features, public.profiles, public.goodies_courier_roster, public.notifications to authenticated;
+      create policy sticker_fixture_notification_read on public.notifications for select to authenticated using (user_id = auth.uid());
+      create policy sticker_fixture_features on public.business_features for select to authenticated using
+        (exists (select from public.business_members bm where bm.business_id = business_features.business_id and bm.user_id = auth.uid()));
+      do $$begin
+        if not exists(select from pg_constraint where contype = 'f' and conrelid = 'public.business_members'::regclass and confrelid = 'public.businesses'::regclass) then
+          alter table public.business_members add constraint sticker_fixture_member_workspace foreign key (business_id) references public.businesses(id);
+        end if;
+      end$$;
+      drop policy sticker_fixture_conversation_member on public.conversations;
+      drop policy sticker_fixture_message_member on public.messages;
+      drop policy sticker_fixture_message_send on public.messages;`);
+    pg(section(workspace, 'drop policy if exists "Members can view their businesses"', 'revoke all on public.business_applications'));
+    pg(section(inbox, 'drop policy if exists "Conversation participants and business members can read conversations"', 'create or replace function public.goodies_update_conversation_summary'));
+  }
 }
 
 // Generate labeled geometric test files. They are not collection artwork.
@@ -79,7 +124,7 @@ function material(name, variant) {
   return { name, digest, file: { name: name + '.png', mimeType: 'image/png', buffer } };
 }
 
-async function mounted(directory, base, anonKey, actor, exercise) {
+async function mounted(directory, base, anonKey, actor, exercise, business = false) {
   assert.equal(new URL(base).hostname, '127.0.0.1');
   const server = serve(path.resolve(directory));
   await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
@@ -87,8 +132,9 @@ async function mounted(directory, base, anonKey, actor, exercise) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: [
     '--no-sandbox', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
   ] });
+  let page;
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
+    page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
     page.setDefaultTimeout(16000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -108,12 +154,23 @@ async function mounted(directory, base, anonKey, actor, exercise) {
         method: req.method(), headers, body: req.postDataBuffer() ?? undefined, redirect: 'manual',
       });
       const body = Buffer.from(await response.arrayBuffer());
-      return route.fulfill({ status: response.status, body, contentType: response.headers.get('content-type') ?? '' });
+      const replyHeaders = { 'content-type': response.headers.get('content-type') ?? '' };
+      if (response.headers.has('content-range')) replyHeaders['content-range'] = response.headers.get('content-range');
+      return route.fulfill({ status: response.status, body, headers: replyHeaders });
     });
     const button = name => page.getByRole('button', { name, exact: true });
     const label = value => page.getByText(value, { exact: true }).filter({ visible: true }).first();
     const collection = name => page.getByRole('tab').filter({ has: page.getByText(name, { exact: true }) });
     await page.goto(origin);
+    if (business) {
+      await button('B&P 2P').tap();
+      await page.getByPlaceholder('Email', { exact: true }).fill(actor.email);
+      await page.getByPlaceholder('Password', { exact: true }).fill(actor.password);
+      await button('Sign in').tap();
+      await exercise({ page, button, label });
+      assert.deepEqual(errors, []);
+      return;
+    }
     await page.getByLabel('Work email', { exact: true }).fill(actor.email);
     await page.getByLabel('Password', { exact: true }).fill(actor.password);
     await button('Sign in').click();
@@ -135,6 +192,10 @@ async function mounted(directory, base, anonKey, actor, exercise) {
     await exercise({ page, button, label, collection, upload, confirm });
     assert.deepEqual(errors, []);
   } catch (error) {
+    if (business && page && !page.isClosed()) {
+      const state = await page.locator('body').innerText({ timeout: 1500 }).catch(() => 'Unavailable');
+      console.error('Business Space visible text:', state.split(actor.email).join('[synthetic email]').slice(0, 850));
+    }
     throw new Error(error.message.replaceAll(actor.email, '[synthetic email]').replaceAll(actor.password, '[redacted]'));
   } finally {
     await browser.close();
@@ -143,7 +204,7 @@ async function mounted(directory, base, anonKey, actor, exercise) {
   }
 }
 
-async function mountedBuyer(base, buyer, picker, exercise, expectedBody) {
+async function mountedBuyer(base, buyer, picker, exercise, expectedBody, observeHistory) {
   const server = serve(path.resolve(consumer));
   await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
   try {
@@ -152,7 +213,8 @@ async function mountedBuyer(base, buyer, picker, exercise, expectedBody) {
         if (endpoint === '/rest/v1/conversations') {
           const result = await buyer.sdk.from('conversations').select('*').eq('id', conversationId);
           assert.equal(result.error, null, result.error?.message);
-          await respond(result.data.map(row => ({ ...row, participant_ids: row.participant_ids.map(id => id === buyer.id ? browserBuyer : id) })));
+          await respond(result.data.map(row => ({ ...row, customer_id: row.customer_id === buyer.id ? browserBuyer : row.customer_id,
+            participant_ids: row.participant_ids.map(id => id === buyer.id ? browserBuyer : id) })));
           return true;
         }
         if (endpoint === '/rest/v1/messages' && route.request().method() === 'POST') {
@@ -164,8 +226,11 @@ async function mountedBuyer(base, buyer, picker, exercise, expectedBody) {
           await respond([], 201);
           return true;
         }
-        if (endpoint === '/rest/v1/messages' || endpoint.endsWith('/wantiss_secure_messages')) {
-          const result = await buyer.sdk.rpc('wantiss_secure_messages', {p_conversation_id: conversationId});
+        if (endpoint === '/rest/v1/messages' || /\/wantiss_secure_messages(?:_v2)?$/.test(endpoint)) {
+          const routine = endpoint.endsWith('/wantiss_secure_messages_v2')
+            ? 'wantiss_secure_messages_v2' : 'wantiss_secure_messages';
+          const result = await buyer.sdk.rpc(routine, {p_conversation_id: conversationId});
+          if (endpoint.startsWith('/rest/v1/rpc/')) observeHistory(routine);
           assert.equal(result.error, null, result.error?.message);
           await respond(result.data.map(row => ({ ...row, sender_id: row.sender_id === buyer.id ? browserBuyer : row.sender_id })));
           return true;
@@ -190,7 +255,7 @@ async function mountedBuyer(base, buyer, picker, exercise, expectedBody) {
 }
 
 async function verify({pg, base, anonKey, actors, anonymous, scenario, report}) {
-  const { superAdmin: publisher, customer: buyer, vendor: peer, otherCustomer: unrelated } = actors;
+  const { superAdmin: publisher, customer: buyer, vendor: peer, otherCustomer: unrelated, otherVendor } = actors;
   const safeId = id => { assert.match(id, /^[\da-f-]{36}$/); return id; };
   pg(`insert into public.wantiss_admin_staff(user_id,display_name,role,status)
     values('${safeId(publisher.id)}','Synthetic Sticker Studio publisher','super_admin','active');`);
@@ -199,8 +264,23 @@ async function verify({pg, base, anonKey, actors, anonymous, scenario, report}) 
     pg(`insert into public.profiles(id,full_name,role) select '${id}','${name}','${role}'
       where not exists (select 1 from public.profiles where id = '${id}');`);
   }
-  pg(`insert into public.conversations(id,title,feature,status,participant_ids) values
-      ('${conversationId}','Sticker fixture thread','general','active',array['${safeId(buyer.id)}','${safeId(peer.id)}']::uuid[]);`);
+  if (verifyMerchant) {
+    pg(`insert into public.businesses(id,name,verification) values
+        ('${merchantWorkspace}','Sticker fixture merchant','verified'),('${otherWorkspace}','Separate sticker workspace','verified');
+      insert into public.business_members(business_id,user_id,role) values
+        ('${merchantWorkspace}','${safeId(peer.id)}','owner'),('${otherWorkspace}','${safeId(otherVendor.id)}','owner');
+      insert into public.account_modes(user_id,mode) values ('${safeId(peer.id)}','business'),('${safeId(otherVendor.id)}','business');
+      insert into public.business_features(business_id,feature,status) values
+        ('${merchantWorkspace}','stayz','active'),('${otherWorkspace}','stayz','active');
+      insert into public.conversations(id,title,feature,status,participant_ids,business_id,customer_id,customer_name) values
+        ('${conversationId}','Sticker fixture thread','stayz','active',array['${safeId(buyer.id)}']::uuid[],
+          '${merchantWorkspace}','${buyer.id}','Sticker fixture buyer'),
+        ('${otherConversation}','Separate fixture thread','stayz','active',array['${buyer.id}']::uuid[],
+          '${otherWorkspace}','${buyer.id}','Separate fixture buyer');`);
+  } else {
+    pg(`insert into public.conversations(id,title,feature,status,participant_ids) values
+        ('${conversationId}','Sticker fixture thread','general','active',array['${safeId(buyer.id)}','${safeId(peer.id)}']::uuid[]);`);
+  }
   fs.mkdirSync(output, { recursive: true });
   const tiWi = Array.from({ length: 6 }, (_, index) => material('Ti Wi test ' + (index + 1), index + 1));
   const mango = material('Mango test 1', 7);
@@ -313,7 +393,74 @@ async function verify({pg, base, anonKey, actors, anonymous, scenario, report}) 
           report.consumerPicker.sentVisibleMango = true;
         }
         await page.screenshot({path: path.join(output, 'consumer-sticker-picker.png')});
-      }, verifyPickerSend ? '[wantiss-sticker-v1]stickers.mango.' + mango.digest : undefined));
+      }, verifyPickerSend ? '[wantiss-sticker-v1]stickers.mango.' + mango.digest : undefined, name => { report.buyerHistoryRpc = name; }));
+    if (verifyMerchant) {
+      await scenario('Business Space opens the same scoped thread, decodes old artwork and saves one merchant sticker reply', () =>
+        mounted(consumer, base, anonKey, peer, async ({page: merchantPage, label: merchantLabel, button: merchantButton}) => {
+          await merchantLabel('Sticker fixture merchant').waitFor();
+          await merchantLabel('Stayz').tap();
+          await merchantButton('Messages').tap();
+          await merchantLabel('Sticker fixture buyer').tap();
+          assert.equal(await merchantLabel('Separate fixture buyer').count(), 0);
+          await merchantPage.waitForFunction(assetKey => Array.from(document.images).some(asset =>
+            asset.complete && asset.naturalWidth === 512 && asset.src.includes('asset_file=' + assetKey)), key);
+          await merchantButton('Wantiss stickers').tap();
+          const panel = merchantPage.getByTestId('wantiss-sticker-picker');
+          await panel.getByRole('tab', {name: 'Ti Wi', exact: true}).click();
+          const tile = panel.getByRole('button', {name: 'Send ' + tiWi[5].name, exact: true});
+          await tile.waitFor();
+          assert.equal(await panel.getByRole('button', {name: 'Send ' + first.name, exact: true}).count(), 0);
+          await tile.tap();
+          await panel.getByRole('button', {name: 'Recent', exact: true}).click();
+          await tile.waitFor();
+          const reply = 'stickers.ti-wi.' + tiWi[5].digest;
+          await merchantPage.waitForFunction(assetKey => Array.from(document.images).some(asset =>
+            asset.complete && asset.naturalWidth === 512 && asset.src.includes('asset_file=' + assetKey) &&
+            asset.closest('[data-testid="wantiss-sticker-picker"]') === null), reply);
+          const read = await buyer.sdk.rpc('wantiss_secure_messages', {p_conversation_id: conversationId});
+          assert.equal(read.error, null, read.error?.message);
+          assert.deepEqual(read.data.map(row => [row.sender_id, row.body]), [
+            [buyer.id, '[wantiss-sticker-v1]' + key],
+            [buyer.id, '[wantiss-sticker-v1]stickers.mango.' + mango.digest],
+            [peer.id, '[wantiss-sticker-v1]' + reply],
+          ]);
+          const foreignRead = await otherVendor.sdk.from('messages').select('id').eq('conversation_id', conversationId);
+          assert.equal(foreignRead.error, null, foreignRead.error?.message);
+          assert.deepEqual(foreignRead.data, []);
+          report.merchantPicker = { conversationId, receivedBuyerMessages: 2, repliesFromMerchant: 1,
+            retainedArtworkDecoded: true, hiddenStickerOmitted: true, foreignWorkspaceReadCount: 0 };
+          await merchantPage.screenshot({path: path.join(output, 'merchant-sticker-reply.png')});
+          await tile.click({delay: 700});
+          await panel.getByRole('button', {name: 'Favorites', exact: true}).click();
+          await tile.waitFor();
+          await panel.getByRole('button', {name: 'Phone keyboard', exact: true}).tap();
+          await panel.waitFor({state: 'hidden'});
+          const composer = merchantPage.getByPlaceholder('Write a reply', {exact: true});
+          await composer.fill('Unicode reply 🙂');
+          assert.equal(await composer.inputValue(), 'Unicode reply 🙂');
+          await composer.fill('');
+          await merchantButton('Wantiss stickers').tap();
+          await panel.getByRole('tab', {name: 'Ti Wi', exact: true}).click();
+          await panel.getByRole('button', {name: 'Favorites', exact: true}).click();
+          await tile.waitFor();
+          await tile.click({delay: 700});
+          await tile.waitFor({state: 'hidden'});
+          const afterPreferences = await buyer.sdk.rpc('wantiss_secure_messages', {p_conversation_id: conversationId});
+          assert.equal(afterPreferences.error, null, afterPreferences.error?.message);
+          assert.deepEqual(afterPreferences.data.map(row => row.id), read.data.map(row => row.id));
+          report.merchantPicker.favoritesSurvivedPickerRemount = true;
+          report.merchantPicker.unicodeComposerRestored = true;
+        }, true));
+      await scenario('Other Business Space workspace opens only its own thread', () =>
+        mounted(consumer, base, anonKey, otherVendor, async ({button: foreignButton, label: foreignLabel}) => {
+          await foreignLabel('Separate sticker workspace').waitFor();
+          await foreignLabel('Stayz').tap();
+          await foreignButton('Messages').tap();
+          await foreignLabel('Separate fixture buyer').waitFor();
+          assert.equal(await foreignLabel('Sticker fixture buyer').count(), 0);
+          report.merchantPicker.foreignWorkspaceMounted = true;
+        }, true));
+    }
     await scenario('The browser restore confirmation stages the earlier catalogue and republishes it', async () => {
       const row = label('v' + version + ' · archived').locator('..');
       await confirm(row.getByRole('button', { name: 'Restore as draft', exact: true }), 'Restore version ' + version + '?', 'Restore');

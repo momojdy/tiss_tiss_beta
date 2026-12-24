@@ -1,0 +1,12 @@
+diff --git a/src/lib/profileExtraText.ts b/src/lib/profileExtraText.ts
+index b192c991..8dce6c63 100644
+--- a/src/lib/profileExtraText.ts
++++ b/src/lib/profileExtraText.ts
+@@ -2,6 +2,7 @@ import type {WantissLocale} from './locales';
+ 
+ const rows: readonly (readonly [string,string,string,string,string])[] = [
+   ["Tell us more ›","En dire plus ›","Di nou plis ›","Cuéntanos más ›","补充信息 ›"],
++  ["Loading works…","Chargement des œuvres…","Travay yo ap chaje…","Cargando obras…","正在加载作品…"],
+   ["Select","Sélectionner","Chwazi","Seleccionar","选择"],
+   ["My","Moi","Mwen","Yo","我的"],
+   ["Skin archive","Dossier de peau","Dosye po","Perfil de piel","肌肤档案"],

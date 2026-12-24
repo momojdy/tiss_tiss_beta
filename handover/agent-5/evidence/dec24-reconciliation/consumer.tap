@@ -1,0 +1,80 @@
+TAP version 13
+ok 1 - Me settings, security and addresses have local copy without CMS entries
+ok 2 - Security alerts distinguish deactivation from deletion
+ok 3 - Business Space home and account copy covers all registered Chinese labels and action semantics
+ok 4 - Wallet and additional Me and social screens preserve variables in every language
+ok 5 - Face shapes, hair lengths and transaction status use the appropriate context
+ok 6 - General is a self-service feature in its own workspace
+ok 7 - application is separated from activation and no provider/publish call is exposed
+ok 8 - notifications are workspace scoped
+ok 9 - strict source identity parsing: desktop/mobile/share text; tracking stripped; no external redirect or credentials
+ok 10 - registry only emits one canonical ID and exact actor inputs
+ok 11 - schema fixture preserves exact source facts including missing description and zero stock, strips private fields and job metadata
+ok 12 - cost conversion does not fabricate unknown cost or round down
+ok 13 - no provider call for disabled/empty claim or refused preflight
+ok 14 - one bounded asynchronous POST, actor build pin, no URL or credentials in input
+ok 15 - ambiguous provider POST is quarantined; never retried or released
+ok 16 - poll known run and settle only known actual charge; supplier data remains snapshot envelope
+ok 17 - terminal missing cost is quarantined; no guessed zero; wrong run cannot settle
+ok 18 - known failure can be settled for DB fallback; abort existing run without additional dispatch
+ok 19 - dataset transport failure remains recoverable at the same run
+ok 20 - transport rejects unexpected destination and cannot follow redirects; bounded body
+ok 21 - client and server use identical canonical source parser
+ok 22 - source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+ok 23 - General editor never makes supplier cost a retail price or invents fulfillment
+ok 24 - published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+ok 25 - General production cart and merchant workspace are gated and use canonical RPCs
+ok 26 - Published General products replace the neutral For you mosaic with the two-column shopping grid
+ok 27 - physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+ok 28 - confirmed financial requests persist their operation and exact quote/terms before RPC
+ok 29 - native Stripe PaymentSheet is excluded from web bundling and availability
+ok 30 - New Arrivals shares the preview calendar and automatically requests further authorized products
+ok 31 - General Group Buy drafts use the approved price and timer presentation without opening a session
+ok 32 - live Showcase, details and shop mount the original screens and retain routes on Back
+ok 33 - General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+ok 34 - General buyer actions reuse the preview shell while checkout stays paused
+ok 35 - General cover batches and shop messages reuse scoped live contracts
+ok 36 - General merchant thumbnails and live related search use authenticated catalogue data only
+ok 37 - General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+ok 38 - live checkout shares approved preview geometry and never substitutes illustrative commerce data
+ok 39 - product delivery opens account-backed picker; cart related results use the original listing as context
+ok 40 - staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+ok 41 - voice payload must bind to the exact conversation, sender, message and media format
+ok 42 - recording retries retain the immutable upload and message operation, require server confirmation
+ok 43 - wrong account, empty and oversized recording cannot upload
+ok 44 - live Goodies activation uses the server status and the shared thread only after pending drafts finish
+ok 45 - live buyer and vendor use real voice upload and playback; keyboard resizing is not doubled on Android
+ok 46 - Goodies Help Pay opens the real account-scoped wallet screen inside its own host
+ok 47 - voice reconciliation authorizes only exact chat-source changes, not homepage or root router
+ok 48 - remote voice playback obtains a private signed URL only on demand, with the exact authorized path and a five-minute lifetime
+ok 49 - shared form containers preserve first taps and place fixed actions above the keyboard
+ok 50 - form keyboard protection is limited to the five authorized form surfaces and rejects other edits
+ok 51 - quote resolves only visible same-thread originals, and never duplicates recalled text
+ok 52 - recall policy distinguishes ownership, structured cards and already recalled messages
+ok 53 - same ID and read receipt cannot hide a recall or newly updated quote
+ok 54 - rating validation rejects invalid and nonintegral values
+ok 55 - message action menu actually invokes each available action and excludes unavailable recall
+ok 56 - quote cancel and five service choices use actual callbacks; saved rating supports editing
+ok 57 - live customer and vendor use the real quote/recall metadata contract and real merchant rating
+ok 58 - forward controls appear for own valid text or stickers, not private attachments, recalls or another sender
+ok 59 - actual share picker supports search, multi-select, create-chat and partial retry without repeated successful destinations
+ok 60 - private deletion and forwarding operate on authorized backend scope and preserve existing read count contract
+ok 61 - compact anchored menu stays beside the bubble, in bounds, and uses one row at standard widths
+ok 62 - forwarding destination role is enforced by the production RPC, not only the picker
+ok 63 - buyer requests distinguish undated Home, search and exact listing resolution
+ok 64 - buyer rejects cross-market, stale and substituted listing authority
+ok 65 - the property checks the selected booking mode and dates through the existing Stayz availability RPC
+ok 66 - verified Stayz entries can use Home For You while the Goodies source is closed
+ok 67 - measured Stayz covers and source USD base rates decode without an availability claim
+ok 68 - the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+ok 69 - previous Stayz rows cannot render under another user or business
+ok 70 - Stayz suppresses old rows and false empty states until the current workspace revision has a result
+ok 71 - Stayz filters returned rejected and archived properties within the current workspace
+ok 72 - the real wizard writes drafts and review submissions to the same Stayz record
+# tests 72
+# suites 0
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
