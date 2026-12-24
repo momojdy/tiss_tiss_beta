@@ -1,5 +1,7 @@
 # Highshop / Wantiss — product import instructions for agents
 
+> **Current policy (December 24, 2026):** A valid temporary publication grant is no longer required for ordinary eligible General shops. Standard review requirements, direct-publication authorization where applicable, scope and explicit merchant consent remain mandatory. Do not alter or enable checkout/payment gates.
+
 Copy the section below into any chat that sources products for Highshop. Treat this as the current operating standard; check `main`, the deployed tool schemas, and live merchant permissions before acting. It supersedes older pilot notes (including the 24-photo limit). It is not standing permission to spend money, invent inventory, or publish every future product.
 
 ## Copy-paste prompt
