@@ -189,27 +189,25 @@
     {
       "layer": "mounted-web-local-services",
       "outcomes": {
-        "passed": 4,
+        "passed": 3,
         "failed": 0,
         "blocked": 1,
         "skipped": 0
       },
       "evidence": {
-        "currentVerifiedPasses": 4,
+        "currentVerifiedPasses": 3,
         "differentRevisionPasses": 0,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
         "candidateVerifiedPasses": 0
       },
       "screensWithCurrentEvidence": [
-        "WTX-APP-MODE-K-4e8d2174ccf1",
         "WTX-BUSINESS-PANELS-V-177558b77c23",
         "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55",
         "WTX-GOODIES-C-648387fe241c"
       ],
       "statesWithCurrentEvidence": [
-        "canonical-goodies-readback",
-        "goodies-courier-delivered"
+        "canonical-goodies-readback"
       ],
       "interactionTemplatesWithCurrentEvidence": [
         "WTX-BUSINESS-SPACE-V-9b869072f8f6-3",
@@ -226,8 +224,8 @@
         "buyer": 3,
         "business-space": 3,
         "admin": 3,
-        "supabase": 4,
-        "courier": 1,
+        "supabase": 3,
+        "courier": 0,
         "cms": 0
       },
       "fixtures": [
@@ -272,29 +270,72 @@
     {
       "layer": "mounted-web-mutations",
       "outcomes": {
-        "passed": 0,
+        "passed": 2,
         "failed": 0,
         "blocked": 0,
         "skipped": 1
       },
       "evidence": {
-        "currentVerifiedPasses": 0,
+        "currentVerifiedPasses": 2,
         "differentRevisionPasses": 0,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
         "candidateVerifiedPasses": 0
       },
-      "screensWithCurrentEvidence": [],
-      "statesWithCurrentEvidence": [],
-      "interactionTemplatesWithCurrentEvidence": [],
-      "controlTemplatesWithCurrentEvidence": [],
-      "exercisedInstances": [],
+      "screensWithCurrentEvidence": [
+        "WTX-APP-MODE-K-4e8d2174ccf1",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a"
+      ],
+      "statesWithCurrentEvidence": [
+        "goodies-courier-delivered",
+        "merchant-pickup-completed"
+      ],
+      "interactionTemplatesWithCurrentEvidence": [
+        "WTX-BUSINESS-SPACE-V-71172440ec6e",
+        "WTX-BUSINESS-SPACE-V-9f933a12ebe3"
+      ],
+      "controlTemplatesWithCurrentEvidence": [
+        "WTX-BUSINESS-SPACE-V-71172440ec6e",
+        "WTX-BUSINESS-SPACE-V-9f933a12ebe3"
+      ],
+      "exercisedInstances": [
+        [
+          "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "merchant-pickup-completed"
+        ],
+        [
+          "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "merchant-pickup-completed"
+        ],
+        [
+          "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "merchant-pickup-completed"
+        ],
+        [
+          "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "merchant-pickup-completed"
+        ],
+        [
+          "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "merchant-pickup-completed"
+        ],
+        [
+          "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "merchant-pickup-completed"
+        ]
+      ],
       "testedPillars": {
         "buyer": 0,
-        "business-space": 0,
+        "business-space": 1,
         "admin": 0,
-        "supabase": 0,
-        "courier": 0,
+        "supabase": 2,
+        "courier": 1,
         "cms": 0
       },
       "fixtures": [
@@ -302,17 +343,25 @@
           "fixtureId": "goodies-pickup",
           "variant": "pickup",
           "catalogued": 3,
-          "readBack": 0,
-          "recordIds": [],
-          "threeRecordsVerified": false
+          "readBack": 3,
+          "recordIds": [
+            "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+            "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+            "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+          ],
+          "threeRecordsVerified": true
         },
         {
           "fixtureId": "goodies-platform-courier",
           "variant": "platform-courier",
           "catalogued": 3,
-          "readBack": 0,
-          "recordIds": [],
-          "threeRecordsVerified": false
+          "readBack": 3,
+          "recordIds": [
+            "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+            "a9739ffc-1d88-5cb4-b28f-5744ba628103",
+            "fec0f131-febd-5c1a-b24d-c194b878f0ff"
+          ],
+          "threeRecordsVerified": true
         },
         {
           "fixtureId": "goodies-own-driver",
@@ -395,6 +444,61 @@
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
         "candidateVerifiedPasses": 1
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "goodies-pickup",
+          "variant": "pickup",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-platform-courier",
+          "variant": "platform-courier",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "variant": "own-driver",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "source-guard",
+      "outcomes": {
+        "passed": 0,
+        "failed": 1,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 0,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 0
       },
       "screensWithCurrentEvidence": [],
       "statesWithCurrentEvidence": [],
@@ -537,7 +641,7 @@
     },
     {
       "scenario": "Mounted pickup same-order readback after fulfillment across Buyer, Business Space and Admin",
-      "evidence": "evidence/goodies-courier-paired.log",
+      "evidence": "evidence/goodies-operational/mounted.log",
       "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
       "layer": "mounted-web-local-services",
       "status": "passed",
@@ -627,7 +731,7 @@
     },
     {
       "scenario": "Mounted platform-courier same-order readback after fulfillment across Buyer, Business Space and Admin",
-      "evidence": "evidence/goodies-courier-paired.log",
+      "evidence": "evidence/goodies-operational/mounted.log",
       "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
       "layer": "mounted-web-local-services",
       "status": "passed",
@@ -717,7 +821,7 @@
     },
     {
       "scenario": "Mounted own-driver same-order readback after fulfillment across Buyer, Business Space and Admin",
-      "evidence": "evidence/goodies-courier-paired.log",
+      "evidence": "evidence/goodies-operational/mounted.log",
       "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
       "layer": "mounted-web-local-services",
       "status": "passed",
@@ -765,9 +869,9 @@
     },
     {
       "scenario": "Three mounted platform courier transitions and one unrelated courier denial",
-      "evidence": "evidence/goodies-courier-paired.json",
-      "evidenceSha256": "aa6b05fa8dd736b7cb989e9ad8ba4685df398eb73a57491ec7600fe504db38dc",
-      "layer": "mounted-web-local-services",
+      "evidence": "evidence/goodies-operational/courier-results.json",
+      "evidenceSha256": "0cbff1a714080cc8174389320519648efc1ebc5e4a41428e17251191fabc0b02",
+      "layer": "mounted-web-mutations",
       "status": "passed",
       "revisions": {
         "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
@@ -1031,6 +1135,100 @@
       "integrity": "verified",
       "candidateVerified": false,
       "instances": []
+    },
+    {
+      "scenario": "Three exact pickups completed through the mounted Business Space response queue",
+      "layer": "mounted-web-mutations",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a"
+      ],
+      "interactionIds": [
+        "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+        "WTX-BUSINESS-SPACE-V-71172440ec6e"
+      ],
+      "stateIds": [
+        "merchant-pickup-completed"
+      ],
+      "testedPillars": [
+        "business-space",
+        "supabase"
+      ],
+      "evidence": "evidence/goodies-operational/merchant-transition-results.json",
+      "evidenceSha256": "b688efb80fbd4179123a02d2c07e4a959ec6f76d83d9e7e0d446907c521e1740",
+      "records": [
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "merchant-pickup-completed"
+        }
+      ],
+      "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": false
+    },
+    {
+      "scenario": "Group Buy Home test message mismatch on current main",
+      "layer": "source-guard",
+      "status": "failed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
+      },
+      "evidence": "evidence/home-integration-guard.log",
+      "evidenceSha256": "982c5b9ed8841b73c98878700faf1e99b3b57deeddbf3878cceb0383a443e2a2",
+      "screenIds": [
+        "WTX-MARKETPLACE-C-1e0b1a3e2687"
+      ],
+      "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
     }
   ]
 }

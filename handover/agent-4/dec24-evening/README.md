@@ -23,7 +23,7 @@ Admin 0050 landed in `a1281fb373c0f5c06f3f24e63dac4a3000635554` and reverse-appl
 
 ## Goodies QA
 
-A fresh 36-case run used actual local Auth, PostgREST and PostgreSQL. The nine existing catalogue IDs reconciled across Buyer, Business Space, Admin and database readbacks. The operational API assertions include exact checkout and SKU, assigned courier and owner permissions, pickup and delivery transitions, cancellation refunds, Shared Bill, payment retry and moderation. The same nine exact order UUIDs were read by the actual mounted Buyer, Business Space and Admin apps within one disposable run. The repeat fixed the Buyer Orders locator and added the scoped Business Space membership projection to the local fixture. The assigned courier accepted, picked up and delivered all three platform-courier orders on the mounted screen. An unrelated courier could not see the first offer. Buyer, Business Space and Admin then read the same IDs from that run. No app code changed. [Reproduction, scope and receipts](GOODIES-REPLAY.md)
+A fresh 36-case run used actual local Auth, PostgREST and PostgreSQL. The nine existing catalogue IDs reconciled across Buyer, Business Space, Admin and database readbacks. The operational API assertions include exact checkout and SKU, assigned courier and owner permissions, pickup and delivery transitions, cancellation refunds, Shared Bill, payment retry and moderation. The same nine exact order UUIDs were read by the actual mounted Buyer, Business Space and Admin apps within one disposable run. The repeat fixed the Buyer Orders locator and added the scoped Business Space membership projection to the local fixture. Business Space accepted, prepared, marked ready and completed all three pickup orders via the mounted response queue. The assigned courier accepted, picked up and delivered all three platform-courier orders on the mounted screen. An unrelated courier could not see the first offer. Buyer, Business Space and Admin then read the same IDs from that run. No app code changed. [Reproduction, scope and receipts](GOODIES-REPLAY.md)
 
 ## Stayz revised candidates
 
@@ -34,6 +34,12 @@ Chromium ran the actual Business Space feature components with Agent 5's already
 [Availability receipt](evidence/stayz-availability-mounted.log) · [Booking receipt](evidence/stayz-bookings-mounted.log) · [Source checks](evidence/stayz-filters-source.log)
 
 Reproduce using Agent 5's existing [availability](../../agent-5/dec24/STAYZ-MERCHANT-AVAILABILITY.md) and [booking](../../agent-5/dec24/STAYZ-MERCHANT-BOOKINGS.md) runners. Apply 0054, 0066 and 0067 with `git apply --check` first in an isolated Consumer copy. Use the pinned archived synthetic files for the browser replay and Node 24 plus Chromium. Use the exact Agent 1 routine-input digests and authorized protected copy for any new SQL replay.
+
+## Consumer Home integration guard
+
+A focused rerun of `node --test tests/main-home-refactor.test.cjs` passed 163 of 164 on the pinned main. It reproduced the hosted failure. The restoration test successfully rejected a deliberately unauthorized change to `PreviewProductScreen.tsx` and returned the new Group Buy diagnostic. The test still expects one of the earlier messages. Agent 3's staged test-only patch adds the exact new message. Agent 2 should integrate and rerun it before marking the Home step green. [Local failure](evidence/home-integration-guard.log) · [Hosted run](https://github.com/momojdy/tiss_tiss_beta/actions/runs/51610925541) · [Agent 3 patch](../../agent-3/verification/dec24-evening/group-browse-rejection-label.patch)
+
+Agent 2 should record the exact integration revisions and update census IDs for the Stayz booking cursor, conflict/retry fields and shared voice controls when those changes land. The [acceptance report](evidence/stable-id-report.json) keeps candidate evidence separate from current passes.
 
 ## Native handoff
 

@@ -52,7 +52,15 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
         if (rpc.endsWith('respond_assignment')) assert.deepEqual(input, { p_order_id: orders[0].orderId, p_accept: true });
         else assert.ok(['picked_up','delivered'].includes(input.p_status));
       }
-      if (!auth && !read && !readRpc && !courierRpc) {
+      const merchantRpc = role === 'merchant-pickup' && method === 'POST' && [
+        '/rest/v1/rpc/accept_goodies_order', '/rest/v1/rpc/set_goodies_order_status',
+      ].includes(url.pathname);
+      if (merchantRpc) {
+        const input = request.postDataJSON();
+        assert.equal(input.p_order_id, orders[0].orderId);
+        if (rpc === 'set_goodies_order_status') assert.ok(['preparing', 'ready', 'completed'].includes(input.p_status));
+      }
+      if (!auth && !read && !readRpc && !courierRpc && !merchantRpc) {
         denied.push({ method, path: url.pathname });
         return route.abort();
       }
@@ -86,13 +94,34 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
     try {
       await page.goto(site.origin, { waitUntil: 'domcontentloaded' });
       await button('Sign in').waitFor({ timeout: 40000 });
-      if (role === 'merchant') await button('B&P 2P').click();
+      if (role === 'merchant' || role === 'merchant-pickup') await button('B&P 2P').click();
       const email = role === 'staff' ? page.getByLabel('Work email', { exact: true }) : page.getByPlaceholder('Email', { exact: true });
       const password = role === 'staff' ? page.getByLabel('Password', { exact: true }) : page.getByPlaceholder('Password', { exact: true });
       await email.fill(actor.email);
       await password.fill(actor.password);
       await button('Sign in').click();
-      if (role === 'courier' || role === 'other-courier') {
+      if (role === 'merchant-pickup') {
+        const { orderId, fixtureId, code, first } = orders[0];
+        assert.match(orderId, uuid);
+        await button('Orders').tap();
+        await label('Open 15-minute response queue').click();
+        const card = label(code).locator('..').locator('..');
+        const status = () => pg("select status from goodies_orders where id='" + orderId + "'");
+        await card.getByText('Accept order', { exact: true }).waitFor();
+        assert.equal(status(), 'placed');
+        for (const [action, next] of [
+          ['Accept order', 'accepted'], ['Start preparing', 'preparing'],
+          ['Mark ready', 'ready'], ['Complete order', 'completed'],
+        ]) {
+          await card.getByText(action, { exact: true }).click();
+          await card.getByText(next[0].toUpperCase() + next.slice(1), { exact: true }).waitFor();
+          assert.equal(status(), next);
+        }
+        if (first) await page.screenshot({ path: path.join(output, 'merchant-pickup-completed.png'), animations: 'disabled' });
+        assert.ok(reads.some(entry => entry.path === '/auth/v1/token' && entry.status === 200));
+        assert.deepEqual(errors, []);
+        return { role, fixtureId, orderId, result: 'placed, accepted, preparing, ready, completed' };
+      } else if (role === 'courier' || role === 'other-courier') {
         const order = orders[0];
         await label('My deliveries').waitFor();
         if (role === 'other-courier') {
@@ -172,31 +201,9 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
   }
 }
 
-module.exports = async function mount({ actors, base, anonKey, pg, scenario, report }) {
-  assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/);
-  assert.equal(report.productionContacted, false);
-  const output = path.resolve(process.env.WANTISS_EVENING_GOODIES_OUTPUT);
-  fs.mkdirSync(output, { recursive: true });
-  const catalogue = require(path.join(resolved, 'tests/qa/fixtures/goodies-fulfillment.json'));
-  const received = report.fulfillmentFixtures;
-  assert.equal(received.length, catalogue.cases.length);
-  const fixtureById = new Map(catalogue.cases.map(entry => [entry.id, entry]));
-  const orders = received.map(entry => {
-    assert.match(entry.orderId, uuid);
-    assert.match(entry.productId, uuid);
-    const rows = JSON.parse(pg(`select json_agg(q) from (select order_code, items, status, total from goodies_orders where id='${entry.orderId}') q`));
-    assert.equal(rows.length, 1);
-    const [row] = rows;
-    assert.equal(row.status, entry.status);
-    assert.equal(Number(row.total), entry.total);
-    assert.match(row.order_code, /\S/);
-    assert.equal(row.items.length, 1);
-    assert.equal(row.items[0].id, entry.productId);
-    assert.equal(fixtureById.get(entry.fixtureId).variant, entry.variant);
-    return { ...entry, code: row.order_code };
-  });
-  fs.writeFileSync(path.join(output, 'canonical-readback.json'), JSON.stringify(orders, null, 2) + '\n');
-
+const readyFixtures = new WeakSet();
+function prepareReadback(pg) {
+  if (readyFixtures.has(pg)) return;
   const modes = fs.readFileSync(path.join(resolved, 'supabase/migrations/20261010104513_separate_account_modes.sql'), 'utf8');
   assert.ok(modes.includes('-- Preserve legacy Buyer access') && modes.includes('-- Read-only mode check'));
   pg(modes.split('-- Preserve legacy Buyer access')[0] + '\n' + modes.slice(modes.indexOf('-- Read-only mode check')));
@@ -241,6 +248,35 @@ module.exports = async function mount({ actors, base, anonKey, pg, scenario, rep
     `);
   }
   pg("notify pgrst,'reload schema'");
+  readyFixtures.add(pg);
+}
+
+module.exports = async function mount({ actors, base, anonKey, pg, scenario, report }) {
+  assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal(report.productionContacted, false);
+  const output = path.resolve(process.env.WANTISS_EVENING_GOODIES_OUTPUT);
+  fs.mkdirSync(output, { recursive: true });
+  const catalogue = require(path.join(resolved, 'tests/qa/fixtures/goodies-fulfillment.json'));
+  const received = report.fulfillmentFixtures;
+  assert.equal(received.length, catalogue.cases.length);
+  const fixtureById = new Map(catalogue.cases.map(entry => [entry.id, entry]));
+  const orders = received.map(entry => {
+    assert.match(entry.orderId, uuid);
+    assert.match(entry.productId, uuid);
+    const rows = JSON.parse(pg(`select json_agg(q) from (select order_code, items, status, total from goodies_orders where id='${entry.orderId}') q`));
+    assert.equal(rows.length, 1);
+    const [row] = rows;
+    assert.equal(row.status, entry.status);
+    assert.equal(Number(row.total), entry.total);
+    assert.match(row.order_code, /\S/);
+    assert.equal(row.items.length, 1);
+    assert.equal(row.items[0].id, entry.productId);
+    assert.equal(fixtureById.get(entry.fixtureId).variant, entry.variant);
+    return { ...entry, code: row.order_code };
+  });
+  fs.writeFileSync(path.join(output, 'canonical-readback.json'), JSON.stringify(orders, null, 2) + '\n');
+
+  prepareReadback(pg);
   const exportsByRole = [
     ['staff', process.env.WANTISS_EVENING_ADMIN_EXPORT, actors.superAdmin],
     ['buyer', process.env.WANTISS_EVENING_CONSUMER_EXPORT, actors.customer],
@@ -306,6 +342,36 @@ module.exports.courier = async function verifyCourier({ courier, otherCourier, o
     report.canonicalCourier.push(await mountRole({ browser, site, backend, anonKey, actor: courier,
       role: 'courier', orders, output, pg }));
     fs.writeFileSync(path.join(output, 'courier-results.json'), JSON.stringify(report.canonicalCourier, null, 2) + '\n');
+  } finally {
+    await browser?.close();
+    site.server.closeAllConnections();
+    await new Promise(resolve => site.server.close(resolve));
+  }
+};
+
+module.exports.merchant = async function verifyMerchantPickup({ vendor, orderId, fixtureId, pg, report }) {
+  assert.match(orderId, uuid);
+  const backend = vendor.sdk.supabaseUrl;
+  assert.match(backend, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal(report.productionContacted, false);
+  prepareReadback(pg);
+  const output = path.resolve(process.env.WANTISS_EVENING_GOODIES_OUTPUT);
+  fs.mkdirSync(output, { recursive: true });
+  const code = pg("select order_code from goodies_orders where id='" + orderId + "'");
+  const first = !report.canonicalMerchant;
+  const orders = [{ code, orderId, fixtureId, first }];
+  report.canonicalMerchant ??= [];
+  const site = await listen(process.env.WANTISS_EVENING_CONSUMER_EXPORT);
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium',
+      proxy: { server: site.origin }, args: ['--no-sandbox', '--disable-background-networking'],
+    });
+    const receipt = await mountRole({ browser, site, backend, anonKey: vendor.sdk.supabaseKey, actor: vendor,
+      role: 'merchant-pickup', orders, output, pg });
+    report.canonicalMerchant.push(receipt);
+    fs.writeFileSync(path.join(output, 'merchant-transition-results.json'), JSON.stringify(report.canonicalMerchant, null, 2) + '\n');
   } finally {
     await browser?.close();
     site.server.closeAllConnections();

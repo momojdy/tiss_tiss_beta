@@ -1,0 +1,20 @@
+[
+  {
+    "role": "merchant-pickup",
+    "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+    "orderId": "fb63f326-b159-47ce-b4f0-b0fbade5cf29",
+    "result": "placed, accepted, preparing, ready, completed"
+  },
+  {
+    "role": "merchant-pickup",
+    "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+    "orderId": "4efde02d-d3c2-4b42-95c0-84b907566220",
+    "result": "placed, accepted, preparing, ready, completed"
+  },
+  {
+    "role": "merchant-pickup",
+    "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+    "orderId": "8648a35f-c353-47df-afb7-2e327495571f",
+    "result": "placed, accepted, preparing, ready, completed"
+  }
+]

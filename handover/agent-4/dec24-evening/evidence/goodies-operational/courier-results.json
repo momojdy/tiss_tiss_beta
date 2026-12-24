@@ -1,0 +1,26 @@
+[
+  {
+    "role": "other-courier",
+    "fixtureId": "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+    "orderId": "f89de9f4-e0c2-4eb7-9928-e5ce1366dfc4",
+    "result": "foreign offer hidden"
+  },
+  {
+    "role": "courier",
+    "fixtureId": "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+    "orderId": "f89de9f4-e0c2-4eb7-9928-e5ce1366dfc4",
+    "result": "offered, accepted, picked up, delivered"
+  },
+  {
+    "role": "courier",
+    "fixtureId": "fec0f131-febd-5c1a-b24d-c194b878f0ff",
+    "orderId": "861bdaa5-ea48-4582-8173-afe2546fb8ba",
+    "result": "offered, accepted, picked up, delivered"
+  },
+  {
+    "role": "courier",
+    "fixtureId": "a9739ffc-1d88-5cb4-b28f-5744ba628103",
+    "orderId": "28be7044-5f37-4521-9b94-7614a4c7272b",
+    "result": "offered, accepted, picked up, delivered"
+  }
+]

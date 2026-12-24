@@ -33,6 +33,11 @@
       "id": "stayz-rejected-or-archived",
       "screenId": "WTX-BUSINESS-DISPATCH-V-15dd30724001",
       "label": "Rejected and archived filters use current workspace results"
+    },
+    {
+      "id": "merchant-pickup-completed",
+      "screenId": "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+      "label": "New pickup accepted, prepared, marked ready and completed"
     }
   ],
   "fixtures": [
@@ -105,7 +110,7 @@
     },
     {
       "scenario": "Mounted pickup same-order readback after fulfillment across Buyer, Business Space and Admin",
-      "evidence": "evidence/goodies-courier-paired.log",
+      "evidence": "evidence/goodies-operational/mounted.log",
       "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
       "layer": "mounted-web-local-services",
       "status": "passed",
@@ -187,7 +192,7 @@
     },
     {
       "scenario": "Mounted platform-courier same-order readback after fulfillment across Buyer, Business Space and Admin",
-      "evidence": "evidence/goodies-courier-paired.log",
+      "evidence": "evidence/goodies-operational/mounted.log",
       "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
       "layer": "mounted-web-local-services",
       "status": "passed",
@@ -269,7 +274,7 @@
     },
     {
       "scenario": "Mounted own-driver same-order readback after fulfillment across Buyer, Business Space and Admin",
-      "evidence": "evidence/goodies-courier-paired.log",
+      "evidence": "evidence/goodies-operational/mounted.log",
       "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
       "layer": "mounted-web-local-services",
       "status": "passed",
@@ -313,9 +318,9 @@
     },
     {
       "scenario": "Three mounted platform courier transitions and one unrelated courier denial",
-      "evidence": "evidence/goodies-courier-paired.json",
-      "evidenceSha256": "aa6b05fa8dd736b7cb989e9ad8ba4685df398eb73a57491ec7600fe504db38dc",
-      "layer": "mounted-web-local-services",
+      "evidence": "evidence/goodies-operational/courier-results.json",
+      "evidenceSha256": "0cbff1a714080cc8174389320519648efc1ebc5e4a41428e17251191fabc0b02",
+      "layer": "mounted-web-mutations",
       "status": "passed",
       "revisions": {
         "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
@@ -543,6 +548,89 @@
       "stateIds": [],
       "records": [],
       "testedPillars": []
+    },
+    {
+      "scenario": "Three exact pickups completed through the mounted Business Space response queue",
+      "layer": "mounted-web-mutations",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a"
+      ],
+      "interactionIds": [
+        "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+        "WTX-BUSINESS-SPACE-V-71172440ec6e"
+      ],
+      "stateIds": [
+        "merchant-pickup-completed"
+      ],
+      "testedPillars": [
+        "business-space",
+        "supabase"
+      ],
+      "evidence": "evidence/goodies-operational/merchant-transition-results.json",
+      "evidenceSha256": "b688efb80fbd4179123a02d2c07e4a959ec6f76d83d9e7e0d446907c521e1740",
+      "records": [
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-9f933a12ebe3",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "merchant-pickup-completed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-71172440ec6e",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "merchant-pickup-completed"
+        }
+      ]
+    },
+    {
+      "scenario": "Group Buy Home test message mismatch on current main",
+      "layer": "source-guard",
+      "status": "failed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
+      },
+      "evidence": "evidence/home-integration-guard.log",
+      "evidenceSha256": "982c5b9ed8841b73c98878700faf1e99b3b57deeddbf3878cceb0383a443e2a2",
+      "screenIds": [
+        "WTX-MARKETPLACE-C-1e0b1a3e2687"
+      ]
     }
   ]
 }

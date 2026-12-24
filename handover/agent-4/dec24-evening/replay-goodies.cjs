@@ -76,18 +76,43 @@ const loadRunnerModule = file => {
   `;
   const requireScenario = createRequire(modulePath);
   function loadScenario(file) {
-    if (process.env.WANTISS_EVENING_COURIER !== '1' || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
+    const useCourier = process.env.WANTISS_EVENING_COURIER === '1';
+    const useMerchant = process.env.WANTISS_EVENING_MERCHANT === '1';
+    if ((!useCourier && !useMerchant) || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
     const fulfillment = requireScenario.resolve(file);
-    const original = fs.readFileSync(fulfillment, 'utf8');
-    const first = original.indexOf("        await call(courier, 'goodies_courier_respond_assignment'");
-    const last = original.indexOf('      } else {', first);
-    assert.ok(first >= 0 && last > first, 'Review the canonical courier transitions');
-    const patched = original.slice(0, first) + `
+    let patched = fs.readFileSync(fulfillment, 'utf8');
+    if (useCourier) {
+      const first = patched.indexOf("        await call(courier, 'goodies_courier_respond_assignment'");
+      const last = patched.indexOf('      } else {', first);
+      assert.ok(first >= 0 && last > first, 'Review the canonical courier transitions');
+      patched = patched.slice(0, first) + `
         await mountCourier({courier, otherCourier: actors.otherCourier, orderId, fixtureId: fixture.id, pg, report});
-    ` + original.slice(last);
+      ` + patched.slice(last);
+    }
+    if (useMerchant) {
+      const first = patched.indexOf("      await call(vendor, 'accept_goodies_order'");
+      const last = patched.indexOf("      } else if (fixture.variant === 'platform-courier')", first);
+      assert.ok(first >= 0 && last > first, 'Review the canonical merchant pickup transitions');
+      const original = patched.slice(first, last);
+      const terminal = original.indexOf("      if (fixture.variant === 'pickup')");
+      assert.ok(terminal >= 0);
+      const justPrepare = original.slice(0, terminal).replace("      let status = 'completed';", '');
+      patched = patched.slice(0, first) + `
+      let status = 'completed';
+      if (fixture.variant === 'pickup') {
+        await mountMerchant({vendor, orderId, fixtureId: fixture.id, pg, report});
+      } else {
+        ${justPrepare}
+      }
+      if (fixture.variant === 'pickup') {
+        // The mounted merchant already completed this exact pickup.
+      ` + patched.slice(last);
+    }
     const delivery = { exports: {} };
-    const { courier: mountCourier } = require(process.env.WANTISS_EVENING_ORDER_HOOK);
-    new Function('require', 'module', 'mountCourier', patched)(createRequire(fulfillment), delivery, mountCourier);
+    const hook = require(process.env.WANTISS_EVENING_ORDER_HOOK);
+    new Function('require', 'module', 'mountCourier', 'mountMerchant', patched)(
+      createRequire(fulfillment), delivery, hook.courier, hook.merchant,
+    );
     return delivery.exports;
   }
   new Function('require', 'module', focused)(loadScenario, fixture);
