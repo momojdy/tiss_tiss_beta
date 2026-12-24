@@ -1,3 +1,9 @@
+## December 24 — Permanent General publication eligibility
+
+Production migration `20261224154215_wantiss_general_permanent_eligible_merchant_publication` enables the ordinary General catalogue for existing and future eligible owners/admins of active, unrestricted General workspaces. A named, expiring pilot grant is no longer required to submit and publish through normal moderation; existing non-revoked direct-publication grants have no expiry. Review-only workflows, explicit revocations, ownership/account restrictions, listed markets, rights, stock and media checks remain intact. Existing pilot-only products and private audiences are not converted to normal public catalogue products. Global catalogue browsing is enabled, but checkout, billing, Wallet/card, group/voucher checkout, settlement and supplier-import switches are unchanged.
+
+Production assertions verified all five currently eligible General shops across the five listed markets, anonymous/ineligible denial, preserved revocation and all payment/import switches. Existing production published products were retained; native client, full app lint/typecheck and unrelated regressions were not run in the connector-only workspace.
+
 # General shopping update — 2026-12-18
 
 This update covers General Live and the Shopping Preview in Wantiss.
