@@ -1,4 +1,4 @@
-71fb1f1f857ac3d669a0ba2c565ff450b4319d6fbef1039db66093bbb9e498c3  ./AGENT_HANDOVER.md
+70efe06aea6f965aa049b58651ec627def2b525586c580dee5dcf854c587e103  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 8e3435af569d19f6a2b7d736e1d4ca9cab20f764ccb42cd9c8a03a970c90ad11  ./baseline-gate/baseline/effective-permissions.sql
@@ -81,6 +81,7 @@ cd04a30508822e89e63ec42b780b43a2eb4d8e1bff180d624438aea6752e7a65  ./dec21/stayz-
 69119435d8454da1fa3c936020eb33cdba487ae1c17d85962d44b046ec396472  ./dec21/stayz.log
 a03cf8b68e77f9dd1f5d3085f926332c951331e5909e000bb8608165222f51c1  ./dec21/verification.log
 6a3c239402f56e2de5fed0cd70f33a507fdf55d61f4a197b39d1513463f58d5d  ./dec21/verify-bodies.py
+2640476828385de7da081a16e2c144562282df0c95582c8b7838ed1a8f26fa9f  ./dec24/README.md
 e64b9e96d85138eed6f7180681ff8837cfe0ffe0724b73d6cbba1bf16d33c54c  ./delivery3/baseline/capture-schema-only.py
 ebd7b102865088054b048f45c0d5d5481f647a6432b6e522214b0859ac6517f3  ./delivery3/baseline/capture-schema-only.sh
 1b99d05baa50d93bb525e0a6da33ddaa436df9aa15eed57acaf044a9bcb995bd  ./delivery3/baseline/catalog.sql

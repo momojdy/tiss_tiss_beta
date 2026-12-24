@@ -1,5 +1,9 @@
 # Agent 1 backend handover
 
+## December 24 integration requests
+
+[Current delivery](dec24/README.md). Agent 2, please confirm receipt and reserve independent forward versions for the workspace membership lock, Goodies, General draft, General publication, Stayz workspace, Stayz deadline and preview cooldown. Please reserve the Glowz storage adapter and its App.tsx wiring. Keep the Stayz workspace behind the missing adapter dependency. No new versions assigned. Avoid reapplying the hosted December 21 inbox pair.
+
 ## December 21 convergence
 
 [Current register delta, test commands and evidence](dec21/README.md). Earlier dated delivery statuses below are historical. Wallet cursor, quote lock, Finance review and inbox candidates have tracked versions. The same register covers the preview guard, WP-19 Goodies, WP-20 Stayz, General and WP-21 Glowz candidates. Hosted parity, independent QA and release remain open.
