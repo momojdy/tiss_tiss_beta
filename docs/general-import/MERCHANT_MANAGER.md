@@ -1,5 +1,7 @@
 # Wantiss Merchant Manager
 
+> **Current policy (December 24, 2026):** Eligible General merchants no longer need expiring publication grants for the standard review and publication workflow. Existing non-revoked direct-publishing grants are permanent; the independent OAuth user sessions, browser media URLs, buyer grants and merchant workspace authorization still have their respective security checks. Payment remains gated. See migration `20261224154215`.
+
 The private connector uses the existing Wantiss identity, General workspace, storage, moderation and buyer catalogue. The MCP server URL is `https://ycbirmgppwavorwudlrv.supabase.co/functions/v1/wantiss-merchant-manager/mcp`. Its protected-resource metadata advertises its resource and OAuth issuer. ChatGPT uses its published client metadata and signs token requests. Wantiss validates the signature, client identity, audience, assertion expiry and replay, while the OAuth flow uses exact callback matching and PKCE. The project’s stock Supabase OAuth discovery remains disabled. The Merchant Manager issuer uses Supabase Auth to verify the account at consent and issues separate short-lived connector credentials.
 
 ## Connect privately
