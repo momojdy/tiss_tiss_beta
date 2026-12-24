@@ -238,12 +238,14 @@ c7d001c5149a54ce399449246900dc3cfa662237322ecf734fce9a6e2eea3287  ./verification
 a742c46ec5de941918957ea55e2651f0ef05abe186b678c5bf9c718abd1caf72  ./verification/dec21/stayz-recovery-fr-dark.log
 034587f61e7ac92cadc4ec7f9bd014b8aee30ce15688ec27ccb9c3137ecd2696  ./verification/dec21/vertical-source-tests.log
 dfb45967a0ef1134221267b6415b619d858914c4c11cdb6cba608331339903bd  ./verification/dec21/woulib.log
-12778517773cb991d40e9b86e006e7d841f91972fbca10ad15462cdfb48db6d7  ./verification/dec24-evening/README.md
+fa1fa7666b026591ab6436cf11e7b78617223bbbd68e12214da397ea08d7bc75  ./verification/dec24-evening/README.md
 d51c128e63fd28ca7ae48b9e8572386d066127f2f51e7a770cc6577a4a16d351  ./verification/dec24-evening/admin-commerce.log
 9ba72bb9be2a3c2aedf569d184f568e0d5c0983e5c59c73c089cee7be0fee85e  ./verification/dec24-evening/admin-fulfillment.log
 2514f45cdb1f6caf805fbe99c5d07ff19824e29ff45a87a159fe8328ff59e621  ./verification/dec24-evening/agent-5-status.log
 b5c2a6da477164197cdd68e0ff60eed3859b902ff0e1af575810dc09c01c80f0  ./verification/dec24-evening/baseline-following.log
 f8afddf96673e758e6acdeb8c9acee367e2ebbf75b883ce9b975772728dbbc13  ./verification/dec24-evening/consumer-final-typecheck.log
+d25a9dcdbcf860c00cf89cdd493fc0e9e402278367dc9a75a7c82d704e7ac879  ./verification/dec24-evening/cross-agent-focused.log
+4443929e6260d4d1172aa4f5ed94fcc4db31318dc21c0b464ad30626b97a0a5a  ./verification/dec24-evening/cross-agent-paired.log
 b987c551ab58dc1714ae8ff39277ecf4bf36c1eec5f39c1080cfb8e9f0e49e48  ./verification/dec24-evening/frenzies.log
 910bb309b1567321353bb41949313affc2ebcf04abe4ae4cf48707c949311c0d  ./verification/dec24-evening/glowz-bookings-320-ht-dark.png
 6d39d79c7dced0f34ff5c51b1004cac20c5b88d474ff45ba54ece2c9d04aca55  ./verification/dec24-evening/glowz-managed.log
