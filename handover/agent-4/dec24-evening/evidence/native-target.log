@@ -1,0 +1,13 @@
+Host: Linux x86_64
+KVM is unavailable.
+2.13.0
+0.21.48
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+Authorized Android devices: 0
+Xcode simulator tooling is unavailable.
+Preflight only. App installation and acceptance require a separate isolated test run.
+
+Exit code: 0

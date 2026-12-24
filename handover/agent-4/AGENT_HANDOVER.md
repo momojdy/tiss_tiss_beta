@@ -2,6 +2,10 @@
 
 December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's verification scope in WP-05, WP-35 and WP-36. [Exact source revisions](BASE_REVISIONS.txt) · [Run receipts and remaining CI failures](VERIFICATION_DEC17.md) · [Commands](REPRODUCE.md)
 
+## December 24 evening acceptance
+
+Consumer `2fda364` and Admin `52ef0ec`. Actual isolated Auth, PostgREST and PostgreSQL passed 36 Goodies cases. Buyer, Business Space and Admin mounted the same nine orders, including three completed through the courier UI in the same replay. Stayz 0054/0066/0067 verified in isolation. Admin Sticker 0050 is integrated and passed eight focused checks. Consumer 0046 and 0051, the additional voice policy and installed-device flows remain open. Agent 2 retains source integration. [Evening receipts and commands](dec24-evening/README.md)
+
 ## December 24 lifecycle checkpoint
 
 Twelve mounted Goodies Builder records passed. Paired Stayz withdrawal and merchant reopening passed on current source. The unchanged Close regression reproduced on main and passed with Agent 5 patch 0046. Mounted voice denial and retry passed. The development APK is verified and native testing needs an authorized ARM64 Android or iOS target. Agent 2 retains integration of the Stayz, Sticker and backend candidates. [Run receipts and reproduction](dec24/README.md) · [Stable-ID report](dec24/evidence/stable-id-report.json)

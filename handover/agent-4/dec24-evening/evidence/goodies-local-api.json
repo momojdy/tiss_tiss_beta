@@ -1,0 +1,231 @@
+{
+  "classification": "PASS",
+  "scope": "Actual local Auth/PostgREST/SQL with synthetic users and balances. Not hosted or physical-device acceptance.",
+  "scenarios": [
+    {
+      "name": "Distinct role accounts sign in through real local Auth and retrieve their own account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Authenticated clients cannot forge Stripe customer bindings or payment methods, including for themselves",
+      "classification": "PASS"
+    },
+    {
+      "name": "A customer-signed JWT resolves the same database identity through PostgREST",
+      "classification": "PASS"
+    },
+    {
+      "name": "Customer and unrelated vendor cannot save products in another merchant account",
+      "classification": "PASS"
+    },
+    {
+      "name": "The owning vendor saves a real pending product that remains hidden from anonymous shoppers",
+      "classification": "PASS"
+    },
+    {
+      "name": "Product rejection requires a reason and restricted staff cannot moderate",
+      "classification": "PASS"
+    },
+    {
+      "name": "Super-admin approval makes the same vendor product available in the public catalogue",
+      "classification": "PASS"
+    },
+    {
+      "name": "Server pricing rejects a tampered product price without changing balance or stock",
+      "classification": "PASS"
+    },
+    {
+      "name": "Concurrent SDK checkout retries create one paid order, one debit and one stock reservation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Cross-customer and cross-vendor reads and order acceptance are denied",
+      "classification": "PASS"
+    },
+    {
+      "name": "The vendor fulfills pickup through valid transitions and the customer and admin see the same completion",
+      "classification": "PASS"
+    },
+    {
+      "name": "Customer cancellation refunds Wallet and restores stock exactly once across retries",
+      "classification": "PASS"
+    },
+    {
+      "name": "Card checkout reserves stock once across concurrent retries and blocks acceptance before payment",
+      "classification": "PASS"
+    },
+    {
+      "name": "Refund webhook retries preserve active leases, failure backoff and stale-worker fencing",
+      "classification": "PASS"
+    },
+    {
+      "name": "A customer cannot directly rewrite the order total or payment status",
+      "classification": "PASS"
+    },
+    {
+      "name": "A delivery quote belongs to its customer and cannot be reused by another account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Vendor readiness creates an authorized courier offer; another courier cannot accept it",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only the assigned courier can report GPS and only the owning customer can read it",
+      "classification": "PASS"
+    },
+    {
+      "name": "Courier pickup and completion synchronize customer, vendor and admin state",
+      "classification": "PASS"
+    },
+    {
+      "name": "The vendor assigns its own driver without claiming platform-courier GPS",
+      "classification": "PASS"
+    },
+    {
+      "name": "Private proof submission requires an owned existing object and a customer confirms only their own delivery",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only an eligible order owner can submit a real review and admin publication reaches customer review reads",
+      "classification": "PASS"
+    },
+    {
+      "name": "Editing user metadata cannot elevate a customer into Goodies administration",
+      "classification": "PASS"
+    },
+    {
+      "name": "Shared Bill stays disabled by default and local 60/40 funding produces one original-customer order",
+      "classification": "PASS"
+    },
+    {
+      "name": "Full-payment Shared Bill charges only the payer and cancellation refunds that payer once",
+      "classification": "PASS"
+    },
+    {
+      "name": "Cancelling a partially funded request restores every contribution across repeated cancellation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Rejection survives availability changes and prevents new purchases",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/bakery-counter reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/produce-stall reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/coffee-roaster reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture platform-courier/lunch-delivery reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture platform-courier/pantry-delivery reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture platform-courier/flower-delivery reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture own-driver/family-dinner reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture own-driver/market-order reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture own-driver/bread-delivery reconciles across four roles",
+      "classification": "PASS"
+    }
+  ],
+  "fulfillmentFixtures": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "variant": "pickup",
+      "productId": "cf9c61eb-d73d-4f83-a80b-e7c3d75c6dde",
+      "orderId": "77d49e1b-7c5c-442e-bd25-3c35a4287be0",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "variant": "pickup",
+      "productId": "7ef30646-2a2c-4545-86d1-f910a8084853",
+      "orderId": "a5355082-fd99-4ff2-b19d-675a7c196783",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "variant": "pickup",
+      "productId": "537392ba-3b39-41ef-8451-b4903e11f68d",
+      "orderId": "6d24afef-b66a-474e-91f3-149dd0713b1b",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+      "variant": "platform-courier",
+      "productId": "58b37416-ba58-4d48-9b5d-bca337692586",
+      "orderId": "e5b16586-1694-4d7f-8a65-02f232ba5cc1",
+      "status": "completed",
+      "total": 5
+    },
+    {
+      "fixtureId": "fec0f131-febd-5c1a-b24d-c194b878f0ff",
+      "variant": "platform-courier",
+      "productId": "64d9bc06-f6fe-408d-a199-d416589d636c",
+      "orderId": "58350637-2270-40b6-893e-4cea94618c0a",
+      "status": "completed",
+      "total": 5
+    },
+    {
+      "fixtureId": "a9739ffc-1d88-5cb4-b28f-5744ba628103",
+      "variant": "platform-courier",
+      "productId": "50cf8fb2-9863-43f4-be63-4450db89ccf0",
+      "orderId": "cdc40852-42f4-4a7a-9924-121b46245bc9",
+      "status": "completed",
+      "total": 5
+    },
+    {
+      "fixtureId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+      "variant": "own-driver",
+      "productId": "8dbae403-355c-4b2e-8703-3b077e47db50",
+      "orderId": "c4c14e60-4996-4621-91ff-e4fc38d3fdfd",
+      "status": "picked_up",
+      "total": 5
+    },
+    {
+      "fixtureId": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+      "variant": "own-driver",
+      "productId": "79e5c4a9-1f49-4adb-b3bc-8c9b505314ed",
+      "orderId": "8d1fea35-5ba3-438e-ac8b-fc2dc9d227fe",
+      "status": "picked_up",
+      "total": 5
+    },
+    {
+      "fixtureId": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+      "variant": "own-driver",
+      "productId": "8f8cf3fe-bb5f-4e89-9ba2-108dac4fa192",
+      "orderId": "b0d178d4-cb4a-4e09-a637-f134ed5b5617",
+      "status": "picked_up",
+      "total": 5
+    }
+  ],
+  "localRecovery": {
+    "classification": "SKIPPED",
+    "scope": "Scoped run with stand-alone local services."
+  },
+  "fulfillmentCleanup": "Disposable database removed and local Auth and PostgREST exited.",
+  "productionContacted": false,
+  "transport": "Pinned stand-alone GoTrue and PostgREST through a loopback-only proxy."
+}

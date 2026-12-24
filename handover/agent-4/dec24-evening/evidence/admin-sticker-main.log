@@ -1,0 +1,18 @@
+✔ the staged Sticker Studio gate binds the same synthetic artwork across CMS, picker and retained message (15485.29715ms)
+✔ web uses the Admin confirmation sheet for publication and restore (1326.937448ms)
+✔ Studio confirms the exact live catalogue before announcing success (981.027337ms)
+✔ failed or stale publication readback requires reload before another write (1354.703472ms)
+✔ a confirmation from a revoked grant, old staff identity or earlier load never writes (1296.888355ms)
+✔ an unconfirmed private save cannot show success or be repeated without a new read (544.761712ms)
+✔ draft success requires the exact saved CMS row and parsed contents (569.849564ms)
+✔ when the picker returns after a staff scope change no asset operation starts (121.565295ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23923.940345
+
+Exit code: 0

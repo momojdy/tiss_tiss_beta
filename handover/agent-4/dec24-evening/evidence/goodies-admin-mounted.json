@@ -1,0 +1,31 @@
+[
+  {
+    "status": "passed",
+    "role": "staff",
+    "orderIds": [
+      "cadb67d3-694d-4b7a-a50e-ab90bbe7a304",
+      "07a01b15-b05e-4049-8eeb-e53f3cd6d9b7",
+      "0d0b3baa-52d7-4ad8-b060-a246a7962c62",
+      "523bf594-823c-419d-a99b-7e0750cc3ced",
+      "dddd48ed-6e34-4f07-a7af-7c90d125e408",
+      "69063f3f-ea9a-4d03-b62d-e595198c62a8",
+      "0d2a9096-dade-4ea2-bddf-1ee0a27476c0",
+      "388fefa4-e6fe-465b-9a29-e01ed52bfd14",
+      "f5961a3b-0f1c-405e-8dec-5a9604129f5d"
+    ],
+    "denied": [
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/wantiss_admin_audit_read"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/help_pay_admin_refund_queue"
+      }
+    ]
+  }
+]

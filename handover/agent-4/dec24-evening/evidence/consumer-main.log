@@ -1,0 +1,38 @@
+✔ group browse is a scoped, authenticated read, independent of payment switches (1.995439ms)
+✔ buyer surface uses only scoped read and permanently disables starting/joining while checkout is off (0.379887ms)
+✔ merchant may publish/end actual saved campaigns and checks the server receipt (0.25122ms)
+✔ group countdown uses a real cutoff and never shows negative time (166.587778ms)
+✔ new group interface labels are directly localized in all five locales (33.713462ms)
+✔ only approved reversible source changes touch pre-existing shopper and merchant surfaces (6.149991ms)
+✔ voice payload must bind to the exact conversation, sender, message and media format (201.791818ms)
+✔ recording retries retain the immutable upload and message operation, require server confirmation (71.994004ms)
+✔ wrong account, empty and oversized recording cannot upload (76.89003ms)
+✔ live Goodies activation uses the server status and the shared thread only after pending drafts finish (1.910288ms)
+✔ live buyer and vendor use real voice upload and playback; keyboard resizing is not doubled on Android (6.08846ms)
+✔ Goodies Help Pay opens the real account-scoped wallet screen inside its own host (0.376899ms)
+✔ voice reconciliation authorizes only exact chat-source changes, not homepage or root router (110.909055ms)
+✔ remote voice playback obtains a private signed URL only on demand, with the exact authorized path and a five-minute lifetime (202.161132ms)
+✔ shared form containers preserve first taps and place fixed actions above the keyboard (1.94911ms)
+✔ form keyboard protection is limited to the five authorized form surfaces and rejects other edits (13.396836ms)
+✔ quote resolves only visible same-thread originals, and never duplicates recalled text (6.717513ms)
+✔ recall policy distinguishes ownership, structured cards and already recalled messages (2.336025ms)
+✔ same ID and read receipt cannot hide a recall or newly updated quote (0.43834ms)
+✔ rating validation rejects invalid and nonintegral values (0.433423ms)
+✔ message action menu actually invokes each available action and excludes unavailable recall (11.051208ms)
+✔ quote cancel and five service choices use actual callbacks; saved rating supports editing (3.695309ms)
+✔ live customer and vendor use the real quote/recall metadata contract and real merchant rating (5.457703ms)
+✔ forward controls appear for own valid text or stickers, not private attachments, recalls or another sender (12.096437ms)
+✔ actual share picker supports search, multi-select, create-chat and partial retry without repeated successful destinations (177.376788ms)
+✔ private deletion and forwarding operate on authorized backend scope and preserve existing read count contract (7.007941ms)
+✔ compact anchored menu stays beside the bubble, in bounds, and uses one row at standard widths (2.966219ms)
+✔ forwarding destination role is enforced by the production RPC, not only the picker (0.262135ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1784.479463
+
+Exit code: 0

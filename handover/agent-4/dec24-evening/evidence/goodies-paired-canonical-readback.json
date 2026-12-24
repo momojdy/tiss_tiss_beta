@@ -1,0 +1,83 @@
+[
+  {
+    "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+    "variant": "pickup",
+    "productId": "eed0b0ce-f81b-4c6b-a885-2eb99f32fb5f",
+    "orderId": "deef0192-b56f-4c88-bddb-d64e082e9461",
+    "status": "completed",
+    "total": 3,
+    "code": "GD015631"
+  },
+  {
+    "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+    "variant": "pickup",
+    "productId": "f55cebab-e747-4856-a35d-c74fbfa606f3",
+    "orderId": "e1db04d8-715b-47be-8c06-65acce35cbff",
+    "status": "completed",
+    "total": 3,
+    "code": "GD932824"
+  },
+  {
+    "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+    "variant": "pickup",
+    "productId": "4dc0d045-0621-4a45-ae60-cf37fd2fc1c0",
+    "orderId": "e88101be-9dfb-4be4-a0d0-80f1c6f0434b",
+    "status": "completed",
+    "total": 3,
+    "code": "GD282767"
+  },
+  {
+    "fixtureId": "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+    "variant": "platform-courier",
+    "productId": "65b8b1ae-e9bb-48a5-af5d-a125b2c5e6ff",
+    "orderId": "eb236282-fbec-4ab5-b464-bca763df3328",
+    "status": "completed",
+    "total": 5,
+    "code": "GD714326"
+  },
+  {
+    "fixtureId": "fec0f131-febd-5c1a-b24d-c194b878f0ff",
+    "variant": "platform-courier",
+    "productId": "626da994-a33f-442c-a0a1-188b34e8245f",
+    "orderId": "b2f25593-b6d3-4c5a-be1f-3d075956fc08",
+    "status": "completed",
+    "total": 5,
+    "code": "GD221673"
+  },
+  {
+    "fixtureId": "a9739ffc-1d88-5cb4-b28f-5744ba628103",
+    "variant": "platform-courier",
+    "productId": "86012ee6-f2c0-46b5-a56e-7e0b56df1a1f",
+    "orderId": "37bda5c2-0b15-4301-bb93-2b5deefe28e3",
+    "status": "completed",
+    "total": 5,
+    "code": "GD138551"
+  },
+  {
+    "fixtureId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+    "variant": "own-driver",
+    "productId": "12ffff75-a4a9-4dec-94c3-41f1f468cab4",
+    "orderId": "10c6339b-e0eb-4a51-bbc8-610958752789",
+    "status": "picked_up",
+    "total": 5,
+    "code": "GD763581"
+  },
+  {
+    "fixtureId": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+    "variant": "own-driver",
+    "productId": "013a5cfb-5028-421e-a040-df5df2829045",
+    "orderId": "efd41f87-d7a8-4c9f-a831-3486b681fc35",
+    "status": "picked_up",
+    "total": 5,
+    "code": "GD751391"
+  },
+  {
+    "fixtureId": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+    "variant": "own-driver",
+    "productId": "19230313-f843-4b93-a9d4-716680548bcd",
+    "orderId": "326bccdf-6f63-4269-a588-3e3ffd648dee",
+    "status": "picked_up",
+    "total": 5,
+    "code": "GD636395"
+  }
+]

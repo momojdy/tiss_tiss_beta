@@ -1,0 +1,15 @@
+PASS: Distinct role accounts sign in through real local Auth and retrieve their own account
+PASS: Fulfillment fixture pickup/bakery-counter reconciles across four roles
+PASS: Fulfillment fixture pickup/produce-stall reconciles across four roles
+PASS: Fulfillment fixture pickup/coffee-roaster reconciles across four roles
+PASS: Fulfillment fixture platform-courier/lunch-delivery reconciles across four roles
+PASS: Fulfillment fixture platform-courier/pantry-delivery reconciles across four roles
+PASS: Fulfillment fixture platform-courier/flower-delivery reconciles across four roles
+PASS: Fulfillment fixture own-driver/family-dinner reconciles across four roles
+PASS: Fulfillment fixture own-driver/market-order reconciles across four roles
+PASS: Fulfillment fixture own-driver/bread-delivery reconciles across four roles
+PASS: Mounted Goodies staff reconciles nine exact canonical orders
+PASS: Mounted Goodies buyer reconciles nine exact canonical orders
+PASS: Mounted Goodies merchant reconciles nine exact canonical orders
+
+Exit code: 0

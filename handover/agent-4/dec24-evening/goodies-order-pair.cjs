@@ -1,0 +1,314 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const serve = require('../../../scripts/serve-census-export.cjs');
+
+const configuredBackend = 'https://ycbirmgppwavorwudlrv.supabase.co';
+const resolved = process.env.WANTISS_EVENING_CONSUMER;
+const checkout = root => fs.realpathSync(root);
+const uuid = /^[0-9a-f-]{36}$/;
+
+async function listen(directory) {
+  const server = serve(checkout(directory));
+  await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
+  return { server, origin: 'http://127.0.0.1:' + server.address().port };
+}
+
+async function mountRole({ browser, site, backend, anonKey, actor, role, orders, output, pg }) {
+  const context = await browser.newContext({
+    viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, serviceWorkers: 'block',
+  });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const reads = [], errors = [], denied = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await context.routeWebSocket('**/*', socket => socket.close());
+    await context.route('**/*', async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const method = request.method();
+      if (url.origin === site.origin && ['GET', 'HEAD'].includes(method)) {
+        const asset = await fetch(url, { method, redirect: 'error' });
+        return route.fulfill({
+          status: asset.status, contentType: asset.headers.get('content-type') ?? undefined,
+          body: Buffer.from(await asset.arrayBuffer()),
+        });
+      }
+      if (url.origin !== configuredBackend) return route.abort();
+      const auth = /^\/auth\/v1\/(token|user)(?:\/|$)/.test(url.pathname);
+      const read = url.pathname.startsWith('/rest/v1/') && ['GET', 'HEAD'].includes(method);
+      const rpc = url.pathname.split('/').at(-1);
+      const readRpc = method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/')
+        && /^(get_|read_|list_|wantiss_has_permission$|wantiss_feature_entry_registry_v3$|wantiss_admin_dashboard_snapshot$|goodies_(admin_(dashboard|orders_page)|group_order_my_invites|vendor_(cash|.*_read)|courier_(?:orders|delivery_details)$|store_review))/.test(rpc);
+      const courierRpc = role === 'courier' && method === 'POST' && [
+        '/rest/v1/rpc/goodies_courier_respond_assignment',
+        '/rest/v1/rpc/goodies_courier_update_delivery_status',
+      ].includes(url.pathname);
+      if (courierRpc) {
+        const input = request.postDataJSON();
+        assert.equal(input.p_order_id, orders[0].orderId);
+        if (rpc.endsWith('respond_assignment')) assert.deepEqual(input, { p_order_id: orders[0].orderId, p_accept: true });
+        else assert.ok(['picked_up','delivered'].includes(input.p_status));
+      }
+      if (!auth && !read && !readRpc && !courierRpc) {
+        denied.push({ method, path: url.pathname });
+        return route.abort();
+      }
+      const from = request.headers();
+      const headers = { apikey: anonKey };
+      headers.authorization = from.authorization && from.authorization !== 'Bearer ' + from.apikey
+        ? from.authorization : 'Bearer ' + anonKey;
+      for (const key of ['accept', 'content-type', 'prefer', 'range', 'range-unit']) {
+        if (from[key]) headers[key] = from[key];
+      }
+      const response = await fetch(backend + url.pathname + url.search, {
+        method, headers, body: request.postDataBuffer() || undefined, redirect: 'error', signal: AbortSignal.timeout(8000),
+      });
+      const body = Buffer.from(await response.arrayBuffer());
+      let ids = [];
+      if (response.ok && ['/rest/v1/goodies_orders', '/rest/v1/rpc/goodies_admin_orders_page'].includes(url.pathname)
+          && body.length) {
+        const parsed = JSON.parse(body);
+        ids = (Array.isArray(parsed) ? parsed : [parsed]).flatMap(row => row?.id ? [row.id] : []);
+      }
+      reads.push({ method, path: url.pathname, status: response.status, ids });
+      const responseHeaders = { 'access-control-allow-origin': site.origin };
+      for (const key of ['content-type', 'content-range', 'range-unit']) {
+        if (response.headers.has(key)) responseHeaders[key] = response.headers.get(key);
+      }
+      return route.fulfill({ status: response.status, headers: responseHeaders, body });
+    });
+
+    const label = name => page.getByText(name, { exact: true }).filter({ visible: true }).first();
+    const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true }).last();
+    try {
+      await page.goto(site.origin, { waitUntil: 'domcontentloaded' });
+      await button('Sign in').waitFor({ timeout: 40000 });
+      if (role === 'merchant') await button('B&P 2P').click();
+      const email = role === 'staff' ? page.getByLabel('Work email', { exact: true }) : page.getByPlaceholder('Email', { exact: true });
+      const password = role === 'staff' ? page.getByLabel('Password', { exact: true }) : page.getByPlaceholder('Password', { exact: true });
+      await email.fill(actor.email);
+      await password.fill(actor.password);
+      await button('Sign in').click();
+      if (role === 'courier' || role === 'other-courier') {
+        const order = orders[0];
+        await label('My deliveries').waitFor();
+        if (role === 'other-courier') {
+          await label('No active delivery offers').waitFor();
+          assert.equal(await page.getByText(order.code, { exact: false }).count(), 0);
+        } else {
+          assert.match(order.orderId, uuid);
+          const status = () => pg("select status from goodies_delivery_assignments where order_id='" + order.orderId + "'");
+          await page.getByText(order.code, { exact: false }).first().waitFor();
+          await label('Delivery offer').waitFor();
+          assert.equal(status(), 'offered');
+          await label('Accept delivery').click();
+          await label('Delivery accepted').waitFor();
+          assert.equal(status(), 'accepted');
+          await label('Picked up order').click();
+          await label('Mark delivered').waitFor();
+          assert.equal(status(), 'picked_up');
+          if (order.first) {
+            await page.screenshot({ path: path.join(output, 'courier-picked-up.png'), animations: 'disabled' });
+          }
+          await label('Mark delivered').click();
+          await label('No active delivery offers').waitFor();
+          assert.equal(status(), 'delivered');
+          assert.equal(pg("select status from goodies_orders where id='" + order.orderId + "'"), 'completed');
+        }
+        assert.ok(reads.some(entry => entry.path === '/auth/v1/token' && entry.status === 200));
+        assert.deepEqual(errors, []);
+        return { role, fixtureId: order.fixtureId, orderId: order.orderId,
+          result: role === 'courier' ? 'offered, accepted, picked up, delivered' : 'foreign offer hidden' };
+      } else if (role === 'buyer') {
+        await page.getByTestId('home-category-carousel').getByRole('button', { name: 'Goodies', exact: true }).tap();
+        const history = page.getByTestId('goodies-shortcut-history');
+        const goodiesOrders = label('Orders');
+        await history.or(goodiesOrders).first().waitFor();
+        if (await history.isVisible()) await history.tap();
+        else await goodiesOrders.tap();
+        await label('Your orders').waitFor();
+        for (const order of orders.filter(row => row.status !== 'completed')) await page.getByText(order.code, { exact: false }).first().waitFor();
+        await label('Past').click();
+        for (const order of orders.filter(row => row.status === 'completed')) await page.getByText(order.code, { exact: false }).first().waitFor();
+      } else if (role === 'merchant') {
+        await button('Orders').tap();
+        await label('Open 15-minute response queue').waitFor();
+        await label('All').click();
+        for (const order of orders) await page.getByText(order.code, { exact: false }).first().waitFor();
+      } else {
+        await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
+        await label('Goodies').tap();
+        await label('Ecosystem / Goodies').waitFor();
+        await button('Overview').tap();
+        await label('Goodies Admin').waitFor();
+        await label('Orders').tap();
+        for (const order of orders) {
+          const code = label(order.code);
+          await code.waitFor();
+          const card = code.locator('..').locator('..');
+          assert.ok((await card.innerText()).includes(order.status));
+          assert.ok((await card.innerText()).includes('$' + order.total.toFixed(2)));
+        }
+      }
+      const ids = new Set(reads.flatMap(entry => entry.ids));
+      for (const { orderId } of orders) assert.ok(ids.has(orderId), role + ' missed exact order ' + orderId);
+      assert.ok(reads.some(entry => entry.path === '/auth/v1/token' && entry.status === 200));
+      assert.deepEqual(errors, []);
+      await page.screenshot({ path: path.join(output, role + '-orders.png'), animations: 'disabled' });
+      return { role, orderIds: orders.map(order => order.orderId), denied };
+    } catch (error) {
+      // Keep bodies, credentials and tokens out of the reusable evidence output.
+      const assertion = error.message.split('Call log:').at(-1).split(' at ')[0].trim().slice(0, 500);
+      console.error(JSON.stringify({
+        role, assertion, lastReads: reads.slice(-20).map(({ method, path, status }) => [method, path, status]), denied, errors,
+      }));
+      throw error;
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+module.exports = async function mount({ actors, base, anonKey, pg, scenario, report }) {
+  assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal(report.productionContacted, false);
+  const output = path.resolve(process.env.WANTISS_EVENING_GOODIES_OUTPUT);
+  fs.mkdirSync(output, { recursive: true });
+  const catalogue = require(path.join(resolved, 'tests/qa/fixtures/goodies-fulfillment.json'));
+  const received = report.fulfillmentFixtures;
+  assert.equal(received.length, catalogue.cases.length);
+  const fixtureById = new Map(catalogue.cases.map(entry => [entry.id, entry]));
+  const orders = received.map(entry => {
+    assert.match(entry.orderId, uuid);
+    assert.match(entry.productId, uuid);
+    const rows = JSON.parse(pg(`select json_agg(q) from (select order_code, items, status, total from goodies_orders where id='${entry.orderId}') q`));
+    assert.equal(rows.length, 1);
+    const [row] = rows;
+    assert.equal(row.status, entry.status);
+    assert.equal(Number(row.total), entry.total);
+    assert.match(row.order_code, /\S/);
+    assert.equal(row.items.length, 1);
+    assert.equal(row.items[0].id, entry.productId);
+    assert.equal(fixtureById.get(entry.fixtureId).variant, entry.variant);
+    return { ...entry, code: row.order_code };
+  });
+  fs.writeFileSync(path.join(output, 'canonical-readback.json'), JSON.stringify(orders, null, 2) + '\n');
+
+  const modes = fs.readFileSync(path.join(resolved, 'supabase/migrations/20261010104513_separate_account_modes.sql'), 'utf8');
+  assert.ok(modes.includes('-- Preserve legacy Buyer access') && modes.includes('-- Read-only mode check'));
+  pg(modes.split('-- Preserve legacy Buyer access')[0] + '\n' + modes.slice(modes.indexOf('-- Read-only mode check')));
+  pg("insert into public.account_modes(user_id,mode) select id,'buyer' from auth.users on conflict do nothing; insert into public.account_modes(user_id,mode) select user_id,'business' from public.business_members where role='owner' on conflict do nothing;");
+  for (const migration of ['145954_wantiss_feature_entry_registry_v1','162053_wantiss_feature_entry_registry_v2','164939_wantiss_feature_entry_registry_v3']) {
+    pg(fs.readFileSync(path.join(resolved, 'supabase/migrations/20261205' + migration + '.sql'), 'utf8'));
+  }
+  require(path.join(resolved, 'scripts/admin-local-staff-browser.cjs')).installStaffReads(pg);
+  if (process.env.WANTISS_EVENING_CONSUMER_EXPORT) {
+    const read = name => fs.readFileSync(path.join(resolved, 'supabase/migrations', name), 'utf8');
+    const compatibility = read('202610100001_business_space_compatibility.sql');
+    const features = compatibility.match(/create table if not exists public\.business_features \([\s\S]+?\n\);/)?.[0];
+    const onboarding = read('20261217203133_wantiss_general_goodies_catalogue_onboarding.sql')
+      .match(/alter table public\.businesses\s+add column catalogue_onboarding boolean not null default false;/)?.[0];
+    assert.ok(features && onboarding, 'Reconcile the archived Business Space definitions');
+    pg(`
+      ${onboarding.replace('add column ', 'add column if not exists ')}
+      ${features}
+      alter table public.business_members drop constraint if exists qa_evening_members_business;
+      alter table public.business_members add constraint qa_evening_members_business
+        foreign key (business_id) references public.businesses(id);
+      update public.businesses b set goodies_store_id=s.store_id, is_live=s.is_live
+        from public.goodies_store_schedules s where b.id=s.business_id;
+      insert into public.business_features (business_id,feature,status)
+        select business_id,'goodies','active' from public.goodies_store_schedules
+        on conflict (business_id,feature) do nothing;
+      alter table public.business_members enable row level security;
+      alter table public.businesses enable row level security;
+      alter table public.business_features enable row level security;
+      alter table public.notifications enable row level security;
+      alter table public.conversations enable row level security;
+      grant select on public.business_members, public.businesses, public.business_features, public.notifications to authenticated;
+      grant select (business_id,unread_business,feature) on public.conversations to authenticated;
+      create policy qa_evening_member on public.business_members for select to authenticated using (user_id=auth.uid());
+      create policy qa_evening_workspace on public.businesses for select to authenticated
+        using (exists (select 1 from public.business_members m where m.business_id=businesses.id and m.user_id=auth.uid()));
+      create policy qa_evening_feature on public.business_features for select to authenticated
+        using (exists (select 1 from public.business_members m where m.business_id=business_features.business_id and m.user_id=auth.uid()));
+      create policy qa_evening_owned_notification on public.notifications for select to authenticated using (user_id=auth.uid());
+      create policy qa_evening_workspace_conversation on public.conversations for select to authenticated
+        using (exists (select 1 from public.business_members m where m.business_id=conversations.business_id and m.user_id=auth.uid()));
+    `);
+  }
+  pg("notify pgrst,'reload schema'");
+  const exportsByRole = [
+    ['staff', process.env.WANTISS_EVENING_ADMIN_EXPORT, actors.superAdmin],
+    ['buyer', process.env.WANTISS_EVENING_CONSUMER_EXPORT, actors.customer],
+    ['merchant', process.env.WANTISS_EVENING_CONSUMER_EXPORT, actors.vendor],
+  ].filter(([, directory]) => directory);
+  assert.ok(exportsByRole.length, 'Pass at least one of the mounted web exports');
+  const sites = new Map();
+  let browser;
+  try {
+    for (const [, directory] of exportsByRole) {
+      if (!sites.has(directory)) sites.set(directory, await listen(directory));
+    }
+    browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium',
+      proxy: { server: sites.values().next().value.origin }, args: ['--no-sandbox', '--disable-background-networking'],
+    });
+    report.canonicalMounted = [];
+    // Run independently so a failed app path cannot conceal another role's result.
+    for (const [role, directory, actor] of exportsByRole) {
+      try {
+        await scenario('Mounted Goodies ' + role + ' reconciles nine exact canonical orders', async () => {
+          const receipt = await mountRole({ browser, site: sites.get(directory), backend: base, anonKey, actor, role, orders, output });
+          report.canonicalMounted.push({ status: 'passed', ...receipt });
+        });
+      } catch (error) {
+        report.canonicalMounted.push({ status: 'failed', role, reason: error.message.split('\n')[0] });
+      }
+      fs.writeFileSync(path.join(output, 'mounted-results.json'), JSON.stringify(report.canonicalMounted, null, 2) + '\n');
+    }
+    assert.ok(report.canonicalMounted.every(item => item.status === 'passed'), 'One or more mounted role checks failed');
+  } finally {
+    await browser?.close();
+    for (const { server } of sites.values()) {
+      server.closeAllConnections();
+      await new Promise(resolve => server.close(resolve));
+    }
+  }
+};
+
+module.exports.courier = async function verifyCourier({ courier, otherCourier, orderId, fixtureId, pg, report }) {
+  assert.match(orderId, uuid);
+  const backend = courier.sdk.supabaseUrl;
+  const anonKey = courier.sdk.supabaseKey;
+  assert.match(backend, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal(report.productionContacted, false);
+  const output = path.resolve(process.env.WANTISS_EVENING_GOODIES_OUTPUT);
+  fs.mkdirSync(output, { recursive: true });
+  const code = pg("select order_code from goodies_orders where id='" + orderId + "'");
+  const first = !report.canonicalCourier;
+  const orders = [{ code, orderId, fixtureId, first }];
+  report.canonicalCourier ??= [];
+  const site = await listen(process.env.WANTISS_EVENING_CONSUMER_EXPORT);
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium',
+      proxy: { server: site.origin }, args: ['--no-sandbox', '--disable-background-networking'],
+    });
+    if (first) {
+      report.canonicalCourier.push(await mountRole({ browser, site, backend, anonKey, actor: otherCourier,
+        role: 'other-courier', orders, output, pg }));
+    }
+    report.canonicalCourier.push(await mountRole({ browser, site, backend, anonKey, actor: courier,
+      role: 'courier', orders, output, pg }));
+    fs.writeFileSync(path.join(output, 'courier-results.json'), JSON.stringify(report.canonicalCourier, null, 2) + '\n');
+  } finally {
+    await browser?.close();
+    site.server.closeAllConnections();
+    await new Promise(resolve => site.server.close(resolve));
+  }
+};

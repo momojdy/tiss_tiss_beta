@@ -1,0 +1,9 @@
+Checked Consumer 2fda364655e7eeb8cbe06faba36cba0e6beadb0f.
+Checked Tiss Admin 52ef0ecd16cb8113d57ad92cd8522d95ca8c570e.
+Refreshed Consumer 19f9f55 contains handover-only changes after the tested revision.
+Tracked Consumer source has no wantiss_lock_workspace_manager, preview_inbox_limit,
+wantiss_hidden_voice_read or createGlowzAccountStorage candidate marker.
+Consumer patches 0046, 0051, 0054, 0066 and 0067 forward-apply and do not reverse-apply.
+Admin patch 0050 reverse-applies. Integration commit a1281fb373c0f5c06f3f24e63dac4a3000635554 is ancestral.
+Admin workflow 51539877115 succeeded and includes a Goodies permissions, CMS and settlement test step.
+No mounted nine-order replay step appears in that workflow job.

@@ -1,0 +1,113 @@
+[
+  {
+    "status": "passed",
+    "role": "staff",
+    "orderIds": [
+      "b793d462-637d-4e6d-8b14-515f98ac391b",
+      "0abb857a-dc2f-4277-9193-f5d50f296cc2",
+      "f1b9cbed-b7d1-414e-855e-10d05a784d18",
+      "6ce709fa-5af0-40e9-adb3-b0fee84569e6",
+      "1f3c40cf-aabe-4866-a060-1cf9cc859845",
+      "94dab075-7931-4175-be21-ce474faa6ea2",
+      "8325786b-0ba0-45e9-9001-0b31ab9e07e1",
+      "90834296-fdf9-4440-8a9e-4374e30eed1c",
+      "779c8a75-db31-4825-b0a1-23c273ef3e58"
+    ],
+    "denied": [
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/wantiss_admin_audit_read"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/help_pay_admin_refund_queue"
+      }
+    ]
+  },
+  {
+    "status": "passed",
+    "role": "buyer",
+    "orderIds": [
+      "b793d462-637d-4e6d-8b14-515f98ac391b",
+      "0abb857a-dc2f-4277-9193-f5d50f296cc2",
+      "f1b9cbed-b7d1-414e-855e-10d05a784d18",
+      "6ce709fa-5af0-40e9-adb3-b0fee84569e6",
+      "1f3c40cf-aabe-4866-a060-1cf9cc859845",
+      "94dab075-7931-4175-be21-ce474faa6ea2",
+      "8325786b-0ba0-45e9-9001-0b31ab9e07e1",
+      "90834296-fdf9-4440-8a9e-4374e30eed1c",
+      "779c8a75-db31-4825-b0a1-23c273ef3e58"
+    ],
+    "denied": [
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/wantiss_message_heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      }
+    ]
+  },
+  {
+    "status": "passed",
+    "role": "merchant",
+    "orderIds": [
+      "b793d462-637d-4e6d-8b14-515f98ac391b",
+      "0abb857a-dc2f-4277-9193-f5d50f296cc2",
+      "f1b9cbed-b7d1-414e-855e-10d05a784d18",
+      "6ce709fa-5af0-40e9-adb3-b0fee84569e6",
+      "1f3c40cf-aabe-4866-a060-1cf9cc859845",
+      "94dab075-7931-4175-be21-ce474faa6ea2",
+      "8325786b-0ba0-45e9-9001-0b31ab9e07e1",
+      "90834296-fdf9-4440-8a9e-4374e30eed1c",
+      "779c8a75-db31-4825-b0a1-23c273ef3e58"
+    ],
+    "denied": [
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/wantiss_message_heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/wantiss_general_shop_heartbeat"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/goodies_vendor_dashboard_range"
+      },
+      {
+        "method": "POST",
+        "path": "/functions/v1/wantiss-public-content"
+      }
+    ]
+  }
+]

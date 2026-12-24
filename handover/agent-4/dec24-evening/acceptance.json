@@ -1,0 +1,548 @@
+{
+  "targets": {
+    "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+    "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+  },
+  "states": [
+    {
+      "id": "canonical-goodies-readback",
+      "screenId": "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55",
+      "label": "The order ID, status and amount render for the same canonical records"
+    },
+    {
+      "id": "goodies-courier-delivered",
+      "screenId": "WTX-APP-MODE-K-4e8d2174ccf1",
+      "label": "Courier sees the assigned offer, accepts, picks up and delivers"
+    },
+    {
+      "id": "stayz-stale-scope",
+      "screenId": "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+      "label": "Late response discarded across a workspace change"
+    },
+    {
+      "id": "stayz-partial-day-occupied",
+      "screenId": "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+      "label": "Day-use hours without an unavailable overnight date"
+    },
+    {
+      "id": "stayz-booking-page-two",
+      "screenId": "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+      "label": "Verbatim timestamp and ID continue from the 50th row"
+    },
+    {
+      "id": "stayz-rejected-or-archived",
+      "screenId": "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+      "label": "Rejected and archived filters use current workspace results"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "goodies-pickup",
+      "variant": "pickup",
+      "recordIds": [
+        "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+        "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+        "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+      ]
+    },
+    {
+      "id": "goodies-platform-courier",
+      "variant": "platform-courier",
+      "recordIds": [
+        "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+        "fec0f131-febd-5c1a-b24d-c194b878f0ff",
+        "a9739ffc-1d88-5cb4-b28f-5744ba628103"
+      ]
+    },
+    {
+      "id": "goodies-own-driver",
+      "variant": "own-driver",
+      "recordIds": [
+        "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+        "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+        "7258b49f-071f-5ee3-a482-7fd33b1e6846"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Canonical pickup API price and role readback",
+      "evidence": "evidence/goodies-local-api.log",
+      "evidenceSha256": "c13beee5bb55305dbc3db336d98631f443141be5fef007972c561ae9b8b66074",
+      "layer": "isolated-auth-postgrest-postgresql",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Mounted pickup same-order readback after fulfillment across Buyer, Business Space and Admin",
+      "evidence": "evidence/goodies-courier-paired.log",
+      "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
+      "layer": "mounted-web-local-services",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-e5a740b0bdd2",
+        "WTX-BUSINESS-SPACE-V-9b869072f8f6-3",
+        "WTX-GOODIES-A-92bab2496eb6"
+      ],
+      "stateIds": [
+        "canonical-goodies-readback"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Canonical platform-courier API price and role readback",
+      "evidence": "evidence/goodies-local-api.log",
+      "evidenceSha256": "c13beee5bb55305dbc3db336d98631f443141be5fef007972c561ae9b8b66074",
+      "layer": "isolated-auth-postgrest-postgresql",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "2ece1a46-89a2-55d4-8ed9-8addf053d122"
+        },
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "fec0f131-febd-5c1a-b24d-c194b878f0ff"
+        },
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "a9739ffc-1d88-5cb4-b28f-5744ba628103"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Mounted platform-courier same-order readback after fulfillment across Buyer, Business Space and Admin",
+      "evidence": "evidence/goodies-courier-paired.log",
+      "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
+      "layer": "mounted-web-local-services",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-e5a740b0bdd2",
+        "WTX-BUSINESS-SPACE-V-9b869072f8f6-3",
+        "WTX-GOODIES-A-92bab2496eb6"
+      ],
+      "stateIds": [
+        "canonical-goodies-readback"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "2ece1a46-89a2-55d4-8ed9-8addf053d122"
+        },
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "fec0f131-febd-5c1a-b24d-c194b878f0ff"
+        },
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "a9739ffc-1d88-5cb4-b28f-5744ba628103"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Canonical own-driver API price and role readback",
+      "evidence": "evidence/goodies-local-api.log",
+      "evidenceSha256": "c13beee5bb55305dbc3db336d98631f443141be5fef007972c561ae9b8b66074",
+      "layer": "isolated-auth-postgrest-postgresql",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "484f56e0-4106-5d54-bcde-b1cc0f07f838"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "7258b49f-071f-5ee3-a482-7fd33b1e6846"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Mounted own-driver same-order readback after fulfillment across Buyer, Business Space and Admin",
+      "evidence": "evidence/goodies-courier-paired.log",
+      "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
+      "layer": "mounted-web-local-services",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-e5a740b0bdd2",
+        "WTX-BUSINESS-SPACE-V-9b869072f8f6-3",
+        "WTX-GOODIES-A-92bab2496eb6"
+      ],
+      "stateIds": [
+        "canonical-goodies-readback"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "484f56e0-4106-5d54-bcde-b1cc0f07f838"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "7258b49f-071f-5ee3-a482-7fd33b1e6846"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Three mounted platform courier transitions and one unrelated courier denial",
+      "evidence": "evidence/goodies-courier-paired.json",
+      "evidenceSha256": "aa6b05fa8dd736b7cb989e9ad8ba4685df398eb73a57491ec7600fe504db38dc",
+      "layer": "mounted-web-local-services",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
+      },
+      "screenIds": [
+        "WTX-APP-MODE-K-4e8d2174ccf1"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "goodies-courier-delivered"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "2ece1a46-89a2-55d4-8ed9-8addf053d122"
+        },
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "fec0f131-febd-5c1a-b24d-c194b878f0ff"
+        },
+        {
+          "fixtureId": "goodies-platform-courier",
+          "recordId": "a9739ffc-1d88-5cb4-b28f-5744ba628103"
+        }
+      ],
+      "testedPillars": [
+        "courier",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Stayz rejected and archived filters",
+      "evidence": "evidence/stayz-filters-source.log",
+      "evidenceSha256": "83f5128136467f6eadccb439ce9c4a37279f042902d720135846f7563176bc95",
+      "layer": "source-candidate",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001"
+      ],
+      "interactionIds": [
+        "WTX-BUSINESS-SPACE-V-9b869072f8f6-2"
+      ],
+      "stateIds": [
+        "stayz-rejected-or-archived"
+      ],
+      "records": [],
+      "testedPillars": [],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-5/patches/0054-consumer-stayz-property-state-filters.patch",
+          "evidenceSha256": "ffb6e28a981a73be413f4125a49f082764ce9b779dd524baeb496352ba247212"
+        }
+      ]
+    },
+    {
+      "scenario": "Stayz mounted availability and busy hours with scope changes",
+      "evidence": "evidence/stayz-availability-mounted.log",
+      "evidenceSha256": "75793294c1769babf35d25483646638e288b3a3a21909cab2ef4248806cd820f",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "stayz-partial-day-occupied",
+        "stayz-stale-scope"
+      ],
+      "records": [],
+      "testedPillars": [
+        "business-space"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-5/patches/0054-consumer-stayz-property-state-filters.patch",
+          "evidenceSha256": "ffb6e28a981a73be413f4125a49f082764ce9b779dd524baeb496352ba247212"
+        },
+        {
+          "evidence": "../../agent-5/patches/0066-consumer-stayz-property-availability.patch",
+          "evidenceSha256": "dd9a199f01ed0c6ceab73d2208d15dbb5cbcb32d487bc8dd79b7c990dc614807"
+        },
+        {
+          "evidence": "../../agent-5/patches/0067-consumer-stayz-merchant-booking-reads.patch",
+          "evidenceSha256": "3fa59e7a4e1e5545dc9c117ddafe8a0e9b0a2be414550a2bf9ec53950a715d4b"
+        }
+      ]
+    },
+    {
+      "scenario": "Stayz exact booking detail, malformed recovery and 52 rows over two pages",
+      "evidence": "evidence/stayz-bookings-mounted.log",
+      "evidenceSha256": "9e98a0bc92933c89e20236e47fcd2b0191f6f91c3cccca77d3f11b91a76e5d22",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "stayz-booking-page-two",
+        "stayz-stale-scope"
+      ],
+      "records": [],
+      "testedPillars": [
+        "business-space"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-5/patches/0054-consumer-stayz-property-state-filters.patch",
+          "evidenceSha256": "ffb6e28a981a73be413f4125a49f082764ce9b779dd524baeb496352ba247212"
+        },
+        {
+          "evidence": "../../agent-5/patches/0066-consumer-stayz-property-availability.patch",
+          "evidenceSha256": "dd9a199f01ed0c6ceab73d2208d15dbb5cbcb32d487bc8dd79b7c990dc614807"
+        },
+        {
+          "evidence": "../../agent-5/patches/0067-consumer-stayz-merchant-booking-reads.patch",
+          "evidenceSha256": "3fa59e7a4e1e5545dc9c117ddafe8a0e9b0a2be414550a2bf9ec53950a715d4b"
+        }
+      ]
+    },
+    {
+      "scenario": "Integrated Admin Sticker recovery",
+      "evidence": "evidence/admin-sticker-main.log",
+      "evidenceSha256": "4ae584574f4e919dfa42820afa4018ac5481c73a2dae3dedf9c784d80093b863",
+      "layer": "source-and-component",
+      "status": "passed",
+      "revisions": {
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-CONTENT-SECTIONS-A-726379eb23df"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [],
+      "testedPillars": [
+        "admin"
+      ]
+    },
+    {
+      "scenario": "Consumer Sticker paired mounted replay awaits 0051",
+      "evidence": "evidence/patch-state.log",
+      "evidenceSha256": "fb3c9f1e1149e235f4cb6489983f2d730e35c473b4c4a8ca6037cc0ae3d3c9a8",
+      "layer": "mounted-web-local-services",
+      "status": "blocked",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-CONTENT-SECTIONS-A-726379eb23df",
+        "WTX-GENERAL-C-f75d7419cacd"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Installed flows awaiting approved compatible devices",
+      "evidence": "evidence/native-target.log",
+      "evidenceSha256": "c0dcb02ed206d493880f7a2b21f9b24a3b5c0d18a747be70946559a1d5af2b52",
+      "layer": "installed-native",
+      "status": "blocked",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-GENERAL-C-f75d7419cacd"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Pending integration of merchant, preview, voice and Glowz candidates",
+      "evidence": "evidence/integration-gates.log",
+      "evidenceSha256": "87973eeaf668f950f5071d580944f67e4ea983b33e34aae1ca094a10cdd6a578",
+      "layer": "tracked-integration",
+      "status": "blocked",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GENERAL-C-f75d7419cacd",
+        "WTX-GLOWZ-C-450900922d0d"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Remaining checkout, Help-pay and settlement controls",
+      "evidence": "evidence/goodies-courier-paired.log",
+      "evidenceSha256": "4f0ca633c0713ebe4eab021d8824b689a2518ea88220967357a1992062e58a1c",
+      "layer": "mounted-web-mutations",
+      "status": "skipped",
+      "revisions": {
+        "consumer": "2fda364655e7eeb8cbe06faba36cba0e6beadb0f",
+        "admin": "52ef0ecd16cb8113d57ad92cd8522d95ca8c570e"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-PANELS-V-177558b77c23",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "records": [],
+      "testedPillars": []
+    }
+  ]
+}
