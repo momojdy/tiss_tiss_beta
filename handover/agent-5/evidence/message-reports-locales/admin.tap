@@ -1,0 +1,36 @@
+TAP version 13
+ok 1 - mobile browser keyboard bounds constrain forms, not normal admin layout
+ok 2 - admin frame and drawers consume the same visible viewport and keep form taps
+ok 3 - independent date-range dialogs scroll their inputs and editor assets preserve first taps
+ok 4 - authentication and separate web modal share the focused-field visual viewport
+ok 5 - the isolated preview completes local hydration without calling a customer account or backend
+ok 6 - the first-order campaign is selectable only in the isolated Edit preview without changing customer eligibility
+ok 7 - every registered source field is manually editable in all five locales and survives save serialization
+ok 8 - opening an existing draft preserves all edited content, translations and protected configuration
+ok 9 - every discovered route has a page entry and every referenced label exists in the starter
+ok 10 - FAQ, support topics and policy edits preserve all locales through serialization
+ok 11 - required dynamic placeholders cannot disappear on save and edits never promote human review
+ok 12 - real structured editor controls save edits and honor read-only access
+ok 13 - editing legacy string content preserves its English wording
+ok 14 - the existing starter draft remains valid without requiring unrelated text changes
+ok 15 - CMS wording never replaces internal payment configuration keys
+ok 16 - asset listing reaches beyond the legacy 500-row cap and never reports partial results as complete
+ok 17 - publishing is independent of editorial review and preserves production fallback and review status
+ok 18 - all registered fields complete a local edit-save-review-serialization-consumer lookup round trip
+ok 19 - store preview preserves the actual consumer hero geometry and asset behavior
+ok 20 - every customer route is available in the preview selector, including secure card and group pages
+ok 21 - preview backend blocks writes, checkout, publication and provider calls without any network client
+ok 22 - preview retains customer group/card visual attributes and records source provenance
+ok 23 - explicit field identities resolve duplicate and dynamic wording while explicit multiple identities open a chooser
+ok 24 - unfinished Creole remains unavailable after publication while reviewed English and legacy fallback remain intact
+ok 25 - every mirrored preview dependency is declared for a clean admin install
+ok 26 - Shared Bill preview fixtures can read their own sample status but every funding/refund RPC remains blocked
+ok 27 - quick-menu preview uses an isolated unread hook and retry without live inbox access
+ok 28 - Message reports scope paging, retries and receipts to the current staff mount
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

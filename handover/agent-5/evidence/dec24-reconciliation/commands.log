@@ -5,7 +5,7 @@ PASS combined patch application, reverse absence of originals, and git diff --ch
 PASS Consumer locked npm ci, TypeScript and configured lint
 PASS Admin TypeScript
 PASS focused Consumer 72/72
-PASS focused Admin 26 passed, 2 existing TODO, zero failures
+PASS focused Admin 26 passed, 2 paired-source skips, zero failures
 PASS 43 handover checks
 PASS tracked support and message permissions in socket-only PostgreSQL
 EXPECTED baseline fails on the Stayz filter and staff paging assertions
