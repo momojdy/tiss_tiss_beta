@@ -1,0 +1,11 @@
+PASS historical 642 aggregate including empty entries
+PASS public.wantiss_unread_message_counts uuid 20261221152603
+PASS public.wantiss_unread_message_counts  20261221152603
+PASS public.wantiss_secure_messages uuid 20261221152603
+PASS private.wantiss_send_inbox_cursor_refresh  20261221135250
+PASS public.preview_inbox_phone text, text 20261220072600
+PASS public.claim_preview_inbox uuid 20261220072600
+PASS public.wantiss_send_voice_message uuid, uuid, text, integer, uuid 20261221163813
+PASS public.wantiss_forward_message uuid, uuid, uuid[], uuid 20261221160111
+PASS public.wantiss_report_chat_message uuid, uuid 20261221153640
+PASS reviewed source bodies, permissions, one cursor trigger and generated four feature upgrades

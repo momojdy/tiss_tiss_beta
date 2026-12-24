@@ -1,0 +1,383 @@
+{
+  "counts": {
+    "ledger": 655,
+    "empty": 28,
+    "tables": 276,
+    "rls_off": 0,
+    "routines": 1034,
+    "triggers": 1,
+    "vertical_names": 0
+  },
+  "gate": [
+    {
+      "routine": "private.goodies_merchant_can_operate",
+      "args": "uuid",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "22564ee18f96b540d9a0c6bc4a16f871a7963f9dfbaaae50353b676015c33e38",
+      "anon": true,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "private.wantiss_hide_messages",
+      "args": "uuid, uuid[]",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "66dbb38a3721b74667806d81353aa9b506db99e993e382674a876829b2f8820c",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "private.wantiss_rate_shop_conversation",
+      "args": "uuid, integer",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "1a7789535d3ecb5903998804d3fce17ac51687126648c4bc4bd011885efe17b4",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "private.wantiss_recall_message",
+      "args": "uuid, uuid",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "a684e60070ec3f579fe05de1f94b7ea74b4cd4ebe96ca0e110c49ca9dc60d9f7",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "private.wantiss_send_inbox_cursor_refresh",
+      "args": "",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "2420638bd67f8d723ce7cbf5daf3582ca2a61615365271f5b1a7a8d6e34a867c",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "routine": "private.wantiss_validate_message_quote",
+      "args": "",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "ef49a6556efe912ede0c03ac7acceaac7953799496e3aa8d290a684847ec3c0d",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "routine": "public.claim_preview_inbox",
+      "args": "uuid",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "4e3ee412a2c8dca57c4a6fe3761429ad1abde7eaab28814b390d1dfb60f19439",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "routine": "public.goodies_products_enforce_update_moderation",
+      "args": "",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "925e925ddc339adce026690e0bc9c402613ae7a34c0f5db3c83fae938c8fbc60",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "routine": "public.goodies_vendor_save_product",
+      "args": "uuid, uuid, text, text, numeric, text, integer, text, text, jsonb",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "9b5173fb152b7bb27b0dea4332021138e2d690fcaad59346f37b8f2e85a26429",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "public.goodies_vendor_set_product_availability",
+      "args": "uuid, uuid, boolean",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "c0945cc08b4e2fb3a470dc4b6fdf0dd6add94bf847caa094448df81773439494",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "public.preview_inbox_phone",
+      "args": "text, text",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "70fbe097eb871fa755a64ed3e3b2f46f5a869e5062bf2b8bebe0b31013a6c715",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.stayz_book_quote",
+      "args": "uuid, text",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "3336926a6e5db2a17ef8442708224ab2ad654ef16df49cd2f05c43bff8b2312d",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "public.wantiss_forward_message",
+      "args": "uuid, uuid, uuid[], uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "482b569c4577d25b78011bb8e40cbb529941ac049a12426a1acb975c5978918e",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_general_publish",
+      "args": "uuid, uuid, bigint",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "0a060d125e9dfd2bf73debd5178f4ad1451042e43984fee79edbb1e36254dd68",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_general_save_draft",
+      "args": "uuid, uuid, bigint, text, text, text, bigint, bigint, integer, jsonb, text, uuid, integer, boolean",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "b85bff6655ff86aa1e20c8d1e4cf81366a47226884817a903877eb5cca119496",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_has_permission",
+      "args": "text, text",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "50081f58a15a70836f4e7908683d9ed1a3efa81863daf3305dfbb08449ca5551",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "public.wantiss_hide_messages",
+      "args": "uuid, uuid[]",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "042ea5a32b0386c3963020d209167fae754e9127952b35304988b982562af428",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_rate_shop_conversation",
+      "args": "uuid, integer",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "c08be48876abfb0687ad077817a0c05b844ff4aa3f8a972842d405e9aab6d4c1",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_recall_message",
+      "args": "uuid, uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "bc4ae59c5fbed191fa8abcb0f2883861eaf4d845419823918100c512c1d5b337",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_report_chat_message",
+      "args": "uuid, uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "3cde84fb2cc66315752b82867480e07a2f3a2a445d9ea24c5ef758bbee637e3d",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_secure_messages",
+      "args": "uuid",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "00e474c722469e5b006023df701890438804608b61031f552584fcc6a510de29",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "public.wantiss_send_voice_message",
+      "args": "uuid, uuid, text, integer, uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "317a1d0ba72438fc51adf300457d44cdb5bdf74c803a61fe86296522743e8128",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "routine": "public.wantiss_unread_message_counts",
+      "args": "",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "6f1a0256aafcbbe117257fb9fb87397709fa8b75ad36d8ed2bbe219d94de764f",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "public.wantiss_unread_message_counts",
+      "args": "uuid",
+      "owner": "postgres",
+      "prosecdef": true,
+      "body": "3b881790fcce386c23b1fbdc93c60e287af516c8339c1dfa6a2cf9be6863cff7",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "routine": "wantiss_import_private.account_allowed",
+      "args": "uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "96a4f77ce33c5220a8c519dc13e92f5bf4ba516a69c9924900915233913dfb1f",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "routine": "wantiss_import_private.catalogue_pilot_can_publish_directly",
+      "args": "uuid, uuid, uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "4dbaaaf01c8fb5e292fef5306bd5fbcad82a7172bd0a871800b44f7d71c7d4c2",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "routine": "wantiss_import_private.catalogue_publication_allowed",
+      "args": "uuid, uuid, uuid, uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "5321d86e261bdb39c9fedd6968f9e8dc53fab998871295d9783b3504d3092e96",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "routine": "wantiss_import_private.general_member",
+      "args": "uuid, uuid",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "2eccbf9488dded1a0724b8651f38e1dda251a527079737f24fd2570081272a70",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "routine": "wantiss_import_private.member_allowed",
+      "args": "uuid, uuid, boolean",
+      "owner": "postgres",
+      "prosecdef": false,
+      "body": "ab3a1fb3d52883f668030d451e394e04bff75b1baac74261ddc561cf331dccf2",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    }
+  ],
+  "delta": [
+    {
+      "version": "20261221110744",
+      "name": "wantiss_general_publication_read_contracts",
+      "statement_count": 1,
+      "sql_md5": "b7a67439d994f8d91f016a699e474c4b"
+    },
+    {
+      "version": "20261221135225",
+      "name": "wp05_inbox_unread_owner",
+      "statement_count": 1,
+      "sql_md5": "56df063923cf86af6e14734a93ef2654"
+    },
+    {
+      "version": "20261221135250",
+      "name": "wp05_private_inbox_cursor_refresh",
+      "statement_count": 1,
+      "sql_md5": "9f9e2cfae72d9bcffa04c863864f7de6"
+    },
+    {
+      "version": "20261221140603",
+      "name": "wantiss_general_visual_hourly_quota_50",
+      "statement_count": 1,
+      "sql_md5": "76e4f0deda319006c780ca9e9f66b6b5"
+    },
+    {
+      "version": "20261221141814",
+      "name": "wantiss_read_chat_notice_reconciliation",
+      "statement_count": 1,
+      "sql_md5": "1c48be5eda846d08161537de6bff1503"
+    },
+    {
+      "version": "20261221145729",
+      "name": "wantiss_personalized_discovery_and_seller_matches",
+      "statement_count": 1,
+      "sql_md5": "5055f4dd35b542430993eeff9ede963f"
+    },
+    {
+      "version": "20261221145936",
+      "name": "wantiss_browse_snapshot_top_level_cte",
+      "statement_count": 1,
+      "sql_md5": "45499f781a4da717d4c908f8afdfbedc"
+    },
+    {
+      "version": "20261221151725",
+      "name": "wantiss_message_quotes_recall_service_satisfaction",
+      "statement_count": 1,
+      "sql_md5": "3a7c2a488912d78f8639d2e2eb57ebb5"
+    },
+    {
+      "version": "20261221152603",
+      "name": "wantiss_private_message_deletion_and_forwarding",
+      "statement_count": 1,
+      "sql_md5": "3d4e79fd97fff5fceee8bcc9a6cb8d68"
+    },
+    {
+      "version": "20261221153640",
+      "name": "wantiss_chat_received_forward_and_reporting",
+      "statement_count": 1,
+      "sql_md5": "82ca682037255a617d6246b175b4f0c2"
+    },
+    {
+      "version": "20261221160111",
+      "name": "wantiss_forward_message_role_scope",
+      "statement_count": 1,
+      "sql_md5": "2820bb14877e4ecd0f214a09081c4a41"
+    },
+    {
+      "version": "20261221163813",
+      "name": "wantiss_voice_notes",
+      "statement_count": 1,
+      "sql_md5": "51e6404f46a200f11ee79f03830845b2"
+    },
+    {
+      "version": "20261221164039",
+      "name": "wantiss_voice_note_visibility",
+      "statement_count": 1,
+      "sql_md5": "e6d55ae41b1248d9cdbb8aff7027777b"
+    }
+  ]
+}

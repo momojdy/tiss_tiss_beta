@@ -1,0 +1,33 @@
+{
+  "reference_count": 642,
+  "observed_count": 655,
+  "unchanged_reference_count": 642,
+  "changed_reference_versions": [],
+  "unchanged_empty_versions": 28,
+  "consumer_migrations": 492,
+  "admin_migrations": 73,
+  "identical_shared_paths": 56,
+  "new_versions_by_fingerprint_result": {
+    "same_version_fingerprint_match": [
+      "20261221135225",
+      "20261221135250",
+      "20261221140603",
+      "20261221141814",
+      "20261221145936",
+      "20261221151725",
+      "20261221153640",
+      "20261221160111",
+      "20261221163813",
+      "20261221164039"
+    ],
+    "same_version_other_fingerprint": [
+      "20261221145729",
+      "20261221152603"
+    ],
+    "alternate_version_fingerprint_match": [],
+    "no_tracked_fingerprint_match": [
+      "20261221110744"
+    ]
+  },
+  "reviewed_normalized_variants": {}
+}

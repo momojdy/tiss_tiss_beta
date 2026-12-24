@@ -1,0 +1,195 @@
+{
+  "prefix": [
+    {
+      "n": 642,
+      "digest": "5e2554f38df0b3868fa1db68395438afe187f3a9a6d855c7a39fb56014655308"
+    }
+  ],
+  "deps": [
+    {
+      "nspname": "private",
+      "relname": "preview_inbox_gateway",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "private",
+      "relname": "preview_inbox_job",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "private",
+      "relname": "preview_inbox_pending",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "private",
+      "relname": "preview_inbox_phone",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "business_features",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "nspname": "public",
+      "relname": "business_members",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "conversations",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "nspname": "public",
+      "relname": "goodies_products",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "message_hidden_for_user",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "message_participant_state",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "nspname": "public",
+      "relname": "messages",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": true
+    },
+    {
+      "nspname": "public",
+      "relname": "settings_support_requests",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": true
+    },
+    {
+      "nspname": "public",
+      "relname": "stayz_checkout_quotes",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "stayz_listings",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "stayz_reservations",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "wallet_transactions",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": false
+    },
+    {
+      "nspname": "public",
+      "relname": "wallets",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": true,
+      "writable": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "relname": "general_catalogue",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "relname": "general_catalogue_pilot_grants",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "relname": "general_drafts",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "relname": "settings",
+      "owner": "postgres",
+      "relrowsecurity": true,
+      "readable": false,
+      "writable": false
+    }
+  ],
+  "variant": [
+    {
+      "version": "20261221145729",
+      "compact": "a90022f71f13ae63bc459a5ed55fa3e9"
+    },
+    {
+      "version": "20261221152603",
+      "compact": "f67f648d0b29592915ec753132e68348"
+    }
+  ],
+  "advisory": [
+    {
+      "anon": 9,
+      "signed_in": 487,
+      "possible_writes": 280
+    }
+  ]
+}
