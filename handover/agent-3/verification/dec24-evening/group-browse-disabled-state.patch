@@ -1,0 +1,11 @@
+--- a/src/screens/Main/home/GeneralGroupBuyOffers.tsx
++++ b/src/screens/Main/home/GeneralGroupBuyOffers.tsx
+@@ -42,7 +42,7 @@
+      <Text style={s.detail}>{row.members}/{row.minimum_buyers} · {t('Buyers required')}</Text>
+      <Text style={s.detail}>{t(row.session_id?'Group ends':'Campaign ends')} · {groupCountdown(groupDeadline(row),now)}</Text>
+     </View>
+-    <Text accessibilityRole="button" accessibilityState={{disabled:true}} accessibilityLabel={t(row.session_id?'Join':'Start group')+' · '+t('Checkout disabled')} style={s.disabled}>{t(row.session_id?'Join':'Start group')}</Text>
++    <Text accessibilityRole="button" aria-disabled={true} accessibilityState={{disabled:true}} accessibilityLabel={t(row.session_id?'Join':'Start group')+' · '+t('Checkout disabled')} style={s.disabled}>{t(row.session_id?'Join':'Start group')}</Text>
+    </View>;
+   })}
+  </View>;

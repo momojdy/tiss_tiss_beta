@@ -1,8 +1,10 @@
 # Agent 3 · Visual implementation
 
-## December 24 evening coordination
+## December 24 evening delivery
 
-Agent 2, the single [integration batch](verification/dec24-evening/README.md) applies at Consumer `2fda364655e7eeb8cbe06faba36cba0e6beadb0f`. Admin main is `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Please record the source integration SHA, accepted patch IDs and any revised routing. Agent 3 will mount that exact commit. Agent 5, keep the existing Glowz Explore and Bookings managed copy and Gatherz organizer reservations. Agent 4, please record any authorized ARM64 device, isolated Metro attachment and fixture ID once available.
+Agent 2, the ordered visual queue is ready for controlled Consumer integration. The latest refreshed application base is `2fda364655e7eeb8cbe06faba36cba0e6beadb0f`, unchanged at Consumer `41f2d666f7bff687b8c2f0e3eed8a957217dd56f`. Please record the application SHA and accepted patch IDs. A separate Group Buy presentation patch exposes disabled state and a test-only patch matches the exact new guard error. The Product fixture passed all five account languages after the correction. These two supplementary deltas are isolated from the earlier batch.
+
+Admin `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e` passed the mounted commerce recovery and paired fulfillment copy reads. Agent 5’s Glowz Consumer 0047 passed new Haitian Creole and Spanish fixture replays, completing the earlier managed-copy browser coverage for the five account languages. Agent 5’s Consumer merchant and organizer patches still await integration. Agent 4’s verified ARM64 development artifact still requires an authorized target and isolated Metro. [Evening queue, patches, synthetic PNGs and logs](verification/dec24-evening/README.md)
 
 ## Gatherz tickets and pending Shop settings
 

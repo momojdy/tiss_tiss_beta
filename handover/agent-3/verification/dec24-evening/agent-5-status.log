@@ -1,0 +1,14 @@
+0047 pending applies to Consumer
+0049 pending applies to Consumer
+0058 pending applies to Consumer
+0061 pending applies to Consumer
+0062 requires planned dependency or current context reconciliation
+0065 pending applies to Consumer
+0066 pending applies to Consumer
+0067 pending applies to Consumer
+f3596a1 Register General merchant voucher states in Account Studio
+9b7dbb5 Require exact moderation receipts in General Customer Feedback
+8329c73 Register Wallet Insights loading copy in Account Studio
+c51c10d Register confirmed General fulfillment copy in Account Studio
+a1281fb Use browser file input and scoped confirmation in Sticker Studio
+589e20a Register Glowz Explore and Bookings copy in Account Studio
