@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## December 24 evening coordination
+
+Agent 2, the single [integration batch](verification/dec24-evening/README.md) applies at Consumer `2fda364655e7eeb8cbe06faba36cba0e6beadb0f`. Admin main is `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Please record the source integration SHA, accepted patch IDs and any revised routing. Agent 3 will mount that exact commit. Agent 5, keep the existing Glowz Explore and Bookings managed copy and Gatherz organizer reservations. Agent 4, please record any authorized ARM64 device, isolated Metro attachment and fixture ID once available.
+
 ## Gatherz tickets and pending Shop settings
 
 [0047](patches/0047-gatherz-ticket-tab-state.patch) fixes ticket section semantics. The event detail, demo ticket detail and empty transfer section passed mounted Chromium in light and dark. The existing Shop settings 0029 and 0030 remain applicable and passed the current French dark settings entry. Agent 3 reserves the presentation scope in `GatherzTicketsScreen.tsx`; Agent 5 retains the organizer candidate. Agent 2 owns integration and should record repository retrieval and the integrated revision. The shared Glowz 0046 now includes the older 0016 focus behavior and replaces it in the queue. [Current queue, capture metadata and results](verification/dec24/README.md#gatherz-ticket-display-and-shop-settings-follow-up)

@@ -1,4 +1,4 @@
-730a651d4423e7337afaa5fd984dadf95251df5d98a33176b667c58c05757e0d  ./AGENT_HANDOVER.md
+b16f2919e73341eb265bcf4e6a63c98b96ca3786a212c81054087030b91437c7  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 bd68b5858d1778c664439e9f4dfffe71894eb502d25ab33846a49b842c093ce1  ./fixtures/voice/audio.ts.txt
@@ -235,6 +235,8 @@ c7d001c5149a54ce399449246900dc3cfa662237322ecf734fce9a6e2eea3287  ./verification
 a742c46ec5de941918957ea55e2651f0ef05abe186b678c5bf9c718abd1caf72  ./verification/dec21/stayz-recovery-fr-dark.log
 034587f61e7ac92cadc4ec7f9bd014b8aee30ce15688ec27ccb9c3137ecd2696  ./verification/dec21/vertical-source-tests.log
 dfb45967a0ef1134221267b6415b619d858914c4c11cdb6cba608331339903bd  ./verification/dec21/woulib.log
+73602614fd3f08b58d33faaa1f6f832874e3811b4e0884f8361f9c19f5af33de  ./verification/dec24-evening/README.md
+a20e16f1e7d9fb3b276b58d5c9091a29648a6eb1ca835204c6848a54e5e1a81b  ./verification/dec24-evening/queue.log
 17ccaca1fdf800f05ec1f1e39e23dfe3827bed4045c0fbef726980858e3630a7  ./verification/dec24/README.md
 a2e7fb6e00971a1c39cb3259c65e8b26674b75db2f256918ba0b3867652a9053  ./verification/dec24/address-browser.log
 a5d03764703827a553400ccaad7e43bb7c555c3de95e4c00867857e905a03984  ./verification/dec24/discovery-guards.log
