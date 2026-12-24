@@ -1,0 +1,1340 @@
+{
+  "targets": {
+    "consumer": "d1db96af4cc789432136c1f969f308575c34079f",
+    "admin": "e4959c62a76e1fd6b3f8071be0deb80500db98c7"
+  },
+  "states": [
+    {
+      "id": "goodies-builder-available",
+      "screenId": "WTX-GOODIES-C-59af2d0f8def",
+      "label": "Verified Builder state for available"
+    },
+    {
+      "id": "goodies-builder-disabled",
+      "screenId": "WTX-GOODIES-C-0595af3cd00c",
+      "label": "Verified Builder state for disabled"
+    },
+    {
+      "id": "goodies-builder-size-unavailable",
+      "screenId": "WTX-GOODIES-C-59af2d0f8def",
+      "label": "Verified Builder state for size unavailable"
+    },
+    {
+      "id": "goodies-builder-ingredient-unavailable",
+      "screenId": "WTX-GOODIES-C-59af2d0f8def",
+      "label": "Verified Builder state for ingredient unavailable"
+    },
+    {
+      "id": "stayz-withdrawn-same-record",
+      "screenId": "WTX-STAYZ-STACK-C-b660f67d0aa6",
+      "label": "Buyer refresh excludes the same withdrawn property"
+    },
+    {
+      "id": "stayz-unchanged-paused-editor",
+      "screenId": "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+      "label": "Close an unchanged paused property"
+    },
+    {
+      "id": "voice-expired-component",
+      "screenId": "WTX-GENERAL-C-f75d7419cacd",
+      "label": "Shared component denies expired signing and stale conversation"
+    },
+    {
+      "id": "goodies-canonical-orders",
+      "screenId": "WTX-GOODIES-C-0595af3cd00c",
+      "label": "Application roles read the same isolated fulfillment order"
+    },
+    {
+      "id": "goodies-cart-scheduled-and-reset",
+      "screenId": "WTX-GOODIES-C-0ca2b46febeb",
+      "label": "Pickup and delivery schedule, reset to ASAP and group-sheet return"
+    },
+    {
+      "id": "stayz-conflict-excludes-property",
+      "screenId": "WTX-STAYZ-STACK-C-b660f67d0aa6",
+      "label": "One dated property is excluded and withdrawal produces the empty state"
+    },
+    {
+      "id": "stayz-guest-stepper-round-trip",
+      "screenId": "WTX-STAYZ-STACK-C-b660f67d0aa6",
+      "label": "Guest and room minimums, changed values and restored results"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "goodies-builder-available",
+      "variant": "available",
+      "recordIds": [
+        "G-BYO-01",
+        "G-BYO-02",
+        "G-BYO-03"
+      ]
+    },
+    {
+      "id": "goodies-builder-disabled",
+      "variant": "disabled",
+      "recordIds": [
+        "G-BYO-04",
+        "G-BYO-05",
+        "G-BYO-06"
+      ]
+    },
+    {
+      "id": "goodies-builder-size-unavailable",
+      "variant": "size unavailable",
+      "recordIds": [
+        "G-BYO-07",
+        "G-BYO-08",
+        "G-BYO-09"
+      ]
+    },
+    {
+      "id": "goodies-builder-ingredient-unavailable",
+      "variant": "ingredient unavailable",
+      "recordIds": [
+        "G-BYO-10",
+        "G-BYO-11",
+        "G-BYO-12"
+      ]
+    },
+    {
+      "id": "stayz-published",
+      "variant": "published",
+      "recordIds": [
+        "10500000-0000-4000-8000-000000000001",
+        "10500000-0000-4000-8000-000000000002",
+        "10500000-0000-4000-8000-000000000003"
+      ]
+    },
+    {
+      "id": "stayz-in_review",
+      "variant": "in_review",
+      "recordIds": [
+        "10500000-0000-4000-8000-000000000004",
+        "10500000-0000-4000-8000-000000000005",
+        "10500000-0000-4000-8000-000000000006"
+      ]
+    },
+    {
+      "id": "stayz-paused",
+      "variant": "paused",
+      "recordIds": [
+        "10500000-0000-4000-8000-000000000007",
+        "10500000-0000-4000-8000-000000000008",
+        "10500000-0000-4000-8000-000000000009"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Goodies G-BYO-01 available",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563"
+      ],
+      "stateIds": [
+        "goodies-builder-available"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-builder-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-builder-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-builder-available"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-01"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-02 available",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563"
+      ],
+      "stateIds": [
+        "goodies-builder-available"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-builder-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-builder-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-builder-available"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-02"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-03 available",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563"
+      ],
+      "stateIds": [
+        "goodies-builder-available"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-builder-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-builder-available"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-builder-available"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-03"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-04 disabled",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "goodies-builder-disabled"
+      ],
+      "instances": [],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-disabled",
+          "recordId": "G-BYO-04"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-05 disabled",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "goodies-builder-disabled"
+      ],
+      "instances": [],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-disabled",
+          "recordId": "G-BYO-05"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-06 disabled",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "goodies-builder-disabled"
+      ],
+      "instances": [],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-disabled",
+          "recordId": "G-BYO-06"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-07 size unavailable",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563",
+        "WTX-GOODIES-C-ab1f9a634d33"
+      ],
+      "stateIds": [
+        "goodies-builder-size-unavailable"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-07",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-07",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-07",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ab1f9a634d33",
+          "instanceId": "G-BYO-07",
+          "stateId": "goodies-builder-size-unavailable"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-size-unavailable",
+          "recordId": "G-BYO-07"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-08 size unavailable",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563",
+        "WTX-GOODIES-C-ab1f9a634d33"
+      ],
+      "stateIds": [
+        "goodies-builder-size-unavailable"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-08",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-08",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-08",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ab1f9a634d33",
+          "instanceId": "G-BYO-08",
+          "stateId": "goodies-builder-size-unavailable"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-size-unavailable",
+          "recordId": "G-BYO-08"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-09 size unavailable",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563",
+        "WTX-GOODIES-C-ab1f9a634d33"
+      ],
+      "stateIds": [
+        "goodies-builder-size-unavailable"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-09",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-09",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-09",
+          "stateId": "goodies-builder-size-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ab1f9a634d33",
+          "instanceId": "G-BYO-09",
+          "stateId": "goodies-builder-size-unavailable"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-size-unavailable",
+          "recordId": "G-BYO-09"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-10 ingredient unavailable",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563"
+      ],
+      "stateIds": [
+        "goodies-builder-ingredient-unavailable"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-10",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-10",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-10",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-ingredient-unavailable",
+          "recordId": "G-BYO-10"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-11 ingredient unavailable",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563"
+      ],
+      "stateIds": [
+        "goodies-builder-ingredient-unavailable"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-11",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-11",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-11",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-ingredient-unavailable",
+          "recordId": "G-BYO-11"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-12 ingredient unavailable",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-59af2d0f8def"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-781e01b323f3",
+        "WTX-GOODIES-C-697840433bfe",
+        "WTX-GOODIES-C-0b127b92a563"
+      ],
+      "stateIds": [
+        "goodies-builder-ingredient-unavailable"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-781e01b323f3",
+          "instanceId": "G-BYO-12",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-697840433bfe",
+          "instanceId": "G-BYO-12",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0b127b92a563",
+          "instanceId": "G-BYO-12",
+          "stateId": "goodies-builder-ingredient-unavailable"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-ingredient-unavailable",
+          "recordId": "G-BYO-12"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Stayz mounted Buyer, staff withdrawal, and merchant reopen",
+      "evidence": "evidence/stayz-integrated.log",
+      "evidenceSha256": "c1635d4de5061e1bf0794d870be755f92a04ddcf57a9e22bc1fe16fbb12daccf",
+      "layer": "mounted-web-socket-postgresql",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f",
+        "admin": "e4959c62a76e1fd6b3f8071be0deb80500db98c7"
+      },
+      "screenIds": [
+        "WTX-STAYZ-STACK-C-b660f67d0aa6",
+        "WTX-STAYZ-STACK-C-34dbb3bec0b2",
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+        "WTX-ADMIN-HOST-A-8e4e05c4d270"
+      ],
+      "interactionIds": [
+        "WTX-STAYZ-C-77777eb51410",
+        "WTX-STAYZ-A-b57683f750f4-6",
+        "WTX-STAYZ-A-b57683f750f4-7"
+      ],
+      "stateIds": [
+        "stayz-withdrawn-same-record"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-STAYZ-C-77777eb51410",
+          "instanceId": "10500000-0000-4000-8000-000000000001"
+        },
+        {
+          "interactionId": "WTX-STAYZ-A-b57683f750f4-6",
+          "instanceId": "10500000-0000-4000-8000-000000000001"
+        },
+        {
+          "interactionId": "WTX-STAYZ-A-b57683f750f4-7",
+          "instanceId": "10500000-0000-4000-8000-000000000001"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "stayz-published",
+          "recordId": "10500000-0000-4000-8000-000000000001"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Stayz current main changes a paused property to draft on unchanged Close",
+      "evidence": "evidence/stayz-0046-baseline.log",
+      "evidenceSha256": "7ad4aa2bb4a5f06b1b81b828de79f6387022f9e71af7dda913c4db3e8a0479f6",
+      "layer": "mounted-web-socket-postgresql",
+      "status": "failed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f",
+        "admin": "e4959c62a76e1fd6b3f8071be0deb80500db98c7"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001"
+      ],
+      "interactionIds": [
+        "WTX-BUSINESS-SPACE-V-371d8fb181e4-10"
+      ],
+      "stateIds": [
+        "stayz-unchanged-paused-editor"
+      ],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Stayz candidate 0046 preserves status/version on unchanged Close and Next, then saves one real edit",
+      "evidence": "evidence/stayz-0046-candidate.log",
+      "evidenceSha256": "82a3dcb591e5b6ddfe2679bdc1201ce8c0d0e9f1dee0d22f7d93a074d400d21b",
+      "layer": "mounted-web-socket-postgresql",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f",
+        "admin": "e4959c62a76e1fd6b3f8071be0deb80500db98c7"
+      },
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001"
+      ],
+      "interactionIds": [
+        "WTX-BUSINESS-SPACE-V-371d8fb181e4-10",
+        "WTX-BUSINESS-SPACE-V-1e331b3b460d"
+      ],
+      "stateIds": [
+        "stayz-unchanged-paused-editor"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-371d8fb181e4-10",
+          "instanceId": "10500000-0000-4000-8000-000000000001",
+          "stateId": "stayz-unchanged-paused-editor"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-1e331b3b460d",
+          "instanceId": "10500000-0000-4000-8000-000000000001",
+          "stateId": "stayz-unchanged-paused-editor"
+        }
+      ],
+      "records": [],
+      "testedPillars": [
+        "business-space",
+        "supabase"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-5/patches/0046-consumer-stayz-preserve-unchanged-property.patch",
+          "evidenceSha256": "7d2fc9b9bd44ccebb44773de8f760b4f13da386b46fdb1c4fc26841501c6a354"
+        }
+      ]
+    },
+    {
+      "scenario": "Nine property records across four synthetic database roles",
+      "evidence": "evidence/stayz-backend.pinned.log",
+      "evidenceSha256": "5c6785c09326266cf9b27193e0e688c3933e368c13352fa0a841facfa9e96515",
+      "layer": "isolated-postgresql-candidate",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f",
+        "admin": "e4959c62a76e1fd6b3f8071be0deb80500db98c7"
+      },
+      "screenIds": [
+        "WTX-STAYZ-STACK-C-b660f67d0aa6",
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+        "WTX-ADMIN-HOST-A-8e4e05c4d270"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [
+        {
+          "fixtureId": "stayz-published",
+          "recordId": "10500000-0000-4000-8000-000000000001"
+        },
+        {
+          "fixtureId": "stayz-published",
+          "recordId": "10500000-0000-4000-8000-000000000002"
+        },
+        {
+          "fixtureId": "stayz-published",
+          "recordId": "10500000-0000-4000-8000-000000000003"
+        },
+        {
+          "fixtureId": "stayz-in_review",
+          "recordId": "10500000-0000-4000-8000-000000000004"
+        },
+        {
+          "fixtureId": "stayz-in_review",
+          "recordId": "10500000-0000-4000-8000-000000000005"
+        },
+        {
+          "fixtureId": "stayz-in_review",
+          "recordId": "10500000-0000-4000-8000-000000000006"
+        },
+        {
+          "fixtureId": "stayz-paused",
+          "recordId": "10500000-0000-4000-8000-000000000007"
+        },
+        {
+          "fixtureId": "stayz-paused",
+          "recordId": "10500000-0000-4000-8000-000000000008"
+        },
+        {
+          "fixtureId": "stayz-paused",
+          "recordId": "10500000-0000-4000-8000-000000000009"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec21/manager-lock.unversioned.sql",
+          "evidenceSha256": "884c66333d0e89d00ff1cfbdc8d815043f14b9866379a7eb79206cd424341455"
+        },
+        {
+          "evidence": "../../agent-1/dec24/forward/stayz.unversioned.sql",
+          "evidenceSha256": "a8bf27b8a6ff01a99135cdf481d9cce219cb66f379b2883c80a4626840112fe4"
+        },
+        {
+          "evidence": "../../agent-1/dec21/merchant-upgrade.py",
+          "evidenceSha256": "580f35e1484512469d90187061ea5a9fbd633c33d8357da2cdca7dc86d25b6f7"
+        }
+      ]
+    },
+    {
+      "scenario": "Voice mounted component microphone denial, expired signing retry and stale conversation",
+      "evidence": "evidence/voice-component-mounted.log",
+      "evidenceSha256": "ae2fb6551aac0e10b9749ed1685ca456aa93e87296508a57aa58362a3921fb10",
+      "layer": "mounted-component",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GENERAL-C-f75d7419cacd"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "voice-expired-component"
+      ],
+      "instances": [],
+      "records": [],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Private messaging, voice metadata and rollback candidate",
+      "evidence": "evidence/chat.pinned.log",
+      "evidenceSha256": "c406808423f71b12dd151319445c6d82930b25d0df0816bdbccb2a40e4687270",
+      "layer": "isolated-postgresql-candidate",
+      "status": "passed",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GENERAL-C-f75d7419cacd",
+        "WTX-BUSINESS-DISPATCH-V-9cb74b8785d4"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": [
+        "supabase"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec24/forward/voice.unversioned.sql",
+          "evidenceSha256": "9d40da7fe78c005027c23b6091f50c83d091216cd8c535ee96b9742a633086ab"
+        },
+        {
+          "evidence": "../../agent-1/dec24/voice.rollback.sql",
+          "evidenceSha256": "5d6ba29bb643c4b9635f6db5d78c7d6a50c350b146757ec631316751580bad5f"
+        }
+      ]
+    },
+    {
+      "scenario": "Goodies canonical Builder and nine fulfillment records mounted across roles",
+      "evidence": "evidence/goodies-builder-mounted.log",
+      "evidenceSha256": "0f190a376801f1f5c616befb9d6907f3aa43bb0480e2e88ea0e119884fdb6d68",
+      "layer": "mounted-web-local-services",
+      "status": "blocked",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-BUSINESS-DISPATCH-V-15dd30724001",
+        "WTX-ADMIN-HOST-A-8e4e05c4d270"
+      ],
+      "interactionIds": [],
+      "stateIds": [
+        "goodies-canonical-orders"
+      ],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Goodies and Admin installed native flows",
+      "evidence": "evidence/native-target.log",
+      "evidenceSha256": "79c21188d3241bcd92413f0e543ba7ee27afacd60b72bb1d97fbb994c913fb19",
+      "layer": "installed-native",
+      "status": "blocked",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f",
+        "admin": "e4959c62a76e1fd6b3f8071be0deb80500db98c7"
+      },
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047",
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-ADMIN-HOST-A-8e4e05c4d270"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Sticker Studio and picker awaiting controlled integration",
+      "evidence": "evidence/sticker-application.log",
+      "evidenceSha256": "2ad53b196326b677ef9fe8efc0d5da3b6f5acdab1623b8135c2c5017ed91bbbd",
+      "layer": "mounted-web-local-services",
+      "status": "skipped",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f",
+        "admin": "e4959c62a76e1fd6b3f8071be0deb80500db98c7"
+      },
+      "screenIds": [
+        "WTX-GENERAL-C-f75d7419cacd",
+        "WTX-BUSINESS-DISPATCH-V-9cb74b8785d4",
+        "WTX-ADMIN-HOST-A-8e4e05c4d270"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Glowz account isolation with two synthetic client IDs",
+      "evidence": "evidence/glowz-account.log",
+      "evidenceSha256": "96a5443102b5a9e394a517ca8c023468d41600fac0672a3c1db1e6d7ce5eec6e",
+      "layer": "client-transport",
+      "status": "passed",
+      "revisions": {
+        "consumer": "488626a7118f6f7d145139ad3d476a0c0be93c79"
+      },
+      "screenIds": [
+        "WTX-GLOWZ-C-450900922d0d"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": [],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec21/glowz-account.patch",
+          "evidenceSha256": "814e73d0b89cf0272fe83f0a7e3057f43f8afef68fd5e12a230c0e32ac309ab6"
+        }
+      ]
+    },
+    {
+      "scenario": "Glowz and Gatherz synthetic availability, revocation and last-capacity checks",
+      "evidence": "evidence/vertical-preconditions.log",
+      "evidenceSha256": "3e68f6ebd68c488e339b80732a0038070ec94a8501cd96c356132d040faca6db",
+      "layer": "isolated-postgresql-candidate",
+      "status": "passed",
+      "revisions": {
+        "consumer": "488626a7118f6f7d145139ad3d476a0c0be93c79"
+      },
+      "screenIds": [
+        "WTX-GLOWZ-C-450900922d0d",
+        "WTX-GATHERZ-C-ed5d57d44b45"
+      ],
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": [
+        "supabase"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec24/vertical-preconditions.sql",
+          "evidenceSha256": "2d9a8459a7dfc62e029587fed1e71d57f62d4c0a5ee7373764f142fa46e09f83"
+        }
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-01 cart scheduling and group-sheet return",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "evidence": "evidence/goodies-cart-mounted.log",
+      "evidenceSha256": "7d29b1e3217ca83179ed2374a0690e00faec3497a812205eed3d8951f3a6e845",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0ca2b46febeb"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-5be8fff19f8f",
+        "WTX-GOODIES-C-30029972fb6d-6",
+        "WTX-GOODIES-C-30029972fb6d-7",
+        "WTX-GOODIES-C-0cdd93cdd2f0-5",
+        "WTX-GOODIES-C-0cdd93cdd2f0-7",
+        "WTX-GOODIES-C-98f4734dd5bd",
+        "WTX-GOODIES-C-534b79a98b0b",
+        "WTX-GOODIES-C-d484bf0375c4"
+      ],
+      "stateIds": [
+        "goodies-cart-scheduled-and-reset"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-5be8fff19f8f",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-30029972fb6d-6",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-30029972fb6d-7",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0cdd93cdd2f0-5",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0cdd93cdd2f0-7",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-98f4734dd5bd",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-534b79a98b0b",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-d484bf0375c4",
+          "instanceId": "G-BYO-01",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-01"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-02 cart scheduling and group-sheet return",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "evidence": "evidence/goodies-cart-mounted.log",
+      "evidenceSha256": "7d29b1e3217ca83179ed2374a0690e00faec3497a812205eed3d8951f3a6e845",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0ca2b46febeb"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-5be8fff19f8f",
+        "WTX-GOODIES-C-30029972fb6d-6",
+        "WTX-GOODIES-C-30029972fb6d-7",
+        "WTX-GOODIES-C-0cdd93cdd2f0-5",
+        "WTX-GOODIES-C-0cdd93cdd2f0-7",
+        "WTX-GOODIES-C-98f4734dd5bd",
+        "WTX-GOODIES-C-534b79a98b0b",
+        "WTX-GOODIES-C-d484bf0375c4"
+      ],
+      "stateIds": [
+        "goodies-cart-scheduled-and-reset"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-5be8fff19f8f",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-30029972fb6d-6",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-30029972fb6d-7",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0cdd93cdd2f0-5",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0cdd93cdd2f0-7",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-98f4734dd5bd",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-534b79a98b0b",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-d484bf0375c4",
+          "instanceId": "G-BYO-02",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-02"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Goodies G-BYO-03 cart scheduling and group-sheet return",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "evidence": "evidence/goodies-cart-mounted.log",
+      "evidenceSha256": "7d29b1e3217ca83179ed2374a0690e00faec3497a812205eed3d8951f3a6e845",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-GOODIES-C-0ca2b46febeb"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-5be8fff19f8f",
+        "WTX-GOODIES-C-30029972fb6d-6",
+        "WTX-GOODIES-C-30029972fb6d-7",
+        "WTX-GOODIES-C-0cdd93cdd2f0-5",
+        "WTX-GOODIES-C-0cdd93cdd2f0-7",
+        "WTX-GOODIES-C-98f4734dd5bd",
+        "WTX-GOODIES-C-534b79a98b0b",
+        "WTX-GOODIES-C-d484bf0375c4"
+      ],
+      "stateIds": [
+        "goodies-cart-scheduled-and-reset"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-5be8fff19f8f",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-30029972fb6d-6",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-30029972fb6d-7",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0cdd93cdd2f0-5",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-0cdd93cdd2f0-7",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-98f4734dd5bd",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-534b79a98b0b",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-d484bf0375c4",
+          "instanceId": "G-BYO-03",
+          "stateId": "goodies-cart-scheduled-and-reset"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-builder-available",
+          "recordId": "G-BYO-03"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Stayz Buyer opens exact property, excludes one dated conflict and reaches withdrawn empty state",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "evidence": "evidence/stayz-buyer-conflict.log",
+      "evidenceSha256": "7def681669e0e19d17fa04d11820e29ffe67481c05554c04d8800dacdce465af",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-STAYZ-STACK-C-b660f67d0aa6",
+        "WTX-STAYZ-STACK-C-34dbb3bec0b2"
+      ],
+      "interactionIds": [
+        "WTX-STAYZ-C-77777eb51410"
+      ],
+      "stateIds": [
+        "stayz-conflict-excludes-property"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-STAYZ-C-77777eb51410",
+          "instanceId": "10500000-0000-4000-8000-000000000001"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "stayz-published",
+          "recordId": "10500000-0000-4000-8000-000000000001"
+        },
+        {
+          "fixtureId": "stayz-published",
+          "recordId": "10500000-0000-4000-8000-000000000002"
+        },
+        {
+          "fixtureId": "stayz-published",
+          "recordId": "10500000-0000-4000-8000-000000000003"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    },
+    {
+      "scenario": "Stayz guest and room minimums, count changes and reopening",
+      "layer": "mounted-web-fixture",
+      "status": "passed",
+      "evidence": "evidence/stayz-buyer-guests.log",
+      "evidenceSha256": "2d1035e5741464273a9bf3c06a16530c864c635792e1e6dc3d69121dd0fb5f87",
+      "revisions": {
+        "consumer": "d1db96af4cc789432136c1f969f308575c34079f"
+      },
+      "screenIds": [
+        "WTX-STAYZ-STACK-C-b660f67d0aa6"
+      ],
+      "interactionIds": [
+        "WTX-STAYZ-C-306ff5b6ea05",
+        "WTX-STAYZ-C-e0fe067034c3",
+        "WTX-STAYZ-C-9bddfdb2770e",
+        "WTX-STAYZ-C-6ff5726d2de7"
+      ],
+      "stateIds": [
+        "stayz-guest-stepper-round-trip"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-STAYZ-C-9bddfdb2770e",
+          "instanceId": "adults",
+          "stateId": "stayz-guest-stepper-round-trip"
+        },
+        {
+          "interactionId": "WTX-STAYZ-C-9bddfdb2770e",
+          "instanceId": "children",
+          "stateId": "stayz-guest-stepper-round-trip"
+        },
+        {
+          "interactionId": "WTX-STAYZ-C-9bddfdb2770e",
+          "instanceId": "rooms",
+          "stateId": "stayz-guest-stepper-round-trip"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ]
+    }
+  ]
+}

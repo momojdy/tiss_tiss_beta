@@ -35,7 +35,7 @@ test('counts exact verified controls and distinct records per evidence layer', (
   const result = report(manifest, registries, row => row.scenario === 'Digest mismatch' ? 'digest-mismatch' : 'verified', 'loaded');
   const [browser, native] = result.layers;
   assert.deepEqual(browser.outcomes, { passed: 5, failed: 0, blocked: 0, skipped: 0 });
-  assert.deepEqual(browser.evidence, { currentVerifiedPasses: 3, differentRevisionPasses: 1, unverifiedPasses: 1, unpairedPasses: 0 });
+  assert.deepEqual(browser.evidence, { currentVerifiedPasses: 3, differentRevisionPasses: 1, unverifiedPasses: 1, unpairedPasses: 0, candidateVerifiedPasses: 0 });
   assert.equal(browser.exercisedInstances.length, 3);
   assert.deepEqual(browser.controlTemplatesWithCurrentEvidence, ['control']);
   assert.deepEqual(browser.interactionTemplatesWithCurrentEvidence, ['control', 'navigation']);
@@ -54,4 +54,20 @@ test('rejects an instance inferred from navigation and an unlinked state', () =>
   }] }, registries, () => 'verified'), /Unlinked control instance/);
   assert.throws(() => report({ ...manifest, cases: [{ ...case1, stateIds: ['missing'] }] },
     registries, () => 'verified'), /Unlinked state/);
+});
+
+test('a pinned candidate never contributes to main coverage', () => {
+  const candidate = {
+    ...manifest.cases[0],
+    candidateInputs: [{ evidence: 'change.patch', evidenceSha256: 'a'.repeat(64) }],
+  };
+  const candidateRun = { ...manifest, cases: [candidate] };
+  const [pinned] = report(candidateRun, registries, () => 'verified').layers;
+  assert.equal(pinned.evidence.candidateVerifiedPasses, 1);
+  assert.equal(pinned.evidence.currentVerifiedPasses, 0);
+  assert.equal(pinned.fixtures[0].readBack, 0);
+  const [changed] = report(candidateRun, registries, item =>
+    item.evidence === 'change.patch' ? 'digest-mismatch' : 'verified').layers;
+  assert.equal(changed.evidence.candidateVerifiedPasses, 0);
+  assert.equal(changed.evidence.currentVerifiedPasses, 0);
 });

@@ -1,0 +1,55 @@
+// Offline verification entry. The runner adds this file to a disposable source export.
+import React, { useEffect, useState } from 'react';
+import { registerRootComponent } from 'expo';
+import { Button, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GoodiesApp } from './src/features/Goodies/GoodiesApp';
+import { S, useGoodies } from './src/features/Goodies/store';
+import { VoiceMessage, VoiceRecorder } from './src/shared/messaging/VoiceNote';
+import { supabase } from './src/lib/supabase';
+
+const thread = '53000000-0000-4000-8000-000000000001';
+const sender = '53000000-0000-4000-8000-000000000002';
+const message = '53000000-0000-4000-8000-000000000003';
+const body = '[wantiss-voice-v1]' + JSON.stringify({
+  path: [thread, sender, message + '.m4a'].join('/'), duration_ms: 1600, mime: 'audio/mp4',
+});
+const tone = { ink: '#202020', muted: '#666666', surface: '#FFFFFF', accent: '#A00070' };
+
+function CartReceipt() {
+  useGoodies();
+  return <Text testID="qa-goodies-cart-receipt" style={{ position: 'absolute', opacity: 0 }}>
+    {JSON.stringify(S.cart?.lines.map(line => ({ id: line.id, price: line.p, quantity: line.q, builder: line.byo })))}
+  </Text>;
+}
+
+function LifecycleFixture() {
+  const [authenticated, setAuthenticated] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [sameThread, setSameThread] = useState(true);
+  const [recorderOpen, setRecorderOpen] = useState(true);
+  const query = new URLSearchParams(window.location.search);
+  const store = query.get('store');
+
+  useEffect(() => {
+    let current = true;
+    void supabase.auth.signInWithPassword({ email: 'lifecycle-buyer@example.test', password: 'synthetic-fixture-only' })
+      .then(({ error }) => { if (current) error ? setFailed(true) : setAuthenticated(true); });
+    return () => { current = false; };
+  }, []);
+
+  if (failed) return <Text>Fixture authentication failed</Text>;
+  if (!authenticated) return <Text>Opening isolated fixture</Text>;
+  return <SafeAreaProvider>
+    {store ? <View style={{ flex: 1 }}>
+      <GoodiesApp initialRoute={'store:' + store} />
+      <CartReceipt />
+    </View> : <View style={{ flex: 1, gap: 16, padding: 14 }}>
+      <VoiceMessage body={body} conversationId={sameThread ? thread : message} senderId={sender} messageId={message} tone={tone} />
+      {recorderOpen ? <VoiceRecorder tone={tone} onClose={() => setRecorderOpen(false)} onSend={async () => false} /> : null}
+      <Button title="Switch fixture conversation" onPress={() => setSameThread(false)} />
+    </View>}
+  </SafeAreaProvider>;
+}
+
+registerRootComponent(LifecycleFixture);

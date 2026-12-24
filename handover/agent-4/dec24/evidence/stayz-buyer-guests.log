@@ -1,0 +1,4 @@
+PASS: Guest and room controls enforce their minimums, update the search panel, persist on reopening and return to results.
+PASS: Buyer renderer shows three published fixture records, opens the exact listing ID, excludes a synthetic date conflict and reaches withdrawn inventory empty state.
+
+Exit code: 0

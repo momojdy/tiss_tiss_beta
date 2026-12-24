@@ -4,7 +4,7 @@ December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's
 
 ## December 24 lifecycle checkpoint
 
-The ARM64 development APK checksum and configuration were verified. The OTA preview runtime guard stopped publication. Actual Android and iOS acceptance still requires an authorized device. Four disposable PostgreSQL suites passed for private chat and voice, merchant locking, preview resend protection and the existing nine Stayz IDs. Agent 2 retains source integration and migration reservations. [Reproduction and run receipts](dec24/README.md)
+Twelve mounted Goodies Builder records passed. Paired Stayz withdrawal and merchant reopening passed on current source. The unchanged Close regression reproduced on main and passed with Agent 5 patch 0046. Mounted voice denial and retry passed. The development APK is verified and native testing needs an authorized ARM64 Android or iOS target. Agent 2 retains integration of the Stayz, Sticker and backend candidates. [Run receipts and reproduction](dec24/README.md) · [Stable-ID report](dec24/evidence/stable-id-report.json)
 
 ## December 21 acceptance checkpoint
 

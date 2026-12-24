@@ -1,0 +1,80 @@
+[
+  {
+    "recordId": "G-BYO-01",
+    "variant": "available",
+    "cartPrice": 12.5,
+    "size": "regular",
+    "ingredient": "first"
+  },
+  {
+    "recordId": "G-BYO-02",
+    "variant": "available",
+    "cartPrice": 9,
+    "size": "regular",
+    "ingredient": "first"
+  },
+  {
+    "recordId": "G-BYO-03",
+    "variant": "available",
+    "cartPrice": 11,
+    "size": "regular",
+    "ingredient": "first"
+  },
+  {
+    "recordId": "G-BYO-04",
+    "variant": "disabled",
+    "restaurant": "menu visible, Builder absent"
+  },
+  {
+    "recordId": "G-BYO-05",
+    "variant": "disabled",
+    "restaurant": "menu visible, Builder absent"
+  },
+  {
+    "recordId": "G-BYO-06",
+    "variant": "disabled",
+    "restaurant": "menu visible, Builder absent"
+  },
+  {
+    "recordId": "G-BYO-07",
+    "variant": "size unavailable",
+    "cartPrice": 16.25,
+    "size": "large",
+    "ingredient": "first"
+  },
+  {
+    "recordId": "G-BYO-08",
+    "variant": "size unavailable",
+    "cartPrice": 11,
+    "size": "large",
+    "ingredient": "first"
+  },
+  {
+    "recordId": "G-BYO-09",
+    "variant": "size unavailable",
+    "cartPrice": 14.25,
+    "size": "large",
+    "ingredient": "first"
+  },
+  {
+    "recordId": "G-BYO-10",
+    "variant": "ingredient unavailable",
+    "cartPrice": 13.5,
+    "size": "regular",
+    "ingredient": "second"
+  },
+  {
+    "recordId": "G-BYO-11",
+    "variant": "ingredient unavailable",
+    "cartPrice": 9.5,
+    "size": "regular",
+    "ingredient": "second"
+  },
+  {
+    "recordId": "G-BYO-12",
+    "variant": "ingredient unavailable",
+    "cartPrice": 11.75,
+    "size": "regular",
+    "ingredient": "second"
+  }
+]

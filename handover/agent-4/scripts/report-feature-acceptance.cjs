@@ -56,8 +56,19 @@ function report(manifest, registries, verifyEvidence, selectedId) {
     const platforms = Object.entries(revisions);
     const comparison = platforms.some(([repo, rev]) => targets[repo] && targets[repo] !== rev)
       ? 'different-revision' : platforms.every(([repo, rev]) => targets[repo] === rev) ? 'current' : 'unpaired';
+    const candidateInputs = entry.candidateInputs ?? [];
+    assert.ok(Array.isArray(candidateInputs), 'Candidate inputs must be an array');
+    for (const input of candidateInputs) {
+      assert.ok(input.evidence && typeof input.evidence === 'string', 'Missing candidate input path');
+      assert.match(input.evidenceSha256, hexDigest);
+    }
     const integrity = verifyEvidence(entry);
-    return { ...entry, revisions, comparison, integrity, screenIds, interactionIds, stateIds, instances, records, testedPillars };
+    const candidateVerified = candidateInputs.length > 0
+      && candidateInputs.every(input => verifyEvidence(input) === 'verified');
+    return {
+      ...entry, revisions, comparison, integrity, candidateVerified,
+      screenIds, interactionIds, stateIds, instances, records, testedPillars,
+    };
   });
 
   if (selectedId) assert.ok(registries.screens.has(selectedId) || registries.interactions.has(selectedId)
@@ -66,7 +77,8 @@ function report(manifest, registries, verifyEvidence, selectedId) {
     .some(ids => ids.includes(selectedId)));
   const layers = unique(selected.map(row => row.layer)).map(layer => {
     const runs = selected.filter(row => row.layer === layer);
-    const current = runs.filter(row => row.status === 'passed' && row.comparison === 'current' && row.integrity === 'verified');
+    const current = runs.filter(row => row.status === 'passed' && row.comparison === 'current'
+      && row.integrity === 'verified' && !row.candidateInputs?.length);
     const controls = unique(current.flatMap(row => row.interactionIds));
     const instanceKeys = unique(current.flatMap(row => row.instances.map(value =>
       JSON.stringify([value.interactionId, value.instanceId, value.stateId ?? null]))));
@@ -80,6 +92,7 @@ function report(manifest, registries, verifyEvidence, selectedId) {
         differentRevisionPasses: runs.filter(row => row.status === 'passed' && row.comparison === 'different-revision').length,
         unverifiedPasses: runs.filter(row => row.status === 'passed' && row.integrity !== 'verified').length,
         unpairedPasses: runs.filter(row => row.status === 'passed' && row.comparison === 'unpaired').length,
+        candidateVerifiedPasses: runs.filter(row => row.status === 'passed' && row.candidateVerified && row.integrity === 'verified').length,
       },
       screensWithCurrentEvidence: unique(current.flatMap(row => row.screenIds)),
       statesWithCurrentEvidence: unique(current.flatMap(row => row.stateIds)),

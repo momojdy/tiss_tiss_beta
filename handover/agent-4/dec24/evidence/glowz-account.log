@@ -1,0 +1,5 @@
+Consumer: 488626a7118f6f7d145139ad3d476a0c0be93c79
+Runner scope: client storage, synthetic IDs
+PASS two synthetic account IDs, scoped state and theme, guest isolation, delayed write, removal and legacy preservation
+
+Exit code: 0

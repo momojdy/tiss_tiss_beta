@@ -79,12 +79,48 @@ async function run() {
           await label('Results').waitFor();
         };
         const back = () => button('Back').filter({ visible: true }).last().click();
+        const exerciseGuests = async () => {
+          await button('Edit location, dates, stay type and guests').click();
+          await label('2 guests').click();
+          const hints = { Adults: 'Age 13 and over', Children: 'Under 13', Rooms: 'How many rooms you need' };
+          const guestRow = name => label(hints[name]).locator('..').locator('..');
+          const adjust = (name, direction) => button(direction, guestRow(name));
+          const display = (name, count) => guestRow(name).getByText(String(count), { exact: true }).waitFor();
+          await display('Adults', 2);
+          await display('Children', 0);
+          await display('Rooms', 1);
+          assert.equal(await adjust('Children', 'Decrease').isDisabled(), true);
+          assert.equal(await adjust('Rooms', 'Decrease').isDisabled(), true);
+          await adjust('Adults', 'Decrease').click();
+          await display('Adults', 1);
+          assert.equal(await adjust('Adults', 'Decrease').isDisabled(), true);
+          await adjust('Adults', 'Increase').click();
+          await adjust('Children', 'Increase').click();
+          await adjust('Rooms', 'Increase').click();
+          await button('Done').click();
+          await label('3 guests').waitFor();
+          await label('2 rooms').waitFor();
+          await label('3 guests').click();
+          await display('Adults', 2);
+          await display('Children', 1);
+          await display('Rooms', 2);
+          await page.screenshot({ path: path.join(out, 'stayz-guest-controls.png'), animations: 'disabled' });
+          await adjust('Children', 'Decrease').click();
+          await adjust('Rooms', 'Decrease').click();
+          await button('Done').click();
+          await label('2 guests').waitFor();
+          await label('1 room').waitFor();
+          await button('Close').filter({ visible: true }).last().click();
+          await label('3 stays found').waitFor();
+          console.log('PASS: Guest and room controls enforce their minimums, update the search panel, persist on reopening and return to results.');
+        };
         await expandCarousel(page, context);
         await page.getByTestId('home-category-carousel').getByRole('button', { name: 'Stays', exact: true }).tap();
         await label('Find your kind of stay').waitFor();
 
         await openHotels();
         await label('3 stays found').waitFor();
+        if (process.env.WANTISS_STAYZ_VERIFY_GUESTS === '1') await exerciseGuests();
         for (const record of published) await label(record.title).waitFor();
         for (const record of properties.filter(row => row.state !== 'published')) {
           assert.equal(await page.getByText(record.title, { exact: true }).count(), 0);

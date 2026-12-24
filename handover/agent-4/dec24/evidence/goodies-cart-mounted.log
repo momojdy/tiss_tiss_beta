@@ -1,0 +1,33 @@
+{
+  "scope": "mounted React Native Web with offline transport",
+  "selected": "cart",
+  "results": [
+    {
+      "recordId": "G-BYO-01",
+      "pickupSchedule": true,
+      "deliverySchedule": true,
+      "resetToAsap": true,
+      "groupSheetDismissed": true,
+      "personalCartPreserved": true
+    },
+    {
+      "recordId": "G-BYO-02",
+      "pickupSchedule": true,
+      "deliverySchedule": true,
+      "resetToAsap": true,
+      "groupSheetDismissed": true,
+      "personalCartPreserved": true
+    },
+    {
+      "recordId": "G-BYO-03",
+      "pickupSchedule": true,
+      "deliverySchedule": true,
+      "resetToAsap": true,
+      "groupSheetDismissed": true,
+      "personalCartPreserved": true
+    }
+  ],
+  "status": "passed"
+}
+
+Exit code: 0

@@ -1,0 +1,12 @@
+✔ counts exact verified controls and distinct records per evidence layer (7.11392ms)
+✔ rejects an instance inferred from navigation and an unlinked state (4.158581ms)
+✔ a pinned candidate never contributes to main coverage (1.813179ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.832008
+Exit code: 0

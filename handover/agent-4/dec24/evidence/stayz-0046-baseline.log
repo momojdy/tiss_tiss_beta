@@ -1,0 +1,197 @@
+TAP version 13
+buyer 
+Results
+
+
+Anywhere · Thu, Dec 24 → Fri, Dec 25
+
+
+Filters · 1
+Free cancellation
+Recommended
+Price
+Rating
+Distance
+2 stays found
+
+
+Harbor Apartment
+Hotel · Port-au-Prince
+Free cancellation 48h before
+$95.00 / night · tax included
+
+
+Hilltop Guesthouse
+Hotel · Port-au-Prince
+Free cancellation 48h before
+$126.75 / night · tax included
+admin W
+Wantiss
+Ecosystem
+Ecosystem
+Stays · Workspace
+Stays
+Properties
+Hourly and overnight
+0
+Authorized snapshot
+Orders today
+0
+Pending items
+—
+Health score
+Stays section
+Properties
+Properties
+Reload
+Property withdrawn from Stayz.
+Garden Studio
+Synthetic town · paused
+HT
+Harbor Apartment
+Synthetic town · published
+HT
+Hilltop Guesthouse
+Synthetic town · published
+HT
+Courtyard Suite
+Synthetic town · in review
+HT
+Market Loft
+Synthetic town · in review
+HT
+Coastal Bungalow
+Synthetic town · in review
+HT
+Orchard Cottage
+Synthetic town · paused
+HT
+Canal Duplex
+Synthetic town · paused
+HT
+Pine Lodge
+Synthetic town · paused
+HT
+Garden Studio
+Synthetic town
+USD 49.5 per night
+18, -72
+Home cover awaiting measurement
+Verified country · HT
+Ineligible for homepage listings
+Verified physical country
+Select
+Verify country
+Clear verification
+merchant SM
+Good afternoon, Synthetic
+Stayz fixture workspace
+󰞑
+󰅀
+󰂜
+󰻞
+󰆛
+Add a payout method to receive earnings
+󰁔
+Open personal Wantiss Wallet
+AVAILABLE BALANCE
+󰳈
+$0.00
+Pending
+$0.00
+Payout method
+Not ready
+7D
+30D
+90D
+1Y
+Custom
+Earnings
+Last 30 days
+$0.00
+No previous period
+󰄨
+No sales in this period
+Try a longer range.
+Gross sales
+$0.00
+Fees
+$0.00
+Refunds
+$0.00
+Sales by Feature
+Share of gross sales · Last 30 days
+󰞯
+No sales in this period
+Business Tools
+Explore features
+󰂙
+Stayz
+Counts unavailable
+● Active
+󰐕
+Explore more ways to sell
+Recent activity
+Latest updates
+󰨝
+Overview
+󱇙
+Features
+󱃕
+Orders
+󰪸
+Listings
+󰺀
+Payouts
+󰅁
+Stayz
+Listings
+Orders
+Requirements
+󰂙
+Loading listings…
+Active
++ Add a stay
+Messages
+Listings
+All
+draft
+published
+paused
+in_review
+# Subtest: Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL
+not ok 1 - Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL
+  ---
+  duration_ms: 35387.721407
+  type: 'test'
+  failureType: 'testCodeFailure'
+  error: |-
+    Closing an unchanged property must preserve its moderation state
+
+    'draft' !== 'paused'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'paused'
+  actual: 'draft'
+  operator: 'strictEqual'
+  stack: |-
+    verifyMounted (eval at <anonymous> (<consumer>/handover/agent-4/scripts/replay-stayz-mounted.cjs:21:1), <anonymous>:264:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async eval (eval at <anonymous> (eval at <anonymous> (<consumer>/handover/agent-4/scripts/replay-stayz-mounted.cjs:21:1)), <anonymous>:114:5)
+    async exports.isolatedPostgres (<consumer>/handover/agent-1/delivery3/tests/native-postgres.cjs:35:5)
+    async TestContext.eval (eval at <anonymous> (eval at <anonymous> (<consumer>/handover/agent-4/scripts/replay-stayz-mounted.cjs:21:1)), <anonymous>:32:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36192.92714
+
+Exit code: 1

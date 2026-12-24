@@ -1,0 +1,13 @@
+Consumer: 488626a7118f6f7d145139ad3d476a0c0be93c79
+PASS stale and overlapping availability, blocked revocation, account isolation and concurrent final capacity
+✔ internal Glowz and Gatherz preconditions only, no live booking authority (1270.141014ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1278.774874
+
+Exit code: 0

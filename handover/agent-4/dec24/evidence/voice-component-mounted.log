@@ -1,0 +1,17 @@
+{
+  "scope": "mounted React Native Web with offline transport",
+  "selected": "voice",
+  "results": [],
+  "voice": {
+    "microphoneDenied": true,
+    "noRecordingSend": true,
+    "expiredSignatureRequests": 2,
+    "retriedSameObject": true,
+    "staleThreadRejectedBeforeSigning": true,
+    "unhandledErrors": 0,
+    "unexpectedWrites": 0
+  },
+  "status": "passed"
+}
+
+Exit code: 0
