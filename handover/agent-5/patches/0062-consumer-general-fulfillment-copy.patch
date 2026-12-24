@@ -1,0 +1,170 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d..689a6070 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -4642,6 +4642,49 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.generalfulfillment",
++    "group": "Vendor",
++    "title": "General fulfillment",
++    "fields": [
++      {
++        "id": "copy_fulfillment_loading",
++        "fallback": "Loading delivery areas and pickup"
++      },
++      {
++        "id": "copy_fulfillment_reload",
++        "fallback": "Reload saved delivery areas and pickup."
++      },
++      {
++        "id": "copy_fulfillment_markets_error",
++        "fallback": "Could not load fulfillment markets."
++      },
++      {
++        "id": "copy_fulfillment_unconfirmed",
++        "fallback": "Could not confirm the change. Reload the saved settings before trying again."
++      },
++      {
++        "id": "copy_fulfillment_saved",
++        "fallback": "Fulfillment settings saved"
++      },
++      {
++        "id": "copy_shop_loading",
++        "fallback": "Loading shop availability"
++      },
++      {
++        "id": "copy_shop_read_error",
++        "fallback": "Could not load shop availability."
++      },
++      {
++        "id": "copy_shop_unconfirmed",
++        "fallback": "Could not confirm shop availability. Reload the saved settings before trying again."
++      },
++      {
++        "id": "copy_shop_saved",
++        "fallback": "Shop availability saved"
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.vendor.businessspaceaccountscreens",
+     "group": "Vendor",
+diff --git a/src/lib/profileExtraText.ts b/src/lib/profileExtraText.ts
+index b192c991..69757160 100644
+--- a/src/lib/profileExtraText.ts
++++ b/src/lib/profileExtraText.ts
+@@ -1,6 +1,15 @@
+ import type {WantissLocale} from './locales';
+ 
+ const rows: readonly (readonly [string,string,string,string,string])[] = [
++  ["Loading delivery areas and pickup","Chargement des zones de livraison et du retrait","Zòn livrezon ak retrè nan magazen ap chaje","Cargando las zonas de entrega y la recogida","正在加载配送区域和到店自提"],
++  ["Reload saved delivery areas and pickup.","Rechargez les zones de livraison et les options de retrait enregistrées.","Rechaje zòn livrezon ak opsyon retrè ki anrejistre yo.","Vuelve a cargar las zonas de entrega y la recogida guardadas.","请重新加载已保存的配送区域和到店自提设置。"],
++  ["Could not load fulfillment markets.","Impossible de charger les marchés de livraison et de retrait.","Nou pa t ka chaje mache pou livrezon ak retrè yo.","No se pudieron cargar los mercados de entrega y recogida.","无法加载支持配送和自提的市场。"],
++  ["Could not confirm the change. Reload the saved settings before trying again.","Impossible de confirmer la modification. Rechargez les paramètres enregistrés avant de réessayer.","Nou pa t ka konfime chanjman an. Rechaje paramèt ki anrejistre yo anvan ou eseye ankò.","No se pudo confirmar el cambio. Vuelve a cargar los ajustes guardados antes de intentarlo de nuevo.","无法确认更改。请先重新加载已保存的设置，再重试。"],
++  ["Fulfillment settings saved","Paramètres de livraison et de retrait enregistrés","Paramèt livrezon ak retrè yo anrejistre","Se guardaron los ajustes de entrega y recogida","配送和自提设置已保存"],
++  ["Loading shop availability","Chargement de la disponibilité de la boutique","Disponiblite boutik la ap chaje","Cargando la disponibilidad de la tienda","正在加载店铺营业状态"],
++  ["Could not load shop availability.","Impossible de charger la disponibilité de la boutique.","Nou pa t ka chaje disponiblite boutik la.","No se pudo cargar la disponibilidad de la tienda.","无法加载店铺营业状态。"],
++  ["Could not confirm shop availability. Reload the saved settings before trying again.","Impossible de confirmer la disponibilité de la boutique. Rechargez les paramètres enregistrés avant de réessayer.","Nou pa t ka konfime disponiblite boutik la. Rechaje paramèt ki anrejistre yo anvan ou eseye ankò.","No se pudo confirmar la disponibilidad de la tienda. Vuelve a cargar los ajustes guardados antes de intentarlo de nuevo.","无法确认店铺营业状态。请先重新加载已保存的设置，再重试。"],
++  ["Shop availability saved","Disponibilité de la boutique enregistrée","Disponiblite boutik la anrejistre","Se guardó la disponibilidad de la tienda","店铺营业状态已保存"],
+   ["Tell us more ›","En dire plus ›","Di nou plis ›","Cuéntanos más ›","补充信息 ›"],
+   ["Select","Sélectionner","Chwazi","Seleccionar","选择"],
+   ["My","Moi","Mwen","Yo","我的"],
+diff --git a/src/screens/businessSpace/GeneralFulfillmentSettings.tsx b/src/screens/businessSpace/GeneralFulfillmentSettings.tsx
+index 2dbbb036..7f52bede 100644
+--- a/src/screens/businessSpace/GeneralFulfillmentSettings.tsx
++++ b/src/screens/businessSpace/GeneralFulfillmentSettings.tsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
++import { useManagedScreenText } from '../../lib/useManagedAccountCopy';
+ import { isGeneralId } from '../../lib/generalShare';
+ import { GeneralShopServiceSettings } from './GeneralShopServiceSettings';
+ import { Btn, ErrBox, Field, Section, rpc, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
+@@ -45,6 +46,7 @@ export function GeneralFulfillmentSettings() {
+ }
+ 
+ function FulfillmentPanel({ business }: { business: string }) {
++  const copy = useManagedScreenText('dictionary.account.vendor.generalfulfillment');
+   const app = useApp(), s = useS(), t = useTheme();
+   const [panel, setPanel] = useState({ open: true, visit: 0 });
+   const [market, setMarket] = useState('');
+@@ -105,11 +107,11 @@ function FulfillmentPanel({ business }: { business: string }) {
+       if (!mounted.current) return;
+       if (!confirmed(saved)) throw Error();
+       setRead({ visit, settings: saved });
+-      app.toast('Fulfillment settings saved');
++      app.toast(copy('Fulfillment settings saved'));
+     } catch {
+       if (mounted.current) {
+         setRead({ visit, settings: null });
+-        setError('Could not confirm the change. Reload the saved settings before trying again.');
++        setError(copy('Could not confirm the change. Reload the saved settings before trying again.'));
+       }
+     } finally {
+       lock.current = false;
+@@ -161,9 +163,9 @@ function FulfillmentPanel({ business }: { business: string }) {
+         onPress={() => setPanel(old => ({ open: !old.open, visit: old.visit + 1 }))} />
+       {open ? <>
+         <Text style={s.mut}>Set the exact areas where you deliver and the fee for each area. Buyers can combine merchants in one checkout, but each merchant fulfills their own order.</Text>
+-        {settings === null ? <ErrBox description="Reload saved delivery areas and pickup." retry={reload} /> :
+-          settings === undefined ? <ActivityIndicator accessibilityLabel="Loading delivery areas and pickup" /> : null}
+-        {markets.e ? <ErrBox description="Could not load fulfillment markets." retry={markets.reload} /> : null}
++        {settings === null ? <ErrBox description={copy('Reload saved delivery areas and pickup.')} retry={reload} /> :
++          settings === undefined ? <ActivityIndicator accessibilityLabel={copy('Loading delivery areas and pickup')} /> : null}
++        {markets.e ? <ErrBox description={copy('Could not load fulfillment markets.')} retry={markets.reload} /> : null}
+         <Text style={s.label}>Market</Text>
+         <View style={[s.row, { flexWrap: 'wrap' }]}>
+           {marketRows?.map(row => choose(row.id, row.name, market === row.id, () => setMarket(row.id)))}
+diff --git a/src/screens/businessSpace/GeneralShopServiceSettings.tsx b/src/screens/businessSpace/GeneralShopServiceSettings.tsx
+index 3d798435..40aae91a 100644
+--- a/src/screens/businessSpace/GeneralShopServiceSettings.tsx
++++ b/src/screens/businessSpace/GeneralShopServiceSettings.tsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
++import { useManagedScreenText } from '../../lib/useManagedAccountCopy';
+ import { Btn, ErrBox, Field, rpc, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
+ 
+ type Hours = Record<string, { open: string; close: string }>;
+@@ -46,16 +47,18 @@ export function GeneralShopServiceSettings({ marketId }: { marketId: string }) {
+ }
+ 
+ function ShopServiceScope({ business, marketId }: { business: string; marketId: string }) {
++  const copy = useManagedScreenText('dictionary.account.vendor.generalfulfillment');
+   const s = useS();
+   const settings = useQ(() => readService(business, marketId), [business, marketId]);
+-  if (settings.l) return <ActivityIndicator accessibilityLabel="Loading shop availability" />;
+-  if (settings.e) return <ErrBox description="Could not load shop availability." retry={settings.reload} />;
++  if (settings.l) return <ActivityIndicator accessibilityLabel={copy('Loading shop availability')} />;
++  if (settings.e) return <ErrBox description={copy('Could not load shop availability.')} retry={settings.reload} />;
+   return <View style={[s.card, { gap: 10 }]}>
+     <ServiceEditor business={business} marketId={marketId} initial={settings.d} />
+   </View>;
+ }
+ 
+ function ServiceEditor({ business, marketId, initial }: { business: string; marketId: string; initial: Service | null }) {
++  const copy = useManagedScreenText('dictionary.account.vendor.generalfulfillment');
+   const app = useApp(), s = useS(), t = useTheme();
+   const [zone, setZone] = useState(initial?.time_zone ?? '');
+   const [hours, setHours] = useState<Hours>(initial?.hours ?? {});
+@@ -105,7 +108,7 @@ function ServiceEditor({ business, marketId, initial }: { business: string; mark
+     } catch {
+       if (mounted.current) {
+         setNeedsReload(true);
+-        setError('Could not confirm shop availability. Reload the saved settings before trying again.');
++        setError(copy('Could not confirm shop availability. Reload the saved settings before trying again.'));
+       }
+     } finally {
+       lock.current = false;
+@@ -136,7 +139,7 @@ function ServiceEditor({ business, marketId, initial }: { business: string; mark
+         || !sameHours(saved.hours, hours)) throw Error();
+       setClosedUntil(confirmedClosure(saved));
+       setPause('');
+-      app.toast('Shop availability saved');
++      app.toast(copy('Shop availability saved'));
+     });
+   }
+ 

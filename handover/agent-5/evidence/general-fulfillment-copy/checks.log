@@ -1,0 +1,8 @@
+Consumer 3dbb37bdc8c9229944c447ef5c1b89bf56912d22 with patch 0061
+Admin a46015c19e766df0032fc39fedf4541f18a809d9
+PASS both TypeScript checks and direct ESLint for the Consumer components and fallback file
+PASS patch application with existing voucher patches on both pinned sources
+PASS 42 Consumer language and General assertions and 2 Admin language assertions
+PASS 21 CMS and editor assertions, including the five-locale General publication lifecycle, with 2 unrelated optional cases skipped
+PASS Chromium merchant receipt and recovery flow with nine synthetic managed messages
+PASS Chromium Admin readback of all nine French and all nine Simplified Chinese labels from isolated publication

@@ -11,3 +11,5 @@ Consumer. After 0058 integration, record confirmed General voucher campaign writ
 Admin and Consumer. After 0059 and 0060 integrate, record the five managed General voucher state labels and the isolated five-locale publication and rollback. [Paired evidence](MERCHANT-VOUCHER-RECEIPTS.md#managed-voucher-state-copy)
 
 Consumer. After 0061 integrates, record receipt and saved-value confirmation for General delivery areas, pickup and shop availability. Include the mounted recovery evidence and the isolated Buyer and merchant readback. [General fulfillment evidence](GENERAL-FULFILLMENT-RECEIPTS.md)
+
+Admin and Consumer. After 0062 and 0063 integrate, record the nine authored General fulfillment status labels, their translation fallbacks and the isolated publication and rollback evidence. Reference the [General fulfillment CMS delta](GENERAL-FULFILLMENT-RECEIPTS.md#managed-fulfillment-presentation).

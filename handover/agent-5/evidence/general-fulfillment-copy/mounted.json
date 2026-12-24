@@ -1,0 +1,17 @@
+{
+  "baseline": {
+    "editReenabledDisabledAreaInRequest": true,
+    "nullReceiptReportedSuccess": true
+  },
+  "candidate": {
+    "disabledFeeEditPreservedAvailability": true,
+    "mismatchedReadbackBlockedActions": true,
+    "falsePickupReceiptConfirmed": true,
+    "failedServiceRetainedInput": true,
+    "closureAndReopeningReadBack": true,
+    "priorWorkspaceReceiptIgnored": true,
+    "checkoutCalls": 0,
+    "writeCalls": 8,
+    "managedPresentationFieldsObserved": 9
+  }
+}

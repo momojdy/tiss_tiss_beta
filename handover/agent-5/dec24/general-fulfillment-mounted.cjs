@@ -10,6 +10,18 @@ const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const first = id(10), second = id(11), market = id(12);
 const host = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const rpc = '/rest/v1/rpc/';
+const managed = process.env.WANTISS_GENERAL_FULFILLMENT_MANAGED_COPY === '1';
+const presentation = {
+  copy_fulfillment_loading: 'Fixture loading delivery and pickup',
+  copy_fulfillment_reload: 'Fixture reload delivery and pickup',
+  copy_fulfillment_markets_error: 'Fixture market list unavailable',
+  copy_fulfillment_unconfirmed: 'Fixture unable to confirm fulfillment change',
+  copy_fulfillment_saved: 'Fixture fulfillment confirmed',
+  copy_shop_loading: 'Fixture loading availability',
+  copy_shop_read_error: 'Fixture shop availability unavailable',
+  copy_shop_unconfirmed: 'Fixture unable to confirm availability change',
+  copy_shop_saved: 'Fixture shop availability confirmed',
+};
 
 async function verify(directory, patched) {
   const server = serve(directory);
@@ -22,7 +34,12 @@ async function verify(directory, patched) {
   const errors = [], writes = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.routeWebSocket('**/*', socket => socket.close());
-  let releaseOld, sendWrongReadback = false, failService = true;
+  let releaseOld, releaseSettings, releaseService, sendWrongReadback = false, failService = true;
+  const heldSettings = new Promise(resolve => { releaseSettings = resolve; });
+  const heldService = new Promise(resolve => { releaseService = resolve; });
+  let marketReads = 0, settingsReads = 0, serviceReads = 0;
+  const showManaged = managed && patched;
+  const copy = (field, local) => showManaged ? presentation[field] : local;
   const waitOld = new Promise(resolve => { releaseOld = resolve; });
   let area = {market_id: market, currency: 'USD', department: 'ouest', city: 'delmas', fee_minor: 725, enabled: false};
   let pickup = true, service = {time_zone: 'UTC', hours: {1: {open: '09:00', close: '17:00'}},
@@ -32,13 +49,29 @@ async function verify(directory, patched) {
     await page.route('**/*', async route => {
       const req = route.request(), url = new URL(req.url());
       if (url.origin === origin || ['data:', 'blob:'].includes(url.protocol)) return route.continue();
-      if (url.origin !== host || !url.pathname.startsWith(rpc)) return route.abort();
+      if (url.origin !== host) return route.abort();
+      if (showManaged && url.pathname === '/functions/v1/wantiss-public-content') {
+        return route.fulfill({json: {assets: [], content: [{content_key: 'dictionary.account.vendor.generalfulfillment',
+          locale: 'en', version: 1, payload: presentation}]}});
+      }
+      if (!url.pathname.startsWith(rpc)) return route.abort();
       const routine = url.pathname.slice(rpc.length), args = req.postDataJSON();
       const answer = data => route.fulfill({json: data});
-      if (routine === 'wantiss_general_markets') return answer([{id: market, name: 'Fixture Haiti'}]);
+      const unavailable = () => route.fulfill({status: 503, json: {message: 'Synthetic read failure'}});
+      if (routine === 'wantiss_general_markets') {
+        if (showManaged && ++marketReads === 1) {
+          await heldSettings;
+          return unavailable();
+        }
+        return answer([{id: market, name: 'Fixture Haiti'}]);
+      }
       if (routine === 'wantiss_general_fulfillment_settings') {
         if (args.p_business_id === second) return answer({areas: [], pickup: [], wantiss_collection_enabled: false});
         assert.equal(args.p_business_id, first);
+        if (showManaged && ++settingsReads === 1) {
+          await heldSettings;
+          return unavailable();
+        }
         const data = {areas: [area], pickup: [{market_id: market, enabled: pickup}], wantiss_collection_enabled: false};
         if (sendWrongReadback) {
           sendWrongReadback = false;
@@ -48,6 +81,10 @@ async function verify(directory, patched) {
       }
       if (routine === 'wantiss_general_shop_service_settings') {
         assert.equal(args.p_market_id, market);
+        if (showManaged && ++serviceReads === 1) {
+          await heldService;
+          return unavailable();
+        }
         return answer(args.p_business_id === second ? null : service);
       }
       if (routine === 'wantiss_general_set_delivery_area') {
@@ -89,12 +126,21 @@ async function verify(directory, patched) {
     const notices = page.getByTestId('fulfillment-fixture-notices');
     const countNotices = async () => (await notices.innerText()).split(' | ').filter(Boolean).length;
     await page.goto(origin);
+    if (showManaged) {
+      await page.getByLabel(presentation.copy_fulfillment_loading).waitFor();
+      releaseSettings();
+      await label(presentation.copy_fulfillment_reload).waitFor();
+      await label(presentation.copy_fulfillment_markets_error).waitFor();
+      for (const message of [presentation.copy_fulfillment_reload, presentation.copy_fulfillment_markets_error]) {
+        await page.getByRole('alert').filter({hasText: message}).getByRole('button', {name: 'Retry'}).click();
+      }
+    }
     await label('Fixture Haiti').waitFor();
     await button('Edit fee').click();
     const fee = patched ? box('Delivery fee (0 for free delivery)') : page.getByRole('textbox').nth(2);
     await fee.fill('9.25');
     await button('Save delivery area').click();
-    await notices.getByText('Fulfillment settings saved').waitFor();
+    await notices.getByText(copy('copy_fulfillment_saved', 'Fulfillment settings saved')).waitFor();
 
     if (!patched) {
       assert.deepEqual(writes, [{routine: 'wantiss_general_set_delivery_area', enabled: true, fee: 925}]);
@@ -106,7 +152,13 @@ async function verify(directory, patched) {
 
     await label('Fixture Haiti · USD 9.25 · Disabled').waitFor();
     assert.deepEqual(writes[0], {routine: 'wantiss_general_set_delivery_area', enabled: false, fee: 925});
-    const deliveryError = 'Could not confirm the change. Reload the saved settings before trying again.';
+    if (showManaged) {
+      await page.getByLabel(presentation.copy_shop_loading).waitFor();
+      releaseService();
+      await label(presentation.copy_shop_read_error).waitFor();
+      await page.getByRole('alert').filter({hasText: presentation.copy_shop_read_error}).getByRole('button', {name: 'Retry'}).click();
+    }
+    const deliveryError = copy('copy_fulfillment_unconfirmed', 'Could not confirm the change. Reload the saved settings before trying again.');
     await button('Enable').click();
     await label(deliveryError).waitFor();
     assert.equal(await countNotices(), 1);
@@ -121,7 +173,7 @@ async function verify(directory, patched) {
     await button('Enable store pickup').waitFor();
     assert.equal(await countNotices(), 2);
 
-    const serviceError = 'Could not confirm shop availability. Reload the saved settings before trying again.';
+    const serviceError = copy('copy_shop_unconfirmed', 'Could not confirm shop availability. Reload the saved settings before trying again.');
     await box('Time zone').fill('America/Port-au-Prince');
     await button('Save service settings').click();
     await label(serviceError).waitFor();
@@ -130,7 +182,7 @@ async function verify(directory, patched) {
     assert.equal(await button('Save service settings').isEnabled(), false);
     await button('Reload saved shop availability').click();
     await button('Save service settings').click();
-    await notices.getByText(/Shop availability saved/).waitFor();
+    await notices.getByText(copy('copy_shop_saved', 'Shop availability saved'), {exact: false}).waitFor();
     assert.equal(await countNotices(), 3);
     await box('Temporary closure hours').fill('2');
     await button('Temporarily close shop').click();
@@ -163,9 +215,12 @@ async function verify(directory, patched) {
       falsePickupReceiptConfirmed: true, failedServiceRetainedInput: true,
       closureAndReopeningReadBack: true, priorWorkspaceReceiptIgnored: true,
       checkoutCalls: 0, writeCalls: writes.length,
+      ...(showManaged ? {managedPresentationFieldsObserved: Object.keys(presentation).length} : {}),
     };
   } finally {
     releaseOld();
+    releaseSettings();
+    releaseService();
     await browser.close();
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));

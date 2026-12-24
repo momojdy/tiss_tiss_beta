@@ -1,0 +1,82 @@
+[
+  {
+    "locale": "en",
+    "version": 1,
+    "payload": {
+      "copy_shop_saved": "Shop availability saved",
+      "copy_shop_loading": "Loading shop availability",
+      "copy_shop_read_error": "Could not load shop availability.",
+      "copy_shop_unconfirmed": "Could not confirm shop availability. Reload the saved settings before trying again.",
+      "copy_fulfillment_saved": "Fulfillment settings saved",
+      "copy_fulfillment_reload": "Reload saved delivery areas and pickup.",
+      "copy_fulfillment_loading": "Loading delivery areas and pickup",
+      "copy_fulfillment_unconfirmed": "Could not confirm the change. Reload the saved settings before trying again.",
+      "copy_fulfillment_markets_error": "Could not load fulfillment markets."
+    },
+    "content_key": "dictionary.account.vendor.generalfulfillment"
+  },
+  {
+    "locale": "ht",
+    "version": 1,
+    "payload": {
+      "copy_shop_saved": "Disponiblite boutik la anrejistre",
+      "copy_shop_loading": "Disponiblite boutik la ap chaje",
+      "copy_shop_read_error": "Nou pa t ka chaje disponiblite boutik la.",
+      "copy_shop_unconfirmed": "Nou pa t ka konfime disponiblite boutik la. Rechaje paramèt ki anrejistre yo anvan ou eseye ankò.",
+      "copy_fulfillment_saved": "Paramèt livrezon ak retrè yo anrejistre",
+      "copy_fulfillment_reload": "Rechaje zòn livrezon ak opsyon retrè ki anrejistre yo.",
+      "copy_fulfillment_loading": "Zòn livrezon ak retrè nan magazen ap chaje",
+      "copy_fulfillment_unconfirmed": "Nou pa t ka konfime chanjman an. Rechaje paramèt ki anrejistre yo anvan ou eseye ankò.",
+      "copy_fulfillment_markets_error": "Nou pa t ka chaje mache pou livrezon ak retrè yo."
+    },
+    "content_key": "dictionary.account.vendor.generalfulfillment"
+  },
+  {
+    "locale": "fr",
+    "version": 1,
+    "payload": {
+      "copy_shop_saved": "Disponibilité de la boutique enregistrée",
+      "copy_shop_loading": "Chargement de la disponibilité de la boutique",
+      "copy_shop_read_error": "Impossible de charger la disponibilité de la boutique.",
+      "copy_shop_unconfirmed": "Impossible de confirmer la disponibilité de la boutique. Rechargez les paramètres enregistrés avant de réessayer.",
+      "copy_fulfillment_saved": "Paramètres de livraison et de retrait enregistrés",
+      "copy_fulfillment_reload": "Rechargez les zones de livraison et les options de retrait enregistrées.",
+      "copy_fulfillment_loading": "Chargement des zones de livraison et du retrait",
+      "copy_fulfillment_unconfirmed": "Impossible de confirmer la modification. Rechargez les paramètres enregistrés avant de réessayer.",
+      "copy_fulfillment_markets_error": "Impossible de charger les marchés de livraison et de retrait."
+    },
+    "content_key": "dictionary.account.vendor.generalfulfillment"
+  },
+  {
+    "locale": "es",
+    "version": 1,
+    "payload": {
+      "copy_shop_saved": "Se guardó la disponibilidad de la tienda",
+      "copy_shop_loading": "Cargando la disponibilidad de la tienda",
+      "copy_shop_read_error": "No se pudo cargar la disponibilidad de la tienda.",
+      "copy_shop_unconfirmed": "No se pudo confirmar la disponibilidad de la tienda. Vuelve a cargar los ajustes guardados antes de intentarlo de nuevo.",
+      "copy_fulfillment_saved": "Se guardaron los ajustes de entrega y recogida",
+      "copy_fulfillment_reload": "Vuelve a cargar las zonas de entrega y la recogida guardadas.",
+      "copy_fulfillment_loading": "Cargando las zonas de entrega y la recogida",
+      "copy_fulfillment_unconfirmed": "No se pudo confirmar el cambio. Vuelve a cargar los ajustes guardados antes de intentarlo de nuevo.",
+      "copy_fulfillment_markets_error": "No se pudieron cargar los mercados de entrega y recogida."
+    },
+    "content_key": "dictionary.account.vendor.generalfulfillment"
+  },
+  {
+    "locale": "zh-CN",
+    "version": 1,
+    "payload": {
+      "copy_shop_saved": "店铺营业状态已保存",
+      "copy_shop_loading": "正在加载店铺营业状态",
+      "copy_shop_read_error": "无法加载店铺营业状态。",
+      "copy_shop_unconfirmed": "无法确认店铺营业状态。请先重新加载已保存的设置，再重试。",
+      "copy_fulfillment_saved": "配送和自提设置已保存",
+      "copy_fulfillment_reload": "请重新加载已保存的配送区域和到店自提设置。",
+      "copy_fulfillment_loading": "正在加载配送区域和到店自提",
+      "copy_fulfillment_unconfirmed": "无法确认更改。请先重新加载已保存的设置，再重试。",
+      "copy_fulfillment_markets_error": "无法加载支持配送和自提的市场。"
+    },
+    "content_key": "dictionary.account.vendor.generalfulfillment"
+  }
+]

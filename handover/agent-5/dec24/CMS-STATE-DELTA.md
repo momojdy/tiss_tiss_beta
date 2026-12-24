@@ -13,3 +13,7 @@ Current source follows the pins in [Integration](INTEGRATION.md). Existing IDs a
 | General merchant vouchers `WTX-BUSINESS-GENERAL-V-dc04183b44d6` | Account Studio Vendor `dictionary.account.vendor.generalvoucherdrafts` covers market and campaign loading, unavailable reads and confirmed empty lists. | [Paired candidate verification](MERCHANT-VOUCHER-RECEIPTS.md#managed-voucher-state-copy) passed mounted and in the tracked CMS lifecycle. Voucher status, currency, values, funding, checkout and redemption remain operational. |
 
 The proposed copy surfaces require isolated draft/save/publish/read-back and rollback before acceptance. Register keys and locale fallback tests establish only their recorded scope. Authored Home artwork and native validation remain separate.
+
+### General fulfillment status presentation
+
+`dictionary.account.vendor.generalfulfillment` adds nine managed Business Space loading, read failure, write recovery and confirmed save fields for delivery, pickup and shop availability. The Consumer and Admin registries match and retain the current default Vendor selection. Exact area fees, availability, service hours and address values are merchant operations. Market eligibility, display of verified fast delivery and permissions are server rules. [Patches and publication replay](GENERAL-FULFILLMENT-RECEIPTS.md#managed-fulfillment-presentation)

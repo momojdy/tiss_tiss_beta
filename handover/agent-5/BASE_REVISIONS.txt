@@ -169,3 +169,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
 December 24 General delivery, pickup and shop availability receipts (patch 0061)
 Consumer f48fde711408ec7e91c878282882530b9299d600
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
+
+December 24 General fulfillment state copy (patches 0062 and 0063)
+Consumer 3dbb37bdc8c9229944c447ef5c1b89bf56912d22 with 0061 applied
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9

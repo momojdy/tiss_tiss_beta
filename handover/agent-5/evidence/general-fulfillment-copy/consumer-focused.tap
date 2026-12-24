@@ -1,0 +1,266 @@
+(node:52191) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec24-general-fulfillment-consumer/src/lib/accountText.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec24-general-fulfillment-consumer/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: Me settings, security and addresses have local copy without CMS entries
+ok 1 - Me settings, security and addresses have local copy without CMS entries
+  ---
+  duration_ms: 5.226717
+  type: 'test'
+  ...
+# Subtest: Security alerts distinguish deactivation from deletion
+ok 2 - Security alerts distinguish deactivation from deletion
+  ---
+  duration_ms: 0.551769
+  type: 'test'
+  ...
+# Subtest: Business Space home and account copy covers all registered Chinese labels and action semantics
+ok 3 - Business Space home and account copy covers all registered Chinese labels and action semantics
+  ---
+  duration_ms: 0.668876
+  type: 'test'
+  ...
+# Subtest: Wallet and additional Me and social screens preserve variables in every language
+ok 4 - Wallet and additional Me and social screens preserve variables in every language
+  ---
+  duration_ms: 18.948486
+  type: 'test'
+  ...
+# Subtest: Face shapes, hair lengths and transaction status use the appropriate context
+ok 5 - Face shapes, hair lengths and transaction status use the appropriate context
+  ---
+  duration_ms: 0.45897
+  type: 'test'
+  ...
+# Subtest: service profiles use merchant authorization, private RLS and validated schedules
+ok 6 - service profiles use merchant authorization, private RLS and validated schedules
+  ---
+  duration_ms: 0.942887
+  type: 'test'
+  ...
+# Subtest: Flash uses paid delivered local evidence and never a merchant-only claim
+ok 7 - Flash uses paid delivered local evidence and never a merchant-only claim
+  ---
+  duration_ms: 0.890989
+  type: 'test'
+  ...
+# Subtest: merchant vouchers reuse server pricing, authorization and operation scope
+ok 8 - merchant vouchers reuse server pricing, authorization and operation scope
+  ---
+  duration_ms: 1.508467
+  type: 'test'
+  ...
+# Subtest: Favs keeps existing real media layouts, WalletPoints and factual sales
+ok 9 - Favs keeps existing real media layouts, WalletPoints and factual sales
+  ---
+  duration_ms: 1.6828
+  type: 'test'
+  ...
+# Subtest: client and server use identical canonical source parser
+ok 10 - client and server use identical canonical source parser
+  ---
+  duration_ms: 11.089181
+  type: 'test'
+  ...
+# Subtest: source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+ok 11 - source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+  ---
+  duration_ms: 0.821995
+  type: 'test'
+  ...
+# Subtest: General editor never makes supplier cost a retail price or invents fulfillment
+ok 12 - General editor never makes supplier cost a retail price or invents fulfillment
+  ---
+  duration_ms: 1.624101
+  type: 'test'
+  ...
+# Subtest: published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+ok 13 - published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+  ---
+  duration_ms: 0.645541
+  type: 'test'
+  ...
+# Subtest: General production cart and merchant workspace are gated and use canonical RPCs
+ok 14 - General production cart and merchant workspace are gated and use canonical RPCs
+  ---
+  duration_ms: 5.515772
+  type: 'test'
+  ...
+# Subtest: Published General products replace the neutral For you mosaic with the two-column shopping grid
+ok 15 - Published General products replace the neutral For you mosaic with the two-column shopping grid
+  ---
+  duration_ms: 3.025438
+  type: 'test'
+  ...
+# Subtest: physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+ok 16 - physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+  ---
+  duration_ms: 0.530868
+  type: 'test'
+  ...
+# Subtest: confirmed financial requests persist their operation and exact quote/terms before RPC
+ok 17 - confirmed financial requests persist their operation and exact quote/terms before RPC
+  ---
+  duration_ms: 2.001348
+  type: 'test'
+  ...
+# Subtest: native Stripe PaymentSheet is excluded from web bundling and availability
+ok 18 - native Stripe PaymentSheet is excluded from web bundling and availability
+  ---
+  duration_ms: 5.304986
+  type: 'test'
+  ...
+# Subtest: New Arrivals shares the preview calendar and automatically requests further authorized products
+ok 19 - New Arrivals shares the preview calendar and automatically requests further authorized products
+  ---
+  duration_ms: 2.78068
+  type: 'test'
+  ...
+# Subtest: General Group Buy drafts use the approved price and timer presentation without opening a session
+ok 20 - General Group Buy drafts use the approved price and timer presentation without opening a session
+  ---
+  duration_ms: 0.504018
+  type: 'test'
+  ...
+# Subtest: live Showcase, details and shop mount the original screens and retain routes on Back
+ok 21 - live Showcase, details and shop mount the original screens and retain routes on Back
+  ---
+  duration_ms: 2.172225
+  type: 'test'
+  ...
+# Subtest: General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+ok 22 - General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+  ---
+  duration_ms: 2.083983
+  type: 'test'
+  ...
+# Subtest: General buyer actions reuse the preview shell while checkout stays paused
+ok 23 - General buyer actions reuse the preview shell while checkout stays paused
+  ---
+  duration_ms: 2.642522
+  type: 'test'
+  ...
+# Subtest: General cover batches and shop messages reuse scoped live contracts
+ok 24 - General cover batches and shop messages reuse scoped live contracts
+  ---
+  duration_ms: 2.117814
+  type: 'test'
+  ...
+# Subtest: General merchant thumbnails and live related search use authenticated catalogue data only
+ok 25 - General merchant thumbnails and live related search use authenticated catalogue data only
+  ---
+  duration_ms: 3.666011
+  type: 'test'
+  ...
+# Subtest: General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+ok 26 - General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+  ---
+  duration_ms: 2.124975
+  type: 'test'
+  ...
+# Subtest: live checkout shares approved preview geometry and never substitutes illustrative commerce data
+ok 27 - live checkout shares approved preview geometry and never substitutes illustrative commerce data
+  ---
+  duration_ms: 4.006213
+  type: 'test'
+  ...
+# Subtest: product delivery opens account-backed picker; cart related results use the original listing as context
+ok 28 - product delivery opens account-backed picker; cart related results use the original listing as context
+  ---
+  duration_ms: 5.460449
+  type: 'test'
+  ...
+# Subtest: staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+ok 29 - staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+  ---
+  duration_ms: 2.216443
+  type: 'test'
+  ...
+# Subtest: native sharing uses exact canonical product/shop IDs, rejects injected routes and malformed links
+ok 30 - native sharing uses exact canonical product/shop IDs, rejects injected routes and malformed links
+  ---
+  duration_ms: 1.013073
+  type: 'test'
+  ...
+# Subtest: durable home offsets seed independently by channel and preserve the target while pages grow
+ok 31 - durable home offsets seed independently by channel and preserve the target while pages grow
+  ---
+  duration_ms: 1.058692
+  type: 'test'
+  ...
+# Subtest: footprint identity and media records stay distinct, capped and removable
+ok 32 - footprint identity and media records stay distinct, capped and removable
+  ---
+  duration_ms: 33.367502
+  type: 'test'
+  ...
+# Subtest: new functionality is attached to canonical routes and services without a parallel checkout
+ok 33 - new functionality is attached to canonical routes and services without a parallel checkout
+  ---
+  duration_ms: 1.382679
+  type: 'test'
+  ...
+# Subtest: authorized functional changes can be reversed to byte-exact preexisting approved sources
+ok 34 - authorized functional changes can be reversed to byte-exact preexisting approved sources
+  ---
+  duration_ms: 277.141025
+  type: 'test'
+  ...
+# Subtest: selected available pilot and normal lines remain visible while payment is off
+ok 35 - selected available pilot and normal lines remain visible while payment is off
+  ---
+  duration_ms: 0.66529
+  type: 'test'
+  ...
+# Subtest: only permitted real lines and configured rails can enter payment authorization
+ok 36 - only permitted real lines and configured rails can enter payment authorization
+  ---
+  duration_ms: 0.185329
+  type: 'test'
+  ...
+# Subtest: non-payment order review has an independent route and no payment callback
+ok 37 - non-payment order review has an independent route and no payment callback
+  ---
+  duration_ms: 1.822951
+  type: 'test'
+  ...
+# Subtest: image queries are authorized, bounded, ordered, and include index progress
+ok 38 - image queries are authorized, bounded, ordered, and include index progress
+  ---
+  duration_ms: 0.387723
+  type: 'test'
+  ...
+# Subtest: address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order
+ok 39 - address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order
+  ---
+  duration_ms: 0.301904
+  type: 'test'
+  ...
+# Subtest: 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump
+ok 40 - 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump
+  ---
+  duration_ms: 67.420526
+  type: 'test'
+  ...
+# Subtest: real multiple selections use exact SKU, stock, and per-variant prices
+ok 41 - real multiple selections use exact SKU, stock, and per-variant prices
+  ---
+  duration_ms: 12.172229
+  type: 'test'
+  ...
+# Subtest: live buy sheet exposes review controls without demo quote or payment side effects
+ok 42 - live buy sheet exposes review controls without demo quote or payment side effects
+  ---
+  duration_ms: 0.49224
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1239.961007

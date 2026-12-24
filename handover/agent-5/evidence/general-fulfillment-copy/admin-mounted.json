@@ -1,0 +1,16 @@
+{
+  "screen": "dictionary.account.vendor.generalfulfillment",
+  "rowsFromIsolatedPublication": [
+    {
+      "appLocale": "fr",
+      "storageLocale": "fr",
+      "matchedFields": 9
+    },
+    {
+      "appLocale": "zh-Hans",
+      "storageLocale": "zh-CN",
+      "matchedFields": 9
+    }
+  ],
+  "writeCalls": 0
+}

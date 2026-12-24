@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { registerRootComponent } from 'expo';
 import { Button, ScrollView, Text, View } from 'react-native';
 import { AppCtx, type App } from './src/screens/businessSpace/BusinessSpaceShared';
+import { ManagedAccountCopyProvider } from './src/lib/useManagedAccountCopy';
 import { GeneralFulfillmentSettings } from './src/screens/businessSpace/GeneralFulfillmentSettings';
 
 const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
@@ -19,7 +20,7 @@ function Fixture() {
       <Text testID="fulfillment-fixture-owner">{second ? 'second' : 'first'}</Text>
       <Text testID="fulfillment-fixture-notices">{notices.join(' | ')}</Text>
       <ScrollView contentContainerStyle={{padding: 16}}>
-        <GeneralFulfillmentSettings />
+        <ManagedAccountCopyProvider><GeneralFulfillmentSettings /></ManagedAccountCopyProvider>
       </ScrollView>
     </View>
   </AppCtx.Provider>;
