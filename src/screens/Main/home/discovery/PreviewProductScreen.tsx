@@ -52,6 +52,7 @@ type SelectionIntent = 'choose' | 'add' | 'buy';
 export type CatalogueProductBindings = {
   similar: CatalogueSimilarBindings;
   sizeGuide?: React.ReactNode;
+  groupBuy?: React.ReactNode;
   community?: {rating:number|null;review_count:number;seller_rating:number|null;seller_rating_count:number};
   onCommunity?: (mode:'reviews'|'questions')=>void;
   shop: readonly PreviewProduct[];
@@ -578,6 +579,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             joinedGroupIds={joinedGroupIds} onSelect={setSelectedGroup}
             onLayout={initialFocus === 'group' ? event => setGroupOffset(event.nativeEvent.layout.y) : undefined}/> : null}
           {groupOffer ? <View style={styles.fineDivider} /> : null}
+          {catalogue?.groupBuy??null}
           <Pressable accessibilityRole="button" accessibilityLabel="Choose options and quantity" onPress={() => openOptions('choose')} style={styles.infoRow}>
             <Ionicons name="options-outline" size={18} color={colors.ink} />
             <View style={styles.flex}><Copy style={styles.rowTitle}>Your selection</Copy><Copy style={styles.rowDetail}>{optionSummary || 'Standard selection'} · Qty {selection.quantity}</Copy></View>

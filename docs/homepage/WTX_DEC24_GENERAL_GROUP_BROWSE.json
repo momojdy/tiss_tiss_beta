@@ -1,0 +1,102 @@
+{
+  "files": {
+    "src/screens/Main/home/GeneralProductPresentation.tsx": {
+      "before": "103404ed486064a31ba657f26d4411ec087d6fce",
+      "after": "b335acf79765d523e975842ef8b4338533712e17",
+      "reverseEdits": [
+        [
+          1758,
+          63,
+          ""
+        ],
+        [
+          15068,
+          558,
+          "  catalogue={{sizeGuide:sizeGuide?<GeneralSizeAssistant guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
+      "before": "9ea5fac785c400efe6636fda038bd139aa66547e",
+      "after": "c8989f09af969de544d63c285eb1b847d6e9c962",
+      "reverseEdits": [
+        [
+          3267,
+          30,
+          ""
+        ],
+        [
+          42132,
+          38,
+          ""
+        ]
+      ]
+    },
+    "src/screens/businessSpace/GeneralGroupBuyDraft.tsx": {
+      "before": "7baf2441d209d2dcb48fa8fd24c57f4ae7dad2ab",
+      "after": "7cabff4fd1ad31d6dc3c9cc59a46ae9a837545ea",
+      "reverseEdits": [
+        [
+          0,
+          45,
+          "import React,{useState} from 'react';\n"
+        ],
+        [
+          163,
+          218,
+          ""
+        ],
+        [
+          1428,
+          97,
+          " const s=useS();\n"
+        ],
+        [
+          1889,
+          116,
+          "  <Btn kind=\"soft\" label={open?'Close Group Buy setup':'Group Buy setup'} onPress={()=>setOpen(value=>!value)}/>\n"
+        ],
+        [
+          2016,
+          138,
+          "   <Text style={s.mut}>Save a private draft for this product. The setup does not change stock or accept buyers.</Text>\n"
+        ],
+        [
+          2498,
+          581,
+          "   {variant?<GroupBuyEditor key={variant.sku_id+':'+(variant.updated_at??'new')} productId={productId} variant={variant} reload={setup.reload}/>:null}\n"
+        ],
+        [
+          3220,
+          200,
+          " const s=useS(),[busy,setBusy]=useState(false),[error,setError]=useState('');\n"
+        ],
+        [
+          4594,
+          26,
+          "  if(busy)return;\n"
+        ],
+        [
+          5208,
+          55,
+          "  setBusy(true);setError('');\n"
+        ],
+        [
+          5858,
+          46,
+          "  finally{setBusy(false);}\n"
+        ],
+        [
+          5919,
+          871,
+          "  <Text style={s.rt}>{variant.sku_name} · Regular price {money(variant.retail_price_minor)}</Text>\n  <Field label={'Group price ('+variant.currency+')'} value={price} onChangeText={setPrice} keyboardType=\"decimal-pad\"/>\n  <Field label=\"Minimum buyers to unlock the price\" value={buyers} onChangeText={setBuyers} keyboardType=\"number-pad\"/>\n  <Field label=\"Timer per group (minutes)\" value={minutes} onChangeText={setMinutes} keyboardType=\"number-pad\"/>\n  <Field label=\"Campaign end date (YYYY-MM-DD)\" value={date} onChangeText={setDate}/>\n  <Field label=\"Campaign end time (HH:mm, your device time)\" value={time} onChangeText={setTime}/>\n  <Field label=\"Planned units for this campaign\" value={units} onChangeText={setUnits} keyboardType=\"number-pad\"/>\n  <Text style={s.mut}>{variant.available_units} units are currently available for this variant.</Text>\n"
+        ],
+        [
+          7112,
+          233,
+          "  {error?<Text accessibilityRole=\"alert\" style={s.mut}>{error}</Text>:null}\n  {saved?<Text style={s.mut}>Private draft saved</Text>:null}\n  <Btn label=\"Save Group Buy draft\" onPress={()=>void save()} disabled={busy}/>\n"
+        ]
+      ]
+    }
+  }
+}
