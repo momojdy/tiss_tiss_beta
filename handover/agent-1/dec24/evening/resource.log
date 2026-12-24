@@ -1,0 +1,5 @@
+PASS internal grants, incomplete and foreign resource sets, rollback of partial changes
+PASS reverse ordering, duplicate resource, observed wait and stale revision
+PASS Glowz multi-calendar, revocation, transfer and revision after observed row wait
+PASS Gatherz capacity, revocation, transfer and revision after observed row wait
+PASS first writer rollback, waiting event check consumes synthetic capacity once

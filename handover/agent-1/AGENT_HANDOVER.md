@@ -1,6 +1,6 @@
 # Agent 1 backend handover
 
-[Evening integration queue](dec24/evening/README.md) covers the 656th migration, Stayz, voice and Agent 5 dependencies. Agent 2 receipt, reservations, source integration and Agent 4 acceptance remain pending.
+[Evening integration queue](dec24/evening/README.md) covers the 656th migration, Stayz, voice, internal resource checks and Agent 5 dependencies. Agent 2 receipt, reservations, source integration and Agent 4 acceptance remain pending.
 
 ## December 24 integration requests
 
