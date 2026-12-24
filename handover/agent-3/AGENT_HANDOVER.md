@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Glowz provider and booking follow-through
+
+[0046](patches/0046-glowz-booking-choice-state.patch) restores exposed selection state and Space activation on existing Glowz booking choices. The mounted demo provider and booking flow passed all five account settings at three widths in both palettes. Glowz’s feature-local English copy and connected provider workflow still need the approved translation and operational authority. Current source TypeScript passed with the combined candidates. The current address form passed the compact browser resize and keyboard validation check. Agent 2 retains integration of these candidates. Agent 3 requests the Gatherz Consumer Tickets presentation reservation in `GatherzTicketsScreen.tsx`. Agent 5 retains the organizer candidate and authority dependencies. [Reproduction, actual results and synthetic capture](verification/dec24/README.md#glowz-provider-and-booking-controls)
+
 ## December 24 verified delivery
 
 Consumer application `635d7503df30b939b0768f5e6e9dd99b6c46fb50`, Admin `e4959c62a76e1fd6b3f8071be0deb80500db98c7`. The refreshed combined Chromium replay passed Frenzies Practice 0039, Stayz Results 0043 and Glowz settings 0042. The 0040 component fixture recovered. Those remain pending on application main. New [0044](patches/0044-general-current-storefront-lock.patch) supersedes 0041 and retains the exact recorded storefront lock. New [0045](patches/0045-voice-playback-busy-state.patch) exposes when voice playback is loading. The voice fixture passed two widths and General search passed three. Agent 2 owns integration and should record repository retrieval, resulting source commit and rerun results. Agent 3’s reserved scope remains the single test file and the existing voice playback presentation control.

@@ -1,4 +1,4 @@
-ce4f59e99457f5e71b482a327c13be6820024a64319c3916f6eaa528e05b6f47  ./AGENT_HANDOVER.md
+7a74a1357da738e2515272c33326f8b68d13bdf2bdc13106ad8b205e9d21527c  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 bd68b5858d1778c664439e9f4dfffe71894eb502d25ab33846a49b842c093ce1  ./fixtures/voice/audio.ts.txt
@@ -55,7 +55,9 @@ c7f0adc1725b2fa9dc2e52f4bef112d1076e700d83f00095b5c287a07279a011  ./patches/0039
 cd77237a35a34f48871467c9f55d1e70a2d880af35bb0563b638452e0d811b13  ./patches/0043-stayz-current-results-recovery.patch
 45d89fcabf05d49c993de65e0f6f79ecbc26448cc5a3165e25a5630bc0a34eb6  ./patches/0044-general-current-storefront-lock.patch
 a471663d3d9f09c24dffaff63f61d358a02fa0aa155d79f66673af9aac046571  ./patches/0045-voice-playback-busy-state.patch
+db53d328b4151512136c44b9e0e7387cb4d49380fdfd5b6273d6da7ca7ae2bf1  ./patches/0046-glowz-booking-choice-state.patch
 e3d78187ec2d726b76389e62d177867daac7735baf659b8671b0c9ec159a39d3  ./scripts/README.md
+c04d282afae5d5929839355b72b72bea3df96109d288497798dc82e9d4759183  ./scripts/address-keyboard-visual.cjs
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 4c77fadbad90acb019c36b205f7ab04861b18e3d905323a384db1bd6bff61fd1  ./scripts/arts-lits-visual.cjs
 4faa07d66628700b2fd98fc81a4d6b7a80d0d8658f5e70ee76df16380ff3b81b  ./scripts/check-membership-source-guard.cjs
@@ -69,6 +71,7 @@ b568739e61d3daac8c96039d7812bcbc509e0e510af1665481f57c749d48d123  ./scripts/flyz
 b71027bdbb29e0083d5ff93e785f4a9250cf564b20e38b936a3ee63d73f45ac5  ./scripts/frenzies-practice-visual.cjs
 fd83f2e7c58af8d4d40c98059de39a0a7d095fd13217f033be5c348d017d1ee9  ./scripts/gatherz-visual.cjs
 55bdefa9c4da996967cac232b915fad9321c0bc5f2fa2848a81fccf61ed56314  ./scripts/general-pilot-visual.cjs
+cf600c0dde035ca9917bfb0e5b5fb86275d10c321facc2b64acf5461596e7c51  ./scripts/glowz-booking-visual.cjs
 67ec07f0e806ae18f023776e2c1c324791171fe614905c2dcd691cd3f866742a  ./scripts/glowz-profile-visual.cjs
 340e64e9af44254dede0c633d75a4e45af7a1a836e554a1a46d200458e321696  ./scripts/member-visual.cjs
 f54a04b6a5557cde9319c9c4a767bfe0ff692dd113e56f0a088b7e35e2b7ff28  ./scripts/native/README.md
@@ -230,11 +233,17 @@ c7d001c5149a54ce399449246900dc3cfa662237322ecf734fce9a6e2eea3287  ./verification
 a742c46ec5de941918957ea55e2651f0ef05abe186b678c5bf9c718abd1caf72  ./verification/dec21/stayz-recovery-fr-dark.log
 034587f61e7ac92cadc4ec7f9bd014b8aee30ce15688ec27ccb9c3137ecd2696  ./verification/dec21/vertical-source-tests.log
 dfb45967a0ef1134221267b6415b619d858914c4c11cdb6cba608331339903bd  ./verification/dec21/woulib.log
-7375b04f99fafcaf25a46587e8fd8be959d8fd619e28db86d4aaab450ddc1cca  ./verification/dec24/README.md
+e09d621983cc436ca46970f7d5d1b882faa3e4d0e541eaa958d3100067c6d447  ./verification/dec24/README.md
+a2e7fb6e00971a1c39cb3259c65e8b26674b75db2f256918ba0b3867652a9053  ./verification/dec24/address-browser.log
+a5d03764703827a553400ccaad7e43bb7c555c3de95e4c00867857e905a03984  ./verification/dec24/discovery-guards.log
+5fa3e9b8a1fd774c592174b60b2a846451698cb23c0edcafbf0e72e2c1b3b197  ./verification/dec24/final-glowz-typecheck.log
 c8d9f80495a6b4b51117f07242ced73b6ace6b3e672815a7b83c317c5ea347d0  ./verification/dec24/focused-baseline.log
 ad7fe4a8aaa5119babf8af9b8e34b1125179066fd202b30ab37755dab61a7cf1  ./verification/dec24/focused-candidate.log
 b987c551ab58dc1714ae8ff39277ecf4bf36c1eec5f39c1080cfb8e9f0e49e48  ./verification/dec24/frenzies.log
 c6711030eb49528864d6b44829f63328c786b7916187a772f01a8c55f2a0c341  ./verification/dec24/general-search.json
+eef06677cf87a1a67b5ae4eb3623a7e0200f7b9c515fc5111476d3a032320311  ./verification/dec24/glowz-booking-baseline.log
+044489eaee5361e3f5fd5db864e4955995552d48059a4b276c4d20522d3fbe6f  ./verification/dec24/glowz-booking-candidate.log
+a737fbbfbfaca52dc993dbe358db6c0bb69adb5cb451810958c4661628c26cfe  ./verification/dec24/glowz-booking-staff-320-dark.png
 4580acc70ef2deb0146ba94e430d84f8012df9abb61d3705ce38d2df46ec6a8c  ./verification/dec24/glowz.log
 c361d8be13a90c59614c6e1fb4d21a86b178cfe77eb7afd8caf6f995517cda48  ./verification/dec24/home-camera-crop-390.png
 fe5c3987c213ccea3aff4595fd2fa15cef34a18c109bf3cc31dac84e30fd4b84  ./verification/dec24/patch-matrix.log

@@ -1,0 +1,59 @@
+(node:4841) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/wantiss-agent3/dec24-results/integration-tnmVK4/src/lib/footprintText.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/wantiss-agent3/dec24-results/integration-tnmVK4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Footprints translates actions, errors and values without changing user text (13.289898ms)
+✔ all 14 real, eligible feature entries use disjoint history keys (1.470655ms)
+✔ existing hub recents are deduped; pins, malformed values and blocked features never become visits (1.506439ms)
+✔ only the original selected feature and account/market can return to Channels (0.561542ms)
+✔ Channels are removed from visible Footprints, but separate Home actions and legacy records remain compatible (2.313409ms)
+✔ All around only shows detail visits with item-level reopening; General remains in Products (18.058159ms)
+(node:4848) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/wantiss-agent3/dec24-results/integration-tnmVK4/src/lib/footprintModel.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/wantiss-agent3/dec24-results/integration-tnmVK4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4848) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ legacy product history is retained without invented dates; malformed data is ignored (6.293798ms)
+✔ repeat visit updates recency; kind identities remain distinct and bounded (53.217438ms)
+✔ date groups are newest first, local-day accurate and legacy last (25.94783ms)
+✔ delete by selected ids and clear do not touch other history kinds (2.623274ms)
+✔ actual offline storage migrates once, serializes visits and isolates account and market; clear cannot resurrect legacy (31.478594ms)
+✔ navigation and visual contract reuses existing eligible operations; no media or payment fabrication (0.869684ms)
+✔ protected existing files are byte-reversible to the current main baseline (51.491434ms)
+✔ compact footprint layout protects the 100dp neutral header, light icons and dense image rows (6.147088ms)
+✔ all-filters back can restore only the previously open inline dropdown (1.180821ms)
+✔ select all reads further pages without mutating preferences, capped by the atomic endpoint (1.28708ms)
+✔ select all excludes unfollowed shops and duplicate rows (0.26691ms)
+✔ select all discards a late response after query changes or navigation (0.474302ms)
+✔ select all returns only actual rows when a shop disappears during paging (0.427351ms)
+✔ floating menu anchors beneath row dots using measured host coordinates (0.319479ms)
+✔ floating menu flips above bottom rows and stays within a narrow viewport (0.184356ms)
+✔ directory opens expanded and exposes all five tabs, then switches to compact management (1.113209ms)
+✔ filter choices use server counts, and advanced filter reset does not change live query until confirm (0.309745ms)
+✔ shop search begins with actual frequent visits and searches followed and other shops, restores directory (0.279199ms)
+✔ batch grouping uses actual account-scoped groups separately from special follows (0.532528ms)
+✔ signature quick-menu uses the shared exact action contract and real unread summary (0.665818ms)
+✔ Favs uses regular and medium Wantiss typography without heavy fonts or layout changes (2.486499ms)
+✔ service profiles use merchant authorization, private RLS and validated schedules (1.563174ms)
+✔ Flash uses paid delivered local evidence and never a merchant-only claim (2.362092ms)
+✔ merchant vouchers reuse server pricing, authorization and operation scope (0.712899ms)
+✔ Favs keeps existing real media layouts, WalletPoints and factual sales (0.658938ms)
+✔ tracked first page retains server session, next page stays on that session; legacy calls still use v5 (122.965402ms)
+✔ failed learning first page falls back to legacy results, never switches a paginated snapshot (48.039798ms)
+✔ only genuinely visible cards qualify; sticky header and zero-size views are excluded (15.907414ms)
+✔ learning contract scopes events, freezes eligibility/order, preserves explicit sorts and protects rollout (0.607531ms)
+✔ Footprints navigation stays account and market scoped and uses real catalogue cards (0.669243ms)
+✔ approved source changes are reversible, preserving protected appearance outside this change (19.942275ms)
+✔ discovery revisits use a ten minute absence, not ordinary scrolling (81.168051ms)
+✔ snapshot pagination follows the ranked IDs, skips unavailable pages and never duplicates cards (22.27347ms)
+✔ all unfiltered lanes start fresh sessions while selected filters and sorted searches stay scoped (1.519128ms)
+✔ visual other-seller results have a separate qualified candidate pool and use cropped photo context (0.974451ms)
+✔ server affinity is market/account scoped, honors opt-out/reset and allows exploration (0.840381ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1339.869286
