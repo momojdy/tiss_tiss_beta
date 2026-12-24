@@ -1,0 +1,15 @@
+diff --git a/src/features/admin/screens/content/accountSurfaceCopy.json b/src/features/admin/screens/content/accountSurfaceCopy.json
+index 3d3ce9d..0f1c6b3 100644
+--- a/src/features/admin/screens/content/accountSurfaceCopy.json
++++ b/src/features/admin/screens/content/accountSurfaceCopy.json
+@@ -3737,6 +3737,10 @@
+         "id": "copy_wallet_insights_empty",
+         "fallback": "No completed activity in this period."
+       },
++      {
++        "id": "copy_wallet_insights_loading",
++        "fallback": "Loading Wallet insights"
++      },
+       {
+         "id": "copy_wallet_insights_stale",
+         "fallback": "Could not refresh. Showing the last available totals."

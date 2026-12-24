@@ -113,6 +113,45 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       assert.deepEqual(await live(db, key, 'zh-CN'), [{ locale: 'zh-CN', version: 1, payload: { title: '示例账单' } }]);
       assert.deepEqual(await live(db, key, 'zh-Hans'), []);
     });
+    await t.test('Wallet Insights loading copy follows published locale and preserves the prior version on rollback', {
+      skip: process.env.WANTISS_CMS_WALLET_INSIGHTS !== '1',
+    }, async () => {
+      const insightKey = 'dictionary.account.wallet.walletinsightsscreen';
+      const field = 'copy_wallet_insights_loading';
+      const registered = checkout => JSON.parse(readFileSync(checkout, 'utf8'))
+        .find(screen => screen.key === insightKey)?.fields.find(item => item.id === field);
+      const consumerField = registered(path.join(root, 'src/content/accountSurfaceCopy.json'));
+      const adminField = registered(path.join(admin, 'src/features/admin/screens/content/accountSurfaceCopy.json'));
+      assert.deepEqual(consumerField, {id: field, fallback: 'Loading Wallet insights'});
+      assert.deepEqual(adminField, consumerField);
+      for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
+        const payload = {[field]: 'Synthetic Wallet Insights loading in ' + locale};
+        await actor(db, editor);
+        const staged = await draft(db, insightKey, locale, payload);
+        await actor(db, member);
+        assert.deepEqual(await live(db, insightKey, locale), []);
+        await actor(db, publisher);
+        await publish(db, staged);
+        await actor(db, member);
+        assert.deepEqual(await live(db, insightKey, locale), [{locale, version: 1, payload}]);
+      }
+      const original = await live(db, insightKey, 'fr');
+      await actor(db, editor);
+      const replacement = await draft(db, insightKey, 'fr', {[field]: 'Synthetic replacement loading message'});
+      await actor(db, publisher);
+      await db.exec('begin');
+      try {
+        await publish(db, replacement);
+        await actor(db, member);
+        assert.deepEqual(await live(db, insightKey, 'fr'), [
+          {locale: 'fr', version: 2, payload: {[field]: 'Synthetic replacement loading message'}},
+        ]);
+      } finally {
+        await db.exec('rollback');
+      }
+      await actor(db, member);
+      assert.deepEqual(await live(db, insightKey, 'fr'), original);
+    });
     await t.test('Wallet Activity whole sentences stay private until published and read back in all five storage locales', async () => {
       for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
         const payload = { copy_wallet_activity_empty_history: `Synthetic empty history in ${locale}`,

@@ -2,6 +2,8 @@
 
 Consumer `a4206cb9d43e15d03bd8f23c8f4b66d673051239`, Tiss Admin `e4959c62a76e1fd6b3f8071be0deb80500db98c7`. The Consumer application source and lockfile are identical to the requested `635d7503df30b939b0768f5e6e9dd99b6c46fb50` baseline. Latest source was fetched before testing. Agent 2 owns application integration and records the resulting revisions.
 
+Later Admin integration reconciled 0048 at `589e20a0047d714260178d87be93667c108ff91e` and 0050 at `a1281fb373c0f5c06f3f24e63dac4a3000635554`. Both reverse-apply on Admin `185fc8c905e037b097d655f5b2be6bb4165a1914`. [Current hosted Admin validation passed](https://github.com/momojdy/tiss-admin/actions/runs/51522031211). Consumer 0047 and 0051 still await source integration. Admin 0053 forward-applies on that refreshed revision. The table below retains the local receipts on the original pair.
+
 ## Verified integration series
 
 | Order | Repo | Patch | Current result |

@@ -1,0 +1,161 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d..fceea984 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -3713,6 +3713,10 @@
+         "id": "copy_wallet_insights_empty",
+         "fallback": "No completed activity in this period."
+       },
++      {
++        "id": "copy_wallet_insights_loading",
++        "fallback": "Loading Wallet insights"
++      },
+       {
+         "id": "copy_wallet_insights_stale",
+         "fallback": "Could not refresh. Showing the last available totals."
+diff --git a/src/lib/walletAccountText.ts b/src/lib/walletAccountText.ts
+index 8362c915..1f377a88 100644
+--- a/src/lib/walletAccountText.ts
++++ b/src/lib/walletAccountText.ts
+@@ -313,6 +313,7 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
+   ["days","jours","jou","días","天"],
+   ["Cash flow","Flux de trésorerie","Mouvman lajan","Flujo de efectivo","现金流"],
+   ["No completed activity in this period.","Aucune opération terminée sur cette période.","Pa gen operasyon ki fini nan peryòd sa a.","No hay operaciones completadas en este período.","本期暂无已完成的交易。"],
++  ["Loading Wallet insights","Chargement des statistiques du portefeuille","Estatistik Bous la ap chaje","Cargando estadísticas de la billetera","正在加载钱包洞察"],
+   ["Could not refresh. Showing the last available totals.","Actualisation impossible. Derniers totaux disponibles affichés.","Nou pa t ka rafrechi. Men dènye total ki disponib yo.","No se pudo actualizar. Se muestran los últimos totales disponibles.","刷新失败，当前显示上次可用的统计数据。"],
+   ["Identity verification","Vérification d’identité","Verifikasyon idantite","Verificación de identidad","身份验证"],
+   ["Identity verified","Identité vérifiée","Idantite verifye","Identidad verificada","身份已验证"],
+diff --git a/src/screens/Wallet/WalletInsightsScreen.tsx b/src/screens/Wallet/WalletInsightsScreen.tsx
+index 873b8ae5..ff4ea6f5 100644
+--- a/src/screens/Wallet/WalletInsightsScreen.tsx
++++ b/src/screens/Wallet/WalletInsightsScreen.tsx
+@@ -1,5 +1,5 @@
+ import * as Sentry from '@sentry/react-native';
+-import { useEffect, useRef, useState } from 'react';
++import { useCallback, useEffect, useRef, useState } from 'react';
+ import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+ import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
+ import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+@@ -20,38 +20,77 @@ function validTotals(value: Totals) {
+   return [value.incoming, value.outgoing, value.transactions].every(amount => Number.isFinite(amount) && amount >= 0);
+ }
+ 
+-export default function WalletInsightsScreen({ onBack, onActivity }: { onBack: () => void; onActivity: () => void }) {
++type InsightsProps = { onBack: () => void; onActivity: () => void };
++type AccountScope = { ownerId: string | null | undefined; revision: number };
++
++export default function WalletInsightsScreen(props: InsightsProps) {
++  const [scope, setScope] = useState<AccountScope>({ ownerId: undefined, revision: 0 });
++  const current = useRef(scope);
++  const isCurrentScope = useCallback((revision: number) => current.current.revision === revision, []);
++
++  useEffect(() => {
++    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
++      const ownerId = session?.user.id ?? null;
++      if (current.current.ownerId === ownerId) return;
++      const next = { ownerId, revision: current.current.revision + 1 };
++      current.current = next;
++      setScope(next);
++    });
++    return () => subscription.unsubscribe();
++  }, []);
++
++  return <WalletInsightsReport key={scope.revision} scope={scope} isCurrentScope={isCurrentScope} {...props} />;
++}
++
++function WalletInsightsReport({ onBack, onActivity, scope: { ownerId, revision }, isCurrentScope }: InsightsProps & {
++  scope: AccountScope;
++  isCurrentScope: (revision: number) => boolean;
++}) {
+   const copy = useManagedAccountCopy('dictionary.account.wallet.walletinsightsscreen');
+   const { styles, dark } = useWalletTheme(lightStyles);
+   const accent = walletForeground('#3F6B37', dark);
+   const [period, setPeriod] = useState<Period>(30);
+   const [report, setReport] = useState<{ period: Period; data: Report } | null>(null);
+-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
++  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(ownerId === null ? 'failed' : 'loading');
+   const [attempt, setAttempt] = useState(0);
+   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+   const reported = useRef(false);
+ 
+   useEffect(() => {
++    if (!ownerId) return;
+     let active = true;
+     let pending: AbortController | undefined;
++    const current = () => active && isCurrentScope(revision);
++    const checkSession = async () => {
++      const { data, error } = await supabase.auth.getSession();
++      if (!current()) return false;
++      if (error) throw error;
++      if (data.session?.user.id !== ownerId) {
++        setReport(null);
++        throw Error('Wallet session changed');
++      }
++      return true;
++    };
+     const fetchReport = async () => {
+-      if (pending) return;
++      if (pending || !current()) return;
+       const controller = new AbortController();
+       pending = controller;
+       try {
++        if (!(await checkSession()) || !current()) return;
+         const { data, error } = await supabase.rpc('get_my_wallet_cash_flow', { p_days: period }).abortSignal(controller.signal);
++        if (!current()) return;
++        if (!(await checkSession()) || !current()) return;
+         if (error || !data || !validTotals(data) || !Number.isFinite(Date.parse(data.as_of))
+           || !Array.isArray(data.buckets) || data.buckets.length !== ({ 7: 7, 30: 6, 90: 9 }[period])
+           || !data.buckets.every((bucket: Bucket) => validTotals(bucket)
+             && Number.isFinite(Date.parse(bucket.period_start)) && Date.parse(bucket.period_end) > Date.parse(bucket.period_start))) {
+           throw new Error('Invalid Wallet cash-flow response');
+         }
+-        if (!active) return;
+         setReport({ period, data });
+         setStatus('ready');
+         reported.current = false;
+       } catch {
+-        if (!active) return;
++        if (!current()) return;
+         setStatus('failed');
+         if (!reported.current) {
+           Sentry.captureMessage('Wallet insights refresh failed', { level: 'warning', tags: { screen: 'wallet_insights' } });
+@@ -67,9 +106,10 @@ export default function WalletInsightsScreen({ onBack, onActivity }: { onBack: (
+     });
+     const timer = setInterval(() => { if (AppState.currentState === 'active') void fetchReport(); }, 60_000);
+     return () => { active = false; pending?.abort(); appListener.remove(); clearInterval(timer); };
+-  }, [period, attempt]);
++  }, [ownerId, revision, isCurrentScope, period, attempt]);
+ 
+   function refresh() {
++    if (!ownerId) return;
+     setStatus('loading');
+     setAttempt(previous => previous + 1);
+   }
+@@ -92,7 +132,7 @@ export default function WalletInsightsScreen({ onBack, onActivity }: { onBack: (
+           {periods.map(value => (
+             <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: period === value }}
+               onPress={() => {
+-                if (value === period) return;
++                if (value === period || !ownerId) return;
+                 setSelectedIndex(null);
+                 setStatus('loading');
+                 setPeriod(value);
+@@ -144,14 +184,15 @@ export default function WalletInsightsScreen({ onBack, onActivity }: { onBack: (
+             <Text style={styles.detail}>{copy('copy_5dcf575bb57f', 'Completed USD transactions')}</Text>
+             <Text style={styles.title}>{data.transactions.toLocaleString()}</Text>
+           </View>
+-        </> : status === 'loading' && <ActivityIndicator style={styles.loader} color={accent} />}
++        </> : status === 'loading' && <ActivityIndicator style={styles.loader} color={accent}
++          accessibilityLabel={copy('copy_wallet_insights_loading', 'Loading Wallet insights')} />}
+         {status === 'failed' && <View style={styles.error}>
+           <Text accessibilityRole="alert" style={styles.label}>{data
+             ? copy('copy_wallet_insights_stale', 'Could not refresh. Showing the last available totals.')
+             : copy('copy_d0b393bba831', 'Wallet insights could not load.')}</Text>
+-          <Pressable accessibilityRole="button" onPress={refresh} style={styles.linkTarget}>
++          {ownerId ? <Pressable accessibilityRole="button" onPress={refresh} style={styles.linkTarget}>
+             <Text style={styles.link}>{copy('copy_d8b8392e2c54', 'Try again')}</Text>
+-          </Pressable>
++          </Pressable> : null}
+         </View>}
+         <Pressable accessibilityRole="button" onPress={onActivity} style={styles.activityLink}>
+           <Text style={styles.link}>{copy('copy_9749044d8c80', 'View recent activity')}</Text>

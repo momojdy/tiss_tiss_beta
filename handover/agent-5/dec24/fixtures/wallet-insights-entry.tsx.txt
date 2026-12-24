@@ -1,0 +1,35 @@
+import React, { useState } from 'react';
+import { registerRootComponent } from 'expo';
+import { Button, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import WalletInsightsScreen from './src/screens/Wallet/WalletInsightsScreen';
+import { ManagedAccountCopyProvider } from './src/lib/useManagedAccountCopy';
+import { supabase } from './src/lib/supabase';
+
+function Fixture() {
+  const [identity, setIdentity] = useState('signed out');
+
+  async function signIn(label: 'first' | 'second') {
+    const {error} = await supabase.auth.signInWithPassword({
+      email: label + '@example.invalid', password: 'synthetic-browser-fixture',
+    });
+    setIdentity(error ? 'Fixture sign-in failed' : label);
+  }
+
+  async function signOut() {
+    const {error} = await supabase.auth.signOut({scope: 'local'});
+    setIdentity(error ? 'Fixture sign-out failed' : 'signed out');
+  }
+
+  return <SafeAreaProvider><ManagedAccountCopyProvider>
+    <View style={{flex: 1}}>
+      <Button title="Sign in first fixture account" onPress={() => void signIn('first')} />
+      <Button title="Sign in second fixture account" onPress={() => void signIn('second')} />
+      <Button title="Sign out fixture account" onPress={() => void signOut()} />
+      <Text testID="fixture-identity">{identity}</Text>
+      <WalletInsightsScreen onBack={() => {}} onActivity={() => {}} />
+    </View>
+  </ManagedAccountCopyProvider></SafeAreaProvider>;
+}
+
+registerRootComponent(Fixture);

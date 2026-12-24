@@ -1,0 +1,3 @@
+PASS: The cash-flow routine returns only the current account’s completed USD totals
+PASS: Unscoped Wallet Insights retains the first account report in a live component account switch
+PASS: Owner-scoped Wallet Insights clears pending and displayed totals through switch, retry and sign-out

@@ -1,0 +1,70 @@
+{
+  "observedAt": "2026-12-24T06:09:29.881Z",
+  "scope": "Wallet Insights mounted on Chromium with disposable GoTrue, PostgREST and the tracked cash-flow routine.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "scenarios": [
+    {
+      "name": "The cash-flow routine returns only the current account’s completed USD totals",
+      "classification": "PASS"
+    },
+    {
+      "name": "Unscoped Wallet Insights retains the first account report in a live component account switch",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owner-scoped Wallet Insights clears pending and displayed totals through switch, retry and sign-out",
+      "classification": "PASS"
+    }
+  ],
+  "migrationCount": 42,
+  "sharedCmsMigrationFiles": [],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "customer",
+    "otherCustomer",
+    "vendor",
+    "otherVendor",
+    "vendorStaff",
+    "otherVendorStaff",
+    "courier",
+    "otherCourier",
+    "superAdmin",
+    "restrictedStaff"
+  ],
+  "baseline": {
+    "firstOwnerTotalsRemainOnSecondAccount": true
+  },
+  "candidate": {
+    "confirmedFirstAccountResponseHeldAcrossSwitch": true,
+    "oldResponseBlocked": true,
+    "newAccountFailureKeptTotalsHidden": true,
+    "retriedForSecondAccount": true,
+    "signOutClearedTotals": true,
+    "managedLoadingCopyRendered": true,
+    "requests": [
+      {
+        "owner": "first",
+        "days": 30
+      },
+      {
+        "owner": "first",
+        "days": 7
+      },
+      {
+        "owner": "second",
+        "days": 30
+      },
+      {
+        "owner": "second",
+        "days": 30
+      }
+    ]
+  },
+  "classification": "PASS"
+}

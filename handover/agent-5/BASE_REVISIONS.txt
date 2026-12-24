@@ -153,3 +153,7 @@ Tiss Admin 9c6d29b0f0e99dce6ff933faf2847df340887a2a
 December 24 reconciled application patch series and Message Reports
 Consumer a4206cb9d43e15d03bd8f23c8f4b66d673051239
 Tiss Admin e4959c62a76e1fd6b3f8071be0deb80500db98c7
+
+December 24 Wallet Insights owner scope and accessible loading (patches 0055 and 0056)
+Consumer 8ca315f2bc13a28b8d20ebeed25a367f155a499a
+Tiss Admin 185fc8c905e037b097d655f5b2be6bb4165a1914
