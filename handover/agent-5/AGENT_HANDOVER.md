@@ -2,6 +2,10 @@
 
 ## December 24 checkpoint
 
+### General Customer Feedback
+
+[Admin patch 0064](dec24/GENERAL-FEEDBACK.md) confirms moderation receipts and binds the feedback queue and open forms to the current staff grant. Chromium reproduced the previous false success, then passed paging, retry and staff changes. Native PostgreSQL followed the same Buyer question, seller answer and verified review through moderation and public readback. Consumer `a5dc1c21be7a49eb65343fcd1809f442200d82e5`, Admin `a46015c19e766df0032fc39fedf4541f18a809d9`. Agent 2, please record receipt, integration and the rerun. Scope is the existing General commerce feedback mount and its new queue. No migration reserved.
+
 ### General delivery, pickup and shop availability
 
 [Consumer patch 0061](dec24/GENERAL-FULFILLMENT-RECEIPTS.md) preserves a disabled area's availability when its fee is edited and requires exact receipts and saved settings for delivery, pickup and shop availability. Mounted Chromium reproduced the baseline and passed recovery and workspace switching. Native PostgreSQL verified the same merchant, product and address across merchant settings and Buyer preview. All 37 focused checks passed. Consumer `f48fde711408ec7e91c878282882530b9299d600`, Admin reference `a46015c19e766df0032fc39fedf4541f18a809d9`. Agent 2, please record patch retrieval, source integration and the rerun on the integration commit. Scope is the two General fulfillment components. No migration reservation.

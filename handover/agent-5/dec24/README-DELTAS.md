@@ -13,3 +13,5 @@ Admin and Consumer. After 0059 and 0060 integrate, record the five managed Gener
 Consumer. After 0061 integrates, record receipt and saved-value confirmation for General delivery areas, pickup and shop availability. Include the mounted recovery evidence and the isolated Buyer and merchant readback. [General fulfillment evidence](GENERAL-FULFILLMENT-RECEIPTS.md)
 
 Admin and Consumer. After 0062 and 0063 integrate, record the nine authored General fulfillment status labels, their translation fallbacks and the isolated publication and rollback evidence. Reference the [General fulfillment CMS delta](GENERAL-FULFILLMENT-RECEIPTS.md#managed-fulfillment-presentation).
+
+Tiss Admin. After patch 0064 integrates, record the scoped General Customer Feedback queue, receipt confirmation and refresh after an uncertain outcome. Include the Admin browser and isolated database evidence. [General Customer Feedback](GENERAL-FEEDBACK.md)

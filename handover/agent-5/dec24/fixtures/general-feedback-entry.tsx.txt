@@ -1,0 +1,40 @@
+import React from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {GeneralCommerceAdmin} from './src/features/admin/screens/general/GeneralCommerceAdmin';
+import {session, setServerGrants} from './src/features/admin/state/access';
+import {bump, setDataMode} from './src/features/admin/state/db';
+import {ThemeProvider} from './src/features/admin/theme/ThemeContext';
+import {OverlayProvider} from './src/features/admin/ui/Overlay';
+import {ToastProvider} from './src/features/admin/ui/Toast';
+
+type Level = 'manage' | 'view' | 'none';
+function staff(n: number, level: Level) {
+  session.userId = '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+  session.status = 'active';
+  session.role = 'staff';
+  setServerGrants([
+    {permission_key: 'general.orders.manage', access_level: 'view', revoked_at: null, expires_at: null},
+    ...(level === 'none' ? [] : [{permission_key: 'general.customer_feedback.manage', access_level: level, revoked_at: null, expires_at: null}]),
+  ]);
+  bump();
+}
+setDataMode('live');
+staff(1, 'manage');
+(globalThis as typeof globalThis & {setFeedbackFixtureStaff?: typeof staff}).setFeedbackFixtureStaff = staff;
+
+function Fixture() {
+  return <SafeAreaProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <OverlayProvider>
+          <ScrollView style={{flex: 1}} contentContainerStyle={{padding: 16}}>
+            <GeneralCommerceAdmin />
+          </ScrollView>
+        </OverlayProvider>
+      </ToastProvider>
+    </ThemeProvider>
+  </SafeAreaProvider>;
+}
+registerRootComponent(Fixture);

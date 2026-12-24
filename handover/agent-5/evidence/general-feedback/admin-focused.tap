@@ -1,0 +1,138 @@
+(node:54305) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: signed-out and revoked sessions never inherit prototype permissions
+ok 1 - signed-out and revoked sessions never inherit prototype permissions
+  ---
+  duration_ms: 182.15039
+  type: 'test'
+  ...
+# Subtest: CMS and account controls use canonical server keys and required manage level
+ok 2 - CMS and account controls use canonical server keys and required manage level
+  ---
+  duration_ms: 39.48932
+  type: 'test'
+  ...
+# Subtest: expired and revoked grants cannot authorize controls
+ok 3 - expired and revoked grants cannot authorize controls
+  ---
+  duration_ms: 70.712634
+  type: 'test'
+  ...
+# Subtest: permanent bans remain Super Admin only despite arbitrary granted labels
+ok 4 - permanent bans remain Super Admin only despite arbitrary granted labels
+  ---
+  duration_ms: 49.528143
+  type: 'test'
+  ...
+# Subtest: admin invocation hides transport, exception and backend response details
+ok 5 - admin invocation hides transport, exception and backend response details
+  ---
+  duration_ms: 54.149856
+  type: 'test'
+  ...
+# Subtest: staff access actions never render backend or transport exception details
+ok 6 - staff access actions never render backend or transport exception details
+  ---
+  duration_ms: 163.015849
+  type: 'test'
+  ...
+# Subtest: invalid expiration dates are rejected before a staff permission write
+ok 7 - invalid expiration dates are rejected before a staff permission write
+  ---
+  duration_ms: 145.607088
+  type: 'test'
+  ...
+# Subtest: accepted staff restore uses server invitation state regardless of editable metadata
+ok 8 - accepted staff restore uses server invitation state regardless of editable metadata
+  ---
+  duration_ms: 28.737575
+  type: 'test'
+  ...
+# Subtest: editable metadata cannot authorize an outstanding invitation
+ok 9 - editable metadata cannot authorize an outstanding invitation
+  ---
+  duration_ms: 15.201205
+  type: 'test'
+  ...
+# Subtest: suspended, missing and expired staff cannot restore privileged state
+ok 10 - suspended, missing and expired staff cannot restore privileged state
+  ---
+  duration_ms: 40.597145
+  type: 'test'
+  ...
+# Subtest: unavailable grants keep staff outside the admin dashboard
+ok 11 - unavailable grants keep staff outside the admin dashboard
+  ---
+  duration_ms: 7.65692
+  type: 'test'
+  ...
+# Subtest: recovery sessions cannot restore an admin dashboard
+ok 12 - recovery sessions cannot restore an admin dashboard
+  ---
+  duration_ms: 7.809319
+  type: 'test'
+  ...
+# Subtest: category management previews and edits shared bounded thumbnail data through authorized RPCs
+ok 13 - category management previews and edits shared bounded thumbnail data through authorized RPCs
+  ---
+  duration_ms: 1.047796
+  type: 'test'
+  ...
+# Subtest: classification health and paginated work queue are separated from publication and category edits
+ok 14 - classification health and paginated work queue are separated from publication and category edits
+  ---
+  duration_ms: 0.194182
+  type: 'test'
+  ...
+# Subtest: General requires ecosystem access plus explicit import permission
+ok 15 - General requires ecosystem access plus explicit import permission
+  ---
+  duration_ms: 1.418674
+  type: 'test'
+  ...
+# Subtest: USD micros are exact and counts reject invalid values
+ok 16 - USD micros are exact and counts reject invalid values
+  ---
+  duration_ms: 50.671518
+  type: 'test'
+  ...
+# Subtest: admin actions remain draft/control-only without extract or billing
+ok 17 - admin actions remain draft/control-only without extract or billing
+  ---
+  duration_ms: 0.645812
+  type: 'test'
+  ...
+# Subtest: Jobs tab is scoped to provider manager view and is read-only
+ok 18 - Jobs tab is scoped to provider manager view and is read-only
+  ---
+  duration_ms: 0.391118
+  type: 'test'
+  ...
+# Subtest: new moderation and rollout sections are permission-scoped and no automatic activation
+ok 19 - new moderation and rollout sections are permission-scoped and no automatic activation
+  ---
+  duration_ms: 1.083339
+  type: 'test'
+  ...
+# Subtest: plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate
+ok 20 - plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate
+  ---
+  duration_ms: 0.792922
+  type: 'test'
+  ...
+# Subtest: Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs
+ok 21 - Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs
+  ---
+  duration_ms: 0.403477
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1201.741191

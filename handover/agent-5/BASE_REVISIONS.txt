@@ -173,3 +173,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
 December 24 General fulfillment state copy (patches 0062 and 0063)
 Consumer 3dbb37bdc8c9229944c447ef5c1b89bf56912d22 with 0061 applied
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
+
+December 24 General Customer Feedback receipt and staff scope (patch 0064)
+Consumer a5dc1c21be7a49eb65343fcd1809f442200d82e5
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9

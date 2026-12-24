@@ -1,0 +1,485 @@
+{
+  "initial": [
+    {
+      "id": "5abf2ec4-4924-4592-8270-c92cc400fd6e",
+      "body": "Synthetic question about the same product",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-24T06:53:25.266053+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "388fdf2d-6bf8-44c3-a0bb-f2034e8166cc",
+      "body": "Synthetic review for the delivered order",
+      "kind": "review",
+      "rating": 4,
+      "created_at": "2026-12-24T06:53:25.273638+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": 5
+    }
+  ],
+  "firstPage": [
+    {
+      "id": "7f6efb70-f0f0-4a61-b35f-c0127f2f37bc",
+      "body": "Synthetic paging row 1",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:01+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "44799ada-fabd-4a68-a650-0d10345cef62",
+      "body": "Synthetic paging row 2",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:02+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "40c6ed6c-9ce5-4fe7-b913-3d899ee5a14b",
+      "body": "Synthetic paging row 3",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:03+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "5075fcfc-63f2-47b6-b5eb-fe67653391ee",
+      "body": "Synthetic paging row 4",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:04+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "2a9224a7-aeca-4124-b99c-f5668a2d930f",
+      "body": "Synthetic paging row 5",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:05+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "e4c0cde8-8605-4f30-9983-6805f6754ec1",
+      "body": "Synthetic paging row 6",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:06+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "31935754-d8ff-4f1b-906b-035d6b73076b",
+      "body": "Synthetic paging row 7",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:07+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "25d53f27-5663-448a-8979-2dc2e773dc99",
+      "body": "Synthetic paging row 8",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:08+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "88f47e46-babf-40cb-957e-4b950fd69f9a",
+      "body": "Synthetic paging row 9",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:09+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "229f356d-0dc1-4f5b-81ea-9e9dfa5f663d",
+      "body": "Synthetic paging row 10",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:10+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "042dd08e-554c-40ef-a015-93c5f20d555b",
+      "body": "Synthetic paging row 11",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:11+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "a17de010-fd66-44a8-a6bf-86f2c57e0a12",
+      "body": "Synthetic paging row 12",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:12+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "8d5eea5d-17ce-4e41-b64d-7d2d7664014d",
+      "body": "Synthetic paging row 13",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:13+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "232ed658-246b-400e-93f9-bd16c50c0764",
+      "body": "Synthetic paging row 14",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:14+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "6e401213-d60a-4925-b3a4-e116b85ed623",
+      "body": "Synthetic paging row 15",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:15+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "d1125749-d3ba-4f21-a2a9-7c02d8509479",
+      "body": "Synthetic paging row 16",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:16+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "ea8a324b-aa93-4504-bf72-2aec17af8444",
+      "body": "Synthetic paging row 17",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:17+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "faf4a117-7103-478a-97e7-622f94e3a493",
+      "body": "Synthetic paging row 18",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:18+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "a1e50f7f-37b9-4dc5-aedd-93f07c9ae48b",
+      "body": "Synthetic paging row 19",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:19+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "52ad51f2-daf9-41ca-8943-9fb3416f1780",
+      "body": "Synthetic paging row 20",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:20+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "624fc608-1a1b-40d2-8b62-055acd5e0fe6",
+      "body": "Synthetic paging row 21",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:21+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "55ae6310-74ad-46e3-ab10-81e7fb2772e5",
+      "body": "Synthetic paging row 22",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:22+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "3263970f-e3a1-4739-8fef-d67b2b3e81a5",
+      "body": "Synthetic paging row 23",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:23+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "40506b27-e68a-486c-baa6-7ac0211ca86c",
+      "body": "Synthetic paging row 24",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:24+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "e33dddcd-9c30-4845-9abd-72ac1e644a63",
+      "body": "Synthetic paging row 25",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:25+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "fc981764-190b-448a-ad9b-ed97fe1a2312",
+      "body": "Synthetic paging row 26",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:26+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "63bf87cc-b9f2-4eba-9550-a004f627e762",
+      "body": "Synthetic paging row 27",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:27+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "7627daa1-8cba-41a4-a552-ae6edd0490b6",
+      "body": "Synthetic paging row 28",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:28+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "b5adfc76-b095-473a-a7ec-513c2eb0c16b",
+      "body": "Synthetic paging row 29",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:29+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "9bc211d3-d1aa-4279-94b8-1ab47fa15fe6",
+      "body": "Synthetic paging row 30",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:30+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "15a63513-c09a-455b-a033-5c1a2d02d1ad",
+      "body": "Synthetic paging row 31",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:31+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "d039d8bb-1278-4abf-b157-63daacb17b38",
+      "body": "Synthetic paging row 32",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:32+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "7781e45d-65b1-417d-a605-96f1affb218c",
+      "body": "Synthetic paging row 33",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:33+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "917fdd07-51d3-49e8-81f9-f80aa667e54f",
+      "body": "Synthetic paging row 34",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:34+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "b8b5f67b-0620-49ba-b255-0a983dc38483",
+      "body": "Synthetic paging row 35",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:35+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "b479c7b3-c369-4666-8461-1447b7f1bf75",
+      "body": "Synthetic paging row 36",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:36+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "90cfc655-eb4b-499a-8f4a-39c1bc36221b",
+      "body": "Synthetic paging row 37",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:37+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "cbc75f22-1e5f-41b1-99f9-e21650b7d4ab",
+      "body": "Synthetic paging row 38",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:38+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "7f3a3760-b50e-45d6-ab01-72583819baff",
+      "body": "Synthetic paging row 39",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:39+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "f4e0c60b-6f50-4b7b-a519-68cb312d776c",
+      "body": "Synthetic paging row 40",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:40+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "dae24844-b89e-40d5-806f-3b105e06b8b8",
+      "body": "Synthetic paging row 41",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:41+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "1bf6ad5f-aac8-4eb5-9ac6-c1870c22ecdd",
+      "body": "Synthetic paging row 42",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:42+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "463aeb39-e70a-48ee-b37a-3cff62f77993",
+      "body": "Synthetic paging row 43",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:43+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "a116c040-8b70-4407-90e2-c78af375bd4f",
+      "body": "Synthetic paging row 44",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:44+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "29d9e376-8aeb-4998-a076-fac146533b6e",
+      "body": "Synthetic paging row 45",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:45+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "90756964-dc5d-4fec-999a-08c40f6ae86d",
+      "body": "Synthetic paging row 46",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:46+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "661f91de-425a-45ee-b53f-2bfbd18c3dad",
+      "body": "Synthetic paging row 47",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:47+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "70003f58-91cc-4ff7-8cbb-078a26e75c2b",
+      "body": "Synthetic paging row 48",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:48+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "a82f5a9b-61c3-4d23-a0c2-6edeaeaa6d1a",
+      "body": "Synthetic paging row 49",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:49+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    },
+    {
+      "id": "07b2a25e-3fab-4581-871f-9aa40315f823",
+      "body": "Synthetic paging row 50",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:50+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    }
+  ],
+  "secondPage": [
+    {
+      "id": "00cc29c3-1e31-4e9c-94cf-ef207f4fece5",
+      "body": "Synthetic paging row 51",
+      "kind": "question",
+      "rating": null,
+      "created_at": "2026-12-23T00:00:51+00:00",
+      "product_id": "00000000-0000-4000-8000-000000000021",
+      "seller_rating": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "reportedSavedAfterFalseReceipt": true
+  },
+  "candidate": {
+    "malformedReadShowsRetry": true,
+    "twoPages": true,
+    "falseReceiptHidesSuccessAndInvalidatesForm": true,
+    "confirmedExactDecision": true,
+    "revokedFormDenied": true,
+    "previousStaffResponseIgnored": true,
+    "decisionCalls": 2
+  }
+}

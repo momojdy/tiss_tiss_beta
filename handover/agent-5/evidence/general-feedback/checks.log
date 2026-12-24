@@ -1,0 +1,8 @@
+Consumer contract source a5dc1c21be7a49eb65343fcd1809f442200d82e5
+Admin application base a46015c19e766df0032fc39fedf4541f18a809d9
+PASS Admin TypeScript and scoped ESLint with zero warnings
+PASS Admin patch applies cleanly against the unmodified exact base
+PASS 21 Admin General, access and auth assertions
+PASS 30 Consumer General assertions
+PASS native PostgreSQL 17.6 with tracked permissions and moderation, synthetic relationships only
+PASS isolated Expo web exports and mounted Chromium baseline plus candidate
