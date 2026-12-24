@@ -1,0 +1,17 @@
+{
+  "propertyId": "10500000-0000-4000-8000-000000000001",
+  "comparedReadback": [
+    "2026-12-27",
+    "2026-12-30"
+  ],
+  "propertyCheckedBeforeAvailability": true,
+  "malformedResponseRequiresRetry": true,
+  "dayUseHoursWithoutUnavailableOvernightDate": true,
+  "emptyMonthAndHours": true,
+  "otherPropertyIsolated": true,
+  "lateWorkspaceResponseIgnored": true,
+  "workspaceReads": 8,
+  "availabilityReads": 4,
+  "hourReads": 3,
+  "mutationCalls": 0
+}

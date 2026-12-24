@@ -1,0 +1,183 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx b/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
+index 39c19190..4543f3e1 100644
+--- a/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
++++ b/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
+@@ -21,6 +21,7 @@ import { supabase } from '../../lib/supabase';
+ import { Feature, FX, FM, LIGHT, useTheme, useS, money, ago, rpc, useQ, useApp, useArg, useAct, Icon, Btn, Pill, Chips, Seg, Section, Empty, Skel, ErrBox, Loading, MerchantTabs, FIcon, Row, Divided, Pg, catalogueFeatureNeedsVerification, OrderRow, ListingRow, RequirementsCard, q } from "./BusinessSpaceShared";
+ import { GoodiesToolsCard } from "./BusinessSpaceGoodies";
+ import { canManageStayzProperty } from './stayzWorkspaceAccess';
++import { StayzPropertyAvailability } from './StayzPropertyAvailability';
+ import {useGoodiesVendorLabels} from './BusinessSpaceGoodiesLabels';
+ import {isPayoutAmount, readLegacyPayoutSummary} from './legacyPayoutReads';
+ 
+@@ -79,24 +80,27 @@ function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
+   const s = useS();
+   const app = useApp();
+   return (
+-    <View style={s.ar}>
+-      <FIcon k="stayz" size={44} />
+-      <View style={s.g}>
+-        <Text style={s.rt} numberOfLines={1}>{listing.title}</Text>
+-        <Text style={s.sub}>
+-          {listing.country_code
+-            ? 'Verified country · ' + listing.country_code
+-            : 'Country verification required for Home'}
+-        </Text>
+-        <Text style={s.sub}>
+-          {listing.source_eligible
+-            ? 'Meets listing and country requirements'
+-            : listing.status.replaceAll('_', ' ')}
+-        </Text>
++    <View>
++      <View style={s.ar}>
++        <FIcon k="stayz" size={44} />
++        <View style={s.g}>
++          <Text style={s.rt} numberOfLines={1}>{listing.title}</Text>
++          <Text style={s.sub}>
++            {listing.country_code
++              ? 'Verified country · ' + listing.country_code
++              : 'Country verification required for Home'}
++          </Text>
++          <Text style={s.sub}>
++            {listing.source_eligible
++              ? 'Meets listing and country requirements'
++              : listing.status.replaceAll('_', ' ')}
++          </Text>
++        </View>
++        {canManageStayzProperty(app.biz) && ['draft', 'paused', 'rejected'].includes(listing.status)
++          ? <Pressable accessibilityRole="button" onPress={() => app.wizard('stayz', listing.id)}><Text style={s.link}>Edit</Text></Pressable>
++          : null}
+       </View>
+-      {canManageStayzProperty(app.biz) && ['draft', 'paused', 'rejected'].includes(listing.status)
+-        ? <Pressable accessibilityRole="button" onPress={() => app.wizard('stayz', listing.id)}><Text style={s.link}>Edit</Text></Pressable>
+-        : null}
++      {listing.status === 'published' ? <StayzPropertyAvailability propertyId={listing.id} title={listing.title} /> : null}
+     </View>
+   );
+ }
+diff --git a/src/screens/businessSpace/StayzPropertyAvailability.tsx b/src/screens/businessSpace/StayzPropertyAvailability.tsx
+new file mode 100644
+index 00000000..b15ffa8a
+--- /dev/null
++++ b/src/screens/businessSpace/StayzPropertyAvailability.tsx
+@@ -0,0 +1,120 @@
++import {useEffect, useState} from 'react';
++import {ActivityIndicator, Text, View} from 'react-native';
++import {supabase} from '../../lib/supabase';
++import {fmtLongDate, fmtMonth, fromISO, today, toISO} from '../Stayz/stayzDates';
++import {Btn, ErrBox, Field, useApp, useS} from './BusinessSpaceShared';
++import {canManageStayzProperty} from './stayzWorkspaceAccess';
++
++const propertyUuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
++const datePattern = /^\d{4}-\d{2}-\d{2}$/;
++const hourPattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
++
++function isCalendarDate(value: unknown): value is string {
++  return typeof value === 'string' && datePattern.test(value) && toISO(fromISO(value)) === value;
++}
++
++async function readPropertyAvailability(business: string, property: string, date: string, signal: AbortSignal) {
++  const workspace = await supabase.rpc('wantiss_stayz_vendor_workspace_v1', {
++    p_business: business, p_listing: property,
++  }).abortSignal(signal);
++  if (workspace.error || workspace.data?.id !== property || workspace.data?.status !== 'published' || signal.aborted) throw new Error('Property unavailable');
++
++  const availability = date
++    ? await supabase.rpc('stayz_busy_hours', {p_listing: property, p_date: date}).abortSignal(signal)
++    : await supabase.rpc('stayz_unavailable_dates', {p_listing: property}).abortSignal(signal);
++  const values: unknown = availability.data;
++  if (availability.error || !Array.isArray(values) || !values.every(date
++    ? (value: unknown) => typeof value === 'string' && hourPattern.test(value) : isCalendarDate)) {
++    throw new Error('Availability unavailable');
++  }
++  return [...new Set(values as string[])].sort();
++}
++
++function usePropertyAvailability(business: string, property: string, date = '') {
++  const [attempt, setAttempt] = useState(0);
++  const [result, setResult] = useState<{key: string; rows: string[] | null}>();
++  const key = JSON.stringify([business, property, date, attempt]);
++
++  useEffect(() => {
++    const controller = new AbortController();
++    let current = true;
++    const deadline = setTimeout(() => {
++      if (current) setResult({key, rows: null});
++      controller.abort();
++    }, 12000);
++    void readPropertyAvailability(business, property, date, controller.signal).then(rows => {
++      if (current && !controller.signal.aborted) setResult({key, rows});
++    }, () => {
++      if (current && !controller.signal.aborted) setResult({key, rows: null});
++    }).finally(() => clearTimeout(deadline));
++    return () => {
++      current = false;
++      clearTimeout(deadline);
++      controller.abort();
++    };
++  }, [business, property, date, key]);
++
++  return {rows: result?.key === key ? result.rows : undefined, reload: () => setAttempt(n => n + 1)};
++}
++
++export function StayzPropertyAvailability({propertyId, title}: {propertyId: string; title: string}) {
++  const {biz, userId, tick} = useApp();
++  if (!userId || !canManageStayzProperty(biz) || !propertyUuid.test(propertyId)) return null;
++  const scope = [userId, biz.id, biz.role, biz.verification, tick, propertyId].join(':');
++  return <AvailabilityPanel key={scope} business={biz.id} property={propertyId} title={title} />;
++}
++
++function AvailabilityPanel({business, property, title}: {business: string; property: string; title: string}) {
++  const [open, setOpen] = useState(false);
++  return <View style={{paddingHorizontal: 12, paddingBottom: 8, gap: 8}}>
++    <Btn small kind="soft" label={open ? 'Close availability' : 'Availability · ' + title} onPress={() => setOpen(n => !n)} />
++    {open ? <AvailabilityCalendar business={business} property={property} /> : null}
++  </View>;
++}
++
++function AvailabilityCalendar({business, property}: {business: string; property: string}) {
++  const s = useS();
++  const [month, setMonth] = useState(() => today().slice(0, 7));
++  const [date, setDate] = useState('');
++  const [enteredDate, setEnteredDate] = useState('');
++  const availability = usePropertyAvailability(business, property);
++  const monthDate = fromISO(month + '-01');
++  const days = availability.rows?.filter(day => day.startsWith(month + '-'));
++  const shift = (delta: number) => {
++    const next = new Date(monthDate.getFullYear(), monthDate.getMonth() + delta, 1);
++    setMonth(toISO(next).slice(0, 7));
++    setDate('');
++    setEnteredDate('');
++  };
++  return <>
++    <Text style={s.mut}>Unavailable overnight dates and reported busy hours for this property.</Text>
++    {availability.rows === undefined ? <ActivityIndicator accessibilityLabel="Loading Stayz availability" /> :
++      availability.rows === null ? <ErrBox description="Could not load Stayz availability." retry={availability.reload} /> : <>
++        <View style={[s.row, {flexWrap: 'wrap'}]}>
++          <Btn small kind="soft" label="Previous month" onPress={() => shift(-1)} />
++          <Text style={s.rt}>{fmtMonth(monthDate.getFullYear(), monthDate.getMonth())}</Text>
++          <Btn small kind="soft" label="Next month" onPress={() => shift(1)} />
++        </View>
++        {!days?.length ? <Text style={s.mut}>No reported unavailable overnight dates this month.</Text> :
++          <View style={[s.row, {flexWrap: 'wrap'}]}>{days.map(day =>
++            <Btn key={day} small kind={day === date ? 'primary' : 'soft'} label={day} onPress={() => { setEnteredDate(day); setDate(day); }} />)}</View>}
++        <Field label="Busy hours date (YYYY-MM-DD)" accessibilityLabel="Busy hours date (YYYY-MM-DD)"
++          value={enteredDate} onChangeText={setEnteredDate} maxLength={10} autoCapitalize="none" />
++        <Btn small kind="soft" label="Check busy hours" disabled={!isCalendarDate(enteredDate)} onPress={() => setDate(enteredDate)} />
++        {date ? <BusyHours key={date} business={business} property={property} date={date} /> : null}
++        <Btn small kind="text" label="Refresh availability" onPress={() => { setDate(''); setEnteredDate(''); availability.reload(); }} />
++      </>}
++  </>;
++}
++
++function BusyHours({business, property, date}: {business: string; property: string; date: string}) {
++  const s = useS();
++  const hours = usePropertyAvailability(business, property, date);
++  return <View style={{gap: 5}}>
++    <Text style={s.rt}>Reported busy hours · {fmtLongDate(date)}</Text>
++    {hours.rows === undefined ? <ActivityIndicator accessibilityLabel="Loading Stayz busy hours" /> :
++      hours.rows === null ? <ErrBox description="Could not load Stayz busy hours." retry={hours.reload} /> :
++        <Text style={s.mut}>{hours.rows.length ? hours.rows.join(' · ') : 'No busy hours reported for this date.'}</Text>}
++    <Text style={s.mut}>Hours are shown as reported by the property’s Stayz availability service.</Text>
++  </View>;
++}

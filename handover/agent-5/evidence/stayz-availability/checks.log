@@ -1,0 +1,9 @@
+Consumer application base 046000b975c89bf615569092521e42f02d6a3597
+Admin reference a46015c19e766df0032fc39fedf4541f18a809d9
+PASS patch application against clean current Consumer and after prior state filter patch 0054
+PASS Consumer TypeScript and new component scoped lint with no warnings
+PASS shared Marketplace screen lint with 51 pre-existing warnings and zero errors on baseline and candidate
+PASS 9 focused Stayz Buyer discovery and merchant listing assertions
+PASS native PostgreSQL 17.6 using four verified current read definitions and tracked merchant workspace adapters
+PASS mounted Business Space Stayz FeaturePage with synthetic workspace and current read outputs, zero mutations
+CATALOG two required public merchant workspace and listing adapters absent from the hosted project

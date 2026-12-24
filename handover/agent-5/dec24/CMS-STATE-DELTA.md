@@ -21,3 +21,7 @@ The proposed copy surfaces require isolated draft/save/publish/read-back and rol
 ### General product questions and moderation
 
 Business Space and Admin now have candidates covering loading, unavailable read, retry, empty, seller labels and receipt feedback in the existing General product question workflow. Titles, button labels and recovery instructions are presentation fields. Current candidates use local application copy. Questions, responses, verified purchase provenance, author roles, eligibility and moderation remain in the canonical General contracts. [Cross-role mapping](GENERAL-FEEDBACK.md)
+
+### Stayz merchant availability
+
+Existing Stayz Business Space listings gain read-only property availability. The panel distinguishes loading, failed reads, an empty month and empty hourly results. Those labels and occupancy explanations are local presentation. Property and reservation source data and workspace eligibility stay in the Stayz contracts. [Availability mapping and replay](STAYZ-MERCHANT-AVAILABILITY.md)

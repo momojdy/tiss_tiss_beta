@@ -1,0 +1,140 @@
+{
+  "property": {
+    "id": "10500000-0000-4000-8000-000000000001",
+    "title": "Garden Studio",
+    "state": "published",
+    "usdNightly": "49.50"
+  },
+  "other": {
+    "id": "10500000-0000-4000-8000-000000000002",
+    "title": "Harbor Apartment",
+    "state": "published",
+    "usdNightly": "95.00"
+  },
+  "owner": "00000000-0000-4000-8000-000000000812",
+  "business": "00000000-0000-4000-8000-000000000810",
+  "anotherBusiness": "00000000-0000-4000-8000-000000000811",
+  "dates": [
+    "2026-12-27",
+    "2026-12-30"
+  ],
+  "hours": {
+    "2026-12-25": [],
+    "2026-12-26": [
+      "12:00",
+      "13:00",
+      "14:00"
+    ],
+    "2026-12-27": [
+      "22:00",
+      "23:00"
+    ],
+    "2026-12-28": [
+      "00:00",
+      "01:00"
+    ],
+    "2026-12-30": [
+      "00:00",
+      "01:00",
+      "02:00",
+      "03:00",
+      "04:00",
+      "05:00",
+      "06:00",
+      "07:00",
+      "08:00",
+      "09:00",
+      "10:00",
+      "11:00",
+      "12:00",
+      "13:00",
+      "14:00",
+      "15:00",
+      "16:00",
+      "17:00",
+      "18:00",
+      "19:00",
+      "20:00",
+      "21:00",
+      "22:00",
+      "23:00"
+    ]
+  },
+  "otherDates": [
+    "2027-01-03"
+  ],
+  "workspaceRows": [
+    {
+      "id": "10500000-0000-4000-8000-000000000009",
+      "title": "Pine Lodge",
+      "status": "paused",
+      "updated_at": "2026-12-24T07:13:59.419944+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000008",
+      "title": "Canal Duplex",
+      "status": "paused",
+      "updated_at": "2026-12-24T07:13:59.415629+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000007",
+      "title": "Orchard Cottage",
+      "status": "paused",
+      "updated_at": "2026-12-24T07:13:59.402444+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000006",
+      "title": "Coastal Bungalow",
+      "status": "in_review",
+      "updated_at": "2026-12-24T07:13:59.393926+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000005",
+      "title": "Market Loft",
+      "status": "in_review",
+      "updated_at": "2026-12-24T07:13:59.392447+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000004",
+      "title": "Courtyard Suite",
+      "status": "in_review",
+      "updated_at": "2026-12-24T07:13:59.390747+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000003",
+      "title": "Hilltop Guesthouse",
+      "status": "published",
+      "updated_at": "2026-12-24T07:13:59.38928+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000002",
+      "title": "Harbor Apartment",
+      "status": "published",
+      "updated_at": "2026-12-24T07:13:59.386945+00:00",
+      "country_code": null,
+      "source_eligible": false
+    },
+    {
+      "id": "10500000-0000-4000-8000-000000000001",
+      "title": "Garden Studio",
+      "status": "published",
+      "updated_at": "2026-12-24T07:13:59.384521+00:00",
+      "country_code": "HT",
+      "source_eligible": true
+    }
+  ]
+}

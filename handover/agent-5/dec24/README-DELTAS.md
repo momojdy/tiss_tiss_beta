@@ -17,3 +17,5 @@ Admin and Consumer. After 0062 and 0063 integrate, record the nine authored Gene
 Tiss Admin. After patch 0064 integrates, record the scoped General Customer Feedback queue, receipt confirmation and refresh after an uncertain outcome. Include the Admin browser and isolated database evidence. [General Customer Feedback](GENERAL-FEEDBACK.md)
 
 Consumer. After patch 0065 integrates, record the published product questions panel for eligible owners and admins. The merchant answer uses the same General records and review workflow as Buyer and Admin. [Seller answer replay](GENERAL-FEEDBACK.md#business-space-seller-answers)
+
+Consumer. After patch 0066 integrates, record read-only Stayz property availability in Business Space, the exact workspace access check, and the isolated Buyer, merchant and staff readback. [Stayz availability](STAYZ-MERCHANT-AVAILABILITY.md)

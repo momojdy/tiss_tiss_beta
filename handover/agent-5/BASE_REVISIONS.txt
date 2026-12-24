@@ -181,3 +181,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
 December 24 General Business Space seller questions (patch 0065)
 Consumer 4f97ee6b6ab2052bd0a1312866e18968e6d9ec8e
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9 with paired patch 0064 available
+
+December 24 Stayz merchant availability (patch 0066)
+Consumer 046000b975c89bf615569092521e42f02d6a3597
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9

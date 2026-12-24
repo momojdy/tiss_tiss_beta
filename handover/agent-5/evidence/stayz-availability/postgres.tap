@@ -1,0 +1,19 @@
+TAP version 13
+PASS exact Buyer, merchant and Admin availability readback for the existing Garden Studio fixture
+PASS current overnight cuts, day-use and next-day hours, full-day block, room-type suppression, cancelled exclusion and withdrawn denial
+PASS denied foreign or revoked workspace, anonymous execute denial and private reservation row protection
+# Subtest: Stayz merchant and guest availability read the same exact property and reservation windows
+ok 1 - Stayz merchant and guest availability read the same exact property and reservation windows
+  ---
+  duration_ms: 2082.113604
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2158.403746

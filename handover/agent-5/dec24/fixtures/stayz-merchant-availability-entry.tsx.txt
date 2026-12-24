@@ -1,0 +1,28 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {Button, View} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {AppCtx, ArgCtx, type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {FeaturePage} from './src/screens/businessSpace/BusinessSpaceMarketplaceScreens';
+
+const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+function Fixture() {
+  const [second, setSecond] = useState(false);
+  const app = {
+    userId: id(second ? 815 : 812),
+    biz: {id: id(second ? 811 : 810), role: second ? 'staff' : 'owner', verification: 'verified'},
+    meta: {feats: [{feature: 'stayz'}]}, tick: 0,
+    back: () => undefined, bump: () => undefined,
+  } as App;
+  return <SafeAreaProvider>
+    <AppCtx.Provider value={app}>
+      <ArgCtx.Provider value={{k: 'stayz'}}>
+        <View style={{flex: 1}}>
+          <Button title="Switch Stayz fixture workspace" onPress={() => setSecond(value => !value)} />
+          <View style={{flex: 1}}><FeaturePage /></View>
+        </View>
+      </ArgCtx.Provider>
+    </AppCtx.Provider>
+  </SafeAreaProvider>;
+}
+registerRootComponent(Fixture);

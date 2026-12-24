@@ -2,6 +2,10 @@
 
 ## December 24 checkpoint
 
+### Stayz merchant availability
+
+[Consumer patch 0066](dec24/STAYZ-MERCHANT-AVAILABILITY.md) adds a read-only month and busy-hours report in the existing Stayz listing row, after confirming the exact property in the merchant workspace. The actual Business Space route passed Chromium. Isolated PostgreSQL returned the same availability dates for the existing Garden Studio record to Buyer, merchant and staff. Consumer `046000b975c89bf615569092521e42f02d6a3597`, Admin reference `a46015c19e766df0032fc39fedf4541f18a809d9`. Agent 2, please record retrieval and integrated verification. No migration reserved. Hosted availability readers are present. The required public merchant workspace and property list adapters are absent from the hosted catalog. Merchant reservation details and calendar changes still need approved scoped contracts.
+
 ### General Customer Feedback
 
 [Admin patch 0064](dec24/GENERAL-FEEDBACK.md) confirms moderation receipts and binds the feedback queue and open forms to the current staff grant. Chromium reproduced the previous false success, then passed paging, retry and staff changes. Native PostgreSQL followed the same Buyer question, seller answer and verified review through moderation and public readback. Consumer `a5dc1c21be7a49eb65343fcd1809f442200d82e5`, Admin `a46015c19e766df0032fc39fedf4541f18a809d9`. Agent 2, please record receipt, integration and the rerun. Scope is the existing General commerce feedback mount and its new queue. No migration reserved.

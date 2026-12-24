@@ -1,0 +1,62 @@
+{
+  "checked": "2026-12-24",
+  "scope": "Read-only public pg_catalog metadata. No reservation records queried.",
+  "routines": [
+    {
+      "routine": "stayz_busy_hours",
+      "signature": "p_listing uuid, p_date date",
+      "language": "plpgsql",
+      "security_definer": true,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "result": "text[]",
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "body_fingerprint": "ffa9295c1e276dd2fb61563d65764ff3"
+    },
+    {
+      "routine": "stayz_unavailable_dates",
+      "signature": "p_listing uuid",
+      "language": "sql",
+      "security_definer": false,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "result": "text[]",
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "body_fingerprint": "b9e43c509a60cf393497e779326dae31"
+    },
+    {
+      "routine": "stayz_unavailable_dates",
+      "signature": "p_listing uuid, p_mode text",
+      "language": "plpgsql",
+      "security_definer": true,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "result": "text[]",
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "body_fingerprint": "0296ccf30490ca0bc4351cbea553254a"
+    },
+    {
+      "routine": "stayz_unavailable_listings",
+      "signature": "p_mode text, p_start date, p_end date",
+      "language": "plpgsql",
+      "security_definer": true,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "result": "uuid[]",
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "body_fingerprint": "e75d8be0af1238cd65c8d42d4c337ca7"
+    }
+  ],
+  "absentPublicAdapters": [
+    "wantiss_stayz_vendor_workspace_v1",
+    "wantiss_stayz_merchant_discovery_status_v1"
+  ]
+}

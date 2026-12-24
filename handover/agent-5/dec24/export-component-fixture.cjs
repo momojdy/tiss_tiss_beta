@@ -3,7 +3,7 @@ const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 
 const [checkoutArg, outputArg, fixture = 'wallet-insights'] = process.argv.slice(2);
-const entries = { 'wallet-insights': 'Wallet Insights', 'merchant-vouchers': 'Merchant Vouchers', 'general-fulfillment': 'General Fulfillment', 'general-feedback': 'General Feedback', 'general-merchant-questions': 'General Merchant Questions' };
+const entries = { 'wallet-insights': 'Wallet Insights', 'merchant-vouchers': 'Merchant Vouchers', 'general-fulfillment': 'General Fulfillment', 'general-feedback': 'General Feedback', 'general-merchant-questions': 'General Merchant Questions', 'stayz-merchant-availability': 'Stayz Merchant Availability' };
 if (!Object.hasOwn(entries, fixture)) throw Error('Unknown fixture');
 if (!checkoutArg || !outputArg) throw Error('Pass an isolated application checkout and an output directory');
 const checkout = path.resolve(checkoutArg);
