@@ -185,3 +185,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9 with paired patch 0064 avail
 December 24 Stayz merchant availability (patch 0066)
 Consumer 046000b975c89bf615569092521e42f02d6a3597
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
+
+December 24 Stayz merchant booking page and exact detail (patch 0067)
+Consumer 9fd78b63cbad92af2c943e118517c469b7c2415a
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9

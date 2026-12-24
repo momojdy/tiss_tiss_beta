@@ -25,3 +25,7 @@ Business Space and Admin now have candidates covering loading, unavailable read,
 ### Stayz merchant availability
 
 Existing Stayz Business Space listings gain read-only property availability. The panel distinguishes loading, failed reads, an empty month and empty hourly results. Those labels and occupancy explanations are local presentation. Property and reservation source data and workspace eligibility stay in the Stayz contracts. [Availability mapping and replay](STAYZ-MERCHANT-AVAILABILITY.md)
+
+### Stayz merchant bookings
+
+The existing Stayz Orders tab gains confirmed booking page and detail states. Loading, retry, confirmed empty, navigation and labels remain local presentation. The reservation UUID, property, status, dates, amount, room label and workspace membership retain their canonical authority. [Booking read evidence](STAYZ-MERCHANT-BOOKINGS.md)

@@ -1,0 +1,199 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx b/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
+index 39c19190..cd8cb496 100644
+--- a/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
++++ b/src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx
+@@ -1,4 +1,5 @@
+ import { GeneralFeaturePage, GeneralFeatureRow } from './BusinessSpaceGeneral';
++import { StayzMerchantBookings } from './StayzMerchantBookings';
+ import {isGoodiesBusiness,isGoodiesWorkspace} from '../../services/goodiesSettlement';
+ import {GoodiesPayoutsPanel} from './BusinessSpaceGoodiesSettlement';
+ import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+@@ -120,13 +121,13 @@ export function FeaturePage() {
+   const [of, setOf] = useState('All'), [lf, setLf] = useState('All');
+   const [pane,setPane]=useState(focus?'orders':'listings');
+   const listingScope = JSON.stringify([app.userId, app.biz.id, k, app.tick]);
+-  const orders = useQ(() => readLegacyOrders(listingScope, app.biz.id, fe && k !== 'goodies' ? { feature: k } : null), [listingScope]);
++  const orders = useQ(() => readLegacyOrders(listingScope, app.biz.id, fe && k !== 'goodies' && k !== 'stayz' ? { feature: k } : null), [listingScope]);
+   const lst = useQ(async () => {
+     if (!fe || k === 'goodies' || k === 'stayz') return null;
+     return { scope: listingScope, rows: await loadLegacyListings(app.biz.id, k) };
+   }, [listingScope]);
+   const stays = useQ(async () => {
+-    if (k !== 'stayz') return null;
++    if (k !== 'stayz' || pane === 'orders') return null;
+     const properties = await rpc<unknown>('wantiss_stayz_merchant_discovery_status_v1', { p_business: app.biz.id });
+     if (!Array.isArray(properties) || !properties.every(row => row && typeof row.id === 'string' && row.id
+       && typeof row.title === 'string' && typeof row.status === 'string' && row.status
+@@ -135,7 +136,7 @@ export function FeaturePage() {
+       throw new Error('Stayz properties could not be loaded.');
+     }
+     return { scope: listingScope, properties: properties as StayzDiscoveryStatus[] };
+-  }, [listingScope]);
++  }, [listingScope, pane]);
+   if (!fe) return <Pg title="Feature" onBack={app.back}><Empty title="Feature not found" /></Pg>;
+   if (k === 'goodies') return <Pg title={fe.name} onBack={app.back}>
+     <View style={s.row}><FIcon k="goodies" size={32}/><View style={s.g}><Text style={s.rt}>{on?'Active restaurant workspace':'Restaurant workspace'}</Text><Text style={s.mut}>{on?'Manage your store and orders':'Activate to start selling'}</Text></View><Pill tone={on?'good':'mute'}>{on?'Active':'Not active'}</Pill></View>
+@@ -157,19 +158,20 @@ export function FeaturePage() {
+   const openN = os?.filter(o => o.status !== 'Cancelled' && o.status !== fe.flow[fe.flow.length - 1]).length;
+   const restricted = app.biz.verification === 'restricted';
+   const canAdd = k === 'stayz' ? canManageStayzProperty(app.biz) : Boolean(legacyRows);
+-  const orderSummary = openN !== undefined ? ` · ${openN} open` : os === null ? ' · Orders unavailable' : '';
++  const orderSummary = k === 'stayz' ? '' : openN !== undefined ? ` · ${openN} open` : os === null ? ' · Orders unavailable' : '';
+   const listingSummary = listingCount !== undefined ? `${listingCount} listings${orderSummary}`
+     : listings.e ? 'Listings unavailable' : 'Loading listings…';
+   return (
+     <Pg title={fe.name} onBack={app.back} refreshing={(orders.l||listings.l)&&!!orders.d} onRefresh={app.bump}
+       toolbar={<MerchantTabs items={[{k:'listings',l:'Listings'},{k:'orders',l:'Orders'},{k:'requirements',l:'Requirements'}]} value={pane} onChange={setPane}/>}>
+-      <View style={s.row}><FIcon k={k} size={30}/><View style={s.g}><Text style={s.rt}>{on?listingSummary:'Not activated'}</Text></View>{on?<Pill tone="good">Active</Pill>:null}</View>
++      <View style={s.row}><FIcon k={k} size={30}/><View style={s.g}><Text style={s.rt}>{k==='stayz'&&pane==='orders'?'Stayz booking workspace':on?listingSummary:'Not activated'}</Text></View>{on?<Pill tone="good">Active</Pill>:null}</View>
+       <View style={s.row}>
+         {on?<Btn style={{flex:1}} small label={`+ ${fe.add}`} disabled={!canAdd} onPress={()=>app.wizard(k)}/>:<Btn style={{flex:1}} small label={`Activate ${fe.name}`} disabled={restricted} busy={a.busy} onPress={()=>a.run(()=>rpc('activate_feature',{p_business:app.biz.id,p_feature:k}),`${fe.name} activated`)}/>}
+         <Btn small kind="text" label="Messages" onPress={()=>app.go('messages')}/>
+       </View>
+       {pane==='requirements'?<><Text style={s.mut}>{fe.flow.join(' → ')}</Text><RequirementsCard feature={k}/></>:null}
+-      {pane==='orders'?<>
++      {pane==='orders'&&k==='stayz'?<StayzMerchantBookings/>:null}
++      {pane==='orders'&&k!=='stayz'?<>
+       <Section title="Orders and requests" right={os ? String(os.length) : undefined} />
+       <Chips items={['All', ...fe.flow, 'Cancelled']} value={of} onChange={setOf} />
+       {os === null ? <ErrBox description="Orders could not be loaded." retry={orders.reload} /> : (
+diff --git a/src/screens/businessSpace/StayzMerchantBookings.tsx b/src/screens/businessSpace/StayzMerchantBookings.tsx
+new file mode 100644
+index 00000000..703b9e1a
+--- /dev/null
++++ b/src/screens/businessSpace/StayzMerchantBookings.tsx
+@@ -0,0 +1,134 @@
++import {useCallback, useEffect, useState} from 'react';
++import {ActivityIndicator, Text, View} from 'react-native';
++import {supabase} from '../../lib/supabase';
++import {Btn, ErrBox, Section, money, useApp, useS} from './BusinessSpaceShared';
++
++const pageSize = 50;
++const idPattern = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
++type Cursor = {before: string; id: string};
++type Booking = {
++  id: string;
++  listingId: string;
++  title: string;
++  start: string;
++  end: string;
++  status: string;
++  mode: string;
++  created_at: string;
++  currency?: string;
++  total?: number;
++  guests?: number;
++};
++
++function isBooking(value: unknown): value is Booking {
++  const row = value as Booking | null;
++  return !!row && typeof row.id === 'string' && idPattern.test(row.id) &&
++    typeof row.listingId === 'string' && idPattern.test(row.listingId) &&
++    typeof row.title === 'string' && !!row.title.trim() &&
++    typeof row.status === 'string' && !!row.status && typeof row.mode === 'string' && !!row.mode &&
++    [row.start, row.end, row.created_at].every(date => typeof date === 'string' && Number.isFinite(Date.parse(date)));
++}
++
++function useBookingRead<T>(read: (signal: AbortSignal) => Promise<T>) {
++  const [attempt, setAttempt] = useState(0);
++  const [result, setResult] = useState<{read: typeof read; attempt: number; data: T | null}>();
++  useEffect(() => {
++    const controller = new AbortController();
++    let active = true;
++    const deadline = setTimeout(() => {
++      if (active) setResult({read, attempt, data: null});
++      controller.abort();
++    }, 12000);
++    void read(controller.signal).then(data => {
++      if (active && !controller.signal.aborted) setResult({read, attempt, data});
++    }, () => {
++      if (active && !controller.signal.aborted) setResult({read, attempt, data: null});
++    }).finally(() => clearTimeout(deadline));
++    return () => { active = false; clearTimeout(deadline); controller.abort(); };
++  }, [read, attempt]);
++  const data = result?.read === read && result.attempt === attempt ? result.data : undefined;
++  return {data, reload: () => setAttempt(n => n + 1)};
++}
++
++async function bookingRpc(routine: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
++  const {data, error} = await supabase.rpc(routine, args).abortSignal(signal);
++  if (error) throw error;
++  return data;
++}
++
++export function StayzMerchantBookings() {
++  const {userId, biz, tick} = useApp();
++  if (!userId || !idPattern.test(biz.id)) return null;
++  return <BookingPages key={[userId, biz.id, biz.role, biz.verification, tick].join(':')} business={biz.id} />;
++}
++
++function BookingPages({business}: {business: string}) {
++  const s = useS();
++  const [path, setPath] = useState<(Cursor | null)[]>([null]);
++  const [open, setOpen] = useState<Booking>();
++  const cursor = path.at(-1);
++  const read = useCallback(async (signal: AbortSignal) => {
++    const result = await bookingRpc('stayz_merchant_booking_page', {
++      p_business: business, p_before: cursor?.before ?? null, p_cursor: cursor?.id ?? null,
++    }, signal);
++    if (!Array.isArray(result) || result.length > pageSize + 1 || !result.every(isBooking)
++      || new Set(result.map(row => row.id)).size !== result.length) throw new Error('Invalid bookings response');
++    return {rows: result.slice(0, pageSize), hasNext: result.length > pageSize};
++  }, [business, cursor]);
++  const {data, reload} = useBookingRead(read);
++  const boundary = data?.rows.at(-1);
++
++  function next() {
++    if (!boundary || !data?.hasNext) return;
++    setOpen(undefined);
++    setPath(previous => [...previous, {before: boundary.created_at, id: boundary.id}]);
++  }
++
++  function previous() {
++    setOpen(undefined);
++    setPath(history => history.length > 1 ? history.slice(0, -1) : history);
++  }
++
++  return <>
++    <Section title="Stayz bookings" />
++    {data === undefined ? <ActivityIndicator accessibilityLabel="Loading Stayz bookings" /> :
++      data === null ? <ErrBox description="Could not load Stayz bookings." retry={reload} /> : <>
++        {data.rows.length ? <Text style={s.mut}>Booking times use your device time zone.</Text> :
++          <Text style={s.mut}>No bookings on this page.</Text>}
++        <Btn small kind="soft" label="Refresh bookings" onPress={() => { setOpen(undefined); reload(); }} />
++        {data.rows.map(row => <View key={row.id} style={[s.card, {gap: 8}]}>
++          <Text style={s.rt}>{row.title}</Text>
++          <Text style={s.sub}>{row.status.replaceAll('_', ' ')} · {row.mode.replaceAll('_', ' ')}</Text>
++          <Text style={s.mut}>{new Date(row.start).toLocaleString()} – {new Date(row.end).toLocaleString()}</Text>
++          <Btn small kind="soft" label={open?.id === row.id ? 'Close booking details' : 'View booking · ' + row.id}
++            onPress={() => setOpen(current => current?.id === row.id ? undefined : row)} />
++          {open?.id === row.id ? <BookingDetail key={row.id} business={business} booking={row} /> : null}
++        </View>)}
++        <View style={s.row}>
++          {path.length > 1 ? <Btn small kind="soft" label="Previous bookings" onPress={previous} /> : null}
++          {boundary && data.hasNext ? <Btn small kind="soft" label="Next bookings" onPress={next} /> : null}
++        </View>
++      </>}
++  </>;
++}
++
++function BookingDetail({business, booking}: {business: string; booking: Booking}) {
++  const s = useS();
++  const read = useCallback(async (signal: AbortSignal) => {
++    const result = await bookingRpc('stayz_merchant_booking', {p_business: business, p_id: booking.id}, signal);
++    if (!isBooking(result) || result.id !== booking.id || result.listingId !== booking.listingId) throw new Error('Invalid booking response');
++    return result;
++  }, [business, booking.id, booking.listingId]);
++  const {data, reload} = useBookingRead(read);
++  if (data === undefined) return <ActivityIndicator accessibilityLabel="Loading booking details" />;
++  if (data === null) return <ErrBox description="Could not load this booking." retry={reload} />;
++
++  return <View style={{gap: 5}}>
++    <Text style={s.rt}>Booking details</Text>
++    <Text style={s.sub}>{data.id}</Text>
++    <Text style={s.mut}>Property · {data.listingId}</Text>
++    {Number.isInteger(data.guests) ? <Text style={s.sub}>Guests · {data.guests}</Text> : null}
++    {typeof data.total === 'number' && Number.isFinite(data.total) && typeof data.currency === 'string' && /^[A-Z]{3}$/.test(data.currency) ?
++      <Text style={s.sub}>Booking total · {money(data.total, data.currency)}</Text> : null}
++  </View>;
++}

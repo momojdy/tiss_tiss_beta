@@ -1,0 +1,19 @@
+TAP version 13
+PASS exact paid-independent booking projection with one property, same booking UUID, status, room title, date window and USD 99.50
+PASS raw microsecond keyset boundary, 51-row sentinel, two-page read and malformed cursor denial
+PASS foreign, anonymous, revoked merchant and revoked staff denial on the current server guards
+# Subtest: current Stayz booking reads share exact property, booking, dates and total across three roles
+ok 1 - current Stayz booking reads share exact property, booking, dates and total across three roles
+  ---
+  duration_ms: 1666.643054
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1716.553185

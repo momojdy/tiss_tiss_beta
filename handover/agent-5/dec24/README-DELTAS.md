@@ -19,3 +19,5 @@ Tiss Admin. After patch 0064 integrates, record the scoped General Customer Feed
 Consumer. After patch 0065 integrates, record the published product questions panel for eligible owners and admins. The merchant answer uses the same General records and review workflow as Buyer and Admin. [Seller answer replay](GENERAL-FEEDBACK.md#business-space-seller-answers)
 
 Consumer. After patch 0066 integrates, record read-only Stayz property availability in Business Space, the exact workspace access check, and the isolated Buyer, merchant and staff readback. [Stayz availability](STAYZ-MERCHANT-AVAILABILITY.md)
+
+Consumer. After patch 0067 integrates, record the Stayz Orders read using its canonical merchant page and detail RPCs. Cite exact booking and property readback, the microsecond cursor and workspace recovery. [Merchant booking reads](STAYZ-MERCHANT-BOOKINGS.md)

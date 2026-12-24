@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: buyer requests distinguish undated Home, search and exact listing resolution
+ok 1 - buyer requests distinguish undated Home, search and exact listing resolution
+  ---
+  duration_ms: 4.848198
+  type: 'test'
+  ...
+# Subtest: buyer rejects cross-market, stale and substituted listing authority
+ok 2 - buyer rejects cross-market, stale and substituted listing authority
+  ---
+  duration_ms: 1.489239
+  type: 'test'
+  ...
+# Subtest: the property checks the selected booking mode and dates through the existing Stayz availability RPC
+ok 3 - the property checks the selected booking mode and dates through the existing Stayz availability RPC
+  ---
+  duration_ms: 1.680957
+  type: 'test'
+  ...
+# Subtest: verified Stayz entries can use Home For You while the Goodies source is closed
+ok 4 - verified Stayz entries can use Home For You while the Goodies source is closed
+  ---
+  duration_ms: 14.42654
+  type: 'test'
+  ...
+# Subtest: measured Stayz covers and source USD base rates decode without an availability claim
+ok 5 - measured Stayz covers and source USD base rates decode without an availability claim
+  ---
+  duration_ms: 3.242814
+  type: 'test'
+  ...
+# Subtest: the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+ok 6 - the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+  ---
+  duration_ms: 6.762394
+  type: 'test'
+  ...
+# Subtest: previous Stayz rows cannot render under another user or business
+ok 7 - previous Stayz rows cannot render under another user or business
+  ---
+  duration_ms: 3.790348
+  type: 'test'
+  ...
+# Subtest: Stayz suppresses old rows and false empty states until the current workspace revision has a result
+ok 8 - Stayz suppresses old rows and false empty states until the current workspace revision has a result
+  ---
+  duration_ms: 16.251979
+  type: 'test'
+  ...
+# Subtest: the real wizard writes drafts and review submissions to the same Stayz record
+ok 9 - the real wizard writes drafts and review submissions to the same Stayz record
+  ---
+  duration_ms: 132.949637
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1313.090176

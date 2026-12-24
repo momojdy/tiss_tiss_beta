@@ -1,0 +1,8 @@
+Consumer application base 9fd78b63cbad92af2c943e118517c469b7c2415a
+Admin reference a46015c19e766df0032fc39fedf4541f18a809d9
+PASS standalone application and combined pending patches 0054, 0066 and 0067
+PASS 9 focused Stayz repository tests, Consumer TypeScript and scoped new component lint
+PASS isolated PostgreSQL current merchant and staff booking page contracts, current Buyer owner guard and common booking projection
+PASS 52-record fixture across two pages with a preserved microsecond keyset boundary
+PASS mounted Business Space Stayz Orders, mismatch handling, exact detail and workspace switch, zero legacy reads and mutations
+CATALOG current merchant page, merchant detail and staff page are present, legacy feature_orders is absent

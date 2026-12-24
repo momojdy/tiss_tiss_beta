@@ -1,0 +1,50 @@
+{
+  "checked": "2026-12-24",
+  "scope": "Read-only catalog metadata. No booking or account records queried.",
+  "legacy_relation": null,
+  "canonical_reservations": "stayz_reservations",
+  "read_contracts": [
+    {
+      "routine": "stayz_admin_booking_page",
+      "signature": "p_before timestamp with time zone, p_cursor uuid",
+      "language": "plpgsql",
+      "provolatile": "s",
+      "security_definer": true,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "result": "jsonb",
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "body_fingerprint": "f0fccfd4c8677e14bbd82734a39ccfe5"
+    },
+    {
+      "routine": "stayz_merchant_booking",
+      "signature": "p_business uuid, p_id uuid",
+      "language": "plpgsql",
+      "provolatile": "s",
+      "security_definer": true,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "result": "jsonb",
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "body_fingerprint": "cef8741b36c0343eee3c2e23b3dce237"
+    },
+    {
+      "routine": "stayz_merchant_booking_page",
+      "signature": "p_business uuid, p_before timestamp with time zone, p_cursor uuid",
+      "language": "plpgsql",
+      "provolatile": "s",
+      "security_definer": true,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "result": "jsonb",
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "body_fingerprint": "60fb9a99c1d994244894f346bc765a81"
+    }
+  ]
+}
