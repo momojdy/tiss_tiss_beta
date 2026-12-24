@@ -1,0 +1,15 @@
+PASS one helper, four exact files, six independent replacements, identity and ACL parity
+PASS goodies repeat refused, independent rollback and exact reapply
+PASS general repeat refused, independent rollback and exact reapply
+PASS publication repeat refused, independent rollback and exact reapply
+PASS stayz repeat refused, independent rollback and exact reapply
+PASS reverse sequence and helper retirement last
+✔ combined forward and independent rollback isolation (4316.03848ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4329.134241

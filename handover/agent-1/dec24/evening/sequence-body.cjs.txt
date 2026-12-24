@@ -1,0 +1,42 @@
+  const targets=['goodies','general','publication','stayz'];
+  const scripts=Object.fromEntries(targets.map(t=>[t,read(forward+'/'+t+'.unversioned.sql')]));
+  for(const t of targets)assert.equal(scripts[t],sql(t));
+  await db.query('begin;'+read(fixtureRoot+'/manager-lock.unversioned.sql')+'\ncommit;');
+  const snapshots=async()=> (await db.query(`
+   select oid,proname,proowner,proacl,pg_get_functiondef(oid) definition
+   from pg_proc where proname in ('wantiss_general_publish','wantiss_general_save_draft',
+    'goodies_vendor_save_product','goodies_vendor_set_product_availability',
+    'wantiss_stayz_vendor_save_v1','wantiss_stayz_review_decision_v1','wantiss_lock_workspace_manager')
+   order by oid`)).rows;
+  const base=await snapshots();
+  assert.equal(base.length,9);
+  const noBody=rows=>rows.map(({definition,...rest})=>rest);
+  const changes={};
+  for(const t of targets){
+    const prior=await snapshots();
+    await db.query(scripts[t]);
+    const after=await snapshots();
+    changes[t]=after.flatMap((v,i)=>v.definition===prior[i].definition?[]:[i]);
+    assert.equal(changes[t].length,['goodies','stayz'].includes(t)?2:1);
+    assert.deepEqual(noBody(after),noBody(base));
+  }
+  assert.equal(new Set(Object.values(changes).flat()).size,6);
+  console.log('PASS one helper, four exact files, six independent replacements, identity and ACL parity');
+  const complete=await snapshots();
+  for(const t of targets){
+    await assert.rejects(db.query(scripts[t]),/Missing dependency or changed routine/);
+    await db.query('rollback');
+    assert.deepEqual(await snapshots(),complete);
+    await db.query(sql(t,'--rollback'));
+    assert.deepEqual(await snapshots(),complete.map((row,i)=>changes[t].includes(i)?base[i]:row));
+    await db.query(scripts[t]);
+    assert.deepEqual(await snapshots(),complete);
+    console.log('PASS '+t+' repeat refused, independent rollback and exact reapply');
+  }
+  for(const t of targets.reverse())await db.query(sql(t,'--rollback'));
+  assert.deepEqual(await snapshots(),base);
+  await db.query('drop function private.wantiss_lock_workspace_manager(uuid) restrict');
+  assert.equal((await snapshots()).length,8);
+  console.log('PASS reverse sequence and helper retirement last');
+ });
+});
