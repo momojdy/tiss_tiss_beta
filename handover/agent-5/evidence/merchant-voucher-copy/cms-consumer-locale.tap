@@ -1,0 +1,13 @@
+TAP version 13
+ok 1 - Me settings, security and addresses have local copy without CMS entries
+ok 2 - Security alerts distinguish deactivation from deletion
+ok 3 - Business Space home and account copy covers all registered Chinese labels and action semantics
+ok 4 - Wallet and additional Me and social screens preserve variables in every language
+ok 5 - Face shapes, hair lengths and transaction status use the appropriate context
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

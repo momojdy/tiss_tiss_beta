@@ -7,3 +7,5 @@ Tiss Admin. After the matching application commit, record the Glowz Account Stud
 Agent 2 consolidates the shared README and register only after actual integration. No migration, commercial rule or hosted activation was requested in this batch.
 
 Consumer. After 0058 integration, record confirmed General voucher campaign writes and scoped pagination and read recovery. Reference [merchant voucher evidence](MERCHANT-VOUCHER-RECEIPTS.md).
+
+Admin and Consumer. After 0059 and 0060 integrate, record the five managed General voucher state labels and the isolated five-locale publication and rollback. [Paired evidence](MERCHANT-VOUCHER-RECEIPTS.md#managed-voucher-state-copy)

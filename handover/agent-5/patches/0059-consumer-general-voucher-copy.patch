@@ -1,0 +1,97 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d..ea4688ef 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -5708,5 +5708,32 @@
+         "fallback": "Edit wardrobe details"
+       }
+     ]
++  },
++  {
++    "key": "dictionary.account.vendor.generalvoucherdrafts",
++    "group": "Vendor",
++    "title": "General vouchers",
++    "fields": [
++      {
++        "id": "copy_voucher_markets_loading",
++        "fallback": "Loading voucher markets"
++      },
++      {
++        "id": "copy_voucher_markets_unavailable",
++        "fallback": "Could not load voucher markets."
++      },
++      {
++        "id": "copy_voucher_campaigns_loading",
++        "fallback": "Loading voucher campaigns"
++      },
++      {
++        "id": "copy_voucher_campaigns_unavailable",
++        "fallback": "Could not load voucher campaigns."
++      },
++      {
++        "id": "copy_voucher_page_empty",
++        "fallback": "No vouchers on this page."
++      }
++    ]
+   }
+ ]
+diff --git a/src/lib/profileExtraText.ts b/src/lib/profileExtraText.ts
+index b192c991..79fdf81b 100644
+--- a/src/lib/profileExtraText.ts
++++ b/src/lib/profileExtraText.ts
+@@ -348,6 +348,11 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
+   ["Simulate capture","Simuler la prise de vue","Fè kòmsi w ap pran foto","Simular captura","模拟拍摄"],
+   ["Import photos","Importer des photos","Enpòte foto","Importar fotos","导入照片"],
+   ["Edit wardrobe details","Modifier les détails de la garde-robe","Modifye detay pandri a","Editar detalles del armario","编辑衣橱详情"],
++  ["Loading voucher markets","Chargement des marchés de bons","Mache bon yo ap chaje","Cargando mercados de cupones","正在加载优惠券市场"],
++  ["Could not load voucher markets.","Impossible de charger les marchés de bons.","Nou pa t ka chaje mache bon yo.","No se pudieron cargar los mercados de cupones.","无法加载优惠券市场。"],
++  ["Loading voucher campaigns","Chargement des campagnes de bons","Kanpay bon yo ap chaje","Cargando campañas de cupones","正在加载优惠券活动"],
++  ["Could not load voucher campaigns.","Impossible de charger les campagnes de bons.","Nou pa t ka chaje kanpay bon yo.","No se pudieron cargar las campañas de cupones.","无法加载优惠券活动。"],
++  ["No vouchers on this page.","Aucun bon sur cette page.","Pa gen bon sou paj sa a.","No hay cupones en esta página.","此页没有优惠券。"],
+ ];
+ const labels = new Map(rows.map(row => [row[0],row] as const));
+ const index: Record<WantissLocale,number> = {en:0,fr:1,ht:2,es:3,'zh-Hans':4};
+diff --git a/src/screens/businessSpace/GeneralVoucherDrafts.tsx b/src/screens/businessSpace/GeneralVoucherDrafts.tsx
+index 0660c6f3..59853423 100644
+--- a/src/screens/businessSpace/GeneralVoucherDrafts.tsx
++++ b/src/screens/businessSpace/GeneralVoucherDrafts.tsx
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+ import { isGeneralId } from '../../lib/generalShare';
++import { useManagedAccountCopy } from '../../lib/useManagedAccountCopy';
+ import { Btn, ErrBox, Field, Row, rpc, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
+ 
+ type Market = { id: string; name: string };
+@@ -61,6 +62,7 @@ export function GeneralVoucherDrafts() {
+ }
+ 
+ function VoucherPanel({ business }: { business: string }) {
++  const copy = useManagedAccountCopy('dictionary.account.vendor.generalvoucherdrafts');
+   const s = useS(), t = useTheme();
+   const [panel, setPanel] = useState({ open: false, visit: 0 });
+   const [listing, setListing] = useState({ page: 0, revision: 0 });
+@@ -167,8 +169,8 @@ function VoucherPanel({ business }: { business: string }) {
+       onPress={busy ? undefined : () => setPanel(old => ({ open: !old.open, visit: old.visit + 1 }))} />
+     {panel.open ? <>
+       <Text style={s.mut}>Create and activate merchant-funded vouchers. Buyers can redeem active vouchers only when General checkout and voucher redemption are enabled.</Text>
+-      {markets.rows === null ? <ErrBox description="Could not load voucher markets." retry={markets.reload} /> : markets.rows === undefined
+-        ? <ActivityIndicator accessibilityLabel="Loading voucher markets" /> : null}
++      {markets.rows === null ? <ErrBox description={copy('copy_voucher_markets_unavailable', 'Could not load voucher markets.')} retry={markets.reload} /> : markets.rows === undefined
++        ? <ActivityIndicator accessibilityLabel={copy('copy_voucher_markets_loading', 'Loading voucher markets')} /> : null}
+       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+         {markets.rows?.map(row => select(row.id, row.name, market === row.id, () => setMarket(row.id)))}
+       </View>
+@@ -188,9 +190,9 @@ function VoucherPanel({ business }: { business: string }) {
+       <Field label="Redemptions per buyer" accessibilityLabel="Redemptions per buyer" value={perBuyer} onChangeText={setPerBuyer} editable={!busy} keyboardType="number-pad" />
+       <Field label="Days active" accessibilityLabel="Days active" value={days} onChangeText={setDays} editable={!busy} keyboardType="number-pad" />
+       <Btn label="Save voucher draft" disabled={busy || !activeMarket} onPress={create} />
+-      {drafts.rows === null ? <ErrBox description="Could not load voucher campaigns." retry={drafts.reload} /> :
+-        drafts.rows === undefined ? <ActivityIndicator accessibilityLabel="Loading voucher campaigns" /> :
+-          drafts.rows.length === 0 ? <Text style={s.mut}>No vouchers on this page.</Text> :
++      {drafts.rows === null ? <ErrBox description={copy('copy_voucher_campaigns_unavailable', 'Could not load voucher campaigns.')} retry={drafts.reload} /> :
++        drafts.rows === undefined ? <ActivityIndicator accessibilityLabel={copy('copy_voucher_campaigns_loading', 'Loading voucher campaigns')} /> :
++          drafts.rows.length === 0 ? <Text style={s.mut}>{copy('copy_voucher_page_empty', 'No vouchers on this page.')}</Text> :
+             drafts.rows.map(voucher => <View key={voucher.id} style={s.row}>
+               <View style={s.g}>
+                 <Text style={s.rt}>{voucher.code}</Text>

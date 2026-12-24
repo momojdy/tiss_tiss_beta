@@ -1,0 +1,37 @@
+diff --git a/src/features/admin/screens/content/accountSurfaceCopy.json b/src/features/admin/screens/content/accountSurfaceCopy.json
+index 3d3ce9d..cbbcfa4 100644
+--- a/src/features/admin/screens/content/accountSurfaceCopy.json
++++ b/src/features/admin/screens/content/accountSurfaceCopy.json
+@@ -5941,5 +5941,32 @@
+         "fallback": "Find a service"
+       }
+     ]
++  },
++  {
++    "key": "dictionary.account.vendor.generalvoucherdrafts",
++    "group": "Vendor",
++    "title": "General vouchers",
++    "fields": [
++      {
++        "id": "copy_voucher_markets_loading",
++        "fallback": "Loading voucher markets"
++      },
++      {
++        "id": "copy_voucher_markets_unavailable",
++        "fallback": "Could not load voucher markets."
++      },
++      {
++        "id": "copy_voucher_campaigns_loading",
++        "fallback": "Loading voucher campaigns"
++      },
++      {
++        "id": "copy_voucher_campaigns_unavailable",
++        "fallback": "Could not load voucher campaigns."
++      },
++      {
++        "id": "copy_voucher_page_empty",
++        "fallback": "No vouchers on this page."
++      }
++    ]
+   }
+ ]

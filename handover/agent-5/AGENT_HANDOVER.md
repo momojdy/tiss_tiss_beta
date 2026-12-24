@@ -4,7 +4,7 @@
 
 ### General merchant vouchers
 
-[Consumer patch 0058](dec24/MERCHANT-VOUCHER-RECEIPTS.md) hides stale actions and validates create, activate and archive receipts in the existing General merchant panel. The mounted fixture passed failure and workspace-isolation cases. Tracked PostgreSQL operations proved the same voucher UUID across merchant draft, activation, gated Buyer visibility and archival. The Admin platform-funding authority stays separate. Agent 2 retains integration. No database or checkout changes.
+[Consumer patch 0058](dec24/MERCHANT-VOUCHER-RECEIPTS.md) hides stale actions and validates create, activate and archive receipts in the existing General merchant panel. The mounted fixture passed failure and workspace-isolation cases. Tracked PostgreSQL operations proved the same voucher UUID across merchant draft, activation, gated Buyer visibility and archival. The Admin platform-funding authority stays separate. Agent 2 retains integration. No database or checkout changes. [Paired follow-ups 0059 and 0060](dec24/MERCHANT-VOUCHER-RECEIPTS.md#managed-voucher-state-copy) add five Vendor Account Studio labels. Chromium read each published field. Isolated publication verified five locales and French rollback.
 
 ### Wallet Insights and Admin integration receipts
 

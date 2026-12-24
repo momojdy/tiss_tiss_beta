@@ -161,3 +161,7 @@ Tiss Admin 185fc8c905e037b097d655f5b2be6bb4165a1914
 December 24 General merchant voucher receipts (patch 0058)
 Consumer ef59b54da8147ef76002487a1feb5a25ae472187
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
+
+December 24 General voucher managed state copy (patches 0059 and 0060 after 0058)
+Consumer 7a307853bca279d423bd3e43ad863ad57d0f6a93
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9

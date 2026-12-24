@@ -1,0 +1,17 @@
+TAP version 13
+ok 1 - changing language or screen invalidates an older edit even when the user returns to that selection
+ok 2 - Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+ok 3 - a changed field triggers reload and prevents a stale submission
+ok 4 - a changed draft or newer live publication blocks an old publish form
+ok 5 - permission revocation or staff switch during preflight blocks the mutation
+ok 6 - a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+ok 7 - an uncertain publication reloads before another submission
+    ok 4 - General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback
+ok 8 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+# tests 22
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0

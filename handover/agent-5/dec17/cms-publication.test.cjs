@@ -113,6 +113,62 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       assert.deepEqual(await live(db, key, 'zh-CN'), [{ locale: 'zh-CN', version: 1, payload: { title: '示例账单' } }]);
       assert.deepEqual(await live(db, key, 'zh-Hans'), []);
     });
+    await t.test('General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback', {
+      skip: process.env.WANTISS_CMS_VOUCHERS !== '1',
+    }, async () => {
+      const voucherKey = 'dictionary.account.vendor.generalvoucherdrafts';
+      const consumer = JSON.parse(readFileSync(path.join(root, 'src/content/accountSurfaceCopy.json'), 'utf8'))
+        .find(screen => screen.key === voucherKey);
+      const studio = JSON.parse(readFileSync(path.join(admin, 'src/features/admin/screens/content/accountSurfaceCopy.json'), 'utf8'))
+        .find(screen => screen.key === voucherKey);
+      assert.deepEqual(studio, consumer);
+      assert.equal(consumer.group, 'Vendor');
+      assert.deepEqual(consumer.fields.map(field => field.id), [
+        'copy_voucher_markets_loading', 'copy_voucher_markets_unavailable', 'copy_voucher_campaigns_loading',
+        'copy_voucher_campaigns_unavailable', 'copy_voucher_page_empty',
+      ]);
+
+      const ts = createRequire(path.join(root, 'package.json'))('typescript');
+      const local = {exports: {}};
+      const source = readFileSync(path.join(root, 'src/lib/profileExtraText.ts'), 'utf8');
+      new Function('module', 'exports', ts.transpileModule(source, {
+        compilerOptions: {module: ts.ModuleKind.CommonJS},
+      }).outputText)(local, local.exports);
+      const {profileExtraText} = local.exports;
+      for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
+        const language = locale === 'zh-CN' ? 'zh-Hans' : locale;
+        const payload = Object.fromEntries(consumer.fields.map(field => {
+          const fallback = profileExtraText(voucherKey, language, field.fallback);
+          assert.ok(fallback.trim());
+          if (language !== 'en') assert.notEqual(fallback, field.fallback);
+          return [field.id, fallback];
+        }));
+        await actor(db, editor);
+        const staged = await draft(db, voucherKey, locale, payload);
+        await actor(db, member);
+        assert.deepEqual(await live(db, voucherKey, locale), []);
+        await actor(db, publisher);
+        await publish(db, staged);
+        await actor(db, member);
+        assert.deepEqual(await live(db, voucherKey, locale), [{locale, version: 1, payload}]);
+      }
+      const original = await live(db, voucherKey, 'fr');
+      await actor(db, editor);
+      const replacement = await draft(db, voucherKey, 'fr', {copy_voucher_page_empty: 'Texte de test'});
+      await actor(db, publisher);
+      await db.exec('begin');
+      try {
+        await publish(db, replacement);
+        await actor(db, member);
+        assert.deepEqual(await live(db, voucherKey, 'fr'), [
+          {locale: 'fr', version: 2, payload: {copy_voucher_page_empty: 'Texte de test'}},
+        ]);
+      } finally {
+        await db.exec('rollback');
+      }
+      await actor(db, member);
+      assert.deepEqual(await live(db, voucherKey, 'fr'), original);
+    });
     await t.test('Wallet Insights loading copy follows published locale and preserves the prior version on rollback', {
       skip: process.env.WANTISS_CMS_WALLET_INSIGHTS !== '1',
     }, async () => {
