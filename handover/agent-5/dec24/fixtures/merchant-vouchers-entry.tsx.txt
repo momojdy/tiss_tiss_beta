@@ -1,0 +1,23 @@
+import React, { useState } from 'react';
+import { registerRootComponent } from 'expo';
+import { Button, ScrollView, Text, View } from 'react-native';
+import { AppCtx, type App } from './src/screens/businessSpace/BusinessSpaceShared';
+import { GeneralVoucherDrafts } from './src/screens/businessSpace/GeneralVoucherDrafts';
+
+const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+
+function Fixture() {
+  const [second, setSecond] = useState(false);
+  const app = { userId: id(second ? 2 : 1), biz: { id: id(second ? 11 : 10) } } as App;
+  return <AppCtx.Provider value={app}>
+    <View style={{flex: 1}}>
+      <Button title="Switch merchant fixture" onPress={() => setSecond(value => !value)} />
+      <Text testID="voucher-fixture-owner">{second ? 'second' : 'first'}</Text>
+      <ScrollView contentContainerStyle={{padding: 16}}>
+        <GeneralVoucherDrafts />
+      </ScrollView>
+    </View>
+  </AppCtx.Provider>;
+}
+
+registerRootComponent(Fixture);

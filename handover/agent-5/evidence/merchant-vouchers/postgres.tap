@@ -1,0 +1,19 @@
+TAP version 13
+PASS same merchant draft UUID, exact minor units, and Buyer, foreign merchant and staff scope
+PASS activation and market gates, revoked merchant access, and archive readback
+PASS platform staff read and reasoned draft audit without merchant scope expansion
+# Subtest: A merchant voucher keeps the exact UUID across its lifecycle and Buyer visibility; Admin funding stays separate
+ok 1 - A merchant voucher keeps the exact UUID across its lifecycle and Buyer visibility; Admin funding stays separate
+  ---
+  duration_ms: 2072.617206
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2141.400267

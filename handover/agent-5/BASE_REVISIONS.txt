@@ -157,3 +157,7 @@ Tiss Admin e4959c62a76e1fd6b3f8071be0deb80500db98c7
 December 24 Wallet Insights owner scope and accessible loading (patches 0055 and 0056)
 Consumer 8ca315f2bc13a28b8d20ebeed25a367f155a499a
 Tiss Admin 185fc8c905e037b097d655f5b2be6bb4165a1914
+
+December 24 General merchant voucher receipts (patch 0058)
+Consumer ef59b54da8147ef76002487a1feb5a25ae472187
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9

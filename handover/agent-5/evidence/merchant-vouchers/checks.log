@@ -1,0 +1,7 @@
+Consumer ef59b54da8147ef76002487a1feb5a25ae472187
+Admin authority source a46015c19e766df0032fc39fedf4541f18a809d9
+PASS candidate patch clean forward application and git diff --check
+PASS offline baseline and candidate Expo exports
+PASS targeted lint and Consumer TypeScript
+PASS Chromium merchant receipt and workspace isolation
+PASS socket-only PostgreSQL voucher lifecycle and permissions

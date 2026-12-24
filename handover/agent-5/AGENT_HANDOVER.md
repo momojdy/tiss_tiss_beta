@@ -2,6 +2,10 @@
 
 ## December 24 checkpoint
 
+### General merchant vouchers
+
+[Consumer patch 0058](dec24/MERCHANT-VOUCHER-RECEIPTS.md) hides stale actions and validates create, activate and archive receipts in the existing General merchant panel. The mounted fixture passed failure and workspace-isolation cases. Tracked PostgreSQL operations proved the same voucher UUID across merchant draft, activation, gated Buyer visibility and archival. The Admin platform-funding authority stays separate. Agent 2 retains integration. No database or checkout changes.
+
 ### Wallet Insights and Admin integration receipts
 
 [Wallet Insights patches 0055 and 0056](dec24/WALLET-INSIGHTS-OWNER.md) scope the report and late responses to the signed-in account and add a translated, managed loading label. Consumer `8ca315f2bc13a28b8d20ebeed25a367f155a499a` and Admin `185fc8c905e037b097d655f5b2be6bb4165a1914`. The mounted candidate passed the account switch, late first-account response, failure, retry and sign-out. The isolated CMS suite published the field under each supported locale and restored the prior French version after rollback. Agent 2 owns integration. No migration or production publication.

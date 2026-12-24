@@ -5,3 +5,5 @@ Consumer. After the matching application commit, record the Published Works load
 Tiss Admin. After the matching application commit, record the Glowz Account Studio registry, Sticker Studio browser upload/publication controls and Message Reports staff-scoped paging and retries. Once 0057 is integrated, record that report status labels and timestamps follow the selected staff language while the queue keeps the existing status authority. The existing Operations policies still apply. Keep isolated browser and PostgreSQL checks distinct from hosted and native acceptance. [Operations evidence](MESSAGE-REPORTS.md)
 
 Agent 2 consolidates the shared README and register only after actual integration. No migration, commercial rule or hosted activation was requested in this batch.
+
+Consumer. After 0058 integration, record confirmed General voucher campaign writes and scoped pagination and read recovery. Reference [merchant voucher evidence](MERCHANT-VOUCHER-RECEIPTS.md).
