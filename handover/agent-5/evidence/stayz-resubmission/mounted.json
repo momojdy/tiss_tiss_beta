@@ -1,0 +1,101 @@
+{
+  "property": "10500000-0000-4000-8000-000000000001",
+  "source": "One disposable PostgreSQL fixture. Synthetic browser Auth transport.",
+  "writes": [
+    {
+      "action": "withdraw",
+      "property": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "save draft",
+      "property": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "submit for review",
+      "property": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "publish",
+      "property": "10500000-0000-4000-8000-000000000001"
+    }
+  ],
+  "propertyReads": [
+    {
+      "role": "buyer",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "reviewer",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "reviewer",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant editor",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant editor",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant editor",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant editor",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "merchant",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "reviewer",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "reviewer",
+      "id": "10500000-0000-4000-8000-000000000001"
+    },
+    {
+      "role": "buyer",
+      "id": "10500000-0000-4000-8000-000000000001"
+    }
+  ],
+  "assertions": [
+    "Buyer opened the exact published property",
+    "The current merchant workspace displays the same verified listing",
+    "Staff withdrew the exact listing and read back its new state",
+    "Buyer discovery no longer displays the withdrawn property",
+    "The merchant reopened the exact withdrawn property with its saved title",
+    "Closing without edits preserved the paused state and record version with zero saves",
+    "Advancing an unchanged property form opened the next step with zero saves",
+    "Closing after a real edit saved one draft against the original property ID",
+    "The revised draft submitted the same property and its exact version, without an intermediate save or Buyer visibility",
+    "Authorized Admin approval returned the same revised listing to the mounted Buyer discovery and detail"
+  ],
+  "submissionInputVersion": "2026-12-24T05:58:59.382393+00:00"
+}

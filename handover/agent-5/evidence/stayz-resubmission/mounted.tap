@@ -1,0 +1,17 @@
+TAP version 13
+PASS: Nine Stayz IDs reconcile across four roles. Buyers see only released, published listings and closing the fixture gate withdraws them.
+# Subtest: Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL
+ok 1 - Stayz matches nine publication records across Buyer, Business Space, Admin and PostgreSQL
+  ---
+  duration_ms: 13544.294701
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14093.326579

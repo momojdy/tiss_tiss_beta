@@ -11,6 +11,8 @@ const consumerExport = process.env.WANTISS_CONSUMER_EXPORT;
 const adminExport = process.env.WANTISS_ADMIN_EXPORT;
 const output = process.env.WANTISS_STAYZ_OUTPUT;
 const testDraftEdits = process.env.WANTISS_STAYZ_VERIFY_DRAFT_EDIT === '1';
+const testResubmission = process.env.WANTISS_STAYZ_VERIFY_RESUBMISSION === '1';
+assert(!testResubmission || testDraftEdits, 'Verify the versioned draft before submitting it for review');
 assert(consumerExport && adminExport && output, 'Set the two detached web exports and an evidence directory');
 const supabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 
@@ -126,7 +128,7 @@ async function verifyMounted({ owner, reviewer, business, ownerId, reviewerId, b
         assert.equal(args.p_business, business);
         assert.equal(args.p_listing, first.id);
         const row = await query(owner, 'wantiss_stayz_vendor_workspace_v1', [business, first.id]);
-        assert.equal(row.fields.name, first.title);
+        if (!testResubmission) assert.equal(row.fields.name, first.title);
         evidence.propertyReads.push({ role: 'merchant editor', id: row.id });
         // The minimal native fixture returns name. The deployed core returns
         // fields.title from stayz_listings.name, which the workspace RPC forwards.
@@ -136,16 +138,21 @@ async function verifyMounted({ owner, reviewer, business, ownerId, reviewerId, b
           address: 'Synthetic address', city: 'Synthetic town', country: 'Haiti',
           lat: 18, lng: -72, timezone: 'America/Port-au-Prince',
         } : {};
+        if (testResubmission) Object.assign(propertyDetails, {
+          photos: Array.from({length: 5}, (_, index) => 'synthetic-stayz/photo-' + index + '.png'),
+          price: Number(first.usdNightly),
+        });
         return json({ ...row, fields: { ...fields, ...propertyDetails, title: name } });
       }
       if (testDraftEdits && endpoint.endsWith('/wantiss_stayz_vendor_save_v1') && role === 'merchant') {
         const args = request.postDataJSON();
         assert.equal(args.p_listing, first.id);
         assert.equal(args.p_business, business);
-        assert.equal(args.p_submit, false);
+        if (!testResubmission) assert.equal(args.p_submit, false);
         const row = await query(owner, 'wantiss_stayz_vendor_save_v1',
-          [business, first.id, args.p_request, args.p_version, { ...args.p_fields, name: args.p_fields.title }, false]);
-        evidence.writes.push({ action: 'save draft', property: row.id });
+          [business, first.id, args.p_request, args.p_version, { ...args.p_fields, name: args.p_fields.title }, args.p_submit]);
+        evidence.writes.push({ action: args.p_submit ? 'submit for review' : 'save draft', property: row.id });
+        if (args.p_submit) evidence.submissionInputVersion = args.p_version;
         return json(row);
       }
       if (endpoint.endsWith('/wantiss_stayz_country_review_v1') && role === 'reviewer') {
@@ -157,10 +164,10 @@ async function verifyMounted({ owner, reviewer, business, ownerId, reviewerId, b
       if (endpoint.endsWith('/wantiss_stayz_review_decision_v1') && role === 'reviewer') {
         const args = request.postDataJSON();
         assert.equal(args.p_listing, first.id);
-        assert.equal(args.p_publish, false);
+        if (!testResubmission) assert.equal(args.p_publish, false);
         const response = await query(reviewer, 'wantiss_stayz_review_decision_v1',
           [args.p_listing, args.p_version, args.p_publish]);
-        evidence.writes.push({ action: 'withdraw', property: args.p_listing });
+        evidence.writes.push({ action: args.p_publish ? 'publish' : 'withdraw', property: args.p_listing });
         return json(response);
       }
       if (method === 'HEAD') return route.fulfill({ status: 200, headers: { 'content-range': '*/0' } });
@@ -278,6 +285,52 @@ async function verifyMounted({ owner, reviewer, business, ownerId, reviewerId, b
       assert.equal(saved.status, 'draft');
       assert.deepEqual(evidence.writes, [{ action: 'withdraw', property: first.id }, { action: 'save draft', property: first.id }]);
       evidence.assertions.push('Closing after a real edit saved one draft against the original property ID');
+
+      if (testResubmission) {
+        const revisedRow = merchantClient.label(editedTitle).locator('..').locator('..');
+        await revisedRow.getByRole('button', { name: 'Edit', exact: true }).click();
+        await title.waitFor();
+        assert.equal(await title.inputValue(), editedTitle);
+        for (const nextField of ['Maximum guests', 'Property photos', 'Nightly price (USD for new stays)', 'Block dates you are unavailable']) {
+          await merchantClient.button('Next').click();
+          await merchantClient.page.getByText(nextField, {exact: false}).first().waitFor();
+        }
+        await merchantClient.button('Review').click();
+        assert.equal(evidence.writes.length, 2, 'Unchanged steps must not update the revised draft');
+        await merchantClient.button('Submit for review').click();
+        await title.waitFor({state: 'hidden'});
+        const pending = await query(owner, 'wantiss_stayz_vendor_workspace_v1', [business, first.id]);
+        assert.equal(pending.id, first.id);
+        assert.equal(pending.fields.name, editedTitle);
+        assert.equal(pending.status, 'in_review');
+        assert.notEqual(pending.version, saved.version);
+        assert.equal(evidence.submissionInputVersion, saved.version);
+        assert.equal((await discover(market)).entries.some(item => item.listing.ref.sourceId === first.id), false);
+        await revisedRow.getByText('in review', { exact: true }).waitFor();
+        assert.equal(await revisedRow.getByRole('button', {name: 'Edit', exact: true}).count(), 0);
+        evidence.assertions.push('The revised draft submitted the same property and its exact version, without an intermediate save or Buyer visibility');
+
+        await staffClient.button('Reload').click();
+        await staffClient.label(editedTitle).click();
+        await staffClient.button('Approve property').click();
+        await staffClient.button('Confirm publication').click();
+        await staffClient.label('Property published in Stayz.').waitFor();
+        await staffClient.page.screenshot({path: path.join(output, 'admin-republished-property.png'), animations: 'disabled'});
+        const published = await query(owner, 'wantiss_stayz_vendor_workspace_v1', [business, first.id]);
+        assert.equal(published.status, 'published');
+        assert.equal(published.id, first.id);
+        await buyerClient.button('Back').click();
+        await hotels();
+        await buyerClient.label('3 stays found').waitFor();
+        await buyerClient.label(editedTitle).click();
+        await buyerClient.page.getByLabel('Open photos').waitFor();
+        await buyerClient.page.screenshot({path: path.join(output, 'buyer-republished-property.png'), animations: 'disabled'});
+        assert.deepEqual(evidence.writes, [
+          { action: 'withdraw', property: first.id }, { action: 'save draft', property: first.id },
+          { action: 'submit for review', property: first.id }, { action: 'publish', property: first.id },
+        ]);
+        evidence.assertions.push('Authorized Admin approval returned the same revised listing to the mounted Buyer discovery and detail');
+      }
     }
     for (const role of ['buyer', 'merchant', 'reviewer', 'merchant editor']) {
       assert(evidence.propertyReads.some(read => read.role === role && read.id === first.id), role + ' read the same record');
