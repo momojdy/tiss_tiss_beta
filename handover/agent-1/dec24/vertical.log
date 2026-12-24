@@ -1,0 +1,10 @@
+PASS stale and overlapping availability, blocked revocation, account isolation and concurrent final capacity
+✔ internal Glowz and Gatherz preconditions only, no live booking authority (3678.212627ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3702.530622

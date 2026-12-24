@@ -1,0 +1,2 @@
+PASS historical aggregate, 28 empty entries and all 13 additions
+PASS rejects missing, duplicate, historical and all 13 incremental fingerprint changes

@@ -1,0 +1,17 @@
+[
+  {
+    "relrowsecurity": true,
+    "relforcerowsecurity": false,
+    "reads": true,
+    "uploads": true,
+    "bucket": {
+      "bytes": 6291456,
+      "types": [
+        "audio/mp4",
+        "audio/webm",
+        "audio/ogg"
+      ],
+      "public": false
+    }
+  }
+]
