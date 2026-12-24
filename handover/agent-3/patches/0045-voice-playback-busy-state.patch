@@ -1,0 +1,14 @@
+--- a/src/shared/messaging/VoiceNote.tsx
++++ b/src/shared/messaging/VoiceNote.tsx
+@@ -92,8 +92,9 @@
+   }catch{if(alive.current){issuedAt.current=0;setError(true);setLoading(false);}}
+   finally{request.current=false;}
+  };
+- return <Pressable accessibilityRole="button" accessibilityLabel={translate(status.playing?'Pause voice message':error?'Voice message unavailable · Retry':'Play voice message')} disabled={loading&&!status.playing} onPress={()=>void play()} style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:40,minWidth:120}}>
+-  {loading&&!status.playing?<ActivityIndicator size="small" color={tone.accent}/>:<Svg accessible={false} width={23} height={23} viewBox="0 0 24 24"><Path d={status.playing?'M9 5v14M15 5v14':'M8 5l12 7-12 7z'} strokeWidth={1.25} stroke={tone.ink} fill="none" strokeLinecap="round" strokeLinejoin="round"/></Svg>}<View style={{flex:1,gap:5}}><View style={{height:3,borderRadius:2,backgroundColor:tone.muted,overflow:'hidden'}}><View style={{height:3,backgroundColor:tone.accent,width:Math.min(100,100*status.currentTime/Math.max(.01,status.duration||duration/1000))+'%' as `${number}%`}}/></View><Text style={{fontSize:11,color:tone.ink}}>{error?translate('Voice message unavailable · Retry'):voiceTime(status.currentTime*1000)+' / '+voiceTime(duration)}</Text></View>
++ const busy=loading&&!status.playing;
++ return <Pressable accessibilityRole="button" accessibilityLabel={translate(status.playing?'Pause voice message':error?'Voice message unavailable · Retry':'Play voice message')} aria-busy={busy} disabled={busy} onPress={()=>void play()} style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:40,minWidth:120}}>
++  {busy?<ActivityIndicator size="small" color={tone.accent}/>:<Svg accessible={false} width={23} height={23} viewBox="0 0 24 24"><Path d={status.playing?'M9 5v14M15 5v14':'M8 5l12 7-12 7z'} strokeWidth={1.25} stroke={tone.ink} fill="none" strokeLinecap="round" strokeLinejoin="round"/></Svg>}<View style={{flex:1,gap:5}}><View style={{height:3,borderRadius:2,backgroundColor:tone.muted,overflow:'hidden'}}><View style={{height:3,backgroundColor:tone.accent,width:Math.min(100,100*status.currentTime/Math.max(.01,status.duration||duration/1000))+'%' as `${number}%`}}/></View><Text style={{fontSize:11,color:tone.ink}}>{error?translate('Voice message unavailable · Retry'):voiceTime(status.currentTime*1000)+' / '+voiceTime(duration)}</Text></View>
+  </Pressable>;
+ }
+ export function VoiceMessage({body,conversationId,senderId,messageId,tone,translate=identity}:{body:string;conversationId:string;senderId:string;messageId:string;tone:Tone;translate?:Translate}){

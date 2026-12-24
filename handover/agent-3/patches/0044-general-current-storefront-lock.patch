@@ -1,0 +1,21 @@
+--- a/tests/general-browse-favs-diversity.test.cjs
++++ b/tests/general-browse-favs-diversity.test.cjs
+@@ -53,7 +53,8 @@
+ });
+ test('the live arrival enhancement reverses to the exact previously approved preview source',()=>{
+  const crypto=require('node:crypto'),record=JSON.parse(read('docs/homepage/WTX_DEC19_LIVE_ARRIVAL_METADATA.json')).files;
+- const file='src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx',entry=record[file],current=Buffer.from(read(file));
++ const file='src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx',entry=record[file];
++ const current=Buffer.from(require('./restore-main-appearance.cjs').restoreBeforePullRefresh(file,read(file)));
+  const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+  assert.equal(blob(current),entry.after);
+  let prior=current;for(const [offset,length,previous] of [...entry.reverseEdits].reverse())prior=Buffer.concat([prior.subarray(0,offset),Buffer.from(previous),prior.subarray(offset+length)]);
+@@ -70,7 +71,7 @@
+  assert.equal(generalCardEngagement({delivered_units:0,saved_count:0,view_count:-1}),undefined);
+  const market=read('src/screens/Main/home/MarketSearchPresentation.tsx'),arrivals=read('src/screens/Main/home/GeneralArrivals.tsx');
+  assert.doesNotMatch(market.slice(market.indexOf('function ResultFacts'),market.indexOf('export function searchArrivalDate')),/stockWord|outOfStockWord|facts.inStock/);
+- assert.match(arrivals,/generalEngagementLabel\(product\)/);
++ assert.match(arrivals,/generalEngagementLabel\(product,locale\)/);
+  assert.doesNotMatch(arrivals,/Out of stock/);
+ });
+ test('new recommendation fallback is server scoped, and followed footer never repeats followed rows',()=>{

@@ -1,0 +1,47 @@
+✔ all 20 category assets resolve independently through the published CMS contract (4.448512ms)
+✔ the actual category renderer uses authored dark artwork first and masks only the audited original fallback (1.669482ms)
+✔ sample listings default to internal design builds and remain off in production (1.035618ms)
+✔ native product photos use a measured frame and in-flow 10dp backing rather than nested absolute sizing (0.404979ms)
+✔ Main conversation has distinct dark canvas, bubble, composer and input roles; light stays identical (37.480108ms)
+✔ Main live conversation explicitly opts shared header and panels into its own appearance (1.524023ms)
+✔ activity hub combines tabs and actions into one header without losing navigation (0.557088ms)
+✔ Main message headers use consistent thin SVG outlines without changing action callbacks (0.94447ms)
+✔ Main message actions share one decorative soft pill without changing tap frames (0.906263ms)
+✔ personal information and both privacy routes resolve controls from Main dark appearance (0.866513ms)
+✔ Main changes alone preserve every feature preference; no system mode (1.859768ms)
+✔ Apply to all is a one-time broadcast, then independent overrides win (1.280467ms)
+✔ Legacy choices remain independent until broadcast; malformed storage falls back safely (0.714295ms)
+✔ Local writes persist in order, restart, and a stale read cannot overwrite a tap (2.929588ms)
+✔ Failed persistence does not pretend a preference was saved (0.527494ms)
+✔ Main commerce surfaces switch together without touching feature choices or light design (151.791458ms)
+✔ Main Settings uses the existing Wantiss quick menu and local appearance control (1.999178ms)
+✔ Main quick menu toggles persisted Main only, including queued taps and restart (0.560814ms)
+✔ Main menu handles appearance directly, instead of handing it to sample or chat routes (1.39611ms)
+✔ two feature toggles from the same render apply in order and preserve Main and other features (8.624475ms)
+✔ voice payload must bind to the exact conversation, sender, message and media format (107.141002ms)
+✔ recording retries retain the immutable upload and message operation, require server confirmation (58.971752ms)
+✔ wrong account, empty and oversized recording cannot upload (119.696168ms)
+✔ live Goodies activation uses the server status and the shared thread only after pending drafts finish (1.597864ms)
+✔ live buyer and vendor use real voice upload and playback; keyboard resizing is not doubled on Android (6.988003ms)
+✔ Goodies Help Pay opens the real account-scoped wallet screen inside its own host (0.613844ms)
+✔ voice reconciliation authorizes only exact chat-source changes, not homepage or root router (102.875911ms)
+✔ remote voice playback obtains a private signed URL only on demand, with the exact authorized path and a five-minute lifetime (106.130042ms)
+✔ shared form containers preserve first taps and place fixed actions above the keyboard (1.179164ms)
+✔ form keyboard protection is limited to the five authorized form surfaces and rejects other edits (6.143683ms)
+✔ place provider normalizes bounded genuine coordinates and removes duplicates; no invented locations (95.766951ms)
+✔ Stayz catalogue queries location bounds before paging and removes properties outside the selected 50km radius (134.430478ms)
+✔ Browse carries the clicked category into fresh authenticated search and reuses it for pagination (0.892443ms)
+✔ system back uses visible screen callbacks and pull releases pending manual gesture (0.951642ms)
+✔ buyer requests distinguish undated Home, search and exact listing resolution (3.419644ms)
+✔ buyer rejects cross-market, stale and substituted listing authority (1.467478ms)
+✔ the property checks the selected booking mode and dates through the existing Stayz availability RPC (1.210501ms)
+✔ verified Stayz entries can use Home For You while the Goodies source is closed (14.192452ms)
+✔ measured Stayz covers and source USD base rates decode without an availability claim (2.81201ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1852.512237

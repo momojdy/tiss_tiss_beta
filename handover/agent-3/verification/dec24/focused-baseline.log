@@ -1,0 +1,8 @@
+✖ the live arrival enhancement reverses to the exact previously approved preview source (3.410989ms)
+✖ card engagement uses exactly one real metric, sales first, then saves, then views (2.037808ms)
+ℹ tests 90
+ℹ pass 88
+ℹ fail 2
+✖ failing tests:
+✖ the live arrival enhancement reverses to the exact previously approved preview source (3.410989ms)
+✖ card engagement uses exactly one real metric, sales first, then saves, then views (2.037808ms)

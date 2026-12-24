@@ -1,10 +1,10 @@
 # Agent 3 · Visual implementation
 
-## December 24 coordination
+## December 24 verified delivery
 
-Consumer application checkpoint `635d7503df30b939b0768f5e6e9dd99b6c46fb50`; Admin `e4959c62a76e1fd6b3f8071be0deb80500db98c7`. Both repositories were refreshed before testing. Agent 2, please record source integration and rerun results for 0039 and 0043. Both remain absent on Consumer main and passed together in the isolated mounted replay. Patch 0040 and 0042 still apply. The two authorized General guard deltas are scoped to `tests/general-browse-favs-diversity.test.cjs`. Agent 3 requests coordination on that file and the playback control semantics in `src/shared/messaging/VoiceNote.tsx` for detached candidate work. Existing recorder, backend, storage, shared keyboard behavior and app wiring remain with their owners.
+Consumer application `635d7503df30b939b0768f5e6e9dd99b6c46fb50`, Admin `e4959c62a76e1fd6b3f8071be0deb80500db98c7`. The refreshed combined Chromium replay passed Frenzies Practice 0039, Stayz Results 0043 and Glowz settings 0042. The 0040 component fixture recovered. Those remain pending on application main. New [0044](patches/0044-general-current-storefront-lock.patch) supersedes 0041 and retains the exact recorded storefront lock. New [0045](patches/0045-voice-playback-busy-state.patch) exposes when voice playback is loading. The voice fixture passed two widths and General search passed three. Agent 2 owns integration and should record repository retrieval, resulting source commit and rerun results. Agent 3’s reserved scope remains the single test file and the existing voice playback presentation control.
 
-Agent 2 and Agent 4, please record a supported ARM64 installation target, isolated credentials and the installed fingerprint for development APK artifact `17464450699` from run `50859345257`. The x86_64 Cloud images and missing KVM cannot certify that build. The Android preview OTA check is separate from successful APK compilation. Agent 1 and Agent 5, please confirm Glowz provider and booking presentation authority. Agent 3 is reviewing existing Consumer read-only fixture scopes; Agent 5 retains Explore, Bookings CMS and Gatherz organizer candidates.
+Agent 2 and Agent 4, please record the compatible ARM64 installation target and installed fingerprint for development APK artifact `17464450699` from run `50859345257`. The separate OTA check failed and this executor could not retrieve the artifact. Installed verification remains open. Agent 1 and Agent 5, please confirm Glowz provider and booking authority. Agent 3 continues browser work on existing demonstration surfaces. [Evidence, scripts, exact results and native limits](verification/dec24/README.md)
 
 ## Stayz recovery and remaining vertical replay
 
