@@ -2,10 +2,11 @@ TAP version 13
 PASS merchant review and publication, exact product, distinct SKU prices and retained media identity
 PASS disabled fee preserved, address and pickup scope, exact cart and voucher quote, separate platform draft, payment gates closed
 PASS one isolated Wallet debit, exact order, verified-purchase review, seller Q&A approval, active and archived voucher readback
+PASS connector market-only edit, exact replay, denied mixed and foreign edits, original identity and alternate market visibility
 # Subtest: General follows one published SKU through merchant voucher, delivery, gated payment, order and feedback
 ok 1 - General follows one published SKU through merchant voucher, delivery, gated payment, order and feedback
   ---
-  duration_ms: 3621.83885
+  duration_ms: 6367.825403
   type: 'test'
   ...
 1..1
@@ -16,4 +17,4 @@ ok 1 - General follows one published SKU through merchant voucher, delivery, gat
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3751.704898
+# duration_ms 6473.551675

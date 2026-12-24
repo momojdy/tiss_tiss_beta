@@ -39,7 +39,7 @@ const setup = async db => {
     '20261217110401','20261217110442','20261217110825','20261217111018','20261217111200','20261217111353',
     '20261217122204','20261217152642','20261217152848','20261217161745','20261217171719','20261217172230','20261217174120',
     '20261217194112','20261217194504','20261217213830','20261217215236','20261218050941','20261218055242','20261218063854','20261218064551',
-    '20261218072103','20261218072547','20261218085753',
+    '20261218072103','20261218072547','20261218085753','20261224152528',
   ]) {
     try {
       await db.query(sql(version));
@@ -162,7 +162,45 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     assert.equal(await scalar(db,'(select inventory from wantiss_import_private.general_catalogue_skus where id=$1)',[blue.id]),2);
     assert.equal(await scalar(db,'(select inventory from wantiss_import_private.general_catalogue_skus where id=$1)',[red.id]),5);
     console.log('PASS one isolated Wallet debit, exact order, verified-purchase review, seller Q&A approval, active and archived voucher readback');
+    const alternateMarket = id(1713);
+    const access = 'synthetic-session-record';
+    const audience = 'https://merchant.example.invalid/test';
+    const marketOperation = id(1770);
+    await db.query("insert into public.wantiss_shopping_markets values($1,'Canada','CA',true,2)", [alternateMarket]);
+    await db.query(`insert into wantiss_import_private.merchant_manager_grants(user_id,business_id,expires_at,reason)
+      values($1,$2,now()+interval '10 minutes','Synthetic General market verification')`, [owner,business]);
+    await db.query(`insert into wantiss_import_private.merchant_manager_sessions
+      (user_id,client_id,resource,access_hash,refresh_hash,access_expires_at,expires_at)
+      values($1,'synthetic-client',$2,$3,'synthetic-refresh-record',now()+interval '5 minutes',now()+interval '10 minutes')`, [owner,audience,access]);
+    const publishedRevision = Number(await scalar(db,'(select revision from wantiss_import_private.general_drafts where id=$1)',[draft.id]));
+    const selection = {draft_id:draft.id,revision:publishedRevision,additional_market_ids:[alternateMarket]};
+    const selectMarkets = (session,workspace,key,payload) => scalar(session,
+      'public.wantiss_merchant_manager_tool($1,$2,$3,$4,$5,$6)',
+      [access,audience,'update_product_draft',workspace,key,JSON.stringify(payload)]);
+    await assert.rejects(selectMarkets(customer,business,marketOperation,selection), {code:'42501'});
+    await assert.rejects(selectMarkets(db,otherBusiness,marketOperation,selection), {code:'42501'});
+    await assert.rejects(selectMarkets(db,business,marketOperation,{...selection,title:'Forbidden mixed edit'}), {code:'22023'});
+    const selected = await selectMarkets(db,business,marketOperation,selection);
+    assert.deepEqual(selected,{draft_id:draft.id,status:'published',revision:publishedRevision+1});
+    assert.deepEqual(await selectMarkets(db,business,marketOperation,selection),selected);
+    await assert.rejects(selectMarkets(db,business,id(1771),selection), {code:'40001'});
+    const marketRows = async marketId => (await rpc(customer,'browse',marketId,0,30)).filter(row=>row.id===product);
+    assert.deepEqual(await marketRows(alternateMarket),[]);
+    await rpc(merchant,'set_delivery_area',business,alternateMarket,'USD','Ontario','Toronto',425,true);
+    const [newMarketProduct] = await marketRows(alternateMarket);
+    assert.equal(newMarketProduct?.id,product);
+    assert.deepEqual(newMarketProduct.skus.map(row=>row.id).sort(),[blue.id,red.id].sort());
+    assert.equal(await scalar(db,'(select media_id from wantiss_import_private.general_catalogue_media where product_id=$1)',[product]),media);
+    assert.equal(await scalar(db,'(select title from wantiss_import_private.general_catalogue where id=$1)',[product]),'Fixture jacket');
+    assert.equal(await scalar(db,'wantiss_import_private.catalogue_visible($1,$2)',[product,alternateMarket]),false);
+    assert.deepEqual(await selectMarkets(db,business,id(1772),{...selection,revision:selected.revision,additional_market_ids:[]}),
+      {draft_id:draft.id,status:'published',revision:selected.revision+1});
+    assert.deepEqual(await marketRows(alternateMarket),[]);
+    assert.equal((await marketRows(market)).length,1);
+    await db.query('update wantiss_import_private.merchant_manager_grants set revoked_at=now() where user_id=$1 and business_id=$2',[owner,business]);
+    await assert.rejects(selectMarkets(db,business,marketOperation,selection), {code:'42501'});
+    console.log('PASS connector market-only edit, exact replay, denied mixed and foreign edits, original identity and alternate market visibility');
     if (process.env.WANTISS_GENERAL_PAIRED_RESULT) fs.writeFileSync(process.env.WANTISS_GENERAL_PAIRED_RESULT,
-      JSON.stringify({product,sku:blue.id,media,voucher,order:order.id,feedback,question,answer,totalMinor:5525,chargedRail:'isolated-wallet',currency:'USD'},null,2)+'\n');
+      JSON.stringify({product,sku:blue.id,media,voucher,order:order.id,feedback,question,answer,alternateMarket,totalMinor:5525,chargedRail:'isolated-wallet',currency:'USD'},null,2)+'\n');
   });
 });
