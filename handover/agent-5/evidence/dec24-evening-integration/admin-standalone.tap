@@ -1,0 +1,285 @@
+(node:1228) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec24-evening-admin/src/features/admin/lib/locales.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec24-evening-admin/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1228) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+TAP version 13
+# Subtest: account language reads and writes the real shared settings contract without touching unrelated fields
+ok 1 - account language reads and writes the real shared settings contract without touching unrelated fields
+  ---
+  duration_ms: 17.275682
+  type: 'test'
+  ...
+# Subtest: failed save rolls back and stale account read cannot leak language
+ok 2 - failed save rolls back and stale account read cannot leak language
+  ---
+  duration_ms: 69.642987
+  type: 'test'
+  ...
+# Subtest: mobile browser keyboard bounds constrain forms, not normal admin layout
+ok 3 - mobile browser keyboard bounds constrain forms, not normal admin layout
+  ---
+  duration_ms: 10.070457
+  type: 'test'
+  ...
+# Subtest: admin frame and drawers consume the same visible viewport and keep form taps
+ok 4 - admin frame and drawers consume the same visible viewport and keep form taps
+  ---
+  duration_ms: 14.673929
+  type: 'test'
+  ...
+# Subtest: independent date-range dialogs scroll their inputs and editor assets preserve first taps
+ok 5 - independent date-range dialogs scroll their inputs and editor assets preserve first taps
+  ---
+  duration_ms: 10.060882
+  type: 'test'
+  ...
+# Subtest: authentication and separate web modal share the focused-field visual viewport
+ok 6 - authentication and separate web modal share the focused-field visual viewport
+  ---
+  duration_ms: 3.566244
+  type: 'test'
+  ...
+# Subtest: the isolated preview completes local hydration without calling a customer account or backend
+ok 7 - the isolated preview completes local hydration without calling a customer account or backend
+  ---
+  duration_ms: 455.085022
+  type: 'test'
+  ...
+# Subtest: the first-order campaign is selectable only in the isolated Edit preview without changing customer eligibility
+ok 8 - the first-order campaign is selectable only in the isolated Edit preview without changing customer eligibility
+  ---
+  duration_ms: 225.586461
+  type: 'test'
+  ...
+# Subtest: every registered source field is manually editable in all five locales and survives save serialization
+ok 9 - every registered source field is manually editable in all five locales and survives save serialization
+  ---
+  duration_ms: 1369.344315
+  type: 'test'
+  ...
+# Subtest: opening an existing draft preserves all edited content, translations and protected configuration
+ok 10 - opening an existing draft preserves all edited content, translations and protected configuration
+  ---
+  duration_ms: 109.762108
+  type: 'test'
+  ...
+# Subtest: every discovered route has a page entry and every referenced label exists in the starter
+ok 11 - every discovered route has a page entry and every referenced label exists in the starter
+  ---
+  duration_ms: 99.837376
+  type: 'test'
+  ...
+# Subtest: FAQ, support topics and policy edits preserve all locales through serialization
+ok 12 - FAQ, support topics and policy edits preserve all locales through serialization
+  ---
+  duration_ms: 107.686991
+  type: 'test'
+  ...
+# Subtest: required dynamic placeholders cannot disappear on save and edits never promote human review
+ok 13 - required dynamic placeholders cannot disappear on save and edits never promote human review
+  ---
+  duration_ms: 339.769907
+  type: 'test'
+  ...
+# Subtest: real structured editor controls save edits and honor read-only access
+ok 14 - real structured editor controls save edits and honor read-only access
+  ---
+  duration_ms: 250.900996
+  type: 'test'
+  ...
+# Subtest: editing legacy string content preserves its English wording
+ok 15 - editing legacy string content preserves its English wording
+  ---
+  duration_ms: 0.157221
+  type: 'test'
+  ...
+# Subtest: the existing starter draft remains valid without requiring unrelated text changes
+ok 16 - the existing starter draft remains valid without requiring unrelated text changes
+  ---
+  duration_ms: 212.521434
+  type: 'test'
+  ...
+# Subtest: CMS wording never replaces internal payment configuration keys
+ok 17 - CMS wording never replaces internal payment configuration keys
+  ---
+  duration_ms: 505.068205
+  type: 'test'
+  ...
+# Subtest: asset listing reaches beyond the legacy 500-row cap and never reports partial results as complete
+ok 18 - asset listing reaches beyond the legacy 500-row cap and never reports partial results as complete
+  ---
+  duration_ms: 126.445807
+  type: 'test'
+  ...
+# Subtest: publishing is independent of editorial review and preserves production fallback and review status
+ok 19 - publishing is independent of editorial review and preserves production fallback and review status
+  ---
+  duration_ms: 197.470645
+  type: 'test'
+  ...
+# Subtest: all registered fields complete a local edit-save-review-serialization-consumer lookup round trip
+ok 20 - all registered fields complete a local edit-save-review-serialization-consumer lookup round trip
+  ---
+  duration_ms: 377.110715
+  type: 'test'
+  ...
+# Subtest: store preview preserves the actual consumer hero geometry and asset behavior
+ok 21 - store preview preserves the actual consumer hero geometry and asset behavior # SKIP
+  ---
+  duration_ms: 0.519325
+  type: 'test'
+  ...
+# Subtest: every customer route is available in the preview selector, including secure card and group pages
+ok 22 - every customer route is available in the preview selector, including secure card and group pages
+  ---
+  duration_ms: 2.157558
+  type: 'test'
+  ...
+# Subtest: preview backend blocks writes, checkout, publication and provider calls without any network client
+ok 23 - preview backend blocks writes, checkout, publication and provider calls without any network client
+  ---
+  duration_ms: 80.024411
+  type: 'test'
+  ...
+# Subtest: preview retains customer group/card visual attributes and records source provenance
+ok 24 - preview retains customer group/card visual attributes and records source provenance # SKIP
+  ---
+  duration_ms: 0.422783
+  type: 'test'
+  ...
+# Subtest: explicit field identities resolve duplicate and dynamic wording while explicit multiple identities open a chooser
+ok 25 - explicit field identities resolve duplicate and dynamic wording while explicit multiple identities open a chooser
+  ---
+  duration_ms: 80.360983
+  type: 'test'
+  ...
+# Subtest: unfinished Creole remains unavailable after publication while reviewed English and legacy fallback remain intact
+ok 26 - unfinished Creole remains unavailable after publication while reviewed English and legacy fallback remain intact
+  ---
+  duration_ms: 15.434439
+  type: 'test'
+  ...
+# Subtest: every mirrored preview dependency is declared for a clean admin install
+ok 27 - every mirrored preview dependency is declared for a clean admin install
+  ---
+  duration_ms: 1531.580852
+  type: 'test'
+  ...
+# Subtest: Shared Bill preview fixtures can read their own sample status but every funding/refund RPC remains blocked
+ok 28 - Shared Bill preview fixtures can read their own sample status but every funding/refund RPC remains blocked
+  ---
+  duration_ms: 65.098427
+  type: 'test'
+  ...
+# Subtest: quick-menu preview uses an isolated unread hook and retry without live inbox access
+ok 29 - quick-menu preview uses an isolated unread hook and retry without live inbox access
+  ---
+  duration_ms: 14.030019
+  type: 'test'
+  ...
+# Subtest: General requires ecosystem access plus explicit import permission
+ok 30 - General requires ecosystem access plus explicit import permission
+  ---
+  duration_ms: 1.839358
+  type: 'test'
+  ...
+# Subtest: USD micros are exact and counts reject invalid values
+ok 31 - USD micros are exact and counts reject invalid values
+  ---
+  duration_ms: 10.225567
+  type: 'test'
+  ...
+# Subtest: admin actions remain draft/control-only without extract or billing
+ok 32 - admin actions remain draft/control-only without extract or billing
+  ---
+  duration_ms: 0.530961
+  type: 'test'
+  ...
+# Subtest: Jobs tab is scoped to provider manager view and is read-only
+ok 33 - Jobs tab is scoped to provider manager view and is read-only
+  ---
+  duration_ms: 0.569779
+  type: 'test'
+  ...
+# Subtest: new moderation and rollout sections are permission-scoped and no automatic activation
+ok 34 - new moderation and rollout sections are permission-scoped and no automatic activation
+  ---
+  duration_ms: 16.524728
+  type: 'test'
+  ...
+# Subtest: plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate
+ok 35 - plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate
+  ---
+  duration_ms: 3.980932
+  type: 'test'
+  ...
+# Subtest: Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs
+ok 36 - Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs
+  ---
+  duration_ms: 0.54999
+  type: 'test'
+  ...
+# Subtest: Message reports scope paging, retries and receipts to the current staff mount
+ok 37 - Message reports scope paging, retries and receipts to the current staff mount
+  ---
+  duration_ms: 212.031663
+  type: 'test'
+  ...
+# Subtest: staff can verify a physical country and reopen the saved property
+ok 38 - staff can verify a physical country and reopen the saved property
+  ---
+  duration_ms: 6.744211
+  type: 'test'
+  ...
+# Subtest: view-only staff see status without verification controls
+ok 39 - view-only staff see status without verification controls
+  ---
+  duration_ms: 3.501055
+  type: 'test'
+  ...
+# Subtest: changing accounts or losing the read grant clears the selected property before another read
+ok 40 - changing accounts or losing the read grant clears the selected property before another read
+  ---
+  duration_ms: 1.900969
+  type: 'test'
+  ...
+# Subtest: a conflicting verification is shown as a reload requirement
+ok 41 - a conflicting verification is shown as a reload requirement
+  ---
+  duration_ms: 2.365904
+  type: 'test'
+  ...
+# Subtest: Admin confirms source approval, rejection and withdrawal through the same versioned decision
+ok 42 - Admin confirms source approval, rejection and withdrawal through the same versioned decision
+  ---
+  duration_ms: 7.625108
+  type: 'test'
+  ...
+# Subtest: Admin labels cover measurement separately from property publication
+ok 43 - Admin labels cover measurement separately from property publication
+  ---
+  duration_ms: 3.366347
+  type: 'test'
+  ...
+# Subtest: a lost Stayz decision refresh cannot report success or restart a stale confirmation
+ok 44 - a lost Stayz decision refresh cannot report success or restart a stale confirmation
+  ---
+  duration_ms: 2.280538
+  type: 'test'
+  ...
+# Subtest: an old Stayz confirmation cannot use a replaced staff account or revoked grant
+ok 45 - an old Stayz confirmation cannot use a replaced staff account or revoked grant
+  ---
+  duration_ms: 2.747526
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 8222.243632

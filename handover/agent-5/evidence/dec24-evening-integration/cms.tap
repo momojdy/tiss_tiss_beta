@@ -1,0 +1,149 @@
+TAP version 13
+# Subtest: changing language or screen invalidates an older edit even when the user returns to that selection
+ok 1 - changing language or screen invalidates an older edit even when the user returns to that selection
+  ---
+  duration_ms: 67.041389
+  type: 'test'
+  ...
+# Subtest: Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+ok 2 - Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+  ---
+  duration_ms: 9.908458
+  type: 'test'
+  ...
+# Subtest: a changed field triggers reload and prevents a stale submission
+ok 3 - a changed field triggers reload and prevents a stale submission
+  ---
+  duration_ms: 16.849633
+  type: 'test'
+  ...
+# Subtest: a changed draft or newer live publication blocks an old publish form
+ok 4 - a changed draft or newer live publication blocks an old publish form
+  ---
+  duration_ms: 47.461333
+  type: 'test'
+  ...
+# Subtest: permission revocation or staff switch during preflight blocks the mutation
+ok 5 - permission revocation or staff switch during preflight blocks the mutation
+  ---
+  duration_ms: 46.964901
+  type: 'test'
+  ...
+# Subtest: a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+ok 6 - a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+  ---
+  duration_ms: 11.754858
+  type: 'test'
+  ...
+# Subtest: an uncertain publication reloads before another submission
+ok 7 - an uncertain publication reloads before another submission
+  ---
+  duration_ms: 7.553599
+  type: 'test'
+  ...
+# Subtest: tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+    # Subtest: anonymous and ordinary member have read-only published access
+    ok 1 - anonymous and ordinary member have read-only published access
+      ---
+      duration_ms: 97.324559
+      type: 'test'
+      ...
+    # Subtest: writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+      ---
+      duration_ms: 80.056807
+      type: 'test'
+      ...
+    # Subtest: publisher exposes the exact zh-CN copy through the public reader
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+      ---
+      duration_ms: 28.366279
+      type: 'test'
+      ...
+    # Subtest: General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback
+    ok 4 - General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback
+      ---
+      duration_ms: 1076.037482
+      type: 'test'
+      ...
+    # Subtest: General fulfillment copy requires authorized publication in five locales and rolls back to the live version
+    ok 5 - General fulfillment copy requires authorized publication in five locales and rolls back to the live version
+      ---
+      duration_ms: 264.637329
+      type: 'test'
+      ...
+    # Subtest: Wallet Insights loading copy follows published locale and preserves the prior version on rollback
+    ok 6 - Wallet Insights loading copy follows published locale and preserves the prior version on rollback
+      ---
+      duration_ms: 320.039033
+      type: 'test'
+      ...
+    # Subtest: Wallet Activity whole sentences stay private until published and read back in all five storage locales
+    ok 7 - Wallet Activity whole sentences stay private until published and read back in all five storage locales
+      ---
+      duration_ms: 215.510961
+      type: 'test'
+      ...
+    # Subtest: Creator Drafts presentation reads back only after publication in each approved locale
+    ok 8 - Creator Drafts presentation reads back only after publication in each approved locale
+      ---
+      duration_ms: 431.894227
+      type: 'test'
+      ...
+    # Subtest: Wishlist address guidance publishes as presentation in all five storage locales
+    ok 9 - Wishlist address guidance publishes as presentation in all five storage locales
+      ---
+      duration_ms: 721.562283
+      type: 'test'
+      ...
+    # Subtest: Published Works gallery labels read back only after authorized publication
+    ok 10 - Published Works gallery labels read back only after authorized publication
+      ---
+      duration_ms: 307.020452
+      type: 'test'
+      ...
+    # Subtest: General import job copy publishes by locale and a rolled-back publication preserves the current version
+    ok 11 - General import job copy publishes by locale and a rolled-back publication preserves the current version
+      ---
+      duration_ms: 336.140065
+      type: 'test'
+      ...
+    # Subtest: Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+    ok 12 - Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+      ---
+      duration_ms: 498.587191
+      type: 'test'
+      ...
+    # Subtest: Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 13 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+      ---
+      duration_ms: 117.330868
+      type: 'test'
+      ...
+    # Subtest: draft, published, and archived versions read back on their exact locale
+    ok 14 - draft, published, and archived versions read back on their exact locale
+      ---
+      duration_ms: 100.47681
+      type: 'test'
+      ...
+    # Subtest: revoked editorial permission prevents the next draft save
+    ok 15 - revoked editorial permission prevents the next draft save
+      ---
+      duration_ms: 11.255464
+      type: 'test'
+      ...
+    1..15
+ok 8 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ---
+  duration_ms: 11504.481973
+  type: 'test'
+  ...
+1..8
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13118.235209

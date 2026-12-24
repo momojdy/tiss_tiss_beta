@@ -1,0 +1,86 @@
+TAP version 13
+# Subtest: General importer SQL exercises activation and private jobs without persistent rows
+    # Subtest: verify_general_import_phase2.sql
+    ok 1 - verify_general_import_phase2.sql
+      ---
+      duration_ms: 151.0803
+      type: 'test'
+      ...
+    # Subtest: verify_general_import_roles.sql
+    ok 2 - verify_general_import_roles.sql
+      ---
+      duration_ms: 4.97902
+      type: 'test'
+      ...
+    # Subtest: verify_import_jobs.sql
+    ok 3 - verify_import_jobs.sql
+      ---
+      duration_ms: 222.517845
+      type: 'test'
+      ...
+    # Subtest: verify_import_job_roles.sql
+    ok 4 - verify_import_job_roles.sql
+      ---
+      duration_ms: 3.372685
+      type: 'test'
+      ...
+    1..4
+ok 1 - General importer SQL exercises activation and private jobs without persistent rows
+  ---
+  duration_ms: 8187.517385
+  type: 'test'
+  ...
+PASS same question, seller answer, verified review and owning order through private intake, moderation and public readback
+PASS anonymous, foreign merchant, view only and self-review gates, reason validation, exact audit and duplicate false receipt
+PASS stable two-page queue, same-record alternate staff read and revoked staff read/write denial
+# Subtest: General feedback follows the same product and order across shopper, merchant, moderation and readback
+ok 2 - General feedback follows the same product and order across shopper, merchant, moderation and readback
+  ---
+  duration_ms: 3864.617317
+  type: 'test'
+  ...
+PASS exact area fee, successful false disable receipts, pickup market and address scope, and Buyer preview
+PASS verified service settings, exact closure, reopening, overnight hours, and foreign workspace denial
+PASS fast-delivery evidence requires three distinct paid buyers and excludes a failed target
+# Subtest: General delivery, pickup and shop service follow existing workspace and Buyer authorities
+ok 3 - General delivery, pickup and shop service follow existing workspace and Buyer authorities
+  ---
+  duration_ms: 6438.917802
+  type: 'test'
+  ...
+PASS same merchant draft UUID, exact minor units, and Buyer, foreign merchant and staff scope
+PASS activation and market gates, revoked merchant access, and archive readback
+PASS platform staff read and reasoned draft audit without merchant scope expansion
+# Subtest: A merchant voucher keeps the exact UUID across its lifecycle and Buyer visibility; Admin funding stays separate
+ok 4 - A merchant voucher keeps the exact UUID across its lifecycle and Buyer visibility; Admin funding stays separate
+  ---
+  duration_ms: 11669.619516
+  type: 'test'
+  ...
+PASS exact Buyer, merchant and Admin availability readback for the existing Garden Studio fixture
+PASS current overnight cuts, day-use and next-day hours, full-day block, room-type suppression, cancelled exclusion and withdrawn denial
+PASS denied foreign or revoked workspace, anonymous execute denial and private reservation row protection
+# Subtest: Stayz merchant and guest availability read the same exact property and reservation windows
+ok 5 - Stayz merchant and guest availability read the same exact property and reservation windows
+  ---
+  duration_ms: 9714.819514
+  type: 'test'
+  ...
+PASS exact paid-independent booking projection with one property, same booking UUID, status, room title, date window and USD 99.50
+PASS raw microsecond keyset boundary, 51-row sentinel, two-page read and malformed cursor denial
+PASS foreign, anonymous, revoked merchant and revoked staff denial on the current server guards
+# Subtest: current Stayz booking reads share exact property, booking, dates and total across three roles
+ok 6 - current Stayz booking reads share exact property, booking, dates and total across three roles
+  ---
+  duration_ms: 10509.758018
+  type: 'test'
+  ...
+1..6
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51152.685712

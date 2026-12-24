@@ -1,0 +1,15 @@
+Admin 52ef0ecd16cb8113d57ad92cd8522d95ca8c570e
+PASS GitHub push 51539877115 Admin validation, including Main homepage country entry preview parity, Android and iOS bundle checks
+PASS GitHub push 51539877135 General import phases 4–8
+PASS GitHub push 51539877214 Habita Admin validation
+
+Consumer 19f9f5597286de46997ffca7eae2fb486aede8a7 is a handover-only commit over application revision 2fda364655e7eeb8cbe06faba36cba0e6beadb0f.
+PASS General phases 4–8 on application revision 2fda3646, GitHub run 51610925366.
+FAIL TypeScript and Expo build workflow 51610925541 at the Main homepage extraction and host regression step.
+FAIL Expo validation 51610925564 at Expo Doctor.
+FAIL Android preview OTA 51610925405 in its dependency wait. Runtime compatibility and preview publication steps were skipped.
+Local baseline and staged Consumer: 23 of 24 Home workflow test files passed in both trees.
+Local baseline and staged Consumer: 162 of 163 main-home-refactor assertions passed in both trees.
+The common failed assertion is “preceding independently committed General live integration restores exact historical source”.
+The underlying mismatch is the Group Buy restoration guard for src/screens/Main/home/discovery/PreviewProductScreen.tsx.
+Actual restored blob 346a90e5eb9099ec68caa7b51c3a315c81275412, expected c8989f09af969de544d63c285eb1b847d6e9c962.

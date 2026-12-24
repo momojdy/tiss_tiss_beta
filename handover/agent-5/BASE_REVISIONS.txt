@@ -189,3 +189,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
 December 24 Stayz merchant booking page and exact detail (patch 0067)
 Consumer 9fd78b63cbad92af2c943e118517c469b7c2415a
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
+
+December 24 evening integration reconciliation
+Consumer 19f9f5597286de46997ffca7eae2fb486aede8a7, application revision 2fda364655e7eeb8cbe06faba36cba0e6beadb0f
+Tiss Admin 52ef0ecd16cb8113d57ad92cd8522d95ca8c570e

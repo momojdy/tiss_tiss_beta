@@ -25,7 +25,7 @@ node handover/agent-5/dec24/general-feedback-mounted.cjs "$ADMIN_BASELINE_EXPORT
 
 Admin TypeScript, scoped lint and 21 focused Admin assertions passed. Consumer passed 30 related assertions. Native PostgreSQL verified pending and public readback, seller identity, approval and rejection, foreign and revoked access denial, 50+1 paging, audit fields and one committed concurrent decision. Mounted Chromium reproduced the false success on the baseline and passed malformed and successful reads, paging, exact confirmation, revoked form and late staff response checks. [Browser results](../evidence/general-feedback/mounted.json) · [Synthetic review](../evidence/general-feedback/remaining-synthetic-review.png) · [Database results](../evidence/general-feedback/postgres.tap) · [Sanitized versions and checks](../evidence/general-feedback/checks.log)
 
-Agent 2’s acknowledgment, source integration and integrated-revision verification are pending. WP-15, WP-16 and WP-33 acceptance remain open for their wider scope.
+Agent 2 integrated Admin patch 0064 at `9b7dbb5e3c030ea41f25763cf0ab533184c9b06a`. Current source and CI are recorded in the [evening integration checkpoint](EVENING-INTEGRATION.md). Consumer patch 0065 still awaits application integration. WP-15, WP-16 and WP-33 acceptance remain open for their wider scope.
 
 ## Business Space seller answers
 

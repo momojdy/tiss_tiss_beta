@@ -1,0 +1,632 @@
+(node:1224) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec24-evening-series/src/lib/accountText.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec24-evening-series/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: Me settings, security and addresses have local copy without CMS entries
+ok 1 - Me settings, security and addresses have local copy without CMS entries
+  ---
+  duration_ms: 12.997329
+  type: 'test'
+  ...
+# Subtest: Security alerts distinguish deactivation from deletion
+ok 2 - Security alerts distinguish deactivation from deletion
+  ---
+  duration_ms: 2.822458
+  type: 'test'
+  ...
+# Subtest: Business Space home and account copy covers all registered Chinese labels and action semantics
+ok 3 - Business Space home and account copy covers all registered Chinese labels and action semantics
+  ---
+  duration_ms: 1.938055
+  type: 'test'
+  ...
+# Subtest: Wallet and additional Me and social screens preserve variables in every language
+ok 4 - Wallet and additional Me and social screens preserve variables in every language
+  ---
+  duration_ms: 19.859828
+  type: 'test'
+  ...
+# Subtest: Face shapes, hair lengths and transaction status use the appropriate context
+ok 5 - Face shapes, hair lengths and transaction status use the appropriate context
+  ---
+  duration_ms: 5.358094
+  type: 'test'
+  ...
+# Subtest: batch publication remains tenant-scoped, revision checked and authenticated only
+ok 6 - batch publication remains tenant-scoped, revision checked and authenticated only
+  ---
+  duration_ms: 0.845285
+  type: 'test'
+  ...
+# Subtest: one canonical publication is followed by exact market assignment in the same transaction
+ok 7 - one canonical publication is followed by exact market assignment in the same transaction
+  ---
+  duration_ms: 0.391046
+  type: 'test'
+  ...
+# Subtest: vendor selects products across pages, reviews selected countries, confirms and handles per-product failures
+ok 8 - vendor selects products across pages, reviews selected countries, confirms and handles per-product failures
+  ---
+  duration_ms: 1.124657
+  type: 'test'
+  ...
+# Subtest: General feedback is backed by paid delivered order lines, never publication review fixtures
+ok 9 - General feedback is backed by paid delivered order lines, never publication review fixtures
+  ---
+  duration_ms: 0.777195
+  type: 'test'
+  ...
+# Subtest: friend sharing requires accepted friendship, excludes blocks, and filters visible catalogue
+ok 10 - friend sharing requires accepted friendship, excludes blocks, and filters visible catalogue
+  ---
+  duration_ms: 0.411507
+  type: 'test'
+  ...
+# Subtest: variant images have composite product ownership and cleared removed gallery links
+ok 11 - variant images have composite product ownership and cleared removed gallery links
+  ---
+  duration_ms: 0.511133
+  type: 'test'
+  ...
+# Subtest: image fingerprints depend on pixels, not filenames or category text
+ok 12 - image fingerprints depend on pixels, not filenames or category text
+  ---
+  duration_ms: 21.671508
+  type: 'test'
+  ...
+# Subtest: invoice notes use buyer/merchant ownership, paid order state, and not payment mutation
+ok 13 - invoice notes use buyer/merchant ownership, paid order state, and not payment mutation
+  ---
+  duration_ms: 0.315585
+  type: 'test'
+  ...
+# Subtest: merchant and platform voucher authoring cannot enable redemption
+ok 14 - merchant and platform voucher authoring cannot enable redemption
+  ---
+  duration_ms: 0.217149
+  type: 'test'
+  ...
+# Subtest: primary changes retain the former selection without duplicates
+ok 15 - primary changes retain the former selection without duplicates
+  ---
+  duration_ms: 0.917041
+  type: 'test'
+  ...
+# Subtest: bulk additions preserve primary and prior markets and reject unavailable countries
+ok 16 - bulk additions preserve primary and prior markets and reject unavailable countries
+  ---
+  duration_ms: 0.544011
+  type: 'test'
+  ...
+# Subtest: prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+ok 17 - prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+  ---
+  duration_ms: 0.955187
+  type: 'test'
+  ...
+# Subtest: explicit zero inventory differs from absent stock and photo checks remain independent
+ok 18 - explicit zero inventory differs from absent stock and photo checks remain independent
+  ---
+  duration_ms: 0.222989
+  type: 'test'
+  ...
+# Subtest: service profiles use merchant authorization, private RLS and validated schedules
+ok 19 - service profiles use merchant authorization, private RLS and validated schedules
+  ---
+  duration_ms: 0.341293
+  type: 'test'
+  ...
+# Subtest: Flash uses paid delivered local evidence and never a merchant-only claim
+ok 20 - Flash uses paid delivered local evidence and never a merchant-only claim
+  ---
+  duration_ms: 0.289256
+  type: 'test'
+  ...
+# Subtest: merchant vouchers reuse server pricing, authorization and operation scope
+ok 21 - merchant vouchers reuse server pricing, authorization and operation scope
+  ---
+  duration_ms: 0.384146
+  type: 'test'
+  ...
+# Subtest: Favs keeps existing real media layouts, WalletPoints and factual sales
+ok 22 - Favs keeps existing real media layouts, WalletPoints and factual sales
+  ---
+  duration_ms: 0.676917
+  type: 'test'
+  ...
+# Subtest: group browse is a scoped, authenticated read, independent of payment switches
+ok 23 - group browse is a scoped, authenticated read, independent of payment switches
+  ---
+  duration_ms: 0.429753
+  type: 'test'
+  ...
+# Subtest: buyer surface uses only scoped read and permanently disables starting/joining while checkout is off
+ok 24 - buyer surface uses only scoped read and permanently disables starting/joining while checkout is off
+  ---
+  duration_ms: 0.204972
+  type: 'test'
+  ...
+# Subtest: merchant may publish/end actual saved campaigns and checks the server receipt
+ok 25 - merchant may publish/end actual saved campaigns and checks the server receipt
+  ---
+  duration_ms: 0.171102
+  type: 'test'
+  ...
+# Subtest: group countdown uses a real cutoff and never shows negative time
+ok 26 - group countdown uses a real cutoff and never shows negative time
+  ---
+  duration_ms: 12.668644
+  type: 'test'
+  ...
+# Subtest: new group interface labels are directly localized in all five locales
+ok 27 - new group interface labels are directly localized in all five locales
+  ---
+  duration_ms: 16.335497
+  type: 'test'
+  ...
+# Subtest: only approved reversible source changes touch pre-existing shopper and merchant surfaces
+ok 28 - only approved reversible source changes touch pre-existing shopper and merchant surfaces
+  ---
+  duration_ms: 3.022363
+  type: 'test'
+  ...
+# Subtest: General is a self-service feature in its own workspace
+ok 29 - General is a self-service feature in its own workspace
+  ---
+  duration_ms: 1.328897
+  type: 'test'
+  ...
+# Subtest: application is separated from activation and no provider/publish call is exposed
+ok 30 - application is separated from activation and no provider/publish call is exposed
+  ---
+  duration_ms: 0.368553
+  type: 'test'
+  ...
+# Subtest: notifications are workspace scoped
+ok 31 - notifications are workspace scoped
+  ---
+  duration_ms: 0.321284
+  type: 'test'
+  ...
+# Subtest: strict source identity parsing: desktop/mobile/share text; tracking stripped; no external redirect or credentials
+ok 32 - strict source identity parsing: desktop/mobile/share text; tracking stripped; no external redirect or credentials
+  ---
+  duration_ms: 11.262182
+  type: 'test'
+  ...
+# Subtest: registry only emits one canonical ID and exact actor inputs
+ok 33 - registry only emits one canonical ID and exact actor inputs
+  ---
+  duration_ms: 0.508779
+  type: 'test'
+  ...
+# Subtest: schema fixture preserves exact source facts including missing description and zero stock, strips private fields and job metadata
+ok 34 - schema fixture preserves exact source facts including missing description and zero stock, strips private fields and job metadata
+  ---
+  duration_ms: 67.249857
+  type: 'test'
+  ...
+# Subtest: cost conversion does not fabricate unknown cost or round down
+ok 35 - cost conversion does not fabricate unknown cost or round down
+  ---
+  duration_ms: 3.263918
+  type: 'test'
+  ...
+# Subtest: no provider call for disabled/empty claim or refused preflight
+ok 36 - no provider call for disabled/empty claim or refused preflight
+  ---
+  duration_ms: 47.03885
+  type: 'test'
+  ...
+# Subtest: one bounded asynchronous POST, actor build pin, no URL or credentials in input
+ok 37 - one bounded asynchronous POST, actor build pin, no URL or credentials in input
+  ---
+  duration_ms: 17.278245
+  type: 'test'
+  ...
+# Subtest: ambiguous provider POST is quarantined; never retried or released
+ok 38 - ambiguous provider POST is quarantined; never retried or released
+  ---
+  duration_ms: 3.142961
+  type: 'test'
+  ...
+# Subtest: poll known run and settle only known actual charge; supplier data remains snapshot envelope
+ok 39 - poll known run and settle only known actual charge; supplier data remains snapshot envelope
+  ---
+  duration_ms: 2.475027
+  type: 'test'
+  ...
+# Subtest: terminal missing cost is quarantined; no guessed zero; wrong run cannot settle
+ok 40 - terminal missing cost is quarantined; no guessed zero; wrong run cannot settle
+  ---
+  duration_ms: 0.508059
+  type: 'test'
+  ...
+# Subtest: known failure can be settled for DB fallback; abort existing run without additional dispatch
+ok 41 - known failure can be settled for DB fallback; abort existing run without additional dispatch
+  ---
+  duration_ms: 7.969191
+  type: 'test'
+  ...
+# Subtest: dataset transport failure remains recoverable at the same run
+ok 42 - dataset transport failure remains recoverable at the same run
+  ---
+  duration_ms: 2.154214
+  type: 'test'
+  ...
+# Subtest: transport rejects unexpected destination and cannot follow redirects; bounded body
+ok 43 - transport rejects unexpected destination and cannot follow redirects; bounded body
+  ---
+  duration_ms: 276.855138
+  type: 'test'
+  ...
+# Subtest: client and server use identical canonical source parser
+ok 44 - client and server use identical canonical source parser
+  ---
+  duration_ms: 5.315145
+  type: 'test'
+  ...
+# Subtest: source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+ok 45 - source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+  ---
+  duration_ms: 5.638287
+  type: 'test'
+  ...
+# Subtest: General editor never makes supplier cost a retail price or invents fulfillment
+ok 46 - General editor never makes supplier cost a retail price or invents fulfillment
+  ---
+  duration_ms: 5.550658
+  type: 'test'
+  ...
+# Subtest: published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+ok 47 - published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+  ---
+  duration_ms: 0.771156
+  type: 'test'
+  ...
+# Subtest: General production cart and merchant workspace are gated and use canonical RPCs
+ok 48 - General production cart and merchant workspace are gated and use canonical RPCs
+  ---
+  duration_ms: 0.795983
+  type: 'test'
+  ...
+# Subtest: Published General products replace the neutral For you mosaic with the two-column shopping grid
+ok 49 - Published General products replace the neutral For you mosaic with the two-column shopping grid
+  ---
+  duration_ms: 5.005534
+  type: 'test'
+  ...
+# Subtest: physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+ok 50 - physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+  ---
+  duration_ms: 0.445547
+  type: 'test'
+  ...
+# Subtest: confirmed financial requests persist their operation and exact quote/terms before RPC
+ok 51 - confirmed financial requests persist their operation and exact quote/terms before RPC
+  ---
+  duration_ms: 0.531453
+  type: 'test'
+  ...
+# Subtest: native Stripe PaymentSheet is excluded from web bundling and availability
+ok 52 - native Stripe PaymentSheet is excluded from web bundling and availability
+  ---
+  duration_ms: 0.321674
+  type: 'test'
+  ...
+# Subtest: New Arrivals shares the preview calendar and automatically requests further authorized products
+ok 53 - New Arrivals shares the preview calendar and automatically requests further authorized products
+  ---
+  duration_ms: 2.828417
+  type: 'test'
+  ...
+# Subtest: General Group Buy drafts use the approved price and timer presentation without opening a session
+ok 54 - General Group Buy drafts use the approved price and timer presentation without opening a session
+  ---
+  duration_ms: 0.330758
+  type: 'test'
+  ...
+# Subtest: live Showcase, details and shop mount the original screens and retain routes on Back
+ok 55 - live Showcase, details and shop mount the original screens and retain routes on Back
+  ---
+  duration_ms: 1.991203
+  type: 'test'
+  ...
+# Subtest: General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+ok 56 - General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+  ---
+  duration_ms: 1.102495
+  type: 'test'
+  ...
+# Subtest: General buyer actions reuse the preview shell while checkout stays paused
+ok 57 - General buyer actions reuse the preview shell while checkout stays paused
+  ---
+  duration_ms: 1.286415
+  type: 'test'
+  ...
+# Subtest: General cover batches and shop messages reuse scoped live contracts
+ok 58 - General cover batches and shop messages reuse scoped live contracts
+  ---
+  duration_ms: 1.334817
+  type: 'test'
+  ...
+# Subtest: General merchant thumbnails and live related search use authenticated catalogue data only
+ok 59 - General merchant thumbnails and live related search use authenticated catalogue data only
+  ---
+  duration_ms: 0.872296
+  type: 'test'
+  ...
+# Subtest: General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+ok 60 - General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+  ---
+  duration_ms: 0.48905
+  type: 'test'
+  ...
+# Subtest: live checkout shares approved preview geometry and never substitutes illustrative commerce data
+ok 61 - live checkout shares approved preview geometry and never substitutes illustrative commerce data
+  ---
+  duration_ms: 0.702135
+  type: 'test'
+  ...
+# Subtest: product delivery opens account-backed picker; cart related results use the original listing as context
+ok 62 - product delivery opens account-backed picker; cart related results use the original listing as context
+  ---
+  duration_ms: 0.876011
+  type: 'test'
+  ...
+# Subtest: staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+ok 63 - staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+  ---
+  duration_ms: 0.403875
+  type: 'test'
+  ...
+# Subtest: selected available pilot and normal lines remain visible while payment is off
+ok 64 - selected available pilot and normal lines remain visible while payment is off
+  ---
+  duration_ms: 0.374351
+  type: 'test'
+  ...
+# Subtest: only permitted real lines and configured rails can enter payment authorization
+ok 65 - only permitted real lines and configured rails can enter payment authorization
+  ---
+  duration_ms: 0.150642
+  type: 'test'
+  ...
+# Subtest: non-payment order review has an independent route and no payment callback
+ok 66 - non-payment order review has an independent route and no payment callback
+  ---
+  duration_ms: 0.976498
+  type: 'test'
+  ...
+# Subtest: image queries are authorized, bounded, ordered, and include index progress
+ok 67 - image queries are authorized, bounded, ordered, and include index progress
+  ---
+  duration_ms: 0.301554
+  type: 'test'
+  ...
+# Subtest: address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order
+ok 68 - address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order
+  ---
+  duration_ms: 0.278791
+  type: 'test'
+  ...
+# Subtest: 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump
+ok 69 - 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump
+  ---
+  duration_ms: 57.057711
+  type: 'test'
+  ...
+# Subtest: real multiple selections use exact SKU, stock, and per-variant prices
+ok 70 - real multiple selections use exact SKU, stock, and per-variant prices
+  ---
+  duration_ms: 10.274717
+  type: 'test'
+  ...
+# Subtest: live buy sheet exposes review controls without demo quote or payment side effects
+ok 71 - live buy sheet exposes review controls without demo quote or payment side effects
+  ---
+  duration_ms: 0.61112
+  type: 'test'
+  ...
+# Subtest: voice payload must bind to the exact conversation, sender, message and media format
+ok 72 - voice payload must bind to the exact conversation, sender, message and media format
+  ---
+  duration_ms: 12.480827
+  type: 'test'
+  ...
+# Subtest: recording retries retain the immutable upload and message operation, require server confirmation
+ok 73 - recording retries retain the immutable upload and message operation, require server confirmation
+  ---
+  duration_ms: 17.543576
+  type: 'test'
+  ...
+# Subtest: wrong account, empty and oversized recording cannot upload
+ok 74 - wrong account, empty and oversized recording cannot upload
+  ---
+  duration_ms: 94.981137
+  type: 'test'
+  ...
+# Subtest: live Goodies activation uses the server status and the shared thread only after pending drafts finish
+ok 75 - live Goodies activation uses the server status and the shared thread only after pending drafts finish
+  ---
+  duration_ms: 0.644249
+  type: 'test'
+  ...
+# Subtest: live buyer and vendor use real voice upload and playback; keyboard resizing is not doubled on Android
+ok 76 - live buyer and vendor use real voice upload and playback; keyboard resizing is not doubled on Android
+  ---
+  duration_ms: 2.607772
+  type: 'test'
+  ...
+# Subtest: Goodies Help Pay opens the real account-scoped wallet screen inside its own host
+ok 77 - Goodies Help Pay opens the real account-scoped wallet screen inside its own host
+  ---
+  duration_ms: 0.482671
+  type: 'test'
+  ...
+# Subtest: voice reconciliation authorizes only exact chat-source changes, not homepage or root router
+ok 78 - voice reconciliation authorizes only exact chat-source changes, not homepage or root router
+  ---
+  duration_ms: 71.502892
+  type: 'test'
+  ...
+# Subtest: remote voice playback obtains a private signed URL only on demand, with the exact authorized path and a five-minute lifetime
+ok 79 - remote voice playback obtains a private signed URL only on demand, with the exact authorized path and a five-minute lifetime
+  ---
+  duration_ms: 377.282754
+  type: 'test'
+  ...
+# Subtest: shared form containers preserve first taps and place fixed actions above the keyboard
+ok 80 - shared form containers preserve first taps and place fixed actions above the keyboard
+  ---
+  duration_ms: 4.176022
+  type: 'test'
+  ...
+# Subtest: form keyboard protection is limited to the five authorized form surfaces and rejects other edits
+ok 81 - form keyboard protection is limited to the five authorized form surfaces and rejects other edits
+  ---
+  duration_ms: 34.538764
+  type: 'test'
+  ...
+# Subtest: quote resolves only visible same-thread originals, and never duplicates recalled text
+ok 82 - quote resolves only visible same-thread originals, and never duplicates recalled text
+  ---
+  duration_ms: 4.413543
+  type: 'test'
+  ...
+# Subtest: recall policy distinguishes ownership, structured cards and already recalled messages
+ok 83 - recall policy distinguishes ownership, structured cards and already recalled messages
+  ---
+  duration_ms: 0.730566
+  type: 'test'
+  ...
+# Subtest: same ID and read receipt cannot hide a recall or newly updated quote
+ok 84 - same ID and read receipt cannot hide a recall or newly updated quote
+  ---
+  duration_ms: 0.684268
+  type: 'test'
+  ...
+# Subtest: rating validation rejects invalid and nonintegral values
+ok 85 - rating validation rejects invalid and nonintegral values
+  ---
+  duration_ms: 0.24414
+  type: 'test'
+  ...
+# Subtest: message action menu actually invokes each available action and excludes unavailable recall
+ok 86 - message action menu actually invokes each available action and excludes unavailable recall
+  ---
+  duration_ms: 12.362313
+  type: 'test'
+  ...
+# Subtest: quote cancel and five service choices use actual callbacks; saved rating supports editing
+ok 87 - quote cancel and five service choices use actual callbacks; saved rating supports editing
+  ---
+  duration_ms: 2.035539
+  type: 'test'
+  ...
+# Subtest: live customer and vendor use the real quote/recall metadata contract and real merchant rating
+ok 88 - live customer and vendor use the real quote/recall metadata contract and real merchant rating
+  ---
+  duration_ms: 10.14703
+  type: 'test'
+  ...
+# Subtest: forward controls appear for own valid text or stickers, not private attachments, recalls or another sender
+ok 89 - forward controls appear for own valid text or stickers, not private attachments, recalls or another sender
+  ---
+  duration_ms: 6.60451
+  type: 'test'
+  ...
+# Subtest: actual share picker supports search, multi-select, create-chat and partial retry without repeated successful destinations
+ok 90 - actual share picker supports search, multi-select, create-chat and partial retry without repeated successful destinations
+  ---
+  duration_ms: 370.263603
+  type: 'test'
+  ...
+# Subtest: private deletion and forwarding operate on authorized backend scope and preserve existing read count contract
+ok 91 - private deletion and forwarding operate on authorized backend scope and preserve existing read count contract
+  ---
+  duration_ms: 1.183293
+  type: 'test'
+  ...
+# Subtest: compact anchored menu stays beside the bubble, in bounds, and uses one row at standard widths
+ok 92 - compact anchored menu stays beside the bubble, in bounds, and uses one row at standard widths
+  ---
+  duration_ms: 1.293906
+  type: 'test'
+  ...
+# Subtest: forwarding destination role is enforced by the production RPC, not only the picker
+ok 93 - forwarding destination role is enforced by the production RPC, not only the picker
+  ---
+  duration_ms: 0.988777
+  type: 'test'
+  ...
+# Subtest: buyer requests distinguish undated Home, search and exact listing resolution
+ok 94 - buyer requests distinguish undated Home, search and exact listing resolution
+  ---
+  duration_ms: 9.850262
+  type: 'test'
+  ...
+# Subtest: buyer rejects cross-market, stale and substituted listing authority
+ok 95 - buyer rejects cross-market, stale and substituted listing authority
+  ---
+  duration_ms: 1.834973
+  type: 'test'
+  ...
+# Subtest: the property checks the selected booking mode and dates through the existing Stayz availability RPC
+ok 96 - the property checks the selected booking mode and dates through the existing Stayz availability RPC
+  ---
+  duration_ms: 36.95861
+  type: 'test'
+  ...
+# Subtest: verified Stayz entries can use Home For You while the Goodies source is closed
+ok 97 - verified Stayz entries can use Home For You while the Goodies source is closed
+  ---
+  duration_ms: 194.863974
+  type: 'test'
+  ...
+# Subtest: measured Stayz covers and source USD base rates decode without an availability claim
+ok 98 - measured Stayz covers and source USD base rates decode without an availability claim
+  ---
+  duration_ms: 7.145948
+  type: 'test'
+  ...
+# Subtest: the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+ok 99 - the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+  ---
+  duration_ms: 12.651018
+  type: 'test'
+  ...
+# Subtest: previous Stayz rows cannot render under another user or business
+ok 100 - previous Stayz rows cannot render under another user or business
+  ---
+  duration_ms: 2.628492
+  type: 'test'
+  ...
+# Subtest: Stayz suppresses old rows and false empty states until the current workspace revision has a result
+ok 101 - Stayz suppresses old rows and false empty states until the current workspace revision has a result
+  ---
+  duration_ms: 27.371004
+  type: 'test'
+  ...
+# Subtest: Stayz filters returned rejected and archived properties within the current workspace
+ok 102 - Stayz filters returned rejected and archived properties within the current workspace
+  ---
+  duration_ms: 23.713265
+  type: 'test'
+  ...
+# Subtest: the real wizard writes drafts and review submissions to the same Stayz record
+ok 103 - the real wizard writes drafts and review submissions to the same Stayz record
+  ---
+  duration_ms: 566.299725
+  type: 'test'
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6373.76646
