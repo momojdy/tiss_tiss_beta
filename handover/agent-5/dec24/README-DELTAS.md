@@ -21,3 +21,5 @@ Consumer. After patch 0065 integrates, record the published product questions pa
 Consumer. After patch 0066 integrates, record read-only Stayz property availability in Business Space, the exact workspace access check, and the isolated Buyer, merchant and staff readback. [Stayz availability](STAYZ-MERCHANT-AVAILABILITY.md)
 
 Consumer. After patch 0067 integrates, record the Stayz Orders read using its canonical merchant page and detail RPCs. Cite exact booking and property readback, the microsecond cursor and workspace recovery. [Merchant booking reads](STAYZ-MERCHANT-BOOKINGS.md)
+
+Both repositories. The [December 24 cross-role packet](EVENING-CROSS-ROLE.md) pins the staged Consumer series and the integrated Admin revision. After Consumer integration and a fresh rerun, cite the isolated General SKU-to-order and seller Q&A workflow, same-record Stayz booking retrieval and shared Sticker publication and readback. Record the funding gates, hosted adapter dependency and native verification separately.

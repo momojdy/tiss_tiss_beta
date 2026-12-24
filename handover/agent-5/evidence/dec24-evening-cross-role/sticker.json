@@ -1,0 +1,75 @@
+{
+  "scope": "Sticker Studio Chromium with isolated GoTrue, PostgREST, PostgreSQL, Storage and the public CMS Edge handler.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "scenarios": [
+    {
+      "name": "Unpatched Admin cannot read a browser selected PNG or open the publish confirmation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Browser uploads six Ti Wi PNGs and one separate Mango PNG as private drafts",
+      "classification": "PASS"
+    },
+    {
+      "name": "Publication reads through the buyer RPC and actual Edge download with exact PNG bytes",
+      "classification": "PASS"
+    },
+    {
+      "name": "Hiding denies new sends and retains the original message and artwork bytes",
+      "classification": "PASS"
+    },
+    {
+      "name": "Mounted Consumer loads the retained artwork and omits the hidden sticker from the picker",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space opens the same scoped thread, decodes old artwork and saves one merchant sticker reply",
+      "classification": "PASS"
+    },
+    {
+      "name": "Other Business Space workspace opens only its own thread",
+      "classification": "PASS"
+    },
+    {
+      "name": "The browser restore confirmation stages the earlier catalogue and republishes it",
+      "classification": "PASS"
+    }
+  ],
+  "consumerPicker": {
+    "retainedArtworkDecoded": true,
+    "hiddenStickerOmitted": true,
+    "tiWiButtonVisible": true,
+    "mangoButtonVisible": true,
+    "sentVisibleMango": true
+  },
+  "merchantPicker": {
+    "conversationId": "00000000-0000-4000-8000-000000000913",
+    "receivedBuyerMessages": 2,
+    "repliesFromMerchant": 1,
+    "retainedArtworkDecoded": true,
+    "hiddenStickerOmitted": true,
+    "foreignWorkspaceReadCount": 0,
+    "favoritesSurvivedPickerRemount": true,
+    "unicodeComposerRestored": true,
+    "foreignWorkspaceMounted": true
+  },
+  "publication": {
+    "initial": 3,
+    "restored": 5,
+    "packs": [
+      [
+        "ti-wi",
+        5,
+        6
+      ],
+      [
+        "mango",
+        5,
+        1
+      ]
+    ],
+    "artworkSha256": "84510db8eeb0015961c4d1f42d63e5175ce34ee19e26c0db3fea0bc28effa220"
+  },
+  "classification": "PASS"
+}

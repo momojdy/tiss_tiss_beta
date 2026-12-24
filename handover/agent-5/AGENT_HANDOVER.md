@@ -4,6 +4,9 @@
 
 [Current Admin receipts and Consumer preparation](dec24/EVENING-INTEGRATION.md) pin Consumer `19f9f5597286de46997ffca7eae2fb486aede8a7` and Admin `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Admin Feedback, Message Reports, Sticker Studio and the paired Account Studio registry changes are integrated. All 16 requested Consumer patches apply in the detached series with both authored copy edits preserved. Agent 2 retains source integration. Current Admin validation passed. The adjacent Consumer Group Buy Home restoration failure reproduces on clean and staged Consumer. Stayz availability still requires the hosted workspace adapters. The earlier entries retain the original verification checkpoints.
 
+
+[Evening cross-role verification](dec24/EVENING-CROSS-ROLE.md) passed one isolated General SKU-to-order run through approval, publish, checkout, fulfillment, verified feedback and seller Q&A. The same candidate passed mounted voucher and fulfillment receipt checks and the Stayz booking page. All eight mounted Sticker cases passed across Admin, Buyer and Business Space on isolated services. Agent 2 can rerun the paired packet after Consumer integration. Native Sticker, hosted Stayz availability adapters and merchant booking writes remain open.
+
 ## December 24 checkpoint
 
 ### Stayz merchant availability

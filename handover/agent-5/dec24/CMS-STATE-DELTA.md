@@ -29,3 +29,15 @@ Existing Stayz Business Space listings gain read-only property availability. The
 ### Stayz merchant bookings
 
 The existing Stayz Orders tab gains confirmed booking page and detail states. Loading, retry, confirmed empty, navigation and labels remain local presentation. The reservation UUID, property, status, dates, amount, room label and workspace membership retain their canonical authority. [Booking read evidence](STAYZ-MERCHANT-BOOKINGS.md)
+
+## Evening Content Editor disposition
+
+| Surface | Presentation authority | Operational authority |
+| --- | --- | --- |
+| General vouchers | Integrated Admin Account Studio `dictionary.account.vendor.generalvoucherdrafts` manages five market and campaign loading, unavailable and empty messages. Consumer patch 0059 reads them. | Funding owner, voucher amount and eligibility, code, limits, activation and archive stay in General commerce. |
+| General fulfillment | Integrated Account Studio `dictionary.account.vendor.generalfulfillment` manages nine loading, error, recovery and confirmation messages. Consumer patch 0062 reads them. | Exact delivery fee, geographical service, store pickup, shop schedule and workspace permissions stay with the General settings and Buyer preview contracts. |
+| General feedback and seller answers | Staff queue action labels and error or retry states use application locale copy. Business Space questions and answer states can be grouped in a future Vendor Account Studio dictionary for instructions, loading, confirmed-empty and receipt text. Authored translation and rendering for these additional fields remain open. | Question and review body, seller identity, moderator authority, verified purchase and moderation result stay in the General feedback contracts. |
+| Stayz availability and merchant bookings | Business Space screen title, loading, error, no bookings, paging and date helper text map to future Vendor Account Studio Stayz presentation coverage. The current patches use local fallback copy. | Booking UUID, date window, mode, status, amount, property and workspace membership stay in Stayz reads. |
+| Sticker and preference | Integrated Sticker Studio owns collection presentation and publication. Historical messages reference immutable artwork. Favorites and Recent use the personal picker preferences. | Messaging rights, staff publication grant and historical asset authorization use their existing contracts. |
+
+[Evening replay and exact states](EVENING-CROSS-ROLE.md)
