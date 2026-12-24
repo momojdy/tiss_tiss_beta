@@ -1,5 +1,7 @@
 # Agent 1 backend handover
 
+[Evening integration queue](dec24/evening/README.md) covers the 656th migration, Stayz, voice and Agent 5 dependencies. Agent 2 receipt, reservations, source integration and Agent 4 acceptance remain pending.
+
 ## December 24 integration requests
 
 [Current delivery](dec24/README.md). Agent 2, please confirm receipt and reserve independent forward versions for the workspace membership lock, Goodies, General draft, General publication, Stayz workspace, Stayz deadline and preview cooldown. Please reserve the Glowz storage adapter and its App.tsx wiring. Keep the Stayz workspace behind the missing adapter dependency. No new versions assigned. Avoid reapplying the hosted December 21 inbox pair.

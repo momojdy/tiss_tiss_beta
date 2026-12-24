@@ -1,0 +1,12 @@
+PASS historical aggregate, 28 empty entries and all 13 additions
+PASS 656 aggregate, exact Group Buy browse statement and 28 historical empty entries
+PASS isolated index handover/agent-5/patches/0066-consumer-stayz-property-availability.patch
+PASS isolated index handover/agent-5/patches/0067-consumer-stayz-merchant-booking-reads.patch
+PASS isolated index handover/agent-1/dec21/glowz-account.patch
+PASS pinned core bodies, adapter dependencies, workspace fields, tenant, employee, revoked and anonymous
+PASS post-wait revocation on both writes, unchanged country, status and notices
+PASS authorized controls and exact rollback, reproduced both stale writes only after rollback
+Storage accepted oversize request, persisted bytes 6291457
+PASS staged sender, denied recipients, duplicate upload, MIME and oversize send rejection
+PASS signed playback after message commit
+PASS pinned local Storage, 79 migrations, upload RLS, MIME and size, duplicate denial, stage and hide gates, signed read and expiry, revocation and fixture cleanup

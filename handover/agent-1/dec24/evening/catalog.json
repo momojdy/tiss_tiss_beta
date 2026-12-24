@@ -1,0 +1,331 @@
+{
+  "dependencies": [
+    {
+      "country": false,
+      "drafts": false,
+      "listings": true,
+      "markets": true,
+      "private_usage": true,
+      "bookable": true,
+      "voice_guard": false,
+      "versions": 656,
+      "additions": [
+        "20261224145933"
+      ]
+    }
+  ],
+  "delta": [
+    {
+      "version": "20261224145933",
+      "name": "wantiss_general_group_browse_without_checkout",
+      "digest": "d32b9634438eecb262a2d20e3097ddbb",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1036,
+      "tables": 276,
+      "rls_off": 0
+    }
+  ],
+  "functions": [
+    {
+      "nspname": "public",
+      "proname": "is_business_member",
+      "args": "p_business uuid",
+      "result": "boolean",
+      "body": "0416e46112f971fd7d055bc03016c7170d17c7cb89f0a7a916285f39f61b2f69",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_admin_booking_page",
+      "args": "p_before timestamp with time zone, p_cursor uuid",
+      "result": "jsonb",
+      "body": "b48c00ca228c54a738ceae7053549f74754f11bbd713c23b12a6fe99bd93d4da",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_admin_property_decision",
+      "args": "p_id uuid, p_publish boolean",
+      "result": "void",
+      "body": "56b606ac8f3665551cbc7a3cb49b18c360ce3dca5f5d5b84900e16f471b4ce89",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_admin_property_page",
+      "args": "p_after uuid, p_query text, p_review boolean",
+      "result": "jsonb",
+      "body": "bba764ad4535255abcefcc52a689d649e06404902484aa9d44ba57e201f1c2a3",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_book_quote",
+      "args": "p_quote uuid, p_special text",
+      "result": "jsonb",
+      "body": "3336926a6e5db2a17ef8442708224ab2ad654ef16df49cd2f05c43bff8b2312d",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_busy_hours",
+      "args": "p_listing uuid, p_date date",
+      "result": "text[]",
+      "body": "ec5affaf689a762826221c630c40201ea5baa1a8075e54b4c7065ea452239af2",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_listing_is_bookable",
+      "args": "p_listing uuid",
+      "result": "boolean",
+      "body": "2079cf809446e81d27f51b7d36a583ddfa5f93abe8287bb4d5c253588cffe3a5",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": true,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_action",
+      "args": "p_id uuid, p_action text",
+      "result": "void",
+      "body": "357b384dc7dba2befb26580d00acee4dc79c3edbac2384fe33f074ca0eb31976",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_booking",
+      "args": "p_business uuid, p_id uuid",
+      "result": "jsonb",
+      "body": "066510512b2bb6cf0948d0e9c9918919e943e099b2317b2cc0055ef43ff768fe",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_booking_page",
+      "args": "p_business uuid, p_before timestamp with time zone, p_cursor uuid",
+      "result": "jsonb",
+      "body": "52337ca0b83765dd63f6ba2274b62554dc8dfbb2e8392e7cf87f919e89f0e89d",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_bookings",
+      "args": "p_business uuid",
+      "result": "jsonb",
+      "body": "ef61b52a711c7dbe3b1ae17aa973197d98adbff395a830edc7b93b8049253bb5",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_notice_page",
+      "args": "p_business uuid, p_before timestamp with time zone, p_cursor uuid",
+      "result": "jsonb",
+      "body": "7aea1aed86a63b5b6151bef4ed18e5415194753961f700b25ffdf9c66228c96a",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_notices",
+      "args": "p_business uuid",
+      "result": "jsonb",
+      "body": "19e3941030e72c1cf58528110b0682ef7fd16c35462e01b4d911c85c6ec14b75",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_properties",
+      "args": "p_business uuid",
+      "result": "jsonb",
+      "body": "f64d6e287b7a07101283fe5163c409d57592991bae8c1caf4e9a19341bfd8369",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_property",
+      "args": "p_id uuid",
+      "result": "jsonb",
+      "body": "d8cfb6a742a84cca75595734b06c3b2529c2bbfcb68180560a077ae6db70896f",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_threads",
+      "args": "p_business uuid",
+      "result": "jsonb",
+      "body": "ade6e04784191689ce1b0adfe79f9f3fccec734dc920f548144f30d101e2c093",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_merchant_unread_count",
+      "args": "p_business uuid",
+      "result": "bigint",
+      "body": "81e61fb2c44e423be109bb3fb18a7af79c9bacba4356c5a3ef1bea77fa612871",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_save_property",
+      "args": "p_id uuid, p_business uuid, p_fields jsonb, p_submit boolean",
+      "result": "uuid",
+      "body": "69e180ea5aa8dbd6ae5cc8dbf4fec7db2bb81b18552a808556a53b56730f0f0c",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_save_property_base",
+      "args": "p_id uuid, p_business uuid, p_fields jsonb, p_submit boolean",
+      "result": "uuid",
+      "body": "3d0ae2e540a0eaf5e46e31a61b3d482ff13552e6411ca8fb45681891a3fd4935",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_unavailable_dates",
+      "args": "p_listing uuid",
+      "result": "text[]",
+      "body": "225ab88b7e39fb649f29490650bf088346746a066cedec31f39f7c24e4aa93a2",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_unavailable_dates",
+      "args": "p_listing uuid, p_mode text",
+      "result": "text[]",
+      "body": "8dd1eb8cce4c2a598f2d98354c4814912c7f90263e9f6f84a8c3e785f778d3ab",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "stayz_unavailable_listings",
+      "args": "p_mode text, p_start date, p_end date",
+      "result": "uuid[]",
+      "body": "2605c359bdda5496f55fbc5e00558ac0b99386d990c8fa02d0461a2aea5ea9dc",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_group_browse",
+      "args": "p_market_id uuid, p_product_id uuid",
+      "result": "jsonb",
+      "body": "baded8325dfc209fc931704467df7a1bbfb726e70db9d6ca7e7cfaba95b56512",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_has_permission",
+      "args": "p_permission text, p_min_level text",
+      "result": "boolean",
+      "body": "50081f58a15a70836f4e7908683d9ed1a3efa81863daf3305dfbb08449ca5551",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_send_voice_message",
+      "args": "p_conversation_id uuid, p_message_id uuid, p_mime text, p_duration_ms integer, p_reply_to_id uuid",
+      "result": "uuid",
+      "body": "317a1d0ba72438fc51adf300457d44cdb5bdf74c803a61fe86296522743e8128",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    }
+  ]
+}

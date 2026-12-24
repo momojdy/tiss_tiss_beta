@@ -1,4 +1,4 @@
-70efe06aea6f965aa049b58651ec627def2b525586c580dee5dcf854c587e103  ./AGENT_HANDOVER.md
+4ddf391a789641563852dbbb9b625abf24f8c61976d0880f9f0a336e9ba40018  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 8e3435af569d19f6a2b7d736e1d4ca9cab20f764ccb42cd9c8a03a970c90ad11  ./baseline-gate/baseline/effective-permissions.sql
@@ -89,6 +89,16 @@ e3bfe9032ccd40c8302c6dfb9de4d0372c4f82caa4c7cd3b90b54742dea36312  ./dec24/chat.t
 e7f2bbb995a592f57a6023a7b65d2dd750952aa3f5e746bbbccb36e9a1519475  ./dec24/client.log
 9dc40153cc412a189f226857c9f144353cbd104d6ed94aea41062be4b7350648  ./dec24/compare655.py
 0a3f3af385a72a958fffa42019ca835621f614ccb9d7d39fa49f78c841e72542  ./dec24/dependencies.json
+71fe70a0d7cc8bc63a6a3e2a306758df285f122caa876033ca3fc8decfe1944d  ./dec24/evening/README.md
+d02ba72ae5f0e6ecf27ec43b4045e7011e8013078a10c2e40b4c0d7f2c17e2d5  ./dec24/evening/catalog.json
+95fc3a06a0160b19f725a873282d7b2eeaab1884e73e88095d2abcd8841043a9  ./dec24/evening/catalog.sql
+30f6f2dc8e7ba94bbd9a5e0597f9f97ad1c11c53466e95957e1c0a781201036a  ./dec24/evening/checks.log
+92e3789e83a1c1ab32d66a5e1c3523c9fccae93dea4b0bac139581061a2c4ab5  ./dec24/evening/compare656.py
+12950f509fd79fc7563fcf315f458c0a4ef520ea53be3e537a80ccbdc5a2eb39  ./dec24/evening/input.sql
+1012b3c6e0c4c3caab46d6bd40667eab6389ab2436e3a5f24c25e556a02e506a  ./dec24/evening/integration-check.sh
+224c886d68bc7c5b0e2eb2c413f88335eb950cacc0746a3bf971e47612133d0f  ./dec24/evening/review.unversioned.sql
+8c5d0bf57be9db469f3a426b08a9fbf5619415078a611729b6f4180d32a59eab  ./dec24/evening/stayz.cjs
+9a3dfd0ccdd644da2305692c3b9126de7d98dd503c296df94ff099c3c30dfe6c  ./dec24/evening/storage.cjs
 5ab0ccb735b1b99152865c21148b9b8e1a44219af961b80471603b4a08d55b34  ./dec24/forward/general.unversioned.sql
 e3208109a32bd5f3462e768874a6994e61c5fc8c3dfc8b88990d4fee729c98ee  ./dec24/forward/goodies.unversioned.sql
 5dafe8a6943c98612105c2fa18c8895e79b3bebc856dd3b3178cd1844469240b  ./dec24/forward/publication.unversioned.sql
