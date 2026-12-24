@@ -1,8 +1,8 @@
 ce4f59e99457f5e71b482a327c13be6820024a64319c3916f6eaa528e05b6f47  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
-bd68b5858d1778c664439e9f4dfffe71894eb502d25ab33846a49b842c093ce1  ./fixtures/voice/audio.ts
-c8d75e1562dd8af7bd46b3490282d433a7ec56e7ad3ce580287f6e95bd572968  ./fixtures/voice/index.tsx
+bd68b5858d1778c664439e9f4dfffe71894eb502d25ab33846a49b842c093ce1  ./fixtures/voice/audio.ts.txt
+c8d75e1562dd8af7bd46b3490282d433a7ec56e7ad3ce580287f6e95bd572968  ./fixtures/voice/index.tsx.txt
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
 4896a80e9f53d790041527fb0afbeadc65efbb38047690a0512eca0354b5ecfe  ./history/light.log
 2b8e5feb6ec2b23e3d71ba7f7db98ce5b81d041f61585cc53108ea749e5b3bb8  ./history/profile-privacy-dark-error.png
@@ -61,7 +61,7 @@ e3d78187ec2d726b76389e62d177867daac7735baf659b8671b0c9ec159a39d3  ./scripts/READ
 4faa07d66628700b2fd98fc81a4d6b7a80d0d8658f5e70ee76df16380ff3b81b  ./scripts/check-membership-source-guard.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-fb4a77036239eaeb305936bffbb54184c2bc0ab526717f12df36f87994a0efa5  ./scripts/export-voice-visual.cjs
+6fa01ca09e95da278f72f485bfd58d31c4d98f61316329cace429d9784eb8703  ./scripts/export-voice-visual.cjs
 a3d7e1ac03330ca70e480b60947c4e52b5cd967d75d49e427fa4a872f0a45705  ./scripts/favs-options-visual.cjs
 fb6f0166deaa2bce610c6c20cf9d8125a3b9998bf88b2092cafede0a2871a989  ./scripts/feature-visual.cjs
 2bfff0a13469c79e104f08617ca6cfcfcf574d49fa4f699d148e03be1dafc0cd  ./scripts/fixture.cjs

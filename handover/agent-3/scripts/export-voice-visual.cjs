@@ -11,7 +11,7 @@ try {
   fs.symlinkSync(path.join(checkout, 'src'), path.join(host, 'src'), 'dir');
   fs.symlinkSync(deps, path.join(host, 'node_modules'), 'dir');
   for (const fixture of ['index.tsx', 'audio.ts']) {
-    fs.copyFileSync(path.resolve(__dirname, '../fixtures/voice', fixture), path.join(host, fixture));
+    fs.copyFileSync(path.resolve(__dirname, '../fixtures/voice', fixture + '.txt'), path.join(host, fixture));
   }
   const pkg = require(path.join(checkout, 'package.json'));
   fs.writeFileSync(path.join(host, 'package.json'), JSON.stringify({ ...pkg, main: 'index.tsx' }));
