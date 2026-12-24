@@ -1,0 +1,19 @@
+TAP version 13
+PASS exact area fee, successful false disable receipts, pickup market and address scope, and Buyer preview
+PASS verified service settings, exact closure, reopening, overnight hours, and foreign workspace denial
+PASS fast-delivery evidence requires three distinct paid buyers and excludes a failed target
+# Subtest: General delivery, pickup and shop service follow existing workspace and Buyer authorities
+ok 1 - General delivery, pickup and shop service follow existing workspace and Buyer authorities
+  ---
+  duration_ms: 2151.988646
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2211.127346

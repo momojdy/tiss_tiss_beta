@@ -1,0 +1,487 @@
+diff --git a/src/screens/businessSpace/GeneralFulfillmentSettings.tsx b/src/screens/businessSpace/GeneralFulfillmentSettings.tsx
+index ef1b9d50..2dbbb036 100644
+--- a/src/screens/businessSpace/GeneralFulfillmentSettings.tsx
++++ b/src/screens/businessSpace/GeneralFulfillmentSettings.tsx
+@@ -1,34 +1,205 @@
+-import React,{useRef,useState} from 'react';
+-import {Pressable,Text,View} from 'react-native';
+-import {GeneralShopServiceSettings} from './GeneralShopServiceSettings';
+-import {Btn,ErrBox,Field,Section,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+-type Market={id:string;name:string;country_code:string};
+-type Area={market_id:string;currency:string;department:string;city:string;fee_minor:number;enabled:boolean};
+-type Settings={areas:Area[];pickup:{market_id:string;enabled:boolean}[];wantiss_collection_enabled:false};
+-const currencies=['USD','HTG','DOP','PHP','CAD'];
+-export function GeneralFulfillmentSettings(){
+- const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
+- const [open,setOpen]=useState(true),[market,setMarket]=useState(''),[currency,setCurrency]=useState(''),[department,setDepartment]=useState(''),[city,setCity]=useState(''),[fee,setFee]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+- const lock=useRef(false);
+- const markets=useQ(()=>open?rpc<Market[]>('wantiss_general_markets',{}):Promise.resolve([]),[app.userId,open]);
+- const settings=useQ(()=>open?rpc<Settings>('wantiss_general_fulfillment_settings',{p_business_id:b}):Promise.resolve(null),[b,app.userId,open]);
+- const run=async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();await settings.reload();app.toast('Fulfillment settings saved');}catch{setError('Could not save. Verify the area, currency and registered store address. Pickup must be in the selected market.');}finally{setBusy(false);lock.current=false;}};
+- const save=(area:Area)=>run(()=>rpc('wantiss_general_set_delivery_area',{p_business_id:b,p_market_id:area.market_id,p_currency:area.currency,p_department:area.department,p_city:area.city,p_fee_minor:area.fee_minor,p_enabled:area.enabled}));
+- const add=()=>{if(!market||!currency||!department.trim()||!city.trim()||!/^\d{1,9}(\.\d{1,2})?$/.test(fee.trim())){setError('Choose a market and currency, enter department or province, city and delivery fee.');return;}const [w,f='']=fee.trim().split('.');void save({market_id:market,currency,department,city,fee_minor:Number(w)*100+Number(f.padEnd(2,'0')),enabled:true});};
+- const choose=(key:string,label:string,selected:boolean,onPress:()=>void)=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}} disabled={busy} onPress={onPress} style={{backgroundColor:selected?t.soft:t.chip,borderRadius:8,padding:8}}><Text style={{color:selected?t.blue:t.ink}}>{label}</Text></Pressable>;
+- return <><Section title="Fulfillment"/><View style={[s.card,{gap:9}]}><Btn kind="soft" label={open?'Close fulfillment settings':'Delivery areas and pickup'} onPress={()=>setOpen(v=>!v)}/>
+- {open?<><Text style={s.mut}>Set the exact areas where you deliver and the fee for each area. Buyers can combine merchants in one checkout, but each merchant fulfills their own order.</Text>
+- {settings.e?<ErrBox e={settings.e} retry={settings.reload}/>:null}{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:null}
+- <Text style={s.label}>Market</Text><View style={[s.row,{flexWrap:'wrap'}]}>{(markets.d??[]).map(m=>choose(m.id,m.name,market===m.id,()=>setMarket(m.id)))}</View>
+- <Text style={s.label}>Currency</Text><View style={[s.row,{flexWrap:'wrap'}]}>{currencies.map(c=>choose(c,c,currency===c,()=>setCurrency(c)))}</View>
+- <Field label="Department / province / state" value={department} onChangeText={setDepartment} editable={!busy} maxLength={100}/>
+- <Field label="City / municipality" value={city} onChangeText={setCity} editable={!busy} maxLength={100}/>
+- <Field label="Delivery fee (0 for free delivery)" value={fee} onChangeText={setFee} editable={!busy} keyboardType="decimal-pad"/>
+- <Btn label="Save delivery area" disabled={busy} onPress={add}/>
+- {(settings.d?.areas??[]).map(a=><View key={[a.market_id,a.currency,a.department,a.city].join(':')} style={s.row}><View style={s.g}><Text style={s.rt}>{a.city}, {a.department}</Text><Text style={s.mut}>{markets.d?.find(m=>m.id===a.market_id)?.name??'Market'} · {a.currency} {(a.fee_minor/100).toFixed(2)} · {a.enabled?'Enabled':'Disabled'}</Text></View><Btn small kind="soft" label="Edit fee" disabled={busy} onPress={()=>{setMarket(a.market_id);setCurrency(a.currency);setDepartment(a.department);setCity(a.city);setFee((a.fee_minor/100).toFixed(2));}}/><Btn small kind="soft" label={a.enabled?'Disable':'Enable'} disabled={busy} onPress={()=>save({...a,enabled:!a.enabled})}/></View>)}
+- {market?<GeneralShopServiceSettings key={app.userId+':'+b+':'+market} marketId={market}/>:null}
+- {market?<Btn kind="soft" disabled={busy} label={settings.d?.pickup.some(p=>p.market_id===market&&p.enabled)?'Disable store pickup':'Enable store pickup'} onPress={()=>run(()=>rpc('wantiss_general_set_store_pickup',{p_business_id:b,p_market_id:market,p_enabled:!settings.d?.pickup.some(p=>p.market_id===market&&p.enabled)}))}/>:null}
+- <Text style={s.mut}>Store pickup uses your registered business address. Wantiss collection points are not available yet.</Text>
+- {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
+- </>:null}</View></>;
++import React, { useEffect, useRef, useState } from 'react';
++import { ActivityIndicator, Pressable, Text, View } from 'react-native';
++import { isGeneralId } from '../../lib/generalShare';
++import { GeneralShopServiceSettings } from './GeneralShopServiceSettings';
++import { Btn, ErrBox, Field, Section, rpc, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
++
++type Market = { id: string; name: string };
++type Area = { market_id: string; currency: string; department: string; city: string; fee_minor: number; enabled: boolean };
++type Pickup = { market_id: string; enabled: boolean };
++type Settings = { areas: Area[]; pickup: Pickup[]; wantiss_collection_enabled: false };
++const currencies = ['USD', 'HTG', 'DOP', 'PHP', 'CAD'];
++
++function isMarket(value: unknown): value is Market {
++  const row = value as Market | null;
++  return !!row && isGeneralId(row.id) && typeof row.name === 'string' && !!row.name.trim();
++}
++
++function isPickup(value: unknown): value is Pickup {
++  const row = value as Pickup | null;
++  return !!row && isGeneralId(row.market_id) && typeof row.enabled === 'boolean';
++}
++
++function isArea(value: unknown): value is Area {
++  const row = value as Area | null;
++  return !!row && isPickup(row) && currencies.includes(row.currency)
++    && typeof row.department === 'string' && typeof row.city === 'string'
++    && Number.isSafeInteger(row.fee_minor) && row.fee_minor >= 0;
++}
++
++async function readSettings(business: string): Promise<Settings> {
++  const data = await rpc<Settings | null>('wantiss_general_fulfillment_settings', { p_business_id: business });
++  if (!data || !Array.isArray(data.areas) || !data.areas.every(isArea) || !Array.isArray(data.pickup)
++    || !data.pickup.every(isPickup) || data.wantiss_collection_enabled !== false) throw Error();
++  return data;
++}
++
++function sameArea(left: Area, right: Area) {
++  return left.market_id === right.market_id && left.currency === right.currency
++    && left.department === right.department && left.city === right.city;
++}
++
++export function GeneralFulfillmentSettings() {
++  const { userId, biz } = useApp();
++  return <FulfillmentPanel key={userId + ':' + biz.id} business={biz.id} />;
++}
++
++function FulfillmentPanel({ business }: { business: string }) {
++  const app = useApp(), s = useS(), t = useTheme();
++  const [panel, setPanel] = useState({ open: true, visit: 0 });
++  const [market, setMarket] = useState('');
++  const [currency, setCurrency] = useState('');
++  const [department, setDepartment] = useState('');
++  const [city, setCity] = useState('');
++  const [fee, setFee] = useState('');
++  const [busy, setBusy] = useState(false);
++  const [error, setError] = useState('');
++  const [attempt, setAttempt] = useState(0);
++  const [read, setRead] = useState<{ visit: number; settings: Settings | null }>();
++  const lock = useRef(false), mounted = useRef(true);
++  const { open, visit } = panel;
++  const markets = useQ(async () => {
++    if (!open) return null;
++    const rows = await rpc<unknown>('wantiss_general_markets', {});
++    if (!Array.isArray(rows) || !rows.every(isMarket)) throw Error();
++    return { visit, rows: rows as Market[] };
++  }, [open, visit]);
++
++  useEffect(() => {
++    mounted.current = true;
++    return () => { mounted.current = false; };
++  }, []);
++
++  useEffect(() => {
++    if (!open) return;
++    let current = true;
++    void readSettings(business).then(settings => {
++      if (current) setRead({ visit, settings });
++    }, () => {
++      if (current) setRead({ visit, settings: null });
++    });
++    return () => { current = false; };
++  }, [business, open, visit, attempt]);
++
++  const settings = read?.visit === visit ? read.settings : undefined;
++  const marketRows = !markets.l && !markets.e && markets.d?.visit === visit ? markets.d.rows : undefined;
++  const activeMarket = marketRows?.some(row => row.id === market) ?? false;
++  const pickup = settings?.pickup.some(row => row.market_id === market && row.enabled) ?? false;
++
++  function reload() {
++    if (lock.current) return;
++    setRead(undefined);
++    setAttempt(previous => previous + 1);
++  }
++
++  async function save(action: () => Promise<unknown>, enabled: boolean, confirmed: (data: Settings) => boolean) {
++    if (!mounted.current || lock.current || !settings) return;
++    lock.current = true;
++    setBusy(true);
++    setError('');
++    try {
++      const receipt = await action();
++      if (receipt !== enabled) throw Error();
++      if (!mounted.current) return;
++      const saved = await readSettings(business);
++      if (!mounted.current) return;
++      if (!confirmed(saved)) throw Error();
++      setRead({ visit, settings: saved });
++      app.toast('Fulfillment settings saved');
++    } catch {
++      if (mounted.current) {
++        setRead({ visit, settings: null });
++        setError('Could not confirm the change. Reload the saved settings before trying again.');
++      }
++    } finally {
++      lock.current = false;
++      if (mounted.current) setBusy(false);
++    }
++  }
++
++  function saveArea(area: Area) {
++    void save(() => rpc('wantiss_general_set_delivery_area', {
++      p_business_id: business, p_market_id: area.market_id, p_currency: area.currency, p_department: area.department,
++      p_city: area.city, p_fee_minor: area.fee_minor, p_enabled: area.enabled,
++    }), area.enabled, data => data.areas.some(row => sameArea(row, area) && row.enabled === area.enabled && row.fee_minor === area.fee_minor));
++  }
++
++  function submitArea() {
++    const region = department.trim().toLowerCase(), locality = city.trim().toLowerCase();
++    if (!activeMarket || !currencies.includes(currency) || !region || !locality || !/^\d{1,9}(\.\d{1,2})?$/.test(fee.trim())) {
++      setError('Choose a market and currency, enter department or province, city and delivery fee.');
++      return;
++    }
++    const [whole, fraction = ''] = fee.trim().split('.');
++    const area: Area = {
++      market_id: market, currency, department: region, city: locality,
++      fee_minor: Number(whole) * 100 + Number(fraction.padEnd(2, '0')), enabled: true,
++    };
++    // Editing a registered area's fee must keep its current availability.
++    const existing = settings?.areas.find(row => sameArea(row, area));
++    saveArea(existing ? { ...area, enabled: existing.enabled } : area);
++  }
++
++  function changePickup() {
++    if (!activeMarket) return;
++    const requested = !pickup;
++    void save(() => rpc('wantiss_general_set_store_pickup', {
++      p_business_id: business, p_market_id: market, p_enabled: requested,
++    }), requested, data => data.pickup.some(row => row.market_id === market && row.enabled === requested));
++  }
++
++  const choose = (key: string, label: string, selected: boolean, onPress: () => void) =>
++    <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: selected }} disabled={busy} onPress={onPress}
++      style={{ backgroundColor: selected ? t.soft : t.chip, borderRadius: 8, padding: 8 }}>
++      <Text style={{ color: selected ? t.blue : t.ink }}>{label}</Text>
++    </Pressable>;
++
++  return <>
++    <Section title="Fulfillment" />
++    <View style={[s.card, { gap: 9 }]}>
++      <Btn kind="soft" label={open ? 'Close fulfillment settings' : 'Delivery areas and pickup'} disabled={busy}
++        onPress={() => setPanel(old => ({ open: !old.open, visit: old.visit + 1 }))} />
++      {open ? <>
++        <Text style={s.mut}>Set the exact areas where you deliver and the fee for each area. Buyers can combine merchants in one checkout, but each merchant fulfills their own order.</Text>
++        {settings === null ? <ErrBox description="Reload saved delivery areas and pickup." retry={reload} /> :
++          settings === undefined ? <ActivityIndicator accessibilityLabel="Loading delivery areas and pickup" /> : null}
++        {markets.e ? <ErrBox description="Could not load fulfillment markets." retry={markets.reload} /> : null}
++        <Text style={s.label}>Market</Text>
++        <View style={[s.row, { flexWrap: 'wrap' }]}>
++          {marketRows?.map(row => choose(row.id, row.name, market === row.id, () => setMarket(row.id)))}
++        </View>
++        <Text style={s.label}>Currency</Text>
++        <View style={[s.row, { flexWrap: 'wrap' }]}>
++          {currencies.map(item => choose(item, item, currency === item, () => setCurrency(item)))}
++        </View>
++        <Field label="Department / province / state" accessibilityLabel="Department / province / state" value={department}
++          onChangeText={setDepartment} editable={!busy} maxLength={100} />
++        <Field label="City / municipality" accessibilityLabel="City / municipality" value={city} onChangeText={setCity}
++          editable={!busy} maxLength={100} />
++        <Field label="Delivery fee (0 for free delivery)" accessibilityLabel="Delivery fee (0 for free delivery)" value={fee}
++          onChangeText={setFee} editable={!busy} keyboardType="decimal-pad" />
++        <Btn label="Save delivery area" disabled={busy || !activeMarket || !settings} onPress={submitArea} />
++        {settings?.areas.map(area => <View key={[area.market_id, area.currency, area.department, area.city].join(':')} style={s.row}>
++          <View style={s.g}>
++            <Text style={s.rt}>{area.city}, {area.department}</Text>
++            <Text style={s.mut}>{marketRows?.find(row => row.id === area.market_id)?.name ?? 'Market'} · {area.currency} {(area.fee_minor / 100).toFixed(2)} · {area.enabled ? 'Enabled' : 'Disabled'}</Text>
++          </View>
++          <Btn small kind="soft" label="Edit fee" disabled={busy} onPress={() => {
++            setMarket(area.market_id);
++            setCurrency(area.currency);
++            setDepartment(area.department);
++            setCity(area.city);
++            setFee((area.fee_minor / 100).toFixed(2));
++          }} />
++          <Btn small kind="soft" label={area.enabled ? 'Disable' : 'Enable'} disabled={busy || !marketRows?.some(row => row.id === area.market_id)}
++            onPress={() => saveArea({ ...area, enabled: !area.enabled })} />
++        </View>)}
++        {activeMarket ? <GeneralShopServiceSettings key={app.userId + ':' + business + ':' + market} marketId={market} /> : null}
++        {activeMarket && settings ? <Btn kind="soft" disabled={busy} label={pickup ? 'Disable store pickup' : 'Enable store pickup'}
++          onPress={changePickup} /> : null}
++        <Text style={s.mut}>Store pickup uses your registered business address. Wantiss collection points are not available yet.</Text>
++        {error ? <Text accessibilityRole="alert" style={{ color: t.bad }}>{error}</Text> : null}
++      </> : null}
++    </View>
++  </>;
+ }
+diff --git a/src/screens/businessSpace/GeneralShopServiceSettings.tsx b/src/screens/businessSpace/GeneralShopServiceSettings.tsx
+index ceef11b8..3d798435 100644
+--- a/src/screens/businessSpace/GeneralShopServiceSettings.tsx
++++ b/src/screens/businessSpace/GeneralShopServiceSettings.tsx
+@@ -1,46 +1,195 @@
+-import React,{useRef,useState} from 'react';
+-import {ActivityIndicator,Pressable,Text,View} from 'react-native';
+-import {Btn,ErrBox,Field,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+-
+-type Hours=Record<string,{open:string;close:string}>;
+-type Service={time_zone:string;hours:Hours;closed_until:string|null;fast_delivery_minutes:number|null;status:string};
+-const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+-const timePattern=/^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+-export function GeneralShopServiceSettings({marketId}:{marketId:string}){
+- const app=useApp(),s=useS();
+- const settings=useQ(()=>rpc<Service|null>('wantiss_general_shop_service_settings',{p_business_id:app.biz.id,p_market_id:marketId}),[app.userId,app.biz.id,marketId]);
+- if(settings.l&&!settings.d)return <ActivityIndicator/>;
+- if(settings.e)return <ErrBox e={settings.e} retry={settings.reload}/>;
+- return <View style={[s.card,{gap:10}]}><ServiceEditor key={app.biz.id+':'+marketId} marketId={marketId} initial={settings.d}/></View>;
++import React, { useEffect, useRef, useState } from 'react';
++import { ActivityIndicator, Pressable, Text, View } from 'react-native';
++import { Btn, ErrBox, Field, rpc, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
++
++type Hours = Record<string, { open: string; close: string }>;
++type Service = {
++  time_zone: string;
++  hours: Hours;
++  closed_until: string | null;
++  fast_delivery_minutes: number | null;
++  status: string;
++};
++const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
++const timePattern = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
++
++function validHours(hours: unknown): hours is Hours {
++  if (!hours || typeof hours !== 'object' || Array.isArray(hours)) return false;
++  return Object.entries(hours).every(([day, row]) => /^[0-6]$/.test(day) && !!row
++    && typeof row.open === 'string' && timePattern.test(row.open) && typeof row.close === 'string'
++    && timePattern.test(row.close) && row.open !== row.close);
++}
++
++async function readService(business: string, market: string): Promise<Service | null> {
++  const data = await rpc<Service | null>('wantiss_general_shop_service_settings', { p_business_id: business, p_market_id: market });
++  if (data === null) return data;
++  if (!data || typeof data.time_zone !== 'string' || !data.time_zone || !validHours(data.hours)
++    || (data.closed_until !== null && (typeof data.closed_until !== 'string' || !Number.isFinite(Date.parse(data.closed_until))))
++    || (data.fast_delivery_minutes !== null && (!Number.isInteger(data.fast_delivery_minutes)
++      || data.fast_delivery_minutes < 15 || data.fast_delivery_minutes > 120))
++    || !['open', 'closed', 'temporarily_closed', 'not_configured'].includes(data.status)) throw Error();
++  return data;
++}
++
++function confirmedClosure(data: Service | null) {
++  return data?.status === 'temporarily_closed' ? data.closed_until : null;
+ }
+-function ServiceEditor({marketId,initial}:{marketId:string;initial:Service|null}){
+- const app=useApp(),s=useS(),t=useTheme();
+- const [zone,setZone]=useState(initial?.time_zone??''),[hours,setHours]=useState<Hours>(initial?.hours??{}),[fast,setFast]=useState(initial?.fast_delivery_minutes?.toString()??'');
+- const [closedUntil,setClosedUntil]=useState(initial?.closed_until??null),[pause,setPause]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+- const lock=useRef(false);
+- const change=(day:string,key:'open'|'close',value:string)=>setHours(old=>({...old,[day]:{...old[day],[key]:value}}));
+- const toggle=(day:string)=>setHours(old=>{const next={...old};if(next[day])delete next[day];else next[day]={open:'',close:''};return next;});
+- const save=async(until:string|null)=>{
+-  if(lock.current)return;
+-  if(!zone.trim()||Object.values(hours).some(row=>!timePattern.test(row.open)||!timePattern.test(row.close)||row.open===row.close)||fast.trim()&&(!/^\d+$/.test(fast)||Number(fast)<15||Number(fast)>120)){setError('Enter a valid time zone, opening and closing times, and a fast delivery target of 15–120 minutes if offered.');return;}
+-  lock.current=true;setBusy(true);setError('');
+-  try{
+-   await rpc('wantiss_general_set_shop_service',{p_business_id:app.biz.id,p_market_id:marketId,p_time_zone:zone.trim(),p_hours:hours,p_closed_until:until,p_fast_delivery_minutes:fast.trim()?Number(fast):null});
+-   setClosedUntil(until&&Date.parse(until)>Date.now()?until:null);setPause('');app.toast('Shop availability saved');
+-  }catch{setError('Could not save. Check the time zone, hours and configured delivery areas.');}
+-  finally{setBusy(false);lock.current=false;}
+- };
+- return <>
+-  <Text style={s.rt}>Opening hours and fast delivery</Text>
+-  <Field label="Time zone (IANA, e.g. Asia/Manila)" value={zone} onChangeText={setZone} editable={!busy} maxLength={100} autoCapitalize="none"/>
+-  {days.map((label,i)=>{const day=String(i),row=hours[day];return <View key={day} style={{gap:5}}>
+-   <Pressable disabled={busy} onPress={()=>toggle(day)} accessibilityRole="checkbox" accessibilityState={{checked:!!row}} style={s.row}><Text style={s.rt}>{label}</Text><Text style={{color:t.blue}}>{row?'Open':'Closed'}</Text></Pressable>
+-   {row?<View style={{flexDirection:'row',gap:8}}><View style={s.g}><Field label="Opens (HH:MM)" value={row.open} onChangeText={(v:string)=>change(day,'open',v)} editable={!busy} maxLength={5}/></View><View style={s.g}><Field label="Closes (HH:MM)" value={row.close} onChangeText={(v:string)=>change(day,'close',v)} editable={!busy} maxLength={5}/></View></View>:null}
+-  </View>;})}
+-  <Field label="Fast delivery target in minutes (optional)" value={fast} onChangeText={setFast} editable={!busy} keyboardType="number-pad" maxLength={3}/>
+-  <Text style={s.mut}>Fast delivery is shown only for enabled areas with at least three distinct paid buyers in the past 30 days and all recorded deliveries meeting your target. Opening hours use your selected time zone.</Text>
+-  <Btn label="Save service settings" disabled={busy} onPress={()=>void save(closedUntil)}/>
+-  {closedUntil&&Date.parse(closedUntil)>Date.now()?<><Text style={s.mut}>Temporarily closed until {new Date(closedUntil).toLocaleString()} (device time)</Text><Btn kind="soft" label="Reopen shop" disabled={busy} onPress={()=>void save(null)}/></>:<><Field label="Temporarily close for hours (1–720)" value={pause} onChangeText={setPause} editable={!busy} keyboardType="number-pad" maxLength={3}/><Btn kind="soft" label="Temporarily close shop" disabled={busy} onPress={()=>{if(!/^\d+$/.test(pause)||Number(pause)<1||Number(pause)>720){setError('Enter 1 to 720 hours.');return;}void save(new Date(Date.now()+Number(pause)*3600000).toISOString());}}/></>}
+-  {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
+- </>;
++
++function sameHours(saved: Hours, requested: Hours) {
++  return Object.keys(saved).length === Object.keys(requested).length
++    && Object.entries(requested).every(([day, row]) => saved[day]?.open === row.open && saved[day]?.close === row.close);
++}
++
++export function GeneralShopServiceSettings({ marketId }: { marketId: string }) {
++  const { userId, biz } = useApp();
++  return <ShopServiceScope key={[userId, biz.id, marketId].join(':')} business={biz.id} marketId={marketId} />;
++}
++
++function ShopServiceScope({ business, marketId }: { business: string; marketId: string }) {
++  const s = useS();
++  const settings = useQ(() => readService(business, marketId), [business, marketId]);
++  if (settings.l) return <ActivityIndicator accessibilityLabel="Loading shop availability" />;
++  if (settings.e) return <ErrBox description="Could not load shop availability." retry={settings.reload} />;
++  return <View style={[s.card, { gap: 10 }]}>
++    <ServiceEditor business={business} marketId={marketId} initial={settings.d} />
++  </View>;
++}
++
++function ServiceEditor({ business, marketId, initial }: { business: string; marketId: string; initial: Service | null }) {
++  const app = useApp(), s = useS(), t = useTheme();
++  const [zone, setZone] = useState(initial?.time_zone ?? '');
++  const [hours, setHours] = useState<Hours>(initial?.hours ?? {});
++  const [fast, setFast] = useState(initial?.fast_delivery_minutes?.toString() ?? '');
++  const [closedUntil, setClosedUntil] = useState(confirmedClosure(initial));
++  const [pause, setPause] = useState('');
++  const [busy, setBusy] = useState(false);
++  const [needsReload, setNeedsReload] = useState(false);
++  const [error, setError] = useState('');
++  const lock = useRef(false), mounted = useRef(true);
++
++  useEffect(() => {
++    mounted.current = true;
++    return () => { mounted.current = false; };
++  }, []);
++
++  useEffect(() => {
++    if (!closedUntil) return;
++    let timer: ReturnType<typeof setTimeout>;
++    function expire() {
++      const remaining = Date.parse(closedUntil!) - Date.now();
++      if (remaining <= 0) setClosedUntil(null);
++      else timer = setTimeout(expire, Math.min(remaining, 2147483647));
++    }
++    timer = setTimeout(expire, 0);
++    return () => clearTimeout(timer);
++  }, [closedUntil]);
++
++  const change = (day: string, key: 'open' | 'close', value: string) =>
++    setHours(old => ({ ...old, [day]: { ...old[day], [key]: value } }));
++  const toggle = (day: string) => {
++    setHours(old => {
++      const next = { ...old };
++      if (next[day]) delete next[day];
++      else next[day] = { open: '', close: '' };
++      return next;
++    });
++  };
++
++  async function run(operation: () => Promise<void>) {
++    if (lock.current || !mounted.current) return;
++    lock.current = true;
++    setBusy(true);
++    setError('');
++    try {
++      await operation();
++    } catch {
++      if (mounted.current) {
++        setNeedsReload(true);
++        setError('Could not confirm shop availability. Reload the saved settings before trying again.');
++      }
++    } finally {
++      lock.current = false;
++      if (mounted.current) setBusy(false);
++    }
++  }
++
++  function save(until: string | null) {
++    if (needsReload) return;
++    const timeZone = zone.trim(), minutes = fast.trim() ? Number(fast) : null;
++    if (!timeZone || !validHours(hours) || (minutes !== null && (!/^\d+$/.test(fast.trim()) || minutes < 15 || minutes > 120))) {
++      setError('Enter a valid time zone, opening and closing times, and a fast delivery target of 15–120 minutes if offered.');
++      return;
++    }
++    const closure = until && Date.parse(until) > Date.now() ? until : null;
++    void run(async () => {
++      const receipt = await rpc<unknown>('wantiss_general_set_shop_service', {
++        p_business_id: business, p_market_id: marketId, p_time_zone: timeZone, p_hours: hours,
++        p_closed_until: closure, p_fast_delivery_minutes: minutes,
++      });
++      if (receipt !== true) throw Error();
++      if (!mounted.current) return;
++      const saved = await readService(business, marketId);
++      if (!mounted.current) return;
++      const exactClosure = closure === null ? saved?.closed_until === null
++        : !!saved?.closed_until && Date.parse(saved.closed_until) === Date.parse(closure);
++      if (!saved || saved.time_zone !== timeZone || saved.fast_delivery_minutes !== minutes || !exactClosure
++        || !sameHours(saved.hours, hours)) throw Error();
++      setClosedUntil(confirmedClosure(saved));
++      setPause('');
++      app.toast('Shop availability saved');
++    });
++  }
++
++  function reloadSavedService() {
++    void run(async () => {
++      const saved = await readService(business, marketId);
++      if (!mounted.current) return;
++      setClosedUntil(confirmedClosure(saved));
++      setNeedsReload(false);
++    });
++  }
++
++  function closeTemporarily() {
++    const duration = Number(pause);
++    if (!/^\d+$/.test(pause.trim()) || duration < 1 || duration > 720) {
++      setError('Enter 1 to 720 hours.');
++      return;
++    }
++    save(new Date(Date.now() + duration * 3600000).toISOString());
++  }
++
++  const blocked = busy || needsReload;
++  return <>
++    <Text style={s.rt}>Opening hours and fast delivery</Text>
++    <Field label="Time zone (IANA, e.g. Asia/Manila)" accessibilityLabel="Time zone" value={zone} onChangeText={setZone}
++      editable={!busy} maxLength={100} autoCapitalize="none" />
++    {days.map((label, index) => {
++      const day = String(index), row = hours[day];
++      return <View key={day} style={{ gap: 5 }}>
++        <Pressable disabled={busy} onPress={() => toggle(day)} accessibilityRole="checkbox" accessibilityState={{ checked: !!row }} style={s.row}>
++          <Text style={s.rt}>{label}</Text><Text style={{ color: t.blue }}>{row ? 'Open' : 'Closed'}</Text>
++        </Pressable>
++        {row ? <View style={{ flexDirection: 'row', gap: 8 }}>
++          <View style={s.g}><Field label="Opens (HH:MM)" accessibilityLabel={label + ' opens'} value={row.open}
++            onChangeText={(value: string) => change(day, 'open', value)} editable={!busy} maxLength={5} /></View>
++          <View style={s.g}><Field label="Closes (HH:MM)" accessibilityLabel={label + ' closes'} value={row.close}
++            onChangeText={(value: string) => change(day, 'close', value)} editable={!busy} maxLength={5} /></View>
++        </View> : null}
++      </View>;
++    })}
++    <Field label="Fast delivery target in minutes (optional)" accessibilityLabel="Fast delivery target in minutes" value={fast}
++      onChangeText={setFast} editable={!busy} keyboardType="number-pad" maxLength={3} />
++    <Text style={s.mut}>Fast delivery is shown only for enabled areas with at least three distinct paid buyers in the past 30 days and all recorded deliveries meeting your target. Opening hours use your selected time zone.</Text>
++    <Btn label="Save service settings" disabled={blocked} onPress={() => save(closedUntil)} />
++    {closedUntil ? <>
++      <Text style={s.mut}>Temporarily closed until {new Date(closedUntil).toLocaleString()} (device time)</Text>
++      <Btn kind="soft" label="Reopen shop" disabled={blocked} onPress={() => save(null)} />
++    </> : <>
++      <Field label="Temporarily close for hours (1–720)" accessibilityLabel="Temporary closure hours" value={pause}
++        onChangeText={setPause} editable={!busy} keyboardType="number-pad" maxLength={3} />
++      <Btn kind="soft" label="Temporarily close shop" disabled={blocked} onPress={closeTemporarily} />
++    </>}
++    {error ? <Text accessibilityRole="alert" style={{ color: t.bad }}>{error}</Text> : null}
++    {needsReload ? <Btn kind="soft" label="Reload saved shop availability" disabled={busy} onPress={reloadSavedService} /> : null}
++  </>;
+ }

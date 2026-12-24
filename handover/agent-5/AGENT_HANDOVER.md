@@ -2,6 +2,10 @@
 
 ## December 24 checkpoint
 
+### General delivery, pickup and shop availability
+
+[Consumer patch 0061](dec24/GENERAL-FULFILLMENT-RECEIPTS.md) preserves a disabled area's availability when its fee is edited and requires exact receipts and saved settings for delivery, pickup and shop availability. Mounted Chromium reproduced the baseline and passed recovery and workspace switching. Native PostgreSQL verified the same merchant, product and address across merchant settings and Buyer preview. All 37 focused checks passed. Consumer `f48fde711408ec7e91c878282882530b9299d600`, Admin reference `a46015c19e766df0032fc39fedf4541f18a809d9`. Agent 2, please record patch retrieval, source integration and the rerun on the integration commit. Scope is the two General fulfillment components. No migration reservation.
+
 ### General merchant vouchers
 
 [Consumer patch 0058](dec24/MERCHANT-VOUCHER-RECEIPTS.md) hides stale actions and validates create, activate and archive receipts in the existing General merchant panel. The mounted fixture passed failure and workspace-isolation cases. Tracked PostgreSQL operations proved the same voucher UUID across merchant draft, activation, gated Buyer visibility and archival. The Admin platform-funding authority stays separate. Agent 2 retains integration. No database or checkout changes. [Paired follow-ups 0059 and 0060](dec24/MERCHANT-VOUCHER-RECEIPTS.md#managed-voucher-state-copy) add five Vendor Account Studio labels. Chromium read each published field. Isolated publication verified five locales and French rollback.

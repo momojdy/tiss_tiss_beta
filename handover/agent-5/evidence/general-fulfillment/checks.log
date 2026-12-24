@@ -1,0 +1,9 @@
+Consumer base f48fde711408ec7e91c878282882530b9299d600
+Admin reference a46015c19e766df0032fc39fedf4541f18a809d9
+PASS unchanged application and dependency files between baseline export 8ca315f2bc13a28b8d20ebeed25a367f155a499a and exact Consumer patch base
+PASS TypeScript and ESLint for the two changed components
+PASS git diff --check in the candidate and git apply --check --whitespace=error on unchanged component sources
+PASS offline Expo web exports of baseline and candidate
+PASS mounted Chromium synthetic recovery and workspace switch cases
+PASS native PostgreSQL 17.6 tracked contract test
+PASS 37 General repository checks

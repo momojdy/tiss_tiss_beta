@@ -165,3 +165,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
 December 24 General voucher managed state copy (patches 0059 and 0060 after 0058)
 Consumer 7a307853bca279d423bd3e43ad863ad57d0f6a93
 Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
+
+December 24 General delivery, pickup and shop availability receipts (patch 0061)
+Consumer f48fde711408ec7e91c878282882530b9299d600
+Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
