@@ -1,6 +1,6 @@
 # Agent 1 backend handover
 
-[December 25 integration queue](dec25/README.md) supersedes the December 24 General publication sequence. Agent 2 receipt and version reservations pending.
+[December 25 General, market, Wallet and voice integration queue](dec25/README.md) supersedes the December 24 General publication sequence. Agent 2 receipt and version reservations pending.
 
 [Evening integration queue](dec24/evening/README.md) covers the 656th migration, combined rollback, Stayz, voice, internal resource checks and Agent 5 dependencies. Agent 2 receipt, reservations, source integration and Agent 4 acceptance remain pending.
 

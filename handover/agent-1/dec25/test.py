@@ -28,6 +28,8 @@ s=s.replace(line,'').replace('  await assert.rejects(post(),/GENERAL_REVIEW_REQU
   await db.query('update wantiss_import_private.general_drafts set market_id=$1',[id(55)]);
 """+(a/'cases.cjs.txt').read_text()+'  await assert.rejects(post(),/GENERAL_REVIEW_REQUIRED/);',1)
 s=s.replace("  const secondPublisher=", (a/'withdraw.cjs.txt').read_text()+"  const secondPublisher=")
+if __import__("sys").argv[1:]==["--market"]:
+    s=s[:s.index("  const digest=")]+(a/"market.cjs.txt").read_text()
 with tempfile.TemporaryDirectory() as tmp:
     script=Path(tmp)/'runner.cjs'
     script.write_text(s)

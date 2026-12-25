@@ -1,0 +1,26 @@
+[
+  {
+    "nspname": "public",
+    "proname": "wantiss_general_reopen_published",
+    "args": "p_business_id uuid, p_draft_id uuid, p_revision bigint",
+    "result": "bigint",
+    "body": "d48cf6349e0e67fd9564d0bc48f71ec0031215cd7258adb7eba36c6be1d4ad85",
+    "prosecdef": true,
+    "owner": "postgres",
+    "anon": false,
+    "signed_in": true,
+    "service": false
+  },
+  {
+    "nspname": "wantiss_import_private",
+    "proname": "merchant_manager_allowed",
+    "args": "p_user uuid, p_business uuid",
+    "result": "boolean",
+    "body": "05caaf6a0bfd488a5d9aa7d60c43f7cfb83ea9006756f28767f8418c0b4f4f45",
+    "prosecdef": false,
+    "owner": "postgres",
+    "anon": false,
+    "signed_in": false,
+    "service": false
+  }
+]

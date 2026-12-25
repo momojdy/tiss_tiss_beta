@@ -1,0 +1,3 @@
+begin read only;
+select nspname,proname,pg_get_function_identity_arguments(p.oid) args,pg_get_function_result(p.oid) result,encode(sha256(convert_to(prosrc,'UTF8')),'hex') body,prosecdef,pg_get_userbyid(proowner) owner,has_function_privilege('anon',p.oid,'execute') anon,has_function_privilege('authenticated',p.oid,'execute') signed_in,has_function_privilege('service_role',p.oid,'execute') service from pg_proc p join pg_namespace n on n.oid=pronamespace where nspname in ('public','private','wantiss_import_private') and proname in ('merchant_manager_allowed','wantiss_general_reopen_published') order by 1,2,3;
+commit;

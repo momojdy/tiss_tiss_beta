@@ -1,0 +1,71 @@
+  const ns='wantiss_import_private.',market=id(31);
+  const managerDDL=migration('20261217171719_wantiss_merchant_manager_drafts');
+  await db.query('drop function wantiss_import_private.merchant_manager_allowed(uuid,uuid)');
+  await db.query(managerDDL.slice(0,managerDDL.indexOf('create table wantiss_import_private.merchant_manager_authorizations')));
+  await db.query(managerDDL.slice(managerDDL.indexOf('create table wantiss_import_private.merchant_manager_sessions'),managerDDL.indexOf('create index merchant_manager_sessions_user')));
+  function fn(src,name){
+    const start=src.toLowerCase().indexOf('function '+name+'(');
+    assert.ok(start>=0);
+    const delimiter=src.slice(start).match(/\$\w*\$/)[0];
+    return 'create '+src.slice(start,src.indexOf(delimiter+';',start)+delimiter.length+1);
+  }
+  await db.query(fn(managerDDL,ns+'merchant_manager_allowed'));
+  await db.query(fn(migration('20261217172230_general_publication_without_business_verification'),'public.wantiss_general_reopen_published'));
+  await db.query(fn(current,'public.wantiss_merchant_manager_prepare_pilot_market'));
+  for(const r of JSON.parse(read(here+'/market.json'))){
+    assert.equal(await value("select encode(sha256(convert_to(prosrc,'UTF8')),'hex') from pg_proc where proname=$1",[r.proname]),r.body);
+  }
+  await db.query(read(fixtureRoot+'/manager-lock.unversioned.sql'));
+  await db.query(`
+    revoke all on function public.wantiss_merchant_manager_prepare_pilot_market from public;
+    grant execute on function public.wantiss_merchant_manager_prepare_pilot_market to service_role;
+    revoke all on function public.wantiss_general_reopen_published from public;
+    grant execute on function public.wantiss_general_reopen_published to authenticated;
+    insert into public.wantiss_shopping_markets values('${market}',true);
+    set search_path=wantiss_import_private,public;
+    alter table general_catalogue_skus add reserved integer default 0;
+    create table general_order_lines(order_id uuid,sku_id uuid);
+    create table general_orders(id uuid,state text,payment_state text,settle_after timestamptz);
+    insert into settings values(true,false);
+    insert into merchant_manager_sessions(user_id,client_id,resource,access_hash,refresh_hash,access_expires_at,expires_at)
+      values('${owner}','fixture','fixture','synthetic','fixture',now()+interval '1 hour',now()+interval '1 day');
+    insert into merchant_manager_grants(user_id,business_id,expires_at,reason)
+      values('${owner}','${biz}',now()+interval '1 day','fixture');
+    insert into general_catalogue_pilot_grants(business_id,user_id,market_id,capability,merchant_direct_publication,expires_at)
+      values('${biz}','${owner}','${market}','publish',true,'infinity');
+    update general_drafts set status='published';
+    insert into general_catalogue(id,draft_id,business_id,pilot_only) values('${product}','${product}','${biz}',true);
+    insert into general_catalogue_skus(id,product_id,inventory) values('${id(67)}','${product}',0);
+    reset search_path;`);
+  const worker=await open();await worker.query("set role service_role;set statement_timeout='6s'");
+  const prepare=(c=worker)=>c.query("select public.wantiss_merchant_manager_prepare_pilot_market('synthetic','fixture',$1,$2,1,$3) revision",[biz,product,market]);
+  const patch=read(here+'/market.unversioned.sql');
+  await db.query(patch);
+  await assert.rejects(prepare(manager),{code:'42501'});
+  for(const [table,change,reset] of [
+    [ns+'merchant_manager_sessions','revoked_at=now()','revoked_at=null'],
+    [ns+'merchant_manager_sessions','access_expires_at=clock_timestamp()',"access_expires_at=now()+interval '1 hour'"],
+    [ns+'merchant_manager_grants','revoked_at=now()','revoked_at=null'],
+    [ns+'general_catalogue_pilot_grants','revoked_at=now()','revoked_at=null'],
+    [ns+'general_catalogue_pilot_grants','public_catalogue=true','public_catalogue=false'],
+    ['public.wantiss_shopping_markets','is_listed=false','is_listed=true'],
+    ['public.business_members',"role='staff'","role='owner'"]
+  ]){
+    const where=table==='public.business_members'?" where user_id='"+owner+"'":'';
+    assert.equal(await race(ns+'general_catalogue_skus',worker,()=>prepare(),'update '+table+' set '+change+where),'42501');
+    assert.equal(await value('select status from '+ns+'general_catalogue'),'published');
+    await db.query('update '+table+' set '+reset+where);
+  }
+  console.log('PASS service-only, seven observed SKU waits including session expiry, revoked authority, catalogue scope and market withdrawal');
+  await db.query('update '+ns+'general_catalogue_skus set reserved=1');
+  await assert.rejects(prepare(),/GENERAL_ACTIVE_INVENTORY/);
+  await db.query('update '+ns+'general_catalogue_skus set reserved=0');
+  await worker.query('begin');
+  assert.equal((await prepare()).rows[0].revision,'2');
+  await worker.query('rollback');
+  await db.query(patch.replace('boolean := false','boolean := true'));
+  assert.equal(await race(ns+'general_catalogue_skus',worker,()=>prepare(),'update '+ns+'merchant_manager_sessions set revoked_at=now()'),null);
+  assert.equal(await value('select status from '+ns+'general_catalogue'),'withdrawn');
+  console.log('PASS inventory gate, authorized synthetic reopen, rollback reproduced stale session write');
+ });
+});
