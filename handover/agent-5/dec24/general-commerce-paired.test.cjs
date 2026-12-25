@@ -238,6 +238,10 @@ test('refreshed General publication, media and browse-only Group Buy use the sam
       try{ await db.query(sql(version)); }
       catch(error){ throw new Error(version+': '+error.message,{cause:error}); }
     }
+    if(process.env.WANTISS_GENERAL_DEC25_TAOBAO==='1'){
+      await db.query(sql('20261225003928'));
+      console.log('PASS tracked source-verified Taobao size and color checks');
+    }
     await db.query(fs.readFileSync(path.join(source,'supabase/tests/general_supplier_media_aliases.sql'),'utf8'));
     if(process.env.WANTISS_GENERAL_AGENT1_GUARDS==='1'){
       const agent1=path.join(__dirname,'../../agent-1');

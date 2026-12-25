@@ -1,0 +1,104 @@
+TAP version 13
+# Subtest: group browse is a scoped, authenticated read, independent of payment switches
+ok 1 - group browse is a scoped, authenticated read, independent of payment switches
+  ---
+  duration_ms: 2.492176
+  type: 'test'
+  ...
+# Subtest: buyer surface uses only scoped read and permanently disables starting/joining while checkout is off
+ok 2 - buyer surface uses only scoped read and permanently disables starting/joining while checkout is off
+  ---
+  duration_ms: 0.509479
+  type: 'test'
+  ...
+# Subtest: merchant may publish/end actual saved campaigns and checks the server receipt
+ok 3 - merchant may publish/end actual saved campaigns and checks the server receipt
+  ---
+  duration_ms: 0.388822
+  type: 'test'
+  ...
+# Subtest: group countdown uses a real cutoff and never shows negative time
+ok 4 - group countdown uses a real cutoff and never shows negative time
+  ---
+  duration_ms: 36.291971
+  type: 'test'
+  ...
+# Subtest: new group interface labels are directly localized in all five locales
+ok 5 - new group interface labels are directly localized in all five locales
+  ---
+  duration_ms: 9.665427
+  type: 'test'
+  ...
+# Subtest: only approved reversible source changes touch pre-existing shopper and merchant surfaces
+not ok 6 - only approved reversible source changes touch pre-existing shopper and merchant surfaces
+  ---
+  duration_ms: 2.333653
+  type: 'test'
+  location: '<Consumer candidate>/tests/general-group-browse.test.cjs:48:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + '788ecb7d3aed2cb3bc4550df9f2badb6fae0301c'
+    - 'b335acf79765d523e975842ef8b4338533712e17'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'b335acf79765d523e975842ef8b4338533712e17'
+  actual: '788ecb7d3aed2cb3bc4550df9f2badb6fae0301c'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<Consumer candidate>/tests/general-group-browse.test.cjs:52:42)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: shoe guidance never fabricates unprovided sizes or confuses internal length with foot length
+ok 7 - shoe guidance never fabricates unprovided sizes or confuses internal length with foot length
+  ---
+  duration_ms: 1.72678
+  type: 'test'
+  ...
+# Subtest: garment guides use seller ranges, reject ambiguous measurements, and hide unsupported sizes
+ok 8 - garment guides use seller ranges, reject ambiguous measurements, and hide unsupported sizes
+  ---
+  duration_ms: 0.685999
+  type: 'test'
+  ...
+# Subtest: all General photo count paths allow 48, still guarded by limits and unique ordering
+ok 9 - all General photo count paths allow 48, still guarded by limits and unique ordering
+  ---
+  duration_ms: 0.458425
+  type: 'test'
+  ...
+# Subtest: authorized image signing is batched and hero is bounded to adjacent photos
+ok 10 - authorized image signing is batched and hero is bounded to adjacent photos
+  ---
+  duration_ms: 1.478434
+  type: 'test'
+  ...
+# Subtest: localized descriptions never control supplier size data; preserve decimal ranges and canonical SKU labels
+ok 11 - localized descriptions never control supplier size data; preserve decimal ranges and canonical SKU labels
+  ---
+  duration_ms: 0.440368
+  type: 'test'
+  ...
+# Subtest: native garment measurements preserve decimals, reject unknown columns and do not generalize mixed garments
+ok 12 - native garment measurements preserve decimals, reject unknown columns and do not generalize mixed garments
+  ---
+  duration_ms: 1.902659
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 504.656788

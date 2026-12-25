@@ -4,3 +4,7 @@ tsc --noEmit --pretty false: exit 0
 General Group Buy, draft recovery and phase 4–8 focused tests: 30 passed
 Admin candidate 46a2e790cc6226cb95f8fe4f7de7aa6f6fed91c9 + 0069
 npm run typecheck: exit 0
+Consumer candidate 8dd38f5a9da89a6a8471c17616aa2723de20348c + 15 prepared patches + 0068
+npm run lint: exit 0 (configured Consumer lint targets)
+tsc --noEmit --pretty false: exit 0
+Focused General and size checks: 11 passed, 1 existing Buyer manifest mismatch on clean main and the candidate
