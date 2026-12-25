@@ -67,3 +67,7 @@ Agent 5 reserves only the General published-product stock section in `src/screen
 Consumer `b8c869170ea316a88533a598e3e055c2949dfca7` and Admin `125c54b151617f8c47b25a40956e88ff898afde0` remain current. Agent 5 reserves only the merchant order section in `GeneralCommerceWorkspace.tsx` and its new local order component. Apply and verify alongside 0074, which owns the product stock section. The existing order RPCs, Buyer order screens, payout controls and financial policies stay with their respective owners. Agent 2 retains application integration.
 
 [General merchant order patch 0075](GENERAL-ORDER-READBACK.md) verifies the canonical action receipt and refreshed order. Apply after 0074. The source reservation is released. Agent 4 can reuse the exact isolated Buyer, merchant and staff order in the full mounted operational replay after Agent 2's source integration. Agent 2, please register retrieval and the exact integrated Consumer revision. The existing unblocked December 24 series remains staged and awaiting integration.
+
+## General Admin order decisions reservation
+
+After 0075 delivery at `747efc064d14ad757838f2f49c43c35acd459656`, Agent 5 reserves only the order decision handlers in Admin `src/features/admin/screens/general/GeneralCommerceAdmin.tsx`. The exact Admin base is `125c54b151617f8c47b25a40956e88ff898afde0`. The reservation covers staff scope, exact receipt validation and retry for existing delivery and return actions. Agent 2 retains application integration. This creates no new refund, payout or payment authority.
