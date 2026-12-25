@@ -2239,3 +2239,6 @@ Production migration `20261225004834_wantiss_general_fit_district_option_display
 
 ### SDK patch alignment (December 25)
 Expo Doctor identified four required SDK 58 patch updates: Expo 58.1.5, linking 58.0.18, task manager 58.0.17 and updates 58.0.25. The lockfile was regenerated from the existing npm lock and `npm ci --ignore-scripts --dry-run` succeeded. No homepage source or protection assertions were changed.
+
+### Locked-homepage regression test diagnostic (December 25)
+The exact historical-source/tamper-rejection tests now recognize the existing Group Buy authorization rejection message. Only the asserted diagnostic alternatives changed; all source-hash comparisons, reverse-edit validation, deliberate tamper failures and protected homepage source remain unchanged. CI validation is required on main.
