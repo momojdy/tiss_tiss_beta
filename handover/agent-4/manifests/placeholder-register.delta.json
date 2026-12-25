@@ -53,6 +53,20 @@
       "source": "dec21/manifests/goodies-builder-fixtures.json",
       "readback": "Twelve stable merchant and product fixture keys across enabled, disabled, size unavailable and ingredient unavailable variants.",
       "cleanup": "The harness discards in-memory state after each run. Preserve the accepted operational fulfilment fixtures and all release placeholders."
+    },
+    {
+      "fixture": "Mounted Goodies pickup checkout fixture entry and seeded orders",
+      "class": "non-shipping test entry, synthetic operational records and local CMS projection",
+      "source": "dec25/goodies-checkout-entry.tsx.txt",
+      "owner": "Agent 4",
+      "workPackages": ["WP-06", "WP-07", "WP-19"],
+      "screenIds": ["WTX-GOODIES-C-0595af3cd00c", "WTX-GOODIES-C-0ca2b46febeb", "WTX-GOODIES-C-01a7391a9020"],
+      "environment": "Disposable PostgreSQL, real local GoTrue and PostgREST, deny-by-default Chromium transport",
+      "recordCatalogue": "tests/qa/fixtures/goodies-fulfillment.json",
+      "readback": "Reuse the three pickup catalogue IDs for independent and single-host group checkout. Verify the exact isolated SKU and order UUIDs in Buyer, Business Space, Admin RPC and PostgreSQL.",
+      "evidence": ["dec25/evidence/checkout/paired-readback.json", "dec25/evidence/group-checkout/paired-readback.json"],
+      "cleanup": "The runner removes its database and local services. Discard the fixture export and browser context after the run.",
+      "releaseExclusion": "The fixture entry is copied only into a new disposable Expo checkout. It is outside the normal app entry and uses synthetic credentials and loopback services."
     }
   ]
 }

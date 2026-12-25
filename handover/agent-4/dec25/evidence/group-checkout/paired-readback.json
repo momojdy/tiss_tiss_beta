@@ -1,0 +1,96 @@
+{
+  "scope": "Three canonical Goodies SKUs in mounted group carts with isolated API role readback.",
+  "classification": "PASS",
+  "transport": "Pinned stand-alone GoTrue and PostgREST through a loopback-only proxy.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Distinct role accounts sign in through real local Auth and retrieve their own account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/bakery-counter reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/produce-stall reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/coffee-roaster reconciles across four roles",
+      "classification": "PASS"
+    }
+  ],
+  "mountedBuyerCheckout": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "productId": "1caf01a2-3d8e-433a-b3c2-ec50e21424ef",
+      "orderId": "c164a959-9818-4a2b-8060-6b37990354ab",
+      "orderCode": "GD395852",
+      "groupId": "a7ed6183-f209-4825-844f-dccab035cfd4",
+      "status": "placed",
+      "scheduledFor": null,
+      "persisted": 1,
+      "walletDebit": 3,
+      "attempts": 1,
+      "receiptRetryUsesSameOperation": false
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "productId": "c8e33cd1-fce2-46c9-b7c4-322f38220393",
+      "orderId": "b9af1a3b-490d-497c-b73c-bb06d0ad913f",
+      "orderCode": "GD127882",
+      "groupId": "79460999-b77e-4bec-8cd7-1f07ed9a8987",
+      "status": "placed",
+      "scheduledFor": null,
+      "persisted": 1,
+      "walletDebit": 3,
+      "attempts": 1,
+      "receiptRetryUsesSameOperation": false
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "productId": "3df525c7-3802-44b5-92d6-e3762e2d6fc9",
+      "orderId": "af1018cf-adc2-4b9f-8023-b0387cac9ff5",
+      "orderCode": "GD643515",
+      "groupId": "4dd6504f-a350-4540-a465-2ff01b9a9150",
+      "status": "placed",
+      "scheduledFor": null,
+      "persisted": 1,
+      "walletDebit": 3,
+      "attempts": 1,
+      "receiptRetryUsesSameOperation": false
+    }
+  ],
+  "fulfillmentFixtures": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "variant": "pickup",
+      "productId": "1caf01a2-3d8e-433a-b3c2-ec50e21424ef",
+      "orderId": "c164a959-9818-4a2b-8060-6b37990354ab",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "variant": "pickup",
+      "productId": "c8e33cd1-fce2-46c9-b7c4-322f38220393",
+      "orderId": "b9af1a3b-490d-497c-b73c-bb06d0ad913f",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "variant": "pickup",
+      "productId": "3df525c7-3802-44b5-92d6-e3762e2d6fc9",
+      "orderId": "af1018cf-adc2-4b9f-8023-b0387cac9ff5",
+      "status": "completed",
+      "total": 3
+    }
+  ],
+  "fulfillmentCleanup": "Disposable database removed and local Auth and PostgREST exited.",
+  "localRecovery": {
+    "classification": "SKIPPED",
+    "scope": "Scoped run with stand-alone local services."
+  }
+}

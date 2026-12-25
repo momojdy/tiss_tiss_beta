@@ -1,6 +1,6 @@
 # December 25 QA checkpoint
 
-Only `handover/agent-4/` is reserved. Agent 2 retains package and lockfile integration, shared tests, application code and migration versions. Agent 3 owns the protected Buyer presentation and Agent 5 owns the Admin and Stayz presentation. Record receipt and the integration commit separately from the candidate results below.
+Only `handover/agent-4/` is reserved. Agent 2 retains package and lockfile integration, shared tests, application code and migration versions. Agent 3 owns the protected Buyer presentation and Agent 5 owns the Admin and Stayz presentation. Record receipt and the integration commit separately from the candidate results below. Local browser verification used Linux x86_64, Node 24.22.3, Chromium 156 and a 412 × 880 touch viewport for checkout. Native database tests used PostgreSQL 17.6.
 
 | Scope | Exact source revision |
 | --- | --- |
@@ -8,6 +8,8 @@ Only `handover/agent-4/` is reserved. Agent 2 retains package and lockfile integ
 | Consumer follow-up Home and General replay | `a3ffc9897352bf7c8f92ed0518ef02166cbbd09b` |
 | Admin size review | `c433275e6a01110422e875b00dd6d649ded5e53c` |
 | Refreshed Consumer main before reporting | `f0afcad8ac60f8d1f463156e315cc8bcd0f37bbb` |
+
+The later Admin head `125c54b151617f8c47b25a40956e88ff898afde0` passed hosted Admin validation. The permission-scoped Konsoliss and General Account Studio changes there are outside the earlier isolated size-review receipt. [Admin workflow](https://github.com/momojdy/tiss-admin/actions/runs/51697631784)
 
 ## CI recovery for Agent 2
 
@@ -19,7 +21,7 @@ The recorded Expo workflow failed at Doctor. Edge Functions, settlement concurre
 
 Consumer main picked up the same four Expo versions in `ee87d7ea1c949353730ccf0428cfd92a68ddf8b7` during the audit. All 943 lock entries match the isolated package candidate by package path, version, resolved URL and integrity. The lockfile serialization differs. Use the tracked main lockfile and retain this patch as the candidate reproduction. The Home patch still needs integration. [Lock comparison](evidence/landed-lock-comparison.log)
 
-The full web export exited 0 on the isolated Expo candidate. Chromium passed all ten mounted Consumer Auth cases with isolated responses. [Export receipt](evidence/web-export.log) · [Browser receipt](evidence/auth-browser.log)
+The full web export and the two-platform Android and iOS Hermes export exited 0 on the isolated Expo candidate. Chromium passed all ten mounted Consumer Auth cases with isolated responses. The native receipt contains the JS bundle checksums and asset counts. [Web export](evidence/web-export.log) · [Native export](evidence/native-exports.log) · [Browser receipt](evidence/auth-browser.log)
 
 The clean install of the tracked lock on Consumer `f0afcad8ac60f8d1f463156e315cc8bcd0f37bbb` passed Doctor 20/20, TypeScript, the runtime guard and 14 mobile and voice checks. GitHub Actions at `ee87d7ea` passed Expo validation, settlement concurrency, Edge Functions and the isolated API job with 82 recorded passes including restore. The hosted Home suite still returned 303/304 with the same Group Buy diagnostic and OTA stopped at the prerequisite gate. [Tracked-lock Doctor](evidence/integrated-doctor.log) · [Expo workflow](https://github.com/momojdy/tiss_tiss_beta/actions/runs/51697398383) · [Home workflow](https://github.com/momojdy/tiss_tiss_beta/actions/runs/51697398393) · [OTA workflow](https://github.com/momojdy/tiss_tiss_beta/actions/runs/51697398391)
 
@@ -59,7 +61,9 @@ node --test handover/agent-4/dec25/general-option-display.test.cjs
 
 Chromium mounted the actual Store, product, cart and checkout for the three existing pickup records on Consumer `41a754df` with the isolated Expo lock candidate. Two ASAP orders and one scheduled order used the same synthetic catalogue, live local Auth, PostgREST and PostgreSQL. Each verified the exact selected SKU, USD 3 total and one Wallet debit. The produce-stall request persisted before its browser response was dropped. Retrying through the UI reused the same idempotency key and produced one order and one debit. The coffee-roaster stayed `scheduled` with the exact submitted timestamp. Buyer and Business Space REST, the Admin Orders RPC and PostgreSQL agreed on the identical three order UUIDs. The standard isolation cases also checked unrelated Buyer, unrelated vendor and restricted staff denial. The UI scope here is Buyer checkout. CMS content came from the same database through a test projection. [Execution log](evidence/buyer-checkout-app-metro.log) · [Same order and SKU receipts](evidence/checkout/paired-readback.json) · [Scheduled confirmation](evidence/checkout/coffee-roaster.png)
 
-Use the [pinned local service setup](../dec24-evening/GOODIES-REPLAY.md) and the two paths below from the delivery checkout. The fixture export loads the app's Metro resolution rules. A default Metro config caused a native-only module to fail before the fixture sign-in screen. Keep the stand-alone service and export directories disposable. Group and Shared Bill, Help-pay, card recovery, own-driver and moderation/control acceptance remain separate from this run.
+The same three catalogue records also passed hosted-group cart creation, item sync, combined-cart review and mounted Wallet checkout in a separate disposable run. The compact database fixture needed the existing `pgcrypto` extension and the tracked product foreign key for the PostgREST relationship. The runner waits for the asynchronous estimate before paying. The host's exact SKU and one USD 3 debit matched the isolated readbacks. Three group UUIDs and order UUIDs were retained. This scope exercises a single contributing host in each group. Guest contributions, Shared Bill, Help-pay, card recovery, own-driver and moderation/control acceptance remain open. [Group replay](evidence/mounted-group-three.log) · [Group readbacks](evidence/group-checkout/paired-readback.json) · [Isolated setup failure](evidence/group-fixture-baseline.log)
+
+Use the [pinned local service setup](../dec24-evening/GOODIES-REPLAY.md) and the paths below from the delivery checkout. The fixture export loads the app's Metro resolution rules. A default Metro config caused a native-only module to fail before the fixture sign-in screen. Keep the stand-alone service and export directories disposable.
 
 ```sh
 export WANTISS_EVENING_CONSUMER="$CONSUMER_CHECKOUT"
@@ -70,6 +74,9 @@ bash handover/agent-4/dec25/build-goodies-checkout.sh "$CONSUMER_CHECKOUT" \
   "$LOCAL_OUTPUT/checkout-fixture" "$WANTISS_CHECKOUT_EXPORT"
 node handover/agent-4/dec24-evening/replay-goodies.cjs \
   --native-bin "$WANTISS_NATIVE_PG_BIN" --report "$LOCAL_OUTPUT/pickup-checkout.json"
+WANTISS_MOUNTED_GROUP_CHECKOUT=1 WANTISS_CHECKOUT_OUTPUT="$LOCAL_OUTPUT/group-browser" \
+  node handover/agent-4/dec24-evening/replay-goodies.cjs \
+  --native-bin "$WANTISS_NATIVE_PG_BIN" --report "$LOCAL_OUTPUT/group-checkout.json"
 ```
 
 ## Installed Android and iOS

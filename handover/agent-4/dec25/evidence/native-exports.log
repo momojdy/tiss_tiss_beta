@@ -1,0 +1,7 @@
+Android Bundled 1308788ms index.ts (3844 modules)
+iOS Bundled 1436135ms index.ts (3836 modules)
+Exit code: 0
+124004ed1a494f2672118acb84dafd9aaf11786f4113dc38c2fff76676effde9  _expo/static/js/android/index-70d3f79b3cb2f2836b6a5ed98d65e0a4.hbc
+69b3aaca69b9cc85667a87b4026c71d231f37126c0c2ba7e60e8adafcf43d648  _expo/static/js/ios/index-a29dc313844bb5d277ebfb3e2f06ff9e.hbc
+android: 341 assets
+ios: 340 assets

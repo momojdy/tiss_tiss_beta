@@ -1,12 +1,21 @@
 {
   "targets": {
-    "consumer": "c52230656fa9c0283334eef173457567d46f519e",
+    "consumer": "b8c869170ea316a88533a598e3e055c2949dfca7",
     "admin": "125c54b151617f8c47b25a40956e88ff898afde0"
   },
   "fixtures": [
     {
       "id": "goodies-pickup",
       "variant": "Pickup",
+      "recordIds": [
+        "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+        "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+        "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+      ]
+    },
+    {
+      "id": "goodies-single-host-group",
+      "variant": "Single contributing group host",
       "recordIds": [
         "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
         "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
@@ -24,6 +33,11 @@
       "id": "goodies-pickup-checkout-confirmed",
       "screenId": "WTX-GOODIES-C-01a7391a9020",
       "label": "Placed, safely retried, or scheduled with exact SKU"
+    },
+    {
+      "id": "goodies-group-order-host-placed",
+      "screenId": "WTX-GOODIES-C-cbc2a762d9c8-2",
+      "label": "Single-host group checkout placed"
     }
   ],
   "cases": [
@@ -357,6 +371,149 @@
       },
       "evidence": "evidence/android-build-failure.log",
       "evidenceSha256": "4069cdb04e0bedaea65a56701f7b6da775936b4aca06812c620016064e71a646"
+    },
+    {
+      "scenario": "Group invite, combined cart review and Wallet checkout with three existing pickup SKUs",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-cbc2a762d9c8-2"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-4a7fb5f50bde",
+        "WTX-GOODIES-C-ed14cd1ea659",
+        "WTX-GOODIES-C-5f573f3993f8"
+      ],
+      "stateIds": [
+        "goodies-group-order-host-placed"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-group-order-host-placed"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/group-checkout/paired-readback.json",
+      "evidenceSha256": "8b70796c52e29f1dab26df770dcd7ee5cf36bf92e6db869a584f8f01a5495385",
+      "candidateInputs": [
+        {
+          "evidence": "patches/expo-sdk58-patch-versions.patch",
+          "evidenceSha256": "76ed039e59f1cf016643801641a0e8de8ccd259b79ec9fb41720e2f80a6c30cc"
+        }
+      ]
+    },
+    {
+      "scenario": "Exact single-host group order and SKU through the four isolated role readbacks",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-cbc2a762d9c8-2"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/group-checkout/paired-readback.json",
+      "evidenceSha256": "8b70796c52e29f1dab26df770dcd7ee5cf36bf92e6db869a584f8f01a5495385"
+    },
+    {
+      "scenario": "Expo Android and iOS Hermes bundle export",
+      "layer": "build",
+      "status": "passed",
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/native-exports.log",
+      "evidenceSha256": "03eb3625307ab649f2200fc3ce621a5b6f2166843041e62557a0d4c663f82b3f",
+      "candidateInputs": [
+        {
+          "evidence": "patches/expo-sdk58-patch-versions.patch",
+          "evidenceSha256": "76ed039e59f1cf016643801641a0e8de8ccd259b79ec9fb41720e2f80a6c30cc"
+        }
+      ]
     }
   ]
 }

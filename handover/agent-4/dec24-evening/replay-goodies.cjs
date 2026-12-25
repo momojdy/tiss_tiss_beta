@@ -65,8 +65,10 @@ const loadRunnerModule = file => {
     return text.slice(from, to);
   };
   const fixture = { exports: {} };
-  const scope = buyerCheckout
-    ? 'Three canonical Goodies pickup fixtures with mounted checkout and isolated API role readback.'
+  const groupCheckout = process.env.WANTISS_MOUNTED_GROUP_CHECKOUT === '1';
+  const scope = groupCheckout
+    ? 'Three canonical Goodies SKUs in mounted group carts with isolated API role readback.'
+    : buyerCheckout ? 'Three canonical Goodies pickup fixtures with mounted checkout and isolated API role readback.'
     : 'Nine canonical Goodies fixtures through real local services and focused mounted readback.';
   const focused = around('const assert=', " await scenario('Authenticated clients cannot forge Stripe") + `
     report.scope = ${JSON.stringify(scope)};

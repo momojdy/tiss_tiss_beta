@@ -1,0 +1,18 @@
+Initial disposable Group fixture restored the same stock tracked RPCs with the compact QA schema.
+{
+  "fixture": "pickup/bakery-counter",
+  "groupCalls": [
+    {
+      "rpc": "goodies_group_order_my_invites",
+      "status": 200
+    },
+    {
+      "rpc": "goodies_group_order_create",
+      "status": 404,
+      "code": "42883",
+      "message": "function extensions.gen_random_bytes(integer) does not exist"
+    }
+  ],
+  "requests": 0
+}
+Exit code: 1

@@ -6,6 +6,10 @@ const serve = require('../../../scripts/serve-census-export.cjs');
 
 const host = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const place = '/rest/v1/rpc/place_goodies_order_with_payment_once';
+const groupCheckout = '/rest/v1/rpc/goodies_group_order_checkout';
+const groupCreate = '/rest/v1/rpc/goodies_group_order_create';
+const groupUpsert = '/rest/v1/rpc/goodies_group_order_upsert_item';
+const groupReads = /^goodies_group_order_(checkout_preview|checkout_estimate|list_members|get_status|my_invites)$/;
 const uuid = /^[0-9a-f-]{36}$/;
 const prepared = new WeakSet();
 
@@ -16,6 +20,7 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
   assert.match(store, /^local-api-[0-9a-f-]{36}$/);
   const local = customer.sdk.supabaseUrl;
   assert.match(local, /^http:\/\/127\.0\.0\.1:\d+$/);
+  const useGroup = process.env.WANTISS_MOUNTED_GROUP_CHECKOUT === '1';
 
   if (!prepared.has(pg)) {
     pg(`
@@ -25,14 +30,21 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
       update public.profiles set phone_number='50937000000' where id='${customer.id}';
       update public.goodies_store_schedules set accept_scheduled_orders=true where store_id='${store}';
     `);
+    if (useGroup) pg(`
+      create extension if not exists pgcrypto with schema extensions;
+      alter table public.goodies_group_order_items add constraint goodies_group_order_items_product_id_fkey
+        foreign key(product_id) references public.goodies_products(id) on delete restrict;
+    `);
     pg("notify pgrst,'reload schema'");
     prepared.add(pg);
   }
 
   const cms = JSON.parse(pg("select payload from wantiss_cms_content where content_key='goodies.content' and locale='en' and status='published'"));
-  const isScheduled = fixture.key === 'pickup/coffee-roaster';
-  const loseReceipt = fixture.key === 'pickup/produce-stall';
+  const isScheduled = !useGroup && fixture.key === 'pickup/coffee-roaster';
+  const loseReceipt = !useGroup && fixture.key === 'pickup/produce-stall';
   const attempts = [], rejected = [], pageErrors = [];
+  const groupCalls = [];
+  let groupId;
   const dbOrders = () => JSON.parse(pg("select coalesce(json_agg(row_to_json(o)),'[]') from (select id,order_code,status,scheduled_for,items,payment_status,total from goodies_orders where customer_id='" + customer.id + "' and items @> '[{\"id\":\"" + productId + "\"}]') o"));
   const balance = () => Number(pg("select balance from wallets where user_id='" + customer.id + "'"));
   const startingBalance = balance();
@@ -68,7 +80,9 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
       const read = url.pathname.startsWith('/rest/v1/') && ['GET','HEAD'].includes(method);
       const readRpc = method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/')
         && /^(get_|list_|read_|goodies_store_review|goodies_my_group_order)/.test(rpc);
-      if (!auth && !read && !readRpc && url.pathname !== place) {
+      const allowedGroup = useGroup && method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/')
+        && (groupReads.test(rpc) || [groupCheckout, groupCreate, groupUpsert].includes(url.pathname));
+      if (!auth && !read && !readRpc && !allowedGroup && (useGroup || url.pathname !== place)) {
         rejected.push([method, url.pathname]);
         return route.abort();
       }
@@ -86,6 +100,21 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
         else assert.equal(order.p_scheduled_for, null);
         attempts.push({ key: order.p_idempotency_key, scheduledFor: order.p_scheduled_for });
       }
+      if (url.pathname === groupCreate) assert.equal(request.postDataJSON().p_store_id, store);
+      if (url.pathname === groupUpsert) {
+        const item = request.postDataJSON();
+        assert.equal(item.p_group_id, groupId);
+        assert.equal(item.p_product_id, productId);
+        assert.equal(item.p_quantity, 1);
+      }
+      if (url.pathname === groupCheckout) {
+        const order = request.postDataJSON();
+        assert.equal(order.p_group_id, groupId);
+        assert.equal(order.p_order_type, 'pickup');
+        assert.equal(order.p_scheduled_for, null);
+        assert.equal(Number(order.p_address._goodies_expected_total), 3);
+        attempts.push({ key: order.p_idempotency_key });
+      }
       const incoming = request.headers(), key = customer.sdk.supabaseKey;
       const headers = { apikey: key, authorization: incoming.authorization && incoming.authorization !== 'Bearer ' + incoming.apikey
         ? incoming.authorization : 'Bearer ' + key };
@@ -94,6 +123,15 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
         method, headers, body: request.postDataBuffer() || undefined, redirect: 'error', signal: AbortSignal.timeout(8000),
       });
       const body = Buffer.from(await response.arrayBuffer());
+      if (allowedGroup || (useGroup && url.pathname === '/rest/v1/goodies_group_order_items')) {
+        const failure = response.ok ? null : JSON.parse(body);
+        groupCalls.push({ rpc, status: response.status, code: failure?.code, message: failure?.message });
+      }
+      if (url.pathname === groupCreate && response.ok) {
+        const result = JSON.parse(body);
+        groupId = (Array.isArray(result) ? result[0] : result)?.group_id;
+        assert.match(groupId, uuid);
+      }
       if (url.pathname === place) {
         if (!response.ok) console.error('Checkout RPC reply', response.status, JSON.parse(body).code);
         if (response.ok && loseReceipt && attempts.length === 1) return route.abort();
@@ -112,27 +150,40 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
       await label(fixture.product).click();
       await page.getByText(/^Add to cart ·/).first().click();
       await page.getByText(/^View cart ·/).first().click();
-      await label('Choose time').click();
-      await label('Pick-up').click();
-      if (isScheduled) await label('Tomorrow').click();
-      await label('Apply').click();
-      await label('Change time').waitFor();
-      if (!isScheduled) await label('Switch to ASAP').click();
-      await page.getByText(/^Checkout · \$3\.00$/).first().click();
-      await label('Continue').click();
-      await label('When do you want it?').waitFor();
-      await label('Continue').click();
-      await label('Wantiss Wallet').waitFor();
-      await page.getByText(/^Balance \$/).first().waitFor();
-      await label('Continue').click();
-      const submit = page.getByText(/^Place order · \$3\.00$/).first();
-      await submit.click();
-      if (loseReceipt) {
-        await submit.waitFor();
-        assert.equal(dbOrders().length, 1, 'The first request persisted before its receipt was lost');
+      if (useGroup) {
+        await page.getByRole('button', { name: 'Start a group order' }).first().click();
+        await label('Create group invite').click();
+        await label('Shared items').waitFor();
+        await page.getByText('1× ' + fixture.product, { exact: true }).waitFor();
+        await label('Review combined cart').click();
+        await label('Combined cart').waitFor();
+        await label('Estimated total').waitFor();
+        await label('Review combined cart').waitFor();
+        await label('Place group order · Wallet').click();
+        await page.getByText(/^Group order placed\. Order /).first().waitFor();
+      } else {
+        await label('Choose time').click();
+        await label('Pick-up').click();
+        if (isScheduled) await label('Tomorrow').click();
+        await label('Apply').click();
+        await label('Change time').waitFor();
+        if (!isScheduled) await label('Switch to ASAP').click();
+        await page.getByText(/^Checkout · \$3\.00$/).first().click();
+        await label('Continue').click();
+        await label('When do you want it?').waitFor();
+        await label('Continue').click();
+        await label('Wantiss Wallet').waitFor();
+        await page.getByText(/^Balance \$/).first().waitFor();
+        await label('Continue').click();
+        const submit = page.getByText(/^Place order · \$3\.00$/).first();
         await submit.click();
+        if (loseReceipt) {
+          await submit.waitFor();
+          assert.equal(dbOrders().length, 1, 'The first request persisted before its receipt was lost');
+          await submit.click();
+        }
+        await label('Order placed').waitFor();
       }
-      await label('Order placed').waitFor();
       const rows = dbOrders();
       assert.equal(rows.length, 1);
       const [row] = rows;
@@ -146,6 +197,7 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
       assert.deepEqual(pageErrors, []);
       await page.screenshot({ path: path.join(output, fixture.key.split('/').at(-1) + '.png'), animations: 'disabled' });
       const receipt = { fixtureId: fixture.id, productId, orderId: row.id, orderCode: row.order_code,
+        ...(useGroup ? { groupId } : {}),
         status: row.status, scheduledFor: row.scheduled_for, persisted: 1, walletDebit: 3,
         attempts: attempts.length, receiptRetryUsesSameOperation: loseReceipt };
       report.mountedBuyerCheckout ??= [];
@@ -153,7 +205,7 @@ module.exports = async function checkout({ customer, productId, fixture, pg, sto
       fs.writeFileSync(path.join(output, 'buyer-checkout.json'), JSON.stringify(report.mountedBuyerCheckout, null, 2) + '\n');
       return [row];
     } catch (error) {
-      console.error(JSON.stringify({ fixture: fixture.key, requests: attempts.length, deniedRoutes: rejected,
+      console.error(JSON.stringify({ fixture: fixture.key, requests: attempts.length, groupCalls, deniedRoutes: rejected,
         pageErrors, visibleControls: await page.locator('body').innerText().then(text => text.slice(-850)) }));
       throw error;
     }

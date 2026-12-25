@@ -1,6 +1,6 @@
 {
   "targets": {
-    "consumer": "c52230656fa9c0283334eef173457567d46f519e",
+    "consumer": "b8c869170ea316a88533a598e3e055c2949dfca7",
     "admin": "125c54b151617f8c47b25a40956e88ff898afde0"
   },
   "selectedId": null,
@@ -8,8 +8,55 @@
     {
       "layer": "browser",
       "outcomes": {
-        "passed": 1,
+        "passed": 2,
         "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 2,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 2
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "goodies-pickup",
+          "variant": "Pickup",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "variant": "Single contributing group host",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "build",
+      "outcomes": {
+        "passed": 1,
+        "failed": 1,
         "blocked": 0,
         "skipped": 0
       },
@@ -41,23 +88,31 @@
           "readBack": 0,
           "recordIds": [],
           "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "variant": "Single contributing group host",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
         }
       ]
     },
     {
-      "layer": "build",
+      "layer": "database",
       "outcomes": {
-        "passed": 0,
+        "passed": 5,
         "failed": 1,
         "blocked": 0,
         "skipped": 0
       },
       "evidence": {
         "currentVerifiedPasses": 0,
-        "differentRevisionPasses": 0,
+        "differentRevisionPasses": 5,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
-        "candidateVerifiedPasses": 0
+        "candidateVerifiedPasses": 3
       },
       "screensWithCurrentEvidence": [],
       "statesWithCurrentEvidence": [],
@@ -80,43 +135,10 @@
           "readBack": 0,
           "recordIds": [],
           "threeRecordsVerified": false
-        }
-      ]
-    },
-    {
-      "layer": "database",
-      "outcomes": {
-        "passed": 5,
-        "failed": 1,
-        "blocked": 0,
-        "skipped": 0
-      },
-      "evidence": {
-        "currentVerifiedPasses": 1,
-        "differentRevisionPasses": 4,
-        "unverifiedPasses": 0,
-        "unpairedPasses": 0,
-        "candidateVerifiedPasses": 3
-      },
-      "screensWithCurrentEvidence": [
-        "WTX-GENERAL-C-d3fbc0246cd8"
-      ],
-      "statesWithCurrentEvidence": [],
-      "interactionTemplatesWithCurrentEvidence": [],
-      "controlTemplatesWithCurrentEvidence": [],
-      "exercisedInstances": [],
-      "testedPillars": {
-        "buyer": 0,
-        "business-space": 0,
-        "admin": 0,
-        "supabase": 1,
-        "courier": 0,
-        "cms": 0
-      },
-      "fixtures": [
+        },
         {
-          "fixtureId": "goodies-pickup",
-          "variant": "Pickup",
+          "fixtureId": "goodies-single-host-group",
+          "variant": "Single contributing group host",
           "catalogued": 3,
           "readBack": 0,
           "recordIds": [],
@@ -160,6 +182,14 @@
           "readBack": 0,
           "recordIds": [],
           "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "variant": "Single contributing group host",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
         }
       ]
     },
@@ -195,6 +225,14 @@
         {
           "fixtureId": "goodies-pickup",
           "variant": "Pickup",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "variant": "Single contributing group host",
           "catalogued": 3,
           "readBack": 0,
           "recordIds": [],
@@ -238,20 +276,28 @@
           "readBack": 0,
           "recordIds": [],
           "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "variant": "Single contributing group host",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
         }
       ]
     },
     {
       "layer": "transport",
       "outcomes": {
-        "passed": 1,
+        "passed": 2,
         "failed": 0,
         "blocked": 0,
         "skipped": 0
       },
       "evidence": {
         "currentVerifiedPasses": 0,
-        "differentRevisionPasses": 1,
+        "differentRevisionPasses": 2,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
         "candidateVerifiedPasses": 0
@@ -273,6 +319,14 @@
         {
           "fixtureId": "goodies-pickup",
           "variant": "Pickup",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "variant": "Single contributing group host",
           "catalogued": 3,
           "readBack": 0,
           "recordIds": [],
@@ -687,7 +741,7 @@
       },
       "evidence": "evidence/fit-district-option-display.log",
       "evidenceSha256": "6f0aeb94599cbf948459634ed05dacb020f3bdbf23d3b4b45b8813deef11e78b",
-      "comparison": "current",
+      "comparison": "different-revision",
       "integrity": "verified",
       "candidateVerified": false,
       "interactionIds": [],
@@ -710,6 +764,166 @@
       "comparison": "different-revision",
       "integrity": "verified",
       "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Group invite, combined cart review and Wallet checkout with three existing pickup SKUs",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-cbc2a762d9c8-2"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-4a7fb5f50bde",
+        "WTX-GOODIES-C-ed14cd1ea659",
+        "WTX-GOODIES-C-5f573f3993f8"
+      ],
+      "stateIds": [
+        "goodies-group-order-host-placed"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-group-order-host-placed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-group-order-host-placed"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/group-checkout/paired-readback.json",
+      "evidenceSha256": "8b70796c52e29f1dab26df770dcd7ee5cf36bf92e6db869a584f8f01a5495385",
+      "candidateInputs": [
+        {
+          "evidence": "patches/expo-sdk58-patch-versions.patch",
+          "evidenceSha256": "76ed039e59f1cf016643801641a0e8de8ccd259b79ec9fb41720e2f80a6c30cc"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": true
+    },
+    {
+      "scenario": "Exact single-host group order and SKU through the four isolated role readbacks",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-cbc2a762d9c8-2"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-single-host-group",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/group-checkout/paired-readback.json",
+      "evidenceSha256": "8b70796c52e29f1dab26df770dcd7ee5cf36bf92e6db869a584f8f01a5495385",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "Expo Android and iOS Hermes bundle export",
+      "layer": "build",
+      "status": "passed",
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/native-exports.log",
+      "evidenceSha256": "03eb3625307ab649f2200fc3ce621a5b6f2166843041e62557a0d4c663f82b3f",
+      "candidateInputs": [
+        {
+          "evidence": "patches/expo-sdk58-patch-versions.patch",
+          "evidenceSha256": "76ed039e59f1cf016643801641a0e8de8ccd259b79ec9fb41720e2f80a6c30cc"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": true,
       "interactionIds": [],
       "stateIds": [],
       "instances": [],
