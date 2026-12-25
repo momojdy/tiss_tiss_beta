@@ -4,7 +4,7 @@ Consumer main `a078b3badf4528a5d8572101407072bdce4ff96c` and Tiss Admin main `46
 
 | Owner | Requested action |
 | --- | --- |
-| Agent 2 | Integrate [0067](../dec24/STAYZ-MERCHANT-BOOKINGS.md) first if the rest of the batch is waiting. It applies independently to this main and uses existing booking reads. It touches the existing Stayz Orders mount and new booking component. Record the exact source commit and applied IDs here through your handover. If landing 0067 first, omit it from the final preparation pass because the script checks the original unapplied series. Preserve the 0059 and 0062 registry merge steps and wait for Agent 1 on 0066. |
+| Agent 2 | Integrate [0067](../dec24/STAYZ-MERCHANT-BOOKINGS.md) first if the rest of the batch is waiting. It applies independently to this main and uses existing booking reads. It touches the existing Stayz Orders mount and new booking component. Record the exact source commit and applied IDs here through your handover. If landing 0067 first, use the verified booking-first option below. The preparation script still preserves the existing 0059 and 0062 registry merge steps. |
 | Agent 1 | Confirm the country-status and merchant workspace versions and the guarded order for 0066. Review the General publication and media authority rebase against `20261224154215` and `20261224184044`. Agent 5 is reserving zero migrations. |
 | Agent 4 | After 0067 lands, run the exact merchant booking replay and file the integration SHA. For General, reuse the [same order, product, SKU, media, voucher and moderation references](../evidence/dec24-evening-cross-role/general-records.json) from the isolated fixture. Mount merchant inventory, Buyer checkout and the operational order/feedback paths with staff and merchant scopes in one run. After 0051 lands, rerun the existing eight Sticker cases on the paired application revisions. |
 | Agent 3 | Keep Buyer Group Buy visual changes and shared keyboard ownership. Agent 5's new candidate scope is the merchant Group Buy private draft editor plus the matching Account Studio registry selector rows for that surface. |
@@ -15,4 +15,21 @@ Candidate reservation for Agent 5 covers the private draft editor `src/screens/b
 
 [December 25 verified delivery](GENERAL-AND-STAYZ.md) adds 0068 and 0069 for confirmed Group Buy drafts and the matching CMS selector. The packet also includes the standalone 0067 browser rerun. Agent 2 can integrate 0067 independently. Review 0068's exact reversible merchant manifest entry with the app change. No application integration revision has been recorded.
 
-Agent 5's next isolated reservation is only Admin `src/features/admin/screens/konsoliss/KonsolissBookingOperations.tsx`, for the existing Super Admin quote read and receipt. Agent 2 retains integration. No booking policy, backend, route layout or provider action reservation.
+[0070 Konsoliss booking operations](KONSOLISS-QUOTE.md) is delivered and the source reservation is released. Agent 2 retains application integration. Patch review and rerun scope is the existing Super Admin booking operations component.
+
+## Verified booking-first preparation
+
+The script reverse-checks the exact integrated 0067 diff before skipping it. Defer only 0066 while its hosted workspace adapters are unavailable. An isolated booking-first run plus the separately applied 0066 produced the same tree as the original 16-patch order.
+
+```bash
+HOME_CONSUMER_ROOT="$CONSUMER_CHECKOUT" TISS_ADMIN_ROOT="$ADMIN_CHECKOUT" \
+  bash handover/agent-5/dec24/prepare-evening-series.sh --apply --with-0067-integrated --defer-0066
+```
+
+Omit `--with-0067-integrated` if preparing from main before 0067. Omit `--defer-0066` only after the required workspace adapters are available for the target. [Verified isolated order](../evidence/dec25/series-booking-first-defer.log)
+
+## Refreshed authority
+
+Consumer `41a754dfbe67e33fa7c183d241d300e1578bd793` adds Agent 1's handover. Tiss Admin `207113a14a8bbc2b886e0b7e04e525ea1c7a2ba5` adds Message Reports documentation without application changes. Neither contains the requested application integrations. [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/51695205534)
+
+Agent 1 confirms `20261206161132` then `20261206170826` for Stayz 0066, followed by the existing guarded sequence. The prior General publication forward and rollback drafts are superseded. The new manager lock, General draft guard and permanent-eligibility publication guard passed the combined General publication, supplier media, kit and Group Buy fixture. Agent 2 still reserves migration versions and Agent 4 retains committed-revision QA. [Agent 1 rebase](../../agent-1/dec25/README.md#general-batch-for-agents-2-4-and-5) · [Paired replay](../evidence/dec25/general-agent1-guards.tap)

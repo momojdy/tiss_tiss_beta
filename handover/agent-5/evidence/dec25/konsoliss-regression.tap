@@ -1,0 +1,83 @@
+Customer allocation combinations checked: 175395
+TAP version 13
+# Subtest: editor, measurement controls and source-generated homepage have parseable TSX
+ok 1 - editor, measurement controls and source-generated homepage have parseable TSX
+  ---
+  duration_ms: 135.431493
+  type: 'test'
+  ...
+# Subtest: generated preview files and images exactly match their recorded source hashes
+ok 2 - generated preview files and images exactly match their recorded source hashes
+  ---
+  duration_ms: 54.154233
+  type: 'test'
+  ...
+# Subtest: phone preview dependency graph has no live customer queries, storage or support writes
+ok 3 - phone preview dependency graph has no live customer queries, storage or support writes
+  ---
+  duration_ms: 2.767558
+  type: 'test'
+  ...
+# Subtest: operational workspace and measurements require active Super Admin while CMS retains separate permissions
+ok 4 - operational workspace and measurements require active Super Admin while CMS retains separate permissions
+  ---
+  duration_ms: 1.31948
+  type: 'test'
+  ...
+# Subtest: every supported locale and image slot is part of the homepage contract
+ok 5 - every supported locale and image slot is part of the homepage contract
+  ---
+  duration_ms: 1.387059
+  type: 'test'
+  ...
+# Subtest: draft save is accepted only after exact locale and content read-back
+ok 6 - draft save is accepted only after exact locale and content read-back
+  ---
+  duration_ms: 13.70204
+  type: 'test'
+  ...
+# Subtest: publication distinguishes confirmed customer endpoint from committed-but-unverified cache state
+ok 7 - publication distinguishes confirmed customer endpoint from committed-but-unverified cache state
+  ---
+  duration_ms: 2.602175
+  type: 'test'
+  ...
+# Subtest: Goodies preview retains one Home tab and its existing zoom controls
+ok 8 - Goodies preview retains one Home tab and its existing zoom controls
+  ---
+  duration_ms: 0.270988
+  type: 'test'
+  ...
+# Subtest: Content Studio lists all 23 directly selectable fixture states and offers explicit review only
+ok 9 - Content Studio lists all 23 directly selectable fixture states and offers explicit review only
+  ---
+  duration_ms: 31.845931
+  type: 'test'
+  ...
+# Subtest: all 68,001 physical occupancy values at 0.001 CBM precision display strictly increasing accurate percentages
+ok 10 - all 68,001 physical occupancy values at 0.001 CBM precision display strictly increasing accurate percentages
+  ---
+  duration_ms: 63.684411
+  type: 'test'
+  ...
+# Subtest: exact progress bar partitions at all 68,001 container totals and diverse ownership splits
+ok 11 - exact progress bar partitions at all 68,001 container totals and diverse ownership splits
+  ---
+  duration_ms: 458.540744
+  type: 'test'
+  ...
+# Subtest: customer partitions preserve every allocation combination for purchases up to .100 CBM, plus large and split boundaries
+ok 12 - customer partitions preserve every allocation combination for purchases up to .100 CBM, plus large and split boundaries
+  ---
+  duration_ms: 69.954793
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1448.868456

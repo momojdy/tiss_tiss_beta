@@ -1,0 +1,19 @@
+TAP version 13
+PASS rebased Agent 1 workspace, draft and publication guards installed on the disposable schema
+PASS permanent merchant eligibility, rights and storage confirmation, scoped media alias replay and unmodified supplier facts
+PASS same reviewed product, exact kit SKU and media, merchant draft and Buyer campaign with checkout closed
+# Subtest: refreshed General publication, media and browse-only Group Buy use the same SKU
+ok 1 - refreshed General publication, media and browse-only Group Buy use the same SKU
+  ---
+  duration_ms: 2640.452559
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2695.89759

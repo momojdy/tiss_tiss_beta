@@ -239,6 +239,13 @@ test('refreshed General publication, media and browse-only Group Buy use the sam
       catch(error){ throw new Error(version+': '+error.message,{cause:error}); }
     }
     await db.query(fs.readFileSync(path.join(source,'supabase/tests/general_supplier_media_aliases.sql'),'utf8'));
+    if(process.env.WANTISS_GENERAL_AGENT1_GUARDS==='1'){
+      const agent1=path.join(__dirname,'../../agent-1');
+      for(const file of ['dec21/manager-lock.unversioned.sql','dec25/general.unversioned.sql','dec25/publication.unversioned.sql']){
+        await db.query(fs.readFileSync(path.join(agent1,file),'utf8'));
+      }
+      console.log('PASS rebased Agent 1 workspace, draft and publication guards installed on the disposable schema');
+    }
     const grants=(await db.query(`select capability,revoked_at is not null as revoked,expires_at='infinity'::timestamptz as permanent
       from wantiss_import_private.general_catalogue_pilot_grants order by capability,revoked_at nulls first`)).rows;
     assert.deepEqual(grants,[

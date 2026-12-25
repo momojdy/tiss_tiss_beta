@@ -1,0 +1,17 @@
+TAP version 13
+PASS exact Buyer and Admin quote, foreign reader and revoked staff denial, scoped approval and acknowledgement without payment
+# Subtest: Konsoliss Buyer and Super Admin read the same quote with payment still closed
+ok 1 - Konsoliss Buyer and Super Admin read the same quote with payment still closed
+  ---
+  duration_ms: 1582.854876
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1631.470217

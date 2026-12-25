@@ -1,0 +1,11 @@
+{
+  "quote": "2e5c1954-f6ae-497f-8988-6e1bd7470f92",
+  "exactVersion": 1,
+  "noFalseEmptyOnReadError": true,
+  "uncertainReceiptDenied": true,
+  "matchedReceiptConfirmed": true,
+  "otherStaffIsolated": true,
+  "revokedViewHidden": true,
+  "successfulApprovalInBrowser": false,
+  "checkoutMutations": 0
+}

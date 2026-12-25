@@ -6,8 +6,23 @@ consumer=${HOME_CONSUMER_ROOT:?Set HOME_CONSUMER_ROOT to a clean detached Consum
 admin=${TISS_ADMIN_ROOT:?Set TISS_ADMIN_ROOT to the current Admin checkout}
 mode=${1:---check}
 case "$mode" in --check|--apply) ;; *) echo 'Use --check or --apply' >&2; exit 2 ;; esac
+with_booking=false
+defer_availability=false
+for option in "${@:2}"; do
+  case "$option" in
+    --with-0067-integrated) with_booking=true ;;
+    --defer-0066) defer_availability=true ;;
+    *) echo 'Supported options: --with-0067-integrated, --defer-0066' >&2; exit 2 ;;
+  esac
+done
 git -C "$consumer" diff --quiet HEAD --
 git -C "$consumer" diff --cached --quiet
+if $with_booking; then
+  booking=("$handover"/patches/0067-*.patch)
+  test "${#booking[@]}" -eq 1
+  git -C "$consumer" apply --reverse --check "${booking[0]}"
+  printf '0067 exact reverse check passed on the supplied Consumer revision\n'
+fi
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 registry=src/content/accountSurfaceCopy.json
@@ -31,6 +46,11 @@ git -C "$admin" show "HEAD:$editor" > "$scratch/current-admin.json"
 export GIT_INDEX_FILE="$scratch/consumer.index"
 git -C "$consumer" read-tree HEAD
 for id in 0036 0042 0046 0047 0049 0051 0052 0054 0055 0058 0059 0061 0062 0065 0066 0067; do
+  if [[ $id == 0067 && $with_booking == true ]]; then continue; fi
+  if [[ $id == 0066 && $defer_availability == true ]]; then
+    printf '0066 deferred while its workspace adapters are pending\n'
+    continue
+  fi
   patch=("$handover"/patches/"$id"-*.patch)
   test "${#patch[@]}" -eq 1
   if [[ $id == 0059 ]]; then

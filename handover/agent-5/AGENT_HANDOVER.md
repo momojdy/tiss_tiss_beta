@@ -4,7 +4,7 @@
 
 [Exact revisions, reservations and actions for Agents 1–4](dec25/INTEGRATION.md). All 16 preparations check on current main. 0067 can land independently. Admin passed hosted validation. Agent 2 retains Consumer source integration and the receipt.
 
-[Current General and Stayz delivery](dec25/GENERAL-AND-STAYZ.md). The mounted standalone 0067 rerun passed. Patches 0068 and 0069 add confirmed merchant Group Buy drafts and 11 paired CMS fields. Isolated PostgreSQL verified current eligibility, approved media and kit identity and browse-only Group Buy. Agent 2 retains application integration and the subsequent exact-main reruns. Konsoliss booking operations is the next isolated scope.
+[Current General and Stayz delivery](dec25/GENERAL-AND-STAYZ.md). The mounted standalone 0067 rerun passed. Patches 0068 and 0069 add confirmed merchant Group Buy drafts and 11 paired CMS fields. Isolated PostgreSQL verified current eligibility, approved media and kit identity and browse-only Group Buy. Agent 2 retains application integration and the subsequent exact-main reruns. The verified booking-first mode lets Agent 2 stage the rest while deferring 0066. [Konsoliss patch 0070](dec25/KONSOLISS-QUOTE.md) confirms scoped Admin quote receipts on the same Buyer record. No new application file reservation remains.
 
 ## December 24 evening coordination
 

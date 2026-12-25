@@ -1,0 +1,25 @@
+import React from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {KonsolissBookingOperations} from './src/features/admin/screens/konsoliss/KonsolissBookingOperations';
+import {session} from './src/features/admin/state/access';
+import {bump,setDataMode} from './src/features/admin/state/db';
+import {ThemeProvider} from './src/features/admin/theme/ThemeContext';
+
+function staff(n:number,role:'super_admin'|'staff'){
+  session.userId='00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+  session.status='active';
+  session.role=role;
+  bump();
+}
+setDataMode('live');
+staff(1903,'super_admin');
+(globalThis as typeof globalThis & {setKonsolissStaff?:typeof staff}).setKonsolissStaff=staff;
+
+function Fixture(){
+  return <SafeAreaProvider><ThemeProvider>
+    <ScrollView style={{flex:1}} contentContainerStyle={{padding:16}}><KonsolissBookingOperations/></ScrollView>
+  </ThemeProvider></SafeAreaProvider>;
+}
+registerRootComponent(Fixture);
