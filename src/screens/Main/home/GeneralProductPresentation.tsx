@@ -33,8 +33,9 @@ import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {useGeneralCover,useGeneralGalleryReader} from './GeneralCoverMedia';
 import {GeneralSignatureMenu} from './GeneralSignatureMenu';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
-import {readGeneralSizeGuide} from '../../../lib/generalSizeGuide';
+import {readGeneralSizeGuide,readGeneralGarmentTables} from '../../../lib/generalSizeGuide';
 import {GeneralSizeAssistant} from './GeneralSizeAssistant';
+import {GeneralGarmentMeasurements} from './GeneralGarmentMeasurements';
 import type {DemoDelivery} from './discovery/previewProductDisclosureModel';
 
 type StoredPhoto=Awaited<ReturnType<typeof getPublishedGeneralImages>>[number];
@@ -147,7 +148,11 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
  const sizeGroups=useMemo(()=>buildGeneralVariantGroups(variants),[variants]);
  const sizeIndex=sizeGroups.findIndex(group=>group.id.toLowerCase()==='size');
  const sizeGroup=sizeGroups[sizeIndex];
- const sizeGuide=useMemo(()=>readGeneralSizeGuide(product.description,sizeGroup?.choices.map(choice=>choice.label)??[]),[product.description,sizeGroup]);
+ const {locale}=useWantissLanguage();
+ // The canonical source remains stable when buyer display translations change.
+ const sizeSource=product.source_description??product.description;
+ const sizeGuide=useMemo(()=>readGeneralSizeGuide(sizeSource,sizeGroup?.choices.map(choice=>choice.label)??[]),[sizeSource,sizeGroup]);
+ const garmentTables=useMemo(()=>sizeGroup?readGeneralGarmentTables(sizeSource,sizeGroup.choices.map(choice=>choice.label)):[],[sizeSource,sizeGroup]);
  const sizeChoices=sizeGroup?.choices.filter(choice=>!!chooseGeneralVariant(variants,sizeGroups,readVariantDraft(sizeGroups,selection.options),sizeIndex,choice.id)?.sku)??[];
  const selectedSize=sizeGroup?.choices.find(choice=>choice.skuIds.includes(selection.options.sku))?.label;
  const chooseSize=(label:string)=>{
@@ -195,7 +200,7 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
   onToggleFollow={()=>void preferences.toggleFollow(product.business_id).catch(onPreferenceError)} joinedGroupIds={[]} previewCommitmentsUsdCents={0}
   onPreviewJoinGroup={none} delivery={accountDelivery} deliveryConfirmed={!!accountDelivery.selectedId} onDeliveryChange={onDelivery}
   voucherChoice={voucherChoice} onVoucherChoice={none}
-  catalogue={{groupBuy:<GeneralGroupBuyOffers marketId={marketId} product={product} active={active} skuId={selection.options.sku}/>,sizeGuide:sizeGuide?<GeneralSizeAssistant guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
+  catalogue={{groupBuy:<GeneralGroupBuyOffers marketId={marketId} product={product} active={active} skuId={selection.options.sku}/>,sizeGuide:sizeGuide||garmentTables.length?<>{garmentTables.length>0?<GeneralGarmentMeasurements tables={garmentTables} locale={locale}/>:null}{sizeGuide?<GeneralSizeAssistant locale={locale} guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:null}</>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
    variants:variants.map(sku=>({...sku,price:sku.priceMinor/100})),renderOptions:variantPicker(listing,variants,busy),
    wishlistPrivacy:preferences.ready&&preferences.saved.includes(product.id)?()=>Alert.alert('Wishlist privacy','Share only this saved product with accepted Wantiss friends? Your address and collection names remain private.',[{text:'Cancel',style:'cancel'},{text:'Keep private',onPress:()=>void preferences.shareWithFriends(product.id,false).catch(onPreferenceError)},{text:'Share with friends',onPress:()=>void preferences.shareWithFriends(product.id,true).catch(onPreferenceError)}]):undefined,
    menu:close=><GeneralSignatureMenu close={close} testPrefix="general-product" contextActions={[

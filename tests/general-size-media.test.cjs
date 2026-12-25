@@ -27,3 +27,18 @@ test('authorized image signing is batched and hero is bounded to adjacent photos
  assert.match(read('src/screens/Main/home/GeneralCoverMedia.tsx'),/galleryPending/);
  assert.match(read('src/screens/Main/home/discovery/PreviewPrimitives.tsx'),/cachePolicy="memory"/);
 });
+test('localized descriptions never control supplier size data; preserve decimal ranges and canonical SKU labels',()=>{
+ const chart=readGeneralSizeGuide('Supplier size chart — height/weight (cm/kg): M=160-165/45-52.5; 2XL=175-180/70-80; 3XL=180-185/80-90.',['M','XXL','XXXL']);
+ assert.equal(chart.rows[0].weight[1],52.5);assert.equal(matchGeneralSize(chart,['XXL'],178,75),'XXL');assert.equal(chart.rows[2].size,'XXXL');
+ assert.equal(readGeneralSizeGuide('Supplier size chart — height/weight (cm/kg): 2XL=175-180/70-80; XXL=180-185/80-90.',['XXL']),null);
+ assert.match(read('src/screens/Main/home/GeneralProductPresentation.tsx'),/product\.source_description\?\?product\.description/);
+});
+test('native garment measurements preserve decimals, reject unknown columns and do not generalize mixed garments',()=>{
+ const {readGeneralGarmentTables}=m.exports;
+ const src='Supplier garment measurements (cm; length/chest/shoulder/sleeve length): M 70/108/49/21.5; 2XL 76/120/53.5/23. Manual tolerance 1–3 cm.';
+ const tables=readGeneralGarmentTables(src,['M','XXL']);
+ assert.equal(tables[0].rows[1].size,'XXL');assert.equal(tables[0].rows[0].measurements[3],21.5);
+ assert.deepEqual(readGeneralGarmentTables('Separate supplier option is different.\n'+src,['M','XXL']),[]);
+ assert.deepEqual(readGeneralGarmentTables('Supplier garment measurements (cm; invented): M 70/108; L 71/109.',['M','L']),[]);
+ assert.deepEqual(readGeneralGarmentTables(src,['M']),[]);
+});
