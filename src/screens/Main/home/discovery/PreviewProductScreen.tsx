@@ -1,3 +1,4 @@
+import {generalQuantityCopy,generalQuantityUnitPrice,generalQuantityRange,type GeneralQuantityTier} from '../../../../lib/generalQuantityPricing';
 import {generalShareLink} from '../../../../lib/generalShare';
 import {CartAddressSheet} from './PreviewCartControls';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
@@ -16,6 +17,7 @@ import {
   Share,
   StyleSheet,
   Text,
+  TextInput,
   View,
   useWindowDimensions,
   type LayoutChangeEvent,
@@ -52,6 +54,8 @@ type SelectionIntent = 'choose' | 'add' | 'buy';
 export type CatalogueProductBindings = {
   similar: CatalogueSimilarBindings;
   sizeGuide?: React.ReactNode;
+  quantityPriceTiers?:readonly GeneralQuantityTier[];
+  quantityLocale?:string;
   groupBuy?: React.ReactNode;
   community?: {rating:number|null;review_count:number;seller_rating:number|null;seller_rating_count:number};
   onCommunity?: (mode:'reviews'|'questions')=>void;
@@ -274,8 +278,14 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const variant=catalogue?.variants.find(option=>option.id===selection.options.sku);
   const hasAvailableVariant=catalogue?.variants.some(option=>option.available);
-  const optionMax=catalogue?Math.max(1,Math.min(99,variant?.stock??0)):99;
+  const optionMax=catalogue?Math.max(1,Math.min(10000,variant?.stock??0)):99;
   const canConfirmCatalogue=!catalogue||!!variant?.available&&(variant.stock??0)>0&&selection.quantity<=optionMax;
+  const quantityTiers=catalogue?.quantityPriceTiers??[],quantityCopy=generalQuantityCopy(catalogue?.quantityLocale);
+  const quantityTable=quantityTiers.length?<View style={{gap:5,paddingVertical:10}}>
+    <Copy style={styles.optionLabel}>{quantityCopy.title}</Copy>
+    {quantityTiers.map((tier,index)=><View key={tier.minimum_quantity} style={styles.specRow}><Copy>{generalQuantityRange(quantityTiers,index)} {quantityCopy.pieces}</Copy><Copy>{formatShoppingPrice(product,tier.unit_price_minor/100)} / {quantityCopy.unit}</Copy></View>)}
+    <Copy style={styles.optionPriceHint}>{quantityCopy.minimum}: {quantityTiers[0].minimum_quantity} · {quantityCopy.mix}</Copy>
+  </View>:null;
   const optionSummary = variant?.name ?? product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = catalogue?undefined:getPreviewGarmentSizeOption(product);
   const groupOffer = catalogue?null:getPreviewGroupOffer(product);
@@ -710,7 +720,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           </View> : null}
           <View onLayout={event => recordSection('details', event)} style={styles.section}>
             <SectionHeading title="Product details" />
-            <Copy style={styles.description}>{product.description}</Copy>
+            {quantityTable}<Copy style={styles.description}>{product.description}</Copy>
             <View style={styles.specs}>{product.specs.map((spec, index) => <View key={`${spec.label}-${index}`} style={[styles.specRow, index === product.specs.length - 1 && styles.lastSpec]}>
               <Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy>
             </View>)}</View>
@@ -884,7 +894,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
         footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" disabled={!canConfirmCatalogue} onPress={confirmSelection} style={[styles.sheetPrimary,!canConfirmCatalogue&&{opacity:.45}]}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
         {sheet === 'options' ? <>
-          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[catalogue?selection.mediaIndex:mediaIndex] || product.images[0]} contentFit="cover" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?(variant?formatShoppingPrice(product,variant.price):'Choose options'):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>
+          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[catalogue?selection.mediaIndex:mediaIndex] || product.images[0]} contentFit="cover" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?(variant?formatShoppingPrice(product,(generalQuantityUnitPrice(quantityTiers,selection.quantity,Math.round(variant.price*100))??Math.round(variant.price*100))/100):'Choose options'):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>
           {catalogue?.renderOptions?catalogue.renderOptions(selection,updateSelection):catalogue?.variants.length?<View style={styles.optionGroup}>
             <Copy style={styles.optionLabel}>Variant</Copy>
             <View role="radiogroup" accessibilityLabel="Variant" style={styles.optionChoices}>{catalogue.variants.map(option=><Pressable key={option.id}
@@ -897,7 +907,8 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             const selected = (selection.options[option.id] || option.values[0]) === value;
             return <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${option.label}: ${value}`} aria-checked={selected} accessibilityState={{ checked: selected }} onPress={() => { updateSelection({ options: { ...selectionRef.current.options, [option.id]: value } }); if (option.id === primaryVariant?.id) setRailChoice(value); }} style={[styles.optionChoice, selected && styles.optionChoiceSelected]}><Copy style={[styles.optionChoiceText, selected && styles.accent]}>{value}</Copy>{selected ? <Ionicons name="checkmark" size={14} color={colors.accent} /> : null}</Pressable>;
           })}</View></View>)}
-          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>{catalogue?'1–'+optionMax:'1–99'}</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= optionMax }} disabled={selection.quantity >= optionMax} onPress={() => updateSelection({ quantity: Math.min(optionMax, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= optionMax ? colors.line : colors.ink} /></Pressable></View></View>
+          {quantityTable}
+          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>{catalogue?'1–'+optionMax:'1–99'}</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable>{catalogue?<TextInput accessibilityLabel="Quantity" selectTextOnFocus keyboardType="number-pad" maxLength={5} value={String(selection.quantity)} onChangeText={value=>{if(/^\d+$/.test(value))updateSelection({quantity:Math.max(1,Math.min(optionMax,Number(value)))});}} style={[styles.quantity,{color:colors.ink,minWidth:40,padding:0}]}/>:<Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy>}<Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= optionMax }} disabled={selection.quantity >= optionMax} onPress={() => updateSelection({ quantity: Math.min(optionMax, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= optionMax ? colors.line : colors.ink} /></Pressable></View></View>
           {!catalogue?<>
           <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>setOptionsVouchers(value=>!value)} testID="preview-variant-vouchers"/>
            {optionsVouchers?<VoucherChoices groups={voucherGroups} value={voucherChoice} onChange={onVoucherChoice}/>:null}
@@ -908,7 +919,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
         </> : null}
         {sheet==='motion'?<PreviewProductMotion product={product} start={mediaIndex} onPhoto={index=>{setSheet(null);goToImage(index,false);}}/>:null}
         {sheet==='tryOn'?<PreviewTryOnDesign product={product} selection={selection} onChoose={(id,value)=>{updateSelection({options:{...selectionRef.current.options,[id]:value}});if(id===primaryVariant?.id)setRailChoice(value);setSheet(null);}}/>:null}
-        {sheet === 'attributes'?<><Copy style={styles.description}>{product.description}</Copy><View style={styles.specs}>{product.specs.map((spec,index)=><View key={index} style={styles.specRow}><Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy></View>)}</View><Pressable accessibilityRole="button" onPress={()=>{setSheet(null);jumpToSection('details');}} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>View product details</Copy></Pressable></>:null}
+        {sheet === 'attributes'?<>{quantityTable}<Copy style={styles.description}>{product.description}</Copy><View style={styles.specs}>{product.specs.map((spec,index)=><View key={index} style={styles.specRow}><Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy></View>)}</View><Pressable accessibilityRole="button" onPress={()=>{setSheet(null);jumpToSection('details');}} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>View product details</Copy></Pressable></>:null}
         {sheet === 'share' ? <>
           <View style={styles.shareCard}><PreviewImage source={galleryOpen ? (product.images[mediaIndex] || product.images[0]) : product.images[0]} contentFit="cover" style={styles.shareImage} /><View style={styles.shareCopy}><Copy style={styles.shareBrand}>Wantiss.</Copy><Copy style={styles.shareTitle}>{product.title}</Copy><Copy style={styles.sharePrice}>{formatPreviewPrice(product.price)}</Copy></View></View>
           <Pressable accessibilityRole="button" onPress={() => setSharePrepared(value => !value)} style={styles.sheetPrimary}><Ionicons name={sharePrepared ? 'checkmark-circle-outline' : 'share-outline'} size={18} color="#fff" /><Copy style={styles.sheetPrimaryText}>{sharePrepared ? 'Card ready' : 'Prepare share card'}</Copy></Pressable>

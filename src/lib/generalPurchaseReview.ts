@@ -1,5 +1,6 @@
 import type {GeneralCartItem,GeneralProduct} from './generalCommerce';
 import type {PreviewSelection} from '../screens/Main/home/discovery/previewTypes';
+import {generalQuantityMinimum,generalQuantityUnitPrice,type GeneralQuantityTier} from './generalQuantityPricing';
 import type {GeneralOptionSku} from './generalVariantOptions';
 
 export type GeneralPreparedReview={selections:readonly PreviewSelection[];addons:readonly GeneralCartItem[];note:string};
@@ -9,10 +10,14 @@ export function generalReviewSubtotal(
  selections:readonly PreviewSelection[],
  variants:readonly (GeneralOptionSku & {regularMinor?:number|null})[],
  field:'regularMinor'|'priceMinor',
+ tiers?:readonly GeneralQuantityTier[],
 ){
+ const quantity=selections.reduce((sum,row)=>sum+row.quantity,0);
  return selections.reduce((total,selection)=>{
   const variant=variants.find(row=>row.id===selection.options.sku);
-  return total+(variant?.[field]??0)*selection.quantity;
+  const base=variant?.[field]??0;
+  const price=field==='priceMinor'?generalQuantityUnitPrice(tiers,quantity,base)??base:base;
+  return total+price*selection.quantity;
  },0);
 }
 
@@ -32,9 +37,11 @@ export function addGeneralSelection(rows:readonly PreviewSelection[],selection:P
  [...rows,{...selection,options:{sku:selection.options.sku}}];
 }
 export function generalReviewRows(product:GeneralProduct,selections:readonly PreviewSelection[]):GeneralCartItem[]{
- return selections.flatMap(selection=>{
+ const valid=selections.filter(selection=>{const sku=product.skus.find(s=>s.id===selection.options.sku);return !!sku?.available&&Number.isInteger(selection.quantity)&&selection.quantity>=1&&selection.quantity<=(sku.stock??0);});
+ const total=valid.reduce((sum,row)=>sum+row.quantity,0),tiers=product.quantity_price_tiers,minimum=generalQuantityMinimum(tiers);
+ return valid.flatMap(selection=>{
   const sku=product.skus.find(s=>s.id===selection.options.sku);
   if(!sku||!sku.available||!Number.isInteger(selection.quantity)||selection.quantity<1||selection.quantity>(sku.stock??0))return [];
-  return [{sku_id:sku.id,product_id:product.id,business_id:product.business_id,merchant_name:product.merchant_name,title:product.title,sku_name:sku.name,quantity:selection.quantity,selected:true,currency:product.currency,price_minor:sku.price_minor,available:true,checkout_eligible:!sku.shared_stock}];
+  return [{sku_id:sku.id,product_id:product.id,business_id:product.business_id,merchant_name:product.merchant_name,title:product.title,sku_name:sku.name,quantity:selection.quantity,selected:true,currency:product.currency,price_minor:generalQuantityUnitPrice(tiers,total,sku.price_minor)??sku.price_minor,available:true,checkout_eligible:!sku.shared_stock&&total>=minimum,quantity_price_tiers:tiers,product_selected_quantity:total,minimum_order_quantity:minimum,minimum_quantity_met:total>=minimum}];
  });
 }

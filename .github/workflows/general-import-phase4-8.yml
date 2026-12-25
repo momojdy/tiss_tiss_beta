@@ -5,6 +5,11 @@ on:
     paths:
       - 'src/screens/businessSpace/**'
       - 'src/lib/generalCommerce.ts'
+      - 'src/lib/generalQuantityPricing.ts'
+      - 'src/lib/generalPurchaseReview.ts'
+      - 'src/screens/Main/home/discovery/PreviewProductScreen.tsx'
+      - 'src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx'
+      - 'tests/general-quantity-pricing.test.cjs'
       - 'src/lib/generalPending.ts'
       - 'tsconfig.general-import.json'
       - 'src/screens/Main/home/General*.tsx'
@@ -30,7 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/general-import-phase2.test.cjs tests/general-import-phase3.test.cjs tests/general-import-phase4-8.test.cjs tests/merchant-manager-consent.test.cjs
+      - run: node --test tests/general-import-phase2.test.cjs tests/general-import-phase3.test.cjs tests/general-import-phase4-8.test.cjs tests/merchant-manager-consent.test.cjs tests/general-quantity-pricing.test.cjs
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x

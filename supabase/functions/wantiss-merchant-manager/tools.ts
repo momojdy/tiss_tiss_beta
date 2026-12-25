@@ -294,6 +294,43 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     return ok({ ...saved, confirmed_skus: variants.length, confirmed_stock: total, retail_price_minor: base });
   });
 
+  server.registerTool("confirm_source_quantity_price_tiers", {
+    description: "Save the exact recorded supplier quantity thresholds as customer-facing USD unit prices, after explicit confirmation that quantities may mix genuine SKUs of this same listing. Only uniform-price source products are supported. Requires confirmed base prices; calculates each tier with the authorized current FX rate and USD-cent markup, without publishing or exposing supplier costs.",
+    inputSchema: { ...revision, source_product_id: source.shape.product_id,
+      expected_source_skus: z.number().int().min(1).max(MAX_MERCHANT_VARIANTS),
+      expected_source_tiers: z.number().int().min(1).max(16),
+      usd_per_cny_millionths: z.number().int().min(1).max(1_000_000),
+      markup_minor: z.number().int().min(0).max(100_000_000),
+      confirmed_mixed_variants: z.literal(true),
+    }, _meta: { securitySchemes },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, async (args: { business_id: string; draft_id: string; operation_key: string; revision: number; source_product_id: string; expected_source_skus: number; expected_source_tiers: number; usd_per_cny_millionths: number; markup_minor: number; confirmed_mixed_variants: true }) => {
+    const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+    if (current.error) return failed(current.error);
+    if (current.status !== "draft" || current.supplier_reference?.product_id !== args.source_product_id ||
+      current.source_facts?.currency !== "CNY" || current.currency !== "USD") return failed("GENERAL_INVALID_QUANTITY_TIERS");
+    const sourceTiers = z.array(z.object({ minQuantity: z.number().int().min(1).max(10000), maxQuantity: z.number().int().positive().nullable(), price: z.number().positive() })).safeParse(current.source_facts?.tiers);
+    const sourceRows = z.array(z.object({source_sku_id:z.string().min(1),price_cny:z.number().positive()})).safeParse(current.source_facts?.skus);
+    const draftRows = z.array(variant).safeParse(current.sku_rows);
+    if (!sourceTiers.success || !sourceRows.success || !draftRows.success || sourceTiers.data.length !== args.expected_source_tiers ||
+        sourceRows.data.length !== args.expected_source_skus || draftRows.data.length !== args.expected_source_skus) return failed("GENERAL_INVALID_QUANTITY_TIERS");
+    const raw = sourceTiers.data;
+    const base = raw[0].price;
+    const expectedIds = new Set(sourceRows.data.map(row=>row.source_sku_id));
+    if(expectedIds.size!==args.expected_source_skus || new Set(draftRows.data.map(row=>row.source_sku_id)).size!==args.expected_source_skus ||
+       sourceRows.data.some(row=>row.price_cny!==base) || draftRows.data.some(row=>!row.source_sku_id||!expectedIds.has(row.source_sku_id))) return failed("GENERAL_QUANTITY_TIER_BASE_MISMATCH");
+    if(raw.some((row,i)=>i===raw.length-1?row.maxQuantity!==null:row.maxQuantity!==raw[i+1].minQuantity-1||row.minQuantity>row.maxQuantity!||row.price<raw[i+1].price)) return failed("GENERAL_INVALID_QUANTITY_TIERS");
+    const quantity_price_tiers = raw.map(row=>({minimum_quantity:row.minQuantity,unit_price_minor:Math.round(row.price*args.usd_per_cny_millionths/10000)+args.markup_minor}));
+    if(quantity_price_tiers.some(row=>!retail.safeParse(row.unit_price_minor).success) ||
+      current.price_minor!==quantity_price_tiers[0].unit_price_minor || draftRows.data.some(row=>row.price_minor!==quantity_price_tiers[0].unit_price_minor)) return failed("GENERAL_QUANTITY_TIER_BASE_MISMATCH");
+    const result=await call("set_quantity_price_tiers",{business_id:args.business_id,draft_id:args.draft_id,operation_key:args.operation_key,revision:args.revision,quantity_price_tiers});
+    if(resultData(result).error)return result;
+    const saved=resultData(await call("get_product_draft",{business_id:args.business_id,draft_id:args.draft_id}));
+    if(!Array.isArray(saved.quantity_price_tiers)||saved.quantity_price_tiers.length!==quantity_price_tiers.length ||
+      quantity_price_tiers.some((row,i)=>saved.quantity_price_tiers[i]?.minimum_quantity!==row.minimum_quantity||saved.quantity_price_tiers[i]?.unit_price_minor!==row.unit_price_minor))return failed("GENERAL_QUANTITY_TIER_READBACK_MISMATCH");
+    return ok({draft_id:args.draft_id,revision:saved.revision,quantity_price_tiers});
+  });
+
   server.registerTool("select_product_selling_markets", {
     description: "Select explicitly authorized listed selling markets for the same existing draft or published listing; stock is shared. Does not publish or enable checkout. Do not send the primary market in additional_market_ids.",
     inputSchema: { ...revision, additional_market_ids: z.array(id).max(24) }, _meta: { securitySchemes },

@@ -14,6 +14,7 @@ import {findGeneralSimilar,findGeneralPhoto,readGeneralCommunity,readGeneralFrie
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {GeneralVariantSelector} from './GeneralVariantSelector';
 import {buildGeneralVariantGroups,readVariantDraft,chooseGeneralVariant,type GeneralOptionSku} from '../../../lib/generalVariantOptions';
+import {generalQuantityMinimum} from '../../../lib/generalQuantityPricing';
 import {generalReviewRows,type GeneralPreparedReview,type GeneralReviewAddon} from '../../../lib/generalPurchaseReview';
 import {GeneralCommunitySheet} from './GeneralCommunitySheet';
 import {GeneralGroupBuyOffers} from './GeneralGroupBuyOffers';
@@ -205,7 +206,7 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
   onToggleFollow={()=>void preferences.toggleFollow(product.business_id).catch(onPreferenceError)} joinedGroupIds={[]} previewCommitmentsUsdCents={0}
   onPreviewJoinGroup={none} delivery={accountDelivery} deliveryConfirmed={!!accountDelivery.selectedId} onDeliveryChange={onDelivery}
   voucherChoice={voucherChoice} onVoucherChoice={none}
-  catalogue={{groupBuy:<GeneralGroupBuyOffers marketId={marketId} product={product} active={active} skuId={selection.options.sku}/>,sizeGuide:sizeGuide||garmentTables.length?<>{garmentTables.length>0?<GeneralGarmentMeasurements tables={garmentTables} locale={locale}/>:null}{sizeGuide?<GeneralSizeAssistant locale={locale} guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:null}</>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
+  catalogue={{quantityPriceTiers:product.quantity_price_tiers,quantityLocale:locale,groupBuy:product.quantity_price_tiers?.length?undefined:<GeneralGroupBuyOffers marketId={marketId} product={product} active={active} skuId={selection.options.sku}/>,sizeGuide:sizeGuide||garmentTables.length?<>{garmentTables.length>0?<GeneralGarmentMeasurements tables={garmentTables} locale={locale}/>:null}{sizeGuide?<GeneralSizeAssistant locale={locale} guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:null}</>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
    variants:variants.map(sku=>({...sku,price:sku.priceMinor/100})),renderOptions:variantPicker(listing,variants,busy),
    wishlistPrivacy:preferences.ready&&preferences.saved.includes(product.id)?()=>Alert.alert('Wishlist privacy','Share only this saved product with accepted Wantiss friends? Your address and collection names remain private.',[{text:'Cancel',style:'cancel'},{text:'Keep private',onPress:()=>void preferences.shareWithFriends(product.id,false).catch(onPreferenceError)},{text:'Share with friends',onPress:()=>void preferences.shareWithFriends(product.id,true).catch(onPreferenceError)}]):undefined,
    menu:close=><GeneralSignatureMenu close={close} testPrefix="general-product" contextActions={[
@@ -331,6 +332,7 @@ export function GeneralPurchasePreparation({product,marketId,selection,editing,p
  const fulfillment=useGeneralFulfillmentPreview(marketId,product.id,accountDelivery.selectedId);
  const variants=useGeneralVariantRows(product,marketId,photos);
  const listing=asShoppingProduct(product,photos);
+ const {locale}=useWantissLanguage();
  const delivery=fulfillmentCopy(fulfillment.options);
  const [addons,setAddons]=useState<GeneralReviewAddon[]>([]);
  const [addonsLoading,setAddonsLoading]=useState(!!purchaseReview),[addonsError,setAddonsError]=useState(false);
@@ -339,7 +341,7 @@ export function GeneralPurchasePreparation({product,marketId,selection,editing,p
   if(!purchaseReview)return;
   let current=true;setAddonsLoading(true);setAddonsError(false);
   freshDiscovery(marketId).then(async ({rows})=>{
-   const eligible=rows.filter(row=>row.id!==product.id&&row.currency===product.currency&&row.skus.length===1&&row.skus[0].available&&(row.skus[0].stock??0)>0).slice(0,12);
+   const eligible=rows.filter(row=>row.id!==product.id&&row.currency===product.currency&&row.skus.length===1&&generalQuantityMinimum(row.quantity_price_tiers)<=1&&row.skus[0].available&&(row.skus[0].stock??0)>0).slice(0,12);
    const result=await Promise.all(eligible.map(async row=>{
     const item=generalReviewRows(row,[{options:{sku:row.skus[0].id},quantity:1,mediaIndex:0}])[0];
     const photos=await getPublishedGeneralImages(marketId,row.id,true).catch(()=>[]);
@@ -350,7 +352,7 @@ export function GeneralPurchasePreparation({product,marketId,selection,editing,p
  },[marketId,product.id,product.currency,purchaseReview,attempt]);
  return <PreviewPurchasePreparation product={listing} selection={selection} delivery={accountDelivery} onDelivery={onDelivery}
   onBack={onBack} onContinue={none} intent={purchaseReview?'buy':'cart'} voucherChoice={voucherChoice} onVoucherChoice={none}
-  catalogue={{variants,renderOptions:variantPicker(listing,variants),delivery,editing,purchaseReview,checkoutAvailable,save:onSave,addons,addonsLoading,addonsError,retryAddons:()=>setAttempt(n=>n+1)}}/>;
+  catalogue={{variants,quantityPriceTiers:product.quantity_price_tiers,quantityLocale:locale,renderOptions:variantPicker(listing,variants),delivery,editing,purchaseReview,checkoutAvailable,save:onSave,addons,addonsLoading,addonsError,retryAddons:()=>setAttempt(n=>n+1)}}/>;
 }
 
 export function useGeneralSavedProducts(marketId:string,ids:readonly string[]){

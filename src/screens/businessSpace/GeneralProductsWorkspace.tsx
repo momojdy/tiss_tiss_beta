@@ -1,3 +1,4 @@
+import type {GeneralQuantityTier} from '../../lib/generalQuantityPricing';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,KeyboardAvoidingView,Platform} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -18,7 +19,7 @@ type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remain
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
 type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
-type Draft=Summary&{listing_markets?:ListingMarket[];stored_sources?:Record<string,string>;pending_photos?:number;requires_specific_category?:boolean;source_mode?:string;description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
+type Draft=Summary&{quantity_price_tiers?:GeneralQuantityTier[];listing_markets?:ListingMarket[];stored_sources?:Record<string,string>;pending_photos?:number;requires_specific_category?:boolean;source_mode?:string;description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
 type ListingMarket={id:string;name:string;is_primary:boolean;selected:boolean;delivery_configured:boolean;publication_enabled:boolean};
 const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
@@ -223,6 +224,9 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  [category,setCategory]=useState(d.category??''),[categoryId,setCategoryId]=useState<string|null>(d.taxonomy_category_id??null),[market,setMarket]=useState(d.market_id),[weight,setWeight]=useState(d.weight_grams===null?'':String(d.weight_grams)),
  [rights,setRights]=useState(d.rights_confirmed),[skus,setSkus]=useState(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)}))),[visibleCount,setVisibleCount]=useState(8),[variantSearch,setVariantSearch]=useState(''),
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const initialTiers=(d.quantity_price_tiers??[]).map(tier=>({q:String(tier.minimum_quantity),p:amount(tier.unit_price_minor)}));
+ const [tierRows,setTierRows]=useState(initialTiers);
+ const tierDirty=JSON.stringify(tierRows)!==JSON.stringify(initialTiers);
  const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
  const taxonomy=useGeneralCategories(null,app.userId);
  const categoryReady=(d.requires_specific_category===false&&!!d.category)||!!d.taxonomy_category_id&&taxonomy.index.byId.get(d.taxonomy_category_id)?.is_leaf===true;
@@ -252,6 +256,13 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const dirty=marketsDirty||title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||categoryId!==(d.taxonomy_category_id??null)||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
  const save=async()=>{await rpc('wantiss_general_save_product',{...ctx,p_additional_market_ids:market&&marketsDirty?selectedExtras:null,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:categoryId&&(categoryId!==(d.taxonomy_category_id??null)||category!==(d.category??''))?taxonomyToken(categoryId):category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
+ const saveTiers=()=>run(async()=>{
+  const tiers=tierRows.map(row=>({minimum_quantity:count(row.q),unit_price_minor:minor(row.p)}));
+  if(tiers.some((row,i)=>row.minimum_quantity==null||row.minimum_quantity<1||row.minimum_quantity>10000||row.unit_price_minor==null||row.unit_price_minor<1||
+   (i>0&&(row.minimum_quantity<=(tiers[i-1].minimum_quantity??0)||row.unit_price_minor>(tiers[i-1].unit_price_minor??0)))))throw new Error('Enter increasing quantities and non-increasing positive unit prices.');
+  await rpc('wantiss_general_set_quantity_price_tiers',{...ctx,p_revision:d.revision,p_tiers:tiers});
+  await refresh();app.toast('Quantity prices saved.');
+ });
  const saveMarkets=()=>run(async()=>{
   await rpc('wantiss_general_set_listing_markets',{...ctx,p_revision:d.revision,p_market_ids:selectedExtras});
   await refresh();app.toast('Selling markets saved.');
@@ -320,16 +331,16 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const matchingSkus=skus.map((sku,i)=>({sku,i})).filter(({sku})=>!variantSearch.trim()||sku.name.toLowerCase().includes(variantSearch.trim().toLowerCase()));
  const bodyRef=useRef<ScrollView>(null);
  useEffect(()=>{bodyRef.current?.scrollTo({y:0,animated:false});},[section]);
- const close=useCallback(()=>{if(lock.current)return;if(!dirty&&!photoDirty){onClose();return;}Alert.alert('Unsaved changes','Leave without saving your changes?',[{text:'Keep editing',style:'cancel'},{text:'Discard',style:'destructive',onPress:onClose}]);},[dirty,photoDirty,onClose]);
+ const close=useCallback(()=>{if(lock.current)return;if(!dirty&&!photoDirty&&!tierDirty){onClose();return;}Alert.alert('Unsaved changes','Leave without saving your changes?',[{text:'Keep editing',style:'cancel'},{text:'Discard',style:'destructive',onPress:onClose}]);},[dirty,photoDirty,tierDirty,onClose]);
  useEffect(()=>{closeRef.current=close;return()=>{closeRef.current=onClose;};},[close,onClose,closeRef]);
  const sections=[{k:'details',l:'Details'},{k:'pricing',l:'Pricing & stock'},{k:'variants',l:`Variants (${skus.length})`},{k:'photos',l:'Photos'},...(d.platform?[{k:'supplier',l:'Supplier'}]:[]),{k:'review',l:'Review'}];
  const activeSection=sections.some(x=>x.k===section)?section:'details';
  return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
  <View style={[s.row,{paddingHorizontal:12,minHeight:48}]}>
   <Pressable accessibilityRole="button" accessibilityLabel="Back to products" disabled={busy} onPress={close} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="chevron-left" size={24} color={t.blue}/></Pressable>
-  <View style={s.g}><Text style={s.title} numberOfLines={1}>{d.title||'New product'}</Text><Text style={s.sub}>{dirty||photoDirty?'Unsaved changes':d.status.replaceAll('_',' ')}</Text></View>
+  <View style={s.g}><Text style={s.title} numberOfLines={1}>{d.title||'New product'}</Text><Text style={s.sub}>{dirty||photoDirty||tierDirty?'Unsaved changes':d.status.replaceAll('_',' ')}</Text></View>
  </View>
- <MerchantTabs items={sections} value={activeSection} onChange={setSection} disabled={busy||photoDirty}/>
+ <MerchantTabs items={sections} value={activeSection} onChange={setSection} disabled={busy||photoDirty||tierDirty}/>
  <ScrollView ref={bodyRef} style={{flex:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,paddingTop:12,gap:10,paddingBottom:24}}>
  {activeSection==='details'?<>
   <Field label="Product title" value={title} onChangeText={setTitle} editable={editable&&!busy} multiline maxLength={4096}/>
@@ -361,6 +372,10 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  {activeSection==='pricing'?<>
   <Text style={s.label}>Retail currency</Text><View style={[s.row,{flexWrap:'wrap',gap:6}]}>{currencies.map(c=>choose(c,c,()=>setCurrency(c),currency===c))}</View>
   <View style={s.row}><View style={s.g}><Field label="Selling price" value={price} onChangeText={setPrice} keyboardType="decimal-pad" editable={editable&&!busy}/></View><View style={s.g}><Field label="Original price (optional)" value={compare} onChangeText={setCompare} keyboardType="decimal-pad" editable={editable&&!busy}/></View></View>
+  <View style={s.row}><Text style={[s.title,s.g]}>Quantity pricing</Text>{editable?<Btn small kind="text" label="+ Add tier" disabled={busy||dirty||tierRows.length>=16} onPress={()=>setTierRows(rows=>[...rows,{q:'',p:''}])}/>:null}</View>
+  <Text style={s.mut}>All available designs and sizes of this product count together. Save existing base prices first. The first tier must match every variant’s base price. Rates cannot increase at higher quantities.</Text>
+  {tierRows.map((row,i)=><View key={i} style={s.row}><View style={s.g}><Field label="Minimum pieces" value={row.q} keyboardType="number-pad" editable={editable&&!busy} onChangeText={q=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,q}:x))}/></View><View style={s.g}><Field label="Unit price" value={row.p} keyboardType="decimal-pad" editable={editable&&!busy} onChangeText={p=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,p}:x))}/></View>{editable?<Btn small kind="text" label="Remove" disabled={busy} onPress={()=>setTierRows(rows=>rows.filter((_,j)=>j!==i))}/>:null}</View>)}
+  {tierDirty?<View style={s.row}><Btn small kind="soft" label="Discard" disabled={busy} onPress={()=>setTierRows(initialTiers)}/><Btn small label="Save quantity pricing" disabled={busy||dirty||photoDirty} onPress={saveTiers}/></View>:null}
   {!skus.length?<Field label="Available stock" value={stock} onChangeText={setStock} keyboardType="number-pad" editable={editable&&!busy}/>:<Row title="Inventory by variant" sub={`${skus.length} variants`} onPress={()=>setSection('variants')} right={<Icon name="chevron-right" color={t.mute}/>}/>}
  </>:null}
  {activeSection==='variants'?<>
@@ -462,8 +477,8 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  </ScrollView>
  <View style={{paddingHorizontal:16,paddingTop:10,paddingBottom:Math.max(ins.bottom,12),borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line,gap:6}}>
   {error?<Text accessibilityRole="alert" style={{color:t.bad,fontSize:12}}>{error}</Text>:null}
-  <View style={s.row}>{editable?<Btn label="Save draft" kind={activeSection==='review'?'primary':'soft'} disabled={busy||photoDirty||!title.trim()} busy={busy} onPress={()=>run(save)} style={{flex:1}}/>:null}
-  {activeSection!=='review'?<Btn label="Review listing" disabled={busy||photoDirty} onPress={()=>setSection('review')} style={{flex:1}}/>:activeSection==='review'&&!editable?<Btn label="Back to products" kind="soft" disabled={busy} onPress={close} style={{flex:1}}/>:null}</View>
+  <View style={s.row}>{editable?<Btn label="Save draft" kind={activeSection==='review'?'primary':'soft'} disabled={busy||photoDirty||tierDirty||!title.trim()} busy={busy} onPress={()=>run(save)} style={{flex:1}}/>:null}
+  {activeSection!=='review'?<Btn label="Review listing" disabled={busy||photoDirty||tierDirty} onPress={()=>setSection('review')} style={{flex:1}}/>:activeSection==='review'&&!editable?<Btn label="Back to products" kind="soft" disabled={busy} onPress={close} style={{flex:1}}/>:null}</View>
  </View>
  </KeyboardAvoidingView>;
 }

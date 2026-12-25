@@ -1,3 +1,4 @@
+import {generalQuantityCopy} from '../../../lib/generalQuantityPricing';
 import {generalShoppingText} from '../../../lib/generalShoppingCopy';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -103,6 +104,7 @@ export function GeneralCartWorkspace(props:Props){
    .then(()=>remove(chosen)).catch(()=>setLocalError('Could not save these products. Try again.'))
    .finally(()=>setSaving(false));
  };
+ const belowMinimum=selected.some(row=>row.minimum_quantity_met===false);
  const hasCheckout=selected.length>0&&selected.every(row=>row.checkout_eligible!==false);
  const alerts=localError||props.error;
  return <View style={u.screen} testID="general-cart-workspace">
@@ -160,7 +162,8 @@ export function GeneralCartWorkspace(props:Props){
           <Pressable accessibilityRole="button" accessibilityLabel={'Edit '+row.title+' variant'} disabled={!product||!row.available||!canEdit||busy}
            onPress={()=>product&&props.onEdit(product,row)} style={s.variantRow}><CartText lines={2} style={[u.hint,u.flex]}>{row.sku_name}</CartText>{row.available&&product?<CartIcon name="next" size={12} color={colors.muted}/>:null}</Pressable>
           {!manage&&row.available?<View style={s.benefits}>
-           {amount(row)>row.price_minor?<CartText style={s.savingTag}>{t('Save {amount}',{amount:generalMoney((amount(row)-row.price_minor)*row.quantity,row.currency)})}</CartText>:null}
+           {row.minimum_quantity_met===false&&row.selected?<CartText style={u.hint}>{generalQuantityCopy(locale).minimum}: {row.minimum_order_quantity} ({row.product_selected_quantity}/{row.minimum_order_quantity})</CartText>:null}
+            {amount(row)>row.price_minor?<CartText style={s.savingTag}>{t('Save {amount}',{amount:generalMoney((amount(row)-row.price_minor)*row.quantity,row.currency)})}</CartText>:null}
            <CartAction label={t("Returns")} onPress={()=>show('terms',row.sku_id)}/>
           </View>:null}
           <View style={u.between}>
@@ -199,7 +202,7 @@ export function GeneralCartWorkspace(props:Props){
        <CartText style={u.hint}>Selected subtotal</CartText><CartText style={u.price} lines={2}>{[...totals].map(([currency,value])=>generalMoney(value,currency)).join(' · ')||'—'}</CartText>
       </Pressable>
       <CartButton testID="general-cart-checkout" label={(checkoutEnabled&&hasCheckout?'Checkout':'Review order')+' ('+selected.reduce((n,row)=>n+row.quantity,0)+')'}
-       disabled={!selected.length||busy} onPress={props.onCheckout}/>
+       disabled={!selected.length||busy||belowMinimum} onPress={props.onCheckout}/>
      </>}
     </View>
     {!manage&&selected.length>0?<CartAction label="Check delivery & pickup" onPress={()=>show('fulfillment')}/>:null}
