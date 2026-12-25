@@ -19,6 +19,7 @@ function load(name) {
       return asset;
     }
     if (['../../../../shared/addresses/addressTags','../../../../shared/messaging/conversationContacts','../../../../shared/messaging/conversationSharing'].includes(request)) return load(request);
+    if (request==='./generalQuantityPricing'&&name==='../../../../lib/generalPurchaseReview') return load('../../../../lib/generalQuantityPricing');
     if (request.startsWith('./')) return load(request.slice(2));
     throw Error(`Unexpected runtime dependency ${request}`);
   }, mod, mod.exports);
@@ -3084,7 +3085,7 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
   assert.match(sheet,/activePreviewPurchaseSelections\(selected,extraSelections,multi\)/);
   assert.match(sheet,/quantity=allSelections\.reduce\(\(sum,row\)=>sum\+row\.quantity,0\)/);
   assert.match(sheet,/before=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'regularMinor'\):voucherQuote\.before/);
-  assert.match(sheet,/itemsCents=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'priceMinor'\):voucherQuote\.estimate/);
+  assert.match(sheet,/itemsCents=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'priceMinor',tiers\):voucherQuote\.estimate/);
   assert.match(sheet,/setExtraSelections\(previous=>catalogue\?addGeneralSelection\(previous,selectedRef\.current,catalogue\.variants\):addPreviewPurchaseSelection\(previous,product,selectedRef\.current\)\)/);
   assert.match(sheet,/key=\{key\} testID="preview-purchase-selected-variant"/);
   assert.match(sheet,/testID="preview-purchase-variant-quantity"[^>]*>× \{row\.quantity\}/);
@@ -3393,7 +3394,7 @@ test('WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant pri
  const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;
  new Function('require','module','exports',compiled)(name=>{
   if(Object.prototype.hasOwnProperty.call(stubs,name))return stubs[name];
-  if(name==='../../../../lib/generalPurchaseReview')return load(name);
+  if(['../../../../lib/generalPurchaseReview','../../../../lib/generalQuantityPricing'].includes(name))return load(name);
   if(name.endsWith('.ttf'))return name;
   if(name.startsWith('./'))return load(name.slice(2));
   throw new Error('Unexpected render dependency '+name);

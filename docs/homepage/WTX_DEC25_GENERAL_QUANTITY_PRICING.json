@@ -1,0 +1,216 @@
+{
+  "purpose": "Owner-authorized product-wide General quantity pricing. Exact reverse source hunks preserve previously protected appearance outside the quantity-price additions.",
+  "files": {
+    "src/lib/generalCommerce.ts": {
+      "before": "82fb5e265f6a0185076525433e7fcc1d37130b09",
+      "after": "9496eeabc56bb5e8c3814a9269f6476251871e68",
+      "reverseEdits": [
+        [
+          346,
+          67,
+          ""
+        ],
+        [
+          734,
+          521,
+          "export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;display_category?:string;source_title?:string;source_description?:string|null;display_locale?:string|null;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;saved_count?:number;view_count?:number;skus:GeneralSku[]};\n"
+        ],
+        [
+          7483,
+          393,
+          "export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean;checkout_eligible?:boolean};\n"
+        ]
+      ]
+    },
+    "src/lib/generalPurchaseReview.ts": {
+      "before": "c69581de01691d2785260163a27d9a183a7186c9",
+      "after": "dad434d9b279d567b63d93796e536d9706e881cb",
+      "reverseEdits": [
+        [
+          154,
+          115,
+          ""
+        ],
+        [
+          775,
+          40,
+          ""
+        ],
+        [
+          818,
+          66,
+          ""
+        ],
+        [
+          999,
+          168,
+          "  return total+(variant?.[field]??0)*selection.quantity;\n"
+        ],
+        [
+          2509,
+          395,
+          " return selections.flatMap(selection=>{\n"
+        ],
+        [
+          3101,
+          500,
+          "  return [{sku_id:sku.id,product_id:product.id,business_id:product.business_id,merchant_name:product.merchant_name,title:product.title,sku_name:sku.name,quantity:selection.quantity,selected:true,currency:product.currency,price_minor:sku.price_minor,available:true,checkout_eligible:!sku.shared_stock}];\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralProductPresentation.tsx": {
+      "before": "6b7bf4c643602ddd0ab21f2d4e7291eacbe8b4b0",
+      "after": "50835eb125bb6b5b2ecd4e7ae96990bd0833a485",
+      "reverseEdits": [
+        [
+          1593,
+          76,
+          ""
+        ],
+        [
+          15791,
+          833,
+          "  catalogue={{groupBuy:<GeneralGroupBuyOffers marketId={marketId} product={product} active={active} skuId={selection.options.sku}/>,sizeGuide:sizeGuide||garmentTables.length?<>{garmentTables.length>0?<GeneralGarmentMeasurements tables={garmentTables} locale={locale}/>:null}{sizeGuide?<GeneralSizeAssistant locale={locale} guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:null}</>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,\n"
+        ],
+        [
+          29327,
+          38,
+          ""
+        ],
+        [
+          29796,
+          225,
+          "   const eligible=rows.filter(row=>row.id!==product.id&&row.currency===product.currency&&row.skus.length===1&&row.skus[0].available&&(row.skus[0].stock??0)>0).slice(0,12);\n"
+        ],
+        [
+          30837,
+          274,
+          "  catalogue={{variants,renderOptions:variantPicker(listing,variants),delivery,editing,purchaseReview,checkoutAvailable,save:onSave,addons,addonsLoading,addonsError,retryAddons:()=>setAttempt(n=>n+1)}}/>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
+      "before": "c8989f09af969de544d63c285eb1b847d6e9c962",
+      "after": "5fa02db8dd94464aab91dc878be730290ac889de",
+      "reverseEdits": [
+        [
+          0,
+          147,
+          ""
+        ],
+        [
+          872,
+          13,
+          ""
+        ],
+        [
+          3427,
+          80,
+          ""
+        ],
+        [
+          17458,
+          78,
+          "  const optionMax=catalogue?Math.max(1,Math.min(99,variant?.stock??0)):99;\n"
+        ],
+        [
+          17651,
+          686,
+          ""
+        ],
+        [
+          55496,
+          89,
+          "            <Copy style={styles.description}>{product.description}</Copy>\n"
+        ],
+        [
+          74577,
+          662,
+          "          <View style={styles.optionProduct}>{imageCount?<PreviewImage source={product.images[catalogue?selection.mediaIndex:mediaIndex] || product.images[0]} contentFit=\"cover\" style={styles.optionProductImage} />:null}<View style={styles.flex}><Copy style={styles.optionPrice}>{catalogue?(variant?formatShoppingPrice(product,variant.price):'Choose options'):formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>\n"
+        ],
+        [
+          77143,
+          1533,
+          "          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>{catalogue?'1–'+optionMax:'1–99'}</Copy></View><View style={styles.stepper}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Decrease quantity\" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name=\"remove\" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion=\"polite\" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Increase quantity\" accessibilityState={{ disabled: selection.quantity >= optionMax }} disabled={selection.quantity >= optionMax} onPress={() => updateSelection({ quantity: Math.min(optionMax, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name=\"add\" size={19} color={selection.quantity >= optionMax ? colors.line : colors.ink} /></Pressable></View></View>\n"
+        ],
+        [
+          80190,
+          537,
+          "        {sheet === 'attributes'?<><Copy style={styles.description}>{product.description}</Copy><View style={styles.specs}>{product.specs.map((spec,index)=><View key={index} style={styles.specRow}><Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy></View>)}</View><Pressable accessibilityRole=\"button\" onPress={()=>{setSheet(null);jumpToSection('details');}} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>View product details</Copy></Pressable></>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": {
+      "before": "675c56af0c112fa7d26ecc7af2881b734a5b4ecd",
+      "after": "52c80165d53990231e2a5e1996a3a5bb17ef378b",
+      "reverseEdits": [
+        [
+          0,
+          170,
+          ""
+        ],
+        [
+          5532,
+          78,
+          ""
+        ],
+        [
+          11408,
+          147,
+          ""
+        ],
+        [
+          11672,
+          127,
+          "  const itemsCents=catalogue?generalReviewSubtotal(allSelections,catalogue.variants,'priceMinor'):voucherQuote.estimate;\n"
+        ],
+        [
+          11883,
+          161,
+          "  const canSave=!!catalogue&&allSelections.length>0&&allSelections.every(row=>canAddGeneralSelection([],row,catalogue.variants));\n"
+        ],
+        [
+          25256,
+          446,
+          "       <View style={s.quoteRow}><Copy style={s.price}>{catalogue&&!liveVariant&&!allSelections.length?'Choose options':money(totalCents)}</Copy>{quoting?<ActivityIndicator size=\"small\" color={colors.accent}/>:null}{!catalogue||liveVariant?<Copy style={s.hint}>{money(catalogue?liveVariant?.priceMinor??0:Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy>:null}</View>\n"
+        ],
+        [
+          25858,
+          974,
+          "       <View style={s.stepRow}><View style={s.stepper}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Decrease quantity\" disabled={selected.quantity<=1} onPress={()=>step(-1)} style={s.step}><Icon name=\"minus\" size={15}/></Pressable><Copy style={s.quantity}>{selected.quantity}</Copy><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Increase quantity\" disabled={selected.quantity>=maxQuantity} onPress={()=>step(1)} style={s.step}><Icon name=\"plus\" size={15}/></Pressable></View><Copy style={s.hint}>{catalogue&&!liveVariant?'Choose options':catalogue&&!liveVariant?.available?'Unavailable':'In stock'}</Copy></View>\n"
+        ],
+        [
+          27396,
+          506,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/GeneralCartWorkspace.tsx": {
+      "before": "e69c4c28fa34734108c8fbbfc521496536fd5257",
+      "after": "869aa781bd2c3b4887fb3338e891cb3d5bac8611",
+      "reverseEdits": [
+        [
+          0,
+          73,
+          ""
+        ],
+        [
+          6801,
+          74,
+          ""
+        ],
+        [
+          12419,
+          420,
+          "           {amount(row)>row.price_minor?<CartText style={s.savingTag}>{t('Save {amount}',{amount:generalMoney((amount(row)-row.price_minor)*row.quantity,row.currency)})}</CartText>:null}\n"
+        ],
+        [
+          16385,
+          84,
+          "       disabled={!selected.length||busy} onPress={props.onCheckout}/>\n"
+        ]
+      ]
+    }
+  }
+}

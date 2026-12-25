@@ -90,7 +90,9 @@ const voiceChatKeyboard=require('../docs/homepage/WTX_DEC22_VOICE_CHAT_KEYBOARD.
 const generalGroupBrowse=require('../docs/homepage/WTX_DEC24_GENERAL_GROUP_BROWSE.json');
 const fitDistrictSizeEvidence=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_SIZE_EVIDENCE.json');
 const fitDistrictMediaLabels=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_MEDIA_LABELS.json');
+const generalQuantityPricing=require('../docs/homepage/WTX_DEC25_GENERAL_QUANTITY_PRICING.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,generalQuantityPricing.files[file],'Owner-authorized General quantity pricing');
  source=reverseEdits(file,source,fitDistrictMediaLabels.files[file],'Owner-authorized Fit District supplier photo label presentation');
  source=reverseEdits(file,source,fitDistrictSizeEvidence.files[file],'Owner-authorized Fit District supplier size evidence');
  source=reverseEdits(file,source,generalGroupBrowse.files[file],'Owner-authorized live Group Buy without checkout');

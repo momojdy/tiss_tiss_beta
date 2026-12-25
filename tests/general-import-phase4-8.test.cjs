@@ -133,7 +133,7 @@ test('General arrivals opens details and Add to cart uses the preview sheet with
  assert.match(adapter,/<PreviewStoreQuickOptions[\s\S]*onAdd=\{onSave\}/);
  assert.match(adapter,/<PreviewPurchasePreparation[\s\S]*intent=\{purchaseReview\?'buy':'cart'\}/);
  assert.match(host,/await update\(changes\);\s+setRoutes\(previous=>previous\.at\(-1\)\?\.kind==='prepare'\?previous\.slice\(0,-1\):previous\)/);
- assert.match(cart,/disabled=\{!selected.length\|\|busy\}/);
+ assert.match(cart,/disabled=\{!selected.length\|\|busy\|\|belowMinimum\}/);
  assert.match(migration,/GENERAL_CART_CHANGED/);
  assert.match(migration,/GENERAL_ITEM_UNAVAILABLE/);
  assert.doesNotMatch(migration,/wantiss_general_begin_checkout|wallet_debit/);
