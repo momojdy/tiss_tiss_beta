@@ -1,0 +1,8 @@
+0046-consumer-stayz-preserve-unchanged-property.patch forward-applies
+0051-consumer-sticker-picker-grid-width.patch forward-applies
+0054-consumer-stayz-property-state-filters.patch forward-applies
+0066-consumer-stayz-property-availability.patch forward-applies
+0067-consumer-stayz-merchant-booking-reads.patch forward-applies
+0075-consumer-general-merchant-order-readback.patch manual-reconciliation
+0076-admin-general-order-decision-receipts.patch forward-applies
+0081-admin-stayz-booking-readback.patch forward-applies

@@ -4,6 +4,8 @@ December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's
 
 ## December 25 verification
 
+Issue #39 approves hybrid ownership for Glowz and Gatherz. Three records per variant now share reusable fixture identities in each vertical. Scoped operator draft and Glowz resource candidates passed isolated checks. The authoritative staff bindings and mounted role switches remain open. Three mounted Goodies host-and-guest checkouts passed with exact order UUID, SKU and one host ledger debit. OTA preview passed independently. Installed QA awaits an authorized ARM64 target and an isolated development build. [Hybrid and guest checkout increment](dec25-hybrid/README.md) · [Stable-ID evidence](dec25-hybrid/evidence/acceptance-report.json)
+
 Expo SDK 58 passed Doctor 20/20, TypeScript and runtime checks on the landed lock. Hosted Expo and 82 isolated API cases passed at `ee87d7ea`. Agent 3's Home diagnostic candidate passed 304/304 and awaits integration. General's separate protected-surface drift remains with Agents 2 and 3. Mounted checkout reconciled three pickup and three single-host group orders against the existing catalogue. The voice metadata guard passed in isolation. Android and iOS bundle exports passed. The fresh ARM64 APK build failed in Gradle and installed acceptance still needs an authorized device. [Patches, exact revisions and commands](dec25/README.md) · [Stable-ID results](dec25/evidence/acceptance-report.json)
 
 ## December 24 evening acceptance

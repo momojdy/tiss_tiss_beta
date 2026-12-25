@@ -1,0 +1,626 @@
+{
+  "targets": {
+    "consumer": "460ee182cb3526b91952acc94024a4d3247c343e",
+    "admin": "567bc9d1ed6cb4b4eee171a445134afe874cf696"
+  },
+  "selectedId": null,
+  "layers": [
+    {
+      "layer": "browser",
+      "outcomes": {
+        "passed": 1,
+        "failed": 0,
+        "blocked": 2,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 1,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 0
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "glowz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "variant": "Group cart with a separate contributing guest",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "database",
+      "outcomes": {
+        "passed": 3,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 2,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 3
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "glowz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "variant": "Group cart with a separate contributing guest",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "native",
+      "outcomes": {
+        "passed": 0,
+        "failed": 0,
+        "blocked": 1,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 0,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 0
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "glowz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "variant": "Group cart with a separate contributing guest",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "source",
+      "outcomes": {
+        "passed": 0,
+        "failed": 1,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 0,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 0
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "glowz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "variant": "Group cart with a separate contributing guest",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "transport",
+      "outcomes": {
+        "passed": 1,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 1,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 0
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "glowz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "variant": "Dual-role independent operator, exact scoped draft",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "variant": "Group cart with a separate contributing guest",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "glowz draft authorization and decision audit after context switches",
+      "status": "passed",
+      "layer": "database",
+      "screenIds": [
+        "WTX-GLOWZ-C-c3caefc547d3"
+      ],
+      "revisions": {
+        "consumer": "c92a20b88a8e398a5c1031740c922c86bc68cea6"
+      },
+      "evidence": "evidence/operator-candidate.log",
+      "evidenceSha256": "c950c8ac407cd9b0418bda2b79d53f1775191adcd810137f6b00ba7f43441aeb",
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec25/evening/operators.unversioned.sql",
+          "evidenceSha256": "40d386f3dbd2fd778c439a504e53e2b72cce8843e6dfc1f7d2eb3f1a6f63df9c"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/decisions.fixture.sql",
+          "evidenceSha256": "5902f47951ff205a3f56adfd439d52867e47fba5bc70cc5adbf19e1349271d9c"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "glowz-operator-authority",
+          "recordId": "45400000-0000-4000-8000-000000000103"
+        },
+        {
+          "fixtureId": "glowz-operator-authority",
+          "recordId": "45400000-0000-4000-8000-000000000203"
+        },
+        {
+          "fixtureId": "glowz-operator-authority",
+          "recordId": "45400000-0000-4000-8000-000000000303"
+        }
+      ],
+      "testedPillars": [
+        "supabase"
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": true,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "glowz mounted authoritative operator, Buyer and staff readback",
+      "status": "blocked",
+      "layer": "browser",
+      "screenIds": [
+        "WTX-GLOWZ-C-c3caefc547d3"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/integration-status.log",
+      "evidenceSha256": "4fac2775143da5bdadecf5d843eaa0ae5080fd7224900ae23b4ae3b7d2fe8113",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "gatherz draft authorization and decision audit after context switches",
+      "status": "passed",
+      "layer": "database",
+      "screenIds": [
+        "WTX-GATHERZ-C-7d133be21bb2"
+      ],
+      "revisions": {
+        "consumer": "c92a20b88a8e398a5c1031740c922c86bc68cea6"
+      },
+      "evidence": "evidence/operator-candidate.log",
+      "evidenceSha256": "c950c8ac407cd9b0418bda2b79d53f1775191adcd810137f6b00ba7f43441aeb",
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec25/evening/operators.unversioned.sql",
+          "evidenceSha256": "40d386f3dbd2fd778c439a504e53e2b72cce8843e6dfc1f7d2eb3f1a6f63df9c"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/decisions.fixture.sql",
+          "evidenceSha256": "5902f47951ff205a3f56adfd439d52867e47fba5bc70cc5adbf19e1349271d9c"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "recordId": "46400000-0000-4000-8000-000000000103"
+        },
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "recordId": "46400000-0000-4000-8000-000000000203"
+        },
+        {
+          "fixtureId": "gatherz-operator-authority",
+          "recordId": "46400000-0000-4000-8000-000000000303"
+        }
+      ],
+      "testedPillars": [
+        "supabase"
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": true,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "gatherz mounted authoritative operator, Buyer and staff readback",
+      "status": "blocked",
+      "layer": "browser",
+      "screenIds": [
+        "WTX-GATHERZ-C-7d133be21bb2"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/integration-status.log",
+      "evidenceSha256": "4fac2775143da5bdadecf5d843eaa0ae5080fd7224900ae23b4ae3b7d2fe8113",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Glowz complete calendar assignment, overlap and idempotent last-slot race",
+      "status": "passed",
+      "layer": "database",
+      "screenIds": [
+        "WTX-GLOWZ-C-c3caefc547d3"
+      ],
+      "revisions": {
+        "consumer": "460ee182cb3526b91952acc94024a4d3247c343e"
+      },
+      "evidence": "evidence/glowz-candidate.log",
+      "evidenceSha256": "003d7ab504be98d61e0ff10280e616d692326e2e88f557bf6686bcac7ee4e369",
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec25/evening/operators.unversioned.sql",
+          "evidenceSha256": "40d386f3dbd2fd778c439a504e53e2b72cce8843e6dfc1f7d2eb3f1a6f63df9c"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/glowz.unversioned.sql",
+          "evidenceSha256": "295053989fc962627542e0f959d7f98039689272566399e1326395f1b5604642"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/decisions.fixture.sql",
+          "evidenceSha256": "5902f47951ff205a3f56adfd439d52867e47fba5bc70cc5adbf19e1349271d9c"
+        }
+      ],
+      "testedPillars": [
+        "supabase"
+      ],
+      "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": true,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
+    },
+    {
+      "scenario": "Mounted Goodies host and guest, including exact group order and ledger",
+      "status": "passed",
+      "layer": "browser",
+      "screenIds": [
+        "WTX-GOODIES-C-cbc2a762d9c8-2"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/group-guest/paired-readback.json",
+      "evidenceSha256": "5071baf9bce15db864b8bb4443b086e9b175608c121961f4c07badb0dc02f6fc",
+      "interactionIds": [
+        "WTX-GOODIES-C-4a7fb5f50bde",
+        "WTX-GOODIES-C-ed14cd1ea659",
+        "WTX-GOODIES-C-5f573f3993f8"
+      ],
+      "stateIds": [
+        "goodies-two-accounts-guest-contributed"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-group-guest",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "instances": [
+        {
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "interactionId": "WTX-GOODIES-C-4a7fb5f50bde",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "interactionId": "WTX-GOODIES-C-ed14cd1ea659",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        },
+        {
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "interactionId": "WTX-GOODIES-C-5f573f3993f8",
+          "stateId": "goodies-two-accounts-guest-contributed"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false
+    },
+    {
+      "scenario": "Same group order and SKU across all four isolated projections",
+      "status": "passed",
+      "layer": "transport",
+      "screenIds": [
+        "WTX-GOODIES-C-cbc2a762d9c8-2"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/group-guest/paired-readback.json",
+      "evidenceSha256": "5071baf9bce15db864b8bb4443b086e9b175608c121961f4c07badb0dc02f6fc",
+      "records": [
+        {
+          "fixtureId": "goodies-group-guest",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-group-guest",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "General protected exact source restoration",
+      "status": "failed",
+      "layer": "source",
+      "screenIds": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/inventory-locked.log",
+      "evidenceSha256": "8d0c1b721e5a42d847c970003d7271a9777de9d5b8ff87c43a0a9211590a48c7",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Device installation of isolated app builds",
+      "status": "blocked",
+      "layer": "native",
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "README.md",
+      "evidenceSha256": "8be4bd1fa1ffc236610086dba48271f6fafb32178ea9a1c170b143427c05351f",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    }
+  ]
+}

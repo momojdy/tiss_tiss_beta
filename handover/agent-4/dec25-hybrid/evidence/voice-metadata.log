@@ -1,0 +1,14 @@
+PASS: candidate metadata boundary, size-free permission probe, rollback and committed-message retention
+✔ tracks the private bucket limit and checks the separate metadata write and send boundaries (1047.896901ms)
+PASS: test-only selection, idempotent metadata deletion and rollback. No application cleanup worker exercised.
+✔ orphan cleanup oracle retains recent staging, committed messages and unrelated objects (769.715124ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1978.84476
+
+Exit code: 0

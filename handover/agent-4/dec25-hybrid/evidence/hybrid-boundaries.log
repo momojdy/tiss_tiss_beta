@@ -1,0 +1,14 @@
+✔ glowz catalogue has distinct identities and rejects stale cross-context evidence (9.834124ms)
+✔ glowz isolated candidate rechecks exact authority after locking and rejects foreign scope and stale resources (937.719509ms)
+✔ gatherz catalogue has distinct identities and rejects stale cross-context evidence (1.473346ms)
+✔ gatherz isolated candidate rechecks exact authority after locking and rejects foreign scope and stale resources (869.743927ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1932.496108
+
+Exit code: 0

@@ -1,0 +1,57 @@
+✔ group browse is a scoped, authenticated read, independent of payment switches (1.933526ms)
+✔ buyer surface uses only scoped read and permanently disables starting/joining while checkout is off (0.750923ms)
+✔ merchant may publish/end actual saved campaigns and checks the server receipt (0.290323ms)
+✔ group countdown uses a real cutoff and never shows negative time (104.878177ms)
+✔ new group interface labels are directly localized in all five locales (35.023577ms)
+✖ only approved reversible source changes touch pre-existing shopper and merchant surfaces (29.314931ms)
+✔ reviewed media label uses bounded coordinates and falls back to genuine image on malformed metadata (2.09814ms)
+✔ fit math positions the label correctly with full image, cropped hero and letterboxed zoom (0.465578ms)
+✔ locale-specific labels preserve set meaning; Chinese original and English fallback are deliberate (0.478549ms)
+✔ actual image primitive strips label metadata before decoding and renders only after original photo loads (1.416534ms)
+✔ buyer endpoints retain signing and authorization; reviewed labels cannot change image identities (1.006826ms)
+✔ v2 validates every reviewed rectangle and every localized copy, preserving v1 compatibility (1.420441ms)
+✔ multi-region metadata renders the selected locale only after the original image has loaded (1.42682ms)
+✔ shoe guidance never fabricates unprovided sizes or confuses internal length with foot length (3.144868ms)
+✔ garment guides use seller ranges, reject ambiguous measurements, and hide unsupported sizes (1.342142ms)
+✔ all General photo count paths allow 48, still guarded by limits and unique ordering (0.878289ms)
+✔ authorized image signing is batched and hero is bounded to adjacent photos (1.730867ms)
+✔ localized descriptions never control supplier size data; preserve decimal ranges and canonical SKU labels (0.885601ms)
+✔ native garment measurements preserve decimals, reject unknown columns and do not generalize mixed garments (2.938427ms)
+✔ reviewed size evidence is source-scoped, keeps unknown units, and never creates SKU options (1.119255ms)
+✔ source size aliases with trailing punctuation match existing seller SKUs (0.342103ms)
+✔ truncated published photo ordering preserves every approved asset and all existing authorization gates (0.567087ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1079.537909
+
+✖ failing tests:
+
+test at tests/general-group-browse.test.cjs:48:1
+✖ only approved reversible source changes touch pre-existing shopper and merchant surfaces (29.314931ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '6b7bf4c643602ddd0ab21f2d4e7291eacbe8b4b0'
+  - 'b335acf79765d523e975842ef8b4338533712e17'
+
+      at TestContext.<anonymous> (<isolated>/tests/general-group-browse.test.cjs:52:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '6b7bf4c643602ddd0ab21f2d4e7291eacbe8b4b0',
+    expected: 'b335acf79765d523e975842ef8b4338533712e17',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Exit code: 1

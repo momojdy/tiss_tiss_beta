@@ -66,7 +66,10 @@ const loadRunnerModule = file => {
   };
   const fixture = { exports: {} };
   const groupCheckout = process.env.WANTISS_MOUNTED_GROUP_CHECKOUT === '1';
-  const scope = groupCheckout
+  const guestCheckout = process.env.WANTISS_MOUNTED_GROUP_GUEST === '1';
+  const scope = guestCheckout
+    ? 'Three canonical Goodies SKUs contributed by separate mounted guest sessions and paid by the host.'
+    : groupCheckout
     ? 'Three canonical Goodies SKUs in mounted group carts with isolated API role readback.'
     : buyerCheckout ? 'Three canonical Goodies pickup fixtures with mounted checkout and isolated API role readback.'
     : 'Nine canonical Goodies fixtures through real local services and focused mounted readback.';
@@ -123,7 +126,7 @@ const loadRunnerModule = file => {
       const record = patched.indexOf("      const fields = ", transitionEnd);
       assert.ok(originalCheckout > 0 && accept > originalCheckout && transitionEnd > accept && record > transitionEnd);
       patched = patched.slice(0, originalCheckout) + `
-      const [order] = await mountCheckout({customer, productId, fixture, pg, store: orderPayload.p_store_id, report});
+      const [order] = await mountCheckout({customer, guest: otherCustomer, productId, fixture, pg, store: orderPayload.p_store_id, report});
       const orderId = order.id;
       assert.match(orderId, /^[0-9a-f-]{36}$/);
       const status = order.status === 'scheduled' ? 'scheduled' : 'completed';
@@ -134,6 +137,12 @@ const loadRunnerModule = file => {
         }
       }
       ` + patched.slice(record);
+      if (guestCheckout) {
+        const expected = 'const expected = { id: orderId, status, total, payment_status:';
+        assert.equal(patched.split(expected).length, 2);
+        patched = patched.replace(expected, 'const expected = { id: orderId, status, total: total + 2, payment_status:');
+        patched = patched.replace('productId, orderId, status, total });', 'productId, orderId, status, total: total + 2 });');
+      }
       assert.equal(patched.split('catalogue.cases').length, 3, 'Review the canonical fixture loop and total');
       patched = patched.replaceAll('catalogue.cases', selected);
     }
