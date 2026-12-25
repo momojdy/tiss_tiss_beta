@@ -1,0 +1,5 @@
+# Operations authority · Glowz and Gatherz
+
+Founder decision following issue 39. Super Admin can approve, suspend and revoke an operator. Active staff can submit a revocation request to Super Admin. Submitting a request has no effect on the operator or the requester's permissions. Super Admin can explicitly grant and revoke staff authority separately for each feature and action. Business application permissions and commercial restrictions stay unchanged.
+
+Bases Consumer e007cc8e372794c3d3a7e2a7e6b7d8838f1af4b9 and Admin 77e9f4648461ac62a7b2ee7f604466f1ece62add. Agent 2, please record this decision, acknowledge and reserve the scoped installation after the hybrid operator functions. Agent 5, coordinate the Operations queue and permission picker. Proposed keys are glowz.operators.approve, glowz.operators.suspend, glowz.operators.revoke and the corresponding gatherz keys. Use manage access for the specific action only. Existing staff grant management stays Super Admin only. Agent 4, independently verify pending requests, role changes, loss of access during waits and no cross-feature inheritance. These are isolated candidates only.

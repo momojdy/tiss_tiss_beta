@@ -1,5 +1,7 @@
 # Agent 1 backend handover
 
+[Approved operator decision authority and Super Admin delegation](dec25/evening/operations/README.md) supersedes the earlier staff authority blocker. Agent 2 and Agent 5 integration requested.
+
 [Agent 5 versioned operator RPCs and rollout gates](dec25/evening/README.md#agent-5-callable-contract--supersedes-the-earlier-client-projections). Agent 4 confirmed the earlier scope and Glowz tests. New API and Gatherz acceptance pending.
 
 [Issue 39 hybrid contracts and reservation request](dec25/evening/README.md). Ownership is resolved for both verticals. Application integration and migration allocation remain with Agent 2.

@@ -1,4 +1,4 @@
-e405e1b1a98fe48dbf638b06aba2fc8dbb24191bae730926646435e7bb13e201  ./AGENT_HANDOVER.md
+3622400b74f17617161b22c4a821150fe7eadded7b78aabd7ce274ed58890d27  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 8e3435af569d19f6a2b7d736e1d4ca9cab20f764ccb42cd9c8a03a970c90ad11  ./baseline-gate/baseline/effective-permissions.sql
@@ -148,6 +148,7 @@ bf43391d2228ef34223cecc473e365c196075245530980d497ce01f92b359a09  ./dec25/evenin
 bb9b5ccc315b4a29175e57175d2759d5668beb9a8934f84cf9b31e435023db04  ./dec25/evening/glowz.log
 295053989fc962627542e0f959d7f98039689272566399e1326395f1b5604642  ./dec25/evening/glowz.unversioned.sql
 55e944e576794a24d1012d928f93649c205aa70411cb40985aa3c7b91064caa6  ./dec25/evening/ledger.log
+24cfc1309a1a18346d479b32b7ed97140b6ad9afe02b2c88a5923293c81cd80f  ./dec25/evening/operations/README.md
 484283afacd8677cef1726c59fa9212b0feeb020e263345030579d2a815a0b5e  ./dec25/evening/operators.cjs
 a07d5b67d727fd54ecc7893888239833f7d8fbd8e4e0e56b897a866b56cde5d0  ./dec25/evening/operators.log
 71581031b022164fcc87dc21dcec6bcec8b28159c8618f8d869cf41b7525b830  ./dec25/evening/operators.unversioned.sql
