@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: service profiles use merchant authorization, private RLS and validated schedules
+ok 1 - service profiles use merchant authorization, private RLS and validated schedules
+  ---
+  duration_ms: 3.549586
+  type: 'test'
+  ...
+# Subtest: Flash uses paid delivered local evidence and never a merchant-only claim
+ok 2 - Flash uses paid delivered local evidence and never a merchant-only claim
+  ---
+  duration_ms: 0.999327
+  type: 'test'
+  ...
+# Subtest: merchant vouchers reuse server pricing, authorization and operation scope
+ok 3 - merchant vouchers reuse server pricing, authorization and operation scope
+  ---
+  duration_ms: 1.340481
+  type: 'test'
+  ...
+# Subtest: Favs keeps existing real media layouts, WalletPoints and factual sales
+ok 4 - Favs keeps existing real media layouts, WalletPoints and factual sales
+  ---
+  duration_ms: 1.766691
+  type: 'test'
+  ...
+# Subtest: General JUST IN expires exactly 14 days after first publication, including on republication
+ok 5 - General JUST IN expires exactly 14 days after first publication, including on republication
+  ---
+  duration_ms: 12.664347
+  type: 'test'
+  ...
+# Subtest: every server catalogue badge is 14 days without shortening the arrivals calendar
+ok 6 - every server catalogue badge is 14 days without shortening the arrivals calendar
+  ---
+  duration_ms: 0.875014
+  type: 'test'
+  ...
+# Subtest: General Home and shopping preview omit only the redundant expand tap target
+ok 7 - General Home and shopping preview omit only the redundant expand tap target
+  ---
+  duration_ms: 1.869183
+  type: 'test'
+  ...
+# Subtest: large saved carts and wishlists respect the product-card RPC batch limit
+ok 8 - large saved carts and wishlists respect the product-card RPC batch limit
+  ---
+  duration_ms: 123.666248
+  type: 'test'
+  ...
+# Subtest: search and shop saves use the shared General collection chooser
+ok 9 - search and shop saves use the shared General collection chooser
+  ---
+  duration_ms: 1.349204
+  type: 'test'
+  ...
+# Subtest: 80 catalogue SKUs render ten design/color choices and eight separately ordered sizes
+ok 10 - 80 catalogue SKUs render ten design/color choices and eight separately ordered sizes
+  ---
+  duration_ms: 45.135097
+  type: 'test'
+  ...
+# Subtest: sparse or sold-out combinations never silently switch a buyer size or submit a nonexistent SKU
+ok 11 - sparse or sold-out combinations never silently switch a buyer size or submit a nonexistent SKU
+  ---
+  duration_ms: 21.982059
+  type: 'test'
+  ...
+# Subtest: legacy SKUs without structured metadata retain an honest SKU selector rather than parsing names
+ok 12 - legacy SKUs without structured metadata retain an honest SKU selector rather than parsing names
+  ---
+  duration_ms: 29.660806
+  type: 'test'
+  ...
+# Subtest: detail, quick Add and full preparation use the same live SKU grouping and the canonical checkout identity
+ok 13 - detail, quick Add and full preparation use the same live SKU grouping and the canonical checkout identity
+  ---
+  duration_ms: 2.311676
+  type: 'test'
+  ...
+# Subtest: client and server use identical canonical source parser
+ok 14 - client and server use identical canonical source parser
+  ---
+  duration_ms: 77.513031
+  type: 'test'
+  ...
+# Subtest: source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+ok 15 - source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+  ---
+  duration_ms: 0.62202
+  type: 'test'
+  ...
+# Subtest: General editor never makes supplier cost a retail price or invents fulfillment
+ok 16 - General editor never makes supplier cost a retail price or invents fulfillment
+  ---
+  duration_ms: 0.769277
+  type: 'test'
+  ...
+# Subtest: published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+ok 17 - published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+  ---
+  duration_ms: 0.22366
+  type: 'test'
+  ...
+# Subtest: General production cart and merchant workspace are gated and use canonical RPCs
+ok 18 - General production cart and merchant workspace are gated and use canonical RPCs
+  ---
+  duration_ms: 0.858519
+  type: 'test'
+  ...
+# Subtest: Published General products replace the neutral For you mosaic with the two-column shopping grid
+ok 19 - Published General products replace the neutral For you mosaic with the two-column shopping grid
+  ---
+  duration_ms: 0.948351
+  type: 'test'
+  ...
+# Subtest: physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+ok 20 - physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+  ---
+  duration_ms: 0.232433
+  type: 'test'
+  ...
+# Subtest: confirmed financial requests persist their operation and exact quote/terms before RPC
+ok 21 - confirmed financial requests persist their operation and exact quote/terms before RPC
+  ---
+  duration_ms: 0.446701
+  type: 'test'
+  ...
+# Subtest: native Stripe PaymentSheet is excluded from web bundling and availability
+ok 22 - native Stripe PaymentSheet is excluded from web bundling and availability
+  ---
+  duration_ms: 0.252854
+  type: 'test'
+  ...
+# Subtest: New Arrivals shares the preview calendar and automatically requests further authorized products
+ok 23 - New Arrivals shares the preview calendar and automatically requests further authorized products
+  ---
+  duration_ms: 2.072363
+  type: 'test'
+  ...
+# Subtest: General Group Buy drafts use the approved price and timer presentation without opening a session
+ok 24 - General Group Buy drafts use the approved price and timer presentation without opening a session
+  ---
+  duration_ms: 0.544825
+  type: 'test'
+  ...
+# Subtest: live Showcase, details and shop mount the original screens and retain routes on Back
+ok 25 - live Showcase, details and shop mount the original screens and retain routes on Back
+  ---
+  duration_ms: 1.817967
+  type: 'test'
+  ...
+# Subtest: General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+ok 26 - General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+  ---
+  duration_ms: 0.73765
+  type: 'test'
+  ...
+# Subtest: General buyer actions reuse the preview shell while checkout stays paused
+ok 27 - General buyer actions reuse the preview shell while checkout stays paused
+  ---
+  duration_ms: 1.084232
+  type: 'test'
+  ...
+# Subtest: General cover batches and shop messages reuse scoped live contracts
+ok 28 - General cover batches and shop messages reuse scoped live contracts
+  ---
+  duration_ms: 1.142999
+  type: 'test'
+  ...
+# Subtest: General merchant thumbnails and live related search use authenticated catalogue data only
+ok 29 - General merchant thumbnails and live related search use authenticated catalogue data only
+  ---
+  duration_ms: 1.67861
+  type: 'test'
+  ...
+# Subtest: General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+ok 30 - General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+  ---
+  duration_ms: 0.389887
+  type: 'test'
+  ...
+# Subtest: live checkout shares approved preview geometry and never substitutes illustrative commerce data
+ok 31 - live checkout shares approved preview geometry and never substitutes illustrative commerce data
+  ---
+  duration_ms: 0.353272
+  type: 'test'
+  ...
+# Subtest: product delivery opens account-backed picker; cart related results use the original listing as context
+ok 32 - product delivery opens account-backed picker; cart related results use the original listing as context
+  ---
+  duration_ms: 1.006938
+  type: 'test'
+  ...
+# Subtest: staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+ok 33 - staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+  ---
+  duration_ms: 0.352751
+  type: 'test'
+  ...
+# Subtest: selected available pilot and normal lines remain visible while payment is off
+ok 34 - selected available pilot and normal lines remain visible while payment is off
+  ---
+  duration_ms: 0.178484
+  type: 'test'
+  ...
+# Subtest: only permitted real lines and configured rails can enter payment authorization
+ok 35 - only permitted real lines and configured rails can enter payment authorization
+  ---
+  duration_ms: 0.10808
+  type: 'test'
+  ...
+# Subtest: non-payment order review has an independent route and no payment callback
+ok 36 - non-payment order review has an independent route and no payment callback
+  ---
+  duration_ms: 0.505637
+  type: 'test'
+  ...
+# Subtest: image queries are authorized, bounded, ordered, and include index progress
+ok 37 - image queries are authorized, bounded, ordered, and include index progress
+  ---
+  duration_ms: 0.422345
+  type: 'test'
+  ...
+# Subtest: address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order
+ok 38 - address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order
+  ---
+  duration_ms: 0.181348
+  type: 'test'
+  ...
+# Subtest: 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump
+ok 39 - 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump
+  ---
+  duration_ms: 20.469868
+  type: 'test'
+  ...
+# Subtest: real multiple selections use exact SKU, stock, and per-variant prices
+ok 40 - real multiple selections use exact SKU, stock, and per-variant prices
+  ---
+  duration_ms: 8.884982
+  type: 'test'
+  ...
+# Subtest: live buy sheet exposes review controls without demo quote or payment side effects
+ok 41 - live buy sheet exposes review controls without demo quote or payment side effects
+  ---
+  duration_ms: 2.107154
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 713.554528

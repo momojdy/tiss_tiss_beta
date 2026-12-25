@@ -36,3 +36,5 @@ bash handover/agent-5/dec25/replay-community.sh
 ```
 
 Agent 2 owns integration receipts. Agent 4 should repeat the connected run with actual isolated Auth and full routes on integrated revisions. Buyer checkout, delivery confirmation, native interaction and editorial approval remain outside the mounted evidence. No acceptance or release gate changed.
+
+[0093 follow-up](CHECKOUT.md) now mounts the Buyer cart and delivery callbacks on the same records. The stock web confirmation remains blocked.

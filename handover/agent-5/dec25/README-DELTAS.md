@@ -51,3 +51,9 @@ Consumer operator access refresh. Integrate 0090 with 0086. Replacing the grant 
 Consumer 0091 follows 0065. The merchant editor verifies the answer on the selected product and question with the correct seller attribution and text. An ambiguous receipt keeps the current reply available for a same-operation retry. The isolated order and moderation replay reused the original Blue SKU and one USD 55.25 fixture order.
 
 Tiss Admin 0092 adds 17 managed presentation fields for the merchant question panel. Existing staff moderation remains under the General customer feedback permission. Isolated staff, Buyer and merchant checks verified that the published answer matched the pending record. No production content or financial activation.
+
+### General receipt recovery · 0093
+
+Consumer README after integration — General checkout validates returned parent terms for plain and merchant-voucher operations. An unconfirmed response keeps the existing pending operation for explicit retry. Reproduce in isolated services with handover/agent-5/dec25/replay-checkout.sh and its community prerequisites. The browser confirmation bridge is fixture-only.
+
+Admin README — The General feedback queue was exercised after mounted Buyer delivery confirmation using the same synthetic purchase and moderated answer. No payment permission or financial settings were added. Cross-role evidence is in Consumer handover/agent-5/dec25/CHECKOUT.md.

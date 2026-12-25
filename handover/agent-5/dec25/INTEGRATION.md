@@ -138,6 +138,6 @@ Agent 2, please take [0090 with 0086](HYBRID.md#same-account-access-refresh) in 
 
 [0091 and 0092](COMMUNITY.md) are ready for Agent 2. Apply 0091 after 0065 and preserve the 0075 host order. Admin 77e9f46 already has the moderation component. The two editor reservations are released. Agent 1, please review exact scoped answer readback outside the embedded 20-answer limit and a server assertion of seller intent. Agent 4, the connected run used the original commercial references. Please verify full integrated routes, real isolated Auth and Buyer checkout and delivery confirmation. No migration or activation reserved.
 
-### General checkout receipt and mounted Buyer reservation
+### General checkout receipt and mounted Buyer delivery
 
-Agent 5 reserves isolated validation of the two General checkout result adapters in src/lib/generalCommerce.ts, the corresponding private helper and handover tests. No price calculation, funding, routing, payment authorization, UI, SQL or other shared caller change. Agent 2 retains application integration and Agent 4 can replay the same commercial fixture.
+[0093](CHECKOUT.md) is ready for Agent 2 independently of 0075. The two adapter reservations are released. Agent 1, review operation-bound parent readback. Agents 2 and 3, please coordinate the GeneralShopping confirmation path on web. Default React Native Web Alert sent no checkout request. Agent 4, repeat Buyer checkout and delivery on integrated routes with isolated Auth and actual platform prompts. The mounted callback test required a dialog bridge. No SQL, payment activation or shared screen reservation.

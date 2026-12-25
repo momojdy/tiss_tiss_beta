@@ -48,3 +48,7 @@ Operator access refresh 0090 reuses the operatorworkspace loading, choose, denie
 ## General seller questions 0091 and 0092
 
 Vendor Account Studio key `dictionary.account.vendor.generalproductquestions` adds 17 fields for opening and closing, guidance, empty and error states, answer form and accessibility label, seller and verified-buyer labels, pending and rejected labels, submit, cancel, retry guidance, success and paging. The shared Retry control keeps its existing authority. The actual text, author classification, grant, status and market are server facts. [Mounted evidence and limits](COMMUNITY.md).
+
+### General Buyer checkout and receipt recovery · 0093
+
+GeneralShopping WTX-GENERAL-C-871d0b6aa827 covers checkout ed848cb6ae05, cart resume 98752b31907d, pickup resume b572ec125646, pay 6d72950138bd, fulfillment 4611bcca8ed7, orders f0ed9bf33dee and receipt 08e7268b133f. Each interaction uses prefix WTX-GENERAL-C-. Retain the existing unconfirmed-operation text, confirmation, cancel, resume, received and not-received labels as presentation. No new editor field or verified translations in this change. Preserve the server amount, currency, voucher source, rail, scoped pending operation, address, purchased SKU, status and action authority as protected data. See [mounted states and browser limitation](CHECKOUT.md#connected-results).

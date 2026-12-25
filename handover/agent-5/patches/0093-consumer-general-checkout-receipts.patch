@@ -1,0 +1,41 @@
+diff --git a/src/lib/generalCommerce.ts b/src/lib/generalCommerce.ts
+index 82fb5e26..374cec7f 100644
+--- a/src/lib/generalCommerce.ts
++++ b/src/lib/generalCommerce.ts
+@@ -78,8 +78,34 @@ export type GeneralCheckout={id:string;payment_state:string;total_minor:number;c
+ export const generalCatalogueState=(marketId:string)=>readCall<GeneralCatalogueState>('wantiss_general_catalogue_state',{p_market_id:marketId});
+ export const readGeneralCart=(marketId:string)=>readCall<GeneralCartItem[]>('wantiss_general_cart',{p_market_id:marketId});
+ export const setGeneralCart=(marketId:string,skuId:string,quantity:number,selected:boolean)=>call<GeneralCartItem[]>('wantiss_general_cart_set',{p_market_id:marketId,p_sku_id:skuId,p_quantity:quantity,p_selected:selected});
+-export const beginGeneralVoucherCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote,choices:GeneralVoucherChoices)=>call<GeneralCheckout>('wantiss_general_begin_voucher_checkout',{p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,p_expected_total:quote.total_minor,p_expected_currency:quote.currency,p_choices:choices});
+-export const beginGeneralCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote)=>call<GeneralCheckout>('wantiss_general_begin_checkout',{p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,p_expected_total:quote.total_minor,p_expected_currency:quote.currency});
++// Keep the caller's persisted operation when a response cannot confirm its
++// terms. Only the parent checkout contract can classify a replay.
++async function checkedGeneralCheckout(
++  request:Promise<unknown>,rail:GeneralCheckout['payment_rail'],total:number,currency:GeneralCurrency,
++):Promise<GeneralCheckout>{
++  const row=await request as Partial<GeneralCheckout>|null;
++  const unpaidCard=rail==='card'&&row?.payment_state==='unpaid';
++  const recorded=row?.cancelled===false&&(
++    row.payment_state==='paid'||row.payment_state==='partially_refunded'||row.payment_state==='refunded'||
++    (rail==='card'&&row.payment_state==='disputed')
++  );
++  if(!row||typeof row.id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(row.id)||
++     !Number.isSafeInteger(total)||total<=0||row.total_minor!==total||row.currency!==currency||
++     row.payment_rail!==rail||typeof row.cancelled!=='boolean'||(!unpaidCard&&!recorded)){
++    throw new Error('GENERAL_CHECKOUT_UNCONFIRMED');
++  }
++  return row as GeneralCheckout;
++}
++export const beginGeneralVoucherCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote,choices:GeneralVoucherChoices)=>
++  checkedGeneralCheckout(call<unknown>('wantiss_general_begin_voucher_checkout',{
++    p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,
++    p_expected_total:quote.total_minor,p_expected_currency:quote.currency,p_choices:choices,
++  }),rail,quote.total_minor,quote.currency);
++export const beginGeneralCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote)=>
++  checkedGeneralCheckout(call<unknown>('wantiss_general_begin_checkout',{
++    p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,
++    p_expected_total:quote.total_minor,p_expected_currency:quote.currency,
++  }),rail,quote.total_minor,quote.currency);
+ export const listGeneralOrders=(businessId:string|null=null,offset=0)=>call<GeneralOrder[]>('wantiss_general_orders',{p_business_id:businessId,p_offset:offset,p_limit:30});
+ export const generalOrderAction=(orderId:string,action:string,reason:string|null=null,reference:string|null=null)=>call<GeneralOrder>('wantiss_general_order_action',{p_order_id:orderId,p_action:action,p_reason:reason,p_reference:reference});
+ export const generalMoney=(n:number,currency:string)=>currency+' '+(n/100).toFixed(2);

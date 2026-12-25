@@ -1,0 +1,28 @@
+TAP version 13
+PASS merchant review and publication, exact product, distinct SKU prices and retained media identity
+PASS disabled fee preserved, address and pickup scope, exact cart and voucher quote, separate platform draft, payment gates closed
+PASS same browser storage, unrelated account denied resume, original Buyer restored pending checkout after reload with no automatic write
+PASS mounted cart, delivery, merchant voucher, USD 55.25 quote, cancellation before submit, mismatched response retained retry key, same-operation Wallet recovery
+PASS mounted 0075 accepted and dispatched the original paid order and Blue SKU, confirmed by all role reads
+PASS mounted Buyer received dispatched SKU and reference, declined once, then confirmed delivery once
+PASS merchant order receipts and scoped Buyer, merchant and staff readback across four states
+PASS mounted Buyer verified review tied to delivered order and exact SKU, pending invisible to peer, staff decision and Buyer readback
+CONTROL unrelated review UUID displayed seller submission success without an answer
+PASS same question, preserved retry key, one pending seller answer, revoked staff denied, scoped moderation and mounted Buyer readback
+PASS one isolated Wallet debit, exact order, verified-purchase review, seller Q&A approval, active and archived voucher readback
+PASS connector market-only edit, exact replay, denied mixed and foreign edits, original identity and alternate market visibility
+# Subtest: General follows one published SKU through merchant voucher, delivery, gated payment, order and feedback
+ok 1 - General follows one published SKU through merchant voucher, delivery, gated payment, order and feedback
+  ---
+  duration_ms: 22878.775684
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22928.307326

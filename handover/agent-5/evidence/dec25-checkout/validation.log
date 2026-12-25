@@ -1,0 +1,13 @@
+2eb63e883bc8fe2dd074e16dadfbdaffac0603a2
+PASS reverse check on isolated Buyer
+PASS forward check on prepared Consumer ca7704d6
+PASS Consumer TypeScript --noEmit
+Configured scoped ESLint returned 0 on each tree. --max-warnings=0 returned 1 on the candidate.
+  138:18  warning  Array type using 'Array<string>' is forbidden. Use 'string[]' instead  @typescript-eslint/array-type
+✖ 1 problem (0 errors, 1 warning)
+  164:18  warning  Array type using 'Array<string>' is forbidden. Use 'string[]' instead  @typescript-eslint/array-type
+✖ 1 problem (0 errors, 1 warning)
+PASS both original identity manifests match
+PASS combined replay general-records.json
+PASS combined replay receipt.json
+PASS combined replay buyer-readback.json

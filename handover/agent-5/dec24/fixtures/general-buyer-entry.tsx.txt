@@ -1,0 +1,26 @@
+import React, {useRef, useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {Alert, View} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {GeneralShopping, type GeneralRequest} from './src/screens/Main/home/GeneralShopping';
+
+const {buyer,market,kind,bridge}=(globalThis as any).buyerFixture;
+// React Native Web has a no-op Alert. For the second run only, expose the
+// original callbacks through a browser confirmation with a visible prompt.
+if (bridge) Alert.alert=(title,message,buttons)=>{
+  if (!buttons || buttons.length!==2 ||
+      !['Confirm checkout','Confirm receipt'].includes(title)) throw Error('Unexpected fixture dialog');
+  const accepted=window.confirm([title,message,...buttons.map(b=>b.text)].join('\n'));
+  buttons[accepted?1:0].onPress?.();
+};
+const noop=()=>{};
+function Buyer(){
+  const feedPager=useRef<(()=>void)|null>(null);
+  const [request,clear]=useState<GeneralRequest|undefined>({kind});
+  return <SafeAreaProvider><View style={{flex:1}}>
+    <GeneralShopping marketId={market} ownerId={buyer} dark={false} showFeed={false}
+      feedPager={feedPager} request={request} onRequestHandled={()=>clear(undefined)}
+      onAvailability={noop} onSearch={noop} renderFeed={()=>null}/>
+  </View></SafeAreaProvider>;
+}
+registerRootComponent(Buyer);

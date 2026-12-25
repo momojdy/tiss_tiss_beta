@@ -1,0 +1,122 @@
+[
+  {
+    "content_key": "dictionary.account.vendor.generalproductquestions",
+    "locale": "en",
+    "version": 3,
+    "payload": {
+      "next": "Next questions · en",
+      "open": "Product questions · en",
+      "sent": "Answer submitted for moderation · en",
+      "buyer": "Verified buyer · en",
+      "close": "Close product questions · en",
+      "empty": "No approved questions on this page. · en",
+      "error": "Could not load product questions. · en",
+      "guide": "Respond to approved product questions. Seller answers are reviewed before buyers can see them. · en",
+      "reply": "Answer as seller · en",
+      "answer": "Seller answer · en",
+      "cancel": "Cancel answer · en",
+      "seller": "Seller · en",
+      "submit": "Submit seller answer · en",
+      "pending": "pending · en",
+      "previous": "Previous questions · en",
+      "rejected": "rejected · en",
+      "uncertain": "Could not confirm the answer. Retry this answer to check the submission. · en"
+    }
+  },
+  {
+    "content_key": "dictionary.account.vendor.generalproductquestions",
+    "locale": "ht",
+    "version": 1,
+    "payload": {
+      "next": "Next questions · ht",
+      "open": "Product questions · ht",
+      "sent": "Answer submitted for moderation · ht",
+      "buyer": "Verified buyer · ht",
+      "close": "Close product questions · ht",
+      "empty": "No approved questions on this page. · ht",
+      "error": "Could not load product questions. · ht",
+      "guide": "Respond to approved product questions. Seller answers are reviewed before buyers can see them. · ht",
+      "reply": "Answer as seller · ht",
+      "answer": "Seller answer · ht",
+      "cancel": "Cancel answer · ht",
+      "seller": "Seller · ht",
+      "submit": "Submit seller answer · ht",
+      "pending": "pending · ht",
+      "previous": "Previous questions · ht",
+      "rejected": "rejected · ht",
+      "uncertain": "Could not confirm the answer. Retry this answer to check the submission. · ht"
+    }
+  },
+  {
+    "content_key": "dictionary.account.vendor.generalproductquestions",
+    "locale": "fr",
+    "version": 1,
+    "payload": {
+      "next": "Next questions · fr",
+      "open": "Product questions · fr",
+      "sent": "Answer submitted for moderation · fr",
+      "buyer": "Verified buyer · fr",
+      "close": "Close product questions · fr",
+      "empty": "No approved questions on this page. · fr",
+      "error": "Could not load product questions. · fr",
+      "guide": "Respond to approved product questions. Seller answers are reviewed before buyers can see them. · fr",
+      "reply": "Answer as seller · fr",
+      "answer": "Seller answer · fr",
+      "cancel": "Cancel answer · fr",
+      "seller": "Seller · fr",
+      "submit": "Submit seller answer · fr",
+      "pending": "pending · fr",
+      "previous": "Previous questions · fr",
+      "rejected": "rejected · fr",
+      "uncertain": "Could not confirm the answer. Retry this answer to check the submission. · fr"
+    }
+  },
+  {
+    "content_key": "dictionary.account.vendor.generalproductquestions",
+    "locale": "es",
+    "version": 1,
+    "payload": {
+      "next": "Next questions · es",
+      "open": "Product questions · es",
+      "sent": "Answer submitted for moderation · es",
+      "buyer": "Verified buyer · es",
+      "close": "Close product questions · es",
+      "empty": "No approved questions on this page. · es",
+      "error": "Could not load product questions. · es",
+      "guide": "Respond to approved product questions. Seller answers are reviewed before buyers can see them. · es",
+      "reply": "Answer as seller · es",
+      "answer": "Seller answer · es",
+      "cancel": "Cancel answer · es",
+      "seller": "Seller · es",
+      "submit": "Submit seller answer · es",
+      "pending": "pending · es",
+      "previous": "Previous questions · es",
+      "rejected": "rejected · es",
+      "uncertain": "Could not confirm the answer. Retry this answer to check the submission. · es"
+    }
+  },
+  {
+    "content_key": "dictionary.account.vendor.generalproductquestions",
+    "locale": "zh-CN",
+    "version": 1,
+    "payload": {
+      "next": "Next questions · zh-CN",
+      "open": "Product questions · zh-CN",
+      "sent": "Answer submitted for moderation · zh-CN",
+      "buyer": "Verified buyer · zh-CN",
+      "close": "Close product questions · zh-CN",
+      "empty": "No approved questions on this page. · zh-CN",
+      "error": "Could not load product questions. · zh-CN",
+      "guide": "Respond to approved product questions. Seller answers are reviewed before buyers can see them. · zh-CN",
+      "reply": "Answer as seller · zh-CN",
+      "answer": "Seller answer · zh-CN",
+      "cancel": "Cancel answer · zh-CN",
+      "seller": "Seller · zh-CN",
+      "submit": "Submit seller answer · zh-CN",
+      "pending": "pending · zh-CN",
+      "previous": "Previous questions · zh-CN",
+      "rejected": "rejected · zh-CN",
+      "uncertain": "Could not confirm the answer. Retry this answer to check the submission. · zh-CN"
+    }
+  }
+]

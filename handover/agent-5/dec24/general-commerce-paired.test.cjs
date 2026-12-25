@@ -259,9 +259,29 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     console.log('PASS disabled fee preserved, address and pickup scope, exact cart and voucher quote, separate platform draft, payment gates closed');
 
     await db.query('update wantiss_import_private.settings set general_wallet_enabled=true where singleton');
-    const result = await rpc(customer,'begin_voucher_checkout',market,groups,'wallet',operation,5525,'USD',choices);
+    const buyerReplay=process.env.WANTISS_BUYER_MODE ? require('../dec25/buyer-checkout.cjs') : null;
+    const buyerContext={db,customer,other,outsider,rpc,buyer,market,product,sku:blue.id,address,business,voucher,groups,choices};
+    if(buyerReplay)assert(mounted,'Use the existing mounted community fixture');
+    if(process.env.WANTISS_BUYER_MODE==='pickup'){
+      await customer.query('begin');
+      try{
+        const {result}=await buyerReplay.checkout(buyerContext);
+        assert.deepEqual([result.payment_state,result.total_minor,result.currency],['paid',5400,'USD']);
+        await customer.query('reset role'); // Disposable runner inspects the uncommitted fixture after all app RPCs.
+        assert.equal(await scalar(customer,"(select count(*)::int from public.wallet_transactions where reference_id=$1)",[result.id]),1);
+      }finally{await customer.query('rollback');}
+      assert.equal(await scalar(db,'(select count(*)::int from wantiss_import_private.general_orders)'),0);
+      assert.equal(await scalar(db,'(select count(*)::int from public.wallet_transactions)'),0);
+      assert.equal(await scalar(db,'(select balance=100 from public.wallets where user_id=$1)',[buyer]),true);
+      console.log('PASS plain pickup transaction rolled back, no remaining orders or ledger rows');
+      return;
+    }
+    const browserCheckout=buyerReplay ? await buyerReplay.checkout(buyerContext) : null;
+    if(browserCheckout?.control)return;
+    const actualKey=browserCheckout?.operation??operation;
+    const result = browserCheckout?.result??await rpc(customer,'begin_voucher_checkout',market,groups,'wallet',actualKey,5525,'USD',choices);
     assert.equal(result.payment_state,'paid');
-    assert.equal((await rpc(customer,'begin_voucher_checkout',market,groups,'wallet',operation,5525,'USD',choices)).id,result.id);
+    assert.equal((await rpc(customer,'begin_voucher_checkout',market,groups,'wallet',actualKey,5525,'USD',choices)).id,result.id);
     assert.equal(await scalar(db,"(select count(*)::int from public.wallet_transactions where activity_type='general_order_payment' and reference_id=$1)",[result.id]),1);
     const order = (await rpc(merchant,'orders',business,0,30)).find(row=>row.parent_id===result.id);
     assert.equal(order.items[0].sku_id,blue.id);
@@ -322,7 +342,8 @@ test('General follows one published SKU through merchant voucher, delivery, gate
       assert.equal(await scalar(db,"(select count(*)::int from public.wallet_transactions where activity_type='general_order_refund' and reference_id=$1)",[order.id]),0);
       console.log('PASS staff delivery, return denial and isolated Wallet refund receipts, foreign merchant denial and transaction rollback');
     }
-    await rpc(customer,'order_action',order.id,'confirm_receipt',null,null);
+    if(buyerReplay)await buyerReplay.receive(buyerContext,shipped);
+    else await rpc(customer,'order_action',order.id,'confirm_receipt',null,null);
     const delivered = await crossRoleOrder('delivered');
     if(lifecycleOutput) {
       const current = await readLifecycleDraft();
