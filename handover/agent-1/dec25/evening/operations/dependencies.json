@@ -1,0 +1,23 @@
+[
+  {
+    "proname": "wantiss_admin_grant_permission",
+    "args": "p_staff_user_id uuid, p_permission_key text, p_access_level text, p_reason text, p_expires_at timestamp with time zone",
+    "result": "uuid",
+    "hash": "eb508321ad44d737b965d3fbb700048a515cd5d78d196da84dcc23b72a6cc2fa",
+    "signed_in": true
+  },
+  {
+    "proname": "wantiss_admin_revoke_permission",
+    "args": "p_grant_id uuid, p_reason text",
+    "result": "void",
+    "hash": "dad965b76769c6557e8af465f9ab47f011416cb0a026087818cbcd8743279994",
+    "signed_in": true
+  },
+  {
+    "proname": "wantiss_has_permission",
+    "args": "p_permission text, p_min_level text",
+    "result": "boolean",
+    "hash": "50081f58a15a70836f4e7908683d9ed1a3efa81863daf3305dfbb08449ca5551",
+    "signed_in": true
+  }
+]

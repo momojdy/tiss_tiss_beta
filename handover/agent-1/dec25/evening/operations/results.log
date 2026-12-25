@@ -1,0 +1,4 @@
+PASS pinned staff RPCs, Super Admin only delegation, exact feature/action, stale login, scoped queue and detail
+PASS active staff request, duplicate submission, no direct rights, Super Admin decline, acceptance and stale retry
+PASS grant withdrawal during lock wait, delegated revocation and suspension, expired grant, disabled staff, private requests, exact audit count
+PASS Super Admin only delegation, concurrent replacement, 500-character reasons, duplicate withdrawal and independent feature access
