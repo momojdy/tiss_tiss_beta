@@ -1,0 +1,2 @@
+PASS no adapter denies, both dual contexts, stale revision, wrong actor, immutable ownership, post-wait withdrawal
+PASS exclusive scope, stale membership identity, revoked grant, guest, banned user, private ACL and six audit rows
