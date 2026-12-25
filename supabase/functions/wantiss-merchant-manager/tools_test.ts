@@ -142,3 +142,55 @@ Deno.test("pilot batch stores a real cover, preserves confirmed stock and publis
     await server.close();
   }
 });
+
+
+Deno.test("merchant draft update accepts all 170 genuine SKUs in one revision and still bounds the payload", async () => {
+  const seen: Record<string, unknown>[] = [];
+  const db = {
+    rpc: (_name: string, input: Record<string, unknown>) => {
+      seen.push(input);
+      return { data: { status: "draft", revision: 8 }, error: null };
+    },
+  } as unknown as SupabaseClient;
+  const server = new McpServer({ name: "Large variant draft test", version: "0.1.0" });
+  registerTools(server, db, "test-access-hash", "https://manager.example.invalid/mcp");
+  const [caller, handler] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "MCP test client", version: "0.1.0" });
+  await server.connect(handler);
+  await client.connect(caller);
+  try {
+    const variants = Array.from({ length: 170 }, (_, index) => ({
+      id: crypto.randomUUID(), name: `Design ${Math.floor(index / 5) + 1} / Size ${index % 5 + 1}`,
+      price_minor: 367, stock: index < 160 ? 2600 : 0, source_sku_id: String(1000000 + index),
+    }));
+    const input = {
+      business_id: crypto.randomUUID(), draft_id: crypto.randomUUID(), revision: 7,
+      operation_key: crypto.randomUUID(), variants, stock: 416000,
+    };
+    const result = await client.callTool({ name: "update_product_draft", arguments: input });
+    const payload = seen[0]?.p as { variants?: typeof variants; stock?: number; revision?: number };
+    if (result.isError || seen.length !== 1 || seen[0]?.p_operation !== "update_product_draft" ||
+      seen[0]?.p_business !== input.business_id || seen[0]?.p_key !== input.operation_key ||
+      payload?.revision !== 7 || payload?.stock !== 416000 ||
+      JSON.stringify(payload?.variants) !== JSON.stringify(variants)) {
+      throw Error("The complete 170-SKU revision, identity or inventory was not forwarded");
+    }
+    const overLimit = Array.from({ length: 251 }, (_, index) => ({
+      id: crypto.randomUUID(), name: `Variant ${index}`, price_minor: 367, stock: 0,
+      source_sku_id: String(2000000 + index),
+    }));
+    try {
+      const rejected = await client.callTool({
+        name: "update_product_draft",
+        arguments: { ...input, operation_key: crypto.randomUUID(), variants: overLimit },
+      });
+      if (!rejected.isError) throw Error("Oversized input was accepted");
+    } catch (error) {
+      if (error instanceof Error && error.message === "Oversized input was accepted") throw error;
+    }
+    if (seen.length !== 1) throw Error("Oversized input reached the merchant RPC");
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});

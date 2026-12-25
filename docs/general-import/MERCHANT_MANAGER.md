@@ -60,3 +60,10 @@ Migration `20261224152528` applies the market-only route. A rollback compilation
 ### Deduplicated supplier references (20261224184044)
 
 Re-save each recorded source reference through `save_apify_product_photo`. If its validated JPEG hash already exists in the same ready draft gallery, the backend preserves a private source alias and keeps the same media ID, without storing duplicate bytes. Read `stored_sources` and verify variant coverage before publication. Added aliases increment the draft revision; same-key replay is idempotent, and conflicting bytes or source URLs fail closed. The existing market editor and review/direct-publication checks are unchanged. Refresh the plugin tool definitions to expose the server's `additional_market_ids` field; never substitute separate copies of the listing or duplicate country stock.
+
+
+### Larger genuine SKU matrices and supplier quantity pricing
+
+The MCP draft input now permits up to 250 variant rows in one revision-checked request (previously 150). The canonical General RPC still applies its own authorization, plan, inventory, source validation and publication checks. Do not split a genuine source matrix into separate listings or truncate it to fit the connector. Refresh the MCP tool schema after deploying the updated server.
+
+Supplier MOQ and quantity-price tiers from Apify must remain distinct from merchant retail prices. A merchant-approved retail tier schedule requires an explicit currency, applicable variant or product scope, inclusive minimum quantity, unit price in integer minor units, source tier provenance, and consistent source quantity bounds. Do not assume that quantities across appearances can be pooled unless supported by supplier terms and the merchant's approved rule. Until server-authoritative minimum quantity, cart/quote pricing, customer quantity selection, market/currency behavior, and regression tests are implemented and verified together, keep listings requiring those rules private. A text table or cheapest displayed price is not functional MOQ pricing. Do not activate checkout as part of this work.

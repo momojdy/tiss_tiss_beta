@@ -110,3 +110,10 @@ Production Fit District readback: all 50 products, 61 reviewed source-backed tab
 
 ### Reviewed photo text regions
 For an approved supplier photo with an isolated Chinese text label, preserve the original image and SKU link. A reviewed region is linked to the exact approved media ID, original pixel dimensions and SHA-256; the media response exposes only presentation metadata behind normal market/account checks. The display layer uses the selected language (en/fr/ht/es, original for zh-Hans), and unreviewed or invalid data leaves the original untouched. The first 24 Fit District badges (including three covers) are recorded and verified at the database; 269 of the original 293 audited entries still require individual visual review. Never infer garment properties or obscure garment artwork from OCR alone. No locked homepage source changes.
+
+
+## Supplier quantity pricing readiness
+
+The Merchant Manager request limit is increased from 150 to 250 variants so a genuine 170-SKU source matrix can be saved in a single revision without truncation. Existing database authorization, plan limits, SKU validation, moderation and publication checks remain authoritative. The source change requires the usual Edge runtime validation, deployment and connected tool-schema refresh.
+
+**Pending:** merchant-approved customer-facing MOQ/quantity-tier pricing. Preserve the actual source quantity thresholds and costs in the private supplier snapshot; convert each applicable tier/variant at the approved exchange rate and markup without exposing wholesale cost publicly. Implement the approved retail schedule in the canonical merchant/product, buyer projection, selection, cart and quote paths with integer minor-unit prices, explicit tier scope, minimum and stock validation, and shared cross-market inventory. Until verified end to end, do not publish a product that depends on tier pricing or substitute description-only pricing. Existing payment enablement must remain unchanged.

@@ -9,6 +9,8 @@ const currency = z.enum(["USD", "HTG", "DOP", "PHP", "CAD"]);
 const retail = z.number().int().min(1).max(100_000_000_000);
 const inventory = z.number().int().min(0).max(100_000_000);
 const source = z.object({ platform: z.enum(["taobao", "1688"]), product_id: z.string().regex(/^\d{1,32}$/) }).strict();
+// Keep merchant payloads bounded without dropping source SKUs from larger listings.
+const MAX_MERCHANT_VARIANTS = 250;
 const variant = z.object({
   id, name: z.string().trim().min(1).max(500),
   price_minor: retail.nullable(), stock: inventory.nullable(),
@@ -26,7 +28,7 @@ const productFields = {
   market_id: id.nullable(),
   weight_grams: z.number().int().min(1).max(1_000_000).nullable(),
   rights_confirmed: z.boolean(),
-  variants: z.array(variant).max(150),
+  variants: z.array(variant).max(MAX_MERCHANT_VARIANTS),
   source,
 };
 const fields = z.object(productFields).partial();
