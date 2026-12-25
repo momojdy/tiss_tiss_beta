@@ -1,0 +1,48 @@
+const {setup,id,wait,value,read,op,denied,u,peer,b,m,g,w,t,v,isolatedPostgres}=require('./operators.cjs');
+const assert=require('node:assert/strict');
+isolatedPostgres(async(db,open)=>{
+ const {a,save}=await setup(db,open);
+ await db.query(read('glowz.unversioned.sql'));
+ await db.query(`set test.uid='${u}';set statement_timeout='7s';
+ insert into business_members values('${id(43)}','${peer}','${b}');
+ insert into synthetic.grants values('${g}','${u}',null,'professional',true),
+ ('${w}','${peer}','${id(43)}','professional',true),('${w}','${u}','${m}','professional',true);
+ insert into ${op}calendars(id,operator_id,professional,membership) values
+ ('${id(21)}','${g}','${u}',null),('${id(22)}','${w}','${peer}','${id(43)}'),('${id(23)}','${w}','${u}','${m}');`);
+ const independent=(await save(a,g,'glowz')).rows[0].record_id;
+ const business=(await save(a,w,'glowz')).rows[0].record_id;
+ const link=(scope,item,n)=>db.query('insert into '+op+'service_resources(operator_id,service,calendar) values($1,$2,$3)',[scope,item,id(n)]);
+ await link(g,independent,21);await link(w,business,22);await link(w,business,23);
+ await assert.rejects(link(w,independent,22),{code:'23503'});
+ const window=(c,o,item,s=null,key=null,period=null)=>value(c,'select '+op+'service_window($1,$2,$3,$4,$5)',[o,item,s,key,period]);
+ const slot='[2030-01-01 10:00Z,2030-01-01 11:00Z)';
+ const sched=(n,o,rev=1)=>value(db,'select '+op+'schedule($1,$2,$3,$4)',[o,id(n),rev,n===23?'{[2030-01-01 10:00Z,2030-01-01 12:00Z)}':'{[2030-01-01 09:00Z,2030-01-01 11:00Z)}']);
+ for(const n of [21,22,23])await sched(n,n===21?g:w);
+ await assert.rejects(sched(21,g),{code:'PT409'});
+ await denied(window(a,g,independent));await denied(window(db,w,independent));
+ const x=await open(),y=await open();
+ for(const c of [x,y])await c.query("set test.uid='"+u+"';set statement_timeout='6s'");
+ const original=await window(db,w,business);
+ assert.equal(original.available,'{["2030-01-01 10:00:00+00","2030-01-01 11:00:00+00")}');
+ await db.query("begin;select private.wantiss_lock_glowz_calendar('"+id(22)+"')");
+ const pending=assert.rejects(window(x,w,business,original.snapshot,id(50),slot),{code:'PT409'});
+ await wait(db,x);await db.query("delete from "+op+"service_resources where calendar='"+id(23)+"';commit");await pending;
+ await link(w,business,23);
+ await assert.rejects(window(x,w,business,original.snapshot,id(50),slot),{code:'PT409'});
+ const fresh=await window(db,w,business);
+ await db.query("begin;select private.wantiss_lock_glowz_calendar('"+id(22)+"')");
+ const failed=denied(window(x,w,business,fresh.snapshot,id(50),slot));await wait(db,x);
+ await db.query("update synthetic.grants set active=false where actor='"+peer+"';commit");await failed;
+ await db.query('update synthetic.grants set active=true');
+ console.log('PASS business resource intersection, foreign scope and client denial, changed assignment and professional revocation after observed waits');
+ const results=await Promise.allSettled([window(x,w,business,fresh.snapshot,id(50),slot),window(y,w,business,fresh.snapshot,id(51),slot)]);
+ const winner=results.findIndex(r=>r.status==='fulfilled');assert.ok(winner>=0);
+ assert.equal(results[1-winner].reason.code,'PT409');
+ assert.deepEqual(await window(x,w,business,fresh.snapshot,id(50+winner),slot),results[winner].value);
+ const now=await window(db,w,business);assert.equal(now.available,'{}');
+ await assert.rejects(window(x,w,business,now.snapshot,id(52),slot),{code:'PT409'});
+ await window(x,g,independent,(await window(db,g,independent)).snapshot,id(50),slot);
+ assert.equal(await value(db,'select count(*) from '+op+'appointments'),'2');
+ assert.equal(await value(db,'select count(*) from '+op+'appointment_calendars'),'3');
+ console.log('PASS stale and overlapping requests, one race winner, idempotent replay, independent calendar isolation');
+}).catch(e=>{console.error(e.message,e.code,e.stack.split('\n').filter(x=>x.includes('glowz.cjs')));process.exitCode=1;});
