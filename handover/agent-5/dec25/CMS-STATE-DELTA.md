@@ -13,3 +13,7 @@
 ## General merchant orders
 
 `WTX-BUSINESS-GENERAL-V-f07d22d6147d` covers `general/orders`. Patch 0077 follows 0075 and connects nine static fields to Vendor Account Studio. Admin patch 0078 provides the matching selector. The CMS lifecycle passed five-locale publication and a French restore at version 3. [Registry and runtime results](GENERAL-ORDER-COPY.md). Exact address, order reference, tracking, price, proceeds, payment and fulfillment status stay server-authoritative. [Permission map, stable interactions and isolated evidence](GENERAL-ORDER-READBACK.md)
+
+## Habita homepage locale
+
+`habita.home` continues to own published homepage copy and artwork references. Consumer 0079 and Admin 0080 align Simplified Chinese with the `zh-CN` storage locale and preserve legacy published `zh-Hans` readback. The existing Admin grant controls draft and publication. Property facts, prices, inquiries and account preferences remain outside this content contract. [Paired locale evidence](HABITA-CMS-LOCALE.md)

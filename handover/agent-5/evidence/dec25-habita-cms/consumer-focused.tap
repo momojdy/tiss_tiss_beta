@@ -1,0 +1,30 @@
+✔ 48 unique listings, sale/rent split, both countries (2.228137ms)
+✔ panorama caps matching ids, preserves selected pin and list (0.427329ms)
+✔ adaptive categories, studios, survey, and matching rows (0.866194ms)
+✔ all units, exact factors, canonical roundtrip and filter invariance (5.538635ms)
+✔ accent-insensitive search and sorting (0.790552ms)
+✔ boundary validation and saved geo snapshot (1.334533ms)
+✔ CMS rejects unknown fields, fake asset refs and missing dynamic tokens (22.093085ms)
+✔ screen has one definition and one StyleSheet (286.003149ms)
+✔ all 27 frozen V17 photos are bundled unchanged (7.416156ms)
+✔ freehand stroke closes, simplifies and rejects undersized shapes (31.594838ms)
+✔ live street map is the default and native owns camera during gesture (2.102412ms)
+✔ Habita feature header scrolls with the page; quick menu and dock remain floating (0.941825ms)
+✔ light mode uses cream surfaces and contrasting espresso text across homepage (9.189159ms)
+✔ approved property listing CTA copy is CMS-editable and keeps Business Space route (1.524116ms)
+✔ Habita home tab uses both exact founder PNGs without tinting (2.172585ms)
+✔ home tab matches main Wantiss circle and hides only its visible label (0.262797ms)
+✔ Habita dock uses the shared translucent frame and its own light and dark colors (16.467141ms)
+✔ drawing history preserves geography across camera changes and supports undo and clear (0.602576ms)
+✔ two-finger drawing zoom preserves geographic history and marker selection stays visible (0.458034ms)
+✔ crossed freehand strokes accept the actual even-odd enclosed regions, not a convex hull (0.925491ms)
+✔ live drawing results match the applied filtered search and show without Apply (0.400659ms)
+✔ map filter rail extends to the right screen edge without clipping at a parent inset (0.661864ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 406.165204

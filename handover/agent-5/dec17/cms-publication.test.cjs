@@ -408,6 +408,43 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       }
     });
 
+    await t.test('Habita stores Simplified Chinese drafts as zh-CN and publishes the same copy', {
+      skip: process.env.WANTISS_CMS_HABITA_LOCALE !== '1',
+    }, async () => {
+      const habitaKey = 'habita.home';
+      const original = {v:1,copy:{Explore:'探索房源'},images:{}};
+      const updated = {v:1,copy:{Explore:'探索新房源'},images:{}};
+      await actor(db,editor);
+      await assert.rejects(draft(db,habitaKey,'zh-Hans',original),/Invalid locale/);
+      const initial = await draft(db,habitaKey,'zh-CN',original);
+      await assert.rejects(publish(db,initial),{code:'42501'});
+      await actor(db);
+      assert.deepEqual(await live(db,habitaKey,'zh-CN'),[]);
+      await actor(db,publisher);
+      await publish(db,initial);
+      await actor(db);
+      assert.deepEqual(await live(db,habitaKey,'zh-CN'),[{locale:'zh-CN',version:1,payload:original}]);
+      assert.deepEqual(await live(db,habitaKey,'zh-Hans'),[]);
+      await actor(db,editor);
+      const second = await draft(db,habitaKey,'zh-CN',updated);
+      await actor(db);
+      assert.deepEqual(await live(db,habitaKey,'zh-CN'),[{locale:'zh-CN',version:1,payload:original}]);
+      await actor(db,publisher);
+      await publish(db,second);
+      await actor(db);
+      assert.deepEqual(await live(db,habitaKey,'zh-CN'),[{locale:'zh-CN',version:2,payload:updated}]);
+      await actor(db,editor);
+      const restore = await draft(db,habitaKey,'zh-CN',original);
+      await actor(db,publisher);
+      await publish(db,restore);
+      await actor(db);
+      const [restored] = await live(db,habitaKey,'zh-CN');
+      assert.deepEqual(restored,{locale:'zh-CN',version:3,payload:original});
+      if(process.env.WANTISS_HABITA_CMS_READBACK) {
+        writeFileSync(process.env.WANTISS_HABITA_CMS_READBACK,JSON.stringify({ids:{initial,second,restore},restored:{...restored,content_key:habitaKey}},null,2)+'\n');
+      }
+    });
+
     await t.test('Wallet Insights loading copy follows published locale and preserves the prior version on rollback', {
       skip: process.env.WANTISS_CMS_WALLET_INSIGHTS !== '1',
     }, async () => {

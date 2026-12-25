@@ -1,0 +1,12 @@
+{
+  "mode": "consumer",
+  "contentKey": "habita.home",
+  "reads": [
+    "en",
+    "zh-CN"
+  ],
+  "draftLocales": [],
+  "publishedIds": [],
+  "displayedCopy": "探索房源",
+  "protectedPreferenceWrites": 0
+}

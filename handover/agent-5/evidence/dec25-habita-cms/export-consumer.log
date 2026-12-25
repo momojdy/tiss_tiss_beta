@@ -1,0 +1,16 @@
+Starting Metro Bundler
+
+| (node:14474) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:14474) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Web Bundled 3949ms index.tsx (234 modules)
+
+› web bundles (1):
+_expo/static/js/web/index-ea22383cf09cfce88e6d011d8b9eff95.js (675KB)
+
+› Files (2):
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: /workspace/work/agent5-dec17/dec25-habita-cms-consumer-web

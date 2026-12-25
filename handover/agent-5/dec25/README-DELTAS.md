@@ -19,3 +19,5 @@ Consumer and Tiss Admin. After 0075 integrates, record the exact merchant order 
 Tiss Admin. After 0076 integrates, record the existing order verification and return controls with exact staff-scoped decision receipts and the separate refund permission. Keep the rolled-back Wallet test apart from operational payment activation. [Order decision verification](GENERAL-ORDER-READBACK.md#admin-order-decisions)
 
 Consumer and Tiss Admin. After 0077–0078 integrate, record the nine Vendor Account Studio order presentation fields and the isolated five-locale publication and French restore results. Account preferences, canonical order status and pricing retain their separate authorities. [Order copy verification](GENERAL-ORDER-COPY.md)
+
+Consumer and Tiss Admin. After 0079 and 0080 integrate, record Habita’s Simplified Chinese storage locale, legacy published reference and confirmed draft and publish readback. Cite the paired isolated locale verification. [Habita CMS locale evidence](HABITA-CMS-LOCALE.md)

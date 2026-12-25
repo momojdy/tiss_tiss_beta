@@ -1,0 +1,83 @@
+diff --git a/src/screens/Habita/useHabitaHomeContent.ts b/src/screens/Habita/useHabitaHomeContent.ts
+index 2f93e770..daaa020b 100644
+--- a/src/screens/Habita/useHabitaHomeContent.ts
++++ b/src/screens/Habita/useHabitaHomeContent.ts
+@@ -1,9 +1,70 @@
+-import {useEffect,useState} from 'react';
++import {useEffect, useState} from 'react';
+ import {supabase} from '../../lib/supabase';
+-import {wantissLocale,type WantissLocale} from '../../lib/locales';
+-import {fetchPublishedWantissContent} from '../../lib/wantissCms';
+-import {HABITA_HOME_KEY,emptyHome,mergeHome,type HomePayload} from './cms';
+-export type HostCurrency='USD'|'HTG'|'DOP';
+-export type HabitaHomeContent={payload:HomePayload;urls:Record<string,string>;locale:WantissLocale;currency:HostCurrency};
+-export const initialContent:HabitaHomeContent={payload:emptyHome(),urls:{},locale:'en',currency:'USD'};
+-export function useHabitaHomeContent(){const [value,setValue]=useState(initialContent);useEffect(()=>{let active=true;void(async()=>{let locale:WantissLocale='en',currency:HostCurrency='USD';try{const {data:{user}}=await supabase.auth.getUser();if(user){const [settings,profile]=await Promise.all([supabase.from('user_settings').select('language,currency').eq('user_id',user.id).maybeSingle(),supabase.from('profiles').select('preferred_currency').eq('id',user.id).maybeSingle()]);if(!settings.error)locale=wantissLocale(settings.data?.language);const c=settings.data?.currency??profile.data?.preferred_currency;if(c==='HTG'||c==='DOP'||c==='USD')currency=c;}}catch{/* use original USD and English defaults */}if(!active)return;setValue({...initialContent,locale,currency});try{const en=await fetchPublishedWantissContent('en');const localized=locale==='en'?en:await fetchPublishedWantissContent(locale).catch(()=>null);let payload=emptyHome();const row=(records:typeof en.content,lang:string)=>records.filter(r=>r.content_key===HABITA_HOME_KEY&&r.locale===lang&&(!r.status||r.status==='published')).sort((a,b)=>b.version-a.version)[0];payload=mergeHome(row(en.content,'en')?.payload,payload);if(localized&&locale!=='en')payload=mergeHome(row(localized.content,locale)?.payload,payload);const assets=[...en.assets,...(localized===en?[]:localized?.assets??[])],urls:Record<string,string>={};for(const [slot,key] of Object.entries(payload.images)){const asset=assets.find(a=>a.asset_key===key&&typeof a.url==='string'&&/^https:\/\//.test(a.url));if(asset)urls[slot]=asset.url;}if(active)setValue({payload,urls,locale,currency});}catch{/* published content may be temporarily unavailable: retain safe bundled labels */}})();return()=>{active=false}},[]);return value;}
++import {wantissLocale, type WantissLocale} from '../../lib/locales';
++import {fetchPublishedWantissContent, type PublishedWantissContent} from '../../lib/wantissCms';
++import {HABITA_HOME_KEY, emptyHome, mergeHome, type HomePayload} from './cms';
++
++export type HostCurrency = 'USD' | 'HTG' | 'DOP';
++export type HabitaHomeContent = {payload: HomePayload; urls: Record<string, string>; locale: WantissLocale; currency: HostCurrency};
++export const initialContent: HabitaHomeContent = {payload: emptyHome(), urls: {}, locale: 'en', currency: 'USD'};
++
++function publishedHome(content: PublishedWantissContent | null, locale: string) {
++  return content?.content.filter(row =>
++    row.content_key === HABITA_HOME_KEY && row.locale === locale && (!row.status || row.status === 'published'),
++  ).sort((left, right) => right.version - left.version)[0];
++}
++
++export function useHabitaHomeContent() {
++  const [value, setValue] = useState(initialContent);
++  useEffect(() => {
++    let active = true;
++    const controller = new AbortController();
++    const read = (locale: string) => fetchPublishedWantissContent(locale, controller.signal).catch(() => null);
++
++    async function load() {
++      let locale: WantissLocale = 'en';
++      let currency: HostCurrency = 'USD';
++      try {
++        const {data: {user}} = await supabase.auth.getUser();
++        if (user) {
++          const [settings, profile] = await Promise.all([
++            supabase.from('user_settings').select('language,currency').eq('user_id', user.id).maybeSingle(),
++            supabase.from('profiles').select('preferred_currency').eq('id', user.id).maybeSingle(),
++          ]);
++          if (!settings.error) locale = wantissLocale(settings.data?.language);
++          const preferred = settings.data?.currency ?? profile.data?.preferred_currency;
++          if (preferred === 'HTG' || preferred === 'DOP' || preferred === 'USD') currency = preferred;
++        }
++      } catch {
++        // Keep the bundled locale and currency when account preferences are unavailable.
++      }
++      if (!active) return;
++      setValue({...initialContent, locale, currency});
++
++      const storage = locale === 'zh-Hans' ? 'zh-CN' : locale;
++      const [english, localized] = await Promise.all([read('en'), storage === 'en' ? null : read(storage)]);
++      if (!active) return;
++
++      let reference = localized;
++      let translation = publishedHome(localized, storage);
++      if (locale === 'zh-Hans' && !translation) {
++        reference = await read(locale);
++        translation = publishedHome(reference, locale);
++      }
++      if (!active) return;
++
++      const fallback = mergeHome(publishedHome(english, 'en')?.payload);
++      const payload = mergeHome(translation?.payload, fallback);
++      const assets = [...(reference?.assets ?? []), ...(english?.assets ?? [])];
++      const urls: Record<string, string> = {};
++      for (const [slot, key] of Object.entries(payload.images)) {
++        const asset = assets.find(row => row.asset_key === key && typeof row.url === 'string' && /^https:\/\//.test(row.url));
++        if (asset) urls[slot] = asset.url;
++      }
++      setValue({payload, urls, locale, currency});
++    }
++    void load();
++    return () => { active = false; controller.abort(); };
++  }, []);
++  return value;
++}

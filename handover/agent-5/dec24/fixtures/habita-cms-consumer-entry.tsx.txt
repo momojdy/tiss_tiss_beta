@@ -1,0 +1,16 @@
+import React from 'react';
+import {registerRootComponent} from 'expo';
+import {Text, View} from 'react-native';
+import {useHabitaHomeContent} from './src/screens/Habita/useHabitaHomeContent';
+
+function Fixture() {
+  const {payload, locale, currency} = useHabitaHomeContent();
+  return <View>
+    <Text>{locale}</Text>
+    <Text>{currency}</Text>
+    <Text>{payload.copy.Explore}</Text>
+    <Text>{payload.copy['All locations']}</Text>
+  </View>;
+}
+
+registerRootComponent(Fixture);

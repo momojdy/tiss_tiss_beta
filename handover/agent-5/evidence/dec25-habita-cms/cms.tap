@@ -1,0 +1,29 @@
+▶ tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ✔ anonymous and ordinary member have read-only published access (77.329713ms)
+  ✔ writer accepts zh-CN and rejects zh-Hans while drafts stay private (96.63652ms)
+  ✔ publisher exposes the exact zh-CN copy through the public reader (58.535216ms)
+  ﹣ General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback (0.208116ms) # SKIP
+  ﹣ General fulfillment copy requires authorized publication in five locales and rolls back to the live version (0.124834ms) # SKIP
+  ﹣ General Group Buy copy publishes in five locales without editing campaign data (0.368512ms) # SKIP
+  ﹣ Stayz merchant booking labels publish in five locales and preserve the previous copy on rollback (0.104293ms) # SKIP
+  ﹣ General merchant order presentation publishes in five locales and restores earlier live copy (0.104473ms) # SKIP
+  ✔ Habita stores Simplified Chinese drafts as zh-CN and publishes the same copy (147.742451ms)
+  ﹣ Wallet Insights loading copy follows published locale and preserves the prior version on rollback (0.390164ms) # SKIP
+  ✔ Wallet Activity whole sentences stay private until published and read back in all five storage locales (266.519377ms)
+  ✔ Creator Drafts presentation reads back only after publication in each approved locale (209.218857ms)
+  ✔ Wishlist address guidance publishes as presentation in all five storage locales (457.793786ms)
+  ✔ Published Works gallery labels read back only after authorized publication (197.078154ms)
+  ✔ General import job copy publishes by locale and a rolled-back publication preserves the current version (219.692053ms)
+  ✔ Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload (467.522184ms)
+  ✔ Creator title publication requires its approved locale, nickname placeholder and Creole wording (351.306656ms)
+  ✔ draft, published, and archived versions read back on their exact locale (33.079201ms)
+  ✔ revoked editorial permission prevents the next draft save (6.86022ms)
+✔ tracked CMS lifecycle and Creator contract in disposable PostgreSQL (7548.039482ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 7659.60539

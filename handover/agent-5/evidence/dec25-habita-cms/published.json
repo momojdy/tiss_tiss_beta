@@ -1,0 +1,19 @@
+{
+  "ids": {
+    "initial": "c6720d53-4f43-4bdb-a207-eec85e0096b0",
+    "second": "1f3da358-3d97-4c14-bb84-7921afb9193e",
+    "restore": "f4912a48-968e-4cbe-95e5-5e7b2204dbfa"
+  },
+  "restored": {
+    "locale": "zh-CN",
+    "version": 3,
+    "payload": {
+      "v": 1,
+      "copy": {
+        "Explore": "探索房源"
+      },
+      "images": {}
+    },
+    "content_key": "habita.home"
+  }
+}

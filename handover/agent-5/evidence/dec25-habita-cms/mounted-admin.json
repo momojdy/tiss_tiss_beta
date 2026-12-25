@@ -1,0 +1,24 @@
+{
+  "mode": "admin",
+  "contentKey": "habita.home",
+  "reads": [
+    "en",
+    "zh-CN",
+    "zh-Hans",
+    "zh-CN",
+    "zh-Hans",
+    "zh-CN",
+    "zh-Hans",
+    "zh-CN",
+    "fr"
+  ],
+  "draftLocales": [
+    "zh-CN",
+    "zh-CN"
+  ],
+  "publishedIds": [
+    "f4912a48-968e-4cbe-95e5-5e7b2204dbfa"
+  ],
+  "displayedCopy": "探索房源",
+  "protectedPreferenceWrites": 0
+}

@@ -83,3 +83,5 @@ Consumer `4de60004c9025746f28e63002df251ff2bbbb0fc` and Admin `125c54b151617f8c4
 ## Habita homepage locale reservation
 
 Consumer `892a87fcd5a84a1cc0a2c67c4eb9082f060f1ba0` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves the Habita locale read in Consumer `src/screens/Habita/useHabitaHomeContent.ts` and the Habita CMS editor in Admin `src/features/admin/screens/content/HabitaHomeEditor.tsx`. The existing editor sends `zh-Hans` to the draft routine, which accepts `zh-CN` storage. The source fix uses the same storage locale on both apps and preserves the legacy public reference. Agent 2 owns application integration. No native layout, property-data, visual or migration reservation.
+
+[Habita CMS locale patches 0079 and 0080](HABITA-CMS-LOCALE.md) are delivered. The isolated pipeline verified the `zh-CN` draft, publication and legacy fallback. The reservation is released. Agent 2 retains paired integration. Agent 4 can rerun the native locale and image checks after integration. Native Habita marketplace rights and hosted publication remain outside this delivery.
