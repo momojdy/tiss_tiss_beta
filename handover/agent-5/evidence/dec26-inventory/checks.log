@@ -1,0 +1,5 @@
+PASS prepared bytes src/screens/businessSpace/GeneralProductsWorkspace.tsx
+PASS prepared bytes src/screens/businessSpace/generalSavedInventory.ts
+PASS prepared bytes tests/general-batch-publication.test.cjs
+PASS Consumer tsc --noEmit and configured scoped ESLint (one JSX warning)
+  230:121  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities

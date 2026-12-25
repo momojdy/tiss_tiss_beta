@@ -60,3 +60,7 @@ Glowz and Gatherz staff review reuse the existing refresh and failed-read labels
 ### Consumer operator context selection · 0095
 
 WTX-GLOWZ-C-c3caefc547d3 and WTX-GATHERZ-C-7d133be21bb2 remain feature anchors. Conflicting owners use denied and retry under dictionary.account.vendor.operatorworkspace. Valid read-only workspaces use choose, business, individual and empty. The grant, owner identity, resource IDs, action visibility and staff scope stay protected. The fixture read English markers from the earlier locale lifecycle. No new authored translation or publication.
+
+### Merchant inventory confirmation · 0096
+
+General Products WTX-BUSINESS-GENERAL-V-6b6e081b6da9 adds an unconfirmed inventory message to the existing product editor recovery panel. Local English fallback only. Account Studio and approved translations are pending. Quantity scope, minimums, tier values, prices, supplier references, rights, stock and market permissions remain operational.

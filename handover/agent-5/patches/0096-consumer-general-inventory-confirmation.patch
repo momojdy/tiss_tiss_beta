@@ -1,0 +1,111 @@
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index a70d9225..dab17082 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -1,3 +1,4 @@
++import {confirmsMerchantSave} from './generalSavedInventory';
+ import type {GeneralQuantityTier,GeneralQuantityScope} from '../../lib/generalQuantityPricing';
+ import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+ import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,KeyboardAvoidingView,Platform} from 'react-native';
+@@ -299,6 +300,21 @@ function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClo
+   return ()=>{cancelled=true;};
+  },[refresh]);
+ 
++ async function verifySave(check:(saved:Draft)=>boolean,notice?:string){
++  if(!active.current)return;
++  const generation=++readGeneration.current;
++  const current=()=>active.current&&generation===readGeneration.current;
++  try {
++   const saved=await readProductDraft(b,id);
++   if(!current())return;
++   if(!check(saved))throw Error();
++   showDraft(saved);
++   if(notice)app.toast(notice);
++  } catch {
++   if(current())setLoaded({error:new Error('UNCONFIRMED_INVENTORY')});
++  }
++ }
++
+  function showDraft(draft:Draft) {
+   readGeneration.current++;
+   setLoaded({draft});
+@@ -351,11 +367,11 @@ function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClo
+ 
+  return <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>closeRef.current()}>
+   <View style={{flex:1,backgroundColor:t.bg,paddingTop:ins.top}}>
+-   {loaded.error||!loaded.draft?<><View style={[s.row,{paddingHorizontal:16,minHeight:48}]}><Btn small kind="text" label="Back" onPress={onClose}/><Text style={[s.title,s.g]}>Product editor</Text></View><View style={{padding:16}}>{loaded.error?<ErrBox e={loaded.error} retry={refresh} description="Could not load this product draft."/>:<Loading/>}</View></>:<DraftForm key={loaded.draft.id+':'+loaded.draft.revision} initial={loaded.draft} refresh={refresh} confirmMarkets={confirmMarkets} confirmListingReview={confirmListingReview} canRefresh={canRefresh} section={section} setSection={setSection} onClose={onClose} closeRef={closeRef}/>}
++   {loaded.error||!loaded.draft?<><View style={[s.row,{paddingHorizontal:16,minHeight:48}]}><Btn small kind="text" label="Back" onPress={onClose}/><Text style={[s.title,s.g]}>Product editor</Text></View><View style={{padding:16}}>{loaded.error?<ErrBox e={loaded.error} retry={refresh} description={loaded.error instanceof Error&&loaded.error.message==='UNCONFIRMED_INVENTORY'?'Could not confirm all saved variants or prices. Reload and compare with your intended changes before publishing.':'Could not load this product draft.'}/>:<Loading/>}</View></>:<DraftForm key={loaded.draft.id+':'+loaded.draft.revision} initial={loaded.draft} verifySave={verifySave} refresh={refresh} confirmMarkets={confirmMarkets} confirmListingReview={confirmListingReview} canRefresh={canRefresh} section={section} setSection={setSection} onClose={onClose} closeRef={closeRef}/>}
+   </View>
+  </Modal>;
+ }
+-function DraftForm({initial:d,refresh,confirmMarkets,confirmListingReview,canRefresh,section,setSection,onClose,closeRef}:{initial:Draft;refresh:()=>Promise<void>;confirmMarkets:(previous:Draft,selected:string[])=>Promise<void>;confirmListingReview:(previous:Draft,action:ListingReviewAction)=>Promise<void>;canRefresh:boolean;section:string;setSection:(key:string)=>void;onClose:()=>void;closeRef:React.MutableRefObject<()=>void>}){
++function DraftForm({initial:d,verifySave,refresh,confirmMarkets,confirmListingReview,canRefresh,section,setSection,onClose,closeRef}:{initial:Draft;verifySave:(check:(saved:Draft)=>boolean,notice?:string)=>Promise<void>;refresh:()=>Promise<void>;confirmMarkets:(previous:Draft,selected:string[])=>Promise<void>;confirmListingReview:(previous:Draft,action:ListingReviewAction)=>Promise<void>;canRefresh:boolean;section:string;setSection:(key:string)=>void;onClose:()=>void;closeRef:React.MutableRefObject<()=>void>}){
+  const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
+  const [title,setTitle]=useState(d.title),[description,setDescription]=useState(d.description),[currency,setCurrency]=useState(d.currency??''),
+  [price,setPrice]=useState(amount(d.price_minor)),[compare,setCompare]=useState(amount(d.compare_at_minor)),[stock,setStock]=useState(d.stock===null?'':String(d.stock)),
+@@ -396,15 +412,21 @@ function DraftForm({initial:d,refresh,confirmMarkets,confirmListingReview,canRef
+  const checkingPhotos=assets.l||!!assets.e;
+  const dirty=marketsDirty||title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||categoryId!==(d.taxonomy_category_id??null)||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
+  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
+- const save=async()=>{await rpc('wantiss_general_save_product',{...ctx,p_additional_market_ids:market&&marketsDirty?selectedExtras:null,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:categoryId&&(categoryId!==(d.taxonomy_category_id??null)||category!==(d.category??''))?taxonomyToken(categoryId):category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
++ const save=async()=>{
++  const input={...ctx,p_additional_market_ids:market&&marketsDirty?selectedExtras:null,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:categoryId&&(categoryId!==(d.taxonomy_category_id??null)||category!==(d.category??''))?taxonomyToken(categoryId):category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights};
++  const receipt=await rpc<unknown>('wantiss_general_save_product',input);
++  await verifySave(saved=>confirmsMerchantSave(input,receipt,saved)&&
++   (!input.p_additional_market_ids||matchesAdditionalMarkets(saved,input.p_additional_market_ids)));
++ };
+  const saveTiers=()=>run(async()=>{
+   const tiers=tierRows.map(row=>({minimum_quantity:count(row.q),unit_price_minor:minor(row.p)}));
+   if(tiers.some((row,i)=>row.minimum_quantity==null||row.minimum_quantity<1||row.minimum_quantity>10000||row.unit_price_minor==null||row.unit_price_minor<1||
+    (i>0&&(row.minimum_quantity<=(tiers[i-1].minimum_quantity??0)||row.unit_price_minor>(tiers[i-1].unit_price_minor??0)))))throw new Error('Enter increasing quantities and non-increasing positive unit prices.');
+   const minimum=count(quantityMinimum);
+   if(minimum==null||minimum<1||minimum>10000||tiers.length>0&&tiers[0].minimum_quantity!==minimum)throw new Error('Set a minimum from 1 to 10,000; the first price tier must equal it.');
+-  await rpc('wantiss_general_set_quantity_pricing',{...ctx,p_revision:d.revision,p_scope:quantityScope,p_minimum:minimum,p_tiers:tiers});
+-  await refresh();app.toast('Quantity prices saved.');
++  const input={...ctx,p_revision:d.revision,p_scope:quantityScope,p_minimum:minimum,p_tiers:tiers};
++  const receipt=await rpc<unknown>('wantiss_general_set_quantity_pricing',input);
++  await verifySave(saved=>confirmsMerchantSave(input,receipt,saved),'Quantity prices saved.');
+  });
+  const saveMarkets=()=>run(async()=>{
+   if(marketCheckRequired)return;
+diff --git a/src/screens/businessSpace/generalSavedInventory.ts b/src/screens/businessSpace/generalSavedInventory.ts
+new file mode 100644
+index 00000000..83956229
+--- /dev/null
++++ b/src/screens/businessSpace/generalSavedInventory.ts
+@@ -0,0 +1,35 @@
++type Option={id:string;source_sku_id?:string|null;name:string;price_minor:number|null;stock:number|null};
++type Inventory={p_draft_id:string;p_revision:number;p_stock:number|null;p_price_minor:number|null;
++ p_compare_at_minor:number|null;p_currency:string|null;p_skus:Option[];p_market_id:string|null;p_additional_market_ids:string[]|null};
++type Terms={p_draft_id:string;p_revision:number;p_minimum:number;p_scope:string;
++ p_tiers:{minimum_quantity:number|null;unit_price_minor:number|null}[]};
++
++export function confirmsMerchantSave(input:Inventory|Terms,receipt:unknown,readback:unknown){
++ const tiers='p_tiers' in input;
++ const next=input.p_revision+1;
++ const matches=(payload:unknown,initial:boolean)=>{
++  if(!payload||typeof payload!=='object')return false;
++  const row=payload as Record<string,unknown>;
++  if(row[tiers&&initial?'draft_id':'id']!==input.p_draft_id||row.status!=='draft'||!Number.isSafeInteger(row.revision))return false;
++  if(row.revision!==next&&(tiers||input.p_additional_market_ids===null||row.revision!==next+1))return false;
++  if(tiers){
++   const saved=row.quantity_price_tiers;
++   return row.quantity_price_scope===input.p_scope&&row.quantity_minimum_order===input.p_minimum&&
++    Array.isArray(saved)&&saved.length===input.p_tiers.length&&input.p_tiers.every((tier,i)=>
++     saved[i]?.minimum_quantity===tier.minimum_quantity&&saved[i]?.unit_price_minor===tier.unit_price_minor);
++  }
++  if(row.market_id!==input.p_market_id||row.currency!==input.p_currency||row.price_minor!==input.p_price_minor||
++   row.compare_at_minor!==input.p_compare_at_minor||row.stock!==input.p_stock||
++   !Array.isArray(row.sku_rows)||row.sku_rows.length!==input.p_skus.length)return false;
++  const expected=new Map(input.p_skus.map(sku=>[sku.id,sku]));
++  for(const actual of row.sku_rows){
++   const sku=expected.get(actual?.id);
++   if(!sku||sku.name!==actual.name||sku.price_minor!==actual.price_minor||sku.stock!==actual.stock||
++    (sku.source_sku_id??null)!==(actual.source_sku_id??null))return false;
++   expected.delete(sku.id);
++  }
++  return expected.size===0;
++ };
++ return matches(receipt,true)&&matches(readback,false)&&
++  (receipt as {revision:number}).revision===(readback as {revision:number}).revision;
++}

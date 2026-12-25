@@ -1,0 +1,7 @@
+control short displayed 150 variants one write and one fresh read
+control scope showed quantity confirmation one write and one fresh read
+fixed short withheld confirmation and hid actions one write and one fresh read
+fixed price withheld confirmation and hid actions one write and one fresh read
+fixed scope withheld confirmation and hid actions one write and one fresh read
+fixed valid displayed 170 variants one write and one fresh read
+fixed tiers showed quantity confirmation one write and one fresh read

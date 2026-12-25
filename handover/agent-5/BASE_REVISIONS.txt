@@ -236,3 +236,4 @@ Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
 0093 Consumer 2eb63e883bc8fe2dd074e16dadfbdaffac0603a2. Mounted with the 0091 and 0092 fixture exports and unchanged Tiss Admin moderation on 77e9f4648461ac62a7b2ee7f604466f1ece62add.
 0094 Admin 77e9f4648461ac62a7b2ee7f604466f1ece62add. Consumer coordination e1371f195ee03b5de59c12454375f56f28174e64. Paired run retained the 0090 Consumer export documented in dec25/HYBRID.md.
 0095 Consumer d1853a88bfed644312c110e9bf447f21f16e7032 with 0086 and 0090. Paired Admin 77e9f4648461ac62a7b2ee7f604466f1ece62add with 0094.
+0096 Consumer 4b970450ba47d90ee2bd0d706dd6488f0355d027 with 0083–0085. Admin 77e9f4648461ac62a7b2ee7f604466f1ece62add unchanged.

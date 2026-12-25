@@ -516,6 +516,7 @@ test('refreshed General publication, media and browse-only Group Buy use the sam
       return session;
     }
     const [merchant,customer,admin,outsider]=await Promise.all([owner,buyer,reviewer,foreign].map(actor));
+    if(process.env.WANTISS_INVENTORY_TEST==='1')await require('../dec25/inventory-native.cjs')({db,merchant,outsider,sql,rpc,business,market,id,source});
     const draft=await rpc(merchant,'create_manual',business,id(1820));
     const first='https://supplier.example.invalid/first.jpg', alias='https://supplier.example.invalid/alias.jpg';
     const facts={

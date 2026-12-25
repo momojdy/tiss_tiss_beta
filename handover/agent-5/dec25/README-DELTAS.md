@@ -69,3 +69,9 @@ Consumer README — Agent 5's replay-staff-refresh.sh pairs the existing operato
 Consumer README after integration — The v1 selector expects each business once per feature and at most one independent context for the signed-in individual. Conflicting rows invalidate the whole selection until reload. Independent approval creates no workspace membership. Use replay-operator-ownership.sh for the Consumer and Admin fixture.
 
 Admin README — The staff queue can contain multiple independent operators. Preserve one owning operator per service or event and the explicit staff grant checks. Consumer account-specific uniqueness does not restrict the cross-account review queue.
+
+### Merchant inventory · 0096
+
+Consumer README after integration — The General editor compares submitted options and quantity terms with the save receipt and scoped readback. On mismatch reopen and compare all intended options before publication. External connector completeness still requires separate checks.
+
+Admin README — A merchant save receipt does not establish supplier completeness or grant publication. Retain the existing review and market eligibility controls.

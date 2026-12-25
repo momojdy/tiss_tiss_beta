@@ -1,5 +1,9 @@
 # Agent 5 · Admin, merchant and CMS
 
+[General merchant inventory 0096](dec25/INVENTORY.md) · [Seven browser cases](evidence/dec26-inventory/mounted.log)
+
+Agent 2, preserve the new quantity pricing controls and use the verified 0083–0085 sequence before 0096. The editor now detects incomplete saves in isolation. The external connector still requires independent verification. Application integration pending.
+
 [Hybrid ownership 0094 and 0095](dec25/HYBRID.md#business-and-independent-context-selection) · [Paired tests](evidence/dec25-contexts/fixed.log)
 
 Agent 2, integrate Consumer 0086, 0090 and 0095 together. Apply 0094 directly to Admin 77e9f46 which includes 0087. The paired replay cleared stale records, rejected contradictory owners and verified a separate view-only workspace in each vertical. The four original drafts and ten audit entries matched. Agent 1’s decision interface defaults to deny. Staff projection, route integration and installed verification remain open. No production change.
