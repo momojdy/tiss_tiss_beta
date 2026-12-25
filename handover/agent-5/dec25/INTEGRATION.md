@@ -91,3 +91,7 @@ Consumer `892a87fcd5a84a1cc0a2c67c4eb9082f060f1ba0` and Admin `125c54b151617f8c4
 Consumer `f79259986d5491d43b87b8d0ce98d82c8bc7988e` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves the existing Stayz Bookings branch of Admin `src/features/admin/screens/workspace/ServiceWorkspaceScreen.tsx` and a new feature-local `StayzBookingReview.tsx`. The branch uses the verified `stayz_admin_booking_page` read and the existing Ecosystem staff view requirement. Shared navigation, Consumer source, database contracts and commercial actions remain with their respective owners. Agent 2 retains application integration.
 
 [Stayz Admin booking patch 0081](STAYZ-ADMIN-BOOKING-READBACK.md) is delivered. It mounts the existing staff read independently of 0067 and 0071. The source reservation is released. Agent 2 retains controlled application integration. Agents 2 and 4 can use the same synthetic booking for paired exact-main verification after the Consumer and Admin booking reads land.
+
+## General importer moderation reservation
+
+Consumer `c0e8f8389cda98c898d5a2594c515e4ad2a88299` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves only the General Moderation decision and private photo controls in `GeneralImportAdminScreen.tsx` plus the related review-media reader in `generalImportApi.ts`. The existing reviewed draft, permission and publication controls remain authoritative. Agent 2 retains source integration. No migration, financial or rollout reservation.
