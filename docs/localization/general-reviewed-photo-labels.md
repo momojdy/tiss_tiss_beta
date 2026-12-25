@@ -1,0 +1,3 @@
+# General reviewed photo labels: validation follow-up
+
+The optional label lookup uses a typed RPC callback rather than an uninstantiated generic Supabase client. Authorization parameters, signed URLs and original media identity remain unchanged. The shared image primitive preserves its original native fallback expression and the exact pre-task protected source is restored in the audit record (the initial local retrieval contained an extra newline). This does not change any protected baseline or homepage layout. The 24 approved display labels and 269 remaining visual-review entries are unchanged. Installed-app acceptance and final CI are pending.

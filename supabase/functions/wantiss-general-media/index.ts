@@ -11,10 +11,10 @@ const headers={
 };
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers});
 // A missing or unavailable optional label never blocks an approved photo.
-async function reviewedLabels(db:ReturnType<typeof createClient>,actor:string,market:string,ids:string[]):Promise<Record<string,unknown>>{
+async function reviewedLabels(request:(ids:string[])=>PromiseLike<{data:unknown;error:unknown}>,ids:string[]):Promise<Record<string,unknown>>{
  try{
   if(!ids.length)return {};
-  const {data,error}=await db.rpc('wantiss_general_buyer_media_text_labels',{p_actor:actor,p_market_id:market,p_media_ids:[...new Set(ids)]});
+  const {data,error}=await request([...new Set(ids)]);
   return !error&&data&&typeof data==='object'&&!Array.isArray(data)?data as Record<string,unknown>:{};
  }catch{return {};}
 }
@@ -41,7 +41,7 @@ Deno.serve(async req=>{
    const {data:signed,error:storageError}=await db.storage.from(bucket).createSignedUrls([...new Set(rows.map(row=>row.path as string))],300);
    if(storageError||!signed)return reply({error:'COVERS_UNAVAILABLE'},503);
    const urls=new Map(signed.map(row=>[row.path,row.signedUrl]));
-   const labels=await reviewedLabels(db,user.id,input.market_id,rows.map(row=>row.id));
+   const labels=await reviewedLabels(ids=>db.rpc('wantiss_general_buyer_media_text_labels',{p_actor:user.id,p_market_id:input.market_id,p_media_ids:ids}),rows.map(row=>row.id));
    return reply({covers:Object.fromEntries(rows.flatMap(row=>{
     const url=urls.get(row.path);
     return url?[[row.product_id,{id:row.id,width:row.width,height:row.height,url,...(labels[row.id]?{label:labels[row.id]}:{})}]]:[];
@@ -58,7 +58,7 @@ Deno.serve(async req=>{
    const {data:signed,error:signError}=await db.storage.from(bucket).createSignedUrls([...new Set<string>(media.map(a=>a.path))],300);
    if(signError||!signed)return reply({error:'MEDIA_UNAVAILABLE'},503);
    const urls=new Map(signed.map(row=>[row.path,row.signedUrl]));
-   const labels=isReview?{}:await reviewedLabels(db,user.id,input.market_id,media.map((a:{id:string})=>a.id));
+   const labels=isReview?{}:await reviewedLabels(ids=>db.rpc('wantiss_general_buyer_media_text_labels',{p_actor:user.id,p_market_id:input.market_id,p_media_ids:ids}),media.map((a:{id:string})=>a.id));
    const assets=media.map((a:{id:string;path:string;width:number;height:number})=>({id:a.id,width:a.width,height:a.height,url:urls.get(a.path)??null,...(labels[a.id]?{label:labels[a.id]}:{})}));
    return reply({assets});
   }
