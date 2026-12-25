@@ -1,0 +1,12 @@
+{
+  "draft": "af766138-f863-4be2-a124-2ba86ea64e04",
+  "product": "596a63ab-0a05-4f62-aa78-498e95bc4587",
+  "business": "00000000-0000-4000-8000-000000001710",
+  "verifiedPublication": 6,
+  "verifiedWithdrawal": 7,
+  "verifiedReopen": 8,
+  "wrongSubmissionDenied": true,
+  "stalePublicationDenied": true,
+  "failedWithdrawalDenied": true,
+  "lateReceiptIgnored": true
+}

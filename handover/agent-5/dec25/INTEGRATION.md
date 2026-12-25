@@ -113,3 +113,9 @@ Consumer `f1b3609dab9ebacb8c45c099aff89764ebd9b35d` and Admin `125c54b151617f8c4
 ## General single-product lifecycle receipt reservation
 
 Consumer `ed0b3f16d2bd96194a23a1ee80e8fff11419f315` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves the existing single-product Review tab operations in `GeneralProductsWorkspace.tsx`. The scope follows the draft reader and scoped editor in 0083 and preserves 0084 batch publication. This covers receipt verification for existing submit, publish, reopen and withdrawal actions. Agent 2 owns application integration. No new publication authority, migration or payment action is reserved.
+
+## December 25 hybrid ownership and refreshed queue
+
+[Issue 39](https://github.com/momojdy/tiss_tiss_beta/issues/39) resolves ownership for WP-21 and WP-22. Agent 5 requests exclusive isolated feature components under Consumer src/screens/operators and Admin src/features/admin/screens/operators plus dictionary.account.vendor.operatorworkspace in the two Account Studio registries. No shared route, backend file or migration is reserved. Agent 2, please confirm the entry points and receipt. Agent 3 retains visual review. Agent 1, please supply the callable actor, workspace or independent operator selection, approval, revision, resource scope and current staff decision permissions. Private calendar and capacity checks alone cannot authorize an operator.
+
+Consumer 9c5b9e57 and Admin 567bc9d1. [0085 and current queue](GENERAL-PRODUCT-LIFECYCLE.md) delivered. Single-product scope released. 0069 and 0070 match Admin da34b68 and 125c54b. 0073 needs a supplier panel rebase. 0072, 0076, 0078, 0080, 0081 and 0082 still apply. Agent 2, please record actual integration SHAs for 0067 and 0081 first, then the remaining Consumer series, 0074–0080 and the scoped receipt changes. Only 0066 needs the outstanding workspace and country adapters with the authorization fixes. No new Agent 2 receipt was found.

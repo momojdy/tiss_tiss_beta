@@ -1,0 +1,146 @@
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index 3782f401..cae95f23 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -40,6 +40,7 @@ function count(s:string){if(!s.trim())return null;if(!/^\d{1,9}$/.test(s.trim())
+ function human(e:unknown){const m=e&&typeof e==='object'&&'message'in e?String(e.message):String(e);if(m.includes('GENERAL_INVALID_MARKET_SELECTION'))return 'Choose listed markets with publication access. Keep the primary market separate.';
+  if(m.includes('GENERAL_UPLOAD_IN_PROGRESS'))return 'Wait for the photo uploads to finish, then refresh.';
+  if(m.includes('GENERAL_PHOTO_RIGHTS_REQUIRED'))return 'Confirm and save permission to use the photos in Details.';
++ if(m.includes('GENERAL_ACTIVE_ORDERS'))return 'Resolve active orders before reopening this product.';
+  if(m.includes('GENERAL_PHOTO_REQUIRED'))return 'Save a photo in Photos before publishing.';
+  if(m.includes('GENERAL_NOT_AUTHORIZED'))return 'Check your owner or admin access and General workspace status.';
+  if(m.includes('GENERAL_INVALID_SOURCE_SKU'))return 'A supplier SKU does not match its saved source. Refresh the draft.';
+@@ -249,6 +250,25 @@ async function readProductDraft(business: string, id: string) {
+  return draft;
+ }
+ 
++const listingReviewActions = {
++ submit: {routine:'wantiss_general_submit_product',status:'submitted',revisionStep:0,notice:'Product submitted for review.'},
++ publish: {routine:'wantiss_general_publish',status:'published',revisionStep:1,notice:'Product published.'},
++ reopenApproved: {routine:'wantiss_general_reopen_approved',status:'draft',revisionStep:1,notice:'Product returned to draft.'},
++ reopenPublished: {routine:'wantiss_general_reopen_published',status:'draft',revisionStep:1,notice:'Product reopened for editing.'},
++ withdraw: {routine:'wantiss_general_withdraw',status:'withdrawn',revisionStep:1,notice:'Product withdrawn.'},
++} as const;
++type ListingReviewAction = keyof typeof listingReviewActions;
++
++function confirmsListingReviewReceipt(action:ListingReviewAction, previous:Draft, receipt:unknown, revision:number) {
++ if(action==='publish')return typeof receipt==='string'&&!!receipt&&(previous.product_id==null||receipt===previous.product_id);
++ if(action==='submit'){
++  const submitted=receipt as Pick<Draft,'id'|'status'|'revision'>|null;
++  return submitted?.id===previous.id&&submitted.revision===revision&&submitted.status==='submitted';
++ }
++ if(action==='withdraw')return receipt===true;
++ return receipt===revision;
++}
++
+ function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClose:()=>void}){
+  const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
+  const [section,setSection]=useState('details');
+@@ -278,6 +298,11 @@ function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClo
+   return ()=>{cancelled=true;};
+  },[refresh]);
+ 
++ function showDraft(draft:Draft) {
++  readGeneration.current++;
++  setLoaded({draft});
++ }
++
+  async function confirmMarkets(previous:Draft, selected:string[]) {
+   if(!active.current)return;
+   try {
+@@ -292,21 +317,44 @@ function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClo
+     saved.market_id!==previous.market_id||!matchesAdditionalMarkets(saved,selected)){
+     throw new Error('Unconfirmed selling markets.');
+    }
+-   readGeneration.current++;
+-   setLoaded({draft:saved});
++   showDraft(saved);
+    app.toast('Selling markets saved.');
+   } catch(error) {
+    if(active.current)throw error;
+   }
+  }
+ 
++ async function confirmListingReview(previous:Draft, action:ListingReviewAction) {
++  if(!active.current)return;
++  const {routine,status,revisionStep,notice}=listingReviewActions[action];
++  const revision=previous.revision+revisionStep;
++  const argumentsForReview=action==='withdraw'
++   ? {p_business_id:b,p_product_id:previous.product_id}
++   : {p_business_id:b,p_draft_id:id,p_revision:previous.revision};
++  try {
++   const receipt=await rpc<unknown>(routine,argumentsForReview);
++   if(!active.current)return;
++   if(!confirmsListingReviewReceipt(action,previous,receipt,revision))throw new Error('Unconfirmed listing decision.');
++   const saved=await readProductDraft(b,id);
++   if(!active.current)return;
++   const product=action==='publish'?receipt:previous.product_id??null;
++   if(saved.status!==status||saved.revision!==revision||(saved.product_id??null)!==product){
++    throw new Error('Unconfirmed listing state.');
++   }
++   showDraft(saved);
++   app.toast(notice);
++  } catch(error) {
++   if(active.current)throw error;
++  }
++ }
++
+  return <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>closeRef.current()}>
+   <View style={{flex:1,backgroundColor:t.bg,paddingTop:ins.top}}>
+-   {loaded.error||!loaded.draft?<><View style={[s.row,{paddingHorizontal:16,minHeight:48}]}><Btn small kind="text" label="Back" onPress={onClose}/><Text style={[s.title,s.g]}>Product editor</Text></View><View style={{padding:16}}>{loaded.error?<ErrBox e={loaded.error} retry={refresh} description="Could not load this product draft."/>:<Loading/>}</View></>:<DraftForm key={loaded.draft.id+':'+loaded.draft.revision} initial={loaded.draft} refresh={refresh} confirmMarkets={confirmMarkets} canRefresh={canRefresh} section={section} setSection={setSection} onClose={onClose} closeRef={closeRef}/>}
++   {loaded.error||!loaded.draft?<><View style={[s.row,{paddingHorizontal:16,minHeight:48}]}><Btn small kind="text" label="Back" onPress={onClose}/><Text style={[s.title,s.g]}>Product editor</Text></View><View style={{padding:16}}>{loaded.error?<ErrBox e={loaded.error} retry={refresh} description="Could not load this product draft."/>:<Loading/>}</View></>:<DraftForm key={loaded.draft.id+':'+loaded.draft.revision} initial={loaded.draft} refresh={refresh} confirmMarkets={confirmMarkets} confirmListingReview={confirmListingReview} canRefresh={canRefresh} section={section} setSection={setSection} onClose={onClose} closeRef={closeRef}/>}
+   </View>
+  </Modal>;
+ }
+-function DraftForm({initial:d,refresh,confirmMarkets,canRefresh,section,setSection,onClose,closeRef}:{initial:Draft;refresh:()=>Promise<void>;confirmMarkets:(previous:Draft,selected:string[])=>Promise<void>;canRefresh:boolean;section:string;setSection:(key:string)=>void;onClose:()=>void;closeRef:React.MutableRefObject<()=>void>}){
++function DraftForm({initial:d,refresh,confirmMarkets,confirmListingReview,canRefresh,section,setSection,onClose,closeRef}:{initial:Draft;refresh:()=>Promise<void>;confirmMarkets:(previous:Draft,selected:string[])=>Promise<void>;confirmListingReview:(previous:Draft,action:ListingReviewAction)=>Promise<void>;canRefresh:boolean;section:string;setSection:(key:string)=>void;onClose:()=>void;closeRef:React.MutableRefObject<()=>void>}){
+  const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
+  const [title,setTitle]=useState(d.title),[description,setDescription]=useState(d.description),[currency,setCurrency]=useState(d.currency??''),
+  [price,setPrice]=useState(amount(d.price_minor)),[compare,setCompare]=useState(amount(d.compare_at_minor)),[stock,setStock]=useState(d.stock===null?'':String(d.stock)),
+@@ -358,6 +406,20 @@ function DraftForm({initial:d,refresh,confirmMarkets,canRefresh,section,setSecti
+   setSelections(savedSelections);
+   setMarketCheckRequired(false);
+  });
++ const [listingCheckRequired,setListingCheckRequired]=useState(false);
++ const reviewListing=(action:ListingReviewAction)=>run(async()=>{
++  if(listingCheckRequired)return;
++  try {
++   await confirmListingReview(d,action);
++  } catch(error) {
++   setListingCheckRequired(true);
++   throw error;
++  }
++ });
++ const reloadListing=()=>run(async()=>{
++  await refresh();
++  setListingCheckRequired(false);
++ });
+  const canUploadPhotos=d.photo_upload_enabled??d.publication_enabled;
+  const upload=(url?:string)=>run(async()=>{
+   if(!d.rights_confirmed||!canUploadPhotos)throw new Error('RIGHTS');
+@@ -552,15 +614,16 @@ function DraftForm({initial:d,refresh,confirmMarkets,canRefresh,section,setSecti
+   {d.status==='rejected'?<Text style={s.mut}>Address the review feedback and save the draft before resubmitting.</Text>:null}
+   {dirty?<Text style={s.mut}>Save your changes before submitting or publishing.</Text>:null}
+  {editable&&!categoryReady?<Text style={s.mut}>Choose and save a specific category in Details before submitting or publishing.</Text>:null}
+- {editable&&!d.merchant_direct_publication?<Btn label="Submit saved product for review" disabled={busy||dirty||!categoryReady||checkingPhotos||issues.length>0} onPress={()=>run(async()=>{await rpc('wantiss_general_submit_product',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+- {d.status==='approved'||(d.merchant_direct_publication&&['draft','submitted'].includes(d.status))?<View style={s.card}>
+-  {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||checkingPhotos||issues.length>0||(editable&&!categoryReady)} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
+-  {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+- </View>:null}
+- {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}
+- {['published','withdrawn'].includes(d.status)?<Btn kind="soft" label="Edit and republish product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_published',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+- {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_withdraw',{p_business_id:b,p_product_id:d.product_id});await refresh();})}/>:null}
+-
++ {listingCheckRequired?<Btn label="Reload listing status" disabled={busy} onPress={reloadListing}/>:<>
++  {editable&&!d.merchant_direct_publication?<Btn label="Submit saved product for review" disabled={busy||dirty||!categoryReady||checkingPhotos||issues.length>0} onPress={()=>reviewListing('submit')}/>:null}
++  {d.status==='approved'||(d.merchant_direct_publication&&['draft','submitted'].includes(d.status))?<View style={s.card}>
++   {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||checkingPhotos||issues.length>0||(editable&&!categoryReady)} onPress={()=>reviewListing('publish')}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
++   {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>reviewListing('reopenApproved')}/>:null}
++  </View>:null}
++  {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}
++  {['published','withdrawn'].includes(d.status)?<Btn kind="soft" label="Edit and republish product" disabled={busy} onPress={()=>reviewListing('reopenPublished')}/>:null}
++  {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>reviewListing('withdraw')}/>:null}
++ </>}
+  </>:null}
+  </ScrollView>
+  <View style={{paddingHorizontal:16,paddingTop:10,paddingBottom:Math.max(ins.bottom,12),borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line,gap:6}}>

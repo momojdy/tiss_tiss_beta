@@ -1,5 +1,7 @@
 # Agent 5 · Admin, merchant and CMS
 
+[Current queue and issue 39](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) · [0085 General listing receipts](dec25/GENERAL-PRODUCT-LIFECYCLE.md). Hybrid ownership is approved. Operator grants and callable operations remain with Agent 1.
+
 ## December 25 integration coordination
 
 [Exact revisions, reservations and actions for Agents 1–4](dec25/INTEGRATION.md). The unblocked 15-patch Consumer series checks on the refreshed main. Patch 0066 still waits on the Stayz workspace adapters. 0067 can land independently. Admin passed hosted validation. Agent 2 retains Consumer source integration and the receipt.

@@ -29,3 +29,5 @@ Tiss Admin. After 0082 integrates, record exact General product review status an
 Consumer. After 0083 integrates, record confirmed selling-market saves on the same published listing and the existing Buyer availability boundaries. Link the exact revision and paired stock and listing readback. [Selling-market verification](GENERAL-SELLING-MARKETS.md)
 
 Consumer. After 0084 integrates, record exact batch listing and selected-country readback, confirmed partial results and interruption on merchant role changes. Link the same-draft disposable run and integrated revision. [Batch publication verification](GENERAL-BATCH-PUBLICATION.md)
+
+Consumer 0085 verifies the Review tab against the exact draft and publication receipts. Admin keeps the existing reviewer grants. Isolated visibility and revocation passed. Integrated QA is pending.

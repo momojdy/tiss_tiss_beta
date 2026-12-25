@@ -1,0 +1,16 @@
+PASS exact submit, approve, publish, withdrawal, reopen and same-listing republication on disposable PostgreSQL
+PASS merchant review and publication, exact product, distinct SKU prices and retained media identity
+PASS disabled fee preserved, address and pickup scope, exact cart and voucher quote, separate platform draft, payment gates closed
+PASS active-order reopen denied with saved publication unchanged
+PASS merchant order receipts and scoped Buyer, merchant and staff readback across four states
+PASS one isolated Wallet debit, exact order, verified-purchase review, seller Q&A approval, active and archived voucher readback
+PASS connector market-only edit, exact replay, denied mixed and foreign edits, original identity and alternate market visibility
+✔ General follows one published SKU through merchant voucher, delivery, gated payment, order and feedback (3505.273487ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4195.068118

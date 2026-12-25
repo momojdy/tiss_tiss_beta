@@ -37,6 +37,7 @@ const setup = async db => {
   for (const version of [
     '20261102120000','20261217101239','20261217101409','20261217103003','20261217103351','20261217104743',
     '20261217110401','20261217110442','20261217110825','20261217111018','20261217111200','20261217111353',
+    ...(process.env.WANTISS_GENERAL_LIFECYCLE_FIXTURE ? ['20261217111556'] : []),
     '20261217122204','20261217152642','20261217152848','20261217161745','20261217171719','20261217172230','20261217174120',
     '20261217194112','20261217194504','20261217213830','20261217215236','20261218050941','20261218055242','20261218063854','20261218064551',
     '20261218072103','20261218072547','20261218085753','20261224152528',
@@ -74,7 +75,14 @@ test('General follows one published SKU through merchant voucher, delivery, gate
       'USD',2000,null,null,JSON.stringify([{id:id(1750),name:'Red',price_minor:2000,stock:5},{id:id(1751),name:'Blue',price_minor:2700,stock:3}]),'Clothes',market,300,true);
     await db.query(`insert into wantiss_import_private.general_media(id,draft_id,operation_key,actor_id,object_path,bytes,sha256,width,height,state)
       values($1,$2,$3,$4,'fixture/media.png',100,repeat('a',64),100,100,'ready')`, [media,draft.id,id(1742),owner]);
+    const lifecycleOutput = process.env.WANTISS_GENERAL_LIFECYCLE_FIXTURE;
+    const readLifecycleDraft = async () => ({
+      ...await rpc(merchant,'get_draft',business,draft.id),
+      listing_markets:await rpc(merchant,'listing_markets',business,draft.id),
+    });
+    const editableDraft = lifecycleOutput ? await readLifecycleDraft() : null;
     const submitted = await rpc(merchant,'submit_product',business,draft.id,saved.revision);
+    const submittedDraft = lifecycleOutput ? await readLifecycleDraft() : null;
     assert.equal(submitted.status,'submitted');
     const reviewId = await scalar(db,'(select id from wantiss_import_private.general_reviews where draft_id=$1)',[draft.id]);
     await assert.rejects(rpc(merchant,'admin_decide',reviewId,'approved','Synthetic review'), {code:'42501'});
@@ -137,6 +145,69 @@ test('General follows one published SKU through merchant voucher, delivery, gate
       }
       assert.deepEqual(await readBatchDraft(),beforeBatch);
       console.log('PASS exact batch publication receipt and countries, same replay UUID, foreign and primary-market denial, rollback');
+    }
+    if (lifecycleOutput) {
+      const actingAs = user => merchant.query("select set_config('request.jwt.claim.sub',$1,true)",[user]);
+      const visible = async item => {
+        await actingAs(buyer);
+        const listings = await rpc(merchant,'browse',market,0,30);
+        await actingAs(owner);
+        return listings.find(row=>row.id===item);
+      };
+      async function submitAndApprove(current) {
+        const receipt = await rpc(merchant,'submit_product',business,draft.id,current.revision);
+        assert.deepEqual([receipt.id,receipt.revision,receipt.status],[draft.id,current.revision,'submitted']);
+        const pending = await readLifecycleDraft();
+        await actingAs(staff);
+        const review = (await rpc(merchant,'admin_review_queue',0,25)).find(row=>row.draft_id===draft.id);
+        await rpc(merchant,'admin_decide',review.id,'approved','Synthetic lifecycle review');
+        await actingAs(owner);
+        return [pending,await readLifecycleDraft()];
+      }
+
+      assert.deepEqual([submitted.id,submitted.revision,submitted.status],[draft.id,editableDraft.revision,'submitted']);
+      await assert.rejects(rpc(outsider,'reopen_approved',business,draft.id,revision),{code:'42501'});
+      const approved = await readLifecycleDraft();
+      await merchant.query('begin');
+      try {
+        const returnedRevision = Number(await rpc(merchant,'reopen_approved',business,draft.id,revision));
+        const returned = await readLifecycleDraft();
+        assert.deepEqual([returned.id,returned.status,returned.revision],[draft.id,'draft',approved.revision+1]);
+        assert.equal(returned.revision,returnedRevision);
+        const [resubmitted,secondApproval] = await submitAndApprove(returned);
+        const listingId = await rpc(merchant,'publish',business,draft.id,secondApproval.revision);
+        const published = await readLifecycleDraft();
+        assert.deepEqual([published.status,published.product_id,published.revision],
+          ['published',listingId,secondApproval.revision+1]);
+        assert.equal((await visible(listingId)).id,listingId);
+        assert.equal(await rpc(merchant,'withdraw',business,listingId),true);
+        assert.equal(await rpc(merchant,'withdraw',business,listingId),false);
+        const withdrawn = await readLifecycleDraft();
+        assert.deepEqual([withdrawn.status,withdrawn.product_id,withdrawn.revision],
+          ['withdrawn',listingId,published.revision+1]);
+        assert.equal(await visible(listingId),undefined);
+        const reopenedRevision = Number(await rpc(merchant,'reopen_published',business,draft.id,withdrawn.revision));
+        const reopened = await readLifecycleDraft();
+        assert.deepEqual([reopened.status,reopened.product_id,reopened.revision],
+          ['draft',listingId,withdrawn.revision+1]);
+        assert.equal(reopened.revision,reopenedRevision);
+        assert(reopened.sku_rows.every(row=>row.stock===null));
+        await rpc(merchant,'save_draft',business,draft.id,reopened.revision,reopened.title,reopened.description,
+          reopened.currency,reopened.price_minor,reopened.compare_at_minor,reopened.stock,
+          JSON.stringify(editableDraft.sku_rows),reopened.category,market,reopened.weight_grams,reopened.rights_confirmed);
+        const [,republishApproval] = await submitAndApprove(await readLifecycleDraft());
+        assert.equal(await rpc(merchant,'publish',business,draft.id,republishApproval.revision),listingId);
+        const republished = await readLifecycleDraft();
+        assert.equal((await visible(listingId)).id,listingId);
+        fs.writeFileSync(lifecycleOutput,JSON.stringify({
+          editableDraft,submitted:submittedDraft,approved,returned,resubmitted,secondApproval,published,withdrawn,reopened,republished,
+          business,market,media,listingId,
+        },null,2)+'\n');
+      } finally {
+        await merchant.query('rollback');
+      }
+      assert.deepEqual(await readLifecycleDraft(),approved);
+      console.log('PASS exact submit, approve, publish, withdrawal, reopen and same-listing republication on disposable PostgreSQL');
     }
     const product = await rpc(merchant,'publish',business,draft.id,revision);
     const skus = (await db.query('select id,name,price_minor::int,inventory from wantiss_import_private.general_catalogue_skus where product_id=$1 order by name',[product])).rows;
@@ -249,6 +320,13 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     }
     await rpc(customer,'order_action',order.id,'confirm_receipt',null,null);
     const delivered = await crossRoleOrder('delivered');
+    if(lifecycleOutput) {
+      const current = await readLifecycleDraft();
+      await assert.rejects(rpc(merchant,'reopen_published',business,draft.id,current.revision),
+        {code:'55000',message:'GENERAL_ACTIVE_ORDERS'});
+      assert.deepEqual(await readLifecycleDraft(),current);
+      console.log('PASS active-order reopen denied with saved publication unchanged');
+    }
     if(process.env.WANTISS_GENERAL_ORDER_FIXTURE)fs.writeFileSync(process.env.WANTISS_GENERAL_ORDER_FIXTURE,
       JSON.stringify({order,accepted,shipped,delivered,business,otherBusiness,owner,other,product,sku:blue.id,media,voucher},null,2)+'\n');
     console.log('PASS merchant order receipts and scoped Buyer, merchant and staff readback across four states');

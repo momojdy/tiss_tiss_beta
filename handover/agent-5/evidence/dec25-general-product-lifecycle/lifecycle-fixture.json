@@ -1,0 +1,598 @@
+{
+  "editableDraft": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "draft",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 2,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": null,
+    "updated_at": "2026-12-25T02:12:19.605804+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": null,
+    "latest_refresh": null,
+    "published_skus": [],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": false,
+    "photo_upload_enabled": false,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": false
+      }
+    ]
+  },
+  "submitted": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "submitted",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 2,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": null,
+    "updated_at": "2026-12-25T02:12:19.631881+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": null,
+    "latest_refresh": null,
+    "published_skus": [],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": false,
+    "photo_upload_enabled": false,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": false
+      }
+    ]
+  },
+  "approved": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "approved",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 3,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": null,
+    "updated_at": "2026-12-25T02:12:19.661928+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": "Synthetic review",
+    "latest_refresh": null,
+    "published_skus": [],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "returned": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "draft",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 4,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": null,
+    "updated_at": "2026-12-25T02:12:19.689705+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": "Synthetic review",
+    "latest_refresh": null,
+    "published_skus": [],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "resubmitted": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "submitted",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 4,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": null,
+    "updated_at": "2026-12-25T02:12:19.689705+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": null,
+    "latest_refresh": null,
+    "published_skus": [],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "secondApproval": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "approved",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 5,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": null,
+    "updated_at": "2026-12-25T02:12:19.689705+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": "Synthetic lifecycle review",
+    "latest_refresh": null,
+    "published_skus": [],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "published": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "published",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 6,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": "596a63ab-0a05-4f62-aa78-498e95bc4587",
+    "updated_at": "2026-12-25T02:12:19.689705+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": "Synthetic lifecycle review",
+    "latest_refresh": null,
+    "published_skus": [
+      {
+        "id": "00479829-6aa8-42e5-a742-9d1ad132600b",
+        "name": "Red",
+        "stock": 5,
+        "active": true
+      },
+      {
+        "id": "aec5cf03-96b5-4eca-8a70-f1ebcd115141",
+        "name": "Blue",
+        "stock": 3,
+        "active": true
+      }
+    ],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "withdrawn": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "withdrawn",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 7,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": "596a63ab-0a05-4f62-aa78-498e95bc4587",
+    "updated_at": "2026-12-25T02:12:19.689705+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": "Synthetic lifecycle review",
+    "latest_refresh": null,
+    "published_skus": [
+      {
+        "id": "00479829-6aa8-42e5-a742-9d1ad132600b",
+        "name": "Red",
+        "stock": 5,
+        "active": true
+      },
+      {
+        "id": "aec5cf03-96b5-4eca-8a70-f1ebcd115141",
+        "name": "Blue",
+        "stock": 3,
+        "active": true
+      }
+    ],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "reopened": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "draft",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 8,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": null,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": null,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": "596a63ab-0a05-4f62-aa78-498e95bc4587",
+    "updated_at": "2026-12-25T02:12:19.689705+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": "Synthetic lifecycle review",
+    "latest_refresh": null,
+    "published_skus": [
+      {
+        "id": "00479829-6aa8-42e5-a742-9d1ad132600b",
+        "name": "Red",
+        "stock": 5,
+        "active": true
+      },
+      {
+        "id": "aec5cf03-96b5-4eca-8a70-f1ebcd115141",
+        "name": "Blue",
+        "stock": 3,
+        "active": true
+      }
+    ],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "republished": {
+    "id": "af766138-f863-4be2-a124-2ba86ea64e04",
+    "stock": null,
+    "title": "Fixture jacket",
+    "job_id": null,
+    "status": "published",
+    "category": "Clothes",
+    "currency": "USD",
+    "platform": null,
+    "revision": 11,
+    "sku_rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000001750",
+        "name": "Red",
+        "stock": 5,
+        "price_minor": 2000
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000001751",
+        "name": "Blue",
+        "stock": 3,
+        "price_minor": 2700
+      }
+    ],
+    "market_id": "00000000-0000-4000-8000-000000001712",
+    "created_at": "2026-12-25T02:12:19.592555+00:00",
+    "product_id": "596a63ab-0a05-4f62-aa78-498e95bc4587",
+    "updated_at": "2026-12-25T02:12:19.689705+00:00",
+    "description": "Synthetic listing for exact SKU replay",
+    "photo_order": [],
+    "price_minor": 2000,
+    "source_facts": {},
+    "weight_grams": 300,
+    "review_reason": "Synthetic lifecycle review",
+    "latest_refresh": null,
+    "published_skus": [
+      {
+        "id": "a3a585d9-3732-4c69-940c-b8dbe4519519",
+        "name": "Red",
+        "stock": 5,
+        "active": true
+      },
+      {
+        "id": "21e1bfb4-8c05-4907-8ff6-1c4af60ffa4e",
+        "name": "Blue",
+        "stock": 3,
+        "active": true
+      }
+    ],
+    "compare_at_minor": null,
+    "rights_confirmed": true,
+    "source_product_id": null,
+    "publication_enabled": true,
+    "photo_upload_enabled": true,
+    "merchant_direct_publication": false,
+    "listing_markets": [
+      {
+        "id": "00000000-0000-4000-8000-000000001712",
+        "name": "Haiti",
+        "selected": true,
+        "is_primary": true,
+        "country_code": "HT",
+        "delivery_configured": false,
+        "publication_enabled": true
+      }
+    ]
+  },
+  "business": "00000000-0000-4000-8000-000000001710",
+  "market": "00000000-0000-4000-8000-000000001712",
+  "media": "00000000-0000-4000-8000-000000001730",
+  "listingId": "596a63ab-0a05-4f62-aa78-498e95bc4587"
+}
