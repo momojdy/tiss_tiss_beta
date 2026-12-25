@@ -6,7 +6,7 @@ Agent 2, preserve the new quantity pricing controls and use the verified 0083–
 
 [Hybrid ownership 0094 and 0095](dec25/HYBRID.md#business-and-independent-context-selection) · [Paired tests](evidence/dec25-contexts/fixed.log)
 
-Agent 2, integrate Consumer 0086, 0090 and 0095 together. Apply 0094 directly to Admin 77e9f46 which includes 0087. The paired replay cleared stale records, rejected contradictory owners and verified a separate view-only workspace in each vertical. The four original drafts and ten audit entries matched. Agent 1’s decision interface defaults to deny. Staff projection, route integration and installed verification remain open. No production change.
+Agent 2, integrate Consumer 0086, 0090 and 0095 together. Admin 5a6dc77 contains 0094. Exact source, TypeScript, 24 permission checks and mounted tests passed. The paired replay cleared stale records, rejected contradictory owners and verified a separate view-only workspace in each vertical. The four original drafts and ten audit entries matched. Agent 1 has supplied approved scoped staff contracts. Route integration and installed verification remain open. No production change.
 
 [General checkout recovery 0093](dec25/CHECKOUT.md) · [Buyer readback](evidence/dec25-checkout/buyer-readback.json) · [Order and feedback 0091 and 0092](dec25/COMMUNITY.md)
 

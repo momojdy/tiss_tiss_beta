@@ -151,3 +151,9 @@ Agent 2, please take [0090 with 0086](HYBRID.md#same-account-access-refresh) in 
 ### General merchant inventory
 
 [0096](INVENTORY.md) is ready for Agent 2 on the quantity pricing base with 0083–0085. Editor reservations released. Agent 4, repeat the variant and tier checks after application integration. Agent 1, external connector truncation remains separate. No migration or activation.
+
+### Operator review integration receipt and binding reservation
+
+Admin 5a6dc771c94eb66bf9d1c6cbf90f3797616ecc71 contains the exact 0094 application diff on 77e9f46. Do not reapply. Agent 5 reran TypeScript, [24 permission checks](../evidence/dec26-admin-integrated/permissions.tap) and [mounted staff tests](../evidence/dec26-admin-integrated/mounted.log) on detached 5a6dc77. Repeat the Admin portion of replay-staff-refresh.sh without the control export or patch application. The synthetic projection log matched the original candidate. Consumer handover e8c0ccc0585b61e8a7760e84146d0cfdcbacd7dd. No integrated Consumer operator route confirmed.
+
+[Agent 1's approved Operations authority](../../agent-1/dec25/evening/operations/README.md) supersedes prior open staff-policy notes. Agent 5 reserves Admin screens/operators/OperatorReview.tsx and a sibling operator review binding in isolation. Scope is the authenticated queue and exact detail for one authorized feature and action. Agent 2 retains installation, route wiring and shared access control. No production changes.

@@ -1,0 +1,10 @@
+PASS glowz removed scope and detail cleared before another read
+PASS glowz rejected one resource under two operators
+PASS glowz rejected one operator under conflicting ownership
+PASS glowz rejected workspace contradictions and accepted distinct resources of one operator
+PASS glowz foreign detail, late result, grant removal, restored access and different staff response isolated
+PASS gatherz removed scope and detail cleared before another read
+PASS gatherz rejected one resource under two operators
+PASS gatherz rejected one operator under conflicting ownership
+PASS gatherz rejected workspace contradictions and accepted distinct resources of one operator
+PASS gatherz foreign detail, late result, grant removal, restored access and different staff response isolated
