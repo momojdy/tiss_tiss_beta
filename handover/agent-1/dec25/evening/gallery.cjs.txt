@@ -1,0 +1,54 @@
+  const ns='wantiss_import_private.';
+  const gallery=migration('20261225083538_wantiss_general_published_gallery_prefix_compatibility');
+  const labels=migration('20261225085823_wantiss_general_reviewed_media_text_labels');
+  await db.query(gallery);
+  await db.query(read(fixtureRoot+'/manager-lock.unversioned.sql'));
+  await db.query(`revoke all on function public.wantiss_general_order_media from public;
+    grant execute on function public.wantiss_general_order_media to authenticated;
+    alter table ${ns}general_media add primary key(id);
+    create function ${ns}catalogue_visible(uuid,uuid,uuid) returns boolean language sql as $$select $2='${id(90)}' and $3='${owner}'$$;
+    update ${ns}general_drafts set status='published',rights_confirmed=true;
+    insert into ${ns}general_catalogue(id,business_id,draft_id) values('${product}','${biz}','${product}');`);
+  await db.query(labels.slice(0,labels.indexOf('CREATE OR REPLACE FUNCTION public.wantiss_general_admin_translation_work')));
+  await db.query(migration('20261225092511_wantiss_general_reviewed_photo_regions'));
+  const ids=Array.from({length:26},(_,i)=>id(100+i));
+  for(const [i,key] of ids.entries()){
+    await db.query("insert into "+ns+"general_media(id,draft_id,state,width,height,sha256) values($1,$2,'ready',100,100,repeat('a',64))",[key,product]);
+    await db.query("insert into "+ns+"general_catalogue_media values($1,$2,$3)",[product,key,i+1]);
+  }
+  const order=(items,rev=1)=>manager.query('select wantiss_general_order_media($1,$2,$3,$4) rev',[biz,product,rev,items]);
+  const prefix=ids.slice(0,24).reverse();
+  const patch=read(here+'/evening/gallery.unversioned.sql');
+  await db.query(patch);
+  for(const table of ['general_drafts','general_catalogue']){
+    assert.equal(await race(ns+table,manager,()=>order(prefix),revoke),'42501');
+    await restore();
+    assert.equal(await value('select revision from '+ns+'general_drafts'),'1');
+  }
+  await assert.rejects(order([...prefix.slice(1),prefix[1]]),{code:'22023'});
+  await assert.rejects(order([...prefix.slice(1),id(901)]),{code:'22023'});
+  assert.equal((await order(prefix)).rows[0].rev,'2');
+  assert.deepEqual(await value('select photo_order from '+ns+'general_drafts'),[...prefix,...ids.slice(24)]);
+  assert.equal((await order(prefix,2)).rows[0].rev,'2');
+  console.log('PASS revoked manager after draft and listing waits, 24 of 26 tail, duplicate and foreign ID denial, idempotent reorder');
+  const regions=[{x:0,y:0,w:50,h:50,tone:'dark',copy:{en:'One',ht:'Youn',es:'Uno',fr:'Un'}}];
+  await db.query("insert into "+ns+"general_media_text_labels(product_id,media_id,source_sha256,kind,x,y,w,h,regions) values($1,$2,repeat('a',64),'reviewed_regions',0,0,50,50,$3)",[product,ids[0],JSON.stringify(regions)]);
+  const worker=await open();await worker.query('set role service_role');
+  const fetch=(c=worker,market=id(90))=>c.query("select wantiss_general_buyer_media_text_labels($1,$2,$3) l",[owner,market,[ids[0]]]).then(r=>r.rows[0].l);
+  await assert.rejects(fetch(manager),{code:'42501'});
+  assert.deepEqual((await fetch())[ids[0]].regions,regions);
+  assert.deepEqual(await fetch(worker,id(89)),{});
+  for(const [table,change] of [['general_media',"state='removed'"],['general_media',"sha256=repeat('b',64)"],['general_drafts','rights_confirmed=false'],['general_catalogue',"status='withdrawn'"],['general_media_text_labels',`regions=jsonb_set(regions,'{0,w}','101')`],['general_media_text_labels',`regions=regions#-'{0,copy,ht}'`]]){
+   if(change.includes('copy,ht')){await assert.rejects(db.query('update '+ns+table+' set '+change),{code:'23514'});continue;}
+   await db.query('update '+ns+table+' set '+change);
+   assert.deepEqual(await fetch(),{});
+   await db.query("update "+ns+"general_media set state='ready',sha256=repeat('a',64);update "+ns+"general_drafts set rights_confirmed=true;update "+ns+"general_catalogue set status='published'");
+   await db.query('update '+ns+'general_media_text_labels set regions=$1',[JSON.stringify(regions)]);
+  }
+  console.log('PASS service-only photo reader, market visibility fixture, ready/hash/rights/publication/region bounds and language gates');
+  await db.query(patch.replace('boolean := false','boolean := true'));
+  assert.equal(await race(ns+'general_catalogue',manager,()=>order(ids,2),revoke),null);
+  assert.equal(await value('select revision from '+ns+'general_drafts'),'3');
+  console.log('PASS isolated rollback reproduced stale gallery write');
+ });
+});
