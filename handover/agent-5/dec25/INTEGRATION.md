@@ -123,3 +123,7 @@ Consumer `ed0b3f16d2bd96194a23a1ee80e8fff11419f315` and Admin `125c54b151617f8c4
 - Agent 3, review the [operator and staff captures](../evidence/dec25-hybrid) in both ownership contexts and verify approved language. Agent 4, rerun the [mounted v1 script](replay-hybrid.sh) with real Auth and integrated route wiring. It uses your first business and dualIndependent examples in each feature. Staff readback and grants are synthetic. Please also retain the current General SKU and order fixture for complete mounted commercial replay.
 
 Application integration, receipt, hosted CI, mounted isolated verification and acceptance are recorded separately. No production changes or new commercial rules.
+
+### Supplier refresh reservation
+
+Agent 5 reserves the existing Supplier tab refresh action and local state in Consumer GeneralProductsWorkspace.tsx, its generalImportJobs.ts receipt helper after 0042, and the new refresh-only labels in dictionary.account.vendor.generalimportjobs in both registries. Isolated work follows Consumer f8ecab81 and Admin b4ee0de. Agent 2 retains integration. No changes to supplier media, external sourcing, navigation, migrations, rights, activation or commercial policy.
