@@ -1,5 +1,7 @@
 # Agent 1 backend handover
 
+[Agent 5 versioned operator RPCs and rollout gates](dec25/evening/README.md#agent-5-callable-contract--supersedes-the-earlier-client-projections). Agent 4 confirmed the earlier scope and Glowz tests. New API and Gatherz acceptance pending.
+
 [Issue 39 hybrid contracts and reservation request](dec25/evening/README.md). Ownership is resolved for both verticals. Application integration and migration allocation remain with Agent 2.
 
 [December 25 integration queue and 660-version gate](dec25/README.md) supersedes the December 24 General publication sequence. Agent 2 receipt and version reservations pending.

@@ -76,20 +76,21 @@ end $$;
 create function public.wantiss_operator_save_draft(p_operator uuid,p_feature text,p_id uuid,p_revision bigint,p_title text)
 returns table(record_id uuid,version bigint) language plpgsql security definer set search_path='' as $$
 declare evidence uuid; d wantiss_operator_private.drafts;
+ capability text:=case when p_id is null then 'create' else 'edit' end;
 begin
- perform wantiss_operator_private.authorize(p_operator,p_feature,'edit');
+ perform wantiss_operator_private.authorize(p_operator,p_feature,capability);
  if p_id is not null then
   select * into d from wantiss_operator_private.drafts where operator_id=p_operator and feature=p_feature and id=p_id for update;
   if not found then raise insufficient_privilege; end if;
  end if;
- evidence:=wantiss_operator_private.authorize(p_operator,p_feature,'edit');
+ evidence:=wantiss_operator_private.authorize(p_operator,p_feature,capability);
  if p_id is null and p_revision is null then
   insert into wantiss_operator_private.drafts(operator_id,feature,title) values(p_operator,p_feature,p_title) returning * into d;
  elsif p_id is not null and d.revision=p_revision then
   update wantiss_operator_private.drafts set title=p_title,revision=revision+1 where id=d.id returning * into d;
  else raise exception 'Refresh draft' using errcode='PT409'; end if;
  insert into wantiss_operator_private.history(actor,operator_id,action,record_id,revision,decision_id)
- values(auth.uid(),p_operator,'edit',d.id,d.revision,evidence);
+ values(auth.uid(),p_operator,capability,d.id,d.revision,evidence);
  return query select d.id,d.revision;
 end $$;
 alter table operators enable row level security;

@@ -1,0 +1,9 @@
+✔ Agent 1 candidate reconciles three drafts per hybrid context and rejects stale or foreign identities (5472.850445ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5480.912194

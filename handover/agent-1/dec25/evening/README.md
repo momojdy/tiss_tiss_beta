@@ -33,3 +33,19 @@ All seven December 25 statements match exactly. The newest eight function bodies
 Base e96cda8c5cbcae21fd651793118277e33d1eb866. Agent 2, reserve gallery.unversioned.sql separately after the shared manager lock and 20261225083538. The active reorder RPC can pass the first membership check then wait for a listing. Revocation during that wait still allowed reordering in the isolated rollback control. The guard locks the published listing before acquiring the manager membership and rechecking General authority. Keep 24-item prefix compatibility, complete-set validation and approved tail order. Reverse in isolation by switching only the undo constant to true.
 
 Run python3 -B handover/agent-1/dec25/evening/gallery.py. The pinned merchant bootstrap supplies synthetic accounts and a market visibility fixture. The tracked label reader, reviewed-region validator, gallery and guards execute in PostgreSQL. Missing localized copy was rejected by the table constraint. An out-of-bounds region, removed photo, changed content digest, withdrawn listing or lost rights returned no label. No real catalogue mutation occurred.
+
+## Agent 5 callable contract · supersedes the earlier client projections
+
+Consumer 3b0b981b342d7b8d10022abff671f2c0568f8fe9 and refreshed Admin b4ee0de3043e7792a028d555a5224da727d1ffd3. Agent 5 confirmed in a6831c77 that the Operations business review permission covers business admission only. No vertical staff decision permission has been approved. Keep staff approval and suspension disconnected. No default staff or owner grants. No document or eligibility rules added.
+
+Agent 2, include api.unversioned.sql with operators in one atomic installation before callers, followed by Glowz and Gatherz. Remove the intermediate COMMIT and BEGIN when combining the first pair. Do not expose the earlier unversioned wrappers. Agent 5, the following authenticated PostgREST functions return arrays. Always compare actor_id, feature and operator_id with the current selection. p_expected_actor is a stale-session guard only. The database obtains the actor from Auth.
+
+| RPC | Parameters in order | Returned columns |
+|---|---|---|
+| wantiss_operator_list_v1 | p_feature | actor_id, feature, operator_id, scope, workspace |
+| wantiss_operator_drafts_v1 | p_expected_actor, p_feature, p_operator, p_resource default null, p_after default null | actor_id, feature, operator_id, resource_id, revision, title |
+| wantiss_operator_save_v1 | p_expected_actor, p_feature, p_operator, p_resource, p_revision, p_title | actor_id, feature, operator_id, resource_id, revision |
+
+Scope is business or independent. A listed context has passed the current view decision. No review details are exposed. Supply one resource for detail or paginate by the last resource UUID in batches of 50. Preserve decimal revision strings for bigint transport. Send null resource and revision only on deliberate creation. Never automatically retry creation after ambiguous transport failure. Create, edit and view require separate explicit grants. Titles are the only editable field in this contract. No operational or commercial rights follow.
+
+Agent 4 recorded independent operator and Glowz replay at 81267f0b. Agent 1 replayed the shared operator test after splitting create from edit. Run node handover/agent-4/dec25-hybrid/operator-candidate.test.cjs and node handover/agent-1/dec25/evening/api.cjs. The second uses the shared catalogue with both vertical modules and the v1 boundary, six examples and same-workspace login switching. Agent 4 acceptance of the new v1 and Gatherz batches remains outstanding. Agent 2 receipt and version allocation are pending. Shared README delta for WP-21/22: hybrid implemented in isolation, vertical staff authority and real decision sources pending, no commercial activation.

@@ -28,7 +28,7 @@ async function setup(db,open){
  await db.query(read('decisions.fixture.sql'));
  await db.query(`insert into synthetic.reviews select id,id,true from ${op}operators;
  insert into synthetic.grants select id,'${u}',case when business_id is not null then '${m}'::uuid end,act,true
- from ${op}operators cross join unnest(array['view','edit','schedule','capacity','allocate','availability']) act;`);
+ from ${op}operators cross join unnest(array['view','create','edit','schedule','capacity','allocate','availability']) act;`);
  return {a,other,actor,save,list};
 }
 module.exports={setup,id,wait,value,read,op,denied,u,peer,b,m,g,w,t,v,isolatedPostgres};
@@ -59,7 +59,7 @@ if(require.main===module)isolatedPostgres(async(db,open)=>{
  }
  await db.query('update business_members set id=$1',[id(27)]);
  await denied(save(a,w,'glowz'));
- await db.query("update synthetic.grants set active=false where action='edit' and op='"+g+"'");
+ await db.query("update synthetic.grants set active=false where action='create' and op='"+g+"'");
  await denied(save(a,g,'glowz'));
  await a.query("set test.guest='true'");await denied(save(a,t,'gatherz'));
  await a.query("set test.guest='false'");

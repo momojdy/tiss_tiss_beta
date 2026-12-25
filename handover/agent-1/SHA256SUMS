@@ -1,4 +1,4 @@
-16cee767be5312bae6f811df78c38e9a60f55ed390a955130a3c60816aae3996  ./AGENT_HANDOVER.md
+e405e1b1a98fe48dbf638b06aba2fc8dbb24191bae730926646435e7bb13e201  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 8e3435af569d19f6a2b7d736e1d4ca9cab20f764ccb42cd9c8a03a970c90ad11  ./baseline-gate/baseline/effective-permissions.sql
@@ -127,7 +127,11 @@ ac9bb008357fc402fcac9e5b40d2c836c1d27cbd90415090365d7c1f131c0283  ./dec25/README
 1c0538381f0d294bf5db680d3014c3be81d00f094d1982c6882c8ce12a75814e  ./dec25/build.py
 cba8fe561241a30df62732d06f2283507ecbc531aaa016cf673c2448eee10d6c  ./dec25/cases.cjs.txt
 d5a0ed0e77dcbda12cd5509a4cdb02c5f9b7fd1eef0ccfd94e5631bfd00b7897  ./dec25/compare659.py
-ab9be0fba93023a9c46bb88f1572891ec2c06c2fa6341c732af85420fec5a6cb  ./dec25/evening/README.md
+0b3d3d9152d6568ad87a15ba8ef4fc3ca572a33a8eadd92db7c70f29646b6bf7  ./dec25/evening/README.md
+c73c409c53c098e501df01b4421a19d5c96161cd6324ec9a4c398132131d1dd6  ./dec25/evening/agent4-replay.log
+eca984905c3dc4596ced469dd94ddd8a84b6aef3d7a12cb659d3f0f43d82e563  ./dec25/evening/api.cjs
+6f87f14fb69abf2e2e02378f048a25d1821cb7e38c73705f1308c609217bc3e2  ./dec25/evening/api.log
+846cb91ca815c13549ecb35508dc0e26ad49ca54a3c84a44f44b10fc22288e02  ./dec25/evening/api.unversioned.sql
 bea0274ef8a811fdf4ac27726a5425177810e7b470f5d9c9242607a24c4c8113  ./dec25/evening/catalog.json
 89a420af51762dd330d5ef4ace04bff9d7490b8816dc5b70b7e6b9de5919263a  ./dec25/evening/catalog.sql
 d3e938c21b6a2a45e0e74f81c7dd8ecb8d6a5b1f5e22836a5ac17fbade5f5c0a  ./dec25/evening/compare666.py
@@ -144,9 +148,9 @@ bf43391d2228ef34223cecc473e365c196075245530980d497ce01f92b359a09  ./dec25/evenin
 bb9b5ccc315b4a29175e57175d2759d5668beb9a8934f84cf9b31e435023db04  ./dec25/evening/glowz.log
 295053989fc962627542e0f959d7f98039689272566399e1326395f1b5604642  ./dec25/evening/glowz.unversioned.sql
 55e944e576794a24d1012d928f93649c205aa70411cb40985aa3c7b91064caa6  ./dec25/evening/ledger.log
-236343e989cf59cd627512581c88c720137e86db0cc93e4f2a1c8a1bd52e6c0c  ./dec25/evening/operators.cjs
+484283afacd8677cef1726c59fa9212b0feeb020e263345030579d2a815a0b5e  ./dec25/evening/operators.cjs
 a07d5b67d727fd54ecc7893888239833f7d8fbd8e4e0e56b897a866b56cde5d0  ./dec25/evening/operators.log
-40d386f3dbd2fd778c439a504e53e2b72cce8843e6dfc1f7d2eb3f1a6f63df9c  ./dec25/evening/operators.unversioned.sql
+71581031b022164fcc87dc21dcec6bcec8b28159c8618f8d869cf41b7525b830  ./dec25/evening/operators.unversioned.sql
 b37bff671fca86eadda8ac80848474d7500711d60c45bcec3e48d7b5a177052d  ./dec25/finance.cjs
 7d902c17dfe3d5f0cb3fd68f02b354dd86573162f31e4a8ba84a25d5b2799c08  ./dec25/finance.json
 98ce686573bd22e420f1b529f6a6067657293d2498d337a2fb79cbcba5583c82  ./dec25/finance.log
