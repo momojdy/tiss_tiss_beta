@@ -3388,7 +3388,8 @@ test('WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant pri
   './PreviewChatQuickMenu':{PreviewChatQuickMenu:'QuickMenu'},
   '../../../../shared/quickMenu/FloatingQuickMenuButton':{QUICK_MENU_DOT_SIZES:[5,7,10]},
   './PreviewPrimitives':{PreviewImage:'Image',colors:{}},
-  './PreviewVoucherSheet':{VoucherEntry:'VoucherEntry',VoucherChoices:'VoucherChoices'}
+  './PreviewVoucherSheet':{VoucherEntry:'VoucherEntry',VoucherChoices:'VoucherChoices'},
+  '../GeneralQuantityPricingStrip':{GeneralQuantityPricingStrip:'QuantityPricingStrip'}
  };
  const module={exports:{}};
  const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;

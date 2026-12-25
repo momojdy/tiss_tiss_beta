@@ -3,8 +3,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const ts=require('typescript');
 const read=path=>fs.readFileSync(path,'utf8');
+const variants={exports:{}};new Function('require','module','exports',ts.transpileModule(read('src/lib/generalVariantOptions.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(()=>({}),variants,variants.exports);
 const mod={exports:{}};
-new Function('require','module','exports',ts.transpileModule(read('src/lib/generalCardFacts.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(()=>({}),mod,mod.exports);
+new Function('require','module','exports',ts.transpileModule(read('src/lib/generalCardFacts.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(()=>variants.exports,mod,mod.exports);
 const {generalCardTitle,generalCardFacts}=mod.exports;
 test('generic catalogue names use only the recorded supplier title, never order or shipping copy',()=>{
  const a={title:'Tote bag',description:'Ceekay Original Niche Design Black Underarm Tote Bag for Women, Simple Commuter Shoulder Bag with Metal Buckle Decoration\n\nOptions: Black\nMinimum order: 2'};
@@ -17,8 +18,8 @@ test('generic catalogue names use only the recorded supplier title, never order 
  assert.equal(generalCardTitle({title:'Tote bag',description:'Different product'}),'Tote bag');
 });
 test('only available real SKU options and colors are exposed',()=>{
- const f=generalCardFacts({skus:[{available:true,name:'Black',option_values:{Color:'Black'}},{available:true,name:'Mint',option_values:{Color:'Mint'}},{available:false,name:'Blue',option_values:{Color:'Blue'}},{available:true,name:'Default variant',option_values:null}]});
- assert.deepEqual(f,{inStock:true,availableOptions:3,colors:['Black','Mint'],optionLabels:['Black','Mint']});
+ const f=generalCardFacts({skus:[{id:'black',available:true,name:'Black',option_values:{Color:'Black'}},{id:'mint',available:true,name:'Mint',option_values:{Color:'Mint'}},{id:'blue',available:false,name:'Blue',option_values:{Color:'Blue'}},{id:'default',available:true,name:'Default variant',option_values:null}]});
+ assert.deepEqual(f,{inStock:true,availableOptions:2,colors:['Black','Mint'],optionLabels:['Black','Mint']});
  assert.deepEqual(generalCardFacts({skus:[]}),{inStock:false,availableOptions:0,colors:[],optionLabels:[]});
 });
 test('Browse and search arrivals use real facts and horizontal native paging',()=>{

@@ -1,3 +1,5 @@
+import {GeneralMerchantVariantFilter,merchantVariantMatches} from './GeneralMerchantVariantFilter';
+import type {VariantDraft} from '../../lib/generalVariantOptions';
 import type {GeneralQuantityTier,GeneralQuantityScope} from '../../lib/generalQuantityPricing';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,KeyboardAvoidingView,Platform} from 'react-native';
@@ -18,7 +20,7 @@ import {extrasFor,listingIssues,photoPlan} from './generalDraftReadiness';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
-type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
+type Sku={id:string;name:string;option_values?:Record<string,string>|null;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
 type Draft=Summary&{quantity_price_tiers?:GeneralQuantityTier[];quantity_price_scope?:GeneralQuantityScope;quantity_minimum_order?:number;listing_markets?:ListingMarket[];stored_sources?:Record<string,string>;pending_photos?:number;requires_specific_category?:boolean;source_mode?:string;description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
 type ListingMarket={id:string;name:string;is_primary:boolean;selected:boolean;delivery_configured:boolean;publication_enabled:boolean};
@@ -224,6 +226,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  [category,setCategory]=useState(d.category??''),[categoryId,setCategoryId]=useState<string|null>(d.taxonomy_category_id??null),[market,setMarket]=useState(d.market_id),[weight,setWeight]=useState(d.weight_grams===null?'':String(d.weight_grams)),
  [rights,setRights]=useState(d.rights_confirmed),[skus,setSkus]=useState(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)}))),[visibleCount,setVisibleCount]=useState(8),[variantSearch,setVariantSearch]=useState(''),
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [variantFilter,setVariantFilter]=useState<VariantDraft>({});
  const initialTiers=(d.quantity_price_tiers??[]).map(tier=>({q:String(tier.minimum_quantity),p:amount(tier.unit_price_minor)}));
  const [tierRows,setTierRows]=useState(initialTiers);
  const initialScope=d.quantity_price_scope??'product',initialMinimum=String(d.quantity_minimum_order??d.quantity_price_tiers?.[0]?.minimum_quantity??1);
@@ -332,7 +335,16 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  });
  const choose=(v:string,label:string,onPress:()=>void,checked:boolean)=> <Pressable key={v} disabled={!editable||busy} accessibilityRole="radio" accessibilityState={{checked}} onPress={onPress} style={{backgroundColor:checked?t.soft:t.chip,borderRadius:8,paddingHorizontal:12,minHeight:36,justifyContent:'center'}}><Text style={{color:checked?t.blue:t.ink}}>{label}</Text></Pressable>;
  const editSku=(i:number,p:Partial<(typeof skus)[number]>)=>setSkus(old=>old.map((x,j)=>i===j?{...x,...p}:x));
- const matchingSkus=skus.map((sku,i)=>({sku,i})).filter(({sku})=>!variantSearch.trim()||sku.name.toLowerCase().includes(variantSearch.trim().toLowerCase()));
+ const merchantSkus=skus.map(sku=>{
+  const sourceSku=Array.isArray(source.skus)?source.skus.find(row=>row.source_sku_id===sku.source_sku_id&&sku.source_sku_id):null;
+  return {...sku,option_values:sku.option_values??sourceSku?.option_values};
+ });
+ const publishedSkus=(d.published_skus??[]).map(sku=>{
+  const matches=merchantSkus.filter(row=>row.name===sku.name);
+  return {...sku,option_values:matches.length===1?matches[0].option_values:null};
+ });
+ const filteredVariantIds=new Set(merchantVariantMatches(merchantSkus,variantFilter).map(row=>row.id));
+ const matchingSkus=skus.map((sku,i)=>({sku,i})).filter(({sku})=>variantSearch.trim()?sku.name.toLowerCase().includes(variantSearch.trim().toLowerCase()):filteredVariantIds.has(sku.id));
  const bodyRef=useRef<ScrollView>(null);
  useEffect(()=>{bodyRef.current?.scrollTo({y:0,animated:false});},[section]);
  const close=useCallback(()=>{if(lock.current)return;if(!dirty&&!photoDirty&&!tierDirty){onClose();return;}Alert.alert('Unsaved changes','Leave without saving your changes?',[{text:'Keep editing',style:'cancel'},{text:'Discard',style:'destructive',onPress:onClose}]);},[dirty,photoDirty,tierDirty,onClose]);
@@ -376,29 +388,31 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  {activeSection==='pricing'?<>
   <Text style={s.label}>Retail currency</Text><View style={[s.row,{flexWrap:'wrap',gap:6}]}>{currencies.map(c=>choose(c,c,()=>setCurrency(c),currency===c))}</View>
   <View style={s.row}><View style={s.g}><Field label="Selling price" value={price} onChangeText={setPrice} keyboardType="decimal-pad" editable={editable&&!busy}/></View><View style={s.g}><Field label="Original price (optional)" value={compare} onChangeText={setCompare} keyboardType="decimal-pad" editable={editable&&!busy}/></View></View>
-  <View style={s.row}><Text style={[s.title,s.g]}>Quantity pricing</Text>{editable?<Btn small kind="text" label="+ Add tier" disabled={busy||dirty||tierRows.length>=16} onPress={()=>setTierRows(rows=>[...rows,{q:rows.length?'':quantityMinimum,p:rows.length?'':price}])}/>:null}</View>
+  <View style={s.row}><Text style={[s.title,s.g]}>Wholesale pricing</Text>{editable?<Btn small kind="text" label="+ Add tier" disabled={busy||dirty||tierRows.length>=16} onPress={()=>setTierRows(rows=>[...rows,{q:rows.length?'':quantityMinimum,p:rows.length?'':price}])}/>:null}</View>
   <Field label="Minimum order quantity" value={quantityMinimum} keyboardType="number-pad" editable={editable&&!busy} onChangeText={(q:string)=>{setQuantityMinimum(q);setTierRows(rows=>rows.map((row,i)=>i===0?{...row,q}:row));}}/>
-  <Text style={s.label}>Minimum and discounts apply to</Text><View style={[s.row,{flexWrap:'wrap',gap:6}]}>{choose('product','Mix any variants',()=>setQuantityScope('product'),quantityScope==='product')}{choose('sku','Same variant only',()=>setQuantityScope('sku'),quantityScope==='sku')}</View>
-  <Text style={s.mut}>{quantityScope==='product'?'All available designs and sizes of this product count together.':'Each exact design, color and size must qualify separately.'} Price tiers are optional. For a quantity discount, the first tier must match every variant’s base price.</Text>
-  {tierRows.map((row,i)=><View key={i} style={s.row}><View style={s.g}><Field label="Minimum pieces" value={row.q} keyboardType="number-pad" editable={editable&&!busy&&i>0} onChangeText={(q:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,q}:x))}/></View><View style={s.g}><Field label="Unit price" value={row.p} keyboardType="decimal-pad" editable={editable&&!busy} onChangeText={(p:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,p}:x))}/></View>{editable?<Btn small kind="text" label="Remove" disabled={busy} onPress={()=>setTierRows(rows=>rows.filter((_,j)=>j!==i).map((row,j)=>j===0?{...row,q:quantityMinimum}:row))}/>:null}</View>)}
+  <Text style={s.label}>Order minimum applies to</Text><View style={[s.row,{flexWrap:'wrap',gap:6}]}>{choose('product','Mix any variants',()=>setQuantityScope('product'),quantityScope==='product')}{choose('sku','Same variant only',()=>setQuantityScope('sku'),quantityScope==='sku')}</View>
+  <Text style={s.mut}>{quantityScope==='product'?'Mix colors and sizes to reach the minimum.':'Each color and size must qualify separately.'} First tier = base unit price.</Text>
+  {tierRows.length?<View style={[s.row,{gap:6}]}><Text style={[s.label,s.g]}>From (pieces)</Text><Text style={[s.label,s.g]}>Unit price {currency}</Text><View style={{width:54}}/></View>:null}
+  {tierRows.map((row,i)=><View key={i} style={[s.row,{gap:6}]}><View style={s.g}><Field accessibilityLabel="Minimum pieces" value={row.q} keyboardType="number-pad" editable={editable&&!busy&&i>0} onChangeText={(q:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,q}:x))}/></View><View style={s.g}><Field accessibilityLabel="Unit price" value={row.p} keyboardType="decimal-pad" editable={editable&&!busy} onChangeText={(p:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,p}:x))}/></View>{editable?<Btn small kind="text" label="Remove" disabled={busy} onPress={()=>setTierRows(rows=>rows.filter((_,j)=>j!==i).map((row,j)=>j===0?{...row,q:quantityMinimum}:row))}/>:null}</View>)}
   {tierDirty?<View style={s.row}><Btn small kind="soft" label="Discard" disabled={busy} onPress={()=>{setTierRows(initialTiers);setQuantityMinimum(initialMinimum);setQuantityScope(initialScope);}}/><Btn small label="Save quantity pricing" disabled={busy||dirty||photoDirty} onPress={saveTiers}/></View>:null}
   {!skus.length?<Field label="Available stock" value={stock} onChangeText={setStock} keyboardType="number-pad" editable={editable&&!busy}/>:<Row title="Inventory by variant" sub={`${skus.length} variants`} onPress={()=>setSection('variants')} right={<Icon name="chevron-right" color={t.mute}/>}/>}
  </>:null}
  {activeSection==='variants'?<>
-  <View style={s.row}><Text style={[s.title,s.g]}>{skus.length} variants</Text>{editable?<Btn small kind="text" label="+ Add variant" disabled={busy} onPress={()=>{setSkus(v=>[...v,{id:uuid(),name:'',price_minor:null,stock:null,p:'',q:''}]);setVariantSearch('');setVisibleCount(Math.max(visibleCount,skus.length+1));}}/>:null}</View>
-  {editable&&skus.length?<View style={s.row}><Text style={[s.mut,s.g]}>Enter color, size or option combinations.</Text><Btn small kind="text" label="Apply selling price" disabled={busy} onPress={()=>setSkus(v=>v.map(x=>({...x,p:price})))}/></View>:null}
+  <View style={s.row}><Text style={[s.title,s.g]}>{skus.length} variants</Text>{editable?<Btn small kind="text" label="+ Add variant" disabled={busy} onPress={()=>{setSkus(v=>[...v,{id:uuid(),name:'',price_minor:null,stock:null,p:'',q:''}]);setVariantSearch('');setVariantFilter({});setVisibleCount(Math.max(visibleCount,skus.length+1));}}/>:null}</View>
+  {editable&&skus.length?<View style={s.row}><Text style={[s.mut,s.g]}>Use labeled options (Color: Black; Size: M) to group the same item.</Text><Btn small kind="text" label="Apply selling price" disabled={busy} onPress={()=>setSkus(v=>v.map(x=>({...x,p:price})))}/></View>:null}
+  <GeneralMerchantVariantFilter rows={merchantSkus} value={variantFilter} onChange={next=>{setVariantFilter(next);setVariantSearch('');setVisibleCount(8);}}/>
   {skus.length>8?<Field value={variantSearch} onChangeText={setVariantSearch} placeholder="Find a color, size or variant" accessibilityLabel="Find a variant"/>:null}
   {skus.length?<View style={[s.row,{gap:6}]}><Text style={[s.label,{flex:1.5,marginTop:0}]}>Variant</Text><Text style={[s.label,{flex:1,marginTop:0}]}>Price{currency?' · '+currency:''}</Text><Text style={[s.label,{flex:0.7,marginTop:0}]}>Stock</Text>{editable?<View style={{width:32}}/>:null}</View>:<Text style={s.mut}>Add variants only if this product has different options.</Text>}
   {matchingSkus.slice(0,visibleCount).map(({sku:x,i})=>{const src=Array.isArray(source.skus)?source.skus.find(y=>y.source_sku_id===x.source_sku_id):null;return <View key={x.id} style={{gap:4}}>
    <View style={[s.row,{gap:6}]}>
-    <TextInput style={[s.fld,{flex:1.5,minWidth:0,paddingHorizontal:8}]} accessibilityLabel={`Variant ${i+1} name`} placeholder="Color / size" placeholderTextColor={t.mute} value={x.name} onChangeText={v=>editSku(i,{name:v})} editable={editable&&!busy}/>
+    <TextInput style={[s.fld,{flex:1.5,minWidth:0,paddingHorizontal:8}]} accessibilityLabel={`Variant ${i+1} name`} placeholder="Color: Black; Size: M" placeholderTextColor={t.mute} value={x.name} onChangeText={v=>editSku(i,{name:v})} editable={editable&&!busy}/>
     <TextInput style={[s.fld,{flex:1,minWidth:0,paddingHorizontal:8}]} accessibilityLabel={`Variant ${i+1} price`} placeholder="0.00" placeholderTextColor={t.mute} value={x.p} onChangeText={v=>editSku(i,{p:v})} keyboardType="decimal-pad" editable={editable&&!busy}/>
     <TextInput style={[s.fld,{flex:0.7,minWidth:0,paddingHorizontal:8}]} accessibilityLabel={`Variant ${i+1} stock`} placeholder="0" placeholderTextColor={t.mute} value={x.q} onChangeText={v=>editSku(i,{q:v})} keyboardType="number-pad" editable={editable&&!busy}/>
     {editable?<Pressable accessibilityRole="button" accessibilityLabel={`Remove variant ${i+1}`} disabled={busy} onPress={()=>setSkus(v=>v.filter(y=>y.id!==x.id))} style={{width:32,minHeight:44,alignItems:'center',justifyContent:'center'}}><Icon name="close" color={t.mute}/></Pressable>:null}
    </View>
    {src?<Text style={s.sub}>Supplier CNY {String(src.price_cny??src.original_price_cny??'Unknown')} · Supplier stock {String(src.stock??'Unknown')}</Text>:null}
   </View>;})}
-  {skus.length>0&&!matchingSkus.length?<Text style={s.mut}>No matching variants.</Text>:null}
+  {skus.length>0&&!matchingSkus.length&&variantSearch.trim()?<Text style={s.mut}>No matching variants.</Text>:null}
   {matchingSkus.length>visibleCount?<Btn small kind="text" label={`Show more variants (${matchingSkus.length-visibleCount})`} disabled={busy} onPress={()=>setVisibleCount(v=>v+8)}/>:null}
   {visibleCount>8&&matchingSkus.length>8?<Btn small kind="text" label="Show fewer" disabled={busy} onPress={()=>setVisibleCount(8)}/>:null}
  </>:null}
@@ -475,7 +489,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||checkingPhotos||issues.length>0||(editable&&!categoryReady)} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
   {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  </View>:null}
- {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}
+ {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={publishedSkus} assets={assets.d??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={publishedSkus}/></>:null}
  {['published','withdrawn'].includes(d.status)?<Btn kind="soft" label="Edit and republish product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_published',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_withdraw',{p_business_id:b,p_product_id:d.product_id});await refresh();})}/>:null}
 
@@ -492,6 +506,8 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
 function GeneralVariantPhotos({productId,marketId,skus,assets}:{productId:string;marketId:string|null;skus:{id:string;name:string;active:boolean}[];assets:Asset[]}){
  const s=useS(),t=useTheme();
  const [open,setOpen]=useState(false),[selected,setSelected]=useState<string>(),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [variantFilter,setVariantFilter]=useState<VariantDraft>({});
+ const visibleSkus=merchantVariantMatches(skus.filter(sku=>sku.active),variantFilter);
  const photos=useQ(()=>open?readGeneralVariantPhotos(marketId,productId):Promise.resolve([]),[open,marketId,productId]);
  const set=async(id:string|null)=>{
   if(!selected||busy)return;
@@ -502,7 +518,8 @@ function GeneralVariantPhotos({productId,marketId,skus,assets}:{productId:string
  return <View style={{gap:8,paddingVertical:8}}>
   <Row title="Variant photographs" sub="Link a published photo to each variant" onPress={()=>setOpen(v=>!v)} right={<Icon name={open?'chevron-up':'chevron-down'} size={18} color={t.mute}/>}/>
   {open?<>{photos.e?<ErrBox e={photos.e} retry={photos.reload}/>:null}
-   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{skus.filter(sku=>sku.active).map(sku=><Pressable key={sku.id} onPress={()=>setSelected(sku.id)} accessibilityRole="radio" accessibilityState={{checked:selected===sku.id}} style={{padding:10,borderRadius:8,backgroundColor:selected===sku.id?t.soft:t.chip}}><Text style={{color:selected===sku.id?t.blue:t.ink}}>{sku.name}{photos.d?.some(row=>row.sku_id===sku.id)?' ✓':''}</Text></Pressable>)}</View>
+   <GeneralMerchantVariantFilter rows={skus.filter(sku=>sku.active)} value={variantFilter} onChange={next=>{setVariantFilter(next);setSelected(undefined);}}/>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{visibleSkus.map(sku=><Pressable key={sku.id} onPress={()=>setSelected(sku.id)} accessibilityRole="radio" accessibilityState={{checked:selected===sku.id}} style={{padding:10,borderRadius:8,backgroundColor:selected===sku.id?t.soft:t.chip}}><Text style={{color:selected===sku.id?t.blue:t.ink}}>{sku.name}{photos.d?.some(row=>row.sku_id===sku.id)?' ✓':''}</Text></Pressable>)}</View>
    {selected?<><View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{assets.filter(a=>a.url).map(a=><Pressable key={a.id} disabled={busy} accessibilityRole="radio" accessibilityLabel="Select variant photo" accessibilityState={{checked:linked===a.id}} onPress={()=>void set(a.id)} style={{padding:3,borderWidth:linked===a.id?1:0,borderColor:t.blue,borderRadius:8}}><Image source={{uri:a.url!}} style={{width:68,height:68,borderRadius:6}}/></Pressable>)}</View><Btn small kind="text" label="Use product gallery instead" disabled={busy||!linked} onPress={()=>void set(null)}/></>:null}
    {error?<Text style={s.mut} accessibilityRole="alert">{error}</Text>:null}
   </>:null}</View>;

@@ -92,7 +92,9 @@ const fitDistrictSizeEvidence=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_S
 const fitDistrictMediaLabels=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_MEDIA_LABELS.json');
 const generalQuantityPricing=require('../docs/homepage/WTX_DEC25_GENERAL_QUANTITY_PRICING.json');
 const generalQuantityScope=require('../docs/homepage/WTX_DEC26_GENERAL_QUANTITY_SCOPE.json');
+const generalVariantRepair=require('../docs/homepage/WTX_DEC26_GENERAL_VARIANT_REPAIR.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,generalVariantRepair.files[file],'Owner-authorized General quantity pricing and variant grouping');
  source=reverseEdits(file,source,generalQuantityScope.files[file],'Owner-authorized General quantity pricing scope');
  source=reverseEdits(file,source,generalQuantityPricing.files[file],'Owner-authorized General quantity pricing');
  source=reverseEdits(file,source,fitDistrictMediaLabels.files[file],'Owner-authorized Fit District supplier photo label presentation');

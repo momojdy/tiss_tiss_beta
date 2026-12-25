@@ -41,10 +41,11 @@ export async function readMarketSearch(marketId:string,query:string,signal:Abort
  const firstPage=async()=>{
   const budget=new AbortController(),cancel=()=>budget.abort();
   if(signal.aborted)cancel();else signal.addEventListener('abort',cancel,{once:true});
-  const timer=setTimeout(cancel,3500);
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  const deadline=new Promise<null>(resolve=>{timer=setTimeout(()=>{cancel();resolve(null);},mode==='browse'?2500:3500);});
   try{
-   const result=await invokeV6(budget.signal);
-   if(!result.error&&result.data&&!budget.signal.aborted)return result;
+   const result=await Promise.race([invokeV6(budget.signal),deadline]);
+   if(result&&!result.error&&result.data&&Array.isArray(result.data.products)&&Array.isArray(result.data.categories)&&Array.isArray(result.data.colors)&&Array.isArray(result.data.suggestions)&&typeof result.data.has_more==='boolean'&&!budget.signal.aborted)return result;
   }catch(error){if(signal.aborted)throw error;}
   finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
   if(signal.aborted)throw Error('MARKET_SEARCH_UNAVAILABLE');

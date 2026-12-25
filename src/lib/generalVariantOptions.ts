@@ -12,7 +12,23 @@ const sizeOrder=['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL'
 const available=(sku:GeneralOptionSku)=>sku.available&&sku.stock>0;
 const labelKey=(key:string)=>key.replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase());
 const validValues=(value:unknown):value is Record<string,string>=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>0&&Object.values(value).every(v=>typeof v==='string'&&v.trim().length>0);
-export function buildGeneralVariantGroups(skus:readonly GeneralOptionSku[]):VariantGroup[]{
+/** Legacy imports have explicit dimension labels in their genuine SKU names.
+ * Only decode an exact recognized format, never infer from photos or split on
+ * arbitrary slashes. The entire matrix must be unique before it is grouped. */
+export function legacyGeneralOptionValues(name:string):Record<string,string>|null{
+ const labeled=/^(?:Color|Colour|Design|Style):\s*(.+?);\s*Size:\s*(.+)$/i.exec(name.trim());
+ const slash=/^(.+?)\s+\/\s+Size\s+([^/;]+)$/i.exec(name.trim());
+ const match=labeled??slash;
+ if(!match)return null;
+ const appearance=match[1].trim(),size=match[2].trim();
+ if(!appearance||!size||appearance.length>160||size.length>100||/[;:]/.test(size))return null;
+ return {[slash?'design':/^design:|^style:/i.test(name)?'design':'color']:appearance,size};
+}
+export function resolvedGeneralOptionValues(sku:Pick<GeneralOptionSku,'name'|'optionValues'>){
+ return validValues(sku.optionValues)?sku.optionValues:legacyGeneralOptionValues(sku.name);
+}
+export function buildGeneralVariantGroups(input:readonly GeneralOptionSku[]):VariantGroup[]{
+ const skus=input.map(sku=>({...sku,optionValues:resolvedGeneralOptionValues(sku)}));
  if(!skus.length)return [];
  const sample=skus[0].optionValues;
  const keys=validValues(sample)?Object.keys(sample).sort():[];
@@ -24,7 +40,7 @@ export function buildGeneralVariantGroups(skus:readonly GeneralOptionSku[]):Vari
   if(combinations.has(id))return false;
   combinations.add(id);return true;
  });
- if(!structured)return [{id:'variant',label:'Variant',visual:skus.some(s=>s.photoIndex!==undefined),choices:skus.map(s=>({id:s.id,label:s.name,...(s.displayName&&s.displayName!==s.name?{displayLabel:s.displayName}:{}),skuIds:[s.id]}))}];
+ if(!structured)return [{id:'variant',label:'Variant',visual:skus.length>1&&skus.some(s=>s.photoIndex!==undefined),choices:skus.map(s=>({id:s.id,label:s.name,...(s.displayName&&s.displayName!==s.name?{displayLabel:s.displayName}:{}),skuIds:[s.id]}))}];
  const visualKeys=[...keys.filter(isDesign),...keys.filter(isColor)];
  const parts=[...(visualKeys.length?[{id:'appearance',keys:visualKeys,visual:true,label:visualKeys.some(isColor)&&visualKeys.some(isDesign)?'Design / Color':labelKey(visualKeys[0])}]:[]),
   ...keys.filter(k=>!visualKeys.includes(k)&&!isSize(k)).map(key=>({id:key,keys:[key],visual:false,label:labelKey(key)})),

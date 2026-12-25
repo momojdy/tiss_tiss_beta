@@ -210,7 +210,8 @@ test('recent cards format authentic publication days compactly in all five local
 });
 test('New arrivals and Browse have independently stacked Wantiss grids, selectable layouts and real product actions',()=>{
  const mod={exports:{}},src=fs.readFileSync('src/screens/Main/home/MarketSearchPresentation.tsx','utf8');
- const factsModule={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync('src/lib/generalCardFacts.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(()=>({}),factsModule,factsModule.exports);
+ const variantsModule={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync('src/lib/generalVariantOptions.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(()=>({}),variantsModule,variantsModule.exports);
+ const factsModule={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync('src/lib/generalCardFacts.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(()=>variantsModule.exports,factsModule,factsModule.exports);
  const modules={react:React,'../../../lib/generalCardFacts':factsModule.exports,'react-native':{View:'View',Text:'Text',Pressable:'Pressable',ScrollView:'ScrollView'},'./homeConstants':{F_INTER:'Inter',MAGENTA:'#BF008E'},'../../../shared/appearance/mainStyles':{MAIN_DARK:palette},'../../../lib/generalCommerce':{generalMoney:(value,currency)=>currency+' '+(value/100).toFixed(2)},'../../../lib/marketSearch':{displayedComparison:p=>p.compare_at_minor??p.price_minor,MARKET_ATTRIBUTES:[]}};
  new Function('require','module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(id=>modules[id]??{},mod,mod.exports);
  const {SearchProductResults,marketSearchCopy}=mod.exports;

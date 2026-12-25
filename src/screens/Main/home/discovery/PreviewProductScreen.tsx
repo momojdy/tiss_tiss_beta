@@ -1,4 +1,5 @@
-import {generalQuantityCopy,generalQuantityUnitPrice,generalQuantityRange,generalQuantityMinimum,type GeneralQuantityTier,type GeneralQuantityScope} from '../../../../lib/generalQuantityPricing';
+import {GeneralQuantityPricingStrip} from '../GeneralQuantityPricingStrip';
+import {generalQuantityUnitPrice,generalQuantityMinimum,type GeneralQuantityTier,type GeneralQuantityScope} from '../../../../lib/generalQuantityPricing';
 import {generalShareLink} from '../../../../lib/generalShare';
 import {CartAddressSheet} from './PreviewCartControls';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
@@ -282,12 +283,8 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const hasAvailableVariant=catalogue?.variants.some(option=>option.available);
   const optionMax=catalogue?Math.max(1,Math.min(10000,variant?.stock??0)):99;
   const canConfirmCatalogue=!catalogue||!!variant?.available&&(variant.stock??0)>0&&selection.quantity<=optionMax;
-  const quantityTiers=catalogue?.quantityPriceTiers??[],quantityCopy=generalQuantityCopy(catalogue?.quantityLocale,catalogue?.quantityScope),quantityMinimum=generalQuantityMinimum(quantityTiers,catalogue?.quantityMinimum);
-  const quantityTable=quantityTiers.length||quantityMinimum>1?<View style={{gap:5,paddingVertical:10}}>
-    <Copy style={styles.optionLabel}>{quantityCopy.title}</Copy>
-    {quantityTiers.map((tier,index)=><View key={tier.minimum_quantity} style={styles.specRow}><Copy>{generalQuantityRange(quantityTiers,index)} {quantityCopy.pieces}</Copy><Copy>{formatShoppingPrice(product,tier.unit_price_minor/100)} / {quantityCopy.unit}</Copy></View>)}
-    <Copy style={styles.optionPriceHint}>{quantityCopy.minimum}: {quantityMinimum} · {quantityCopy.mix}</Copy>
-  </View>:null;
+  const quantityTiers=catalogue?.quantityPriceTiers??[],quantityMinimum=generalQuantityMinimum(quantityTiers,catalogue?.quantityMinimum);
+  const quantityTable=<GeneralQuantityPricingStrip tiers={quantityTiers} minimum={quantityMinimum} scope={catalogue?.quantityScope} locale={catalogue?.quantityLocale} quantity={selection.quantity} money={minor=>formatShoppingPrice(product,minor/100)}/>;
   const optionSummary = variant?.name ?? product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = catalogue?undefined:getPreviewGarmentSizeOption(product);
   const groupOffer = catalogue?null:getPreviewGroupOffer(product);
@@ -544,12 +541,13 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           </View>
 
           <View style={styles.productIntro}>
-            <View style={styles.priceRow}>
+            {catalogue&&quantityTiers.length?quantityTable:<View style={styles.priceRow}>
               <View style={styles.priceGroup}><Copy maxFontSizeMultiplier={1.35} style={styles.price}>{catalogue?formatShoppingPrice(product,variant?.price??product.price):formatPreviewPrice(product.price)}</Copy>
                 {product.originalPrice && product.originalPrice > product.price ? <Copy style={styles.referencePrice}>{formatShoppingPrice(product,product.originalPrice)}</Copy> : null}
               </View>
               {!catalogue?<Copy testID="preview-product-sold" numberOfLines={1} style={styles.soldLabel}>{soldLabel}</Copy>:null}
-            </View>
+            </View>}
+            {catalogue&&!quantityTiers.length&&quantityMinimum>1?quantityTable:null}
             {!catalogue?<>
             <PreviewProductCampaign product={product} active={active&&!overlayOpen} onOffer={()=>setSheet('coupon')}/>
             <Pressable testID="preview-product-shop-voucher" accessibilityRole="button"
@@ -722,7 +720,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           </View> : null}
           <View onLayout={event => recordSection('details', event)} style={styles.section}>
             <SectionHeading title="Product details" />
-            {quantityTable}<Copy style={styles.description}>{product.description}</Copy>
+            <Copy style={styles.description}>{product.description}</Copy>
             <View style={styles.specs}>{product.specs.map((spec, index) => <View key={`${spec.label}-${index}`} style={[styles.specRow, index === product.specs.length - 1 && styles.lastSpec]}>
               <Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy>
             </View>)}</View>

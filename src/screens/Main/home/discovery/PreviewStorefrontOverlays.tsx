@@ -1,3 +1,5 @@
+import {GeneralQuantityPricingStrip} from '../GeneralQuantityPricingStrip';
+import {generalQuantityMinimum,generalQuantityUnitPrice,type GeneralQuantityTier,type GeneralQuantityScope} from '../../../../lib/generalQuantityPricing';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useRef,useState} from 'react';
 import {KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
@@ -28,18 +30,19 @@ function Layer({title,bottom,onClose,children}:{title:string;bottom:number;onClo
   </View>
  </KeyboardAvoidingView>;
 }
-export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd,variants,renderOptions}:{
+export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd,variants,renderOptions,quantityTiers,quantityScope,quantityMinimum,quantityLocale}:{
  product:PreviewProduct;initial?:PreviewSelection;bottom:number;onClose:()=>void;onAdd:(selection:PreviewSelection)=>void|Promise<void>;
  variants?:readonly {id:string;name:string;priceMinor:number;stock:number;available:boolean}[];
  renderOptions?:(selection:PreviewSelection,onChange:(value:PreviewSelection)=>void)=>React.ReactNode;
+ quantityTiers?:readonly GeneralQuantityTier[];quantityScope?:GeneralQuantityScope;quantityMinimum?:number;quantityLocale?:string;
 }){
  const {styles:s,colors}=useTheme();
  const [selection,setSelection]=useState(()=>variants&&initial?initial:normalizePreviewSelection(product,initial??initialPreviewSelection(product)));
  const [saving,setSaving]=useState(false),[error,setError]=useState(false);
  const committed=useRef(false);
  const variant=variants?.find(row=>row.id===selection.options.sku);
- const max=variants?Math.max(1,Math.min(99,variant?.stock??0)):99;
- const price=(count:number)=>variants?(variant?formatShoppingPrice(product,variant.priceMinor*count/100):'Choose options'):formatPreviewPrice(product.price*count);
+ const max=variants?Math.max(1,Math.min(10000,variant?.stock??0)):99;
+ const price=(count:number)=>variants?(variant?formatShoppingPrice(product,(generalQuantityUnitPrice(quantityTiers,selection.quantity,variant.priceMinor)??variant.priceMinor)*count/100):'Choose options'):formatPreviewPrice(product.price*count);
  const submit=async()=>{
   if(committed.current||!!variants&&(!variant?.available||variant.stock<1||selection.quantity>max))return;
   committed.current=true;
@@ -50,6 +53,7 @@ export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd,v
  return <Layer title="Choose options" bottom={bottom} onClose={onClose}>
   <View style={s.item}><PreviewImage source={product.images[selection.mediaIndex]??product.images[0]} style={s.photo} showSkeleton/>
    <View style={{flex:1,minWidth:0}}><Text style={s.title} numberOfLines={2}>{product.title}</Text><Text style={s.price}>{price(1)}</Text></View></View>
+  {variants?<GeneralQuantityPricingStrip tiers={quantityTiers??[]} minimum={generalQuantityMinimum(quantityTiers,quantityMinimum)} scope={quantityScope} locale={quantityLocale} quantity={selection.quantity} money={minor=>formatShoppingPrice(product,minor/100)}/>:null}
   {renderOptions?renderOptions(selection,value=>{if(!saving)setSelection(value);}):product.options.map(option=><View key={option.id} style={s.group}><Text style={s.title}>{option.label}</Text><View style={s.choices}>
    {option.values.map(value=>{
     const choice=variants?.find(row=>row.id===value),selected=selection.options[option.id]===value;
@@ -61,7 +65,7 @@ export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd,v
   </View></View>)}
   <View style={s.quantity}><Text style={s.title}>Quantity</Text><View style={s.stepper}>
    <Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" disabled={saving||selection.quantity<=1} onPress={()=>setSelection(p=>({...p,quantity:Math.max(1,p.quantity-1)}))} style={s.step}><Feather name="minus" size={19} color={colors.ink}/></Pressable>
-   <Text style={s.title}>{selection.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={saving||selection.quantity>=max} onPress={()=>setSelection(p=>({...p,quantity:Math.min(max,p.quantity+1)}))} style={s.step}><Feather name="plus" size={19} color={colors.ink}/></Pressable>
+   {variants?<TextInput accessibilityLabel="Quantity" keyboardType="number-pad" selectTextOnFocus value={String(selection.quantity)} onChangeText={v=>{if(/^\d+$/.test(v))setSelection(p=>({...p,quantity:Math.max(1,Math.min(max,Number(v)))}));}} style={[s.title,{minWidth:40,textAlign:'center',padding:0}]}/>:<Text style={s.title}>{selection.quantity}</Text>}<Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={saving||selection.quantity>=max} onPress={()=>setSelection(p=>({...p,quantity:Math.min(max,p.quantity+1)}))} style={s.step}><Feather name="plus" size={19} color={colors.ink}/></Pressable>
   </View></View>
   <View style={s.quantity}><Text style={s.copy}>Item total</Text><Text style={s.price}>{price(selection.quantity)}</Text></View>
   {error?<Text accessibilityRole="alert" style={s.note}>Could not add this variant. Check the available quantity and try again.</Text>:null}

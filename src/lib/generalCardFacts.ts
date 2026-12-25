@@ -1,4 +1,5 @@
 import type {GeneralProduct} from './generalCommerce';
+import {buildGeneralVariantGroups} from './generalVariantOptions';
 
 const normalize=(value:string)=>value.normalize('NFKC').trim().replace(/\s+/g,' ');
 const marketing=/\b(?:original authentic|authentic|genuine|original|high[- ]end|light luxury|luxury|niche(?: design)?|trendy|fashionable|new model|\d{4} new)\b/gi;
@@ -17,9 +18,12 @@ export function generalCardTitle(product:Pick<GeneralProduct,'title'|'descriptio
 
 export function generalCardFacts(product:Pick<GeneralProduct,'skus'>){
  const available=(product.skus??[]).filter(sku=>sku.available);
- const colors=[...new Set(available.flatMap(sku=>Object.entries(sku.display_option_values??sku.option_values??{}).filter(([key])=>/^(?:colou?r|颜色|couleur|kleur|koulè)$/i.test(key.trim())).map(([,value])=>typeof value==='string'?normalize(value):'')).filter(Boolean))];
- const optionLabels=[...new Set(available.map(sku=>typeof sku.name==='string'?normalize(sku.display_name??sku.name):'').filter(name=>name&&!/^(?:default(?: variant)?|one size|standard)$/i.test(name)))];
- return {inStock:available.length>0,availableOptions:available.length,colors,optionLabels};
+ const groups=buildGeneralVariantGroups(available.map(sku=>({id:sku.id,name:sku.name,stock:sku.stock??(sku.available?1:0),available:sku.available,priceMinor:sku.price_minor,optionValues:sku.option_values,displayOptionValues:sku.display_option_values,displayName:sku.display_name})));
+ const appearance=groups.find(group=>group.id==='appearance');
+ const primary=appearance??groups[0];
+ const optionLabels=(primary?.choices??[]).map(c=>normalize(c.displayLabel??c.label)).filter(name=>name&&!/^(?:default(?: variant)?|one size|standard)$/i.test(name));
+ const colors=appearance?.choices.map(c=>normalize(c.displayLabel??c.label))??[...new Set(available.flatMap(sku=>Object.entries(sku.display_option_values??sku.option_values??{}).filter(([key])=>/^(?:colou?r|颜色|couleur|kleur|koulè)$/i.test(key.trim())).map(([,value])=>normalize(value))))];
+ return {inStock:available.length>0,availableOptions:optionLabels.length,colors,optionLabels};
 }
 
 export type GeneralCardEngagement={kind:'sold'|'saved'|'views';count:number};

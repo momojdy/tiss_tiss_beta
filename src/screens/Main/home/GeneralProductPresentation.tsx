@@ -317,11 +317,12 @@ export function GeneralQuickCartOptions({product,marketId,selection,onBack,onSav
  const photos=useProductGallery(marketId,product.id);
  const variants=useGeneralVariantRows(product,marketId,photos);
  const listing=asShoppingProduct(product,photos);
+ const {locale}=useWantissLanguage();
  const {bottom}=useSafeAreaInsets();
  const close=()=>{onBack();return true;};
  usePreviewOverlayBack(close);
  return <PreviewStoreQuickOptions product={listing} initial={selection} bottom={bottom} onClose={onBack} onAdd={onSave}
-  variants={variants} renderOptions={variantPicker(listing,variants)}/>;
+  variants={variants} quantityTiers={product.quantity_price_tiers} quantityScope={product.quantity_price_scope} quantityMinimum={product.quantity_minimum_order} quantityLocale={locale} renderOptions={variantPicker(listing,variants)}/>;
 }
 
 export function GeneralPurchasePreparation({product,marketId,selection,editing,purchaseReview,checkoutAvailable,delivery:accountDelivery,onDelivery,onBack,onSave}:{

@@ -64,7 +64,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
   const [savedRevision,setSavedRevision]=useState(0);
   const savedKey=JSON.stringify([owner,marketId,savedRevision,panel]);
   const [saved,setSaved]=useState<{key:string;rows:GeneralProduct[];error?:boolean}>();
-  useEffect(()=>{if((panel!=='saved'&&panel!=='footprint')||!owner||!marketId||offline)return;let active=true;const timer=setTimeout(()=>{if(active){active=false;setSaved({key:savedKey,rows:[],error:true});}},8500);void (panel==='footprint'?readSearchFootprint(owner,marketId):readGeneralPreferences(marketId).then(value=>value.saved)).then(ids=>readGeneralProductCards(marketId,ids)).then(rows=>{if(active)setSaved({key:savedKey,rows});}).catch(()=>{if(active)setSaved({key:savedKey,rows:[],error:true});}).finally(()=>clearTimeout(timer));return()=>{active=false;clearTimeout(timer);};},[panel,owner,marketId,offline,savedKey]);
+  useEffect(()=>{if((panel!=='saved'&&panel!=='footprint')||!owner||!marketId||offline)return;let active=true;const timer=setTimeout(()=>{if(active){active=false;setSaved({key:savedKey,rows:[],error:true});}},rpcMode==='browse'?18000:8500);void (panel==='footprint'?readSearchFootprint(owner,marketId):readGeneralPreferences(marketId).then(value=>value.saved)).then(ids=>readGeneralProductCards(marketId,ids)).then(rows=>{if(active)setSaved({key:savedKey,rows});}).catch(()=>{if(active)setSaved({key:savedKey,rows:[],error:true});}).finally(()=>clearTimeout(timer));return()=>{active=false;clearTimeout(timer);};},[panel,owner,marketId,offline,savedKey]);
 
   const openProduct=(p:GeneralProduct,next:Partial<SearchResultsPreferences>={})=>{savePreferences({scrollOffset:position.current,...next});departing.current=true;if(owner&&marketId&&onOpenGeneral)void rememberSearchProduct(owner,marketId,p.id);onOpenGeneral?.(p);};
   const filtered=filters.sort!=='relevance'||!!filters.color||!!filters.category||filters.stock||filters.recent||!!filters.deals||!!filters.currency||Object.keys(filters.attributes??{}).length>0;
@@ -108,7 +108,7 @@ export function HomeSearchResults({readCache,onMenuUniversal,onMenuHome,onMenuMe
     const warm=owner?readCache?.results.get(dataKey):undefined;
     if(warm){setGeneral(toGeneral(key,warm));setLastFacets({scope:facetScope,colors:warm.colors,categories:warm.categories,facets:warm.attributes,priceRanges:warm.priceRanges});return()=>{generalRequest.current?.abort();generalRequest.current=undefined;};}
     let active=true;const controller=new AbortController();
-    const timer=setTimeout(()=>{controller.abort();if(active)setGeneral({key,rows:[],categories:[],colors:[],error:true});},8500);
+    const timer=setTimeout(()=>{controller.abort();if(active)setGeneral({key,rows:[],categories:[],colors:[],error:true});},rpcMode==='browse'?18000:8500);
     readMarketSearch(marketId,requestQuery,controller.signal,rpcMode,requestFilters,0,owner?{}:undefined).then(page=>{
       if(active&&!controller.signal.aborted){
         if(owner)readCache?.results.set(dataKey,page);

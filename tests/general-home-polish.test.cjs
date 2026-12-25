@@ -116,3 +116,6 @@ test('detail, quick Add and full preparation use the same live SKU grouping and 
  assert.match(host,/sku\.id===direct.selection.options.sku/);
  assert.match(read('src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx'),/allSelections\.every\(row=>canAddGeneralSelection\(\[\],row,catalogue.variants\)\)/);
 });
+
+// Shared General regression from the explicit legacy option and Browse repair.
+require('./general-legacy-options-repair.test.cjs');

@@ -444,7 +444,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const CardPayment=cardKey&&cardParent?(require('./GeneralCardPayment').GeneralCardPayment as React.ComponentType<CardPaymentProps>):null;
  const openDetails=(product:GeneralProduct,photo=0,initialSku?:string)=>{push({kind:'detail',product,photo,initialSku});void loadAddresses();};
  const prepare=(product:GeneralProduct,photo=0,selection?:PreviewSelection,editing?:GeneralCartItem,quick=false,buy=false)=>{
-  const sku=editing?.sku_id??product.skus.find(item=>item.available)?.id??product.skus[0]?.id??'';
+  const sku=editing?.sku_id??(product.skus.length===1?product.skus[0].id:'');
   push({kind:'prepare',product,selection:selection??{options:{sku},quantity:editing?.quantity??1,mediaIndex:photo},editing,quick,buy});
   if(!quick)void loadAddresses();
  };

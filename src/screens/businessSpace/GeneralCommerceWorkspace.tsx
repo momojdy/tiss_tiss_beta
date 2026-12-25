@@ -1,3 +1,5 @@
+import {GeneralMerchantVariantFilter,merchantVariantMatches} from './GeneralMerchantVariantFilter';
+import type {VariantDraft} from '../../lib/generalVariantOptions';
 import React,{useRef,useState} from 'react';
 import {Alert,Text,View} from 'react-native';
 import {Btn,ErrBox,Field,Loading,Section,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
@@ -39,6 +41,8 @@ function MerchantOrder({order:o,busy,run}:{order:GeneralOrder;busy:boolean;run:(
 }
 export function GeneralProductControls({productId,currency,skus}:{productId:string;currency:string;skus:{id:string;name:string;stock:number;active:boolean}[]}){
  const s=useS(),[open,setOpen]=useState(false),[discountType,setDiscountType]=useState<'percent'|'fixed'>('percent'),[value,setValue]=useState(''),[end,setEnd]=useState(''),[stock,setStock]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [variantFilter,setVariantFilter]=useState<VariantDraft>({});
+ const activeSkus=skus.filter(k=>k.active);
  const lock=useRef(false),promos=useQ(()=>open?listGeneralPromotions(productId):Promise.resolve([]),[open,productId]);
  const run=async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();await promos.reload();}catch{setError('Could not confirm. Check your inputs and refresh.');}finally{lock.current=false;setBusy(false);}};
  const publish=()=>{const pct=Number(value),days=Number(end);if(!Number.isFinite(pct)||pct<=0||(discountType==='percent'&&pct>100)||Math.round(pct*100)>100000000000||!Number.isInteger(days)||days<1||days>365){setError('Enter a valid amount or percentage and days (1–365).');return;}const start=new Date();void run(()=>rpc('wantiss_general_set_promotion',{p_product_id:productId,p_funding:'merchant',p_type:discountType,p_value:Math.round(pct*100),p_starts_at:start.toISOString(),p_ends_at:new Date(start.getTime()+days*86400000).toISOString(),p_reason:null}));};
@@ -47,6 +51,7 @@ export function GeneralProductControls({productId,currency,skus}:{productId:stri
  <Field label="Days active" value={end} onChangeText={setEnd} keyboardType="number-pad"/>
  <Btn label="Create merchant discount" disabled={busy} onPress={publish}/>
  {promos.e?<ErrBox e={promos.e} retry={promos.reload}/>:promos.d?.map(p=><View key={p.id} style={s.row}><Text style={[s.mut,{flex:1}]}>{p.discount_type==='percent'?p.discount_value/100+'%':generalMoney(p.discount_value,currency)} · {new Date(p.ends_at).toLocaleDateString()}</Text>{p.enabled?<Btn small kind="soft" label="Disable" disabled={busy} onPress={()=>void run(()=>rpc('wantiss_general_disable_promotion',{p_id:p.id,p_reason:null}))}/>:null}</View>)}
- {skus.filter(k=>k.active).map(k=><View key={k.id}><Field label={k.name+' · current stock '+k.stock} value={stock[k.id]??''} onChangeText={(v:string)=>setStock(x=>({...x,[k.id]:v}))} keyboardType="number-pad"/><Btn small kind="soft" label="Update stock" disabled={busy||!/^\d+$/.test(stock[k.id]??'')} onPress={()=>void run(()=>rpc('wantiss_general_update_inventory',{p_product:productId,p_sku:k.id,p_inventory:Number(stock[k.id])}))}/></View>)}
+ <GeneralMerchantVariantFilter rows={activeSkus} value={variantFilter} onChange={setVariantFilter}/>
+ {merchantVariantMatches(activeSkus,variantFilter).map(k=><View key={k.id}><Field label={k.name+' · current stock '+k.stock} value={stock[k.id]??''} onChangeText={(v:string)=>setStock(x=>({...x,[k.id]:v}))} keyboardType="number-pad"/><Btn small kind="soft" label="Update stock" disabled={busy||!/^\d+$/.test(stock[k.id]??'')} onPress={()=>void run(()=>rpc('wantiss_general_update_inventory',{p_product:productId,p_sku:k.id,p_inventory:Number(stock[k.id])}))}/></View>)}
  {error?<Text accessibilityRole="alert" style={s.mut}>{error}</Text>:null}</>:null}</View></>;
 }
