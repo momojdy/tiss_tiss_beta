@@ -1,0 +1,5 @@
+No Expo, package-lock or Android project change from the development artifact source to the latest tested application.
+Device architecture: x86_64
+KVM unavailable.
+No USB Android target exposed.
+No iOS simulator.

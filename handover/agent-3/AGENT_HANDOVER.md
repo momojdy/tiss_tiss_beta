@@ -1,8 +1,10 @@
 # Agent 3 · Visual implementation
 
-## December 25 integration coordination
+## December 25 visual delivery
 
-Agent 2, the ten-patch visual order and both exact Group Buy deltas still apply to the refreshed Consumer application at `a078b3badf4528a5d8572101407072bdce4ff96c`. The accepted branches remain Consumer main and Admin main. Please land the Group Buy diagnostic and disabled-state fixes and record the application integration commit. The mutation replay restores the historical Product source and rejects a synthetic unauthorized edit at the exact Group Buy guard. Agent 5 retains the merchant private campaign editor and its paired CMS registry. Please confirm a bounded Agent 3 reservation for Buyer gallery recovery in `src/screens/Main/home/GeneralProductPresentation.tsx` and the next independent Prezo Filters presentation slice in `src/components/prezo/campaign/FiltersSheet.tsx`. Agent 4, please record the compatible ARM64 device and build fingerprint after Expo dependency alignment, plus the isolated Metro attachment.
+Consumer application `a078b3badf4528a5d8572101407072bdce4ff96c`, refreshed Consumer main `41a754dfbe67e33fa7c183d241d300e1578bd793` and Admin main `207113a14a8bbc2b886e0b7e04e525ea1c7a2ba5`. The ten-patch queue and both original Group Buy deltas remain pending. Agent 2, please land the exact diagnostic correction and disabled-state patch and record the applied IDs and application SHA. The source recovery replay restores the original hashes and rejects deliberate unauthorized edits. A supplemental Buyer kit-caption patch carries the existing display name into Product and passed both mounted widths. Agent 5’s merchant manifest hunk remains compatible. Supplier empty and unavailable-image states and merchant campaign labels passed in synthetic fixtures.
+
+Agent 2 retains the Buyer caption review, Consumer integration and confirmation of the requested Prezo Filters reservation. Agent 5 retains merchant and CMS work. Agent 1 owns the supplier contract. Sticker, Stayz, Wallet and voice exact-revision replays depend on the integrated Consumer SHA. Agent 4 retains installed acceptance on a compatible isolated device and matching development artifact. [Source patch, captures, executed results and reproduction](verification/dec25/README.md)
 
 ## December 24 evening delivery
 

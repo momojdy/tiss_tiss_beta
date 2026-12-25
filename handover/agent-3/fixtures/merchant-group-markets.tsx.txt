@@ -1,0 +1,22 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView, View} from 'react-native';
+import {AppCtx, Btn, type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {GeneralGroupCampaignMarkets} from './src/screens/businessSpace/GeneralGroupCampaignMarkets';
+
+const id = (n: number) => '10000000-0000-4000-8000-' + String(n).padStart(12, '0');
+function Fixture() {
+  const [alternate, setAlternate] = useState(false);
+  const app = {userId: id(10), biz: {id: id(11)}, toast: () => {}} as App;
+  return <AppCtx.Provider value={app}>
+    <ScrollView contentContainerStyle={{padding: 16}}>
+      <View style={{marginBottom: 12}}>
+        <Btn label="Switch fixture SKU" onPress={() => setAlternate(before => !before)} />
+      </View>
+      <GeneralGroupCampaignMarkets productId={id(442)} skuId={id(alternate ? 444 : 443)}
+        currency="USD" draftSaved={true} draftEndsAt="2099-01-01T12:00:00Z"
+        draftDuration={60} minimumBuyers={3} availableUnits={8} draftPrice={900} retailPrice={1250} />
+    </ScrollView>
+  </AppCtx.Provider>;
+}
+registerRootComponent(Fixture);
