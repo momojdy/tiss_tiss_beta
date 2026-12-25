@@ -1,0 +1,105 @@
+--- a/src/screens/operators/OperatorWorkspace.tsx
++++ b/src/screens/operators/OperatorWorkspace.tsx
+@@ -1,7 +1,11 @@
+ import React, {useLayoutEffect, useRef, useState} from 'react';
+-import {AppState, Text, View} from 'react-native';
++import {AppState, Pressable, StyleSheet, Text, View} from 'react-native';
++import {Feather} from '@expo/vector-icons';
++import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
++import {DARK as GLOWZ_DARK, LIGHT as GLOWZ_LIGHT} from '../../styles/Glowz/colors';
++import {darkTheme as GATHERZ_DARK, lightTheme as GATHERZ_LIGHT} from '../../theme/gatherzTheme';
+ import {useManagedAccountCopy} from '../../lib/useManagedAccountCopy';
+-import {Btn, Field, useS} from '../businessSpace/BusinessSpaceShared';
++import {Btn, DARK, Field, LIGHT, ThemeCtx, useS, useTheme} from '../businessSpace/BusinessSpaceShared';
+ import {type OperatorAdapter, type OperatorView, type RecordView} from './operatorRecords';
+ import {conflict, denied, select, type Context, type Scope} from './operatorScope';
+
+@@ -9,6 +13,25 @@
+ type Edit = {record:RecordView|null; title:string};
+ type Notice = 'loading'|'unavailable'|'changed'|'saved'|'uncertain'|'denied'|'';
+
++function workspacePalette(feature:Scope['feature'],dark:boolean) {
++  const base=dark?DARK:LIGHT;
++  if (feature==='glowz') {
++    const color=dark?GLOWZ_DARK:GLOWZ_LIGHT;
++    return {...base,bg:color.bg,card:color.surface,ink:color.ink,mute:color.muted,line:color.line,
++      chip:color.tint,blue:GLOWZ_LIGHT.tintInk};
++  }
++  const color=dark?GATHERZ_DARK:GATHERZ_LIGHT;
++  return {...base,bg:color.bg,card:color.card,ink:color.text,mute:color.mute,line:color.line,
++    chip:color.soft,blue:GATHERZ_LIGHT.accent};
++}
++
++const visual=StyleSheet.create({
++  surface:{padding:14,borderRadius:18,gap:10},
++  contexts:{gap:8},
++  option:{minHeight:48,borderWidth:StyleSheet.hairlineWidth,borderRadius:13,padding:10},
++  identity:{flex:1,minWidth:0,gap:2},
++});
++
+ // The host rotates epoch on sign-in, workspace, permission and session changes.
+ export function OperatorWorkspace(props:Props) {
+   // A host refresh can revoke a single operator while the account and epoch
+@@ -20,11 +43,18 @@
+   }
+   const {actor,feature,epoch,current}=props.scope;
+   if (!actor || !epoch || !current()) return null;
+-  return <Workspace key={JSON.stringify([actor,feature,epoch,binding.version])} {...props}/>;
++  return <FeatureWorkspace key={JSON.stringify([actor,feature,epoch,binding.version])} {...props}/>;
++}
++
++function FeatureWorkspace(props:Props) {
++  const {dark}=useFeatureAppearance(props.scope.feature);
++  return <ThemeCtx.Provider value={workspacePalette(props.scope.feature,dark)}>
++    <Workspace {...props}/>
++  </ThemeCtx.Provider>;
+ }
+
+ function Workspace({scope,adapter}:Props) {
+-  const s=useS(), copy=useManagedAccountCopy('dictionary.account.vendor.operatorworkspace');
++  const s=useS(), color=useTheme(), copy=useManagedAccountCopy('dictionary.account.vendor.operatorworkspace');
+   const [list,setList]=useState<Context[]>([]);
+   const [view,setView]=useState<OperatorView>();
+   const [edit,setEdit]=useState<Edit>();
+@@ -108,17 +138,34 @@
+   };
+   const glowz=scope.feature==='glowz';
+   const kind=glowz?copy('service','Service draft'):copy('event','Event draft');
+-  return <View style={s.card}>
+-    <Text style={s.title}>{scope.feature==='glowz'?'Glowz':'Gatherz'}</Text>
+-    {notice?<Text accessibilityLiveRegion="polite" style={s.rt}>{notices[notice]}</Text>:null}
++  const errorNotice=notice==='denied'||notice==='unavailable'||notice==='uncertain';
++  return <View testID="operator-workspace" style={[visual.surface,{backgroundColor:color.bg}]}>
++    <Text accessibilityRole="header" style={s.h1}>{glowz?'Glowz':'Gatherz'}</Text>
++    {notice?<Text accessibilityRole={errorNotice?'alert':undefined} aria-live={errorNotice?undefined:'polite'}
++      accessibilityLiveRegion={errorNotice?undefined:'polite'} style={s.rt}>{notices[notice]}</Text>:null}
+     {!view && list.length===0 && notice!=='loading'?<>
+       {!notice?<Text style={s.mut}>{copy('none','No approved operators available.')}</Text>:null}
+       <Btn label={copy('retry','Reload operators')} onPress={()=>{reset();setNotice('loading');setAttempt(n=>n+1);}}/>
+     </>:null}
+-    {list.length>0?<Text style={s.rt}>{copy('choose','Choose an operating context')}</Text>:null}
+-    {list.map(row=><Btn key={row.operator} disabled={pending} kind={view?.context.operator===row.operator?'primary':'soft'}
+-      label={[(row.owner==='business'?copy('business','Business workspace'):copy('individual','Independent operator')),row.name,row.operator].join(' · ')}
+-      onPress={()=>open(row)}/>)}
++    {list.length>0?<View style={visual.contexts}>
++      <Text accessibilityRole="header" style={s.rt}>{copy('choose','Choose an operating context')}</Text>
++      {list.map(row=>{
++        const owner=row.owner==='business'?copy('business','Business workspace'):copy('individual','Independent operator');
++        const selected=view?.context.operator===row.operator;
++        return <Pressable key={row.operator} accessibilityRole="button"
++          accessibilityLabel={[owner,row.name,row.operator].join(' · ')} aria-pressed={selected}
++          accessibilityState={{selected,disabled:pending}} disabled={pending} onPress={()=>open(row)}
++          style={[s.row,visual.option,{backgroundColor:selected?color.chip:color.card,
++            borderColor:selected?color.ink:color.line,opacity:pending?.55:1}]}>
++          <Feather name={row.owner==='business'?'briefcase':'user'} size={16} color={color.ink} accessible={false}/>
++          <View style={visual.identity}>
++            <Text style={s.rt}>{owner}</Text>
++            <Text style={s.mut}>{row.operator}</Text>
++          </View>
++          {selected?<Feather name="check" size={16} color={color.ink} accessible={false}/>:null}
++        </Pressable>;
++      })}
++    </View>:null}
+     {view?<View style={s.card}>
+       <Text style={s.title}>{view.context.name} · {view.context.operator}</Text>
+       {adapter.can(select(view.context),'create') && !edit?<Btn label={glowz?copy('newService','New service draft'):copy('newEvent','New event draft')}

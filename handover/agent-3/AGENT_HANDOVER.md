@@ -1,5 +1,11 @@
 # Agent 3 · Visual implementation
 
+## December 25 hybrid operator delivery
+
+The founder approved business and independent ownership in issue 39. On Consumer application `b911bc4a45fcef95f7aef6a3991249124d2ec7dd` and Admin main `77e9f4648461ac62a7b2ee7f604466f1ece62add`, the new Consumer operator presentation candidate applies after Agent 5 0086, 0090 and 0095. Four mounted replays verified both palettes, keyboard switching, authorized independent-only use and revoked-access recovery. Five account settings consumed existing synthetic CMS fixture rows. Agent 2 retains route and source integration. Agent 1 owns server scope and protected provider, calendar, event and capacity reads. Agent 5 retains the operator adapter and Admin interfaces.
+
+The original Group Buy diagnostic text is already recognized on main. The rebased test-only patch restores the recorded quantity, photo and size layers before checking the original hashes. The prior caption patch is superseded by a new exact layer. All ten visual patches and the existing Group Buy disabled-state patch still apply. Agent 2, please record their integration commit, assign the operator child IDs and confirm the pending Prezo Filters reservation. Agent 4 retains installed acceptance after a matching ARM64 build and isolated Metro are available. [Patches, evidence and reproduction](verification/dec25-hybrid/README.md)
+
 ## December 25 visual delivery
 
 Consumer application `a078b3badf4528a5d8572101407072bdce4ff96c`, refreshed Consumer main `41a754dfbe67e33fa7c183d241d300e1578bd793` and Admin main `207113a14a8bbc2b886e0b7e04e525ea1c7a2ba5`. The ten-patch queue and both original Group Buy deltas remain pending. Agent 2, please land the exact diagnostic correction and disabled-state patch and record the applied IDs and application SHA. The source recovery replay restores the original hashes and rejects deliberate unauthorized edits. A supplemental Buyer kit-caption patch carries the existing display name into Product and passed both mounted widths. Agent 5’s merchant manifest hunk remains compatible. Supplier empty and unavailable-image states and merchant campaign labels passed in synthetic fixtures.

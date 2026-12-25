@@ -1,0 +1,39 @@
+--- a/tests/restore-main-appearance.cjs
++++ b/tests/restore-main-appearance.cjs
+@@ -92,11 +92,14 @@
+ const fitDistrictMediaLabels=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_MEDIA_LABELS.json');
+ const generalQuantityPricing=require('../docs/homepage/WTX_DEC25_GENERAL_QUANTITY_PRICING.json');
+ const generalQuantityScope=require('../docs/homepage/WTX_DEC26_GENERAL_QUANTITY_SCOPE.json');
+-function restoreMobileSession(file,source){
++function restoreAfterGroupBrowse(file,source){
+  source=reverseEdits(file,source,generalQuantityScope.files[file],'Owner-authorized General quantity pricing scope');
+  source=reverseEdits(file,source,generalQuantityPricing.files[file],'Owner-authorized General quantity pricing');
+  source=reverseEdits(file,source,fitDistrictMediaLabels.files[file],'Owner-authorized Fit District supplier photo label presentation');
+- source=reverseEdits(file,source,fitDistrictSizeEvidence.files[file],'Owner-authorized Fit District supplier size evidence');
++ return reverseEdits(file,source,fitDistrictSizeEvidence.files[file],'Owner-authorized Fit District supplier size evidence');
++}
++function restoreMobileSession(file,source){
++ source=restoreAfterGroupBrowse(file,source);
+  source=reverseEdits(file,source,generalGroupBrowse.files[file],'Owner-authorized live Group Buy without checkout');
+  if(formKeyboardAccess.files[file]&&!generalLocalization.files[file])source=reverseEdits(file,source,formKeyboardAccess.files[file],'Owner-authorized form keyboard access');
+  source=reverseEdits(file,source,voiceChatKeyboard.files[file],'Owner-authorized voice chat and keyboard');
+@@ -231,4 +234,4 @@
+  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
+  return source;
+ }
+-module.exports={restoreChatNoticeReadSync,restoreMobileSession,restorePullPresentation,restoreBeforePullRefresh,restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
++module.exports={restoreAfterGroupBrowse,restoreChatNoticeReadSync,restoreMobileSession,restorePullPresentation,restoreBeforePullRefresh,restoreLocalization,restoreCorrectedPullRefresh,restoreChannelHubNavigation,restoreLiveSpeed,restoreFeedbackFootprints,restoreGeneralEngagement,restoreSearchRecentGrid,restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};
+--- a/tests/general-group-browse.test.cjs
++++ b/tests/general-group-browse.test.cjs
+@@ -47,9 +47,10 @@
+ });
+ test('only approved reversible source changes touch pre-existing shopper and merchant surfaces',()=>{
+  const manifest=JSON.parse(read('docs/homepage/WTX_DEC24_GENERAL_GROUP_BROWSE.json'));
++ const {restoreAfterGroupBrowse}=require('./restore-main-appearance.cjs');
+  const sha=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+  for(const [path,row] of Object.entries(manifest.files)){
+-  let bytes=fs.readFileSync(path);assert.equal(sha(bytes),row.after);
++  let bytes=Buffer.from(restoreAfterGroupBrowse(path,read(path)));assert.equal(sha(bytes),row.after);
+   for(const [offset,length,prior] of [...row.reverseEdits].reverse())bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(prior),bytes.subarray(offset+length)]);
+   assert.equal(sha(bytes),row.before);
+  }

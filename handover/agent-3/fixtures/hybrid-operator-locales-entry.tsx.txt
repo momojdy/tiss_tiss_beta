@@ -1,0 +1,22 @@
+import React, {useMemo, useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView, Text} from 'react-native';
+import {OperatorWorkspace} from './src/screens/operators/OperatorWorkspace';
+import {operatorDraftAdapter} from './src/screens/operators/operatorDraftAdapter';
+import {ManagedAccountCopyProvider} from './src/lib/useManagedAccountCopy';
+import {useWantissLanguage, useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
+
+const harness = globalThis as any;
+function Fixture() {
+  useWantissLanguageBootstrap();
+  const language = useWantissLanguage();
+  const [session, setSession] = useState(harness.session);
+  harness.rotate = (value: any) => { harness.session = value; setSession(value); };
+  const scope = useMemo(() => ({...session, current: () => harness.session === session}), [session]);
+  const adapter = useMemo(() => operatorDraftAdapter(scope), [scope]);
+  return <ManagedAccountCopyProvider><ScrollView contentContainerStyle={{padding:16}}>
+    <Text testID="fixture-language">{language.ready ? language.locale : ''}</Text>
+    <OperatorWorkspace scope={scope} adapter={adapter}/>
+  </ScrollView></ManagedAccountCopyProvider>;
+}
+registerRootComponent(Fixture);

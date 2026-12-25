@@ -1,0 +1,41 @@
+--- a/src/screens/Main/home/GeneralProductPresentation.tsx
++++ b/src/screens/Main/home/GeneralProductPresentation.tsx
+@@ -207,7 +207,7 @@
+   onPreviewJoinGroup={none} delivery={accountDelivery} deliveryConfirmed={!!accountDelivery.selectedId} onDeliveryChange={onDelivery}
+   voucherChoice={voucherChoice} onVoucherChoice={none}
+   catalogue={{quantityPriceTiers:product.quantity_price_tiers,quantityScope:product.quantity_price_scope,quantityMinimum:product.quantity_minimum_order,quantityLocale:locale,groupBuy:product.quantity_price_tiers?.length||generalQuantityMinimum(product.quantity_price_tiers,product.quantity_minimum_order)>1?undefined:<GeneralGroupBuyOffers marketId={marketId} product={product} active={active} skuId={selection.options.sku}/>,sizeGuide:sizeGuide||garmentTables.length?<>{garmentTables.length>0?<GeneralGarmentMeasurements tables={garmentTables} locale={locale}/>:null}{sizeGuide?<GeneralSizeAssistant locale={locale} guide={sizeGuide} available={sizeChoices.map(choice=>choice.label)} selected={selectedSize} onChoose={chooseSize}/>:null}</>:undefined,community,onCommunity:setCommunityMode,shop:shopPicks,related,cover,similar:{load:loadSimilar,cover,onProduct:id=>{const row=similarRows.current.get(id);if(row)onProduct(row);}},delivery,returns,busy,photosLoading:!photos,preferencesReady:preferences.ready,
+-   variants:variants.map(sku=>({...sku,price:sku.priceMinor/100})),renderOptions:variantPicker(listing,variants,busy),
++   variants:variants.map(sku=>({...sku,name:sku.displayName?.trim()||sku.name,price:sku.priceMinor/100})),renderOptions:variantPicker(listing,variants,busy),
+    wishlistPrivacy:preferences.ready&&preferences.saved.includes(product.id)?()=>Alert.alert('Wishlist privacy','Share only this saved product with accepted Wantiss friends? Your address and collection names remain private.',[{text:'Cancel',style:'cancel'},{text:'Keep private',onPress:()=>void preferences.shareWithFriends(product.id,false).catch(onPreferenceError)},{text:'Share with friends',onPress:()=>void preferences.shareWithFriends(product.id,true).catch(onPreferenceError)}]):undefined,
+    menu:close=><GeneralSignatureMenu close={close} testPrefix="general-product" contextActions={[
+     ...(selection.options.sku?[{label:'Compare sellers',onPress:()=>onOffers(selection.options.sku)},...(onWatch?[{label:'Price, stock & promotion alerts',onPress:()=>onWatch(selection.options.sku)}]:[])]:[]),
+--- a/tests/restore-main-appearance.cjs
++++ b/tests/restore-main-appearance.cjs
+@@ -92,7 +92,9 @@
+ const fitDistrictMediaLabels=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_MEDIA_LABELS.json');
+ const generalQuantityPricing=require('../docs/homepage/WTX_DEC25_GENERAL_QUANTITY_PRICING.json');
+ const generalQuantityScope=require('../docs/homepage/WTX_DEC26_GENERAL_QUANTITY_SCOPE.json');
++const generalKitCaption=require('../docs/homepage/WTX_DEC26_GENERAL_KIT_CAPTION.json');
+ function restoreAfterGroupBrowse(file,source){
++ source=reverseEdits(file,source,generalKitCaption.files[file],'Owner-authorized General kit display caption');
+  source=reverseEdits(file,source,generalQuantityScope.files[file],'Owner-authorized General quantity pricing scope');
+  source=reverseEdits(file,source,generalQuantityPricing.files[file],'Owner-authorized General quantity pricing');
+  source=reverseEdits(file,source,fitDistrictMediaLabels.files[file],'Owner-authorized Fit District supplier photo label presentation');
+--- /dev/null
++++ b/docs/homepage/WTX_DEC26_GENERAL_KIT_CAPTION.json
+@@ -0,0 +1,15 @@
++{
++  "files": {
++    "src/screens/Main/home/GeneralProductPresentation.tsx": {
++      "before": "cc59d8fac6259815bdca22a199d3af9a2829dc14",
++      "after": "b8d93fa8196630cd8542bebd58f4cf7616879b3a",
++      "reverseEdits": [
++        [
++          16804,
++          102,
++          "variants:variants.map(sku=>({...sku,price:sku.priceMinor/100}))"
++        ]
++      ]
++    }
++  }
++}
