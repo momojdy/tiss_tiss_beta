@@ -1,0 +1,239 @@
+{
+  "delta": [
+    {
+      "version": "20261225004834",
+      "name": "wantiss_general_fit_district_option_display",
+      "digest": "63768cb06f866df06d0116e24f651a17",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1041,
+      "tables": 279,
+      "rls_off": 0
+    },
+    {
+      "version": "20261225082308",
+      "name": "wantiss_general_source_backed_size_evidence",
+      "digest": "e3890e100e7efd75a41af0199a86f064",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1041,
+      "tables": 279,
+      "rls_off": 0
+    },
+    {
+      "version": "20261225083425",
+      "name": "wantiss_general_media_order_validation_diagnostics",
+      "digest": "f43e822205f9c4f67cc21f714a1224ba",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1041,
+      "tables": 279,
+      "rls_off": 0
+    },
+    {
+      "version": "20261225083538",
+      "name": "wantiss_general_published_gallery_prefix_compatibility",
+      "digest": "458b52c69eef632f59ce67e341bfe9a0",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1041,
+      "tables": 279,
+      "rls_off": 0
+    },
+    {
+      "version": "20261225085823",
+      "name": "wantiss_general_reviewed_media_text_labels",
+      "digest": "c01d886b14f1dba2f97fa9a4bc8b711b",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1041,
+      "tables": 279,
+      "rls_off": 0
+    },
+    {
+      "version": "20261225092511",
+      "name": "wantiss_general_reviewed_photo_regions",
+      "digest": "1e2912ebd28b57c756e2d01c6c4ccd0f",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1041,
+      "tables": 279,
+      "rls_off": 0
+    }
+  ],
+  "aggregate": {
+    "n": 666,
+    "digest": "3e70aa9289a45c8a7e739005267509e10dab0b00259e32a231346f33482578a9"
+  },
+  "functions": [
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_admin_translation_work",
+      "args": "p_offset integer, p_limit integer, p_query text",
+      "result": "jsonb",
+      "body": "614b6f59e6d9eebc34d5bdfeb740260abda869392dc38ecb94730091ee15eead",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_buyer_media_text_labels",
+      "args": "p_actor uuid, p_market_id uuid, p_media_ids uuid[]",
+      "result": "jsonb",
+      "body": "e153b809b76d1de2ba9ff17c575e27502df626e348bcc1321ec3a4206a10fa8d",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_order_media",
+      "args": "p_business_id uuid, p_draft_id uuid, p_revision bigint, p_media_ids uuid[]",
+      "result": "bigint",
+      "body": "62099bc128621b6266b0d607aadf1b83a43a296d2fcf89a855f712565969fcc0",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_product_service",
+      "args": "p_market_id uuid, p_product_id uuid",
+      "result": "jsonb",
+      "body": "9e1e08003fc5b8c0f8f460dad2f74fcd7e246362ae47ab9a6cb6814b127bc21e",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_publish",
+      "args": "p_business_id uuid, p_draft_id uuid, p_revision bigint",
+      "result": "uuid",
+      "body": "d2402c6988d329d06cdda20b094de7b29315adfab8ad668178da895df54c46eb",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_save_draft",
+      "args": "p_business_id uuid, p_draft_id uuid, p_revision bigint, p_title text, p_description text, p_currency text, p_price_minor bigint, p_compare_at_minor bigint, p_stock integer, p_skus jsonb, p_category text, p_market_id uuid, p_weight_grams integer, p_rights_confirmed boolean",
+      "result": "jsonb",
+      "body": "b85bff6655ff86aa1e20c8d1e4cf81366a47226884817a903877eb5cca119496",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_merchant_manager_prepare_pilot_market",
+      "args": "p_access text, p_resource text, p_business uuid, p_draft uuid, p_revision bigint, p_market uuid",
+      "result": "bigint",
+      "body": "11871fb661422a9aa5bd7bc4b35d7424903e3442067ef84717c64c8ceb12c4eb",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_option_display",
+      "args": "p_values jsonb, p_locale text",
+      "result": "jsonb",
+      "body": "99b58eb5b3f55cc6bcd21dd70aa8ffdeed7502bbc956d12008109188c4b4793c",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_resolve_staged_options",
+      "args": "p_source jsonb, p_rows jsonb",
+      "result": "jsonb",
+      "body": "d59e753f54561ac5bb0c302f78a585347d87a690978ac60b4669407e6f72804a",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_verified_size_evidence",
+      "args": "p_product_id uuid",
+      "result": "jsonb",
+      "body": "7f2fe0edcf40b70016600fc195c45ed7d6f8e79ac9ef3ef7dbd10974e6c118c2",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "valid_reviewed_photo_regions",
+      "args": "p_regions jsonb, p_width integer, p_height integer",
+      "result": "boolean",
+      "body": "f241135dbcacdd670b8566f0f628cb761284150363be52abf075a6975a279133",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    }
+  ],
+  "columns": [
+    {
+      "table_schema": "public",
+      "table_name": "business_application_documents",
+      "cols": "id,application_id,document_type,storage_path,status,review_note,submitted_at,reviewed_by,reviewed_at,created_at,updated_at"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "business_applications",
+      "cols": "id,user_id,business_name,status,review_note,reviewed_by,reviewed_at,created_at,updated_at,final_rejection,business_id"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "business_features",
+      "cols": "business_id,feature,status,created_at,updated_at"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "business_members",
+      "cols": "id,business_id,user_id,role,created_at"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "businesses",
+      "cols": "id,name,verification,payout_ready,is_live,created_at,vendor_id,accept_scheduled_orders,scheduled_order_start_minutes,description,phone,phone_country,email,website,address,city,country,delivery_modes,hours,logo_url,goodies_store_id,catalogue_onboarding"
+    },
+    {
+      "table_schema": "wantiss_import_private",
+      "table_name": "general_media_text_labels",
+      "cols": "product_id,media_id,source_sha256,kind,x,y,w,h,reviewed_at,regions"
+    },
+    {
+      "table_schema": "wantiss_import_private",
+      "table_name": "general_product_size_evidence",
+      "cols": "product_id,supplier_product_id,image_index,source_url,source_sha256,part,presentation,reviewed_at"
+    }
+  ]
+}

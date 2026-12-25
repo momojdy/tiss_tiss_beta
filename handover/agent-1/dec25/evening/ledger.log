@@ -1,0 +1,13 @@
+PASS historical aggregate, 28 empty entries and all 13 additions
+PASS 656 aggregate, exact Group Buy browse statement and 28 historical empty entries
+PASS 659 aggregate and all four exact General migrations
+PASS 660 aggregate and exact Taobao resolver migration
+PASS latest definition wantiss_import_private.general_resolve_staged_options
+PASS latest definition wantiss_import_private.general_option_display
+PASS latest definition wantiss_import_private.general_verified_size_evidence
+PASS latest definition public.wantiss_general_product_service
+PASS latest definition public.wantiss_general_admin_translation_work
+PASS latest definition public.wantiss_general_order_media
+PASS latest definition public.wantiss_general_buyer_media_text_labels
+PASS latest definition wantiss_import_private.valid_reviewed_photo_regions
+PASS 666 ledger, seven exact migrations, three unchanged General guard inputs including role grants
