@@ -222,9 +222,133 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
   tool("create_product_draft", "Create a private General draft. Retail prices are merchant inputs in minor currency units.", {
     ...business, ...create.shape,
   }, false);
-  tool("update_product_draft", "Apply supplied fields to a draft at the specified revision. Omitted fields keep their existing values.", {
-    ...business, ...update.shape,
-  }, false);
+  // Recheck the source set before replacing any verified supplier matrix.
+  // Older connected clients can silently truncate arrays; never persist a partial replacement.
+  server.registerTool("update_product_draft", {
+    description: "Apply supplied fields at the specified revision. Omitted fields keep their existing values. A verified supplier SKU replacement must contain every source SKU.",
+    inputSchema: { ...business, ...update.shape }, _meta: { securitySchemes },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, async (args: Record<string, unknown>) => {
+    if (Array.isArray(args.variants)) {
+      const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+      if (current.error) return failed(current.error);
+      const sourceRows = current.source_facts?.skus;
+      if (Array.isArray(sourceRows) && sourceRows.length > 0) {
+        const expected = sourceRows.map((row: { source_sku_id?: string }) => row.source_sku_id);
+        const supplied = args.variants.map(row => row.source_sku_id);
+        if (expected.some((value: unknown) => typeof value !== "string" || !value) ||
+          new Set(expected).size !== expected.length ||
+          supplied.length !== expected.length || new Set(supplied).size !== supplied.length ||
+          expected.some((value: string) => !supplied.includes(value))) return failed("GENERAL_INCOMPLETE_SOURCE_SKUS");
+      }
+    }
+    return await call("update_product_draft", args);
+  });
+
+  server.registerTool("confirm_source_sku_retail_inventory", {
+    description: "Confirm merchant-approved USD base prices and stock for every existing genuine SKU of one private CNY-source draft. Use the verified current exchange rate in millionths of USD per CNY, an explicit USD-cent markup and independently authorized stock per available source SKU. Source-sold-out rows get 0. Does not publish or create tiers. All source IDs, original merchant row IDs and revision are checked.",
+    inputSchema: { ...revision, source_product_id: source.shape.product_id,
+      expected_source_skus: z.number().int().min(1).max(MAX_MERCHANT_VARIANTS),
+      usd_per_cny_millionths: z.number().int().min(1).max(1_000_000),
+      markup_minor: z.number().int().min(0).max(100_000_000),
+      stock_per_available_sku: inventory, confirmed: z.literal(true),
+    }, _meta: { securitySchemes },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, async (args) => {
+    const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+    if (current.error) return failed(current.error);
+    if (current.status !== "draft" || current.supplier_reference?.product_id !== args.source_product_id ||
+      current.source_facts?.currency !== "CNY" || current.currency !== "USD") return failed("GENERAL_INVALID_SOURCE_SKU");
+    // Compute against the same immutable staged source. Canonical update checks the revision and permissions.
+    const sourceRows = z.array(z.object({
+      source_sku_id: z.string().min(1), price_cny: z.number().positive(), stock: z.number().int().nonnegative(),
+    })).safeParse(current.source_facts?.skus);
+    const draftRows = z.array(variant).safeParse(current.sku_rows);
+    if (!sourceRows.success || !draftRows.success || sourceRows.data.length !== args.expected_source_skus ||
+      draftRows.data.length !== args.expected_source_skus) return failed("GENERAL_INCOMPLETE_SOURCE_SKUS");
+    const byId = new Map(sourceRows.data.map(row => [row.source_sku_id, row]));
+    if (byId.size !== args.expected_source_skus || new Set(draftRows.data.map(row => row.source_sku_id)).size !== args.expected_source_skus) {
+      return failed("GENERAL_INCOMPLETE_SOURCE_SKUS");
+    }
+    const variants = [];
+    for (const row of draftRows.data) {
+      const supplier = byId.get(row.source_sku_id ?? "");
+      if (!supplier) return failed("GENERAL_INCOMPLETE_SOURCE_SKUS");
+      const price = Math.round(supplier.price_cny * args.usd_per_cny_millionths / 10000) + args.markup_minor;
+      if (!retail.safeParse(price).success) return failed("GENERAL_INVALID_SKU");
+      variants.push({ ...row, price_minor: price, stock: supplier.stock > 0 ? args.stock_per_available_sku : 0 });
+    }
+    const total = variants.reduce((sum, row) => sum + row.stock, 0);
+    const base = Math.min(...variants.map(row => row.price_minor));
+    if (!inventory.safeParse(total).success) return failed("GENERAL_INVALID_SKU");
+    const result = await call("update_product_draft", { business_id: args.business_id, draft_id: args.draft_id,
+      revision: args.revision, operation_key: args.operation_key, retail_price_minor: base, stock: total, variants });
+    const saved = resultData(result);
+    if (saved.error) return result;
+    const readback = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+    if (!Array.isArray(readback.sku_rows) || readback.sku_rows.length !== variants.length || readback.stock !== total ||
+      readback.price_minor !== base || !variants.every(row => readback.sku_rows.some((actual: typeof row) =>
+        actual.id === row.id && actual.source_sku_id === row.source_sku_id && actual.price_minor === row.price_minor && actual.stock === row.stock))) {
+      return failed("GENERAL_SOURCE_SKU_READBACK_MISMATCH");
+    }
+    return ok({ ...saved, confirmed_skus: variants.length, confirmed_stock: total, retail_price_minor: base });
+  });
+
+  server.registerTool("select_product_selling_markets", {
+    description: "Select explicitly authorized listed selling markets for the same existing draft or published listing; stock is shared. Does not publish or enable checkout. Do not send the primary market in additional_market_ids.",
+    inputSchema: { ...revision, additional_market_ids: z.array(id).max(24) }, _meta: { securitySchemes },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, async (args) => {
+    const before = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+    if (before.error) return failed(before.error);
+    const listed = Array.isArray(before.listing_markets) ? before.listing_markets : [];
+    if (!before.market_id || !listed.some((row: { id: string; publication_enabled: boolean }) => row.id === before.market_id && row.publication_enabled) ||
+      new Set(args.additional_market_ids).size !== args.additional_market_ids.length ||
+      args.additional_market_ids.some(value => value === before.market_id || !listed.some((row: { id: string; publication_enabled: boolean }) => row.id === value && row.publication_enabled))) {
+      return failed("GENERAL_INVALID_MARKET_SELECTION");
+    }
+    const result = await call("update_product_draft", args);
+    const saved = resultData(result);
+    if (saved.error) return result;
+    const after = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+    const selected = Array.isArray(after.listing_markets) ? after.listing_markets.filter((row: { selected: boolean }) => row.selected).map((row: { id: string }) => row.id) : [];
+    if (after.market_id !== before.market_id || selected.length !== args.additional_market_ids.length + 1 ||
+      !selected.includes(before.market_id) || args.additional_market_ids.some(value => !selected.includes(value))) return failed("GENERAL_MARKET_READBACK_MISMATCH");
+    return ok({ ...saved, selected_market_ids: selected });
+  });
+
+  server.registerTool("order_source_draft_gallery", {
+    description: "Order every existing ready photo exactly once, using recorded supplier cover, distinct appearance references, remaining gallery images, then description images; preserve any other ready assets. Does not add photos.",
+    inputSchema: { ...revision, expected_ready_photos: z.number().int().min(1).max(48) }, _meta: { securitySchemes },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, async (args) => {
+    const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+    if (current.error) return failed(current.error);
+    const actor = await media.context(args.business_id, args.draft_id);
+    if (!actor) return failed("MANAGER_NOT_AUTHORIZED");
+    const context = await db.rpc("wantiss_general_media_context", actor);
+    const assets = context.data?.assets;
+    if (context.error || !Array.isArray(assets) || assets.length !== args.expected_ready_photos) return failed("GENERAL_INVALID_MEDIA_ORDER");
+    const available = new Set<string>(assets.map((row: { id: string }) => row.id));
+    const gallery = Array.isArray(current.source_facts?.gallery) ? current.source_facts.gallery : [];
+    const description = Array.isArray(current.source_facts?.description_images) ? current.source_facts.description_images : [];
+    const variantUrls = new Set((Array.isArray(current.source_facts?.skus) ? current.source_facts.skus : []).map((row: { image_url?: string }) => row.image_url));
+    const urls = [gallery[0], ...gallery.filter((url: string) => variantUrls.has(url)), ...gallery, ...description];
+    const ids: string[] = [];
+    for (const url of urls) {
+      const photo = current.stored_sources?.[url];
+      if (typeof photo === "string" && available.has(photo) && !ids.includes(photo)) ids.push(photo);
+    }
+    for (const asset of assets) if (!ids.includes(asset.id)) ids.push(asset.id);
+    if (available.size !== args.expected_ready_photos || ids.length !== available.size) return failed("GENERAL_INVALID_MEDIA_ORDER");
+    const result = await call("order_product_photos", { business_id: args.business_id, draft_id: args.draft_id,
+      revision: args.revision, operation_key: args.operation_key, photo_ids: ids });
+    const saved = resultData(result);
+    if (saved.error) return result;
+    const after = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
+    if (JSON.stringify(after.photo_order) !== JSON.stringify(ids)) return failed("GENERAL_INVALID_MEDIA_ORDER");
+    return ok({ ...saved, ordered_photos: ids.length });
+  });
 
   server.registerTool("create_product_drafts", {
     title: "Create a batch of product drafts",

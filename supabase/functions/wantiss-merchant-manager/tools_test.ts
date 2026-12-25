@@ -148,6 +148,7 @@ Deno.test("merchant draft update accepts all 170 genuine SKUs in one revision an
   const seen: Record<string, unknown>[] = [];
   const db = {
     rpc: (_name: string, input: Record<string, unknown>) => {
+      if (input.p_operation === "get_product_draft") return { data: { source_facts: {} }, error: null };
       seen.push(input);
       return { data: { status: "draft", revision: 8 }, error: null };
     },
@@ -193,4 +194,49 @@ Deno.test("merchant draft update accepts all 170 genuine SKUs in one revision an
     await client.close();
     await server.close();
   }
+});
+
+
+Deno.test("compact source inventory preserves 170 identities and rejects truncated replacement", async () => {
+  const business = crypto.randomUUID(), draft = crypto.randomUUID();
+  const skus = Array.from({ length: 170 }, (_, i) => ({
+    id: crypto.randomUUID(), name: `Design ${i}`, source_sku_id: String(100000 + i), stock: null, price_minor: null,
+  }));
+  const sourceRows = skus.map((sku, i) => ({ source_sku_id: sku.source_sku_id, price_cny: i === 0 ? 20 : 16.5, stock: i < 160 ? 400 : 0 }));
+  let state: Record<string, unknown> = { id: draft, status: "draft", revision: 11, currency: "USD", stock: null,
+    price_minor: 367, supplier_reference: { product_id: "123456", platform: "1688" },
+    source_facts: { currency: "CNY", skus: sourceRows }, sku_rows: skus };
+  const writes: Record<string, unknown>[] = [];
+  const db = { rpc: (_name: string, input: Record<string, unknown>) => {
+    if (input.p_operation === "get_product_draft") return { data: state, error: null };
+    if (input.p_operation === "update_product_draft") {
+      const payload = input.p as Record<string, unknown>;
+      writes.push(payload);
+      state = { ...state, sku_rows: payload.variants, stock: payload.stock, price_minor: payload.retail_price_minor, revision: 12 };
+      return { data: { draft_id: draft, status: "draft", revision: 12 }, error: null };
+    }
+    throw Error("unexpected RPC");
+  } } as unknown as SupabaseClient;
+  const server = new McpServer({ name: "Compact source test", version: "0.1.0" });
+  registerTools(server, db, "test-access", "https://manager.example.invalid/mcp");
+  const [caller, handler] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "Test client", version: "0.1.0" });
+  await server.connect(handler); await client.connect(caller);
+  try {
+    const bad = await client.callTool({ name: "update_product_draft", arguments: {
+      business_id: business, draft_id: draft, operation_key: crypto.randomUUID(), revision: 11, variants: skus.slice(0,150)
+    } });
+    if (!bad.isError || writes.length) throw Error("partial source replacement reached the write");
+    const good = await client.callTool({ name: "confirm_source_sku_retail_inventory", arguments: {
+      business_id: business, draft_id: draft, operation_key: crypto.randomUUID(), revision: 11,
+      source_product_id: "123456", expected_source_skus: 170, usd_per_cny_millionths: 149574,
+      markup_minor: 120, stock_per_available_sku: 2600, confirmed: true
+    } });
+    const payload = writes[0]?.variants as Array<{id:string;source_sku_id:string;price_minor:number;stock:number}>;
+    if (good.isError || writes.length !== 1 || payload.length !== 170 || payload[0].price_minor !== 419 ||
+      payload[1].price_minor !== 367 || payload[159].stock !== 2600 || payload[160].stock !== 0 ||
+      writes[0].stock !== 416000 || payload.some((row, i) => row.id !== skus[i].id || row.source_sku_id !== skus[i].source_sku_id)) {
+      throw Error("compact update lost identity, inventory or exact base price");
+    }
+  } finally { await client.close(); await server.close(); }
 });
