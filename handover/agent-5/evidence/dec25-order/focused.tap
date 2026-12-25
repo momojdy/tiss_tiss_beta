@@ -1,0 +1,42 @@
+✔ General feedback is backed by paid delivered order lines, never publication review fixtures (1.822879ms)
+✔ friend sharing requires accepted friendship, excludes blocks, and filters visible catalogue (0.449911ms)
+✔ variant images have composite product ownership and cleared removed gallery links (0.301753ms)
+✔ image fingerprints depend on pixels, not filenames or category text (101.857302ms)
+✔ invoice notes use buyer/merchant ownership, paid order state, and not payment mutation (0.59179ms)
+✔ merchant and platform voucher authoring cannot enable redemption (0.376343ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.65367
+✔ General inquiry parses only validated references and ignores untrusted photo/link overrides (2.935384ms)
+✔ inquiry RPC locks the correct buyer/shop, reuses live product prices, deduplicates and fences raw writes (0.656305ms)
+✔ buyer and merchant render structured cards, share through verified RPC, preserve real nonpayment navigation (2.700329ms)
+✔ General uses a newest-message window, preserving existing privacy conditions for other conversation types (0.375312ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.206882
+✔ selected available pilot and normal lines remain visible while payment is off (2.615124ms)
+✔ only permitted real lines and configured rails can enter payment authorization (0.356023ms)
+✔ non-payment order review has an independent route and no payment callback (2.950332ms)
+✔ image queries are authorized, bounded, ordered, and include index progress (0.790381ms)
+✔ address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order (0.367249ms)
+✔ 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump (69.108461ms)
+✔ real multiple selections use exact SKU, stock, and per-variant prices (11.601853ms)
+✔ live buy sheet exposes review controls without demo quote or payment side effects (0.53781ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.022166

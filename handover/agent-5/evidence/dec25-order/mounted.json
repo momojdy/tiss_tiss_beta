@@ -1,0 +1,15 @@
+{
+  "order": "43233d63-1945-4bc8-8382-244e45938f92",
+  "business": "00000000-0000-4000-8000-000000001710",
+  "sku": "5e277957-1732-43ee-a94c-5aee3753a083",
+  "totalMinor": 5525,
+  "currency": "USD",
+  "foreignRowHidden": true,
+  "mismatchedReceiptRequiresRefresh": true,
+  "stalePageRequiresRefresh": true,
+  "acceptedAndDispatched": true,
+  "ignoredLateReceiptAfterRoleChange": true,
+  "secondWorkspaceEmpty": true,
+  "unexpectedRpcCount": 0,
+  "pageErrors": 0
+}

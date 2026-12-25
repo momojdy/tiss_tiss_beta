@@ -193,3 +193,7 @@ Tiss Admin a46015c19e766df0032fc39fedf4541f18a809d9
 December 24 evening integration reconciliation
 Consumer 19f9f5597286de46997ffca7eae2fb486aede8a7, application revision 2fda364655e7eeb8cbe06faba36cba0e6beadb0f
 Tiss Admin 52ef0ecd16cb8113d57ad92cd8522d95ca8c570e
+
+December 25 General merchant order readback (patch 0075)
+Consumer f98c3ffa49f00d0ab61170125a0fc18516e2433e with the unblocked December 24 series, 0068, 0071 and 0074 applied
+Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0

@@ -1,0 +1,41 @@
+General shopper continuity candidate
+✔ native sharing uses exact canonical product/shop IDs, rejects injected routes and malformed links (3.203839ms)
+✔ durable home offsets seed independently by channel and preserve the target while pages grow (1.093747ms)
+✔ footprint identity and media records stay distinct, capped and removable (16.829737ms)
+✔ new functionality is attached to canonical routes and services without a parallel checkout (2.635814ms)
+✖ authorized functional changes can be reversed to byte-exact preexisting approved sources (58.922535ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.64
+
+✖ failing tests:
+
+test at tests/general-shopper-continuity.test.cjs:37:1
+✖ authorized functional changes can be reversed to byte-exact preexisting approved sources (58.922535ms)
+  AssertionError [ERR_ASSERTION]: Owner-authorized live Group Buy without checkout: src/screens/Main/home/GeneralProductPresentation.tsx
+  + actual - expected
+
+  + '788ecb7d3aed2cb3bc4550df9f2badb6fae0301c'
+  - 'b335acf79765d523e975842ef8b4338533712e17'
+
+      at reverseEdits (./tests/restore-main-appearance.cjs:33:9)
+      at restoreMobileSession (./tests/restore-main-appearance.cjs:92:9)
+      at TestContext.<anonymous> (./tests/general-shopper-continuity.test.cjs:42:50)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '788ecb7d3aed2cb3bc4550df9f2badb6fae0301c',
+    expected: 'b335acf79765d523e975842ef8b4338533712e17',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

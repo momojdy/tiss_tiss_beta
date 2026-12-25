@@ -9,3 +9,7 @@
 | Stayz merchant bookings and integrated General commerce | 0067 presents the existing read states. Paired 0071 and 0072 register 16 labels in Vendor Account Studio and verify their localized loading, error, empty, paging and detail presentations. The shared Retry control continues to use the existing Business Space layout. The already integrated Admin voucher and fulfillment registry rows remain canonical for 0059 and 0062. | Booking dates, room, amount, identifiers, status, private data, counts and permissions remain operational. Voucher funding and redemption and delivery area state stay with the General contracts. |
 
 [Implementation and publication evidence](GENERAL-AND-STAYZ.md)
+
+## General merchant orders
+
+`WTX-BUSINESS-GENERAL-V-f07d22d6147d` covers `general/orders`. Patch 0075 uses local fallback wording for refresh, empty, unavailable, uncertain receipt and confirmed update. Those static strings are Vendor Account Studio translation candidates. Exact address, order reference, tracking, price, proceeds, payment and fulfillment status stay server-authoritative. [Permission map, stable interactions and isolated evidence](GENERAL-ORDER-READBACK.md)

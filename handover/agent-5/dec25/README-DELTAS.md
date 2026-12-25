@@ -13,3 +13,5 @@ Consumer and Tiss Admin. After 0067 and 0071–0072 integrate, record the 16 Ven
 Tiss Admin. After 0073 integrates, record current-staff and source-bound General translation forms, exact save receipts and recovery after uncertain saves. Link the paired Buyer projection that preserves product identity, price and stock. [Translation review evidence](GENERAL-TRANSLATION-RECEIPT.md)
 
 Consumer. After 0074 integrates, record exact published SKU stock readback and the existing Buyer reservation boundary. Keep the merchant confirmation and Buyer availability distinct. [General stock evidence](GENERAL-STOCK-READBACK.md)
+
+Consumer and Tiss Admin. After 0075 integrates, record the exact merchant order receipt and approved readback on the same Buyer, merchant and staff order. The staff order projection stays under its existing Operations grant. State, amount and payment actions remain server-authoritative. Link the matching integration-revision replay. [General order verification](GENERAL-ORDER-READBACK.md)

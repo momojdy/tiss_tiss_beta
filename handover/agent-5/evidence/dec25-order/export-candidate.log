@@ -1,0 +1,45 @@
+Starting Metro Bundler
+
+| (node:10570) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:10570) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Web Bundled 3756ms index.tsx (590 modules)
+
+› Assets (27):
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/AntDesign.3f78af31cca60105799838a1a7a59fbd.ttf (130KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Entypo.31b5ffea3daddc69dd01a1f3d6cf63c5.ttf (66KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/EvilIcons.140c53a7643ea949007aa9a282153849.ttf (13KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ca4b48e04dc1ce10bfbddb262c8b835f.ttf (56KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.b06871f281fee6b241d60582ae9369b9.ttf (166KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome5_Brands.3b89dd103490708d19a95adcae52210e.ttf (134KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome5_Regular.1f77739ca9ff2188b539c36f30ffa2be.ttf (34KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome5_Solid.605ed7926cf39a2ad5ec2d1f9d391d3d.ttf (203KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome6_Brands.56c8d80832e37783f12c05db7c8849e2.ttf (209KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome6_Regular.370dd5af19f8364907b6e2c41f45dbbf.ttf (68KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome6_Solid.adec7d6f310bc577f05e8fe06a5daccf.ttf (424KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Fontisto.b49ae8ab2dbccb02c4d11caaacf09eab.ttf (314KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Foundation.e20945d7c929279ef7a6f1db184a4470.ttf (57KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.6e435534bd35da5fef04168860a9b8fa.ttf (1.3MB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialIcons.4e85bc9ebe07e0340c9c4fc2f6c38908.ttf (357KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Octicons.871378c6eab492a3e689a9385dc45a12.ttf (69KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/SimpleLineIcons.d2285965fe34b05465047401b8595dd0.ttf (54KB)
+../dec24-candidate-consumer/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Zocial.1681f34aaca71b8dfb70756bca331eb2.ttf (26KB)
+../dec25-order-baseline/src/assets/home-preview/avatars/group-01.bbc87174915419eaaec7fb3b2a1b2f97.jpg (3.9KB)
+../dec25-order-baseline/src/assets/home-preview/avatars/group-02.c635b8db5da435489088709d423ef2f0.jpg (5.2KB)
+../dec25-order-baseline/src/assets/home-preview/avatars/group-03.92f3692f37d8030ce1b4fab0ecead028.jpg (8KB)
+../dec25-order-baseline/src/assets/home-preview/avatars/group-04.5572903d884de12381dcbbc02c397956.jpg (4.1KB)
+../dec25-order-baseline/src/assets/home-preview/avatars/group-05.3f75d77a31a95a6f320a4adab4da27d4.jpg (4.4KB)
+../dec25-order-baseline/src/assets/home-preview/avatars/group-06.fa158bc2d4774f4ae14cbbec7730af23.jpg (2.4KB)
+../dec25-order-baseline/src/assets/home-preview/avatars/group-07.b16427bb030d63fd8e52ea84defda1d1.jpg (4.5KB)
+../dec25-order-baseline/src/assets/icon.cb975bba2216ce10a60e6c0ffe9941a2.png (393KB)
+
+› web bundles (1):
+_expo/static/js/web/index-d3fd9f1bd63c508c966240b2f1e00a8a.js (2.2MB)
+
+› Files (2):
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: /workspace/work/agent5-dec17/dec25-order-combined-web

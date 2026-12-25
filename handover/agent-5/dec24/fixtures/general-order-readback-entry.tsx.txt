@@ -1,0 +1,28 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {Button, ScrollView, Text} from 'react-native';
+import {AppCtx, type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {GeneralCommerceWorkspace} from './src/screens/businessSpace/GeneralCommerceWorkspace';
+
+const id = (number: number) => '00000000-0000-4000-8000-' + String(number).padStart(12, '0');
+
+function Fixture() {
+  const [otherWorkspace, setOtherWorkspace] = useState(false);
+  const [role, setRole] = useState('owner');
+  const app = {
+    userId: id(otherWorkspace ? 1703 : 1701),
+    biz: {id: id(otherWorkspace ? 1711 : 1710), role, verification: 'verified'},
+    tick: 0,
+  } as App;
+  return <AppCtx.Provider value={app}>
+    <ScrollView contentContainerStyle={{padding: 16}}>
+      <Button title="Switch order workspace" onPress={() => setOtherWorkspace(value => !value)}/>
+      <Button title="Refresh membership role" onPress={() => setRole('staff')}/>
+      <Text>{otherWorkspace ? 'Synthetic second workspace' : 'Synthetic first workspace'}</Text>
+      <Text>Role: {role}</Text>
+      <GeneralCommerceWorkspace/>
+    </ScrollView>
+  </AppCtx.Provider>;
+}
+
+registerRootComponent(Fixture);

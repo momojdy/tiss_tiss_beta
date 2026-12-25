@@ -136,12 +136,34 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     const order = (await rpc(merchant,'orders',business,0,30)).find(row=>row.parent_id===result.id);
     assert.equal(order.items[0].sku_id,blue.id);
     assert.equal(order.total_minor,5525);
-    assert.equal((await rpc(customer,'orders',null,0,30)).find(row=>row.id===order.id).id,order.id);
-    assert.equal((await rpc(admin,'admin_orders',0,30)).find(row=>row.id===order.id).id,order.id);
+    async function crossRoleOrder(state) {
+      const merchantView = (await rpc(merchant,'orders',business,0,30)).find(row=>row.id===order.id);
+      const buyerView = (await rpc(customer,'orders',null,0,30)).find(row=>row.id===order.id);
+      const adminView = (await rpc(admin,'admin_orders',0,30)).find(row=>row.id===order.id);
+      for (const row of [merchantView,buyerView,adminView]) {
+        assert.deepEqual([row.id,row.parent_id,row.business_id,row.state,row.payment_state,row.total_minor,row.currency,row.items[0].sku_id],
+          [order.id,result.id,business,state,'paid',5525,'USD',blue.id]);
+      }
+      assert.equal('merchant_net_minor' in buyerView,false);
+      assert.equal(adminView.merchant_net_minor,merchantView.merchant_net_minor);
+      return merchantView;
+    }
+    await crossRoleOrder('awaiting_acceptance');
     assert.deepEqual(await rpc(outsider,'orders',otherBusiness,0,30),[]);
-    await rpc(merchant,'order_action',order.id,'accept',null,null);
-    await rpc(merchant,'order_action',order.id,'ship',null,'Synthetic delivery reference');
+    await assert.rejects(rpc(outsider,'orders',business,0,30),{code:'42501'});
+    await assert.rejects(rpc(outsider,'order_action',order.id,'accept',null,null),{code:'42501'});
+    await assert.rejects(rpc(customer,'order_action',order.id,'accept',null,null),{code:'55000'});
+    const accepted = await rpc(merchant,'order_action',order.id,'accept',null,null);
+    assert.deepEqual(accepted,await crossRoleOrder('accepted'));
+    await assert.rejects(rpc(merchant,'order_action',order.id,'accept',null,null),{code:'55000'});
+    const shipped = await rpc(merchant,'order_action',order.id,'ship',null,'Synthetic delivery reference');
+    assert.equal(shipped.fulfillment_reference,'Synthetic delivery reference');
+    assert.deepEqual(shipped,await crossRoleOrder('shipped'));
     await rpc(customer,'order_action',order.id,'confirm_receipt',null,null);
+    const delivered = await crossRoleOrder('delivered');
+    if(process.env.WANTISS_GENERAL_ORDER_FIXTURE)fs.writeFileSync(process.env.WANTISS_GENERAL_ORDER_FIXTURE,
+      JSON.stringify({order,accepted,shipped,delivered,business,otherBusiness,owner,other,product,sku:blue.id,media,voucher},null,2)+'\n');
+    console.log('PASS merchant order receipts and scoped Buyer, merchant and staff readback across four states');
     const feedback = await rpc(customer,'submit_customer_review',order.id,blue.id,5,'Synthetic review of published SKU',null);
     assert((await rpc(admin,'feedback_queue',0)).some(row=>row.id===feedback&&row.product_id===product));
     assert.equal(await rpc(admin,'feedback_decide','review',feedback,true,'Synthetic approval'),true);

@@ -2,7 +2,7 @@
 
 ## December 25 integration coordination
 
-[Exact revisions, reservations and actions for Agents 1–4](dec25/INTEGRATION.md). All 16 preparations check on current main. 0067 can land independently. Admin passed hosted validation. Agent 2 retains Consumer source integration and the receipt.
+[Exact revisions, reservations and actions for Agents 1–4](dec25/INTEGRATION.md). The unblocked 15-patch Consumer series checks on the refreshed main. Patch 0066 still waits on the Stayz workspace adapters. 0067 can land independently. Admin passed hosted validation. Agent 2 retains Consumer source integration and the receipt.
 
 [Current General and Stayz delivery](dec25/GENERAL-AND-STAYZ.md). The mounted standalone 0067 rerun passed. Patches 0068 and 0069 add confirmed merchant Group Buy drafts and 11 paired CMS fields. Isolated PostgreSQL verified current eligibility, approved media and kit identity and browse-only Group Buy. Agent 2 retains application integration and the subsequent exact-main reruns. The verified booking-first mode lets Agent 2 stage the rest while deferring 0066. [Konsoliss patch 0070](dec25/KONSOLISS-QUOTE.md) confirms scoped Admin quote receipts on the same Buyer record. No new application file reservation remains.
 
@@ -11,6 +11,9 @@
 [Admin General translation patch 0073](dec25/GENERAL-TRANSLATION-RECEIPT.md) verifies the exact saved product, locale and source and protects open forms across staff changes. The paired PostgreSQL and mounted Admin cases passed. Consumer dependency alignment still accepts the unblocked series with 0068 and 0071. Agent 2 retains application integration. The translation reservation is released.
 
 [General stock patch 0074](dec25/GENERAL-STOCK-READBACK.md) confirms the current merchant SKU and updates shared quantities from the actual saved draft. Apply after 0065. The exact-Admin 0069 and 0070 reruns passed. Consumer integration is still with Agent 2. The isolated stock reservation is released.
+
+
+[General orders patch 0075](dec25/GENERAL-ORDER-READBACK.md) confirms exact merchant order actions and discards stale results across workspace or role changes. Apply after 0074. The existing isolated General lifecycle matched the same order and SKU across three roles. Chromium reproduced the earlier defect and passed the staged correction. Agent 2 owns source integration. Agent 4 owns the full post-integration mounted and native reruns. The scoped order reservation is released.
 
 ## December 24 evening coordination
 

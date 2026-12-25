@@ -1,0 +1,241 @@
+diff --git a/src/screens/businessSpace/GeneralCommerceWorkspace.tsx b/src/screens/businessSpace/GeneralCommerceWorkspace.tsx
+index a4f22ae1..dbae63e9 100644
+--- a/src/screens/businessSpace/GeneralCommerceWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralCommerceWorkspace.tsx
+@@ -1,42 +1,25 @@
+ import React,{useRef,useState} from 'react';
+ import {Alert,Text,View} from 'react-native';
+-import {Btn,ErrBox,Field,Loading,Section,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+-import {GeneralOrderDetailsPanel} from '../../components/GeneralOrderDetailsPanel';
++import {Btn,ErrBox,Field,Section,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
++import {GeneralMerchantOrders} from './GeneralMerchantOrders';
+ import {GeneralGroupBuyDraft} from './GeneralGroupBuyDraft';
+ import {GeneralStockEditor} from './GeneralStockEditor';
+-import {generalMoney,generalOrderAction,listGeneralOrders,listGeneralPromotions,type GeneralOrder} from '../../lib/generalCommerce';
++import {generalMoney,listGeneralPromotions} from '../../lib/generalCommerce';
+ type Payout={method:string|null;wallet_enabled:boolean;digital_wallet_enabled:boolean;bank_transfer_enabled:boolean;bank_card_enabled:boolean};
+ const payoutOptions=[['wallet','Wantiss Wallet · instant after release'],['digital_wallet','Digital wallet · target 48 hours'],['bank_transfer','Bank transfer · target 10–15 business days'],['bank_card','Bank card · target 10–15 business days']];
+ export function GeneralCommerceWorkspace(){
+  const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
+- const [open,setOpen]=useState(true),[page,setPage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
++ const [open,setOpen]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const lock=useRef(false);
+- const orders=useQ(()=>open?listGeneralOrders(b,page*30):Promise.resolve([]),[open,b,app.userId,page,app.tick]);
+  const pref=useQ(()=>open?rpc<Payout>('wantiss_general_payout_preference',{p_business:b}):Promise.resolve(null),[open,b,app.userId,app.tick]);
+- const run=async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();await orders.reload();await pref.reload();}catch{setError('Could not confirm. Refresh before trying again.');}finally{lock.current=false;setBusy(false);}};
++ const run=async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();await pref.reload();}catch{setError('Could not confirm. Refresh before trying again.');}finally{lock.current=false;setBusy(false);}};
+  return <><Section title="Orders and payouts"/><View style={[s.card,{gap:8}]}><Btn kind="soft" label={open?'Close orders and payouts':'Manage General orders and payouts'} onPress={()=>setOpen(v=>!v)}/>
+  {open?<>{pref.e?<ErrBox e={pref.e} retry={pref.reload}/>:null}
+  <Text style={s.rt}>Payout preference</Text>
+  <Text style={s.mut}>Release begins after buyer-confirmed or admin-verified delivery and the return window. External payment destinations remain unavailable until integrated and verified.</Text>
+  {payoutOptions.map(([method,label])=><Btn key={method} small kind={pref.d?.method===method?'primary':'soft'} label={label+(pref.d?.method===method?' ✓':'')} disabled={busy||app.biz.role!=='owner'} onPress={()=>Alert.alert('Set payout preference',method==='wallet'?'Choose your Wantiss Wallet. Settlement must also be enabled by Wantiss.':'Save your preference only. No external transfer will occur until this method is supported and verified.',[{text:'Cancel',style:'cancel'},{text:'Save',onPress:()=>void run(()=>rpc('wantiss_general_set_payout_preference',{p_business:b,p_method:method}))}])}/>)}
+  {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
+- <Btn small kind="soft" label="Refresh orders" onPress={()=>void orders.reload()} disabled={busy}/>
+- {orders.e?<ErrBox e={orders.e} retry={orders.reload}/>:orders.l&&!orders.d?<Loading/>:!(orders.d??[]).length?<Text style={s.mut}>No General orders.</Text>:orders.d?.map(o=><MerchantOrder key={o.id} order={o} busy={busy} run={run}/>)}
+- <View style={s.row}>{page>0?<Btn small kind="soft" label="Previous" onPress={()=>setPage(v=>v-1)}/>:null}{orders.d?.length===30?<Btn small kind="soft" label="Next" onPress={()=>setPage(v=>v+1)}/>:null}</View></>:null}</View></>;
+-}
+-function MerchantOrder({order:o,busy,run}:{order:GeneralOrder;busy:boolean;run:(fn:()=>Promise<unknown>)=>Promise<void>}){
+- const s=useS(),t=useTheme(),[reason,setReason]=useState(''),[ref,setRef]=useState('');
+- const action=(a:string,r?:string,f?:string)=>void run(()=>generalOrderAction(o.id,a,r??null,f??null));
+- return <View style={[s.card,{gap:5}]}><Text style={s.rt}>{o.state.replaceAll('_',' ')} · {o.payment_state.replaceAll('_',' ')}</Text><Text style={s.mut}>{o.id}</Text>
+- {o.items.map(i=><Text key={i.sku_id} style={s.sub}>{i.quantity} × {i.title} · {i.sku_name}</Text>)}
+- <Text style={s.rt}>{generalMoney(o.total_minor,o.currency)} · Merchant proceeds {generalMoney(o.merchant_net_minor??0,o.currency)}</Text>
+- <Text style={s.mut}>{o.fulfillment_method.replaceAll('_',' ')} · {Object.values(o.address??{}).filter(v=>typeof v==='string'&&v).join(', ')}</Text>
+- {o.acceptance_deadline?<Text style={s.mut}>Accept by {new Date(o.acceptance_deadline).toLocaleString()}</Text>:null}
+- {o.settle_after?<Text style={s.mut}>Eligible for release {new Date(o.settle_after).toLocaleString()}{o.settled_at?' · Settled':''}</Text>:null}
+- {o.return_reason?<Text style={s.mut}>Return request: {o.return_reason}</Text>:null}<GeneralOrderDetailsPanel order={o} merchant colors={{ink:t.ink,muted:t.mute,accent:t.blue,surface:t.chip,line:t.line}}/>
+- {o.state==='awaiting_acceptance'&&o.payment_state==='paid'?<><Btn label="Accept order" disabled={busy} onPress={()=>action('accept')}/><Field label="Rejection reason" value={reason} onChangeText={setReason}/><Btn kind="danger" label="Reject and refund" disabled={busy||reason.trim().length<3} onPress={()=>action('reject',reason.trim())}/></>:null}
+- {o.state==='accepted'&&o.payment_state==='paid'?<><Field label="Tracking or handoff reference" value={ref} onChangeText={setRef}/><Btn label="Mark dispatched / ready for pickup" disabled={busy||ref.trim().length<2} onPress={()=>action('ship',undefined,ref.trim())}/></>:null}
+- {o.state==='shipped'?<Text style={s.mut}>Waiting for buyer receipt confirmation or Wantiss evidence review.</Text>:null}</View>;
++ <GeneralMerchantOrders/></>:null}</View></>;
+ }
+ export function GeneralProductControls({productId,currency,draftId,editorRevision,onDraftChanged}:{productId:string;currency:string;draftId:string;editorRevision:number;onDraftChanged:()=>Promise<void>}){
+  const s=useS(),[open,setOpen]=useState(false),[discountType,setDiscountType]=useState<'percent'|'fixed'>('percent'),[value,setValue]=useState(''),[end,setEnd]=useState(''),[busy,setBusy]=useState(false),[stockSaving,setStockSaving]=useState(false),[error,setError]=useState('');
+diff --git a/src/screens/businessSpace/GeneralMerchantOrders.tsx b/src/screens/businessSpace/GeneralMerchantOrders.tsx
+new file mode 100644
+index 00000000..079b5828
+--- /dev/null
++++ b/src/screens/businessSpace/GeneralMerchantOrders.tsx
+@@ -0,0 +1,182 @@
++import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
++import {Text, View} from 'react-native';
++import {GeneralOrderDetailsPanel} from '../../components/GeneralOrderDetailsPanel';
++import {generalMoney, generalOrderAction, listGeneralOrders, type GeneralOrder} from '../../lib/generalCommerce';
++import {Btn, Field, Loading, useApp, useS, useTheme} from './BusinessSpaceShared';
++
++type MerchantOrderCommand =
++  | {action: 'accept'}
++  | {action: 'reject'; reason: string}
++  | {action: 'ship'; reference: string};
++
++const pageSize = 30;
++
++async function readOrderPage(businessId: string, page: number) {
++  const rows = await listGeneralOrders(businessId, page * pageSize);
++  if (!Array.isArray(rows) || rows.some(row =>
++    !row?.id || row.business_id !== businessId || !Array.isArray(row.items)
++  ) || new Set(rows.map(row => row.id)).size !== rows.length) {
++    throw new Error('Invalid merchant order page');
++  }
++  return rows;
++}
++
++function isSameOrder(row: GeneralOrder | undefined, order: GeneralOrder): row is GeneralOrder {
++  return !!row && row.id === order.id && row.parent_id === order.parent_id
++    && row.business_id === order.business_id && row.total_minor === order.total_minor
++    && row.currency === order.currency && row.payment_rail === order.payment_rail;
++}
++
++function confirmsAction(row: GeneralOrder, command: MerchantOrderCommand) {
++  if (command.action === 'accept') return row.state === 'accepted' && row.payment_state === 'paid';
++  if (command.action === 'ship') {
++    return row.state === 'shipped' && row.payment_state === 'paid'
++      && row.fulfillment_reference === command.reference;
++  }
++  return row.state === 'rejected' && row.decision_reason === command.reason
++    && (row.payment_state === 'refund_pending' || row.payment_state === 'refunded');
++}
++
++function confirmsReadback(row: GeneralOrder, command: MerchantOrderCommand) {
++  if (confirmsAction(row, command)) return true;
++  if (command.action === 'reject') return false;
++  // A buyer or reviewer can advance the order before the page reloads.
++  if (command.action === 'accept' && row.state === 'shipped') return row.payment_state === 'paid';
++  const advanced = ['delivered', 'return_requested', 'returned'].includes(row.state);
++  return advanced && (command.action === 'accept' || row.fulfillment_reference === command.reference);
++}
++
++export function GeneralMerchantOrders() {
++  const {biz, userId, tick} = useApp();
++  return <MerchantOrderPage key={JSON.stringify([userId, biz.id, biz.role])} businessId={biz.id} tick={tick}/>;
++}
++
++function MerchantOrderPage({businessId, tick}: {businessId: string; tick: number}) {
++  const s = useS();
++  const t = useTheme();
++  const [page, setPage] = useState(0);
++  const [orders, setOrders] = useState<GeneralOrder[] | null>(null);
++  const [loading, setLoading] = useState(true);
++  const [busy, setBusy] = useState(false);
++  const [error, setError] = useState('');
++  const [confirmed, setConfirmed] = useState(false);
++  const request = useRef(0);
++  const writing = useRef(false);
++
++  useLayoutEffect(() => () => { request.current += 1; }, []);
++
++  const refresh = useCallback(async () => {
++    if (writing.current) return;
++    const attempt = ++request.current;
++    setLoading(true);
++    setError('');
++    setConfirmed(false);
++    try {
++      const nextOrders = await readOrderPage(businessId, page);
++      if (attempt === request.current) setOrders(nextOrders);
++    } catch {
++      if (attempt !== request.current) return;
++      setOrders(null);
++      setError('Could not load General orders.');
++    } finally {
++      if (attempt === request.current) setLoading(false);
++    }
++  }, [businessId, page]);
++
++  useEffect(() => {
++    let cancelled = false;
++    void Promise.resolve().then(() => {
++      if (!cancelled) return refresh();
++    });
++    return () => { cancelled = true; };
++  }, [refresh, tick]);
++
++  async function run(order: GeneralOrder, command: MerchantOrderCommand) {
++    if (writing.current || loading || order.business_id !== businessId) return;
++    writing.current = true;
++    const attempt = ++request.current;
++    setBusy(true);
++    setError('');
++    setConfirmed(false);
++    try {
++      const reason = command.action === 'reject' ? command.reason : null;
++      const reference = command.action === 'ship' ? command.reference : null;
++      const receipt = await generalOrderAction(order.id, command.action, reason, reference);
++      if (attempt !== request.current) return;
++      if (!isSameOrder(receipt, order) || !confirmsAction(receipt, command)) {
++        throw new Error('Invalid merchant order receipt');
++      }
++
++      const nextOrders = await readOrderPage(businessId, page);
++      if (attempt !== request.current) return;
++      const saved = nextOrders.find(row => row.id === order.id);
++      if (!isSameOrder(saved, order) || !confirmsReadback(saved, command)) {
++        throw new Error('Order update not visible in this page');
++      }
++      setOrders(nextOrders);
++      setConfirmed(true);
++    } catch {
++      if (attempt !== request.current) return;
++      setOrders(null);
++      setError('Could not confirm the order update. Refresh orders before trying again.');
++    } finally {
++      if (attempt === request.current) {
++        writing.current = false;
++        setBusy(false);
++      }
++    }
++  }
++
++  function changePage(nextPage: number) {
++    setOrders(null);
++    setLoading(true);
++    setPage(nextPage);
++  }
++
++  return <>
++    <Btn small kind="soft" label="Refresh orders" onPress={() => void refresh()} disabled={busy}/>
++    {error ? <Text accessibilityRole="alert" style={{color: t.bad}}>{error}</Text> : null}
++    {confirmed ? <Text accessibilityLiveRegion="polite" style={s.mut}>Order update confirmed.</Text> : null}
++    {loading ? <Loading/> : orders?.length === 0 ? <Text style={s.mut}>No General orders.</Text>
++      : orders?.map(order => <MerchantOrder key={order.id} order={order} busy={busy} run={run}/>)}
++    <View style={s.row}>
++      {page > 0 ? <Btn small kind="soft" label="Previous" disabled={busy || loading} onPress={() => changePage(page - 1)}/> : null}
++      {orders?.length === pageSize ? <Btn small kind="soft" label="Next" disabled={busy || loading} onPress={() => changePage(page + 1)}/> : null}
++    </View>
++  </>;
++}
++
++function MerchantOrder({order, busy, run}: {
++  order: GeneralOrder;
++  busy: boolean;
++  run: (order: GeneralOrder, command: MerchantOrderCommand) => Promise<void>;
++}) {
++  const s = useS();
++  const t = useTheme();
++  const [reason, setReason] = useState('');
++  const [reference, setReference] = useState('');
++
++  return <View style={[s.card, {gap: 5}]}>
++    <Text style={s.rt}>{order.state.replaceAll('_', ' ')} · {order.payment_state.replaceAll('_', ' ')}</Text>
++    <Text style={s.mut}>{order.id}</Text>
++    {order.items.map(item => <Text key={item.sku_id} style={s.sub}>{item.quantity} × {item.title} · {item.sku_name}</Text>)}
++    <Text style={s.rt}>{generalMoney(order.total_minor, order.currency)} · Merchant proceeds {generalMoney(order.merchant_net_minor ?? 0, order.currency)}</Text>
++    <Text style={s.mut}>{order.fulfillment_method.replaceAll('_', ' ')} · {Object.values(order.address ?? {}).filter(value => typeof value === 'string' && value).join(', ')}</Text>
++    {order.acceptance_deadline ? <Text style={s.mut}>Accept by {new Date(order.acceptance_deadline).toLocaleString()}</Text> : null}
++    {order.settle_after ? <Text style={s.mut}>Eligible for release {new Date(order.settle_after).toLocaleString()}{order.settled_at ? ' · Settled' : ''}</Text> : null}
++    {order.return_reason ? <Text style={s.mut}>Return request: {order.return_reason}</Text> : null}
++    <GeneralOrderDetailsPanel order={order} merchant colors={{ink: t.ink, muted: t.mute, accent: t.blue, surface: t.chip, line: t.line}}/>
++    {order.state === 'awaiting_acceptance' && order.payment_state === 'paid' ? <>
++      <Btn label="Accept order" disabled={busy} onPress={() => void run(order, {action: 'accept'})}/>
++      <Field label="Rejection reason" accessibilityLabel="Rejection reason" value={reason} onChangeText={setReason}/>
++      <Btn kind="danger" label="Reject and refund" disabled={busy || reason.trim().length < 3}
++        onPress={() => void run(order, {action: 'reject', reason: reason.trim()})}/>
++    </> : null}
++    {order.state === 'accepted' && order.payment_state === 'paid' ? <>
++      <Field label="Tracking or handoff reference" accessibilityLabel="Tracking or handoff reference" value={reference} onChangeText={setReference}/>
++      <Btn label="Mark dispatched / ready for pickup" disabled={busy || reference.trim().length < 2}
++        onPress={() => void run(order, {action: 'ship', reference: reference.trim()})}/>
++    </> : null}
++    {order.state === 'shipped' ? <Text style={s.mut}>Waiting for buyer receipt confirmation or Wantiss evidence review.</Text> : null}
++  </View>;
++}
