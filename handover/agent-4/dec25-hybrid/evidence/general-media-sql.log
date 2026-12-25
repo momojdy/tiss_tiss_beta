@@ -1,0 +1,11 @@
+✔ real General gallery and photo-label migrations preserve exact media identities in an isolated catalog (1191.444449ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1362.904445
+
+Exit code: 0

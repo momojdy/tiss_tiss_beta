@@ -1,0 +1,14 @@
+PASS revoked manager after draft and listing waits, 24 of 26 tail, duplicate and foreign ID denial, idempotent reorder
+PASS service-only photo reader, market visibility fixture, ready/hash/rights/publication/region bounds and language gates
+PASS isolated rollback reproduced stale gallery write
+✔ restore existing authorities, enforce membership after waits and roll back (1853.436174ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1861.787682
+
+Exit code: 0

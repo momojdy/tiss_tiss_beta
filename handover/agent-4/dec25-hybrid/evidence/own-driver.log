@@ -1,0 +1,6 @@
+PASS: Distinct role accounts sign in through real local Auth and retrieve their own account
+PASS: Fulfillment fixture own-driver/family-dinner reconciles across four roles
+PASS: Fulfillment fixture own-driver/market-order reconciles across four roles
+PASS: Fulfillment fixture own-driver/bread-delivery reconciles across four roles
+
+Exit code: 0

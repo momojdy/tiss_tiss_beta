@@ -1,0 +1,4 @@
+PASS missing publication, cross-scope request and pool, client denial, atomic multi-pool failure and withdrawn publication after wait
+PASS capacity race, duplicate replay, frozen lines, minimum inventory, business and independent isolation, stale event and revoked retry
+
+Exit code: 0

@@ -1,0 +1,108 @@
+{
+  "scope": "Three canonical Goodies pickup orders with mounted merchant cancellation and exact Wallet refund.",
+  "classification": "PASS",
+  "transport": "Pinned stand-alone GoTrue and PostgREST through a loopback-only proxy.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Distinct role accounts sign in through real local Auth and retrieve their own account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/bakery-counter reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/produce-stall reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/coffee-roaster reconciles across four roles",
+      "classification": "PASS"
+    }
+  ],
+  "canonicalMerchant": [
+    {
+      "role": "merchant-cancel",
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "orderId": "212d78e1-6bf6-4491-9ba4-ca7eb429c66f",
+      "result": "cancelled",
+      "refunded": 3,
+      "ledger": [
+        {
+          "amount": 3,
+          "direction": "credit"
+        },
+        {
+          "amount": 3,
+          "direction": "debit"
+        }
+      ]
+    },
+    {
+      "role": "merchant-cancel",
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "orderId": "3de4dfc7-3ad0-4770-beb4-5d7cd7375c43",
+      "result": "cancelled",
+      "refunded": 3,
+      "ledger": [
+        {
+          "amount": 3,
+          "direction": "credit"
+        },
+        {
+          "amount": 3,
+          "direction": "debit"
+        }
+      ]
+    },
+    {
+      "role": "merchant-cancel",
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "orderId": "2fcbf62f-e49d-49c8-bfb7-64c7cf61475a",
+      "result": "cancelled",
+      "refunded": 3,
+      "ledger": [
+        {
+          "amount": 3,
+          "direction": "credit"
+        },
+        {
+          "amount": 3,
+          "direction": "debit"
+        }
+      ]
+    }
+  ],
+  "fulfillmentFixtures": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "variant": "pickup",
+      "productId": "8678e567-59f9-439d-b778-edbf403f25a0",
+      "orderId": "212d78e1-6bf6-4491-9ba4-ca7eb429c66f",
+      "status": "cancelled",
+      "total": 3
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "variant": "pickup",
+      "productId": "5ee60b75-9a0e-461b-bb69-5d3763889805",
+      "orderId": "3de4dfc7-3ad0-4770-beb4-5d7cd7375c43",
+      "status": "cancelled",
+      "total": 3
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "variant": "pickup",
+      "productId": "8c1dfbb9-9322-4bfd-a139-dbff5fb8b25c",
+      "orderId": "2fcbf62f-e49d-49c8-bfb7-64c7cf61475a",
+      "status": "cancelled",
+      "total": 3
+    }
+  ],
+  "fulfillmentCleanup": "Disposable database removed and local Auth and PostgREST exited.",
+  "localRecovery": {
+    "classification": "SKIPPED",
+    "scope": "Scoped run with stand-alone local services."
+  }
+}

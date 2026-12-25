@@ -48,7 +48,7 @@ if (native) {
 // This hook receives only the current disposable fixture and runs before teardown.
 const marker = native ? '    report.localRecovery = {classification:' : " await require('./goodies-local-recovery.cjs')(";
 replace(marker, `
- if (process.env.WANTISS_EVENING_ORDER_HOOK) {
+ if (process.env.WANTISS_EVENING_ORDER_HOOK && process.env.WANTISS_MOUNTED_OWN_DRIVER !== '1' && process.env.WANTISS_MOUNTED_MERCHANT_CANCEL !== '1') {
   await require(process.env.WANTISS_EVENING_ORDER_HOOK)({actors, base, anonKey, pg, scenario, report});
  }
 ` + marker);
@@ -67,7 +67,19 @@ const loadRunnerModule = file => {
   const fixture = { exports: {} };
   const groupCheckout = process.env.WANTISS_MOUNTED_GROUP_CHECKOUT === '1';
   const guestCheckout = process.env.WANTISS_MOUNTED_GROUP_GUEST === '1';
-  const scope = guestCheckout
+  const helpPayMode = process.env.WANTISS_MOUNTED_HELP_PAY;
+  const useCardRecovery = process.env.WANTISS_MOUNTED_CARD_RECOVERY === '1';
+  const useOwnDriver = process.env.WANTISS_MOUNTED_OWN_DRIVER === '1';
+  const useCancel = process.env.WANTISS_MOUNTED_MERCHANT_CANCEL === '1';
+  const scope = useCancel
+    ? 'Three canonical Goodies pickup orders with mounted merchant cancellation and exact Wallet refund.'
+    : useOwnDriver
+    ? 'Three canonical Goodies own-driver orders with mounted merchant assignment and API role readback.'
+    : helpPayMode
+    ? `Three canonical Goodies pickup orders with mounted ${helpPayMode} requests and isolated contributor RPCs.`
+    : useCardRecovery
+    ? 'Three mounted Goodies pickups reprised an isolated card error before completing through Wallet.'
+    : guestCheckout
     ? 'Three canonical Goodies SKUs contributed by separate mounted guest sessions and paid by the host.'
     : groupCheckout
     ? 'Three canonical Goodies SKUs in mounted group carts with isolated API role readback.'
@@ -87,8 +99,10 @@ const loadRunnerModule = file => {
   function loadScenario(file) {
     const useCourier = process.env.WANTISS_EVENING_COURIER === '1';
     const useMerchant = process.env.WANTISS_EVENING_MERCHANT === '1';
-    if ((!useCourier && !useMerchant && !buyerCheckout) || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
+    if ((!useCourier && !useMerchant && !buyerCheckout && !useOwnDriver && !useCancel) || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
     assert.ok(!buyerCheckout || (!useCourier && !useMerchant), 'Buyer checkout verifies only the three canonical pickup cases.');
+    assert.ok(!useOwnDriver || (!buyerCheckout && !useCourier && !useMerchant));
+    assert.ok(!useCancel || (!useOwnDriver && !buyerCheckout && !useCourier && !useMerchant));
     const fulfillment = requireScenario.resolve(file);
     let patched = fs.readFileSync(fulfillment, 'utf8');
     if (useCourier) {
@@ -117,6 +131,30 @@ const loadRunnerModule = file => {
       if (fixture.variant === 'pickup') {
         // The mounted merchant already completed this exact pickup.
       ` + patched.slice(last);
+    }
+    if (useOwnDriver) {
+      const first = patched.indexOf("        await call(vendor, 'goodies_assign_own_driver'");
+      const last = patched.indexOf("        status = 'picked_up';", first);
+      assert.ok(first >= 0 && last > first);
+      patched = patched.slice(0, first) + `
+        await mountOwnDriver({ vendor, courier, orderId, fixtureId: fixture.id, pg, report });
+      ` + patched.slice(last);
+      assert.equal(patched.split('catalogue.cases').length, 3);
+      patched = patched.replaceAll('catalogue.cases', "catalogue.cases.filter(fixture => fixture.variant === 'own-driver')");
+    }
+    if (useCancel) {
+      const first = patched.indexOf("      await call(vendor, 'accept_goodies_order'");
+      const last = patched.indexOf("      const fields = ", first);
+      const paid = "const expected = { id: orderId, status, total, payment_status: 'paid' };";
+      assert.ok(first >= 0 && last > first);
+      assert.equal(patched.split(paid).length, 2);
+      patched = patched.slice(0, first) + `
+      await mountMerchantCancel({ vendor, orderId, fixtureId: fixture.id, pg, report });
+      const status = 'cancelled';
+      ` + patched.slice(last);
+      patched = patched.replace(paid, paid.replace("'paid'", "'refunded'"));
+      assert.equal(patched.split('catalogue.cases').length, 3);
+      patched = patched.replaceAll('catalogue.cases', "catalogue.cases.filter(fixture => fixture.variant === 'pickup')");
     }
     if (buyerCheckout) {
       const selected = "catalogue.cases.filter(fixture => fixture.variant === 'pickup')";
@@ -149,8 +187,8 @@ const loadRunnerModule = file => {
     const delivery = { exports: {} };
     const hook = process.env.WANTISS_EVENING_ORDER_HOOK ? require(process.env.WANTISS_EVENING_ORDER_HOOK) : {};
     const checkout = buyerCheckout && require(buyerCheckout);
-    new Function('require', 'module', 'mountCourier', 'mountMerchant', 'mountCheckout', patched)(
-      createRequire(fulfillment), delivery, hook.courier, hook.merchant, checkout,
+    new Function('require', 'module', 'mountCourier', 'mountMerchant', 'mountCheckout', 'mountOwnDriver', 'mountMerchantCancel', patched)(
+      createRequire(fulfillment), delivery, hook.courier, hook.merchant, checkout, hook.ownDriver, hook.merchantCancel,
     );
     return delivery.exports;
   }

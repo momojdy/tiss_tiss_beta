@@ -1,0 +1,13 @@
+{
+  "review": "88bfd178-3823-4bd5-9123-eb78c44373b0",
+  "draft": "4f6c9fd5-0f06-4023-afbc-e3e8a7357801",
+  "media": "00000000-0000-4000-8000-000000001730",
+  "wrongStatusDenied": true,
+  "queueReadbackRequired": true,
+  "approvalConfirmed": true,
+  "revokedFormDenied": true,
+  "lateReceiptIgnored": true,
+  "malformedQueueDenied": true,
+  "duplicateMediaDenied": true,
+  "receivedPhotos": 4
+}

@@ -63,10 +63,21 @@
       "screenIds": ["WTX-GOODIES-C-0595af3cd00c", "WTX-GOODIES-C-0ca2b46febeb", "WTX-GOODIES-C-01a7391a9020"],
       "environment": "Disposable PostgreSQL, real local GoTrue and PostgREST, deny-by-default Chromium transport",
       "recordCatalogue": "tests/qa/fixtures/goodies-fulfillment.json",
-      "readback": "Reuse the three pickup catalogue IDs for independent and single-host group checkout. Verify the exact isolated SKU and order UUIDs in Buyer, Business Space, Admin RPC and PostgreSQL.",
-      "evidence": ["dec25/evidence/checkout/paired-readback.json", "dec25/evidence/group-checkout/paired-readback.json"],
+      "readback": "Reuse the canonical pickup and own-driver IDs for checkout, group contribution, Shared Bill, full Help Pay, card failure, merchant cancellation and own-driver handoff. Verify the exact order, SKU and Wallet ledger readback where applicable.",
+      "evidence": ["dec25/evidence/checkout/paired-readback.json", "dec25/evidence/group-checkout/paired-readback.json", "dec25-hybrid/acceptance.json"],
       "cleanup": "The runner removes its database and local services. Discard the fixture export and browser context after the run.",
       "releaseExclusion": "The fixture entry is copied only into a new disposable Expo checkout. It is outside the normal app entry and uses synthetic credentials and loopback services."
+    },
+    {
+      "fixture": "Glowz and Gatherz hybrid operator catalogues",
+      "class": "isolated actors, operator contexts, draft records and authority test data",
+      "source": "dec25-hybrid/hybrid-catalogue.cjs",
+      "owner": "Agent 4",
+      "workPackages": ["WP-07", "WP-21", "WP-22"],
+      "readback": "Stable distinct actor, workspace, operator, draft and resource IDs. Candidate staff readbacks use a synthetic projection pending approved authoritative grants.",
+      "evidence": "dec25-hybrid/acceptance.json",
+      "cleanup": "Dispose the socket-only databases and browser contexts. Keep the catalogue in non-shipping QA tooling.",
+      "releaseExclusion": "Candidate SQL runs in a disposable cluster. Synthetic approvals are absent from tracked migrations and application builds."
     }
   ]
 }

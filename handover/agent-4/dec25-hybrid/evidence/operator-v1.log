@@ -1,0 +1,5 @@
+PASS glowz three Agent 4 examples, versioned projections, dual role, session switch, separate view/edit, stale denial
+PASS gatherz three Agent 4 examples, versioned projections, dual role, session switch, separate view/edit, stale denial
+PASS combined operators, Glowz and Gatherz installation, no legacy projection or anonymous/service client access
+
+Exit code: 0

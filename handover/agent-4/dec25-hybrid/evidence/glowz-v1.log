@@ -1,0 +1,4 @@
+PASS business resource intersection, foreign scope and client denial, changed assignment and professional revocation after observed waits
+PASS stale and overlapping requests, one race winner, idempotent replay, independent calendar isolation
+
+Exit code: 0

@@ -1,0 +1,108 @@
+{
+  "scope": "Three canonical Goodies pickup orders with mounted share requests and isolated contributor RPCs.",
+  "classification": "PASS",
+  "transport": "Pinned stand-alone GoTrue and PostgREST through a loopback-only proxy.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Distinct role accounts sign in through real local Auth and retrieve their own account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/bakery-counter reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/produce-stall reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/coffee-roaster reconciles across four roles",
+      "classification": "PASS"
+    }
+  ],
+  "mountedBuyerCheckout": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "productId": "9ae9d12d-c756-4035-baeb-4a53b9e13eef",
+      "orderId": "80eec140-e023-4560-aa9f-358a425ecdf4",
+      "orderCode": "GD119421",
+      "status": "placed",
+      "scheduledFor": null,
+      "persisted": 1,
+      "walletDebit": 1.8,
+      "requestId": "8a3883f8-713c-495c-a815-00d170adbc4c",
+      "helpMode": "share",
+      "guestWalletDebit": 1.2,
+      "ledgerRows": 2,
+      "contributorRetryMatchedOrder": true,
+      "attempts": 1,
+      "receiptRetryUsesSameOperation": false
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "productId": "d0adf504-aa1c-43d6-9e01-efd55d95a5ca",
+      "orderId": "9742f9f1-4397-46a1-a2bc-94c8df736a22",
+      "orderCode": "GD619853",
+      "status": "placed",
+      "scheduledFor": null,
+      "persisted": 1,
+      "walletDebit": 1.8,
+      "requestId": "2974accf-5600-46ab-b1f3-b903851991d8",
+      "helpMode": "share",
+      "guestWalletDebit": 1.2,
+      "ledgerRows": 2,
+      "contributorRetryMatchedOrder": true,
+      "attempts": 1,
+      "receiptRetryUsesSameOperation": false
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "productId": "8b16ad87-d97e-4cac-b7fd-6e4dda6f010a",
+      "orderId": "f1da68f3-8183-4fab-bb51-f314209489fc",
+      "orderCode": "GD022901",
+      "status": "placed",
+      "scheduledFor": null,
+      "persisted": 1,
+      "walletDebit": 1.8,
+      "requestId": "23126245-b855-471f-b2cf-6fc883b1709b",
+      "helpMode": "share",
+      "guestWalletDebit": 1.2,
+      "ledgerRows": 2,
+      "contributorRetryMatchedOrder": true,
+      "attempts": 1,
+      "receiptRetryUsesSameOperation": false
+    }
+  ],
+  "fulfillmentFixtures": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "variant": "pickup",
+      "productId": "9ae9d12d-c756-4035-baeb-4a53b9e13eef",
+      "orderId": "80eec140-e023-4560-aa9f-358a425ecdf4",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "variant": "pickup",
+      "productId": "d0adf504-aa1c-43d6-9e01-efd55d95a5ca",
+      "orderId": "9742f9f1-4397-46a1-a2bc-94c8df736a22",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "variant": "pickup",
+      "productId": "8b16ad87-d97e-4cac-b7fd-6e4dda6f010a",
+      "orderId": "f1da68f3-8183-4fab-bb51-f314209489fc",
+      "status": "completed",
+      "total": 3
+    }
+  ],
+  "fulfillmentCleanup": "Disposable database removed and local Auth and PostgREST exited.",
+  "localRecovery": {
+    "classification": "SKIPPED",
+    "scope": "Scoped run with stand-alone local services."
+  }
+}

@@ -1,26 +1,28 @@
 {
   "targets": {
-    "consumer": "460ee182cb3526b91952acc94024a4d3247c343e",
-    "admin": "567bc9d1ed6cb4b4eee171a445134afe874cf696"
+    "consumer": "ca7704d62332dd5d5f09bef895937aace6181af7",
+    "admin": "b4ee0de3043e7792a028d555a5224da727d1ffd3"
   },
   "selectedId": null,
   "layers": [
     {
       "layer": "browser",
       "outcomes": {
-        "passed": 1,
+        "passed": 11,
         "failed": 0,
         "blocked": 2,
         "skipped": 0
       },
       "evidence": {
-        "currentVerifiedPasses": 0,
-        "differentRevisionPasses": 1,
+        "currentVerifiedPasses": 4,
+        "differentRevisionPasses": 7,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
-        "candidateVerifiedPasses": 0
+        "candidateVerifiedPasses": 1
       },
-      "screensWithCurrentEvidence": [],
+      "screensWithCurrentEvidence": [
+        "WTX-ADMIN-HOST-A-5bdefa9676e0"
+      ],
       "statesWithCurrentEvidence": [],
       "interactionTemplatesWithCurrentEvidence": [],
       "controlTemplatesWithCurrentEvidence": [],
@@ -28,7 +30,7 @@
       "testedPillars": {
         "buyer": 0,
         "business-space": 0,
-        "admin": 0,
+        "admin": 4,
         "supabase": 0,
         "courier": 0,
         "cms": 0
@@ -53,6 +55,46 @@
         {
           "fixtureId": "goodies-group-guest",
           "variant": "Group cart with a separate contributing guest",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "variant": "Shared Bill creator and authorized contributor",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "variant": "Full Help Pay creator and contributor retry",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "variant": "Retry card provider failure and complete through Wallet",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "variant": "Own-driver assignment and disabled proof path",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "variant": "Merchant cancellation with one exact Wallet refund",
           "catalogued": 3,
           "readBack": 0,
           "recordIds": [],
@@ -63,17 +105,17 @@
     {
       "layer": "database",
       "outcomes": {
-        "passed": 3,
+        "passed": 5,
         "failed": 0,
         "blocked": 0,
         "skipped": 0
       },
       "evidence": {
         "currentVerifiedPasses": 0,
-        "differentRevisionPasses": 2,
+        "differentRevisionPasses": 5,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
-        "candidateVerifiedPasses": 3
+        "candidateVerifiedPasses": 4
       },
       "screensWithCurrentEvidence": [],
       "statesWithCurrentEvidence": [],
@@ -108,6 +150,46 @@
         {
           "fixtureId": "goodies-group-guest",
           "variant": "Group cart with a separate contributing guest",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "variant": "Shared Bill creator and authorized contributor",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "variant": "Full Help Pay creator and contributor retry",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "variant": "Retry card provider failure and complete through Wallet",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "variant": "Own-driver assignment and disabled proof path",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "variant": "Merchant cancellation with one exact Wallet refund",
           "catalogued": 3,
           "readBack": 0,
           "recordIds": [],
@@ -167,6 +249,46 @@
           "readBack": 0,
           "recordIds": [],
           "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "variant": "Shared Bill creator and authorized contributor",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "variant": "Full Help Pay creator and contributor retry",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "variant": "Retry card provider failure and complete through Wallet",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "variant": "Own-driver assignment and disabled proof path",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "variant": "Merchant cancellation with one exact Wallet refund",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
         }
       ]
     },
@@ -222,20 +344,60 @@
           "readBack": 0,
           "recordIds": [],
           "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "variant": "Shared Bill creator and authorized contributor",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "variant": "Full Help Pay creator and contributor retry",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "variant": "Retry card provider failure and complete through Wallet",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "variant": "Own-driver assignment and disabled proof path",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "variant": "Merchant cancellation with one exact Wallet refund",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
         }
       ]
     },
     {
       "layer": "transport",
       "outcomes": {
-        "passed": 1,
+        "passed": 6,
         "failed": 0,
         "blocked": 0,
         "skipped": 0
       },
       "evidence": {
         "currentVerifiedPasses": 0,
-        "differentRevisionPasses": 1,
+        "differentRevisionPasses": 6,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
         "candidateVerifiedPasses": 0
@@ -277,6 +439,46 @@
           "readBack": 0,
           "recordIds": [],
           "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "variant": "Shared Bill creator and authorized contributor",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "variant": "Full Help Pay creator and contributor retry",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "variant": "Retry card provider failure and complete through Wallet",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "variant": "Own-driver assignment and disabled proof path",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "variant": "Merchant cancellation with one exact Wallet refund",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
         }
       ]
     }
@@ -290,14 +492,18 @@
         "WTX-GLOWZ-C-c3caefc547d3"
       ],
       "revisions": {
-        "consumer": "c92a20b88a8e398a5c1031740c922c86bc68cea6"
+        "consumer": "b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7"
       },
-      "evidence": "evidence/operator-candidate.log",
-      "evidenceSha256": "c950c8ac407cd9b0418bda2b79d53f1775191adcd810137f6b00ba7f43441aeb",
+      "evidence": "evidence/operator-v1.log",
+      "evidenceSha256": "ed694498d8cec6227dc15c116de666712eb9ac7190b9cab4e0ad917f3e068f6c",
       "candidateInputs": [
         {
           "evidence": "../../agent-1/dec25/evening/operators.unversioned.sql",
-          "evidenceSha256": "40d386f3dbd2fd778c439a504e53e2b72cce8843e6dfc1f7d2eb3f1a6f63df9c"
+          "evidenceSha256": "71581031b022164fcc87dc21dcec6bcec8b28159c8618f8d869cf41b7525b830"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/api.unversioned.sql",
+          "evidenceSha256": "846cb91ca815c13549ecb35508dc0e26ad49ca54a3c84a44f44b10fc22288e02"
         },
         {
           "evidence": "../../agent-1/dec25/evening/decisions.fixture.sql",
@@ -357,14 +563,18 @@
         "WTX-GATHERZ-C-7d133be21bb2"
       ],
       "revisions": {
-        "consumer": "c92a20b88a8e398a5c1031740c922c86bc68cea6"
+        "consumer": "b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7"
       },
-      "evidence": "evidence/operator-candidate.log",
-      "evidenceSha256": "c950c8ac407cd9b0418bda2b79d53f1775191adcd810137f6b00ba7f43441aeb",
+      "evidence": "evidence/operator-v1.log",
+      "evidenceSha256": "ed694498d8cec6227dc15c116de666712eb9ac7190b9cab4e0ad917f3e068f6c",
       "candidateInputs": [
         {
           "evidence": "../../agent-1/dec25/evening/operators.unversioned.sql",
-          "evidenceSha256": "40d386f3dbd2fd778c439a504e53e2b72cce8843e6dfc1f7d2eb3f1a6f63df9c"
+          "evidenceSha256": "71581031b022164fcc87dc21dcec6bcec8b28159c8618f8d869cf41b7525b830"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/api.unversioned.sql",
+          "evidenceSha256": "846cb91ca815c13549ecb35508dc0e26ad49ca54a3c84a44f44b10fc22288e02"
         },
         {
           "evidence": "../../agent-1/dec25/evening/decisions.fixture.sql",
@@ -424,14 +634,14 @@
         "WTX-GLOWZ-C-c3caefc547d3"
       ],
       "revisions": {
-        "consumer": "460ee182cb3526b91952acc94024a4d3247c343e"
+        "consumer": "b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7"
       },
-      "evidence": "evidence/glowz-candidate.log",
+      "evidence": "evidence/glowz-v1.log",
       "evidenceSha256": "003d7ab504be98d61e0ff10280e616d692326e2e88f557bf6686bcac7ee4e369",
       "candidateInputs": [
         {
           "evidence": "../../agent-1/dec25/evening/operators.unversioned.sql",
-          "evidenceSha256": "40d386f3dbd2fd778c439a504e53e2b72cce8843e6dfc1f7d2eb3f1a6f63df9c"
+          "evidenceSha256": "71581031b022164fcc87dc21dcec6bcec8b28159c8618f8d869cf41b7525b830"
         },
         {
           "evidence": "../../agent-1/dec25/evening/glowz.unversioned.sql",
@@ -445,7 +655,7 @@
       "testedPillars": [
         "supabase"
       ],
-      "comparison": "current",
+      "comparison": "different-revision",
       "integrity": "verified",
       "candidateVerified": true,
       "interactionIds": [],
@@ -612,7 +822,7 @@
         "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
       },
       "evidence": "README.md",
-      "evidenceSha256": "8be4bd1fa1ffc236610086dba48271f6fafb32178ea9a1c170b143427c05351f",
+      "evidenceSha256": "f4ee10789dc32d1d3c51afc74295a93f3e80bcf1fdc90b9114c169e345a95815",
       "comparison": "different-revision",
       "integrity": "verified",
       "candidateVerified": false,
@@ -621,6 +831,730 @@
       "instances": [],
       "records": [],
       "testedPillars": []
+    },
+    {
+      "scenario": "Gatherz event revision, last capacity, duplicate requests and multi-pool rollback",
+      "layer": "database",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GATHERZ-C-7d133be21bb2"
+      ],
+      "revisions": {
+        "consumer": "b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7"
+      },
+      "evidence": "evidence/gatherz-v1.log",
+      "evidenceSha256": "c57acbcca415903490970afa721a5644590a2c516a86f177613eff93f49db7fe",
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec25/evening/operators.unversioned.sql",
+          "evidenceSha256": "71581031b022164fcc87dc21dcec6bcec8b28159c8618f8d869cf41b7525b830"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/gatherz.unversioned.sql",
+          "evidenceSha256": "4273fc88d9bfe192a836597236773b265ee9a310f5ca7184bb3fe43a707b9732"
+        },
+        {
+          "evidence": "../../agent-1/dec25/evening/decisions.fixture.sql",
+          "evidenceSha256": "5902f47951ff205a3f56adfd439d52867e47fba5bc70cc5adbf19e1349271d9c"
+        }
+      ],
+      "testedPillars": [
+        "supabase"
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": true,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
+    },
+    {
+      "scenario": "Mounted operator and staff candidate record reconciliation",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GLOWZ-C-c3caefc547d3",
+        "WTX-GATHERZ-C-7d133be21bb2"
+      ],
+      "revisions": {
+        "consumer": "f8ecab81c90d035ed847e337e5c60fc2c8b6a81d",
+        "admin": "b4ee0de3043e7792a028d555a5224da727d1ffd3"
+      },
+      "evidence": "evidence/hybrid-mounted-identities.log",
+      "evidenceSha256": "52345f9b74c804f38259c111d5019f02f27344c1b148db210854451293343cc3",
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-5/patches/0086-consumer-hybrid-operator-drafts.patch",
+          "evidenceSha256": "7a556d6acf07d0842618deaf282f2d56cd0b86ee51eeb0cf86878a367bd780f8"
+        },
+        {
+          "evidence": "../../agent-5/patches/0087-admin-hybrid-operator-review.patch",
+          "evidenceSha256": "6226726fb6f7632e722c557c5dffd4326e99fce506a172646c05c691dce4dbc4"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": true,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Shared Bill creator and authorized contributor",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-a5ce6c900f31"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/help-share/paired-readback.json",
+      "evidenceSha256": "885d2a70e6d0a5ae027d5f9f8c7d5b3549e78a63147e52a2c549ec192a07694d",
+      "stateIds": [
+        "goodies-help-share-observed"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-ce373d66f93a",
+        "WTX-GOODIES-C-95cf013e8614"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-ce373d66f93a",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-help-share-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-95cf013e8614",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-help-share-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ce373d66f93a",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-help-share-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-95cf013e8614",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-help-share-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ce373d66f93a",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-help-share-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-95cf013e8614",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-help-share-observed"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-help-share",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false
+    },
+    {
+      "scenario": "Shared Bill creator and authorized contributor reconciles by order ID",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-a5ce6c900f31"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/help-share/paired-readback.json",
+      "evidenceSha256": "885d2a70e6d0a5ae027d5f9f8c7d5b3549e78a63147e52a2c549ec192a07694d",
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-help-share",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-help-share",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "Full Help Pay creator and contributor retry",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-a5ce6c900f31"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/help-full/paired-readback.json",
+      "evidenceSha256": "d81d300712653bd4b7df6c033b15f91f5a49912ab24cd42bbc95bdd6931037d8",
+      "stateIds": [
+        "goodies-help-full-observed"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-ce373d66f93a",
+        "WTX-GOODIES-C-95cf013e8614"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-ce373d66f93a",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-help-full-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-95cf013e8614",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-help-full-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ce373d66f93a",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-help-full-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-95cf013e8614",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-help-full-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-ce373d66f93a",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-help-full-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-95cf013e8614",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-help-full-observed"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-help-full",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false
+    },
+    {
+      "scenario": "Full Help Pay creator and contributor retry reconciles by order ID",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-a5ce6c900f31"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/help-full/paired-readback.json",
+      "evidenceSha256": "d81d300712653bd4b7df6c033b15f91f5a49912ab24cd42bbc95bdd6931037d8",
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-help-full",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-help-full",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "Retry card provider failure and complete through Wallet",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-01a7391a9020"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/card-recovery/paired-readback.json",
+      "evidenceSha256": "0a650d1875811f0a07c2ce2c60c66564460091acbe04f2a8e62464ad15e4e0c3",
+      "stateIds": [
+        "goodies-card-recovery-observed"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-5a39c7079676-2"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-5a39c7079676-2",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-card-recovery-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5a39c7079676-2",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-card-recovery-observed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5a39c7079676-2",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-card-recovery-observed"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-card-recovery",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false
+    },
+    {
+      "scenario": "Retry card provider failure and complete through Wallet reconciles by order ID",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-01a7391a9020"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/card-recovery/paired-readback.json",
+      "evidenceSha256": "0a650d1875811f0a07c2ce2c60c66564460091acbe04f2a8e62464ad15e4e0c3",
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-card-recovery",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-card-recovery",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "Own-driver assignment and disabled proof path",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/own-driver/paired-readback.json",
+      "evidenceSha256": "8eb9f34f16fb248e4b0f5a40ba4068efd988aec9179e00fb10fa4b2fad858866",
+      "stateIds": [
+        "goodies-own-driver-observed"
+      ],
+      "interactionIds": [
+        "WTX-BUSINESS-SPACE-V-4445e1871d9e",
+        "WTX-BUSINESS-SPACE-V-69760acf8edc"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-4445e1871d9e",
+          "instanceId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+          "stateId": "goodies-own-driver-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-69760acf8edc",
+          "instanceId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+          "stateId": "goodies-own-driver-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-4445e1871d9e",
+          "instanceId": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+          "stateId": "goodies-own-driver-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-69760acf8edc",
+          "instanceId": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+          "stateId": "goodies-own-driver-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-4445e1871d9e",
+          "instanceId": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+          "stateId": "goodies-own-driver-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-69760acf8edc",
+          "instanceId": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+          "stateId": "goodies-own-driver-observed"
+        }
+      ],
+      "testedPillars": [
+        "business-space"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "484f56e0-4106-5d54-bcde-b1cc0f07f838"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "7258b49f-071f-5ee3-a482-7fd33b1e6846"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false
+    },
+    {
+      "scenario": "Own-driver assignment and disabled proof path reconciles by order ID",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/own-driver/paired-readback.json",
+      "evidenceSha256": "8eb9f34f16fb248e4b0f5a40ba4068efd988aec9179e00fb10fa4b2fad858866",
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "484f56e0-4106-5d54-bcde-b1cc0f07f838"
+        },
+        {
+          "fixtureId": "goodies-own-driver",
+          "recordId": "7258b49f-071f-5ee3-a482-7fd33b1e6846"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "Merchant cancellation with one exact Wallet refund",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/merchant-cancel/paired-readback.json",
+      "evidenceSha256": "e622e01f32d50a7aaf7137a628ac48b018eb5743f35e9741f32986c40f46ff6a",
+      "stateIds": [
+        "goodies-merchant-cancel-observed"
+      ],
+      "interactionIds": [
+        "WTX-BUSINESS-SPACE-V-40fad36d640b",
+        "WTX-BUSINESS-SPACE-V-185fd5ca59b8"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-40fad36d640b",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-merchant-cancel-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-185fd5ca59b8",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-merchant-cancel-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-40fad36d640b",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-merchant-cancel-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-185fd5ca59b8",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-merchant-cancel-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-40fad36d640b",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-merchant-cancel-observed"
+        },
+        {
+          "interactionId": "WTX-BUSINESS-SPACE-V-185fd5ca59b8",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-merchant-cancel-observed"
+        }
+      ],
+      "testedPillars": [
+        "business-space"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false
+    },
+    {
+      "scenario": "Merchant cancellation with one exact Wallet refund reconciles by order ID",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/merchant-cancel/paired-readback.json",
+      "evidenceSha256": "e622e01f32d50a7aaf7137a628ac48b018eb5743f35e9741f32986c40f46ff6a",
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-merchant-cancel",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "General order decisions",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-ADMIN-HOST-A-5bdefa9676e0"
+      ],
+      "revisions": {
+        "admin": "b4ee0de3043e7792a028d555a5224da727d1ffd3"
+      },
+      "evidence": "evidence/admin-orders-mounted.log",
+      "evidenceSha256": "6d635199e7654616df3f04fcafe6b5d95c651411ffb00157c4e4c02e3ffcd91c",
+      "testedPillars": [
+        "admin"
+      ],
+      "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
+    },
+    {
+      "scenario": "Stayz booking identity and cursor",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-ADMIN-HOST-A-5bdefa9676e0"
+      ],
+      "revisions": {
+        "admin": "b4ee0de3043e7792a028d555a5224da727d1ffd3"
+      },
+      "evidence": "evidence/stayz-admin-mounted.log",
+      "evidenceSha256": "fabf1f6fee274926063101b46a61aca70f882053bc4bf07423e2de144c9deb37",
+      "testedPillars": [
+        "admin"
+      ],
+      "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
+    },
+    {
+      "scenario": "General product decision and staff switch",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-ADMIN-HOST-A-5bdefa9676e0"
+      ],
+      "revisions": {
+        "admin": "b4ee0de3043e7792a028d555a5224da727d1ffd3"
+      },
+      "evidence": "evidence/admin-review-mounted.log",
+      "evidenceSha256": "505851c4c5088c0fe1e52a722bd71f3d9a545088f1dfa0d2856ebc59c91bea7c",
+      "testedPillars": [
+        "admin"
+      ],
+      "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
+    },
+    {
+      "scenario": "General translation version and grant",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-ADMIN-HOST-A-5bdefa9676e0"
+      ],
+      "revisions": {
+        "admin": "b4ee0de3043e7792a028d555a5224da727d1ffd3"
+      },
+      "evidence": "evidence/admin-translation-mounted.log",
+      "evidenceSha256": "f38882116adc181ef1f5e82ee85e960a57c77e9d7789372bd5ff52e33ae19b93",
+      "testedPillars": [
+        "admin"
+      ],
+      "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
+    },
+    {
+      "scenario": "Tracked General gallery prefix and approved region readback",
+      "layer": "database",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
+      },
+      "evidence": "evidence/general-media-sql.log",
+      "evidenceSha256": "a9a1a5a7a24b666ad47e89c7aff9766fc00ab10fabf02351239ca7527d67e4de",
+      "testedPillars": [
+        "supabase"
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
     }
   ]
 }

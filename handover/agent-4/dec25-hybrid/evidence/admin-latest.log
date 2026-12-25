@@ -1,0 +1,18 @@
+(node:7758) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<isolated>/src/features/admin/screens/general/generalSizeGuide.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <isolated>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ new moderation and rollout sections are permission-scoped and no automatic activation (8.74651ms)
+✔ plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate (2.362269ms)
+✔ Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs (0.966782ms)
+✔ translation review previews canonical size data without writing prices, stock or supplier facts (287.58536ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.75083
+
+Exit code: 0

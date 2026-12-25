@@ -1,0 +1,81 @@
+{
+  "scope": "Three canonical Goodies own-driver orders with mounted merchant assignment and API role readback.",
+  "classification": "PASS",
+  "transport": "Pinned stand-alone GoTrue and PostgREST through a loopback-only proxy.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Distinct role accounts sign in through real local Auth and retrieve their own account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture own-driver/family-dinner reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture own-driver/market-order reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture own-driver/bread-delivery reconciles across four roles",
+      "classification": "PASS"
+    }
+  ],
+  "canonicalMerchant": [
+    {
+      "role": "merchant-own-driver",
+      "fixtureId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+      "orderId": "7c98af12-c4a3-4159-a8c9-2364055ea1a8",
+      "result": "picked_up",
+      "ownDriver": true,
+      "disabledProofMadeNoStorageRequest": true
+    },
+    {
+      "role": "merchant-own-driver",
+      "fixtureId": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+      "orderId": "ac785010-3011-473c-98ee-c38aa83d27ae",
+      "result": "picked_up",
+      "ownDriver": true,
+      "disabledProofMadeNoStorageRequest": true
+    },
+    {
+      "role": "merchant-own-driver",
+      "fixtureId": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+      "orderId": "b87ea65c-b6d4-47ec-a202-a6262582947b",
+      "result": "picked_up",
+      "ownDriver": true,
+      "disabledProofMadeNoStorageRequest": true
+    }
+  ],
+  "fulfillmentFixtures": [
+    {
+      "fixtureId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+      "variant": "own-driver",
+      "productId": "16b0a1f0-ef92-4d07-bdcf-481a70c464c4",
+      "orderId": "7c98af12-c4a3-4159-a8c9-2364055ea1a8",
+      "status": "picked_up",
+      "total": 5
+    },
+    {
+      "fixtureId": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+      "variant": "own-driver",
+      "productId": "75fae40a-26b8-4694-93c6-a0e137e73fa5",
+      "orderId": "ac785010-3011-473c-98ee-c38aa83d27ae",
+      "status": "picked_up",
+      "total": 5
+    },
+    {
+      "fixtureId": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+      "variant": "own-driver",
+      "productId": "2ea7b19f-233b-4e9d-8c33-099b5633b378",
+      "orderId": "b87ea65c-b6d4-47ec-a202-a6262582947b",
+      "status": "picked_up",
+      "total": 5
+    }
+  ],
+  "fulfillmentCleanup": "Disposable database removed and local Auth and PostgREST exited.",
+  "localRecovery": {
+    "classification": "SKIPPED",
+    "scope": "Scoped run with stand-alone local services."
+  }
+}

@@ -42,6 +42,18 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
       const rpc = url.pathname.split('/').at(-1);
       const readRpc = method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/')
         && /^(get_|read_|list_|wantiss_has_permission$|wantiss_feature_entry_registry_v3$|wantiss_admin_dashboard_snapshot$|goodies_(admin_(dashboard|orders_page)|group_order_my_invites|vendor_(cash|.*_read)|courier_(?:orders|delivery_details)$|store_review))/.test(rpc);
+      const ownDriverRpc = role === 'merchant-own-driver' && method === 'POST'
+        && ['/rest/v1/rpc/goodies_assign_own_driver','/rest/v1/rpc/goodies_vendor_dispatch_waits',
+          '/rest/v1/rpc/goodies_private_delivery_proof_uploads_enabled'].includes(url.pathname);
+      const merchantCancelRpc = role === 'merchant-cancel' && method === 'POST' && url.pathname === '/rest/v1/rpc/cancel_goodies_order_by_store';
+      if (merchantCancelRpc) assert.deepEqual(request.postDataJSON(), {
+        p_order_id: orders[0].orderId, p_reason_code: 'out_of_stock', p_reason_detail: 'Synthetic internal moderation note',
+      });
+      if (ownDriverRpc && rpc === 'goodies_assign_own_driver') {
+        assert.deepEqual(request.postDataJSON(), {
+          p_order_id: orders[0].orderId, p_driver_name: 'Fixture driver', p_driver_phone: '50937000000',
+        });
+      }
       const courierRpc = role === 'courier' && method === 'POST' && [
         '/rest/v1/rpc/goodies_courier_respond_assignment',
         '/rest/v1/rpc/goodies_courier_update_delivery_status',
@@ -60,7 +72,7 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
         assert.equal(input.p_order_id, orders[0].orderId);
         if (rpc === 'set_goodies_order_status') assert.ok(['preparing', 'ready', 'completed'].includes(input.p_status));
       }
-      if (!auth && !read && !readRpc && !courierRpc && !merchantRpc) {
+      if (!auth && !read && !readRpc && !courierRpc && !merchantRpc && !ownDriverRpc && !merchantCancelRpc) {
         denied.push({ method, path: url.pathname });
         return route.abort();
       }
@@ -94,13 +106,56 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
     try {
       await page.goto(site.origin, { waitUntil: 'domcontentloaded' });
       await button('Sign in').waitFor({ timeout: 40000 });
-      if (role === 'merchant' || role === 'merchant-pickup') await button('B&P 2P').click();
+      if (['merchant', 'merchant-pickup', 'merchant-own-driver', 'merchant-cancel'].includes(role)) await button('B&P 2P').click();
       const email = role === 'staff' ? page.getByLabel('Work email', { exact: true }) : page.getByPlaceholder('Email', { exact: true });
       const password = role === 'staff' ? page.getByLabel('Password', { exact: true }) : page.getByPlaceholder('Password', { exact: true });
       await email.fill(actor.email);
       await password.fill(actor.password);
       await button('Sign in').click();
-      if (role === 'merchant-pickup') {
+      if (role === 'merchant-cancel') {
+        const { orderId, fixtureId, code } = orders[0];
+        assert.match(orderId, uuid);
+        await button('Orders').tap();
+        await label('Open 15-minute response queue').click();
+        const card = label(code).locator('..').locator('..');
+        await card.getByText('Cancel order', { exact: true }).click();
+        await page.getByPlaceholder('Add private context for your team…').fill('Synthetic internal moderation note');
+        await label('Confirm cancellation').click();
+        await label('Order cancelled. Customer notified.').waitFor();
+        const result = JSON.parse(pg("select json_build_object('status',status,'payment',payment_status,'total',total,'reason',cancellation_reason_public) from goodies_orders where id='" + orderId + "'"));
+        assert.equal(result.status, 'cancelled');
+        assert.equal(result.payment, 'refunded');
+        assert.ok(result.reason && !result.reason.includes('Synthetic internal moderation note'));
+        const ledger = JSON.parse(pg("select json_agg(json_build_object('amount',amount,'direction',direction) order by direction) from wallet_transactions where reference_id='" + orderId + "' and activity_type in ('goodies_order_refund','goodies_order_payment')"));
+        assert.deepEqual(ledger, [{ amount: result.total, direction: 'credit' }, { amount: result.total, direction: 'debit' }]);
+        assert.equal(reads.filter(item => item.path === '/rest/v1/rpc/cancel_goodies_order_by_store' && [200,204].includes(item.status)).length, 1);
+        assert.deepEqual(errors, []);
+        await page.screenshot({ path: path.join(output, `${fixtureId}.png`), animations: 'disabled' });
+        return { role, fixtureId, orderId, result: result.status, refunded: result.total, ledger };
+      } else if (role === 'merchant-own-driver') {
+        const { orderId, fixtureId, code } = orders[0];
+        assert.match(orderId, uuid);
+        await button('Orders').tap();
+        await label('Open 15-minute response queue').click();
+        const card = label(code).locator('..').locator('..');
+        await card.getByText('Use my own driver', { exact: true }).click();
+        await label('Driver name').locator('..').getByRole('textbox').fill('Fixture driver');
+        await label('Driver phone').locator('..').getByRole('textbox').fill('50937000000');
+        await label('Assign my driver').click();
+        await card.getByText(/^Your driver: Fixture driver/).first().waitFor();
+        const expected = JSON.parse(pg("select json_build_object('status',status,'ownDriver',self_delivery,'name',self_driver_name) from goodies_orders where id='" + orderId + "'"));
+        assert.deepEqual(expected, { status: 'picked_up', ownDriver: true, name: 'Fixture driver' });
+        assert.equal(reads.filter(item => item.path === '/rest/v1/rpc/goodies_assign_own_driver' && [200, 204].includes(item.status)).length, 1);
+        const deniedBeforeProof = denied.length;
+        await card.getByText('Mark delivered with photo', { exact: true }).click();
+        await label('Could not save the delivery photo. Please try again.').waitFor();
+        assert.ok(reads.some(item => item.path === '/rest/v1/rpc/goodies_private_delivery_proof_uploads_enabled' && item.status === 200));
+        assert.ok(!denied.slice(deniedBeforeProof).some(item => item.path.startsWith('/storage/')));
+        assert.equal(pg("select status from goodies_orders where id='" + orderId + "' and delivery_proof_url is null"), 'picked_up');
+        assert.deepEqual(errors, []);
+        await page.screenshot({ path: path.join(output, `${fixtureId}.png`), animations: 'disabled' });
+        return { role, fixtureId, orderId, result: expected.status, ownDriver: expected.ownDriver, disabledProofMadeNoStorageRequest: true };
+      } else if (role === 'merchant-pickup') {
         const { orderId, fixtureId, code, first } = orders[0];
         assert.match(orderId, uuid);
         await button('Orders').tap();
@@ -349,7 +404,7 @@ module.exports.courier = async function verifyCourier({ courier, otherCourier, o
   }
 };
 
-module.exports.merchant = async function verifyMerchantPickup({ vendor, orderId, fixtureId, pg, report }) {
+async function verifyMerchant({ vendor, orderId, fixtureId, pg, report }, role) {
   assert.match(orderId, uuid);
   const backend = vendor.sdk.supabaseUrl;
   assert.match(backend, /^http:\/\/127\.0\.0\.1:\d+$/);
@@ -369,7 +424,7 @@ module.exports.merchant = async function verifyMerchantPickup({ vendor, orderId,
       proxy: { server: site.origin }, args: ['--no-sandbox', '--disable-background-networking'],
     });
     const receipt = await mountRole({ browser, site, backend, anonKey: vendor.sdk.supabaseKey, actor: vendor,
-      role: 'merchant-pickup', orders, output, pg });
+      role, orders, output, pg });
     report.canonicalMerchant.push(receipt);
     fs.writeFileSync(path.join(output, 'merchant-transition-results.json'), JSON.stringify(report.canonicalMerchant, null, 2) + '\n');
   } finally {
@@ -377,4 +432,26 @@ module.exports.merchant = async function verifyMerchantPickup({ vendor, orderId,
     site.server.closeAllConnections();
     await new Promise(resolve => site.server.close(resolve));
   }
+}
+
+module.exports.merchant = parameters => verifyMerchant(parameters, 'merchant-pickup');
+module.exports.merchantCancel = parameters => verifyMerchant(parameters, 'merchant-cancel');
+module.exports.ownDriver = async function verifyOwnDriver(parameters) {
+  const { vendor, courier, orderId } = parameters;
+  assert.match(orderId, uuid);
+  assert.match(vendor.sdk.supabaseUrl, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal(courier.sdk.supabaseUrl, vendor.sdk.supabaseUrl);
+  const setAvailable = async available => {
+    const result = await courier.sdk.rpc('goodies_set_courier_availability', {
+      p_is_available: available, p_accepts_cash_on_delivery: false,
+    });
+    assert.equal(result.error, null, result.error?.message);
+  };
+  await setAvailable(true);
+  const early = await vendor.sdk.rpc('goodies_assign_own_driver', {
+    p_order_id: orderId, p_driver_name: 'Fixture driver', p_driver_phone: '50937000000',
+  });
+  assert.equal(early.error?.code, 'P0001');
+  await setAvailable(false);
+  await verifyMerchant(parameters, 'merchant-own-driver');
 };
