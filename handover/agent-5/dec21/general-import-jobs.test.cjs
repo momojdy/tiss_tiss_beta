@@ -178,7 +178,10 @@ test('A5-GENERAL-JOB-05 pairs Account Studio fields and excludes job identity, t
     path.join(admin, 'src/features/admin/screens/content/accountSurfaceCopy.json')];
   const rows = sources.map(file => JSON.parse(readFileSync(file, 'utf8')).find(row => row.key === scopeKey));
   assert.deepEqual(rows[0], rows[1]);
-  assert.equal(rows[0].fields.length, 16);
+  const refresh = screenSource.includes('function SupplierRefreshStatus(');
+  assert.equal(rows[0].fields.length, refresh ? 21 : 16);
+  if (refresh) assert.deepEqual(rows[0].fields.filter(f=>f.id.startsWith('copy_refresh_')).map(f=>f.id).sort(),
+    ['copy_refresh_check','copy_refresh_ready','copy_refresh_retry','copy_refresh_start','copy_refresh_unknown']);
   for (const field of rows[0].fields) {
     assert(screenSource.includes(field.id));
     assert(screenSource.includes(field.fallback));

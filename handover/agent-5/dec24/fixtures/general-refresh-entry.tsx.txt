@@ -1,0 +1,32 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView, Text, View} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {ManagedAccountCopyProvider} from './src/lib/useManagedAccountCopy';
+import {AppCtx, type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {GeneralProductsWorkspace} from './src/screens/businessSpace/GeneralProductsWorkspace';
+
+let replaceRole: () => void;
+(globalThis as typeof globalThis & {revokeGeneralMarketFixture?: () => void}).revokeGeneralMarketFixture=()=>replaceRole();
+
+function Fixture() {
+  const [role, setRole] = useState('owner');
+  const [notice, setNotice] = useState('');
+  replaceRole=()=>{setRole('staff');setNotice('');};
+  const app = {
+    userId: '00000000-0000-4000-8000-000000001701',
+    biz: {id: '00000000-0000-4000-8000-000000001710', role, verification: 'verified'},
+    tick: 0,
+    toast: setNotice,
+  } as App;
+  return <SafeAreaProvider><ManagedAccountCopyProvider><AppCtx.Provider value={app}>
+    <View accessibilityLiveRegion="polite">
+      <Text>{notice}</Text>
+    </View>
+    <ScrollView contentContainerStyle={{padding:16}}>
+      <GeneralProductsWorkspace access={{capability_enabled:true,platforms:['taobao'],quota:{imports_remaining:0,refreshes_remaining:1}}} verified/>
+    </ScrollView>
+  </AppCtx.Provider></ManagedAccountCopyProvider></SafeAreaProvider>;
+}
+
+registerRootComponent(Fixture);

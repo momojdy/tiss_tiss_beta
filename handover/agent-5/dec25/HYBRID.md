@@ -1,6 +1,6 @@
 # Glowz and Gatherz operator handover
 
-[Issue 39](https://github.com/momojdy/tiss_tiss_beta/issues/39) permits business and independently approved operators. The [Consumer workspace](../patches/0086-consumer-hybrid-operator-drafts.patch) and [Admin inspection and Account Studio](../patches/0087-admin-hybrid-operator-review.patch) are isolated application candidates. Application integration, Agent 2 receipt, staff authority, native verification and work-package acceptance remain open.
+[Issue 39](https://github.com/momojdy/tiss_tiss_beta/issues/39) permits business and independently approved operators. The [Consumer workspace](../patches/0086-consumer-hybrid-operator-drafts.patch) and [Admin inspection and Account Studio](../patches/0087-admin-hybrid-operator-review.patch) were tested together in isolation. [Admin 0087 landed at 77e9f46](SUPPLIER-REFRESH.md#separate-admin-integration-receipt). Consumer integration, staff authority, native verification and work-package acceptance remain open.
 
 | Input | Exact revision |
 | --- | --- |

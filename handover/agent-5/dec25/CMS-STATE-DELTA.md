@@ -38,3 +38,7 @@ The existing Import → Moderation view at `WTX-ADMIN-GENERAL-IMPORT-A-ba2295548
 | Staff application and resource inspection | Staff shell translation callback for headings, retry, ownership labels and error states. No customer-facing dictionary may set an Admin decision. | Authenticated staff identity, current feature permission, ownership, review state, revision and resource. Fixture reader pending a staff contract. |
 
 No new image slot, pricing field or document editor was added. The tests use marked synthetic payloads. Locale routing and restoration passed. Linguistic and visual approvals remain outstanding.
+
+## Supplier refresh 0088 and 0089
+
+WTX-BUSINESS-GENERAL-V-6b6e081b6da9 Supplier tab reuses the Supplier imports dictionary from WTX-BUSINESS-SPACE-V-f420ab1869e6. Account Studio key `dictionary.account.vendor.generalimportjobs` now has 21 fields. Five new labels cover start, same-operation retry, read-only status check, unconfirmed receipt and reopening after completion. Existing job states, cancellation notice and reference label are reused. No merchant identifier, job or draft reference, operation key, authorization, supplier rights, stock, price, quota or actual job state is editable. [Isolated publication, rollback and previews](SUPPLIER-REFRESH.md).

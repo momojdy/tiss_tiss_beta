@@ -36,4 +36,10 @@ Consumer 0085 verifies the Review tab against the exact draft and publication re
 
 Consumer. Separate business and independent contexts use the same authenticated service and event draft routines. The operator chooser verifies the returned actor and feature, supports UUID pagination and checks the exact saved record and decimal revision. Creation and editing remain independently gated. No workplace is required for independent users.
 
-Tiss Admin. The new review component checks the current staff session and selected operator, workspace, resource and version. The staff reader is fixture-backed until authorized server projections exist. Vendor Account Studio exposes 23 paired labels. Existing Stayz booking and General translation receipts passed mounted replay on b4ee0de. The operator candidates require Agent 2 integration and native verification.
+Tiss Admin. The new review component checks the current staff session and selected operator, workspace, resource and version. The staff reader is fixture-backed until authorized server projections exist. Vendor Account Studio exposes 23 paired labels. Existing Stayz booking and General translation receipts passed mounted replay on b4ee0de. Consumer integration, staff wiring and native verification remain open.
+
+## Supplier refresh
+
+Consumer 0088 confirms the exact supplier refresh job against the signed-in business before reporting status. Retry within the open form retains the operation key. Status checks after a valid receipt are read-only. If confirmation is missing, inspect Supplier imports before initiating another operation.
+
+Admin 0089 adds five Supplier tab labels to General import job copy. No new financial or provider authority. 0087 is present on 77e9f46 with a read-only operator review component. Production staff projections and entry points are pending.

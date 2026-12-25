@@ -1,0 +1,16 @@
+{
+  "business": "00000000-0000-4000-8000-000000001710",
+  "draft": "00000000-0000-4000-8000-000000001814",
+  "original": "e94c3598-a957-4dd5-a92f-8995f7b253ac",
+  "refresh": "46524210-4b49-472e-af11-a426eeffbbdf",
+  "staff": "46524210-4b49-472e-af11-a426eeffbbdf",
+  "source": "123456",
+  "serverStates": [
+    "queued",
+    "cancelled"
+  ],
+  "requests": 4,
+  "distinctOperations": 3,
+  "merchantReads": 3,
+  "afterRevocation": 0
+}

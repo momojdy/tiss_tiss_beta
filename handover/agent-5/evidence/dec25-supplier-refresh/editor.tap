@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: batch publication remains tenant-scoped, revision checked and authenticated only
+ok 1 - batch publication remains tenant-scoped, revision checked and authenticated only
+  ---
+  duration_ms: 6.028832
+  type: 'test'
+  ...
+# Subtest: one canonical publication is followed by exact market assignment in the same transaction
+ok 2 - one canonical publication is followed by exact market assignment in the same transaction
+  ---
+  duration_ms: 0.982422
+  type: 'test'
+  ...
+# Subtest: vendor selects products across pages, reviews selected countries, confirms and handles per-product failures
+ok 3 - vendor selects products across pages, reviews selected countries, confirms and handles per-product failures
+  ---
+  duration_ms: 7.860439
+  type: 'test'
+  ...
+# Subtest: primary changes retain the former selection without duplicates
+ok 4 - primary changes retain the former selection without duplicates
+  ---
+  duration_ms: 4.446432
+  type: 'test'
+  ...
+# Subtest: bulk additions preserve primary and prior markets and reject unavailable countries
+ok 5 - bulk additions preserve primary and prior markets and reject unavailable countries
+  ---
+  duration_ms: 1.712932
+  type: 'test'
+  ...
+# Subtest: prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+ok 6 - prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+  ---
+  duration_ms: 2.584691
+  type: 'test'
+  ...
+# Subtest: explicit zero inventory differs from absent stock and photo checks remain independent
+ok 7 - explicit zero inventory differs from absent stock and photo checks remain independent
+  ---
+  duration_ms: 0.359602
+  type: 'test'
+  ...
+# Subtest: a product keeps details and variants in one editor and saves the chosen taxonomy with the scoped product RPC
+ok 8 - a product keeps details and variants in one editor and saves the chosen taxonomy with the scoped product RPC
+  ---
+  duration_ms: 68.578319
+  type: 'test'
+  ...
+# Subtest: large variant sets reveal additional rows in the existing section and filter edits by original SKU index
+ok 9 - large variant sets reveal additional rows in the existing section and filter edits by original SKU index
+  ---
+  duration_ms: 29.759077
+  type: 'test'
+  ...
+# Subtest: staged supplier photos render privately and require rights confirmation before saving
+ok 10 - staged supplier photos render privately and require rights confirmation before saving
+  ---
+  duration_ms: 18.928879
+  type: 'test'
+  ...
+# Subtest: missing legacy catalogue and payout relations cannot block valid merchant features or invent financial rules
+ok 11 - missing legacy catalogue and payout relations cannot block valid merchant features or invent financial rules
+  ---
+  duration_ms: 113.165334
+  type: 'test'
+  ...
+# Subtest: all registered features remain visible and openable during catalogue onboarding; restricted features cannot activate before verification
+ok 12 - all registered features remain visible and openable during catalogue onboarding; restricted features cannot activate before verification
+  ---
+  duration_ms: 508.514664
+  type: 'test'
+  ...
+# Subtest: shared merchant surfaces have no enclosing border or card background and use restrained type
+ok 13 - shared merchant surfaces have no enclosing border or card background and use restrained type
+  ---
+  duration_ms: 47.457358
+  type: 'test'
+  ...
+# Subtest: Business Tools restores its card grid without hiding enabled features or losing navigation
+ok 14 - Business Tools restores its card grid without hiding enabled features or losing navigation
+  ---
+  duration_ms: 30.513864
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2486.17111

@@ -1,0 +1,148 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index 7718380f..58fa3f9b 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -4615,6 +4615,26 @@
+       {
+         "id": "copy_import_job_cancel_unconfirmed",
+         "fallback": "Cancellation could not be confirmed. Check the updated job status before trying again."
++      },
++      {
++        "id": "copy_refresh_check",
++        "fallback": "Check refresh status"
++      },
++      {
++        "id": "copy_refresh_retry",
++        "fallback": "Retry the same refresh"
++      },
++      {
++        "id": "copy_refresh_start",
++        "fallback": "Refresh supplier facts"
++      },
++      {
++        "id": "copy_refresh_unknown",
++        "fallback": "Refresh status could not be confirmed. Check Supplier imports before starting another refresh."
++      },
++      {
++        "id": "copy_refresh_ready",
++        "fallback": "Reopen this product to review the latest supplier facts."
+       }
+     ]
+   },
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index 54605a5d..4c718fd4 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -16,7 +16,7 @@ import {taxonomyToken,useGeneralCategories} from '../../lib/generalCategories';
+ import {GeneralCategoryPicker} from './general-category-picker';
+ import {downloadGeneralPhoto} from './generalPhotoDownload';
+ import {extrasFor,listingIssues,photoPlan} from './generalDraftReadiness';
+-import {confirmsImportCancellation,isActiveImportJob,isImportJob,type ImportJob} from './generalImportJobs';
++import {confirmsSupplierRefresh,confirmsImportCancellation,isActiveImportJob,isImportJob,type ImportJob} from './generalImportJobs';
+ type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
+ type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
+ type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
+@@ -28,6 +28,24 @@ const importStateCopy={
+  running:['copy_import_job_running','Running'],reconcile:['copy_import_job_reconcile','Awaiting provider reconciliation'],
+  ready:['copy_import_job_ready','Ready'],failed:['copy_import_job_failed','Failed'],cancelled:['copy_import_job_cancelled','Cancelled'],
+ } as const;
++function SupplierRefreshStatus({job,unknown,canRefresh,checking,busy,onPress}:{
++ job?:ImportJob;unknown:boolean;canRefresh:boolean;checking:boolean;busy:boolean;onPress:()=>void;
++}) {
++ const copy=useManagedAccountCopy('dictionary.account.vendor.generalimportjobs'),s=useS();
++ const label=checking?copy('copy_refresh_check','Check refresh status')
++  :unknown?copy('copy_refresh_retry','Retry the same refresh'):copy('copy_refresh_start','Refresh supplier facts');
++ return <>
++  {canRefresh||checking?<Btn kind="soft" label={label} disabled={busy} onPress={onPress}/>:null}
++  {unknown?<Text accessibilityRole="alert" style={s.mut}>{copy('copy_refresh_unknown','Refresh status could not be confirmed. Check Supplier imports before starting another refresh.')}</Text>:null}
++  {job?<View accessibilityLiveRegion="polite" style={s.card}>
++   <Text style={s.rt}>{copy(importStateCopy[job.state][0],importStateCopy[job.state][1])}</Text>
++   {isActiveImportJob(job)&&job.cancellation_requested?<Text style={s.mut}>{copy('copy_import_job_cancel_requested','Cancellation requested')}</Text>:null}
++   <Text selectable style={s.mut}>{copy('copy_import_job_reference','Job reference')} · {job.id}</Text>
++   {job.state==='ready'?<Text style={s.mut}>{copy('copy_refresh_ready','Reopen this product to review the latest supplier facts.')}</Text>:null}
++  </View>:null}
++ </>;
++}
++
+ const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
+ const currencies=['USD','HTG','DOP','PHP','CAD'];
+ const amount=(n:number|null)=>n===null?'':(n/100).toFixed(2);
+@@ -409,7 +427,51 @@ function DraftForm({initial:d,refresh,confirmMarkets,confirmListingReview,canRef
+  [category,setCategory]=useState(d.category??''),[categoryId,setCategoryId]=useState<string|null>(d.taxonomy_category_id??null),[market,setMarket]=useState(d.market_id),[weight,setWeight]=useState(d.weight_grams===null?'':String(d.weight_grams)),
+  [rights,setRights]=useState(d.rights_confirmed),[skus,setSkus]=useState(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)}))),[visibleCount,setVisibleCount]=useState(8),[variantSearch,setVariantSearch]=useState(''),
+  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
+- const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
++ const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
++ // Keep the operation key until the merchant can confirm the same job. An
++ // explicit status check only reads jobs and cannot reserve another refresh.
++ const [refreshAttempt,setRefreshAttempt]=useState<{key:string;jobId?:string}>();
++ const [refreshJob,setRefreshJob]=useState<ImportJob>();
++ const [refreshUnknown,setRefreshUnknown]=useState(false);
++ const refreshMounted=useRef(false);
++ useEffect(()=>{
++  refreshMounted.current=true;
++  return ()=>{refreshMounted.current=false;};
++ },[]);
++ async function checkSupplierRefresh() {
++  if(!refreshMounted.current||!d.platform||!d.job_id||!d.source_product_id)return;
++  if(!refreshAttempt?.jobId&&!canRefresh)return;
++  const attempt=refreshAttempt??{key:uuid()};
++  let jobId=attempt.jobId;
++  setRefreshAttempt(attempt);
++  setRefreshUnknown(false);
++  setRefreshJob(undefined);
++  try {
++   if(!jobId) {
++    const receipt=await rpc<unknown>('wantiss_import_start_refresh',{...ctx,p_operation_key:attempt.key});
++    if(!refreshMounted.current)return;
++    if(!confirmsSupplierRefresh(d,receipt))throw new Error('Unconfirmed supplier refresh');
++    jobId=receipt.id;
++    setRefreshAttempt({key:attempt.key,jobId});
++   }
++   const jobs=await rpc<unknown>('wantiss_import_list_jobs',{p_business_id:b,p_offset:0,p_limit:100});
++   if(!refreshMounted.current)return;
++   if(!Array.isArray(jobs))throw new Error('Unavailable job list');
++   const matches=jobs.filter(row=>row?.id===jobId);
++   if(matches.length!==1||!confirmsSupplierRefresh(d,matches[0]))throw new Error('Unconfirmed refresh status');
++   setRefreshJob(matches[0]);
++   if(!isActiveImportJob(matches[0]))setRefreshAttempt(undefined);
++  } catch (error) {
++   if(!refreshMounted.current)return;
++   const code=(error as {code?:string})?.code;
++   if(!jobId&&code==='55000') {
++    setRefreshAttempt(undefined);
++    throw error;
++   }
++   setRefreshUnknown(true);
++   if(code==='42501')throw error;
++  }
++ }
+  const taxonomy=useGeneralCategories(null,app.userId);
+  const categoryReady=(d.requires_specific_category===false&&!!d.category)||!!d.taxonomy_category_id&&taxonomy.index.byId.get(d.taxonomy_category_id)?.is_leaf===true;
+  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
+@@ -646,7 +708,7 @@ function DraftForm({initial:d,refresh,confirmMarkets,confirmListingReview,canRef
+    {Array.isArray(source.warnings)?<Text style={s.mut}>{source.warnings.map(x=>String(x).replaceAll('_',' ')).join(' · ')}</Text>:null}
+    {source.attributes?<Text style={s.mut}>Supplier attributes: {JSON.stringify(source.attributes).slice(0,2000)}</Text>:null}
+    {Array.isArray(source.tiers)&&source.tiers.length?<Text style={s.mut}>Supplier quantity tiers: {JSON.stringify(source.tiers).slice(0,2000)}</Text>:null}</>:null}
+-  {d.platform&&d.job_id&&canRefresh?<Btn kind="soft" label="Refresh supplier facts" disabled={busy} onPress={()=>run(async()=>{refreshOp.current??=uuid();await rpc('wantiss_import_start_refresh',{...ctx,p_operation_key:refreshOp.current});refreshOp.current=null;app.toast('Refresh queued. Check import jobs, then reopen this product.');})}/>:null}
++  {d.platform&&d.job_id&&d.source_product_id?<SupplierRefreshStatus job={refreshJob} unknown={refreshUnknown} canRefresh={canRefresh} checking={!!refreshAttempt?.jobId} busy={busy} onPress={()=>run(checkSupplierRefresh)}/>:null}
+   {latest?<><Text style={s.rt}>Latest supplier refresh · {new Date(latest.fetched_at).toLocaleString()}</Text><Text style={s.mut}>CNY {String(latest.source_facts.original_price_cny??latest.source_facts.price_cny??latest.source_facts.price_min_cny??'Unknown')} · Stock {String(latest.source_facts.stock??'Unknown')}</Text><Text style={s.mut}>{String(latest.source_facts.description_original??'No supplier description provided')}</Text><Text style={s.mut}>Your retail prices, variants, description and saved photos have not changed.</Text></>:null}
+ 
+  </>:null}
+diff --git a/src/screens/businessSpace/generalImportJobs.ts b/src/screens/businessSpace/generalImportJobs.ts
+index 93f6b2e8..e37014f1 100644
+--- a/src/screens/businessSpace/generalImportJobs.ts
++++ b/src/screens/businessSpace/generalImportJobs.ts
+@@ -25,3 +25,12 @@ export function confirmsImportCancellation(expected: ImportJob, value: unknown)
+     && value.source_product_id === expected.source_product_id
+     && (value.state === 'cancelled' || (isActiveImportJob(value) && value.cancellation_requested));
+ }
++
++type RefreshSource = {id:string; platform:string|null; source_product_id:string|null; job_id:string|null};
++export function confirmsSupplierRefresh(draft:RefreshSource,value:unknown):value is ImportJob {
++  if (!isImportJob(value) || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value.id)) return false;
++  const receipt=value as ImportJob & {refresh_draft_id?:unknown; destination_feature?:unknown};
++  return !!draft.job_id && receipt.id!==draft.job_id && receipt.destination_feature==='general'
++    && receipt.refresh_draft_id===draft.id && receipt.platform===draft.platform
++    && receipt.source_product_id===draft.source_product_id;
++}

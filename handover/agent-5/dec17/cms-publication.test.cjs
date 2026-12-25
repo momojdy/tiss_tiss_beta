@@ -594,17 +594,38 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
     });
     await t.test('General import job copy publishes by locale and a rolled-back publication preserves the current version', async () => {
       const jobKey = 'dictionary.account.vendor.generalimportjobs';
+      const output=process.env.WANTISS_SUPPLIER_COPY;
+      const published=[];
+      let fields=[];
+      if(output){
+        const registry=file=>JSON.parse(readFileSync(file,'utf8')).filter(row=>row.key===jobKey);
+        const rows=registry(path.join(root,'src/content/accountSurfaceCopy.json'));
+        assert.equal(rows.length,1);
+        assert.deepEqual(rows,registry(path.join(admin,'src/features/admin/screens/content/accountSurfaceCopy.json')));
+        fields=rows[0].fields;
+        assert.equal(new Set(fields.map(field=>field.id)).size,21);
+        const source=readFileSync(path.join(root,'src/screens/businessSpace/GeneralProductsWorkspace.tsx'),'utf8');
+        const refresh=[...source.matchAll(/copy\('(copy_refresh_\w+)','([^']+)'\)/g)].map(([,id,fallback])=>({id,fallback}));
+        assert.equal(refresh.length,5);
+        assert.deepEqual(fields.filter(field=>field.id.startsWith('copy_refresh_')),refresh);
+      }
       for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
-        const payload = { copy_import_job_reference: `Synthetic reference in ${locale}`,
+        const payload = { ...Object.fromEntries(fields.map(({id,fallback})=>[id,fallback+' · '+locale])),
+          copy_import_job_reference: `Synthetic reference in ${locale}`,
           copy_import_job_cancel_requested: `Synthetic pending cancellation in ${locale}` };
+        await actor(db, member);
+        await assert.rejects(draft(db,jobKey,locale,payload),{code:'42501'});
         await actor(db, editor);
         const staged = await draft(db, jobKey, locale, payload);
+        await assert.rejects(publish(db,staged),{code:'42501'});
         await actor(db, member);
         assert.deepEqual(await live(db, jobKey, locale), []);
         await actor(db, publisher);
         await publish(db, staged);
         await actor(db, member);
-        assert.deepEqual(await live(db, jobKey, locale), [{ locale, version: 1, payload }]);
+        const current=await live(db,jobKey,locale);
+        assert.deepEqual(current,[{locale,version:1,payload}]);
+        published.push({...current[0],content_key:jobKey});
       }
       const first = await live(db, jobKey, 'fr');
       await actor(db, editor);
@@ -620,6 +641,7 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       }
       await actor(db, member);
       assert.deepEqual(await live(db, jobKey, 'fr'), first);
+      if(output)writeFileSync(output,JSON.stringify(published,null,2)+'\n');
     });
     await t.test('Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload', async () => {
       const ts = createRequire(path.join(admin,'package.json'))('typescript');

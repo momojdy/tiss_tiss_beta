@@ -1,0 +1,37 @@
+Consumer ca7704d62332dd5d5f09bef895937aace6181af7
+Admin b4ee0de3043e7792a028d555a5224da727d1ffd3
+0036 applies
+0042 applies
+0046 applies
+0047 applies
+0049 applies
+0051 applies
+0052 applies
+0054 applies
+0055 applies
+0058 applies
+0059 existing authored row merged and verified against Admin
+0061 applies
+0062 applies with the existing Published Works fallback retained
+0065 applies
+0066 deferred while its workspace adapters are pending
+0067 applies
+0068 prepared
+0071 prepared
+0074 prepared
+0075 prepared
+0077 prepared
+0079 prepared
+0083 prepared
+0084 prepared
+0085 prepared with SKU stock and seller questions intact
+0086 prepared
+0087 prepared
+43e96fcab081f91345d61fb8a89b8e07f2efdff6
+PASS 0042 minimal sequence
+PASS 0083 minimal sequence
+PASS 0088 minimal sequence
+PASS 0088 reverse against mounted full series
+77e9f4648461ac62a7b2ee7f604466f1ece62add
+PASS 0089 current Admin
+PASS 0089 reverse against mounted registry

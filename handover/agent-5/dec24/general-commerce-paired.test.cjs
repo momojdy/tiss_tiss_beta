@@ -36,8 +36,9 @@ const setup = async db => {
   `);
   for (const version of [
     '20261102120000','20261217101239','20261217101409','20261217103003','20261217103351','20261217104743',
-    '20261217110401','20261217110442','20261217110825','20261217111018','20261217111200','20261217111353',
+    '20261217110401','20261217110442',...(process.env.WANTISS_REFRESH_RESULTS ? ['20261217110535'] : []),'20261217110825','20261217111018','20261217111200','20261217111353',
     ...(process.env.WANTISS_GENERAL_LIFECYCLE_FIXTURE ? ['20261217111556'] : []),
+    ...(process.env.WANTISS_REFRESH_RESULTS ? ['20261217113511'] : []),
     '20261217122204','20261217152642','20261217152848','20261217161745','20261217171719','20261217172230','20261217174120',
     '20261217194112','20261217194504','20261217213830','20261217215236','20261218050941','20261218055242','20261218063854','20261218064551',
     '20261218072103','20261218072547','20261218085753','20261224152528',
@@ -753,3 +754,9 @@ test('General merchant stock reads the exact saved SKU and Buyer availability fr
     console.log('PASS exact merchant stock and Buyer SKU availability, protected reserved units, stable repeat and denied foreign access');
   });
 });
+
+if (process.env.WANTISS_REFRESH_RESULTS) {
+  test('scoped supplier refresh keeps the original job identity, quota and merchant draft', async () => {
+    await isolatedPostgres((db,open)=>require('../dec25/supplier-refresh.cjs')({db,open,setup,scalar,rpc}));
+  });
+}

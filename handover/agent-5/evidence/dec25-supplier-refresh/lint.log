@@ -1,0 +1,29 @@
+
+./src/screens/businessSpace/GeneralProductsWorkspace.tsx
+  128:2    warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+./src/screens/businessSpace/GeneralProductsWorkspace.tsx:128:2
+  126 |  const [cancelFailure,setCancelFailure]=useState<{scope:string;job:ImportJob}>();
+  127 |  const latestJobScope=useRef(jobScope);
+> 128 |  latestJobScope.current=jobScope;
+      |  ^^^^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+  129 |  const actionJobs=useRef(currentJobs);
+  130 |  actionJobs.current=jobs.l?undefined:currentJobs;
+  131 |  const reloadJobs=jobs.reload,reloadDrafts=drafts.reload;                                                                                                                                                                                                                                                               react-hooks/refs
+  130:2    warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+./src/screens/businessSpace/GeneralProductsWorkspace.tsx:130:2
+  128 |  latestJobScope.current=jobScope;
+  129 |  const actionJobs=useRef(currentJobs);
+> 130 |  actionJobs.current=jobs.l?undefined:currentJobs;
+      |  ^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+  131 |  const reloadJobs=jobs.reload,reloadDrafts=drafts.reload;
+  132 |  useEffect(()=>{if(!running)return;const timer=setInterval(()=>{void reloadJobs();void reloadDrafts();},8000);return()=>clearInterval(timer);},[running,reloadJobs,reloadDrafts]);
+  133 |  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};  react-hooks/refs
+  294:121  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    react/no-unescaped-entities
+
+✖ 3 problems (0 errors, 3 warnings)

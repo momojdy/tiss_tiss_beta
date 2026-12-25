@@ -1,0 +1,22 @@
+TAP version 13
+PASS synthetic cached source, no merchant stock or retail price inferred, merchant and staff access separated
+CONTROL original Supplier tab displayed queued with an empty receipt and zero reservations
+PASS published label readback, wrong draft and mismatched listing denied, identical retry key, one reservation, scoped staff read and cancelled replay
+PASS server attempt limit shown after cancellation without another reservation or ambiguous retry
+PASS new deliberate action used a distinct key, revoked workspace ignored delayed receipt
+PASS exact imported draft unchanged, no provider attempts, catalogue publications or inventory mutations
+# Subtest: scoped supplier refresh keeps the original job identity, quota and merchant draft
+ok 1 - scoped supplier refresh keeps the original job identity, quota and merchant draft
+  ---
+  duration_ms: 8350.77536
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8405.313397

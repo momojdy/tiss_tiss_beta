@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: A5-GENERAL-JOB-01 binds a cancellation receipt to the original exact job and source
+ok 1 - A5-GENERAL-JOB-01 binds a cancellation receipt to the original exact job and source
+  ---
+  duration_ms: 1.917474
+  type: 'test'
+  ...
+# Subtest: A5-GENERAL-JOB-02 validates Admin monitoring rows and retains pending costs in the server projection
+ok 2 - A5-GENERAL-JOB-02 validates Admin monitoring rows and retains pending costs in the server projection
+  ---
+  duration_ms: 230.24909
+  type: 'test'
+  ...
+# Subtest: A5-GENERAL-JOB-03 shows one pending cancellation under the same job reference and hides stale controls
+ok 3 - A5-GENERAL-JOB-03 shows one pending cancellation under the same job reference and hides stale controls
+  ---
+  duration_ms: 160.53322
+  type: 'test'
+  ...
+# Subtest: A5-GENERAL-JOB-04 resolves a lost receipt from the fresh exact job read and reports an unconfirmed one
+ok 4 - A5-GENERAL-JOB-04 resolves a lost receipt from the fresh exact job read and reports an unconfirmed one
+  ---
+  duration_ms: 170.701069
+  type: 'test'
+  ...
+# Subtest: A5-GENERAL-JOB-05 pairs Account Studio fields and excludes job identity, terms and balances
+ok 5 - A5-GENERAL-JOB-05 pairs Account Studio fields and excludes job identity, terms and balances
+  ---
+  duration_ms: 67.751306
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1599.219514

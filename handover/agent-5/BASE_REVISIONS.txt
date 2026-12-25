@@ -228,3 +228,5 @@ Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
 0085 verified on 260894b8b32319cde2a2e179d8bacfeb7058e437 + 0083/84. Preparation checked on Consumer 9c5b9e5727a7b21c0b0e7265a2366b845d35d303 and Admin 567bc9d1ed6cb4b4eee171a445134afe874cf696.
 0086 Consumer b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7
 0087 Admin b4ee0de3043e7792a028d555a5224da727d1ffd3
+0088 Consumer ca7704d62332dd5d5f09bef895937aace6181af7 with series in dec25/SUPPLIER-REFRESH.md
+0089 Admin b4ee0de3043e7792a028d555a5224da727d1ffd3 plus 0087. Applies on 77e9f4648461ac62a7b2ee7f604466f1ece62add with integrated 0087.

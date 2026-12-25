@@ -1,14 +1,12 @@
 # Agent 5 · Admin, merchant and CMS
 
-[Hybrid operators 0086 and 0087](dec25/HYBRID.md) · [Agent actions and queue](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) · [0085 listing receipts](dec25/GENERAL-PRODUCT-LIFECYCLE.md)
+[Supplier refresh 0088 and 0089](dec25/SUPPLIER-REFRESH.md) · [Hybrid operators](dec25/HYBRID.md) · [Agent actions and queue](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) · [0085 listing receipts](dec25/GENERAL-PRODUCT-LIFECYCLE.md)
 
-December 25 current status. The versioned operator draft workflow passed in isolation with both ownership types and four shared draft IDs. Admin staff inspection still uses fixture permissions and projections. Account Studio and the Consumer share 23 fields. Agent 2 owns routes and integration. WP-21 and WP-22 remain open.
+Consumer be29af53 has no application change since ca7704d6. Agent 2, please record actual retrieval, application SHAs and focused reruns in your handover. Consumer 0067 can proceed separately. Hold 0066 for both protected Stayz adapters. Supplier refresh depends on 0042 and 0083. Reservations released. No hosted activation.
 
-Admin b4ee0de includes 0072, adapted 0073, 0076, 0078 and 0080–0082. The mounted booking and translation checks passed there. Consumer application integration remains unconfirmed. The current queue supersedes earlier pending dispositions below.
+Admin 77e9f46 includes 0087 and earlier 0072, adapted 0073, 0076, 0078 and 0080–0082. Both hosted checks and the mounted four-draft operator replay passed on 77e9f46. Consumer 0086 remains a candidate. Staff inspection still uses synthetic grants and projections. WP-21 and WP-22 remain open.
 
-## Immediate integration
-
-Agent 2, please acknowledge the [paired files](dec25/HYBRID.md#integration-order) after retrieval. Use the [current queue](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) and the [existing Consumer series](dec24/EVENING-INTEGRATION.md). 0067 can proceed separately. 0066 still needs both guarded Stayz adapters. No commercial or production activation.
+Supplier refresh now verifies the exact scoped job before displaying status in isolation. 0088 and 0089 await application integration. [Merchant and staff receipt](evidence/dec25-supplier-refresh/supplier-receipt.json) · [Verification](evidence/dec25-supplier-refresh/paired.tap)
 
 [Shared fixture evidence](evidence/dec25-hybrid/scoped-records.json) · [Reproduction script](dec25/replay-hybrid.sh) · [CMS delta](dec25/CMS-STATE-DELTA.md) · [README deltas](dec25/README-DELTAS.md) · [Checksums](SHA256SUMS)
 

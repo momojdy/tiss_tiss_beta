@@ -1,0 +1,17 @@
+{
+  "revision": "77e9f4648461ac62a7b2ee7f604466f1ece62add",
+  "runs": [
+    {
+      "id": 51774920780,
+      "name": "Habita admin validation",
+      "conclusion": "success",
+      "status": "completed"
+    },
+    {
+      "id": 51774920732,
+      "name": "Admin validation",
+      "conclusion": "success",
+      "status": "completed"
+    }
+  ]
+}
