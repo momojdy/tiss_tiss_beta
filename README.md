@@ -2247,3 +2247,8 @@ Migration 20261225003928_wantiss_general_verified_taobao_color_size_options exte
 
 
 General Shopping import: see [compact merchant updates and source verification](README_GENERAL_SHOPPING.md#compact-revision-checked-merchant-updates). These operations preserve full SKU identities and canonical permissions; they do not publish or enable payment.
+
+
+### 1688 structured supplier options (2026-12-26)
+
+Production migration `20261225174952_wantiss_general_1688_color_size_options.sql` adds a private resolver for staged 1688 color/size arrays. On the existing authorized publication transition, exact original supplier option membership and SKU/spec IDs resolve to independent color and size labels. The complete matrix must be unambiguous; duplicate IDs, display-label collisions, missing matches, unknown axes and duplicate combinations fail closed. Raw supplier facts, prices, inventory, publication gates, media references and Taobao handling remain unchanged. No extra public RPC or grants are introduced. Atomic SQL regressions passed; read-only production validation resolved all 385 SKU IDs across 11 staged Fit District products. This verifies the backend resolver, not a physical device or live published customer interaction. Merchant quantity tiers and media must still pass their respective pre-publication checks.
