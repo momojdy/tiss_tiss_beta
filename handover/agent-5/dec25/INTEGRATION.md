@@ -109,3 +109,7 @@ Consumer `1618c650e3e7147ce48feb4ea0b8cb4661c38244` and Admin `125c54b151617f8c4
 Consumer `f1b3609dab9ebacb8c45c099aff89764ebd9b35d` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves the existing `BulkDraftCountries` component in Consumer `GeneralProductsWorkspace.tsx` and its focused contract assertion. This follows the draft read scope in 0083. The established per-product publish RPC, design, review, market, stock and photo requirements remain authoritative. Agent 2 owns application integration.
 
 [General batch publication patch 0084](GENERAL-BATCH-PUBLICATION.md) is delivered and the reservation is released. Apply after 0083. Agent 2 retains source integration and can use the exact staged order above. Agent 4 can use the existing approved draft and synthetic multi-product mounted run for validation. No hosted listing was published.
+
+## General single-product lifecycle receipt reservation
+
+Consumer `ed0b3f16d2bd96194a23a1ee80e8fff11419f315` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves the existing single-product Review tab operations in `GeneralProductsWorkspace.tsx`. The scope follows the draft reader and scoped editor in 0083 and preserves 0084 batch publication. This covers receipt verification for existing submit, publish, reopen and withdrawal actions. Agent 2 owns application integration. No new publication authority, migration or payment action is reserved.
