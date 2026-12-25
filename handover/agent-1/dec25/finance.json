@@ -1,0 +1,80 @@
+{
+  "functions": [
+    {
+      "nspname": "private",
+      "proname": "wallet_activity_matches",
+      "args": "p_filter text, p_type text, p_direction text",
+      "result": "boolean",
+      "body": "5252d06feb5573b666afe6c9a65a70d646f4bd22478a0f90dcaaa3f773c4bf72",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "accept_money_request",
+      "args": "p_request_id uuid",
+      "result": "boolean",
+      "body": "dcb0b6a17c550629344e1e489c614b08036f241ff8f396a978f98cf2efaf21cc",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "get_my_wallet_activity",
+      "args": "p_filter text, p_limit integer, p_offset integer",
+      "result": "TABLE(id uuid, activity_category text, source_feature text, transaction_type text, direction text, money_amount numeric, money_currency text, points_amount integer, status text, title text, subtitle text, reference_id text, metadata jsonb, created_at timestamp with time zone)",
+      "body": "f0cd314442dcc31bc1f2a3a07225ccaafab1024ec87b36d552a4b7b6391c734d",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "settle_card_money_request",
+      "args": "p_wallet_payment_id uuid, p_stripe_payment_intent_id text",
+      "result": "boolean",
+      "body": "6a3d936fd34a19114fdfb884bb1c812d67ed185c6b1dcbfd0fcfb4af4dcb9177",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_has_permission",
+      "args": "p_permission text, p_min_level text",
+      "result": "boolean",
+      "body": "50081f58a15a70836f4e7908683d9ed1a3efa81863daf3305dfbb08449ca5551",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    }
+  ],
+  "relations": [
+    {
+      "quotes": false,
+      "captures": false,
+      "currency_constraint": true,
+      "relations": {
+        "wallets": true,
+        "exchange_rates": true,
+        "money_requests": true,
+        "wallet_payments": true,
+        "wallet_transactions": true,
+        "wallet_notifications": true,
+        "wallet_points_transactions": true
+      }
+    }
+  ]
+}
