@@ -1,0 +1,24 @@
+✔ voice payload must bind to the exact conversation, sender, message and media format (1265.740697ms)
+✔ recording retries retain the immutable upload and message operation, require server confirmation (704.754565ms)
+✔ wrong account, empty and oversized recording cannot upload (639.562179ms)
+✔ live Goodies activation uses the server status and the shared thread only after pending drafts finish (20.231014ms)
+✔ live buyer and vendor use real voice upload and playback; keyboard resizing is not doubled on Android (25.903995ms)
+✔ Goodies Help Pay opens the real account-scoped wallet screen inside its own host (11.288698ms)
+✔ voice reconciliation authorizes only exact chat-source changes, not homepage or root router (449.561484ms)
+✔ remote voice playback obtains a private signed URL only on demand, with the exact authorized path and a five-minute lifetime (976.628905ms)
+✔ shared form containers preserve first taps and place fixed actions above the keyboard (34.73057ms)
+✔ form keyboard protection is limited to the five authorized form surfaces and rejects other edits (85.024849ms)
+✔ place provider normalizes bounded genuine coordinates and removes duplicates; no invented locations (916.001508ms)
+✔ Stayz catalogue queries location bounds before paging and removes properties outside the selected 50km radius (678.026761ms)
+✔ Browse carries the clicked category into fresh authenticated search and reuses it for pagination (14.213941ms)
+✔ system back uses visible screen callbacks and pull releases pending manual gesture (15.011458ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7971.962964
+
+Exit code: 0

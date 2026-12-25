@@ -1,0 +1,36 @@
+{
+  "revision": "a078b3badf4528a5d8572101407072bdce4ff96c",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "name": "validate",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Main homepage extraction and host regression tests",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Footprints workspace regression tests",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "General Favs shop media regression tests",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Merchant product editor interaction regression tests",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Konsoliss homepage and data integrity tests",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ]
+}

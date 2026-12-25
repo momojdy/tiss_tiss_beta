@@ -1,0 +1,14 @@
+REPRO: metadata staging retains a 6 MiB + 1 object after the send rejects it. HTTP body admission is separate.
+✔ tracks the private bucket limit and checks the separate metadata write and send boundaries (2365.933181ms)
+PASS: test-only selection, idempotent metadata deletion and rollback. No application cleanup worker exercised.
+✔ orphan cleanup oracle retains recent staging, committed messages and unrelated objects (1706.416685ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4377.828132
+
+Exit code: 0

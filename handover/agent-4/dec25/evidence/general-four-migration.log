@@ -1,0 +1,13 @@
+PASS permanent merchant eligibility, rights and storage confirmation, scoped media alias replay and unmodified supplier facts
+PASS same reviewed product, exact kit SKU and media, merchant draft and Buyer campaign with checkout closed
+✔ refreshed General publication, media and browse-only Group Buy use the same SKU (9987.102483ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10083.385571
+
+Exit code: 0

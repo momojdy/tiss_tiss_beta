@@ -1,0 +1,13 @@
+PASS service-only, seven observed SKU waits including session expiry, revoked authority, catalogue scope and market withdrawal
+PASS inventory gate, authorized synthetic reopen, rollback reproduced stale session write
+✔ restore existing authorities, enforce membership after waits and roll back (22777.081923ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22879.15599
+
+Exit code: 0

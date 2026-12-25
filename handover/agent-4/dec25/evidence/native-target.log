@@ -1,0 +1,7 @@
+Host: Linux x86_64
+KVM unavailable
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+Authorized Android devices: 0
+Xcode simulator tooling unavailable
+Agent-device preflight timed out with exit 124 after failing to start its configured Docker container. No app installation executed.

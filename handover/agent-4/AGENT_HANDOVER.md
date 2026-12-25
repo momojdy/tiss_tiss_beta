@@ -2,6 +2,10 @@
 
 December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's verification scope in WP-05, WP-35 and WP-36. [Exact source revisions](BASE_REVISIONS.txt) · [Run receipts and remaining CI failures](VERIFICATION_DEC17.md) · [Commands](REPRODUCE.md)
 
+## December 25 verification
+
+Agent 3's exact Home diagnostic candidate passed 304/304. The Expo SDK 58 lock candidate passed Doctor 20/20, TypeScript, lint and runtime configuration. The same package set landed at `ee87d7ea`. A separate General protected-surface hash regression from the Buyer size-guide changes is with Agents 2 and 3. The isolated voice replay reproduced the oversized staging gap and verified the candidate metadata guard and rollback. General SQL and Admin size-review checks passed in isolation. An authorized ARM64 device is still needed. The Home and voice integration receipts are pending. [Patches, exact revisions and commands](dec25/README.md) · [Stable-ID results](dec25/evidence/acceptance-report.json)
+
 ## December 24 evening acceptance
 
 Consumer `2fda364` and Admin `52ef0ec`. Actual isolated Auth, PostgREST and PostgreSQL passed 36 Goodies cases. Buyer, Business Space and Admin mounted the same nine orders, including three completed through the merchant queue and three through the courier screen in the same replay. Stayz 0054/0066/0067 verified in isolation. Admin Sticker 0050 is integrated and passed eight focused checks. Consumer 0046 and 0051, the additional voice policy and installed-device flows remain open. Agent 2 retains source integration. [Evening receipts and commands](dec24-evening/README.md)

@@ -1,0 +1,221 @@
+{
+  "targets": {
+    "consumer": "f0afcad8ac60f8d1f463156e315cc8bcd0f37bbb",
+    "admin": "c433275e6a01110422e875b00dd6d649ded5e53c"
+  },
+  "fixtures": [
+    {
+      "id": "goodies-pickup",
+      "variant": "Pickup",
+      "recordIds": [
+        "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+        "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+        "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "voice-oversized-staging",
+      "screenId": "WTX-GENERAL-C-f75d7419cacd",
+      "label": "Oversized staging and orphan metadata"
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Home restoration rejects unauthorized edits with the new diagnostic",
+      "layer": "source",
+      "status": "passed",
+      "screenIds": [
+        "WTX-MARKETPLACE-C-1e0b1a3e2687"
+      ],
+      "revisions": {
+        "consumer": "a3ffc9897352bf7c8f92ed0518ef02166cbbd09b"
+      },
+      "evidence": "evidence/latest-home-candidate.log",
+      "evidenceSha256": "62547439994c6b42b84b4c37a019452f7b56acc04b67d50915eb45567046c65e",
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-3/verification/dec24-evening/group-browse-rejection-label.patch",
+          "evidenceSha256": "40892e4596e6a55b30ef58d011e49adf0174bbbf94e86cd07706a4c4b2eb129f"
+        }
+      ]
+    },
+    {
+      "scenario": "Expo dependency compatibility and native runtime configuration",
+      "layer": "toolchain",
+      "status": "passed",
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/doctor-proxy.log",
+      "evidenceSha256": "cfe9d79a7183cde7d33b9ef66d517ac1be6dc2ef39be42a022c1972abeca8ff1",
+      "candidateInputs": [
+        {
+          "evidence": "patches/expo-sdk58-patch-versions.patch",
+          "evidenceSha256": "76ed039e59f1cf016643801641a0e8de8ccd259b79ec9fb41720e2f80a6c30cc"
+        }
+      ]
+    },
+    {
+      "scenario": "General Buyer restoration matches authorized protected presentation",
+      "layer": "source",
+      "status": "failed",
+      "screenIds": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "revisions": {
+        "consumer": "a3ffc9897352bf7c8f92ed0518ef02166cbbd09b"
+      },
+      "evidence": "evidence/general-protected-surface-main.log",
+      "evidenceSha256": "0e55c8ae9840e570e24634e139a91e050d249c1a9b81ad130a2c557af83f9541",
+      "interactionIds": [
+        "WTX-GENERAL-C-3f562e4fe4b2"
+      ]
+    },
+    {
+      "scenario": "General listed market, publish rights, aliases, kit SKU and Group Buy boundaries",
+      "layer": "database",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/general-four-migration.log",
+      "evidenceSha256": "866f7aceca0914f51e0f32fd086c11acdc2dc0726bca225b4e7cd7ef459b5a72",
+      "testedPillars": [
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Current General options through the isolated publication trigger",
+      "layer": "database",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "revisions": {
+        "consumer": "a3ffc9897352bf7c8f92ed0518ef02166cbbd09b"
+      },
+      "evidence": "evidence/latest-general-options.log",
+      "evidenceSha256": "bd70b67ff436e525141fbe14f136fb0da77b747fac8816b3092c54626dca9248",
+      "testedPillars": [
+        "supabase"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec25/general.unversioned.sql",
+          "evidenceSha256": "dbb5f8fc9c1d96afd093d3df02e01650b137e9c64bc8f6bf8355a965837ce167"
+        },
+        {
+          "evidence": "../../agent-1/dec25/publication.unversioned.sql",
+          "evidenceSha256": "203b236ebf080b22df67ded6199dfb1d2f2d83a85237b8dd14470bfad5fecc82"
+        }
+      ]
+    },
+    {
+      "scenario": "Merchant Manager market permission recheck and rollback",
+      "layer": "database",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "revisions": {
+        "consumer": "a3ffc9897352bf7c8f92ed0518ef02166cbbd09b"
+      },
+      "evidence": "evidence/latest-manager-market.log",
+      "evidenceSha256": "9a7a52c59fa7c91945f3a7fbc98f47cd07ebf0659fcabb7405484e0c47378ad0",
+      "testedPillars": [
+        "supabase"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec25/market.unversioned.sql",
+          "evidenceSha256": "4b2e9733974cdf3274bb924b02066058b266b162bede40348124df8bddcffad7"
+        }
+      ]
+    },
+    {
+      "scenario": "Admin size preview and read-only import constraints",
+      "layer": "source",
+      "status": "passed",
+      "screenIds": [
+        "WTX-ADMIN-HOST-A-8e4e05c4d270"
+      ],
+      "revisions": {
+        "admin": "c433275e6a01110422e875b00dd6d649ded5e53c"
+      },
+      "evidence": "evidence/latest-admin-general.log",
+      "evidenceSha256": "ed13fdc15011419bf39a19038644edb433396d56ae17cc169e94a259f4c6aa9c",
+      "testedPillars": [
+        "admin"
+      ]
+    },
+    {
+      "scenario": "Voice owner cannot persist oversized staging metadata",
+      "layer": "database",
+      "status": "failed",
+      "screenIds": [
+        "WTX-GENERAL-C-f75d7419cacd"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/voice-strict.log",
+      "evidenceSha256": "113eba258205e2273d81b57104a50d43caf2df55a0486f04ace5446a89cb2ce3",
+      "stateIds": [
+        "voice-oversized-staging"
+      ],
+      "testedPillars": [
+        "supabase"
+      ]
+    },
+    {
+      "scenario": "Voice candidate bounds staged metadata and cleanup selection preserves attachments",
+      "layer": "database",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GENERAL-C-f75d7419cacd"
+      ],
+      "revisions": {
+        "consumer": "a3ffc9897352bf7c8f92ed0518ef02166cbbd09b"
+      },
+      "evidence": "evidence/voice-size-candidate.log",
+      "evidenceSha256": "5860df61adca2e3475ac458a879a722eb6bc02fc8975dedecb5a079385664898",
+      "stateIds": [
+        "voice-oversized-staging"
+      ],
+      "testedPillars": [
+        "supabase"
+      ],
+      "candidateInputs": [
+        {
+          "evidence": "../../agent-1/dec24/forward/voice.unversioned.sql",
+          "evidenceSha256": "9d40da7fe78c005027c23b6091f50c83d091216cd8c535ee96b9742a633086ab"
+        },
+        {
+          "evidence": "../../agent-1/dec25/voice-size.unversioned.sql",
+          "evidenceSha256": "3727e3716c2772406fda143e2bd382e9557d71df87d11637ae14ee4c8ed4d4f2"
+        }
+      ]
+    },
+    {
+      "scenario": "Installed Android and iOS app flows",
+      "layer": "native",
+      "status": "blocked",
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047"
+      ],
+      "revisions": {
+        "consumer": "f0afcad8ac60f8d1f463156e315cc8bcd0f37bbb"
+      },
+      "evidence": "evidence/native-target.log",
+      "evidenceSha256": "fbc986720369938e3fca2f5748785b23b07aeb543cf0812af4a1cca6333f3ae1"
+    }
+  ]
+}

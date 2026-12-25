@@ -1,0 +1,32 @@
+✖ tracks the private bucket limit and checks the separate metadata write and send boundaries (2442.126787ms)
+PASS: test-only selection, idempotent metadata deletion and rollback. No application cleanup worker exercised.
+✔ orphan cleanup oracle retains recent staging, committed messages and unrelated objects (1683.545679ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4709.576564
+
+✖ failing tests:
+
+test at handover/agent-4/dec25/voice-upload-boundary.test.cjs:53:1
+✖ tracks the private bucket limit and checks the separate metadata write and send boundaries (2442.126787ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async <delivery>/handover/agent-4/dec25/voice-upload-boundary.test.cjs:66:7
+      at async exports.isolatedPostgres (<delivery>/handover/agent-1/delivery3/tests/native-postgres.cjs:35:5)
+      at async TestContext.<anonymous> (<delivery>/handover/agent-4/dec25/voice-upload-boundary.test.cjs:54:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: '42501' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+Exit code: 1

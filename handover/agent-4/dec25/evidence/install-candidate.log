@@ -1,0 +1,7 @@
+npm warn deprecated @sentry/cli@2.58.6: Use the sentry package instead.
+npm warn deprecated @sentry/cli@3.8.0: Use the sentry package instead.
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 889 packages in 50s
+
+Exit code: 0

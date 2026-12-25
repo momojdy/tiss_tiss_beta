@@ -1,0 +1,4 @@
+943 lock entries have identical versions, resolved URLs and integrity.
+Exact integrated commit: ee87d7ea1c949353730ccf0428cfd92a68ddf8b7
+The serialized locks have different SHA-256 values.
+Exit code: 0

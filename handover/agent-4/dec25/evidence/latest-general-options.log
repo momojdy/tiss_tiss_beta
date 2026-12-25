@@ -1,0 +1,13 @@
+PASS Taobao color and size via publication trigger, reversed SKUs, price, inventory, image aliases and replay
+PASS composite kits via publication trigger, reversed SKUs, price, inventory, image aliases and replay
+✔ restore existing authorities, enforce membership after waits and roll back (25045.718584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25192.198359
+
+Exit code: 0

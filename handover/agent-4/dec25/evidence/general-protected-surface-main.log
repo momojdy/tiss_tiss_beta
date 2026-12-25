@@ -1,0 +1,41 @@
+✔ group browse is a scoped, authenticated read, independent of payment switches (3.436664ms)
+✔ buyer surface uses only scoped read and permanently disables starting/joining while checkout is off (0.522285ms)
+✔ merchant may publish/end actual saved campaigns and checks the server receipt (0.386114ms)
+✔ group countdown uses a real cutoff and never shows negative time (1861.761274ms)
+✔ new group interface labels are directly localized in all five locales (678.365455ms)
+✖ only approved reversible source changes touch pre-existing shopper and merchant surfaces (124.722223ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9593.35276
+
+✖ failing tests:
+
+test at tests/general-group-browse.test.cjs:48:1
+✖ only approved reversible source changes touch pre-existing shopper and merchant surfaces (124.722223ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '788ecb7d3aed2cb3bc4550df9f2badb6fae0301c'
+  - 'b335acf79765d523e975842ef8b4338533712e17'
+
+      at TestContext.<anonymous> (<consumer>/tests/general-group-browse.test.cjs:52:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '788ecb7d3aed2cb3bc4550df9f2badb6fae0301c',
+    expected: 'b335acf79765d523e975842ef8b4338533712e17',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Exit code: 1

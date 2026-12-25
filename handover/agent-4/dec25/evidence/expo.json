@@ -1,0 +1,35 @@
+{
+  "revision": "a078b3badf4528a5d8572101407072bdce4ff96c",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "name": "validate",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Expo Doctor",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "name": "edge-functions",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "name": "settlement-concurrency",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "name": "goodies-local-api",
+      "conclusion": "success",
+      "steps": []
+    }
+  ]
+}

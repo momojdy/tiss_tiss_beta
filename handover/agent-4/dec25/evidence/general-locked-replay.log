@@ -1,0 +1,16 @@
+PASS permanent eligibility, explicit revocation and supplier kit regression
+PASS service-only media, foreign actor, source selection, simultaneous alias replay, hash conflict, composite ownership and removal
+PASS market withdrawal and publication revocation during observed lock waits
+PASS current arrivals fingerprint, missing dependency, preserved ACL, calendar visibility, drift rejection and rollback
+PASS importer scope, Goodies stock and moderation, General stock, reviewed publication and idempotent stock, seven deterministic blocked writes, rollback function parity
+✔ restore existing authorities, enforce membership after waits and roll back (6731.573828ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6747.725269
+
+Exit code: 0
