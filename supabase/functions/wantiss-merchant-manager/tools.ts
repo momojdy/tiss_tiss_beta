@@ -294,17 +294,14 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     return ok({ ...saved, confirmed_skus: variants.length, confirmed_stock: total, retail_price_minor: base });
   });
 
-  server.registerTool("confirm_source_quantity_price_tiers", {
-    description: "Save the exact recorded supplier quantity thresholds as customer-facing USD unit prices, after explicit confirmation that quantities may mix genuine SKUs of this same listing. Only uniform-price source products are supported. Requires confirmed base prices; calculates each tier with the authorized current FX rate and USD-cent markup, without publishing or exposing supplier costs.",
-    inputSchema: { ...revision, source_product_id: source.shape.product_id,
+  const sourceQuantityPricingShape = { ...revision, source_product_id: source.shape.product_id,
       expected_source_skus: z.number().int().min(1).max(MAX_MERCHANT_VARIANTS),
       expected_source_tiers: z.number().int().min(1).max(16),
       usd_per_cny_millionths: z.number().int().min(1).max(1_000_000),
       markup_minor: z.number().int().min(0).max(100_000_000),
       confirmed_mixed_variants: z.literal(true),
-    }, _meta: { securitySchemes },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  }, async (args: { business_id: string; draft_id: string; operation_key: string; revision: number; source_product_id: string; expected_source_skus: number; expected_source_tiers: number; usd_per_cny_millionths: number; markup_minor: number; confirmed_mixed_variants: true }) => {
+    };
+  async function confirmSourceQuantityPricing(args: { business_id: string; draft_id: string; operation_key: string; revision: number; source_product_id: string; expected_source_skus: number; expected_source_tiers: number; usd_per_cny_millionths: number; markup_minor: number; confirmed_mixed_variants: true }) {
     const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
     if (current.error) return failed(current.error);
     if (current.status !== "draft" || current.supplier_reference?.product_id !== args.source_product_id ||
@@ -329,7 +326,12 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     if(!Array.isArray(saved.quantity_price_tiers)||saved.quantity_price_tiers.length!==quantity_price_tiers.length ||
       quantity_price_tiers.some((row,i)=>saved.quantity_price_tiers[i]?.minimum_quantity!==row.minimum_quantity||saved.quantity_price_tiers[i]?.unit_price_minor!==row.unit_price_minor))return failed("GENERAL_QUANTITY_TIER_READBACK_MISMATCH");
     return ok({draft_id:args.draft_id,revision:saved.revision,quantity_price_tiers});
-  });
+  }
+  server.registerTool("confirm_source_quantity_price_tiers", {
+    description: "Save verified source quantity thresholds as customer-facing USD prices, after explicit mixed-variant confirmation. No draft creation or publication.",
+    inputSchema: sourceQuantityPricingShape, _meta: { securitySchemes },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, confirmSourceQuantityPricing);
 
   server.registerTool("select_product_selling_markets", {
     description: "Select explicitly authorized listed selling markets for the same existing draft or published listing; stock is shared. Does not publish or enable checkout. Do not send the primary market in additional_market_ids.",
@@ -389,13 +391,23 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
 
   server.registerTool("create_product_drafts", {
     title: "Create a batch of product drafts",
-    description: "Create up to ten private drafts, including items with an apify object carrying a retrieved actor record. Each item has its own validation and result. Reuse operation keys on a retry.",
+    description: "Process up to ten explicit private draft operations: create a manual draft, create an Apify draft via apify, or confirm source quantity pricing for an existing draft via confirm_quantity_pricing (same source, revision, FX, markup and mixed-variant checks as the individual tool). Each operation has its own result. Reuse operation keys on retry.",
     inputSchema: { ...business, items: z.array(z.unknown()).min(1).max(10) },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes },
   }, async ({ business_id, items }: { business_id: string; items: unknown[] }) => {
     const results = [];
     for (const [index, item] of items.entries()) {
+      if (item && typeof item === "object" && "confirm_quantity_pricing" in item) {
+        const parsed = z.object({confirm_quantity_pricing:z.object(sourceQuantityPricingShape).omit({business_id:true}).strict()}).strict().safeParse(item);
+        if (!parsed.success) {
+          results.push({index,error:"INVALID_QUANTITY_PRICING",fields:parsed.error.issues.map(issue=>issue.path.join("."))});
+          continue;
+        }
+        const result = await confirmSourceQuantityPricing({business_id,...parsed.data.confirm_quantity_pricing});
+        results.push({index,...resultData(result)});
+        continue;
+      }
       if (item && typeof item === "object" && "apify" in item) {
         const parsed = batchApify.safeParse(item);
         if (!parsed.success) {
