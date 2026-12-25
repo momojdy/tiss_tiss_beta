@@ -1,0 +1,8 @@
+over-limit 6291457 HTTP 400 objects 0
+over-limit 6291458 HTTP 400 objects 0
+exact limit HTTP 200
+PASS abandoned stage cleanup and exact limit
+PASS staged sender, denied recipients, duplicate upload and MIME rejection
+PASS signed playback after message commit
+PASS size guard rollback
+PASS pinned local Storage, 79 migrations, upload RLS, MIME and size, duplicate denial, stage and hide gates, signed read and expiry, revocation and fixture cleanup
