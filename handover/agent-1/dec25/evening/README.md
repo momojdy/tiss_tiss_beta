@@ -1,0 +1,9 @@
+# December 25 evening · issue 39
+
+Initial bases Consumer 9c5b9e5727a7b21c0b0e7265a2366b845d35d303 and Admin 567bc9d1ed6cb4b4eee171a445134afe874cf696. [Founder decision](https://github.com/momojdy/tiss_tiss_beta/issues/39). Hybrid ownership is approved for WP-21 and WP-22. Independent operators do not need businesses. Neither ownership type confers transactional rights.
+
+## Coordination before integration
+
+Agent 2, please reserve separate forward versions for operator scope, Glowz scheduling and Gatherz inventory after the internal resource guards. Confirm source wiring ownership for the still-applicable dec21 Glowz account patch, integration disposition for the earlier security queue, receipt and exact SHAs. Agent 1 edits only this handover. Agent 5, please confirm the canonical feature approval, suspension and action grant sources, staff decision permissions and review surfaces. Agent 4, independently exercise the dual-role, cross-feature, revocation and overlap cases at the integrated revision. Neither reservation nor receipt is inferred.
+
+Proposed app contract for Agents 2 and 5. List only currently authorized operator contexts per feature. Use an opaque operator ID as a selector. Bind every request and response to the signed-in account, selected operator and feature. Keep independent and workspace caches separate and discard pending results on switches. Never send actor, ownership type, approval, permissions, calendar assignments or capacity totals as authorization. Use optimistic revisions for edits. Refresh on PT409 and clear inaccessible state on 42501. The server resolves business or independent identity, current authorization and the record's operator. Keep verification documents and review decisions out of CMS and client payloads. Internal scheduling and allocation tests confer no real appointment or admission rights.

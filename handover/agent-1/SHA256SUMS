@@ -1,4 +1,4 @@
-a4951f36e7a41863c0e1f64bb622eeff45463dc7c14117ff403ebc8979e740b5  ./AGENT_HANDOVER.md
+16cee767be5312bae6f811df78c38e9a60f55ed390a955130a3c60816aae3996  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 8e3435af569d19f6a2b7d736e1d4ca9cab20f764ccb42cd9c8a03a970c90ad11  ./baseline-gate/baseline/effective-permissions.sql
@@ -127,6 +127,7 @@ ac9bb008357fc402fcac9e5b40d2c836c1d27cbd90415090365d7c1f131c0283  ./dec25/README
 1c0538381f0d294bf5db680d3014c3be81d00f094d1982c6882c8ce12a75814e  ./dec25/build.py
 cba8fe561241a30df62732d06f2283507ecbc531aaa016cf673c2448eee10d6c  ./dec25/cases.cjs.txt
 d5a0ed0e77dcbda12cd5509a4cdb02c5f9b7fd1eef0ccfd94e5631bfd00b7897  ./dec25/compare659.py
+b007e5d12c8c91557d2fc1519f2fa7cc434e352ba7dd633a87f77bf968cb7978  ./dec25/evening/README.md
 b37bff671fca86eadda8ac80848474d7500711d60c45bcec3e48d7b5a177052d  ./dec25/finance.cjs
 7d902c17dfe3d5f0cb3fd68f02b354dd86573162f31e4a8ba84a25d5b2799c08  ./dec25/finance.json
 98ce686573bd22e420f1b529f6a6067657293d2498d337a2fb79cbcba5583c82  ./dec25/finance.log
