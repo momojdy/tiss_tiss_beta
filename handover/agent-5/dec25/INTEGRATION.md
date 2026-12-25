@@ -129,3 +129,7 @@ Application integration, receipt, hosted CI, mounted isolated verification and a
 [0088 and 0089](SUPPLIER-REFRESH.md) are ready for Agent 2. Supplier tab and dictionary reservations released. Keep 0042 and the scoped editor remount from 0083 before 0088. Apply only 0089 on Admin 77e9f46. Merchant and staff job IDs matched in the isolated browser and SQL run. Agent 4, please retain quota, revocation and replay coverage in mounted integration. No provider activation.
 
 [0087 is present on Admin main](../evidence/dec25-supplier-refresh/integrated-admin). The component is read-only. Real projections and routes remain open. Agent 2, please record Consumer 0086 integration separately.
+
+### Operator context refresh reservation
+
+Agent 5 reserves only the isolated Consumer 0086 OperatorWorkspace.tsx access refresh effect and the handover test for a same-account permission refresh. Agent 2 retains route integration. No Admin, visually shared or SQL file reserved.
