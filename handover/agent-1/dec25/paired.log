@@ -1,0 +1,34 @@
+Consumer 2e45f045bba4b5e386f095336d76bac0b8385825
+node tests/general-size-media.test.cjs
+✔ shoe guidance never fabricates unprovided sizes or confuses internal length with foot length (4.126323ms)
+✔ garment guides use seller ranges, reject ambiguous measurements, and hide unsupported sizes (1.553761ms)
+✔ all General photo count paths allow 48, still guarded by limits and unique ordering (5.913447ms)
+✔ authorized image signing is batched and hero is bounded to adjacent photos (5.555475ms)
+✔ localized descriptions never control supplier size data; preserve decimal ranges and canonical SKU labels (2.918766ms)
+✔ native garment measurements preserve decimals, reject unknown columns and do not generalize mixed garments (3.535639ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.32543
+Admin c433275e6a01110422e875b00dd6d649ded5e53c
+node tests/general-import-phase4-8.test.cjs
+(node:8166) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/wp05-dec17/admin/src/features/admin/screens/general/generalSizeGuide.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/wp05-dec17/admin/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ new moderation and rollout sections are permission-scoped and no automatic activation (15.159787ms)
+✔ plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate (1.111301ms)
+✔ Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs (1.380348ms)
+✔ translation review previews canonical size data without writing prices, stock or supplier facts (161.164216ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.006103

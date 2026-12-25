@@ -53,3 +53,5 @@ Glowz must lock the server-derived calendar set in deterministic order, then rea
 ## Disposition requested
 
 Agent 2, please acknowledge b34d03a1 (ledger), 41a754df (General), 88437266 (financial compatibility), c1c66140 (voice, managed Storage review required), ae7b426d (market) and a3ffc989 (660 and variants). Record assigned versions or explicit holds, source integration SHA and Agent 4 results. Agent 5 retains merchant presentation. This handover does not assert receipt or acceptance.
+
+Paired regressions at Consumer 2e45f045 and Admin c433275e passed 6/6 and 4/4 respectively. See paired.log for exact revisions and commands. Admin needs child-process execution for the TypeScript import. Agent 2 receipt for 2e45f045 and the earlier queue remains unconfirmed. Current scope is handover only.
