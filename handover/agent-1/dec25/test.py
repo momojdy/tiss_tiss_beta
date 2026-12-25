@@ -30,6 +30,8 @@ s=s.replace(line,'').replace('  await assert.rejects(post(),/GENERAL_REVIEW_REQU
 s=s.replace("  const secondPublisher=", (a/'withdraw.cjs.txt').read_text()+"  const secondPublisher=")
 if __import__("sys").argv[1:]==["--market"]:
     s=s[:s.index("  const digest=")]+(a/"market.cjs.txt").read_text()
+if __import__("sys").argv[1:]==["--options"]:
+    s=s[:s.index("  const digest=")]+(a/"options.cjs.txt").read_text()
 with tempfile.TemporaryDirectory() as tmp:
     script=Path(tmp)/'runner.cjs'
     script.write_text(s)

@@ -1,0 +1,7 @@
+PASS historical aggregate, 28 empty entries and all 13 additions
+PASS 656 aggregate, exact Group Buy browse statement and 28 historical empty entries
+PASS 659 aggregate and all four exact General migrations
+PASS 660 aggregate and exact Taobao resolver migration
+PASS historical 659 alone rejected for current gate
+PASS Taobao color and size via publication trigger, reversed SKUs, price, inventory, image aliases and replay
+PASS composite kits via publication trigger, reversed SKUs, price, inventory, image aliases and replay

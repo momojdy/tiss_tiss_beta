@@ -1,0 +1,48 @@
+  const ns='wantiss_import_private.';
+  const [, ,contracts,triggers]=JSON.parse(read(here+'/options.json'));
+  const variants=migration('20261225003928_wantiss_general_verified_taobao_color_size_options');
+  await db.query(general.slice(general.indexOf('create function wantiss_import_private.array_or_empty'),general.indexOf('create function wantiss_import_private.source_num')));
+  await db.query(variants);
+  await db.query(media.slice(media.indexOf('CREATE OR REPLACE FUNCTION wantiss_import_private.link_staged'),media.indexOf('CREATE OR REPLACE FUNCTION wantiss_import_private.dispatch_general_photo')));
+  for(const f of [...contracts,JSON.parse(read(here+'/receipt.json')).functions.find(x=>x.proname==='link_staged_general_options_on_publish')]){
+    assert.equal(await value("select encode(sha256(convert_to(prosrc,'UTF8')),'hex') from pg_proc where proname=$1",[f.proname]),f.body);
+  }
+  const trigger='CREATE TRIGGER general_staged_apify_variant_media_on_publish AFTER UPDATE OF status ON wantiss_import_private.general_drafts FOR EACH ROW EXECUTE FUNCTION wantiss_import_private.link_staged_general_options_on_publish()';
+  assert.equal(triggers[0].ddl,trigger);assert.equal(triggers[0].tgenabled,'O');
+  await db.query(trigger);
+  await db.query(read(fixtureRoot+'/manager-lock.unversioned.sql'));
+  for(const target of ['general','publication'])await db.query(sql(target));
+  await db.query(`alter table wantiss_import_private.general_catalogue_skus add option_values jsonb;
+    create table wantiss_import_private.general_variant_media(product_id uuid,sku_id uuid,media_id uuid,primary key(product_id,sku_id));
+    insert into public.wantiss_shopping_markets values('${id(55)}',true);
+    insert into wantiss_import_private.settings values(true,true);`);
+  for(const kit of [false,true]){
+    await db.query('begin');
+    const src=kit?[{source_sku_id:'1',options:['one'],option_values:null},{source_sku_id:'2',options:['two'],option_values:null}]:
+     JSON.parse(variants.split("src jsonb:='")[1].split("';")[0]);
+    const rows=kit?[{source_sku_id:'1',name:'Design: I; Kit: Bare'},{source_sku_id:'2',name:'Design: T; Kit: Battery'}]:
+     JSON.parse(variants.split("labels jsonb:='")[1].split("';")[0]);
+    for(const [i,v] of src.entries()){
+      v.image_url='https://synthetic.invalid/'+i;
+      rows[i].price_minor=300+i;rows[i].stock=8+i;
+      await db.query("insert into "+ns+"general_media(id,draft_id,state) values($1,$2,'ready')",[id(61+i),product]);
+      await db.query("insert into "+ns+"general_media_source_aliases(draft_id,media_id,source_url,operation_key) values($1,$2,$3,$4)",[product,id(61+i),v.image_url,id(71+i)]);
+    }
+    await db.query("insert into "+ns+"merchant_manager_sources values($1,$2,$3)",[product,biz,{skus:src}]);
+    await db.query("update "+ns+"general_drafts set market_id=$1,sku_rows=$2,status='approved',rights_confirmed=true,title='Synthetic',description='Synthetic',category='general',currency='USD',price_minor=300,revision=2",[id(55),JSON.stringify([...rows].reverse())]);
+    await db.query("insert into "+ns+"general_reviews(draft_id,review_revision,status) values($1,1,'approved')",[product]);
+    await db.query("set local role authenticated;set local request.jwt.claim.sub='"+owner+"'");
+    const pid=await value('select wantiss_general_publish($1,$2,2)',[biz,product]);
+    assert.equal(await value('select wantiss_general_publish($1,$2,2)',[biz,product]),pid);
+    await db.query('reset role');
+    const result=(await db.query('select name,option_values,inventory,price_minor,media_id from '+ns+'general_catalogue_skus k join '+ns+'general_variant_media v on v.sku_id=k.id and v.product_id=k.product_id where k.product_id=$1 order by inventory',[pid])).rows;
+    assert.equal(result.length,2);
+    for(const [i,v] of result.entries()){
+      assert.equal(v.name,rows[i].name);assert.equal(v.inventory,8+i);assert.equal(Number(v.price_minor),300+i);assert.equal(v.media_id,id(61+i));
+      assert.deepEqual(v.option_values,kit?{design:i?'T':'I',kit:i?'Battery':'Bare'}:{color:'Black',size:i?'L':'M'});
+    }
+    await db.query('rollback');
+    console.log('PASS '+(kit?'composite kits':'Taobao color and size')+' via publication trigger, reversed SKUs, price, inventory, image aliases and replay');
+  }
+ });
+});

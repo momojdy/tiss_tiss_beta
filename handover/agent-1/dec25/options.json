@@ -1,0 +1,65 @@
+[
+  [
+    {
+      "version": "20261225003928",
+      "name": "wantiss_general_verified_taobao_color_size_options",
+      "digest": "32828ad1a7d952c61667e729a1b6864b",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1038,
+      "tables": 277,
+      "rls_off": 0
+    }
+  ],
+  [
+    {
+      "n": 660,
+      "digest": "6574e35d820bb6ade49c6603adee50299ceaf9de95b18bee848697bb629b9fa9"
+    }
+  ],
+  [
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "array_or_empty",
+      "args": "p jsonb",
+      "result": "jsonb",
+      "body": "e7e1c982fbf7cf836e101f8723ccecab0b42dd213fa05784f4cba953778888b2",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_resolve_staged_kit_options",
+      "args": "p_source jsonb, p_rows jsonb",
+      "result": "jsonb",
+      "body": "5180e57113debd6b2f93708dfc78d7fef96c3aaf3d042ca582f63fc8d8904f93",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_resolve_staged_options",
+      "args": "p_source jsonb, p_rows jsonb",
+      "result": "jsonb",
+      "body": "d59e753f54561ac5bb0c302f78a585347d87a690978ac60b4669407e6f72804a",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    }
+  ],
+  [
+    {
+      "tgname": "general_staged_apify_variant_media_on_publish",
+      "tgenabled": "O",
+      "ddl": "CREATE TRIGGER general_staged_apify_variant_media_on_publish AFTER UPDATE OF status ON wantiss_import_private.general_drafts FOR EACH ROW EXECUTE FUNCTION wantiss_import_private.link_staged_general_options_on_publish()"
+    }
+  ]
+]
