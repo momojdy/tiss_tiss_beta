@@ -18,6 +18,46 @@ export const colors = {
 
 const fallbackImage: ImageSourcePropType = require('../../../../assets/icon.png');
 
+/** A server-reviewed label is a presentation layer, not a replacement photo.
+ * Fail closed on malformed data and leave the genuine image untouched. */
+type PhotoTextLabel={version:1;kind:'supplier_china_stock'|'two_piece_set';x:number;y:number;w:number;h:number;width:number;height:number};
+export function readPhotoTextLabel(source:ImageSourcePropType):PhotoTextLabel|undefined{
+ if(typeof source!=='object'||!source||Array.isArray(source)||!('wantissLabel' in source))return;
+ const l=(source as {wantissLabel?:unknown}).wantissLabel;
+ if(!l||typeof l!=='object')return;
+ const v=l as Partial<PhotoTextLabel>;
+ if(v.version!==1||(v.kind!=='supplier_china_stock'&&v.kind!=='two_piece_set'))return;
+ const {x,y,w,h,width,height}=v;
+ if(typeof x!=='number'||typeof y!=='number'||typeof w!=='number'||typeof h!=='number'||typeof width!=='number'||typeof height!=='number'||![x,y,w,h,width,height].every(Number.isSafeInteger)||x<0||y<0||w<1||h<1||width<1||height<1||x+w>width||y+h>height)return;
+ return {version:1,kind:v.kind,x,y,w,h,width,height};
+}
+export function photoTextLabelFrame(label:PhotoTextLabel,frame:{width:number;height:number},fit:'cover'|'contain'|'stretch'|'center'){
+ if(frame.width<=0||frame.height<=0)return;
+ const sx=frame.width/label.width,sy=frame.height/label.height,scale=fit==='cover'?Math.max(sx,sy):fit==='contain'?Math.min(sx,sy):1;
+ const xScale=fit==='stretch'?sx:scale,yScale=fit==='stretch'?sy:scale;
+ const left=(frame.width-label.width*xScale)/2+label.x*xScale,top=(frame.height-label.height*yScale)/2+label.y*yScale;
+ return {left,top,width:label.w*xScale,height:label.h*yScale};
+}
+const photoLabelCopy={
+ supplier_china_stock:{en:'China stock',fr:'Stock Chine',ht:'Stock Lachin',es:'Stock China'},
+ two_piece_set:{en:'TEE + PANTS\n2-PIECE SET',fr:'T-SHIRT + PANTALON\n2 PIÈCES',ht:'MAYO + PANTALON\n2 PYÈS',es:'CAMISETA + PANTALÓN\n2 PIEZAS'}
+} as const;
+export function photoTextLabelCopy(kind:PhotoTextLabel['kind'],locale:string){
+ if(locale==='zh-Hans')return null; // The original supplier text already matches.
+ const choices=photoLabelCopy[kind];return choices[locale as keyof typeof choices]??choices.en;
+}
+function LocalizedPhotoText({label,fit}:{label:PhotoTextLabel;fit:'cover'|'contain'|'stretch'|'center'}){
+ const {locale}=useWantissLanguage();
+ const [frame,setFrame]=useState({width:0,height:0});
+ const box=photoTextLabelFrame(label,frame,fit),copy=photoTextLabelCopy(label.kind,locale);
+ if(copy===null)return null;
+ const lines=copy.split('\n'),longest=Math.max(...lines.map(line=>line.length));
+ const size=box?Math.max(1,Math.min(box.height/(lines.length*1.3),box.width/(Math.max(1,longest)*0.64))):0;
+ return <View pointerEvents="none" style={[StyleSheet.absoluteFill,{overflow:'hidden'}]} onLayout={event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous.width===width&&previous.height===height?previous:{width,height});}}>
+  {box?<View style={{position:'absolute',...box,backgroundColor:'#101514',alignItems:'center',justifyContent:'center',overflow:'hidden'}}><Text numberOfLines={lines.length} allowFontScaling={false} style={{color:'#FFFFFF',fontSize:size,lineHeight:size*1.18,textAlign:'center'}}>{copy}</Text></View>:null}
+ </View>;
+}
+
 /** All catalog assets are bundled. A final branded fallback keeps failed images usable. */
 export function PreviewImage({source, style, contentFit = 'cover', testID, accessibilityLabel, showSkeleton = false, priority = 'normal'}: {
   source: ImageSourcePropType;
@@ -30,6 +70,9 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
 }) {
   const {styles: styles}=useTheme();
   const key = typeof source === 'number' ? String(source) : JSON.stringify(source);
+  const label=readPhotoTextLabel(source);
+  // Never forward presentation metadata to native image decoding.
+  const originalSource=label&&typeof source==='object'&&!Array.isArray(source)&&source?{uri:source.uri,width:source.width,height:source.height}:source;
   const [failed, setFailed] = useState<string | null>(null);
   const useFallback = failed === key;
   const [loaded, setLoaded] = useState<string | null>(null);
@@ -42,16 +85,17 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   // so aspect-ratio, flex and absolute-fill callers cannot inherit that height.
   return <View testID={testID} style={[styles.image, style as StyleProp<ViewStyle>]} onLayout={Platform.OS==='web'?undefined:event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous?.width===width&&previous?.height===height?previous:{width,height});}}>
     {!useFallback && typeof source==='object' && !Array.isArray(source) && source?.uri?.startsWith('https://') ?
-      <CachedImage source={source} contentFit={contentFit==='stretch'?'fill':contentFit==='center'?'none':contentFit}
+      <CachedImage source={originalSource} contentFit={contentFit==='stretch'?'fill':contentFit==='center'?'none':contentFit}
         cachePolicy="memory" priority={priority} transition={0} recyclingKey={key}
         accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
         onLoad={()=>setLoaded(key)} onError={()=>{setFailed(key);setLoaded(key);}}
         style={StyleSheet.absoluteFill}/> :
-    <Image key={key+(useFallback?':fallback':'')} source={useFallback ? fallbackImage : source}
+    <Image key={key+(useFallback?':fallback':'')} source={useFallback ? fallbackImage : originalSource}
       resizeMode={useFallback ? 'contain' : contentFit}
       accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
       accessibilityIgnoresInvertColors
       onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={Platform.OS==='web'?[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]:{position:'absolute',top:0,left:0,width:nativeFrame?.width??'100%',height:nativeFrame?.height??'100%'}} />}
+    {!useFallback&&loaded===key&&label?<LocalizedPhotoText label={label} fit={contentFit}/>:null}
     {pending?<View testID="preview-image-skeleton" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill,styles.imageSkeleton]}/>:null}
   </View>;
 }
@@ -221,3 +265,4 @@ const styles = StyleSheet.create({
   emptyAction: {marginTop: 8, minHeight: 44, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 22, backgroundColor: colors.accent},
   emptyActionText: {color: '#fff', fontSize: 13, fontWeight: '600'},
 });
+

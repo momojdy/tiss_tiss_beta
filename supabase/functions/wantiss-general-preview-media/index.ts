@@ -10,6 +10,14 @@ async function body(req:Request){
   return JSON.parse(text+decoder.decode());
  }finally{stream.releaseLock();}
 }
+// A missing or unavailable optional label never blocks an approved photo.
+async function reviewedLabels(db:ReturnType<typeof createClient>,actor:string,market:string,ids:string[]):Promise<Record<string,unknown>>{
+ try{
+  if(!ids.length)return {};
+  const {data,error}=await db.rpc('wantiss_general_buyer_media_text_labels',{p_actor:actor,p_market_id:market,p_media_ids:[...new Set(ids)]});
+  return !error&&data&&typeof data==='object'&&!Array.isArray(data)?data as Record<string,unknown>:{};
+ }catch{return {};}
+}
 Deno.serve(async request=>{
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(request.method!=='POST')return reply({error:'METHOD'},405);
@@ -31,10 +39,11 @@ Deno.serve(async request=>{
   const {data:signed,error:signError}=await db.storage.from('wantiss-general-draft-media').createSignedUrls([...new Set<string>(rows.map(r=>r.path))],300);
   if(signError||!signed)return reply({error:'MEDIA_UNAVAILABLE'},503);
   const signedByPath=new Map(signed.map(r=>[r.path,r.signedUrl]));
-  const photos:Record<string,{id:string;width:number;height:number;url:string}[]>={};
+  const labels=await reviewedLabels(db,user.id,input.market_id,rows.map(row=>row.id));
+  const photos:Record<string,{id:string;width:number;height:number;url:string;label?:unknown}[]>={};
   for(const row of rows.sort((a,b)=>a.photo_position-b.photo_position||String(a.id).localeCompare(String(b.id)))){
    const photoUrl=signedByPath.get(row.path);if(!photoUrl)continue;
-   (photos[row.product_id]??=[]).push({id:row.id,width:row.width,height:row.height,url:photoUrl});
+   (photos[row.product_id]??=[]).push({id:row.id,width:row.width,height:row.height,url:photoUrl,...(labels[row.id]?{label:labels[row.id]}:{})});
   }
   return reply({photos});
  }catch{return reply({error:'MEDIA_UNAVAILABLE'},503);}

@@ -1,0 +1,119 @@
+{
+  "package": "Fit District approved supplier photo text presentation",
+  "rule": "Only reviewed display annotations; preserve original media and all previously protected layout. No homepage source edits or changed baseline hashes.",
+  "files": {
+    "src/screens/Main/home/GeneralProductPresentation.tsx": {
+      "before": "b96c921f2509c5adce188dee1e15ff4e999ba106",
+      "after": "6b7bf4c643602ddd0ab21f2d4e7291eacbe8b4b0",
+      "reverseEdits": [
+        [
+          948,
+          19,
+          ""
+        ],
+        [
+          6482,
+          14,
+          "{"
+        ],
+        [
+          6498,
+          3,
+          "i:"
+        ],
+        [
+          6506,
+          1,
+          ".url,width:photo.width,height:photo.height}"
+        ],
+        [
+          7442,
+          14,
+          "{"
+        ],
+        [
+          7458,
+          3,
+          "i:"
+        ],
+        [
+          7466,
+          1,
+          ".url}"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewPrimitives.tsx": {
+      "before": "2407589f4c526e0017ba297c51b5b8662426dd34",
+      "after": "ebb60b2f8a5d469e61132de2a0a2ab9c52b69d70",
+      "reverseEdits": [
+        [
+          1223,
+          3233,
+          ""
+        ],
+        [
+          5043,
+          261,
+          ""
+        ],
+        [
+          6445,
+          9,
+          "s"
+        ],
+        [
+          6924,
+          9,
+          "s"
+        ],
+        [
+          7395,
+          98,
+          ""
+        ]
+      ]
+    },
+    "src/lib/generalCommerce.ts": {
+      "before": "5113f9ce94be6f1fc4822400aaa1b9f15410f3b4",
+      "after": "82fb5e265f6a0185076525433e7fcc1d37130b09",
+      "reverseEdits": [
+        [
+          3887,
+          521,
+          ""
+        ],
+        [
+          4792,
+          2,
+          "{id:stri"
+        ],
+        [
+          4795,
+          0,
+          "g;url:string|null;width:numb"
+        ],
+        [
+          4797,
+          3,
+          ";h"
+        ],
+        [
+          4801,
+          1,
+          ""
+        ],
+        [
+          4803,
+          5,
+          "gh"
+        ],
+        [
+          4809,
+          0,
+          ":number}"
+        ]
+      ]
+    }
+  }
+}

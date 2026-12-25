@@ -42,6 +42,8 @@ jobs:
         run: node --test tests/mobile-stability-dec21.test.cjs
       - name: Verify General importer fixture contract (no provider calls)
         run: node --experimental-strip-types --test tests/general-import-phase3.test.cjs
+      - name: Verify reviewed General photo label geometry, locale and authorization
+        run: node --test tests/general-photo-labels.test.cjs
       - name: Verify Goodies CMS source coverage
         run: npm run check:goodies-cms && npm run test:goodies
       - name: Verify prepared Goodies FAQ release is publishable
@@ -106,6 +108,8 @@ jobs:
       - name: Verify Goodies wish fulfillment and gift privacy
         if: ${{ !cancelled() }}
         run: deno test --allow-read --allow-env --config supabase/functions/deno.json supabase/functions/goodies-tests/wishGifting_test.ts
+      - name: Type-check General buyer photo label delivery
+        run: deno check --config supabase/functions/deno.json supabase/functions/wantiss-general-media/index.ts supabase/functions/wantiss-general-preview-media/index.ts
       - name: Type-check deployed edge functions
         run: deno check --config supabase/functions/deno.json supabase/functions/create-card-setup-intent/index.ts supabase/functions/wantiss-admin-bootstrap/index.ts supabase/functions/wantiss-admin-staff/index.ts supabase/functions/wantiss-public-content/index.ts supabase/functions/wantiss-cms-public/index.ts supabase/functions/goodies-delivery-quote/index.ts supabase/functions/rapid-api/index.ts supabase/functions/process-goodies-card-refunds/index.ts supabase/functions/place-goodies-card-order/index.ts supabase/functions/refund-goodies-card-order/index.ts supabase/functions/expire-goodies-card-auth/index.ts supabase/functions/process-goodies-push-notifications/index.ts supabase/functions/refresh-goodies-exchange-rate/index.ts supabase/functions/wantiss-stayz-places/index.ts
       - name: Type-check dormant General importer worker

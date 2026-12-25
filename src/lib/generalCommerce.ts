@@ -23,10 +23,16 @@ export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0
 export const quoteGeneralCart=(marketId:string,selectedGroups:GeneralCartGroup[])=>call<GeneralCartQuote>('wantiss_general_cart_quote',{p_market_id:marketId,p_groups:selectedGroups});
 export const readGeneralVouchers=(marketId:string,businessId:string,currency:GeneralCurrency,signal?:AbortSignal)=>readCall<GeneralVoucher[]>('wantiss_general_available_vouchers',{p_market_id:marketId,p_business_id:businessId,p_currency:currency},signal);
 export const quoteGeneralVouchers=(marketId:string,groups:GeneralCartGroup[],choices:GeneralVoucherChoices)=>call<GeneralCartQuote>('wantiss_general_quote_vouchers',{p_market_id:marketId,p_groups:groups,p_choices:choices});
+export type GeneralMediaTextLabel={version:1;kind:'supplier_china_stock'|'two_piece_set';x:number;y:number;w:number;h:number;width:number;height:number};
+export type GeneralMediaAsset={id:string;url:string|null;width:number;height:number;label?:unknown};
+/** Display metadata is never used for SKU selection, availability or pricing. */
+export function generalPhotoSource(photo:GeneralMediaAsset){
+ return {uri:photo.url??undefined,width:photo.width,height:photo.height,...(photo.label?{wantissLabel:photo.label}:{})};
+}
 export async function getPublishedGeneralImages(marketId:string,productId:string,coverOnly=false){
  const{data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer',market_id:marketId,product_id:productId,cover_only:coverOnly},timeout:10000});
  if(error||!Array.isArray(data?.assets))throw error??new Error('GENERAL_MEDIA_UNAVAILABLE');
- return data.assets as {id:string;url:string|null;width:number;height:number}[];
+ return data.assets as GeneralMediaAsset[];
 }
 
 export async function getGeneralCoverBatch(marketId:string,ids:readonly string[]){

@@ -9,7 +9,7 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Modal,Pressable,ScrollView,Share,Text,View,type ImageStyle,type StyleProp} from 'react-native';
 import {generalShareLink} from '../../../lib/generalShare';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,recordGeneralProductView,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
+import {browseGeneralStorefront,discoverGeneralProducts,discoverGeneralShop,generalPhotoSource,getPublishedGeneralImages,readGeneralProductService,readGeneralProductCards,recordGeneralProductView,type GeneralProduct,type GeneralProductService} from '../../../lib/generalCommerce';
 import {findGeneralSimilar,findGeneralPhoto,readGeneralCommunity,readGeneralFriendWishlist,readGeneralVariantPhotos,type GeneralCommunity} from '../../../lib/generalCommerce';
 import {isGeneralJustIn} from '../../../lib/generalJustIn';
 import {GeneralVariantSelector} from './GeneralVariantSelector';
@@ -77,7 +77,7 @@ export function asShoppingProduct(product:GeneralProduct,photos:readonly StoredP
   for(const group of groups)specs.push({label:group.label,value:group.id==='variant'?group.choices.length+' variants':group.choices.length>10?group.choices.length+' options':group.choices.map(choice=>choice.displayLabel??choice.label).join(' · ')});
  }
  specs.push({label:'Seller',value:product.merchant_name});
- const images=photos.flatMap(photo=>photo.url?[{uri:photo.url,width:photo.width,height:photo.height}]:[]);
+ const images=photos.flatMap(photo=>photo.url?[generalPhotoSource(photo)]:[]);
  return {id:product.id,catalogue:true,currency:product.currency,title:product.title,description:product.description,
   subtitle:product.description.split('\n')[0]??'',category:product.category,tags:[],specs,
   isNew:isGeneralJustIn(product),price:product.price_minor/100,originalPrice:product.compare_at_minor!=null?product.compare_at_minor/100:undefined,
@@ -88,7 +88,7 @@ export function asShoppingProduct(product:GeneralProduct,photos:readonly StoredP
 
 function GeneralCover({marketId,productId,style}:{marketId:string;productId:string;style:StyleProp<ImageStyle>}){
  const photo=useGeneralCover(marketId,productId);
- return photo?.url?<PreviewImage source={{uri:photo.url}} contentFit="cover" style={style} showSkeleton/>:
+ return photo?.url?<PreviewImage source={generalPhotoSource(photo)} contentFit="cover" style={style} showSkeleton/>:
   <View style={[style,{backgroundColor:colors.soft}]} />;
 }
 
