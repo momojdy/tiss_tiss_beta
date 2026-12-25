@@ -1,4 +1,4 @@
-import {generalQuantityCopy,generalQuantityUnitPrice,generalQuantityRange,type GeneralQuantityTier} from '../../../../lib/generalQuantityPricing';
+import {generalQuantityCopy,generalQuantityUnitPrice,generalQuantityRange,generalQuantityMinimum,type GeneralQuantityTier,type GeneralQuantityScope} from '../../../../lib/generalQuantityPricing';
 import {generalShareLink} from '../../../../lib/generalShare';
 import {CartAddressSheet} from './PreviewCartControls';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
@@ -55,6 +55,8 @@ export type CatalogueProductBindings = {
   similar: CatalogueSimilarBindings;
   sizeGuide?: React.ReactNode;
   quantityPriceTiers?:readonly GeneralQuantityTier[];
+  quantityScope?:GeneralQuantityScope;
+  quantityMinimum?:number;
   quantityLocale?:string;
   groupBuy?: React.ReactNode;
   community?: {rating:number|null;review_count:number;seller_rating:number|null;seller_rating_count:number};
@@ -280,11 +282,11 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const hasAvailableVariant=catalogue?.variants.some(option=>option.available);
   const optionMax=catalogue?Math.max(1,Math.min(10000,variant?.stock??0)):99;
   const canConfirmCatalogue=!catalogue||!!variant?.available&&(variant.stock??0)>0&&selection.quantity<=optionMax;
-  const quantityTiers=catalogue?.quantityPriceTiers??[],quantityCopy=generalQuantityCopy(catalogue?.quantityLocale);
-  const quantityTable=quantityTiers.length?<View style={{gap:5,paddingVertical:10}}>
+  const quantityTiers=catalogue?.quantityPriceTiers??[],quantityCopy=generalQuantityCopy(catalogue?.quantityLocale,catalogue?.quantityScope),quantityMinimum=generalQuantityMinimum(quantityTiers,catalogue?.quantityMinimum);
+  const quantityTable=quantityTiers.length||quantityMinimum>1?<View style={{gap:5,paddingVertical:10}}>
     <Copy style={styles.optionLabel}>{quantityCopy.title}</Copy>
     {quantityTiers.map((tier,index)=><View key={tier.minimum_quantity} style={styles.specRow}><Copy>{generalQuantityRange(quantityTiers,index)} {quantityCopy.pieces}</Copy><Copy>{formatShoppingPrice(product,tier.unit_price_minor/100)} / {quantityCopy.unit}</Copy></View>)}
-    <Copy style={styles.optionPriceHint}>{quantityCopy.minimum}: {quantityTiers[0].minimum_quantity} · {quantityCopy.mix}</Copy>
+    <Copy style={styles.optionPriceHint}>{quantityCopy.minimum}: {quantityMinimum} · {quantityCopy.mix}</Copy>
   </View>:null;
   const optionSummary = variant?.name ?? product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = catalogue?undefined:getPreviewGarmentSizeOption(product);

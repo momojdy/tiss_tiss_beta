@@ -162,7 +162,7 @@ export function GeneralCartWorkspace(props:Props){
           <Pressable accessibilityRole="button" accessibilityLabel={'Edit '+row.title+' variant'} disabled={!product||!row.available||!canEdit||busy}
            onPress={()=>product&&props.onEdit(product,row)} style={s.variantRow}><CartText lines={2} style={[u.hint,u.flex]}>{row.sku_name}</CartText>{row.available&&product?<CartIcon name="next" size={12} color={colors.muted}/>:null}</Pressable>
           {!manage&&row.available?<View style={s.benefits}>
-           {row.minimum_quantity_met===false&&row.selected?<CartText style={u.hint}>{generalQuantityCopy(locale).minimum}: {row.minimum_order_quantity} ({row.product_selected_quantity}/{row.minimum_order_quantity})</CartText>:null}
+           {row.minimum_quantity_met===false&&row.selected?<CartText style={u.hint}>{generalQuantityCopy(locale,row.quantity_price_scope).minimum}: {row.minimum_order_quantity} ({row.quantity_scope_quantity??row.product_selected_quantity}/{row.minimum_order_quantity})</CartText>:null}
             {amount(row)>row.price_minor?<CartText style={s.savingTag}>{t('Save {amount}',{amount:generalMoney((amount(row)-row.price_minor)*row.quantity,row.currency)})}</CartText>:null}
            <CartAction label={t("Returns")} onPress={()=>show('terms',row.sku_id)}/>
           </View>:null}

@@ -1,4 +1,4 @@
-import {generalQuantityCopy,generalQuantityMinimum,generalQuantityRange,generalQuantityUnitPrice,type GeneralQuantityTier} from '../../../../lib/generalQuantityPricing';
+import {generalQuantityCopy,generalQuantityMinimum,generalQuantityRange,generalQuantityUnitPrice,generalQuantityScopeCount,generalQuantityShortfalls,type GeneralQuantityTier,type GeneralQuantityScope} from '../../../../lib/generalQuantityPricing';
 import {addGeneralSelection,canAddGeneralSelection,generalReviewSubtotal,type GeneralPreparedReview,type GeneralReviewAddon} from '../../../../lib/generalPurchaseReview';
 import {CartAddressSheet} from './PreviewCartControls';
 import {SavedAddressRow} from '../../../../shared/addresses/SavedAddressRow';
@@ -63,6 +63,8 @@ type Page='main'|'addresses'|'editor'|'remarks'|'addons'|'image'|'methods'|'frie
 type Payment='wallet'|'other'|'friend';
 type CataloguePreparation={
  quantityPriceTiers?:readonly GeneralQuantityTier[];
+ quantityScope?:GeneralQuantityScope;
+ quantityMinimum?:number;
  quantityLocale?:string;
  variants:readonly {id:string;name:string;priceMinor:number;regularMinor:number;stock:number;available:boolean;photoIndex?:number;sharedStock?:boolean}[];
  renderOptions?:(selection:PreviewSelection,onChange:(value:PreviewSelection)=>void)=>React.ReactNode;
@@ -144,11 +146,12 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
   const voucherGroups=[productVoucherGroup(product,allSelections)];
   const voucherQuote=productVoucherQuote(product,allSelections,voucherChoice);
   const liveVariant=catalogue?.variants.find(variant=>variant.id===selected.options.sku);
-  const tiers=catalogue?.quantityPriceTiers??[],quantityCopy=generalQuantityCopy(catalogue?.quantityLocale),minimum=generalQuantityMinimum(tiers);
+  const tiers=catalogue?.quantityPriceTiers??[],scope=catalogue?.quantityScope??'product',quantityCopy=generalQuantityCopy(catalogue?.quantityLocale,scope),minimum=generalQuantityMinimum(tiers,catalogue?.quantityMinimum);
+  const qualificationQuantity=generalQuantityScopeCount(allSelections,scope,liveVariant?.id),shortfalls=generalQuantityShortfalls(allSelections,minimum,scope);
   const before=catalogue?generalReviewSubtotal(allSelections,catalogue.variants,'regularMinor'):voucherQuote.before;
-  const itemsCents=catalogue?generalReviewSubtotal(allSelections,catalogue.variants,'priceMinor',tiers):voucherQuote.estimate;
+  const itemsCents=catalogue?generalReviewSubtotal(allSelections,catalogue.variants,'priceMinor',tiers,scope):voucherQuote.estimate;
   const maxQuantity=catalogue?Math.max(1,Math.min(10000,liveVariant?.stock??0)):99;
-  const canSave=!!catalogue&&(cartOnly||quantity>=minimum)&&allSelections.length>0&&allSelections.every(row=>canAddGeneralSelection([],row,catalogue.variants));
+  const canSave=!!catalogue&&(cartOnly||shortfalls.length===0)&&allSelections.length>0&&allSelections.every(row=>canAddGeneralSelection([],row,catalogue.variants));
   const checkoutUnavailable=!!catalogue?.purchaseReview&&!catalogue.checkoutAvailable;
  const totalCents=itemsCents+(cartOnly?0:(catalogue?0:Math.round(shipping.fee*100))+addCents(addonIds));
  const money=(cents:number)=>catalogue?formatShoppingPrice(product,cents/100):formatPreviewPrice(cents/100);
@@ -271,7 +274,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
       {catalogue?.delivery?<Copy style={s.tiny}>{catalogue.delivery}</Copy>:null}
 
       <View style={s.productRow}>{product.images.length?<PreviewImage source={product.images[catalogue?(liveVariant?.photoIndex??selected.mediaIndex):selected.mediaIndex]??product.images[0]} style={s.image}/>:<View style={[s.image,{backgroundColor:colors.soft}]}/>}<View style={s.grow}>
-       <View style={s.quoteRow}><Copy style={s.price}>{catalogue&&!liveVariant&&!allSelections.length?'Choose options':money(totalCents)}</Copy>{quoting?<ActivityIndicator size="small" color={colors.accent}/>:null}{!catalogue||liveVariant?<Copy style={s.hint}>{money(catalogue?(generalQuantityUnitPrice(tiers,quantity,liveVariant?.priceMinor??0)??liveVariant?.priceMinor??0):Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy>:null}</View>
+       <View style={s.quoteRow}><Copy style={s.price}>{catalogue&&!liveVariant&&!allSelections.length?'Choose options':money(totalCents)}</Copy>{quoting?<ActivityIndicator size="small" color={colors.accent}/>:null}{!catalogue||liveVariant?<Copy style={s.hint}>{money(catalogue?(generalQuantityUnitPrice(tiers,qualificationQuantity,liveVariant?.priceMinor??0)??liveVariant?.priceMinor??0):Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy>:null}</View>
        {!catalogue?<Copy style={s.offer}>2+ units · 5% savings</Copy>:before>itemsCents?<Copy style={s.offer}>Save {money(before-itemsCents)}</Copy>:null}
        <View style={s.stepRow}><View style={s.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" disabled={selected.quantity<=1} onPress={()=>step(-1)} style={s.step}><Icon name="minus" size={15}/></Pressable>{catalogue?<TextInput accessibilityLabel="Quantity" keyboardType="number-pad" selectTextOnFocus maxLength={5} value={String(selected.quantity)} onChangeText={value=>{if(/^\d+$/.test(value))change({...selectedRef.current,quantity:Math.max(1,Math.min(maxQuantity,Number(value)))});}} style={[s.copy,s.quantity,{minWidth:42,padding:0}]}/>:<Copy style={s.quantity}>{selected.quantity}</Copy>}<Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={selected.quantity>=maxQuantity} onPress={()=>step(1)} style={s.step}><Icon name="plus" size={15}/></Pressable></View><Copy style={s.hint}>{catalogue&&!liveVariant?'Choose options':catalogue&&!liveVariant?.available?'Unavailable':'In stock'}</Copy></View>
        {!cartOnly?<Pressable accessibilityRole="button" onPress={()=>{setMulti(value=>!value);setQuoting(true);}} style={s.inline}><Copy style={s.accent}>{multi?'Done with multiple variants':'Buy multiple variants'}</Copy><Icon name="next" size={13} color={colors.accent}/></Pressable>:null}
@@ -279,7 +282,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
      </View>
      <ScrollView testID="preview-purchase-scroll" style={s.grow} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
       {catalogue?.renderOptions?catalogue.renderOptions(selected,change):optionGrid}
-      {tiers.length?<View style={{gap:6}}><Copy>{quantityCopy.title}</Copy>{tiers.map((tier,index)=><View key={tier.minimum_quantity} style={s.sectionRow}><Copy>{generalQuantityRange(tiers,index)} {quantityCopy.pieces}</Copy><Copy>{money(tier.unit_price_minor)} / {quantityCopy.unit}</Copy></View>)}<Copy style={s.hint}>{quantityCopy.minimum}: {minimum} · {quantityCopy.mix}</Copy>{quantity<minimum?<Copy style={s.accent}>{quantityCopy.minimum}: {minimum} ({quantity}/{minimum})</Copy>:null}</View>:null}
+      {tiers.length||minimum>1?<View style={{gap:6}}><Copy>{quantityCopy.title}</Copy>{tiers.map((tier,index)=><View key={tier.minimum_quantity} style={s.sectionRow}><Copy>{generalQuantityRange(tiers,index)} {quantityCopy.pieces}</Copy><Copy>{money(tier.unit_price_minor)} / {quantityCopy.unit}</Copy></View>)}<Copy style={s.hint}>{quantityCopy.minimum}: {minimum} · {quantityCopy.mix}</Copy>{shortfalls.map(row=><Copy key={row.sku??'product'} style={s.accent}>{row.sku&&catalogue?((catalogue.variants.find(v=>v.id===row.sku)?.name??row.sku)+' · '):''}{quantityCopy.minimum}: {minimum} ({row.quantity}/{minimum})</Copy>)}</View>:null}
       {!cartOnly&&(multi||extraSelections.length>0)?<View style={s.multi}>
        {multi?<Pressable testID="preview-purchase-add-variant" accessibilityRole="button" accessibilityState={{disabled:!canAddVariant}} disabled={!canAddVariant} onPress={()=>{setExtraSelections(previous=>catalogue?addGeneralSelection(previous,selectedRef.current,catalogue.variants):addPreviewPurchaseSelection(previous,product,selectedRef.current));setQuoting(true);}} style={[s.inline,!canAddVariant&&s.disabled]}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add this variant to order</Copy></Pressable>:null}
        {extraSelections.map(row=>{

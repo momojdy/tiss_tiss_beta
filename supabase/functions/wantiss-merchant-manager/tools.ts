@@ -299,9 +299,13 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
       expected_source_tiers: z.number().int().min(1).max(16),
       usd_per_cny_millionths: z.number().int().min(1).max(1_000_000),
       markup_minor: z.number().int().min(0).max(100_000_000),
-      confirmed_mixed_variants: z.literal(true),
+      quantity_price_scope: z.enum(["product","sku"]).optional(),
+      confirmed_mixed_variants: z.literal(true).optional(),
+      confirmed_single_variant: z.literal(true).optional(),
     };
-  async function confirmSourceQuantityPricing(args: { business_id: string; draft_id: string; operation_key: string; revision: number; source_product_id: string; expected_source_skus: number; expected_source_tiers: number; usd_per_cny_millionths: number; markup_minor: number; confirmed_mixed_variants: true }) {
+  async function confirmSourceQuantityPricing(args: { business_id: string; draft_id: string; operation_key: string; revision: number; source_product_id: string; expected_source_skus: number; expected_source_tiers: number; usd_per_cny_millionths: number; markup_minor: number; quantity_price_scope?: 'product'|'sku'; confirmed_mixed_variants?: true; confirmed_single_variant?: true }) {
+    const scope=args.quantity_price_scope??'product';
+    if(scope==='product'?args.confirmed_mixed_variants!==true:args.confirmed_single_variant!==true)return failed('GENERAL_INVALID_QUANTITY_TIERS');
     const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
     if (current.error) return failed(current.error);
     if (current.status !== "draft" || current.supplier_reference?.product_id !== args.source_product_id ||
@@ -320,19 +324,22 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     const quantity_price_tiers = raw.map(row=>({minimum_quantity:row.minQuantity,unit_price_minor:Math.round(row.price*args.usd_per_cny_millionths/10000)+args.markup_minor}));
     if(quantity_price_tiers.some(row=>!retail.safeParse(row.unit_price_minor).success) ||
       current.price_minor!==quantity_price_tiers[0].unit_price_minor || draftRows.data.some(row=>row.price_minor!==quantity_price_tiers[0].unit_price_minor)) return failed("GENERAL_QUANTITY_TIER_BASE_MISMATCH");
-    const result=await call("set_quantity_price_tiers",{business_id:args.business_id,draft_id:args.draft_id,operation_key:args.operation_key,revision:args.revision,quantity_price_tiers});
+    const result=await call("set_quantity_pricing",{business_id:args.business_id,draft_id:args.draft_id,operation_key:args.operation_key,revision:args.revision,quantity_price_scope:scope,quantity_minimum_order:quantity_price_tiers[0].minimum_quantity,quantity_price_tiers});
     if(resultData(result).error)return result;
     const saved=resultData(await call("get_product_draft",{business_id:args.business_id,draft_id:args.draft_id}));
-    if(!Array.isArray(saved.quantity_price_tiers)||saved.quantity_price_tiers.length!==quantity_price_tiers.length ||
+    if(saved.quantity_price_scope!==scope||saved.quantity_minimum_order!==quantity_price_tiers[0].minimum_quantity||!Array.isArray(saved.quantity_price_tiers)||saved.quantity_price_tiers.length!==quantity_price_tiers.length ||
       quantity_price_tiers.some((row,i)=>saved.quantity_price_tiers[i]?.minimum_quantity!==row.minimum_quantity||saved.quantity_price_tiers[i]?.unit_price_minor!==row.unit_price_minor))return failed("GENERAL_QUANTITY_TIER_READBACK_MISMATCH");
-    return ok({draft_id:args.draft_id,revision:saved.revision,quantity_price_tiers});
+    return ok({draft_id:args.draft_id,revision:saved.revision,quantity_price_scope:scope,quantity_minimum_order:saved.quantity_minimum_order,quantity_price_tiers});
   }
   server.registerTool("confirm_source_quantity_price_tiers", {
-    description: "Save verified source quantity thresholds as customer-facing USD prices, after explicit mixed-variant confirmation. No draft creation or publication.",
+    description: "Save verified source quantity thresholds as customer-facing USD prices, after explicit confirmation of mixed-product or same-SKU qualification. No draft creation or publication.",
     inputSchema: sourceQuantityPricingShape, _meta: { securitySchemes },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, confirmSourceQuantityPricing);
 
+  tool("set_product_quantity_pricing","Set a draft's minimum order, qualification scope (product-wide or same exact SKU), and optional approved retail price tiers. Does not alter stock, source facts, publication or checkout.",{
+    ...revision,quantity_price_scope:z.enum(["product","sku"]),quantity_minimum_order:z.number().int().min(1).max(10000),quantity_price_tiers:z.array(z.object({minimum_quantity:z.number().int().min(1).max(10000),unit_price_minor:retail}).strict()).max(16),
+  },false,"set_quantity_pricing");
   server.registerTool("select_product_selling_markets", {
     description: "Select explicitly authorized listed selling markets for the same existing draft or published listing; stock is shared. Does not publish or enable checkout. Do not send the primary market in additional_market_ids.",
     inputSchema: { ...revision, additional_market_ids: z.array(id).max(24) }, _meta: { securitySchemes },
@@ -391,7 +398,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
 
   server.registerTool("create_product_drafts", {
     title: "Create a batch of product drafts",
-    description: "Process up to ten explicit private draft operations: create a manual draft, create an Apify draft via apify, or confirm source quantity pricing for an existing draft via confirm_quantity_pricing (same source, revision, FX, markup and mixed-variant checks as the individual tool). Each operation has its own result. Reuse operation keys on retry.",
+    description: "Process up to ten explicit private draft operations: create a manual draft, create an Apify draft via apify, or confirm source quantity pricing for an existing draft via confirm_quantity_pricing (same source, revision, FX, markup and scope checks as the individual tool). Each operation has its own result. Reuse operation keys on retry.",
     inputSchema: { ...business, items: z.array(z.unknown()).min(1).max(10) },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes },

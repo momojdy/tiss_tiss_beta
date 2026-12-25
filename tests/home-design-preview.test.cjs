@@ -3085,7 +3085,7 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
   assert.match(sheet,/activePreviewPurchaseSelections\(selected,extraSelections,multi\)/);
   assert.match(sheet,/quantity=allSelections\.reduce\(\(sum,row\)=>sum\+row\.quantity,0\)/);
   assert.match(sheet,/before=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'regularMinor'\):voucherQuote\.before/);
-  assert.match(sheet,/itemsCents=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'priceMinor',tiers\):voucherQuote\.estimate/);
+  assert.match(sheet,/itemsCents=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'priceMinor',tiers,scope\):voucherQuote\.estimate/);
   assert.match(sheet,/setExtraSelections\(previous=>catalogue\?addGeneralSelection\(previous,selectedRef\.current,catalogue\.variants\):addPreviewPurchaseSelection\(previous,product,selectedRef\.current\)\)/);
   assert.match(sheet,/key=\{key\} testID="preview-purchase-selected-variant"/);
   assert.match(sheet,/testID="preview-purchase-variant-quantity"[^>]*>× \{row\.quantity\}/);

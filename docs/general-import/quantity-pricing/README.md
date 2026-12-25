@@ -1,12 +1,14 @@
 # General quantity pricing
 
-Product-wide retail quantity schedules support a minimum order and descending per-unit prices at increasing thresholds. Confirm that mixed designs and sizes qualify for the same supplier quantity break before permitting customers to combine variants. The customer sees only approved retail prices; original supplier costs and source facts remain private.
+Merchants choose the minimum order quantity separately from optional descending retail price tiers, with either product-wide or exact-SKU qualification.
 
-- Store thresholds and unit prices in integer currency minor units. Preserve the genuine source options and SKU IDs.
-- The first tier must equal all base SKU prices for that listing. Products with different SKU base prices must retain those prices; this version does not invent a common schedule.
-- Configure a private draft through the existing merchant permissions and revision checks. The source-based Merchant Manager operation verifies the existing source matrix and exact thresholds before confirming the retail schedule.
-- The customer product detail, quantity selector, order preparation and cart display the applicable price. Only selected, available quantities of the same product and market count together. Orders below the minimum are rejected.
-- Automatic promotions, vouchers and group pricing cannot stack with quantity tiers. Publication and payment gates remain unchanged.
-- Keep supplier URLs and source costs private. Verify authorized publication and customer selection before claiming success.
+- **Mix any variants:** the customer's selected available pieces of one product in one market count together (4 pink plus 4 blue qualifies for an eight-piece minimum).
+- **Same variant only:** each exact SKU independently meets the minimum and price tier; 4 pink plus 4 blue does not qualify for an eight-piece minimum.
+- A minimum without discount tiers works with different original SKU prices. Absolute retail price tiers require identical base SKU prices; the first tier must equal those prices and its threshold must equal the minimum.
+- Use integer currency minor units and preserve the genuine supplier options and SKU IDs. For supplier imports, verify source thresholds, qualifying scope and source costs before calculating retail prices.
+- Merchant draft settings retain the existing authentication, membership, rights and revision checks. Customer product detail, purchase preparation, review and cart display qualifying quantities and prices; server quotes enforce the same rule.
+- Existing schedules remain product-wide. The minimum is backfilled from the first tier. Legacy listings without tiers default to one.
+- The group-buy preview does not combine with a nontrivial minimum or wholesale tiers; existing voucher/promotion restrictions and publication/payment gates remain unchanged.
+- Source costs, URLs and extraction provenance remain private.
 
-Tests cover threshold boundaries, a minimum order, locale labels and preservation of checkout gates. Device acceptance and actual production publication must be verified separately.
+Tests cover mixed and individual SKU boundaries, an independent minimum, locale labels, and server checkout safeguards. Physical-device and live checkout acceptance must be verified separately.

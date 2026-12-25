@@ -3,10 +3,10 @@ import {decodeVisualSearchError} from './visualSearchLimit';
 // payment intent, local price overrides or direct table writes.
 import {supabase} from './supabase';
 import {withShopRequestDeadline,type GeneralShopThreadSnapshot} from './generalShopChat';
-import type {GeneralQuantityTier} from './generalQuantityPricing';
+import type {GeneralQuantityTier,GeneralQuantityScope} from './generalQuantityPricing';
 export type GeneralCurrency='USD'|'HTG'|'DOP'|'PHP'|'CAD';
 export type GeneralSku={id:string;name:string;price_minor:number;regular_price_minor?:number;stock?:number;available:boolean;option_values?:Record<string,string>|null;display_option_values?:Record<string,string>|null;display_name?:string;shared_stock?:boolean};
-export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;display_category?:string;source_title?:string;source_description?:string|null;display_locale?:string|null;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;saved_count?:number;view_count?:number;quantity_price_tiers?:GeneralQuantityTier[];skus:GeneralSku[]};
+export type GeneralProduct={id:string;business_id:string;merchant_name:string;title:string;description:string;category:string;display_category?:string;source_title?:string;source_description?:string|null;display_locale?:string|null;currency:GeneralCurrency;price_minor:number;compare_at_minor:number|null;published_at:string;first_published_at?:string;weight_grams?:number|null;is_new?:boolean;delivered_units?:number;saved_count?:number;view_count?:number;quantity_price_tiers?:GeneralQuantityTier[];quantity_price_scope?:GeneralQuantityScope;quantity_minimum_order?:number;skus:GeneralSku[]};
 export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:number}[];fulfillment_method:'delivery'|'store_pickup';address_id?:string};
 export type GeneralVoucher={id:string;code:string;discount_type:'fixed'|'percent';discount_value:number;minimum_subtotal_minor:number;maximum_discount_minor:number|null;ends_at:string};
 export type GeneralVoucherChoices={merchant:Record<string,string>};
@@ -72,7 +72,7 @@ export const sendGeneralProductInquiry=(conversationId:string,marketId:string,pr
 
 
 
-export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean;checkout_eligible?:boolean;quantity_price_tiers?:GeneralQuantityTier[];product_selected_quantity?:number;minimum_order_quantity?:number;minimum_quantity_met?:boolean};
+export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean;checkout_eligible?:boolean;quantity_price_tiers?:GeneralQuantityTier[];quantity_price_scope?:GeneralQuantityScope;quantity_minimum_order?:number;product_selected_quantity?:number;quantity_scope_quantity?:number;minimum_order_quantity?:number;minimum_quantity_met?:boolean};
 export type GeneralOrder={id:string;parent_id:string;business_id:string;merchant_name:string;state:string;payment_state:string;payment_rail:string;currency:GeneralCurrency;total_minor:number;subtotal_minor:number;shipping_minor:number;tax_minor:number;merchant_net_minor?:number;fulfillment_method:string;address:Record<string,unknown>;acceptance_deadline:string|null;settle_after:string|null;settled_at:string|null;fulfillment_reference:string|null;return_reason:string|null;decision_reason:string|null;created_at:string;items:{sku_id:string;title:string;sku_name:string;quantity:number;unit_price_minor:number}[]};
 export type GeneralCatalogueState={catalogue_enabled:boolean;checkout_enabled:boolean;wallet_enabled:boolean;card_enabled:boolean};
 export type GeneralCheckout={id:string;payment_state:string;total_minor:number;currency:GeneralCurrency;payment_rail:'wallet'|'card';cancelled:boolean};

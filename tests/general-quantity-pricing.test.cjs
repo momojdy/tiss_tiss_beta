@@ -29,3 +29,20 @@ test('merchant auth and checkout gate are kept in the canonical migration',()=>{
  assert.match(sql,/peer.selected/);assert.match(sql,/ps.product_id=c.id/);
  assert.doesNotMatch(sql,/update wantiss_import_private.settings set checkout_enabled/i);
 });
+
+test('merchant-selected scope and independent minimum resolve correctly',async()=>{
+ const {generalQuantityScopeCount:count,generalQuantityShortfalls:shortfalls,generalQuantityMinimum:min,generalQuantityCopy:copy}=await helper();
+ const rows=[{options:{sku:'pink66'},quantity:4},{options:{sku:'blue80'},quantity:4}];
+ assert.equal(count(rows,'product'),8);assert.equal(count(rows,'sku','pink66'),4);
+ assert.equal(shortfalls(rows,8,'product').length,0);assert.equal(shortfalls(rows,8,'sku').length,2);
+ assert.equal(shortfalls([{options:{sku:'pink66'},quantity:8}],8,'sku').length,0);
+ assert.equal(min([],8),8);assert.equal(min([],undefined),1);
+ for(const locale of ['en','fr','ht','es','zh-Hans'])assert.notEqual(copy(locale,'sku').minimum,copy(locale,'product').minimum);
+});
+test('MOQ scope preserves authorization and server checkout safeguards',()=>{
+ const sql=fs.readFileSync(path.join(root,'supabase/migrations/20261226091500_wantiss_general_quantity_scope.sql'),'utf8');
+ assert.match(sql,/general_quantity_scope_count/);assert.match(sql,/quantity_minimum_order/);
+ assert.match(sql,/general_member\(p_business_id,auth.uid\(\)\)/);
+ assert.match(sql,/GENERAL_MINIMUM_ORDER_QUANTITY/);assert.match(sql,/GENERAL_CHECKOUT_DISABLED/);
+ assert.doesNotMatch(sql,/update wantiss_import_private.settings set checkout_enabled/i);
+});

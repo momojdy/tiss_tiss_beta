@@ -1,4 +1,4 @@
-import type {GeneralQuantityTier} from '../../lib/generalQuantityPricing';
+import type {GeneralQuantityTier,GeneralQuantityScope} from '../../lib/generalQuantityPricing';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,KeyboardAvoidingView,Platform} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -19,7 +19,7 @@ type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remain
 type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null;category?:string|null;taxonomy_category_id?:string|null};
 type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
-type Draft=Summary&{quantity_price_tiers?:GeneralQuantityTier[];listing_markets?:ListingMarket[];stored_sources?:Record<string,string>;pending_photos?:number;requires_specific_category?:boolean;source_mode?:string;description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
+type Draft=Summary&{quantity_price_tiers?:GeneralQuantityTier[];quantity_price_scope?:GeneralQuantityScope;quantity_minimum_order?:number;listing_markets?:ListingMarket[];stored_sources?:Record<string,string>;pending_photos?:number;requires_specific_category?:boolean;source_mode?:string;description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;taxonomy_category_id?:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
 type ListingMarket={id:string;name:string;is_primary:boolean;selected:boolean;delivery_configured:boolean;publication_enabled:boolean};
 const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
@@ -226,7 +226,9 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const initialTiers=(d.quantity_price_tiers??[]).map(tier=>({q:String(tier.minimum_quantity),p:amount(tier.unit_price_minor)}));
  const [tierRows,setTierRows]=useState(initialTiers);
- const tierDirty=JSON.stringify(tierRows)!==JSON.stringify(initialTiers);
+ const initialScope=d.quantity_price_scope??'product',initialMinimum=String(d.quantity_minimum_order??d.quantity_price_tiers?.[0]?.minimum_quantity??1);
+ const [quantityScope,setQuantityScope]=useState<GeneralQuantityScope>(initialScope),[quantityMinimum,setQuantityMinimum]=useState(initialMinimum);
+ const tierDirty=JSON.stringify(tierRows)!==JSON.stringify(initialTiers)||quantityScope!==initialScope||quantityMinimum!==initialMinimum;
  const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
  const taxonomy=useGeneralCategories(null,app.userId);
  const categoryReady=(d.requires_specific_category===false&&!!d.category)||!!d.taxonomy_category_id&&taxonomy.index.byId.get(d.taxonomy_category_id)?.is_leaf===true;
@@ -260,7 +262,9 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   const tiers=tierRows.map(row=>({minimum_quantity:count(row.q),unit_price_minor:minor(row.p)}));
   if(tiers.some((row,i)=>row.minimum_quantity==null||row.minimum_quantity<1||row.minimum_quantity>10000||row.unit_price_minor==null||row.unit_price_minor<1||
    (i>0&&(row.minimum_quantity<=(tiers[i-1].minimum_quantity??0)||row.unit_price_minor>(tiers[i-1].unit_price_minor??0)))))throw new Error('Enter increasing quantities and non-increasing positive unit prices.');
-  await rpc('wantiss_general_set_quantity_price_tiers',{...ctx,p_revision:d.revision,p_tiers:tiers});
+  const minimum=count(quantityMinimum);
+  if(minimum==null||minimum<1||minimum>10000||tiers.length>0&&tiers[0].minimum_quantity!==minimum)throw new Error('Set a minimum from 1 to 10,000; the first price tier must equal it.');
+  await rpc('wantiss_general_set_quantity_pricing',{...ctx,p_revision:d.revision,p_scope:quantityScope,p_minimum:minimum,p_tiers:tiers});
   await refresh();app.toast('Quantity prices saved.');
  });
  const saveMarkets=()=>run(async()=>{
@@ -372,10 +376,12 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  {activeSection==='pricing'?<>
   <Text style={s.label}>Retail currency</Text><View style={[s.row,{flexWrap:'wrap',gap:6}]}>{currencies.map(c=>choose(c,c,()=>setCurrency(c),currency===c))}</View>
   <View style={s.row}><View style={s.g}><Field label="Selling price" value={price} onChangeText={setPrice} keyboardType="decimal-pad" editable={editable&&!busy}/></View><View style={s.g}><Field label="Original price (optional)" value={compare} onChangeText={setCompare} keyboardType="decimal-pad" editable={editable&&!busy}/></View></View>
-  <View style={s.row}><Text style={[s.title,s.g]}>Quantity pricing</Text>{editable?<Btn small kind="text" label="+ Add tier" disabled={busy||dirty||tierRows.length>=16} onPress={()=>setTierRows(rows=>[...rows,{q:'',p:''}])}/>:null}</View>
-  <Text style={s.mut}>All available designs and sizes of this product count together. Save existing base prices first. The first tier must match every variant’s base price. Rates cannot increase at higher quantities.</Text>
-  {tierRows.map((row,i)=><View key={i} style={s.row}><View style={s.g}><Field label="Minimum pieces" value={row.q} keyboardType="number-pad" editable={editable&&!busy} onChangeText={(q:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,q}:x))}/></View><View style={s.g}><Field label="Unit price" value={row.p} keyboardType="decimal-pad" editable={editable&&!busy} onChangeText={(p:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,p}:x))}/></View>{editable?<Btn small kind="text" label="Remove" disabled={busy} onPress={()=>setTierRows(rows=>rows.filter((_,j)=>j!==i))}/>:null}</View>)}
-  {tierDirty?<View style={s.row}><Btn small kind="soft" label="Discard" disabled={busy} onPress={()=>setTierRows(initialTiers)}/><Btn small label="Save quantity pricing" disabled={busy||dirty||photoDirty} onPress={saveTiers}/></View>:null}
+  <View style={s.row}><Text style={[s.title,s.g]}>Quantity pricing</Text>{editable?<Btn small kind="text" label="+ Add tier" disabled={busy||dirty||tierRows.length>=16} onPress={()=>setTierRows(rows=>[...rows,{q:rows.length?'':quantityMinimum,p:rows.length?'':price}])}/>:null}</View>
+  <Field label="Minimum order quantity" value={quantityMinimum} keyboardType="number-pad" editable={editable&&!busy} onChangeText={(q:string)=>{setQuantityMinimum(q);setTierRows(rows=>rows.map((row,i)=>i===0?{...row,q}:row));}}/>
+  <Text style={s.label}>Minimum and discounts apply to</Text><View style={[s.row,{flexWrap:'wrap',gap:6}]}>{choose('product','Mix any variants',()=>setQuantityScope('product'),quantityScope==='product')}{choose('sku','Same variant only',()=>setQuantityScope('sku'),quantityScope==='sku')}</View>
+  <Text style={s.mut}>{quantityScope==='product'?'All available designs and sizes of this product count together.':'Each exact design, color and size must qualify separately.'} Price tiers are optional. For a quantity discount, the first tier must match every variant’s base price.</Text>
+  {tierRows.map((row,i)=><View key={i} style={s.row}><View style={s.g}><Field label="Minimum pieces" value={row.q} keyboardType="number-pad" editable={editable&&!busy&&i>0} onChangeText={(q:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,q}:x))}/></View><View style={s.g}><Field label="Unit price" value={row.p} keyboardType="decimal-pad" editable={editable&&!busy} onChangeText={(p:string)=>setTierRows(rows=>rows.map((x,j)=>i===j?{...x,p}:x))}/></View>{editable?<Btn small kind="text" label="Remove" disabled={busy} onPress={()=>setTierRows(rows=>rows.filter((_,j)=>j!==i).map((row,j)=>j===0?{...row,q:quantityMinimum}:row))}/>:null}</View>)}
+  {tierDirty?<View style={s.row}><Btn small kind="soft" label="Discard" disabled={busy} onPress={()=>{setTierRows(initialTiers);setQuantityMinimum(initialMinimum);setQuantityScope(initialScope);}}/><Btn small label="Save quantity pricing" disabled={busy||dirty||photoDirty} onPress={saveTiers}/></View>:null}
   {!skus.length?<Field label="Available stock" value={stock} onChangeText={setStock} keyboardType="number-pad" editable={editable&&!busy}/>:<Row title="Inventory by variant" sub={`${skus.length} variants`} onPress={()=>setSection('variants')} right={<Icon name="chevron-right" color={t.mute}/>}/>}
  </>:null}
  {activeSection==='variants'?<>
