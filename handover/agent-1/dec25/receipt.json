@@ -1,0 +1,319 @@
+{
+  "delta": [
+    {
+      "version": "20261224145933",
+      "name": "wantiss_general_group_browse_without_checkout",
+      "digest": "d32b9634438eecb262a2d20e3097ddbb",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1038,
+      "tables": 277,
+      "rls_off": 0
+    },
+    {
+      "version": "20261224152528",
+      "name": "wantiss_merchant_manager_published_market_selection",
+      "digest": "a3064dd7941e9c1d4fc51fcf6a00d387",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1038,
+      "tables": 277,
+      "rls_off": 0
+    },
+    {
+      "version": "20261224154215",
+      "name": "wantiss_general_permanent_eligible_merchant_publication",
+      "digest": "7490b3197f7d9559f906ff2247e67d40",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1038,
+      "tables": 277,
+      "rls_off": 0
+    },
+    {
+      "version": "20261224184044",
+      "name": "wantiss_general_supplier_media_aliases_and_kit_options",
+      "digest": "b415a85e735065f4b37bf7fa53375ee2",
+      "statement_count": 1,
+      "missing": 28,
+      "routines": 1038,
+      "tables": 277,
+      "rls_off": 0
+    }
+  ],
+  "ledger": {
+    "n": 659,
+    "digest": "2c27b8d6ed6797f4db07d9c1555e5d437f7316c4c36417dd1bdff5f2fc698965"
+  },
+  "privileges": {
+    "anon": 9,
+    "signed_in": 489,
+    "voice_policy": false
+  },
+  "functions": [
+    {
+      "nspname": "public",
+      "proname": "stayz_book_quote",
+      "args": "p_quote uuid, p_special text",
+      "result": "jsonb",
+      "body": "3336926a6e5db2a17ef8442708224ab2ad654ef16df49cd2f05c43bff8b2312d",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_claim_photo_repair",
+      "args": "p_ticket text",
+      "result": "jsonb",
+      "body": "eae48eee355bef5018f2707b309e848acaf8a667449cee2320609ad834f7a535",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_get_draft",
+      "args": "p_business_id uuid, p_draft_id uuid",
+      "result": "jsonb",
+      "body": "ee88955699fe682d08ffe0dd8dd16de19a83492db2fff35fde75afbc377b9144",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_group_browse",
+      "args": "p_market_id uuid, p_product_id uuid",
+      "result": "jsonb",
+      "body": "baded8325dfc209fc931704467df7a1bbfb726e70db9d6ca7e7cfaba95b56512",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_group_campaign_markets",
+      "args": "p_product_id uuid, p_sku_id uuid",
+      "result": "jsonb",
+      "body": "4035250244d6ca32c0fc675548929aee1db324a36ae3481609935fe231fa7582",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_media_admit",
+      "args": "p_actor uuid, p_business_id uuid, p_draft_id uuid, p_operation_key uuid, p_source_url text, p_bytes integer, p_sha256 text, p_width integer, p_height integer",
+      "result": "jsonb",
+      "body": "3a371119d153cd74d226e6bf680ec6b6acdc71847786589e9e6c1ae31ac20b59",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_publish",
+      "args": "p_business_id uuid, p_draft_id uuid, p_revision bigint",
+      "result": "uuid",
+      "body": "d2402c6988d329d06cdda20b094de7b29315adfab8ad668178da895df54c46eb",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_general_save_draft",
+      "args": "p_business_id uuid, p_draft_id uuid, p_revision bigint, p_title text, p_description text, p_currency text, p_price_minor bigint, p_compare_at_minor bigint, p_stock integer, p_skus jsonb, p_category text, p_market_id uuid, p_weight_grams integer, p_rights_confirmed boolean",
+      "result": "jsonb",
+      "body": "b85bff6655ff86aa1e20c8d1e4cf81366a47226884817a903877eb5cca119496",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_merchant_manager_prepare_pilot_market",
+      "args": "p_access text, p_resource text, p_business uuid, p_draft uuid, p_revision bigint, p_market uuid",
+      "result": "bigint",
+      "body": "11871fb661422a9aa5bd7bc4b35d7424903e3442067ef84717c64c8ceb12c4eb",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_merchant_manager_tool",
+      "args": "p_access text, p_resource text, p_operation text, p_business uuid, p_key uuid, p jsonb",
+      "result": "jsonb",
+      "body": "02f025a74b0b91041844a7c4286b2c47c05de08f708295847f9ca70a025ed9f5",
+      "prosecdef": true,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": true
+    },
+    {
+      "nspname": "public",
+      "proname": "wantiss_send_voice_message",
+      "args": "p_conversation_id uuid, p_message_id uuid, p_mime text, p_duration_ms integer, p_reply_to_id uuid",
+      "result": "uuid",
+      "body": "317a1d0ba72438fc51adf300457d44cdb5bdf74c803a61fe86296522743e8128",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": true,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "catalogue_pilot_can_publish",
+      "args": "p_business uuid, p_market uuid, p_actor uuid",
+      "result": "boolean",
+      "body": "41cfcc7b3fd5be4c3d3908c387691f0e4c75258447fae06a609f6d87e85b5819",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "catalogue_pilot_can_publish_directly",
+      "args": "p_business uuid, p_market uuid, p_actor uuid",
+      "result": "boolean",
+      "body": "d4da157534d65e445add8310fee92265be071803faae1bca263d9f5da22782ad",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "catalogue_public_grant",
+      "args": "p_business uuid, p_market uuid, p_reviewed boolean",
+      "result": "boolean",
+      "body": "463a190cf00e7492e98ed4bb3f9222c39f92f55c7f567de4ab5eaecfb10e1084",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "catalogue_publication_allowed",
+      "args": "p_business uuid, p_market uuid, p_draft uuid, p_actor uuid",
+      "result": "boolean",
+      "body": "e3b6ef98604600fd9f372f6672998af5cb695228bb1b656a08848eae736496f2",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "dispatch_general_photo_repair",
+      "args": "p_business uuid, p_draft uuid, p_group text, p_index integer",
+      "result": "bigint",
+      "body": "fdf8acdd30fe417bd5ba8ef8bdaa473c115317fc223bd8d609181c61f40847ae",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_member",
+      "args": "p_b uuid, p_u uuid",
+      "result": "boolean",
+      "body": "2eccbf9488dded1a0724b8651f38e1dda251a527079737f24fd2570081272a70",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_pilot_gallery_allowed",
+      "args": "p_business uuid, p_draft uuid, p_actor uuid",
+      "result": "boolean",
+      "body": "71f2eb5a24326d37cd53e27479a135760f5e053f115483edb39a14fb55c74812",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_ready_media_sources",
+      "args": "p_draft uuid",
+      "result": "TABLE(source_url text, media_id uuid)",
+      "body": "433b254536295bd1d17361ec38fa983a81b786e640941e0eef881bb25cd90d14",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "general_resolve_staged_kit_options",
+      "args": "p_source jsonb, p_rows jsonb",
+      "result": "jsonb",
+      "body": "5180e57113debd6b2f93708dfc78d7fef96c3aaf3d042ca582f63fc8d8904f93",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "link_staged_general_options_on_publish",
+      "args": "",
+      "result": "trigger",
+      "body": "3b3d76a4f791f843f37386b330a63d62d76e07c6eb6f50b04c10a53d02c3c803",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    },
+    {
+      "nspname": "wantiss_import_private",
+      "proname": "record_general_publication",
+      "args": "p_draft uuid, p_market uuid",
+      "result": "void",
+      "body": "111b79956966d6b7abee3d8a02a0881605ee0206de5e7f311260a28397a742a8",
+      "prosecdef": false,
+      "owner": "postgres",
+      "anon": false,
+      "signed_in": false,
+      "service": false
+    }
+  ]
+}

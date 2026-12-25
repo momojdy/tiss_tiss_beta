@@ -1,4 +1,4 @@
-b65942a21958c2b67a8e66dd62f2af4e8452316b34e77d7231dae9584ab91307  ./AGENT_HANDOVER.md
+c43415ddbe334e53a510e67e3171ebb0c265b03e332aa52f446403dc02d03724  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 8e3435af569d19f6a2b7d736e1d4ca9cab20f764ccb42cd9c8a03a970c90ad11  ./baseline-gate/baseline/effective-permissions.sql
@@ -123,6 +123,11 @@ f5cd601819d5a516419db69ab338fdea14fbcc1c36a61182fcf28214d2a07a45  ./dec24/storag
 2679452ff4739647dedc4ed99aee3216222fc5879da1658959760bd7977ef8a9  ./dec24/vertical.log
 6636e213222f10247fa0e633e58fc2cb79eefeb7b299ea97827842e3331e13fb  ./dec24/vertical.test.cjs
 5d6ba29bb643c4b9635f6db5d78c7d6a50c350b146757ec631316751580bad5f  ./dec24/voice.rollback.sql
+7bd8a1e65f96b727516e5e7bfc7929c4b415dd98c8876250a3857d885972084c  ./dec25/README.md
+5bc53e98dab194448d3c285d01c44f9f78dbe0df6e3890fccbd37357b8bfb790  ./dec25/compare659.py
+7f9f4d505ecf3dcb31b44ec6f6328f651acecfd3bd4b44f566ee3e7ca6b902c5  ./dec25/ledger.log
+04f811f094895b371090c623e8290f9061f565d526f53b9b81f4b1ff5096907b  ./dec25/receipt.json
+c66a848b94d9a3d889bff563890a1c7f4b1861c763d084b9de19d217d5d7c625  ./dec25/receipt.sql
 e64b9e96d85138eed6f7180681ff8837cfe0ffe0724b73d6cbba1bf16d33c54c  ./delivery3/baseline/capture-schema-only.py
 ebd7b102865088054b048f45c0d5d5481f647a6432b6e522214b0859ac6517f3  ./delivery3/baseline/capture-schema-only.sh
 1b99d05baa50d93bb525e0a6da33ddaa436df9aa15eed57acaf044a9bcb995bd  ./delivery3/baseline/catalog.sql
