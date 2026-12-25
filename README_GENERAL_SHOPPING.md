@@ -128,3 +128,8 @@ The connected client previously truncated large variant and gallery arrays. The 
 
 
 Operator recovery: production migration `20261225120815_wantiss_general_expired_photo_repair_release` adds a private, administrator-only settlement routine for previously authorized expired source-photo reservations. It requires the same scoped business/draft/source, original actor authorization, an expired repair ticket, stale reservation, and absence of a storage object. It fails closed for unrelated and ready images, uses canonical media finish and does not grant app or service-role execution. Rollback tests confirmed the four expired reservations were safely releasable without modifying ready photos; the actual four retries were stored as verified JPEGs.
+
+
+### 1688 structured supplier options (2026-12-26)
+
+Production migration `20261225174952_wantiss_general_1688_color_size_options.sql` adds a private resolver for staged 1688 color/size arrays. On the existing authorized publication transition, exact original supplier option membership and SKU/spec IDs resolve to independent color and size labels. The complete matrix must be unambiguous; duplicate IDs, display-label collisions, missing matches, unknown axes and duplicate combinations fail closed. Raw supplier facts, prices, inventory, publication gates, media references and Taobao handling remain unchanged. No extra public RPC or grants are introduced. Atomic SQL regressions passed; read-only production validation resolved all 385 SKU IDs across 11 staged Fit District products. This verifies the backend resolver, not a physical device or live published customer interaction. Merchant quantity tiers and media must still pass their respective pre-publication checks.
