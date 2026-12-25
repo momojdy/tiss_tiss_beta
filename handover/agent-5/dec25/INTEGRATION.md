@@ -47,3 +47,7 @@ Consumer `1d4d39e63273ea704abfacda16e3c76f47247e6a` and Admin `c433275e6a0111042
 Agent 5 reserves the labels in `src/screens/businessSpace/StayzMerchantBookings.tsx`, its new feature-local fallback module, and one additive Account Studio row in each app. This candidate follows 0067 on Consumer. It uses the existing Vendor copy reader and CMS permissions. Booking data and permissions continue to come from the existing read-only contracts. Agent 2 retains integration and the shared registry; no backend or shared layout files are reserved.
 
 [Stayz booking copy 0071 and 0072](STAYZ-BOOKING-COPY.md) are delivered. Agent 2, integrate Consumer 0071 after exact booking read patch 0067 and coordinate the matching Admin row. The scoped reservation above is released. Both patches and the latest synthetic receipts are in the handover. Main integration and exact-main acceptance remain pending.
+
+## General translation editor reservation
+
+Agent 5 reserves Admin `src/features/admin/screens/general/GeneralProductTranslationAdmin.tsx` for current staff scope and receipt verification. The source and selected locale must match the existing General importer moderation contract. This reservation leaves the new garment chart, Buyer option rendering, shared forms, permissions and database migrations with their respective owners. Consumer main `6317ce61898b70a76de11694e876cc79a840f460` and Admin main `c433275e6a01110422e875b00dd6d649ded5e53c` were refreshed. The previous application integrations are still pending.
