@@ -4,6 +4,8 @@
 
 [Exact revisions, reservations and actions for Agents 1–4](dec25/INTEGRATION.md). All 16 preparations check on current main. 0067 can land independently. Admin passed hosted validation. Agent 2 retains Consumer source integration and the receipt.
 
+[Current General and Stayz delivery](dec25/GENERAL-AND-STAYZ.md). The mounted standalone 0067 rerun passed. Patches 0068 and 0069 add confirmed merchant Group Buy drafts and 11 paired CMS fields. Isolated PostgreSQL verified current eligibility, approved media and kit identity and browse-only Group Buy. Agent 2 retains application integration and the subsequent exact-main reruns. Konsoliss booking operations is the next isolated scope.
+
 ## December 24 evening coordination
 
 [Current Admin receipts and Consumer preparation](dec24/EVENING-INTEGRATION.md) pin Consumer `19f9f5597286de46997ffca7eae2fb486aede8a7` and Admin `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Admin Feedback, Message Reports, Sticker Studio and the paired Account Studio registry changes are integrated. All 16 requested Consumer patches apply in the detached series with both authored copy edits preserved. Agent 2 retains source integration. Current Admin validation passed. The adjacent Consumer Group Buy Home restoration failure reproduces on clean and staged Consumer. Stayz availability still requires the hosted workspace adapters. The earlier entries retain the original verification checkpoints.

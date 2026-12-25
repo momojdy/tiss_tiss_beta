@@ -1,0 +1,6 @@
+Consumer candidate a078b3badf4528a5d8572101407072bdce4ff96c + 0068
+npm run lint: exit 0 (configured Consumer lint targets)
+tsc --noEmit --pretty false: exit 0
+General Group Buy, draft recovery and phase 4–8 focused tests: 30 passed
+Admin candidate 46a2e790cc6226cb95f8fe4f7de7aa6f6fed91c9 + 0069
+npm run typecheck: exit 0

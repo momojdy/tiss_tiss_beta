@@ -204,3 +204,140 @@ test('General follows one published SKU through merchant voucher, delivery, gate
       JSON.stringify({product,sku:blue.id,media,voucher,order:order.id,feedback,question,answer,alternateMarket,totalMinor:5525,chargedRail:'isolated-wallet',currency:'USD'},null,2)+'\n');
   });
 });
+
+test('refreshed General publication, media and browse-only Group Buy use the same SKU', {
+  skip: process.env.WANTISS_GENERAL_DEC25 !== '1',
+}, async () => {
+  await isolatedPostgres(async (db,open) => {
+    await setup(db);
+    const [owner,buyer,foreign,business,otherBusiness,market,revokedMarket] =
+      [1801,1802,1803,1810,1811,1812,1813].map(id);
+    const reviewer = '10100000-0000-4000-8000-000000000001';
+    await db.query(`
+      create function auth.jwt() returns jsonb language sql stable
+        as $$select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}')$$;
+      alter table public.wantiss_admin_permission_grants add column revoked_at timestamptz, add column expires_at timestamptz;
+    `);
+    await db.query('insert into auth.users(id) select unnest($1::uuid[])',[[owner,buyer,foreign]]);
+    await db.query('insert into public.profiles select unnest($1::uuid[])',[[owner,buyer,foreign]]);
+    await db.query(`insert into public.businesses(id,name,verification) values
+      ($1,'Fixture tool merchant','verified'),($2,'Fixture unrelated merchant','verified')`,[business,otherBusiness]);
+    await db.query("insert into public.business_members values($1,$2,'owner'),($3,$4,'owner')",[business,owner,otherBusiness,foreign]);
+    await db.query("insert into public.business_features(business_id,feature,status) values($1,'general','active'),($2,'general','active')",[business,otherBusiness]);
+    await db.query(`insert into public.wantiss_shopping_markets values
+      ($1,'Haiti','HT',true,1),($2,'Canada','CA',true,2)`,[market,revokedMarket]);
+    await db.query(`insert into wantiss_import_private.general_catalogue_pilot_grants
+      (business_id,market_id,user_id,capability,expires_at,revoked_at,reason)
+      values($1,$2,$3,'publish',now()+interval '1 hour',null,'Fixture active publisher'),
+      ($1,$4,$3,'publish',now()+interval '1 hour',now(),'Fixture revoked publisher'),
+      ($1,$2,$5,'browse',now()+interval '1 hour',null,'Fixture Buyer grant')`,[business,market,owner,revokedMarket,buyer]);
+    for(const version of [
+      '20261217110535','20261217172722','20261218041236','20261218072556','20261218073752','20261218095141',
+      '20261218134430','20261218141132','20261224145933','20261224154215','20261224184044',
+    ]){
+      try{ await db.query(sql(version)); }
+      catch(error){ throw new Error(version+': '+error.message,{cause:error}); }
+    }
+    await db.query(fs.readFileSync(path.join(source,'supabase/tests/general_supplier_media_aliases.sql'),'utf8'));
+    const grants=(await db.query(`select capability,revoked_at is not null as revoked,expires_at='infinity'::timestamptz as permanent
+      from wantiss_import_private.general_catalogue_pilot_grants order by capability,revoked_at nulls first`)).rows;
+    assert.deepEqual(grants,[
+      {capability:'browse',revoked:false,permanent:false},
+      {capability:'publish',revoked:false,permanent:true},
+      {capability:'publish',revoked:true,permanent:false},
+    ]);
+    assert.equal(await scalar(db,'wantiss_import_private.catalogue_pilot_can_publish($1,$2,$3)',[business,revokedMarket,owner]),false);
+    assert.equal(await scalar(db,'wantiss_import_private.catalogue_publication_allowed($1,$2,null,$3)',[business,market,foreign]),false);
+    async function actor(identity){
+      const session=await open();
+      await session.query('set role authenticated');
+      await session.query("select set_config('request.jwt.claim.sub',$1,false)",[identity]);
+      return session;
+    }
+    const [merchant,customer,admin,outsider]=await Promise.all([owner,buyer,reviewer,foreign].map(actor));
+    const draft=await rpc(merchant,'create_manual',business,id(1820));
+    const first='https://supplier.example.invalid/first.jpg', alias='https://supplier.example.invalid/alias.jpg';
+    const facts={
+      gallery:[first,alias],skus:[
+        {source_sku_id:'S2',options:['source kit 2'],option_values:null,image_url:alias},
+        {source_sku_id:'S1',options:['source kit 1'],option_values:null,image_url:first},
+      ],
+    };
+    await db.query(`insert into wantiss_import_private.merchant_manager_sources
+      (draft_id,business_id,platform,product_id,apify_snapshot) values($1,$2,'1688','12345',$3)`,
+    [draft.id,business,JSON.stringify(facts)]);
+    await db.query('update wantiss_import_private.general_drafts set source_facts=$2 where id=$1',[draft.id,JSON.stringify(facts)]);
+    await db.query(`insert into wantiss_import_private.merchant_manager_grants(user_id,business_id,expires_at,reason)
+      values($1,$2,now()+interval '15 minutes','Fixture connector grant')`,[owner,business]);
+    const variants=[
+      {id:id(1831),source_sku_id:'S1',name:'Design: Type I; Kit: Bare tool',price_minor:2300,stock:6},
+      {id:id(1832),source_sku_id:'S2',name:'Design: Type T; Kit: 1 battery + 1 charger',price_minor:2900,stock:5},
+    ];
+    function save(revision,rights){
+      return rpc(merchant,'save_draft',business,draft.id,revision,'Fixture tool kits','Synthetic variant and image replay',
+        'USD',2300,null,null,JSON.stringify(variants),'Tools',market,300,rights);
+    }
+    const staging=await save(draft.revision,false);
+    const admit=(actorId,key,url,hash='1'.repeat(64))=>rpc(db,'media_admit',actorId,business,draft.id,key,url,100,hash,100,100);
+    await assert.rejects(admit(owner,id(1840),first),{code:'42501'});
+    await save(staging.revision,true);
+    await assert.rejects(admit(foreign,id(1840),first),{code:'42501'});
+    await assert.rejects(admit(owner,id(1840),'https://supplier.example.invalid/unlisted.jpg'),{code:'22023'});
+    const reserved=await admit(owner,id(1840),first);
+    assert.equal(reserved.state,'reserved');
+    await assert.rejects(rpc(db,'media_finish',owner,business,draft.id,reserved.id,true),{code:'42501'});
+    await db.query(`insert into storage.objects(bucket_id,name,metadata)
+      values('wantiss-general-draft-media',$1,'{"mimetype":"image/jpeg","size":100}')`,[reserved.object_path]);
+    assert.equal((await rpc(db,'media_finish',owner,business,draft.id,reserved.id,true)).state,'ready');
+    assert.equal((await admit(owner,id(1841),alias)).id,reserved.id);
+    assert.equal((await admit(owner,id(1841),alias)).id,reserved.id);
+    await assert.rejects(admit(owner,id(1841),alias,'2'.repeat(64)),{code:'22023'});
+    const tenantDraft=await rpc(merchant,'get_draft',business,draft.id);
+    assert.deepEqual(tenantDraft.stored_sources,{[first]:reserved.id,[alias]:reserved.id});
+    await assert.rejects(rpc(outsider,'get_draft',business,draft.id),{code:'42501'});
+    assert.equal(await scalar(db,'(select count(*)::int from storage.objects where name=$1)',[reserved.object_path]),1);
+    assert.deepEqual(await scalar(db,'(select apify_snapshot from wantiss_import_private.merchant_manager_sources where draft_id=$1)',[draft.id]),facts);
+    console.log('PASS permanent merchant eligibility, rights and storage confirmation, scoped media alias replay and unmodified supplier facts');
+
+    await assert.rejects(rpc(merchant,'publish',business,draft.id,tenantDraft.revision),{code:'42501'});
+    await rpc(merchant,'submit_product',business,draft.id,tenantDraft.revision);
+    const review=(await rpc(admin,'admin_review_queue',0,25)).find(row=>row.draft_id===draft.id);
+    assert.equal(review.business_id,business);
+    assert.equal(review.sku_count,2);
+    assert.equal(review.rights_confirmed,true);
+    assert.deepEqual((await rpc(db,'review_media',reviewer,review.id)).map(row=>row.id),[reserved.id]);
+    await assert.rejects(rpc(outsider,'admin_review_queue',0,25),{code:'42501'});
+    assert.deepEqual(await rpc(customer,'browse',market,0,30),[]);
+    await rpc(admin,'admin_decide',review.id,'approved','Synthetic tool kit review');
+    const approved=await rpc(merchant,'get_draft',business,draft.id);
+    const product=await rpc(merchant,'publish',business,draft.id,approved.revision);
+    const merchantProduct=await rpc(merchant,'get_draft',business,draft.id);
+    assert.equal(merchantProduct.product_id,product);
+    assert((await rpc(customer,'browse',market,0,30)).some(row=>row.id===product));
+    const [card]=await rpc(customer,'product_cards',market,[product]);
+    const kit=card.skus.find(row=>row.option_values?.design==='Type T');
+    assert(kit,'Published product detail keeps the merchant-authored kit option');
+    assert.deepEqual(kit.option_values,{design:'Type T',kit:'1 battery + 1 charger'});
+    assert(merchantProduct.published_skus.some(row=>row.id===kit.id&&row.stock===5));
+    assert.equal(await scalar(db,'(select media_id from wantiss_import_private.general_variant_media where sku_id=$1)',[kit.id]),reserved.id);
+    assert.equal(await scalar(db,'(select approved_review_id from wantiss_import_private.general_catalogue where id=$1)',[product]),review.id);
+    const ends=new Date(Date.now()+6*3600000);
+    const receipt=await rpc(merchant,'save_group_buy_draft',product,kit.id,2500,2,60,ends,4,null);
+    assert.equal(receipt.status,'draft');
+    const report=(await rpc(merchant,'group_buy_drafts',product)).find(row=>row.sku_id===kit.id);
+    assert.equal(report.updated_at,receipt.updated_at);
+    assert.equal(report.group_price_minor,2500);
+    assert.deepEqual(await rpc(customer,'group_browse',market,product),[]);
+    await assert.rejects(rpc(outsider,'group_campaign_markets',product,kit.id),{code:'42501'});
+    const campaign=await rpc(merchant,'publish_group_campaign',product,kit.id,market);
+    assert((await rpc(merchant,'group_campaign_markets',product,kit.id)).some(row=>row.market_id===market&&row.active_campaign_id===campaign));
+    assert.deepEqual((await rpc(customer,'group_browse',market,product)).map(row=>[row.campaign_id,row.sku_id,row.group_price_minor]),
+      [[campaign,kit.id,2500]]);
+    await assert.rejects(rpc(customer,'join_group',campaign,null,'delivery',null,2500,id(1847)),/GENERAL_GROUP_CHECKOUT_DISABLED/);
+    assert.equal(await scalar(db,'(select count(*)::int from wantiss_import_private.general_group_members)'),0);
+    assert.equal(await scalar(db,'(select count(*)::int from public.wallet_transactions)'),0);
+    assert.equal(await rpc(merchant,'end_group_campaign',campaign),true);
+    assert.deepEqual(await rpc(customer,'group_browse',market,product),[]);
+    console.log('PASS same reviewed product, exact kit SKU and media, merchant draft and Buyer campaign with checkout closed');
+  });
+});

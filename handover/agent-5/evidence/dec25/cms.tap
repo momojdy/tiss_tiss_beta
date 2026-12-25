@@ -1,0 +1,113 @@
+TAP version 13
+# Subtest: tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+    # Subtest: anonymous and ordinary member have read-only published access
+    ok 1 - anonymous and ordinary member have read-only published access
+      ---
+      duration_ms: 20.411283
+      type: 'test'
+      ...
+    # Subtest: writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+      ---
+      duration_ms: 15.070489
+      type: 'test'
+      ...
+    # Subtest: publisher exposes the exact zh-CN copy through the public reader
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+      ---
+      duration_ms: 11.871375
+      type: 'test'
+      ...
+    # Subtest: General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback
+    ok 4 - General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback # SKIP
+      ---
+      duration_ms: 0.193554
+      type: 'test'
+      ...
+    # Subtest: General fulfillment copy requires authorized publication in five locales and rolls back to the live version
+    ok 5 - General fulfillment copy requires authorized publication in five locales and rolls back to the live version # SKIP
+      ---
+      duration_ms: 0.088721
+      type: 'test'
+      ...
+    # Subtest: General Group Buy copy publishes in five locales without editing campaign data
+    ok 6 - General Group Buy copy publishes in five locales without editing campaign data
+      ---
+      duration_ms: 407.930728
+      type: 'test'
+      ...
+    # Subtest: Wallet Insights loading copy follows published locale and preserves the prior version on rollback
+    ok 7 - Wallet Insights loading copy follows published locale and preserves the prior version on rollback # SKIP
+      ---
+      duration_ms: 0.1091
+      type: 'test'
+      ...
+    # Subtest: Wallet Activity whole sentences stay private until published and read back in all five storage locales
+    ok 8 - Wallet Activity whole sentences stay private until published and read back in all five storage locales
+      ---
+      duration_ms: 82.824876
+      type: 'test'
+      ...
+    # Subtest: Creator Drafts presentation reads back only after publication in each approved locale
+    ok 9 - Creator Drafts presentation reads back only after publication in each approved locale
+      ---
+      duration_ms: 68.742779
+      type: 'test'
+      ...
+    # Subtest: Wishlist address guidance publishes as presentation in all five storage locales
+    ok 10 - Wishlist address guidance publishes as presentation in all five storage locales
+      ---
+      duration_ms: 114.546738
+      type: 'test'
+      ...
+    # Subtest: Published Works gallery labels read back only after authorized publication
+    ok 11 - Published Works gallery labels read back only after authorized publication
+      ---
+      duration_ms: 53.235266
+      type: 'test'
+      ...
+    # Subtest: General import job copy publishes by locale and a rolled-back publication preserves the current version
+    ok 12 - General import job copy publishes by locale and a rolled-back publication preserves the current version
+      ---
+      duration_ms: 63.66959
+      type: 'test'
+      ...
+    # Subtest: Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+    ok 13 - Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+      ---
+      duration_ms: 370.224525
+      type: 'test'
+      ...
+    # Subtest: Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 14 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+      ---
+      duration_ms: 22.988021
+      type: 'test'
+      ...
+    # Subtest: draft, published, and archived versions read back on their exact locale
+    ok 15 - draft, published, and archived versions read back on their exact locale
+      ---
+      duration_ms: 71.428989
+      type: 'test'
+      ...
+    # Subtest: revoked editorial permission prevents the next draft save
+    ok 16 - revoked editorial permission prevents the next draft save
+      ---
+      duration_ms: 8.367624
+      type: 'test'
+      ...
+    1..16
+ok 1 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ---
+  duration_ms: 3853.630031
+  type: 'test'
+  ...
+1..1
+# tests 17
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 3937.324472

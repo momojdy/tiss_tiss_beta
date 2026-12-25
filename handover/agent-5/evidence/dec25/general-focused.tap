@@ -1,0 +1,194 @@
+(node:3100) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec25-general-draft/src/screens/businessSpace/generalImportLinks.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec25-general-draft/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: primary changes retain the former selection without duplicates
+ok 1 - primary changes retain the former selection without duplicates
+  ---
+  duration_ms: 2.504693
+  type: 'test'
+  ...
+# Subtest: bulk additions preserve primary and prior markets and reject unavailable countries
+ok 2 - bulk additions preserve primary and prior markets and reject unavailable countries
+  ---
+  duration_ms: 0.587624
+  type: 'test'
+  ...
+# Subtest: prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+ok 3 - prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+  ---
+  duration_ms: 0.709213
+  type: 'test'
+  ...
+# Subtest: explicit zero inventory differs from absent stock and photo checks remain independent
+ok 4 - explicit zero inventory differs from absent stock and photo checks remain independent
+  ---
+  duration_ms: 0.312679
+  type: 'test'
+  ...
+# Subtest: group browse is a scoped, authenticated read, independent of payment switches
+ok 5 - group browse is a scoped, authenticated read, independent of payment switches
+  ---
+  duration_ms: 0.554326
+  type: 'test'
+  ...
+# Subtest: buyer surface uses only scoped read and permanently disables starting/joining while checkout is off
+ok 6 - buyer surface uses only scoped read and permanently disables starting/joining while checkout is off
+  ---
+  duration_ms: 0.321473
+  type: 'test'
+  ...
+# Subtest: merchant may publish/end actual saved campaigns and checks the server receipt
+ok 7 - merchant may publish/end actual saved campaigns and checks the server receipt
+  ---
+  duration_ms: 0.518533
+  type: 'test'
+  ...
+# Subtest: group countdown uses a real cutoff and never shows negative time
+ok 8 - group countdown uses a real cutoff and never shows negative time
+  ---
+  duration_ms: 74.426653
+  type: 'test'
+  ...
+# Subtest: new group interface labels are directly localized in all five locales
+ok 9 - new group interface labels are directly localized in all five locales
+  ---
+  duration_ms: 17.83753
+  type: 'test'
+  ...
+# Subtest: only approved reversible source changes touch pre-existing shopper and merchant surfaces
+ok 10 - only approved reversible source changes touch pre-existing shopper and merchant surfaces
+  ---
+  duration_ms: 2.078126
+  type: 'test'
+  ...
+# Subtest: client and server use identical canonical source parser
+ok 11 - client and server use identical canonical source parser
+  ---
+  duration_ms: 6.852005
+  type: 'test'
+  ...
+# Subtest: source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+ok 12 - source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+  ---
+  duration_ms: 0.539093
+  type: 'test'
+  ...
+# Subtest: General editor never makes supplier cost a retail price or invents fulfillment
+ok 13 - General editor never makes supplier cost a retail price or invents fulfillment
+  ---
+  duration_ms: 0.583979
+  type: 'test'
+  ...
+# Subtest: published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+ok 14 - published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+  ---
+  duration_ms: 0.479555
+  type: 'test'
+  ...
+# Subtest: General production cart and merchant workspace are gated and use canonical RPCs
+ok 15 - General production cart and merchant workspace are gated and use canonical RPCs
+  ---
+  duration_ms: 1.897219
+  type: 'test'
+  ...
+# Subtest: Published General products replace the neutral For you mosaic with the two-column shopping grid
+ok 16 - Published General products replace the neutral For you mosaic with the two-column shopping grid
+  ---
+  duration_ms: 1.25104
+  type: 'test'
+  ...
+# Subtest: physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+ok 17 - physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+  ---
+  duration_ms: 0.233603
+  type: 'test'
+  ...
+# Subtest: confirmed financial requests persist their operation and exact quote/terms before RPC
+ok 18 - confirmed financial requests persist their operation and exact quote/terms before RPC
+  ---
+  duration_ms: 0.633331
+  type: 'test'
+  ...
+# Subtest: native Stripe PaymentSheet is excluded from web bundling and availability
+ok 19 - native Stripe PaymentSheet is excluded from web bundling and availability
+  ---
+  duration_ms: 0.52356
+  type: 'test'
+  ...
+# Subtest: New Arrivals shares the preview calendar and automatically requests further authorized products
+ok 20 - New Arrivals shares the preview calendar and automatically requests further authorized products
+  ---
+  duration_ms: 0.996265
+  type: 'test'
+  ...
+# Subtest: General Group Buy drafts use the approved price and timer presentation without opening a session
+ok 21 - General Group Buy drafts use the approved price and timer presentation without opening a session
+  ---
+  duration_ms: 0.323766
+  type: 'test'
+  ...
+# Subtest: live Showcase, details and shop mount the original screens and retain routes on Back
+ok 22 - live Showcase, details and shop mount the original screens and retain routes on Back
+  ---
+  duration_ms: 3.119397
+  type: 'test'
+  ...
+# Subtest: General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+ok 23 - General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+  ---
+  duration_ms: 0.749713
+  type: 'test'
+  ...
+# Subtest: General buyer actions reuse the preview shell while checkout stays paused
+ok 24 - General buyer actions reuse the preview shell while checkout stays paused
+  ---
+  duration_ms: 0.861436
+  type: 'test'
+  ...
+# Subtest: General cover batches and shop messages reuse scoped live contracts
+ok 25 - General cover batches and shop messages reuse scoped live contracts
+  ---
+  duration_ms: 1.098104
+  type: 'test'
+  ...
+# Subtest: General merchant thumbnails and live related search use authenticated catalogue data only
+ok 26 - General merchant thumbnails and live related search use authenticated catalogue data only
+  ---
+  duration_ms: 0.941745
+  type: 'test'
+  ...
+# Subtest: General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+ok 27 - General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+  ---
+  duration_ms: 0.650447
+  type: 'test'
+  ...
+# Subtest: live checkout shares approved preview geometry and never substitutes illustrative commerce data
+ok 28 - live checkout shares approved preview geometry and never substitutes illustrative commerce data
+  ---
+  duration_ms: 0.500216
+  type: 'test'
+  ...
+# Subtest: product delivery opens account-backed picker; cart related results use the original listing as context
+ok 29 - product delivery opens account-backed picker; cart related results use the original listing as context
+  ---
+  duration_ms: 0.929186
+  type: 'test'
+  ...
+# Subtest: staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+ok 30 - staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+  ---
+  duration_ms: 0.349674
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 451.122951

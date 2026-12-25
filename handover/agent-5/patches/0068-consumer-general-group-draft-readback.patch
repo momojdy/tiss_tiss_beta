@@ -1,0 +1,358 @@
+diff --git a/docs/homepage/WTX_DEC24_GENERAL_GROUP_BROWSE.json b/docs/homepage/WTX_DEC24_GENERAL_GROUP_BROWSE.json
+index 89dca852..e000f6b5 100644
+--- a/docs/homepage/WTX_DEC24_GENERAL_GROUP_BROWSE.json
++++ b/docs/homepage/WTX_DEC24_GENERAL_GROUP_BROWSE.json
+@@ -34,66 +34,81 @@
+     },
+     "src/screens/businessSpace/GeneralGroupBuyDraft.tsx": {
+       "before": "7baf2441d209d2dcb48fa8fd24c57f4ae7dad2ab",
+-      "after": "7cabff4fd1ad31d6dc3c9cc59a46ae9a837545ea",
++      "after": "ec7c08ef3de34bf88c139f387cd7ed4991446570",
+       "reverseEdits": [
+         [
+           0,
+-          45,
++          61,
+           "import React,{useState} from 'react';\n"
+         ],
+         [
+-          163,
+-          218,
++          101,
++          367,
++          "import {Btn,ErrBox,Field,Loading,rpc,useQ,useS} from './BusinessSpaceShared';\n"
++        ],
++        [
++          905,
++          1734,
+           ""
+         ],
+         [
+-          1428,
+-          97,
++          3249,
++          229,
+           " const s=useS();\n"
+         ],
+         [
+-          1889,
+-          116,
+-          "  <Btn kind=\"soft\" label={open?'Close Group Buy setup':'Group Buy setup'} onPress={()=>setOpen(value=>!value)}/>\n"
++          3517,
++          0,
++          " const [skuId,setSkuId]=useState<string>();\n const setup=useQ(()=>open?rpc<Variant[]>('wantiss_general_group_buy_drafts',{p_product_id:productId}):Promise.resolve([]),[open,productId]);\n const variants=setup.d??[];\n const variant=variants.find(item=>item.sku_id===skuId)??variants[0];\n"
+         ],
+         [
+-          2016,
+-          138,
+-          "   <Text style={s.mut}>Save a private draft for this product. The setup does not change stock or accept buyers.</Text>\n"
++          3557,
++          173,
++          "  <Btn kind=\"soft\" label={open?'Close Group Buy setup':'Group Buy setup'} onPress={()=>setOpen(value=>!value)}/>\n  {open?<>\n   <Text style={s.mut}>Save a private draft for this product. The setup does not change stock or accept buyers.</Text>\n   {setup.e?<ErrBox e={setup.e} retry={setup.reload}/>:setup.l&&!setup.d?<Loading/>:null}\n   {variants.length>1?<View style={[s.row,{flexWrap:'wrap',gap:6}]}>{variants.map(item=><Btn key={item.sku_id}\n    small kind={item.sku_id===variant?.sku_id?'primary':'soft'} label={item.sku_name}\n    onPress={()=>setSkuId(item.sku_id)}/>)}</View>:null}\n   {variant?<GroupBuyEditor key={variant.sku_id+':'+(variant.updated_at??'new')} productId={productId} variant={variant} reload={setup.reload}/>:null}\n  </>:null}\n"
+         ],
+         [
+-          2498,
+-          581,
+-          "   {variant?<GroupBuyEditor key={variant.sku_id+':'+(variant.updated_at??'new')} productId={productId} variant={variant} reload={setup.reload}/>:null}\n"
++          3743,
++          1841,
++          "function GroupBuyEditor({productId,variant,reload}:{productId:string;variant:Variant;reload:()=>Promise<unknown>}){\n const s=useS(),[busy,setBusy]=useState(false),[error,setError]=useState('');\n"
+         ],
+         [
+-          3220,
+-          200,
+-          " const s=useS(),[busy,setBusy]=useState(false),[error,setError]=useState('');\n"
++          6186,
++          0,
++          " const [saved,setSaved]=useState(!!variant.updated_at);\n"
+         ],
+         [
+-          4594,
++          6702,
+           26,
+           "  if(busy)return;\n"
+         ],
+         [
+-          5208,
++          7316,
+           55,
+           "  setBusy(true);setError('');\n"
+         ],
+         [
+-          5858,
+-          46,
+-          "  finally{setBusy(false);}\n"
++          7378,
++          298,
++          "   await rpc('wantiss_general_save_group_buy_draft',{p_product_id:productId,p_sku_id:variant.sku_id,p_group_price_minor:minor,\n    p_minimum_buyers:fixedBuyers,p_group_duration_minutes:fixedMinutes,p_campaign_ends_at:ends.toISOString(),\n"
++        ],
++        [
++          7752,
++          1115,
++          "   setSaved(true);await reload();\n  }catch(e){setError(e&&typeof e==='object'&&'message' in e&&String(e.message).includes('GENERAL_GROUP_BUY_DRAFT_CHANGED')\n   ?'This draft changed. Reopen Group Buy setup to load the latest version.':'Could not save the Group Buy draft.');}\n  finally{setBusy(false);}\n"
++        ],
++        [
++          8871,
++          286,
++          ""
+         ],
+         [
+-          5919,
++          9168,
+           871,
+           "  <Text style={s.rt}>{variant.sku_name} · Regular price {money(variant.retail_price_minor)}</Text>\n  <Field label={'Group price ('+variant.currency+')'} value={price} onChangeText={setPrice} keyboardType=\"decimal-pad\"/>\n  <Field label=\"Minimum buyers to unlock the price\" value={buyers} onChangeText={setBuyers} keyboardType=\"number-pad\"/>\n  <Field label=\"Timer per group (minutes)\" value={minutes} onChangeText={setMinutes} keyboardType=\"number-pad\"/>\n  <Field label=\"Campaign end date (YYYY-MM-DD)\" value={date} onChangeText={setDate}/>\n  <Field label=\"Campaign end time (HH:mm, your device time)\" value={time} onChangeText={setTime}/>\n  <Field label=\"Planned units for this campaign\" value={units} onChangeText={setUnits} keyboardType=\"number-pad\"/>\n  <Text style={s.mut}>{variant.available_units} units are currently available for this variant.</Text>\n"
+         ],
+         [
+-          7112,
+-          233,
++          10361,
++          749,
+           "  {error?<Text accessibilityRole=\"alert\" style={s.mut}>{error}</Text>:null}\n  {saved?<Text style={s.mut}>Private draft saved</Text>:null}\n  <Btn label=\"Save Group Buy draft\" onPress={()=>void save()} disabled={busy}/>\n"
+         ]
+       ]
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d..89b83d73 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -4913,6 +4913,57 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.generalgroupbuydraft",
++    "group": "Vendor",
++    "title": "General Group Buy draft",
++    "fields": [
++      {
++        "id": "draft_open",
++        "fallback": "Group Buy setup"
++      },
++      {
++        "id": "draft_close",
++        "fallback": "Close Group Buy setup"
++      },
++      {
++        "id": "draft_intro",
++        "fallback": "Save a private draft for this product."
++      },
++      {
++        "id": "browse_only",
++        "fallback": "Campaigns can be published while checkout is disabled."
++      },
++      {
++        "id": "read_failed",
++        "fallback": "Could not load campaigns."
++      },
++      {
++        "id": "variant_empty",
++        "fallback": "Variant unavailable"
++      },
++      {
++        "id": "retry",
++        "fallback": "Retry"
++      },
++      {
++        "id": "draft_saved",
++        "fallback": "Private draft saved"
++      },
++      {
++        "id": "draft_save",
++        "fallback": "Save Group Buy draft"
++      },
++      {
++        "id": "draft_unconfirmed",
++        "fallback": "Could not save the Group Buy draft."
++      },
++      {
++        "id": "draft_conflict",
++        "fallback": "This draft changed. Reopen Group Buy setup to load the latest version."
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.me.sizearchivepreview",
+     "group": "Me",
+diff --git a/src/screens/businessSpace/GeneralGroupBuyDraft.tsx b/src/screens/businessSpace/GeneralGroupBuyDraft.tsx
+index 7cabff4f..ec7c08ef 100644
+--- a/src/screens/businessSpace/GeneralGroupBuyDraft.tsx
++++ b/src/screens/businessSpace/GeneralGroupBuyDraft.tsx
+@@ -1,6 +1,7 @@
+-import React,{useRef,useState} from 'react';
++import React,{useLayoutEffect,useRef,useState} from 'react';
+ import {Text,View} from 'react-native';
+-import {Btn,ErrBox,Field,Loading,rpc,useQ,useS} from './BusinessSpaceShared';
++import {Btn,Field,Loading,rpc,useApp,useQ,useS} from './BusinessSpaceShared';
++import {useManagedAccountCopy} from '../../lib/useManagedAccountCopy';
+ import {useWantissLanguage} from '../../lib/wantissLanguage';
+ import {groupBuyCopy,type GroupBuyCopyKey} from '../../lib/generalGroupBuyCopy';
+ import {GeneralGroupCampaignMarkets} from './GeneralGroupCampaignMarkets';
+@@ -12,6 +13,41 @@ type Variant={
+  group_price_minor:number|null;minimum_buyers:number|null;group_duration_minutes:number|null;
+  campaign_ends_at:string|null;planned_units:number|null;updated_at:string|null;
+ };
++const copyKey='dictionary.account.vendor.generalgroupbuydraft';
++const fields:Partial<Record<GroupBuyCopyKey,string>>={
++ 'Group Buy setup':'draft_open',
++ 'Close Group Buy setup':'draft_close',
++ 'Save a private draft for this product.':'draft_intro',
++ 'Campaigns can be published while checkout is disabled.':'browse_only',
++ 'Could not load campaigns.':'read_failed',
++ 'Variant unavailable':'variant_empty',
++ 'Retry':'retry',
++ 'Private draft saved':'draft_saved',
++ 'Save Group Buy draft':'draft_save',
++ 'Could not save the Group Buy draft.':'draft_unconfirmed',
++ 'This draft changed. Reopen Group Buy setup to load the latest version.':'draft_conflict',
++};
++function useDraftText(){
++ const {locale}=useWantissLanguage(),copy=useManagedAccountCopy(copyKey);
++ return (key:GroupBuyCopyKey)=>{
++  const fallback=groupBuyCopy(locale,key),field=fields[key];
++  return field?copy(field,fallback):fallback;
++ };
++}
++function isVariant(input:unknown):input is Variant{
++ const row=input as Variant|null;
++ return !!row&&typeof row.sku_id==='string'&&typeof row.sku_name==='string'&&typeof row.currency==='string'
++  &&Number.isSafeInteger(row.retail_price_minor)&&Number.isSafeInteger(row.available_units)
++  &&[row.group_price_minor,row.minimum_buyers,row.group_duration_minutes,row.planned_units]
++   .every(value=>value===null||Number.isSafeInteger(value))
++  &&[row.campaign_ends_at,row.updated_at].every(value=>value===null||typeof value==='string'&&Number.isFinite(Date.parse(value)));
++}
++const readDrafts=async(productId:string)=>{
++ const records=await rpc<unknown>('wantiss_general_group_buy_drafts',{p_product_id:productId});
++ if(!Array.isArray(records)||!records.every(isVariant))throw new Error('Invalid Group Buy response');
++ return records;
++};
++
+ const pad=(n:number)=>String(n).padStart(2,'0');
+ 
+ function deadline(date:string,time:string){
+@@ -24,35 +60,56 @@ const localTime=(d:Date)=>[pad(d.getHours()),pad(d.getMinutes())].join(':');
+ const whole=(value:string)=>/^\d+$/.test(value)?Number(value):NaN;
+ 
+ export function GeneralGroupBuyDraft({productId}:{productId:string}){
+- const s=useS(),{locale}=useWantissLanguage(),t=(key:GroupBuyCopyKey)=>groupBuyCopy(locale,key);
++ const {userId,biz}=useApp();
++ return <GroupBuyDraftScope key={JSON.stringify([userId,biz.id,productId])} productId={productId}/>;
++}
++
++function GroupBuyDraftScope({productId}:{productId:string}){
++ const s=useS(),t=useDraftText();
+  const [open,setOpen]=useState(false);
+- const [skuId,setSkuId]=useState<string>();
+- const setup=useQ(()=>open?rpc<Variant[]>('wantiss_general_group_buy_drafts',{p_product_id:productId}):Promise.resolve([]),[open,productId]);
+- const variants=setup.d??[];
+- const variant=variants.find(item=>item.sku_id===skuId)??variants[0];
+  return <View style={[s.card,{gap:8}]}>
+   <Btn kind="soft" label={t(open?'Close Group Buy setup':'Group Buy setup')} onPress={()=>setOpen(value=>!value)}/>
+-  {open?<>
+-   <Text style={s.mut}>{t('Save a private draft for this product.')} {t('Campaigns can be published while checkout is disabled.')}</Text>
+-   {setup.e?<ErrBox e={setup.e} retry={setup.reload}/>:setup.l&&!setup.d?<Loading/>:null}
+-   {variants.length>1?<View style={[s.row,{flexWrap:'wrap',gap:6}]}>{variants.map(item=><Btn key={item.sku_id}
+-    small kind={item.sku_id===variant?.sku_id?'primary':'soft'} label={item.sku_name}
+-    onPress={()=>setSkuId(item.sku_id)}/>)}</View>:null}
+-   {variant?<React.Fragment key={productId+':'+variant.sku_id+':'+(variant.updated_at??'new')}><GroupBuyEditor productId={productId} variant={variant} reload={setup.reload}/><GeneralGroupCampaignMarkets productId={productId} skuId={variant.sku_id} currency={variant.currency} draftSaved={!!variant.updated_at} draftEndsAt={variant.campaign_ends_at} draftDuration={variant.group_duration_minutes} minimumBuyers={variant.minimum_buyers} availableUnits={variant.available_units} draftPrice={variant.group_price_minor} retailPrice={variant.retail_price_minor}/></React.Fragment>:null}
+-  </>:null}
++  {open?<GroupBuyDraftList productId={productId}/>:null}
+  </View>;
+ }
+ 
+-function GroupBuyEditor({productId,variant,reload}:{productId:string;variant:Variant;reload:()=>Promise<unknown>}){
+- const s=useS(),{locale}=useWantissLanguage(),t=(key:GroupBuyCopyKey)=>groupBuyCopy(locale,key),[busy,setBusy]=useState(false),[error,setError]=useState<GroupBuyCopyKey>();
+- const lock=useRef(false);
++function GroupBuyDraftList({productId}:{productId:string}){
++ const s=useS(),t=useDraftText();
++ const [skuId,setSkuId]=useState<string>();
++ const [confirmed,setConfirmed]=useState<Variant[]>();
++ const setup=useQ(()=>readDrafts(productId),[productId]);
++ const variants=confirmed??setup.d??[];
++ const refresh=()=>{
++  setConfirmed(undefined);
++  return setup.reload();
++ };
++ const variant=variants.find(item=>item.sku_id===skuId)??variants[0];
++ return <>
++  <Text style={s.mut}>{t('Save a private draft for this product.')} {t('Campaigns can be published while checkout is disabled.')}</Text>
++  {setup.e?<View accessibilityRole="alert">
++   <Text style={s.mut}>{t('Could not load campaigns.')}</Text>
++   <Btn small kind="text" label={t('Retry')} onPress={()=>void refresh()}/>
++  </View>:setup.l?<Loading/>:null}
++  {!setup.e&&!setup.l?<>{variants.length>1?<View style={[s.row,{flexWrap:'wrap',gap:6}]}>{variants.map(item=><Btn key={item.sku_id}
++   small kind={item.sku_id===variant?.sku_id?'primary':'soft'} label={item.sku_name}
++   onPress={()=>{if(item.sku_id!==variant?.sku_id){setSkuId(item.sku_id);void refresh();}}}/>)}</View>:null}
++   {variant?<GroupBuyEditor key={variant.sku_id} productId={productId} initial={variant} reload={refresh} onConfirmed={setConfirmed}/>
++    :<Text style={s.mut}>{t('Variant unavailable')}</Text>}
++  </>:null}
++ </>;
++}
++
++function GroupBuyEditor({productId,initial,reload,onConfirmed}:{productId:string;initial:Variant;reload:()=>Promise<unknown>;onConfirmed:(rows:Variant[])=>void}){
++ const s=useS(),t=useDraftText(),[variant,setVariant]=useState(initial);
++ const [busy,setBusy]=useState(false),[error,setError]=useState<GroupBuyCopyKey>(),[uncertain,setUncertain]=useState(false);
++ const lock=useRef(false),current=useRef(false);
++ useLayoutEffect(()=>{current.current=true;return()=>{current.current=false;};},[]);
+  const existing=variant.campaign_ends_at?new Date(variant.campaign_ends_at):null;
+  const [price,setPrice]=useState(variant.group_price_minor==null?'':(variant.group_price_minor/100).toFixed(2));
+  const [buyers,setBuyers]=useState(String(variant.minimum_buyers??2));
+  const [minutes,setMinutes]=useState(variant.group_duration_minutes==null?'':String(variant.group_duration_minutes));
+  const [units,setUnits]=useState(variant.planned_units==null?'':String(variant.planned_units));
+  const [date,setDate]=useState(existing?localDate(existing):''),[time,setTime]=useState(existing?localTime(existing):'');
+- const [saved,setSaved]=useState(!!variant.updated_at);
+  const fixedMinutes=whole(minutes);
+  const fixedBuyers=whole(buyers);
+  const minor=/^\d{1,10}(\.\d{1,2})?$/.test(price.trim())?Math.round(Number(price)*100):NaN;
+@@ -70,14 +127,34 @@ function GroupBuyEditor({productId,variant,reload}:{productId:string;variant:Var
+   if(!ends||ends.getTime()<=Date.now()+fixedMinutes*60000){setError('Choose a cutoff far enough away for a full group timer.');return;}
+   lock.current=true;setBusy(true);setError(undefined);
+   try{
+-   await rpc('wantiss_general_save_group_buy_draft',{p_product_id:productId,p_sku_id:variant.sku_id,p_group_price_minor:minor,
+-    p_minimum_buyers:fixedBuyers,p_group_duration_minutes:fixedMinutes,p_campaign_ends_at:ends.toISOString(),
++   const receipt=await rpc<{status?:string;updated_at?:string}|null>('wantiss_general_save_group_buy_draft',{
++    p_product_id:productId,p_sku_id:variant.sku_id,p_group_price_minor:minor,p_minimum_buyers:fixedBuyers,
++    p_group_duration_minutes:fixedMinutes,p_campaign_ends_at:ends.toISOString(),
+     p_planned_units:targetUnits,p_expected_updated_at:variant.updated_at});
+-   setSaved(true);await reload();
+-  }catch(e){setError(e&&typeof e==='object'&&'message' in e&&String(e.message).includes('GENERAL_GROUP_BUY_DRAFT_CHANGED')
+-   ?'This draft changed. Reopen Group Buy setup to load the latest version.':'Could not save the Group Buy draft.');}
+-  finally{lock.current=false;setBusy(false);}
++   if(!current.current)return;
++   if(receipt?.status!=='draft'||typeof receipt.updated_at!=='string'||!Number.isFinite(Date.parse(receipt.updated_at)))throw new Error('Invalid draft receipt');
++   const rows=await readDrafts(productId);
++   if(!current.current)return;
++   const verified=rows.find(row=>row.sku_id===variant.sku_id);
++   if(!verified||verified.updated_at!==receipt.updated_at||verified.group_price_minor!==minor||verified.minimum_buyers!==fixedBuyers
++    ||verified.group_duration_minutes!==fixedMinutes||Date.parse(verified.campaign_ends_at??'')!==ends.getTime()
++    ||verified.planned_units!==targetUnits)throw new Error('Draft readback did not match');
++   setVariant(verified);
++   onConfirmed(rows);
++   setUncertain(false);
++  }catch(e){
++   if(!current.current)return;
++   setUncertain(true);
++   setError(e&&typeof e==='object'&&'message' in e&&String(e.message).includes('GENERAL_GROUP_BUY_DRAFT_CHANGED')
++    ?'This draft changed. Reopen Group Buy setup to load the latest version.':'Could not save the Group Buy draft.');
++  }finally{
++   lock.current=false;
++   if(current.current)setBusy(false);
++  }
+  };
++ const saved=!!variant.updated_at&&!busy&&!uncertain&&minor===variant.group_price_minor&&fixedBuyers===variant.minimum_buyers
++  &&fixedMinutes===variant.group_duration_minutes&&whole(units)===variant.planned_units
++  &&!!existing&&date===localDate(existing)&&time===localTime(existing);
+  return <>
+   <Text style={s.rt}>{variant.sku_name} · {t('Regular price')} {money(variant.retail_price_minor)}</Text>
+   <Field label={t('Group price')+' ('+variant.currency+')'} value={price} onChangeText={setPrice} keyboardType="decimal-pad"/>
+@@ -92,6 +169,11 @@ function GroupBuyEditor({productId,variant,reload}:{productId:string;variant:Var
+    requiredBuyers={validBuyers?fixedBuyers:0} seconds={validMinutes?fixedMinutes*60:0}/>:null}
+   {error?<Text accessibilityRole="alert" style={s.mut}>{t(error)}</Text>:null}
+   {saved?<Text style={s.mut}>{t('Private draft saved')}</Text>:null}
+-  <Btn label={t('Save Group Buy draft')} onPress={()=>void save()} disabled={busy}/>
++  <Btn label={t('Save Group Buy draft')} onPress={()=>void save()} disabled={busy||uncertain}/>
++  {uncertain?<Btn kind="soft" label={t('Retry')} onPress={()=>void reload()}/>:null}
++  {!uncertain&&!busy?<GeneralGroupCampaignMarkets productId={productId} skuId={variant.sku_id} currency={variant.currency}
++   draftSaved={!!variant.updated_at} draftEndsAt={variant.campaign_ends_at} draftDuration={variant.group_duration_minutes}
++   minimumBuyers={variant.minimum_buyers} availableUnits={variant.available_units}
++   draftPrice={variant.group_price_minor} retailPrice={variant.retail_price_minor}/>:null}
+  </>;
+ }

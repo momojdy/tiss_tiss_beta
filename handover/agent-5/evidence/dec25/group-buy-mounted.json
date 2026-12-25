@@ -1,0 +1,12 @@
+{
+  "product": "00000000-0000-4000-8000-000000000030",
+  "sku": "00000000-0000-4000-8000-000000000031",
+  "stock": 5,
+  "malformedReadAndRetry": true,
+  "invalidReceiptDenied": true,
+  "mismatchedSkuReadbackDenied": true,
+  "authoritativeSaveConfirmed": true,
+  "exactRevisionPreserved": true,
+  "lateWorkspaceReceiptDiscarded": true,
+  "checkoutMutations": 0
+}

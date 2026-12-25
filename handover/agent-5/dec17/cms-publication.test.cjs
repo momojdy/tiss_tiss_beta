@@ -229,6 +229,57 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       const readback = process.env.WANTISS_GENERAL_FULFILLMENT_CONTENT_READBACK;
       if (readback) writeFileSync(readback, JSON.stringify(published, null, 2) + '\n');
     });
+    await t.test('General Group Buy copy publishes in five locales without editing campaign data', {
+      skip: process.env.WANTISS_CMS_GENERAL_GROUP_DRAFT !== '1',
+    }, async () => {
+      const screenKey = 'dictionary.account.vendor.generalgroupbuydraft';
+      const registry = filename => JSON.parse(readFileSync(filename, 'utf8')).find(screen => screen.key === screenKey);
+      const screen = registry(path.join(root, 'src/content/accountSurfaceCopy.json'));
+      assert.deepEqual(screen, registry(path.join(admin, 'src/features/admin/screens/content/accountSurfaceCopy.json')));
+      assert.deepEqual(screen.fields.map(field => field.id), [
+        'draft_open','draft_close','draft_intro','browse_only','read_failed','variant_empty',
+        'retry','draft_saved','draft_save','draft_unconfirmed','draft_conflict',
+      ]);
+      const ts = createRequire(path.join(root, 'package.json'))('typescript');
+      const translation = {exports:{}};
+      new Function('module','exports',ts.transpileModule(readFileSync(path.join(root,'src/lib/generalGroupBuyCopy.ts'),'utf8'), {
+        compilerOptions:{module:ts.ModuleKind.CommonJS},
+      }).outputText)(translation,translation.exports);
+      for (const locale of ['en','ht','fr','es','zh-CN']) {
+        const appLocale = locale==='zh-CN' ? 'zh-Hans' : locale;
+        const payload = Object.fromEntries(screen.fields.map(({id,fallback})=>{
+          const value=translation.exports.groupBuyCopy(appLocale,fallback);
+          assert.ok(value.trim()&&value.length<=300);
+          if(locale!=='en')assert.notEqual(value,fallback);
+          return [id,value];
+        }));
+        await actor(db,editor);
+        const v1 = await draft(db,screenKey,locale,payload);
+        await assert.rejects(publish(db,v1),{code:'42501'});
+        await actor(db);
+        assert.deepEqual(await live(db,screenKey,locale),[]);
+        await actor(db,publisher);
+        await publish(db,v1);
+        await actor(db);
+        assert.deepEqual(await live(db,screenKey,locale),[{locale,version:1,payload}]);
+      }
+      const before = await live(db,screenKey,'fr');
+      const changed = {...before[0].payload,draft_saved:'Brouillon vérifié'};
+      await actor(db,editor);
+      const v2 = await draft(db,screenKey,'fr',changed);
+      await actor(db,publisher);
+      await db.exec('begin');
+      try {
+        await publish(db,v2);
+        await actor(db);
+        assert.deepEqual(await live(db,screenKey,'fr'),[{locale:'fr',version:2,payload:changed}]);
+      } finally {
+        await db.exec('rollback');
+      }
+      await actor(db);
+      assert.deepEqual(await live(db,screenKey,'fr'),before);
+    });
+
     await t.test('Wallet Insights loading copy follows published locale and preserves the prior version on rollback', {
       skip: process.env.WANTISS_CMS_WALLET_INSIGHTS !== '1',
     }, async () => {
