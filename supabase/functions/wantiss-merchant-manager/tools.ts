@@ -239,7 +239,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
         if (expected.some((value: unknown) => typeof value !== "string" || !value) ||
           new Set(expected).size !== expected.length ||
           supplied.length !== expected.length || new Set(supplied).size !== supplied.length ||
-          expected.some((value: string) => !supplied.includes(value))) return failed("GENERAL_INCOMPLETE_SOURCE_SKUS");
+          expected.some(value => !supplied.includes(value))) return failed("GENERAL_INCOMPLETE_SOURCE_SKUS");
       }
     }
     return await call("update_product_draft", args);
@@ -254,7 +254,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
       stock_per_available_sku: inventory, confirmed: z.literal(true),
     }, _meta: { securitySchemes },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  }, async (args) => {
+  }, async (args: { business_id: string; draft_id: string; operation_key: string; revision: number; source_product_id: string; expected_source_skus: number; usd_per_cny_millionths: number; markup_minor: number; stock_per_available_sku: number; confirmed: true }) => {
     const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
     if (current.error) return failed(current.error);
     if (current.status !== "draft" || current.supplier_reference?.product_id !== args.source_product_id ||
@@ -298,7 +298,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     description: "Select explicitly authorized listed selling markets for the same existing draft or published listing; stock is shared. Does not publish or enable checkout. Do not send the primary market in additional_market_ids.",
     inputSchema: { ...revision, additional_market_ids: z.array(id).max(24) }, _meta: { securitySchemes },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  }, async (args) => {
+  }, async (args: { business_id: string; draft_id: string; operation_key: string; revision: number; additional_market_ids: string[] }) => {
     const before = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
     if (before.error) return failed(before.error);
     const listed = Array.isArray(before.listing_markets) ? before.listing_markets : [];
@@ -321,7 +321,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     description: "Order every existing ready photo exactly once, using recorded supplier cover, distinct appearance references, remaining gallery images, then description images; preserve any other ready assets. Does not add photos.",
     inputSchema: { ...revision, expected_ready_photos: z.number().int().min(1).max(48) }, _meta: { securitySchemes },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  }, async (args) => {
+  }, async (args: { business_id: string; draft_id: string; operation_key: string; revision: number; expected_ready_photos: number }) => {
     const current = resultData(await call("get_product_draft", { business_id: args.business_id, draft_id: args.draft_id }));
     if (current.error) return failed(current.error);
     const actor = await media.context(args.business_id, args.draft_id);
