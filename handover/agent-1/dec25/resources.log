@@ -1,0 +1,2 @@
+PASS changed resource sets, foreign buyer, missing and invalid counts, overflow and aggregate overbooking denial
+PASS observed assignment, capacity and access changes during lock waits, one competing aggregate admitted

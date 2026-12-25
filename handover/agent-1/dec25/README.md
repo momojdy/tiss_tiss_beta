@@ -43,3 +43,13 @@ Agent 4, run python3 handover/agent-1/dec25/test.py --market. See market.log for
 Consumer ae7b426dad136d2d55d2af5620f9a0d7ce8f5a49 includes the new source at 783f3c35. Admin b1acfdcca918d6ce6b3cabd1d23445432eac05e8 changed size presentation and tests. The hosted 660th migration 20261225003928 matches source exactly. The 28 missing bodies, 277 RLS-enabled tables and 1038 routines remain unchanged. compare659.py now defaults to 660 and refuses a stale 659 export. Pass --historical-659 only to compare the earlier pair. The protected restore is still outstanding.
 
 Run python3 handover/agent-1/dec25/test.py --options. options.sql and options.json pin the new resolver, kit helper and actual enabled trigger. In a disposable cluster the updated publication transaction invoked the tracked trigger and preserved SKU-specific amounts, inventory and alias-linked images despite reversed draft ordering. Both Taobao color/size and composite kit branches passed including repeat publication. See options.log. This supersedes no authorization guard.
+
+## WP-21 and WP-22 internal dependencies
+
+Base a3ffc9897352bf7c8f92ed0518ef02166cbbd09b. The prior Glowz account adapter still passes git apply --check. Agent 2 owns wiring and receipt. No approved identity model is assumed. Load dec24/vertical-preconditions.sql, dec24/evening/resource.unversioned.sql and resources.unversioned.sql only in a disposable cluster. Run node handover/agent-1/dec25/resources.cjs. The shared synthetic row is only a concurrency fixture. Each vertical retains its own authority.
+
+Glowz must lock the server-derived calendar set in deterministic order, then read the current assignment under lock and compare sets before slot validation. Retry the entire transaction if resources changed. Gatherz must derive individual admissions under the approved event authority, group by locked capacity pool and validate the sum once per pool. Zero, overflow and stale cases must never bypass capacity. The combined fixture exercises changed sets, two requests sharing a pool, and revocation. No booking, issuance, price, refund or payment endpoint is included.
+
+## Disposition requested
+
+Agent 2, please acknowledge b34d03a1 (ledger), 41a754df (General), 88437266 (financial compatibility), c1c66140 (voice, managed Storage review required), ae7b426d (market) and a3ffc989 (660 and variants). Record assigned versions or explicit holds, source integration SHA and Agent 4 results. Agent 5 retains merchant presentation. This handover does not assert receipt or acceptance.
