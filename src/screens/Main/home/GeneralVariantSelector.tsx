@@ -19,7 +19,7 @@ export function GeneralVariantSelector({product,variants,selection,onChange,disa
  const groups=useMemo(()=>buildGeneralVariantGroups(variants),[variants]);
  const draft=readVariantDraft(groups,selection.options);
  const selected=variants.find(s=>s.id===selection.options.sku);
- const active=!!selected?.available&&selected.stock>0;
+ const active=!!selected?.available&&selected.stock>0&&!(groups[0]?.id==='variant'&&groups[0].choices.some(c=>c.skuIds.includes(selected.id)&&variants.filter(row=>c.skuIds.includes(row.id)&&row.available&&row.stock>0).length>1));
  return <View style={{gap:12}} testID="general-grouped-variant-options">
   {groups.map((group,index)=>{
    if(groups.length===1&&group.choices.length===1&&/^(default(?: variant)?|standard)$/i.test(group.choices[0].label))return null;
@@ -36,7 +36,7 @@ export function GeneralVariantSelector({product,variants,selection,onChange,disa
       const candidates=availableVariantChoices(variants,groups,draft,index,choice);
       const usable=candidates.filter(s=>s.available&&s.stock>0);
       const checked=draft[group.id]===choice.id;
-      const blocked=disabled||!usable.length;
+      const blocked=disabled||!usable.length||(group.id==='variant'&&usable.length>1);
       const photo=candidates.find(v=>v.id===selection.options.sku&&v.photoIndex!==undefined)?.photoIndex??candidates.find(v=>v.photoIndex!==undefined)?.photoIndex;
       const image=photo===undefined?undefined:product.images[photo];
       const price=usable.length&&usable.every(v=>v.priceMinor===usable[0].priceMinor)?formatShoppingPrice(product,usable[0].priceMinor/100):null;

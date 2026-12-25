@@ -46,3 +46,17 @@ test('MOQ scope preserves authorization and server checkout safeguards',()=>{
  assert.match(sql,/GENERAL_MINIMUM_ORDER_QUANTITY/);assert.match(sql,/GENERAL_CHECKOUT_DISABLED/);
  assert.doesNotMatch(sql,/update wantiss_import_private.settings set checkout_enabled/i);
 });
+test('wholesale quantity preview uses authoritative server scope and passes exact selections without payment',()=>{
+ const sql=fs.readFileSync(path.join(root,'supabase/migrations/20261225182002_wantiss_general_quantity_preview.sql'),'utf8');
+ assert.match(sql,/catalogue_visible\(p_product_id,p_market_id,actor\)/);
+ assert.match(sql,/general_quantity_scope_count\(c.quantity_price_scope,total_qty,qty\)/);
+ assert.match(sql,/general_quantity_unit_price\(c.quantity_price_tiers,scope_qty,k.price_minor\)/);
+ assert.match(sql,/sku=any\(ids\)/);
+ assert.match(sql,/inventory_pool_id/);
+ assert.match(sql,/grant execute .* to authenticated/);
+ assert.doesNotMatch(sql,/\b(?:insert into|update wantiss_import_private|delete from)\b/i);
+ const sheet=fs.readFileSync(path.join(root,'src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx'),'utf8');
+ assert.match(sheet,/useGeneralQuantityPreview\(catalogue\?\.marketId,product.id,allSelections/);
+ assert.match(sheet,/quoteReady/);
+ assert.match(sheet,/liveQuote.quote\?\.subtotal_minor/);
+});

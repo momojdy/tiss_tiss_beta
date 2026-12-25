@@ -49,3 +49,7 @@ Update the root README.md with every change. Describe what changed and record an
 ## General supplier imports
 
 Before sourcing or importing any product into Wantiss General/Highshop, read [the canonical Apify import agent runbook](docs/general-import/APIFY_IMPORT_AGENT_PROMPT.md). It supersedes historical pilot assumptions. Require genuine source data, exact SKU and verified color-photo mappings, source-supported sizing, confirmed rights/prices/stock/markets, 48-photo/plan limits, private drafts by default, verified readback and explicit publication permission. Do not enable order/payment gates as part of catalogue import.
+
+## Mandatory General variant and MOQ rules
+
+Before any General catalogue, import, purchase, cart, Browse, or merchant product work, read [GENERAL_VARIANTS_AND_MOQ_RULES.md](docs/general-import/GENERAL_VARIANTS_AND_MOQ_RULES.md). It is the canonical owner-required product/SKU grouping and Supabase quantity-price contract. Do not expose a SKU matrix as individual product cards or invent options, tiers or inventory. Read the import runbook as well when sourcing.

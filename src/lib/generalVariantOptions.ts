@@ -18,6 +18,10 @@ const validValues=(value:unknown):value is Record<string,string>=>!!value&&typeo
 export function legacyGeneralOptionValues(name:string):Record<string,string>|null{
  const labeled=/^(?:Color|Colour|Design|Style):\s*(.+?);\s*Size:\s*(.+)$/i.exec(name.trim());
  const slash=/^(.+?)\s+\/\s+Size\s+([^/;]+)$/i.exec(name.trim());
+ const packageSize=/^([^;:]+);\s*Package Size:\s*([^;:]+)$/i.exec(name.trim());
+ if(packageSize)return {design:packageSize[1].trim(),size:packageSize[2].trim()};
+ const simpleColor=/^(Black|Brown|White|Off-White|Pink|Blue|Khaki|Green|Silver|Yellow|Gray|Purple|Red|Light Blue|Wine Red|Dark Blue|Light Pink|Ebony Color|Dark Brown|Yellow Brown|White with Black|White with Brown|Light Purple|Pearl White|Sky Blue|Off-White with Black|Azure|Pink with White|Silver Gray|Deep Pink|Pink with Silver|Milky White|Mocha Brown|White with Khaki|Denim Blue|Black and White|Fruit Green|Milk Tea Color|Brown Gray|Off-White with Pink|Blue with White|Denim White|Mint Green|Rose Red|Light Brown|Dark Gray|Off-White with Blue|Camel|Pu Black|Pu Brown|Light Green)$/i;
+ if(simpleColor.test(name.trim()))return {color:name.trim()};
  const match=labeled??slash;
  if(!match)return null;
  const appearance=match[1].trim(),size=match[2].trim();
@@ -40,7 +44,19 @@ export function buildGeneralVariantGroups(input:readonly GeneralOptionSku[]):Var
   if(combinations.has(id))return false;
   combinations.add(id);return true;
  });
- if(!structured)return [{id:'variant',label:'Variant',visual:skus.length>1&&skus.some(s=>s.photoIndex!==undefined),choices:skus.map(s=>({id:s.id,label:s.name,...(s.displayName&&s.displayName!==s.name?{displayLabel:s.displayName}:{}),skuIds:[s.id]}))}];
+ if(!structured){
+  // Repeated legacy labels are not proof of distinct choices. Show the
+  // identical label once, retaining every ID. An ambiguous in-stock
+  // combination must never resolve to an arbitrary SKU.
+  const choices:VariantChoice[]=[];
+  for(const sku of skus){
+   const label=sku.displayName??sku.name;
+   const repeated=choices.find(choice=>choice.label===sku.name&&(choice.displayLabel??choice.label)===label);
+   if(repeated){repeated.skuIds.push(sku.id);continue;}
+   choices.push({id:sku.id,label:sku.name,...(label!==sku.name?{displayLabel:label}:{}),skuIds:[sku.id]});
+  }
+  return [{id:'variant',label:'Variant',visual:choices.length>1&&skus.some(s=>s.photoIndex!==undefined),choices}];
+ }
  const visualKeys=[...keys.filter(isDesign),...keys.filter(isColor)];
  const parts=[...(visualKeys.length?[{id:'appearance',keys:visualKeys,visual:true,label:visualKeys.some(isColor)&&visualKeys.some(isDesign)?'Design / Color':labelKey(visualKeys[0])}]:[]),
   ...keys.filter(k=>!visualKeys.includes(k)&&!isSize(k)).map(key=>({id:key,keys:[key],visual:false,label:labelKey(key)})),

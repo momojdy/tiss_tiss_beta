@@ -93,7 +93,9 @@ const fitDistrictMediaLabels=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_ME
 const generalQuantityPricing=require('../docs/homepage/WTX_DEC25_GENERAL_QUANTITY_PRICING.json');
 const generalQuantityScope=require('../docs/homepage/WTX_DEC26_GENERAL_QUANTITY_SCOPE.json');
 const generalVariantRepair=require('../docs/homepage/WTX_DEC26_GENERAL_VARIANT_REPAIR.json');
+const catalogueMoqBrowse=require('../docs/homepage/WTX_DEC26_GENERAL_CATALOGUE_MOQ_BROWSE.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,catalogueMoqBrowse.files[file],'Owner-authorized General catalogue MOQ and Browse reliability');
  source=reverseEdits(file,source,generalVariantRepair.files[file],'Owner-authorized General quantity pricing and variant grouping');
  source=reverseEdits(file,source,generalQuantityScope.files[file],'Owner-authorized General quantity pricing scope');
  source=reverseEdits(file,source,generalQuantityPricing.files[file],'Owner-authorized General quantity pricing');

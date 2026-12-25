@@ -411,7 +411,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
  const direct=currentRoute?.kind==='checkout'?currentRoute.direct:undefined;
  const directSku=direct?.product.skus.find(sku=>sku.id===direct.selection.options.sku);
  const selectedCart=selectedGeneralReviewItems(cart);
- const selected:GeneralCartItem[]=direct?[...generalReviewRows(direct.product,direct.review?.selections??[direct.selection]),...(direct.review?.addons??[])]:selectedCart;
+ const selected:GeneralCartItem[]=direct?[...generalReviewRows(direct.product,direct.review?.selections??[direct.selection],direct.review?.quantityQuote),...(direct.review?.addons??[])]:selectedCart;
  // Until the review metadata is supported by order placement, never charge for a
  // draft that would lose merchant notes or additional selections.
  const reviewOnly=!!direct?.review&&(!!direct.review.note||direct.review.selections.length!==1||direct.review.addons.length>0)||!generalReviewPaymentEnabled(state,selected,directSku);
@@ -461,10 +461,10 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   if(active.current)setCartNotice('Selected variants added to cart');
  };
  const quickAdd=(product:GeneralProduct)=>prepare(product,0,undefined,undefined,true);
- const savePrepared=async(selection:PreviewSelection,editing?:GeneralCartItem)=>{
+ const savePrepared=async(selection:PreviewSelection,editing?:GeneralCartItem,review?:GeneralPreparedReview)=>{
   const sku_id=selection.options.sku;
   const quantity=selection.quantity;
-  const changes:GeneralCartChange[]=!editing?[{sku_id,delta:quantity,selected:true}]:
+  const changes:GeneralCartChange[]=!editing?(review?.selections??[selection]).map(row=>({sku_id:row.options.sku,delta:row.quantity,selected:true})):
    editing.sku_id===sku_id?[{sku_id,quantity,expected_quantity:editing.quantity}]:
    [{sku_id:editing.sku_id,quantity:0,expected_quantity:editing.quantity},{sku_id,delta:quantity,selected:editing.selected?true:undefined}];
   await update(changes);
@@ -476,7 +476,7 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
   // Use the existing authenticated quote/payment route, without adding unrelated cart lines.
   // Review is a navigation-only action. Payment guards are evaluated at quote/pay, not here.
   const selections=review?.selections??[selection];
-  if(generalReviewRows(product,selections).length!==selections.length||!selections.length)throw Error('GENERAL_ITEM_UNAVAILABLE');
+  if(generalReviewRows(product,selections,review?.quantityQuote).length!==selections.length||!selections.length)throw Error('GENERAL_ITEM_UNAVAILABLE');
   invalidate();
   setAddressIds(previous=>{const next={...previous};delete next[product.business_id];return next;});
   push({kind:'checkout',direct:{product,selection,review}});
@@ -555,10 +555,10 @@ export function GeneralShopping({marketId,ownerId,dark,showFeed,showFavorites=fa
      route.kind==='savedManage'?<GeneralSavedManage marketId={marketId} collection={route.collection} products={saved.products.filter(p=>!route.collection||preferences.collections[p.id]?.includes(route.collection))} onBack={close} onAdd={addSavedToCart}
       onRename={async name=>{await preferences.manageCollection(route.collection,name);setRoutes(prev=>prev.map(r=>r.key===route.key?{...route,collection:name}:r));}} onRemoveCollection={async()=>{await preferences.manageCollection(route.collection,null);setRoutes(prev=>prev.map(r=>r.key===route.key?{...route,collection:''}:r));}}/>:
      route.kind==='saved'?<GeneralSavedCatalogue ownerId={ownerId} marketId={marketId} saved={saved} collections={preferences.collections} onBack={close} onProduct={openDetails} onToggleSave={toggleSave} onManage={collection=>push({kind:'savedManage',collection})}/>: 
-     route.kind==='prepare'?(route.quick?<GeneralQuickCartOptions product={route.product} marketId={marketId} selection={route.selection}
-      onBack={close} onSave={savePrepared}/>:<GeneralPurchasePreparation product={route.product} marketId={marketId} selection={route.selection} editing={!!route.editing} purchaseReview={route.buy}
+     route.kind==='prepare'?(route.quick&&!route.product.quantity_price_tiers?.length&&(route.product.quantity_minimum_order??1)<=1?<GeneralQuickCartOptions product={route.product} marketId={marketId} selection={route.selection}
+      onBack={close} onSave={selection=>savePrepared(selection)}/>:<GeneralPurchasePreparation product={route.product} marketId={marketId} selection={route.selection} editing={!!route.editing} purchaseReview={route.buy}
       onBack={close} checkoutAvailable delivery={delivery} onDelivery={value=>{setSelectedAddress(value.selectedId);invalidate();}}
-      onSave={route.buy?(selection,review)=>continuePurchase(route.product,selection,review):selection=>savePrepared(selection,route.editing)}/>):
+      onSave={route.buy?(selection,review)=>continuePurchase(route.product,selection,review) :(selection,review)=>savePrepared(selection,route.editing,review)}/>):
      route.kind==='cart'?<GeneralCartWorkspace marketId={marketId} items={cart} busy={busy} canEdit={(!state.checkout_enabled||retryReady)&&!operation.current} checkoutEnabled={state.checkout_enabled&&(state.wallet_enabled||state.card_enabled)}
       error={error} onChange={update} onBack={close} onHome={goHome} onOrders={showOrders} onShowcase={openShowcase}
       onEdit={(product,row)=>prepare(product,0,undefined,row)} onShop={toShop} onProduct={openDetails}

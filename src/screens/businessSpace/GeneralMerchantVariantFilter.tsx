@@ -10,7 +10,7 @@ export function merchantVariantGroups(rows:readonly MerchantVariantRow[]){
 export function merchantVariantMatches(rows:readonly MerchantVariantRow[],draft:VariantDraft){
  const groups=merchantVariantGroups(rows);
  const appearance=groups.find(g=>g.id==='appearance');
- if(appearance&&groups.length>1&&!draft.appearance)return [];
+ if(appearance&&appearance.choices.length>1&&!draft.appearance)return [];
  return rows.filter(row=>groups.every(g=>!draft[g.id]||g.choices.some(c=>c.id===draft[g.id]&&c.skuIds.includes(row.id))));
 }
 export function GeneralMerchantVariantFilter({rows,value,onChange}:{rows:readonly MerchantVariantRow[];value:VariantDraft;onChange:(draft:VariantDraft)=>void}){
@@ -24,6 +24,6 @@ export function GeneralMerchantVariantFilter({rows,value,onChange}:{rows:readonl
     {choices.map(c=><Pressable accessibilityRole="radio" accessibilityState={{checked:value[g.id]===c.id}} key={c.id} onPress={()=>{const next={...value,[g.id]:value[g.id]===c.id?'':c.id};for(const later of groups.slice(index+1))delete next[later.id];onChange(next);}} style={{paddingHorizontal:10,minHeight:32,justifyContent:'center',backgroundColor:value[g.id]===c.id?t.soft:t.chip,borderRadius:6}}><Text style={{fontSize:12,color:value[g.id]===c.id?t.blue:t.ink}}>{c.label}</Text></Pressable>)}
    </View></View>;
   })}
-  {groups.some(g=>g.id==='appearance')&&groups.length>1&&!value.appearance?<Text style={{fontSize:12,color:t.mute}}>Choose a design or color to manage its sizes.</Text>:null}
+  {groups.some(g=>g.id==='appearance'&&g.choices.length>1)&&!value.appearance?<Text style={{fontSize:12,color:t.mute}}>Choose a design or color to manage its variants.</Text>:null}
  </View>;
 }

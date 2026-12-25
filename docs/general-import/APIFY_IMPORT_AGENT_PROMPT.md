@@ -1,3 +1,5 @@
+**Mandatory:** Read [General variants and MOQ rules](GENERAL_VARIANTS_AND_MOQ_RULES.md) before every import. Never make separate product listings per SKU or invent price tiers/stock.
+
 # Highshop / Wantiss — product import instructions for agents
 
 > **Current policy (December 24, 2026):** A valid temporary publication grant is no longer required for ordinary eligible General shops. Standard review requirements, direct-publication authorization where applicable, scope and explicit merchant consent remain mandatory. Do not alter or enable checkout/payment gates.

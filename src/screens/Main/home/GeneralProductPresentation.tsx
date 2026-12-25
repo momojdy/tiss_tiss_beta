@@ -136,7 +136,7 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
  const [communityMode,setCommunityMode]=useState<'reviews'|'questions'>();
  const [service,setService]=useState<GeneralProductService|null>();
  const [shop,setShop]=useState<GeneralProduct[]>([]);
- const [selection,setSelection]=useState<PreviewSelection>(()=>({options:{sku:(product.skus.find(row=>row.id===initialSku)??product.skus.find(row=>row.available)??product.skus[0])?.id??''},quantity:1,mediaIndex:initialPhoto}));
+ const [selection,setSelection]=useState<PreviewSelection>(()=>({options:{sku:(product.skus.find(row=>row.id===initialSku)??(product.skus.length===1?product.skus[0]:undefined))?.id??''},quantity:1,mediaIndex:initialPhoto}));
  useEffect(()=>{
   let current=true;
   readGeneralCommunity(marketId,product.id).then(data=>{if(current)setCommunity(data);}).catch(()=>{});
@@ -353,7 +353,7 @@ export function GeneralPurchasePreparation({product,marketId,selection,editing,p
  },[marketId,product.id,product.currency,purchaseReview,attempt]);
  return <PreviewPurchasePreparation product={listing} selection={selection} delivery={accountDelivery} onDelivery={onDelivery}
   onBack={onBack} onContinue={none} intent={purchaseReview?'buy':'cart'} voucherChoice={voucherChoice} onVoucherChoice={none}
-  catalogue={{variants,quantityPriceTiers:product.quantity_price_tiers,quantityScope:product.quantity_price_scope,quantityMinimum:product.quantity_minimum_order,quantityLocale:locale,renderOptions:variantPicker(listing,variants),delivery,editing,purchaseReview,checkoutAvailable,save:onSave,addons,addonsLoading,addonsError,retryAddons:()=>setAttempt(n=>n+1)}}/>;
+  catalogue={{marketId,variants,quantityPriceTiers:product.quantity_price_tiers,quantityScope:product.quantity_price_scope,quantityMinimum:product.quantity_minimum_order,quantityLocale:locale,renderOptions:variantPicker(listing,variants),delivery,editing,purchaseReview,checkoutAvailable,save:onSave,addons,addonsLoading,addonsError,retryAddons:()=>setAttempt(n=>n+1)}}/>;
 }
 
 export function useGeneralSavedProducts(marketId:string,ids:readonly string[]){

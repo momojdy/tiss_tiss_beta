@@ -35,6 +35,7 @@ export async function readMarketSearch(marketId:string,query:string,signal:Abort
   p_offset:offset,p_limit:mode==='suggestions'?10:MARKET_SEARCH_PAGE,
  };
  const extended={...args,p_attributes:filters.attributes??{},p_min_price:filters.minPrice??null,p_max_price:filters.maxPrice??null,p_currency:filters.currency??null};
+ const validPage=(value:unknown)=>{const data=value as Partial<MarketSearchPage>|null;return !!data&&Array.isArray(data.products)&&Array.isArray(data.categories)&&Array.isArray(data.colors)&&Array.isArray(data.suggestions)&&typeof data.has_more==='boolean'&&data.products.every((p:GeneralProduct)=>p?.id&&p.business_id&&typeof p.title==='string'&&typeof p.merchant_name==='string'&&Number.isFinite(p.price_minor)&&Array.isArray(p.skus));};
  const primary=tracking&&!tracking.sessionId&&offset===0&&mode!=='suggestions';
  const invokeV5=()=>supabase.rpc('wantiss_market_search_v5',extended).abortSignal(signal);
  const invokeV6=(abort:AbortSignal)=>supabase.rpc('wantiss_market_search_v6',{...extended,p_session_id:tracking?.sessionId??null}).abortSignal(abort);
@@ -45,7 +46,7 @@ export async function readMarketSearch(marketId:string,query:string,signal:Abort
   const deadline=new Promise<null>(resolve=>{timer=setTimeout(()=>{cancel();resolve(null);},mode==='browse'?2500:3500);});
   try{
    const result=await Promise.race([invokeV6(budget.signal),deadline]);
-   if(result&&!result.error&&result.data&&Array.isArray(result.data.products)&&Array.isArray(result.data.categories)&&Array.isArray(result.data.colors)&&Array.isArray(result.data.suggestions)&&typeof result.data.has_more==='boolean'&&!budget.signal.aborted)return result;
+   if(result&&!result.error&&validPage(result.data)&&!budget.signal.aborted)return result;
   }catch(error){if(signal.aborted)throw error;}
   finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
   if(signal.aborted)throw Error('MARKET_SEARCH_UNAVAILABLE');
@@ -53,8 +54,7 @@ export async function readMarketSearch(marketId:string,query:string,signal:Abort
   return invokeV5();
  };
  const {data,error}=await (mode==='suggestions'?supabase.rpc('wantiss_market_search_v4',args).abortSignal(signal):primary?firstPage():tracking?invokeV6(signal):invokeV5());
- if(signal.aborted||error||!data||!Array.isArray(data.products)||!Array.isArray(data.suggestions)||!Array.isArray(data.categories)||!Array.isArray(data.colors)||typeof data.has_more!=='boolean')throw error??Error('MARKET_SEARCH_UNAVAILABLE');
- if(data.products.some((p:GeneralProduct)=>!p?.id||!p.business_id||typeof p.title!=='string'||typeof p.merchant_name!=='string'||!Number.isFinite(p.price_minor)||!Array.isArray(p.skus)))throw Error('MARKET_SEARCH_INVALID');
+ if(signal.aborted||error||!validPage(data))throw error??Error('MARKET_SEARCH_UNAVAILABLE');
  const content:ShoppingContent={};
  if(mode==='content'&&data.content&&typeof data.content==='object'&&!Array.isArray(data.content)){
   for(const product of data.products as GeneralProduct[]){

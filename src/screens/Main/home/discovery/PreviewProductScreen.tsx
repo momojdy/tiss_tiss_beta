@@ -285,7 +285,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
   const canConfirmCatalogue=!catalogue||!!variant?.available&&(variant.stock??0)>0&&selection.quantity<=optionMax;
   const quantityTiers=catalogue?.quantityPriceTiers??[],quantityMinimum=generalQuantityMinimum(quantityTiers,catalogue?.quantityMinimum);
   const quantityTable=<GeneralQuantityPricingStrip tiers={quantityTiers} minimum={quantityMinimum} scope={catalogue?.quantityScope} locale={catalogue?.quantityLocale} quantity={selection.quantity} money={minor=>formatShoppingPrice(product,minor/100)}/>;
-  const optionSummary = variant?.name ?? product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
+  const optionSummary = catalogue ? (variant?.name ?? 'Choose options') : product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = catalogue?undefined:getPreviewGarmentSizeOption(product);
   const groupOffer = catalogue?null:getPreviewGroupOffer(product);
   const [groupOffset, setGroupOffset] = useState<number | null>(null);

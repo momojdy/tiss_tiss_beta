@@ -1,3 +1,7 @@
+## Mandatory General product, variants, MOQ and Browse rules
+
+All human and AI contributors must follow [GENERAL_VARIANTS_AND_MOQ_RULES.md](docs/general-import/GENERAL_VARIANTS_AND_MOQ_RULES.md). One parent listing, grouped exact SKU choices, backend-authoritative quantity pricing and genuine stock only.
+
 ## December 26 — Supplier MOQ scope production rollout
 
 Production Wantiss General now retains the merchant-selected quantity qualifier: `product` aggregates eligible variants of a single product, while `sku` requires the threshold on each individual SKU. The existing repository migration `supabase/migrations/20261226091500_wantiss_general_quantity_scope.sql` was applied by the production migration API under history version `20261225181028`; these identify the same rollout and must not be blindly replayed as separate migrations. The built-in transactional regression completed. Catalogue remains enabled; checkout remains disabled. Anonymous execution of the merchant configuration RPC is denied; authenticated execution still passes the existing merchant authorization gate.

@@ -21,6 +21,12 @@ export const discoverGeneralProducts=(marketId:string,options:{query?:string;rec
  readCall<GeneralProduct[]>('wantiss_general_discover',{p_market_id:marketId,p_query:options.query??null,p_recent:options.recent??false,p_offset:options.offset??0});
 export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0,limit=30,signal?:AbortSignal)=>
  readCall<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit},signal);
+export type GeneralQuantityPreview={product_id:string;currency:GeneralCurrency;quantity_price_scope:GeneralQuantityScope;quantity_minimum_order:number;quantity_price_tiers:GeneralQuantityTier[];minimum_quantity_met:boolean;subtotal_minor:number;regular_subtotal_minor:number;items:{sku_id:string;quantity:number;scope_quantity:number;unit_price_minor:number;regular_unit_price_minor:number;minimum_quantity_met:boolean}[]};
+export async function readGeneralQuantityPreview(marketId:string,productId:string,items:{sku_id:string;quantity:number}[],signal?:AbortSignal){
+ const result=await readCall<GeneralQuantityPreview>('wantiss_general_quantity_preview',{p_market_id:marketId,p_product_id:productId,p_items:items},signal);
+ if(result?.product_id!==productId||!Number.isSafeInteger(result.subtotal_minor)||!Array.isArray(result.items)||!Array.isArray(result.quantity_price_tiers)||result.items.length!==items.length||!items.every(item=>result.items.some(row=>row.sku_id===item.sku_id&&row.quantity===item.quantity&&Number.isSafeInteger(row.unit_price_minor))))throw Error('GENERAL_QUANTITY_QUOTE_UNAVAILABLE');
+ return result;
+}
 export const quoteGeneralCart=(marketId:string,selectedGroups:GeneralCartGroup[])=>call<GeneralCartQuote>('wantiss_general_cart_quote',{p_market_id:marketId,p_groups:selectedGroups});
 export const readGeneralVouchers=(marketId:string,businessId:string,currency:GeneralCurrency,signal?:AbortSignal)=>readCall<GeneralVoucher[]>('wantiss_general_available_vouchers',{p_market_id:marketId,p_business_id:businessId,p_currency:currency},signal);
 export const quoteGeneralVouchers=(marketId:string,groups:GeneralCartGroup[],choices:GeneralVoucherChoices)=>call<GeneralCartQuote>('wantiss_general_quote_vouchers',{p_market_id:marketId,p_groups:groups,p_choices:choices});

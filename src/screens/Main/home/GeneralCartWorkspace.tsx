@@ -31,6 +31,15 @@ function selectedState(ids:string[],values:ReadonlySet<string>){
  return {checked:ids.length>0&&count===ids.length,partial:count>0&&count<ids.length};
 }
 
+function CartQuantityInput({quantity,max,disabled,color,onCommit}:{quantity:number;max:number;disabled:boolean;color:string;onCommit:(quantity:number)=>void}){
+ const [draft,setDraft]=useState(String(quantity));
+ useEffect(()=>{setDraft(String(quantity));},[quantity]);
+ return <TextInput accessibilityLabel="Quantity" keyboardType="number-pad" selectTextOnFocus maxLength={5} editable={!disabled} value={draft}
+  onChangeText={value=>{if(/^\d*$/.test(value))setDraft(value);}}
+  onBlur={()=>{const next=Number(draft);setDraft(String(quantity));if(!disabled&&Number.isSafeInteger(next)&&next>=1&&next<=max&&next!==quantity)onCommit(next);}}
+  style={{fontSize:11,minWidth:32,textAlign:'center',color,padding:0}}/>;
+}
+
 export function GeneralCartWorkspace(props:Props){
  const {marketId,items,busy,canEdit,checkoutEnabled,onChange,onBack,onHome}=props;
  const {locale}=useWantissLanguage(),t=(source:string,values?:Record<string,string|number>)=>generalShoppingText(source,locale,values);
@@ -173,7 +182,7 @@ export function GeneralCartWorkspace(props:Props){
            {manage||!row.available?<CartText style={u.hint}>×{row.quantity}</CartText>:<View style={s.stepper}>
             <CartIconButton name="minus" size={13} label={'Decrease '+row.title+' quantity'} disabled={!canEdit||busy||row.quantity<=1}
              onPress={()=>perform([{sku_id:row.sku_id,quantity:row.quantity-1,expected_quantity:row.quantity}])}/>
-            <CartText style={{fontSize:11,minWidth:17,textAlign:'center'}}>{row.quantity}</CartText>
+            <CartQuantityInput quantity={row.quantity} max={Math.min(10000,product?.skus.find(sku=>sku.id===row.sku_id)?.stock??10000)} disabled={!canEdit||busy} color={colors.ink} onCommit={quantity=>perform([{sku_id:row.sku_id,quantity,expected_quantity:row.quantity}])}/>
             <CartIconButton name="plus" size={13} label={'Increase '+row.title+' quantity'} disabled={!canEdit||busy||row.quantity>=10000||row.quantity>=(product?.skus.find(sku=>sku.id===row.sku_id)?.stock??10000)}
              onPress={()=>perform([{sku_id:row.sku_id,delta:1,expected_quantity:row.quantity}])}/>
            </View>}
