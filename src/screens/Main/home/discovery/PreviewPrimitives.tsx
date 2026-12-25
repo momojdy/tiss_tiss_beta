@@ -20,18 +20,39 @@ const fallbackImage: ImageSourcePropType = require('../../../../assets/icon.png'
 
 /** A server-reviewed label is a presentation layer, not a replacement photo.
  * Fail closed on malformed data and leave the genuine image untouched. */
-type PhotoTextLabel={version:1;kind:'supplier_china_stock'|'two_piece_set';x:number;y:number;w:number;h:number;width:number;height:number};
+type LegacyPhotoTextLabel={version:1;kind:'supplier_china_stock'|'two_piece_set';x:number;y:number;w:number;h:number;width:number;height:number};
+type PhotoLabelLocale='en'|'fr'|'ht'|'es';
+type PhotoLabelRegion={x:number;y:number;w:number;h:number;tone:'light'|'dark';copy:Record<PhotoLabelLocale,string>};
+type ReviewedPhotoTextLabel={version:2;width:number;height:number;regions:PhotoLabelRegion[]};
+type PhotoTextLabel=LegacyPhotoTextLabel|ReviewedPhotoTextLabel;
+function readReviewedRegion(raw:unknown,width:number,height:number):PhotoLabelRegion|undefined{
+ if(!raw||typeof raw!=='object')return;
+ const r=raw as Partial<PhotoLabelRegion>;
+ const {x,y,w,h,tone,copy}=r;
+ if(typeof x!=='number'||typeof y!=='number'||typeof w!=='number'||typeof h!=='number'||![x,y,w,h].every(Number.isSafeInteger)||x<0||y<0||w<1||h<1||x+w>width||y+h>height||(tone!=='light'&&tone!=='dark')||!copy||typeof copy!=='object')return;
+ const {en,fr,ht,es}=copy;
+ if(![en,fr,ht,es].every(v=>typeof v==='string'&&v.trim().length>0&&v.length<=600))return;
+ return {x,y,w,h,tone,copy:{en,fr,ht,es}};
+}
 export function readPhotoTextLabel(source:ImageSourcePropType):PhotoTextLabel|undefined{
  if(typeof source!=='object'||!source||Array.isArray(source)||!('wantissLabel' in source)||!source.uri?.startsWith('https://'))return;
  const l=(source as {wantissLabel?:unknown}).wantissLabel;
  if(!l||typeof l!=='object')return;
- const v=l as Partial<PhotoTextLabel>;
+ const reviewed=l as Partial<ReviewedPhotoTextLabel>;
+ if(reviewed.version===2){
+  const {width,height,regions}=reviewed;
+  if(typeof width!=='number'||typeof height!=='number'||!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1||!Array.isArray(regions)||regions.length<1||regions.length>64)return;
+  const checked=regions.map(r=>readReviewedRegion(r,width,height));
+  if(checked.some(r=>!r))return;
+  return {version:2,width,height,regions:checked as PhotoLabelRegion[]};
+ }
+ const v=l as Partial<LegacyPhotoTextLabel>;
  if(v.version!==1||(v.kind!=='supplier_china_stock'&&v.kind!=='two_piece_set'))return;
  const {x,y,w,h,width,height}=v;
  if(typeof x!=='number'||typeof y!=='number'||typeof w!=='number'||typeof h!=='number'||typeof width!=='number'||typeof height!=='number'||![x,y,w,h,width,height].every(Number.isSafeInteger)||x<0||y<0||w<1||h<1||width<1||height<1||x+w>width||y+h>height)return;
  return {version:1,kind:v.kind,x,y,w,h,width,height};
 }
-export function photoTextLabelFrame(label:PhotoTextLabel,frame:{width:number;height:number},fit:'cover'|'contain'|'stretch'|'center'){
+export function photoTextLabelFrame(label:Pick<LegacyPhotoTextLabel,'x'|'y'|'w'|'h'|'width'|'height'>,frame:{width:number;height:number},fit:'cover'|'contain'|'stretch'|'center'){
  if(frame.width<=0||frame.height<=0)return;
  const sx=frame.width/label.width,sy=frame.height/label.height,scale=fit==='cover'?Math.max(sx,sy):fit==='contain'?Math.min(sx,sy):1;
  const xScale=fit==='stretch'?sx:scale,yScale=fit==='stretch'?sy:scale;
@@ -42,11 +63,11 @@ const photoLabelCopy={
  supplier_china_stock:{en:'China stock',fr:'Stock Chine',ht:'Stock Lachin',es:'Stock China'},
  two_piece_set:{en:'TEE + PANTS\n2-PIECE SET',fr:'T-SHIRT + PANTALON\n2 PIÈCES',ht:'MAYO + PANTALON\n2 PYÈS',es:'CAMISETA + PANTALÓN\n2 PIEZAS'}
 } as const;
-export function photoTextLabelCopy(kind:PhotoTextLabel['kind'],locale:string){
+export function photoTextLabelCopy(kind:LegacyPhotoTextLabel['kind'],locale:string){
  if(locale==='zh-Hans')return null; // The original supplier text already matches.
  const choices=photoLabelCopy[kind];return choices[locale as keyof typeof choices]??choices.en;
 }
-function LocalizedPhotoText({label,fit}:{label:PhotoTextLabel;fit:'cover'|'contain'|'stretch'|'center'}){
+function LocalizedPhotoText({label,fit}:{label:LegacyPhotoTextLabel;fit:'cover'|'contain'|'stretch'|'center'}){
  const {locale}=useWantissLanguage();
  const [frame,setFrame]=useState({width:0,height:0});
  const box=photoTextLabelFrame(label,frame,fit),copy=photoTextLabelCopy(label.kind,locale);
@@ -55,6 +76,27 @@ function LocalizedPhotoText({label,fit}:{label:PhotoTextLabel;fit:'cover'|'conta
  const size=box?Math.max(1,Math.min(box.height/(lines.length*1.3),box.width/(Math.max(1,longest)*0.64))):0;
  return <View pointerEvents="none" style={[StyleSheet.absoluteFill,{overflow:'hidden'}]} onLayout={event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous.width===width&&previous.height===height?previous:{width,height});}}>
   {box?<View style={{position:'absolute',...box,backgroundColor:'#101514',alignItems:'center',justifyContent:'center',overflow:'hidden'}}><Text numberOfLines={lines.length} allowFontScaling={false} style={{color:'#FFFFFF',fontSize:size,lineHeight:size*1.18,textAlign:'center'}}>{copy}</Text></View>:null}
+ </View>;
+}
+
+/** Multiple reviewed text regions share the exact same original-image fit math.
+ * This never changes the source, layout, hit targets or garment pixels outside
+ * the reviewed text rectangles. Chinese displays the original photograph. */
+function LocalizedPhotoRegions({label,fit}:{label:ReviewedPhotoTextLabel;fit:'cover'|'contain'|'stretch'|'center'}){
+ const {locale}=useWantissLanguage();
+ const [frame,setFrame]=useState({width:0,height:0});
+ if(locale==='zh-Hans')return null;
+ return <View pointerEvents="none" style={[StyleSheet.absoluteFill,{overflow:'hidden'}]} onLayout={event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous.width===width&&previous.height===height?previous:{width,height});}}>
+  {label.regions.map((region,index)=>{
+   const box=photoTextLabelFrame({...region,width:label.width,height:label.height},frame,fit);
+   if(!box)return null;
+   const copy=locale==='fr'||locale==='ht'||locale==='es'?region.copy[locale]:region.copy.en;
+   const lines=copy.split('\n'),longest=Math.max(...lines.map(line=>line.length));
+   const size=Math.max(1,Math.min(box.height/(lines.length*1.32),box.width/(Math.max(1,longest)*0.64)));
+   return <View key={index} style={{position:'absolute',...box,backgroundColor:region.tone==='dark'?'#101514':'#FFFFFF',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+    <Text numberOfLines={lines.length} allowFontScaling={false} style={{color:region.tone==='dark'?'#FFFFFF':'#161616',fontSize:size,lineHeight:size*1.18,textAlign:'center'}}>{copy}</Text>
+   </View>;
+  })}
  </View>;
 }
 
@@ -95,7 +137,7 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
       accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
       accessibilityIgnoresInvertColors
       onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={Platform.OS==='web'?[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]:{position:'absolute',top:0,left:0,width:nativeFrame?.width??'100%',height:nativeFrame?.height??'100%'}} />}
-    {!useFallback&&loaded===key&&label?<LocalizedPhotoText label={label} fit={contentFit}/>:null}
+    {!useFallback&&loaded===key&&label?(label.version===1?<LocalizedPhotoText label={label} fit={contentFit}/>:<LocalizedPhotoRegions label={label} fit={contentFit}/>):null}
     {pending?<View testID="preview-image-skeleton" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill,styles.imageSkeleton]}/>:null}
   </View>;
 }

@@ -53,3 +53,29 @@ test('buyer endpoints retain signing and authorization; reviewed labels cannot c
  }
  assert.match(read('src/screens/Main/home/GeneralProductPresentation.tsx'),/generalPhotoSource\(photo\)/);
 });
+const multi={version:2,width:800,height:800,regions:[
+ {x:10,y:20,w:120,h:40,tone:'light',copy:{en:'Black',fr:'Noir',ht:'Nwa',es:'Negro'}},
+ {x:20,y:720,w:500,h:60,tone:'dark',copy:{en:'Pocket detail',fr:'Détail de la poche',ht:'Detay pòch la',es:'Detalle del bolsillo'}}
+]};
+test('v2 validates every reviewed rectangle and every localized copy, preserving v1 compatibility',()=>{
+ const parsed=readPhotoTextLabel({uri:'https://example.com/photo.jpg',wantissLabel:multi});
+ assert.deepEqual(parsed,multi);
+ for(const patch of [{x:NaN},{y:-1},{w:1000},{tone:'orange'},{copy:{en:'Black'}},{copy:{...multi.regions[0].copy,ht:' '}}]){
+  assert.equal(readPhotoTextLabel({uri:'https://example.com/photo.jpg',wantissLabel:{...multi,regions:[multi.regions[0],{...multi.regions[1],...patch}]}}),undefined);
+ }
+ assert.equal(readPhotoTextLabel({uri:'https://example.com/photo.jpg',wantissLabel:{...multi,regions:Array(65).fill(multi.regions[0])}}),undefined);
+});
+test('multi-region metadata renders the selected locale only after the original image has loaded',()=>{
+ const asset={uri:'https://example.com/photo.jpg',height:800,width:800,wantissLabel:multi};
+ states=[];cursor=0;let tree=PreviewImage({source:asset});
+ assert.equal(tree.props.children[1],null);tree.props.children[0].props.onLoad();
+ cursor=0;tree=PreviewImage({source:asset});const overlay=tree.props.children[1];assert.equal(typeof overlay.type,'function');
+ states=[];cursor=0;locale='fr';let content=overlay.type(overlay.props);
+ content.props.onLayout({nativeEvent:{layout:{width:400,height:800}}});cursor=0;content=overlay.type(overlay.props);
+ const regions=content.props.children[0];assert.equal(regions.length,2);
+ assert.equal(regions[0].props.children[0].props.children[0],'Noir');assert.equal(regions[1].props.children[0].props.children[0],'Détail de la poche');
+ assert.equal(regions[0].props.style.backgroundColor,'#FFFFFF');
+ locale='ht';cursor=0;content=overlay.type(overlay.props);assert.equal(content.props.children[0][0].props.children[0].props.children[0],'Nwa');
+ locale='es';cursor=0;content=overlay.type(overlay.props);assert.equal(content.props.children[0][0].props.children[0].props.children[0],'Negro');
+ locale='zh-Hans';cursor=0;assert.equal(overlay.type(overlay.props),null);
+});

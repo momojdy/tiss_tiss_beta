@@ -1,0 +1,6 @@
+# Fit District reviewed supplier photo regions
+The multi-region v2 buyer media metadata is bound to the existing approved photo ID, source SHA-256, dimensions, published draft, confirmed rights, account and market. The original photo, SKU, prices, stock, storage paths and photo order are unchanged. English, French, Haitian Creole and Spanish have individually reviewed display copy; Simplified Chinese displays the original. The existing v1 label format stays supported. All source sizing numbers are retained; native verified size tables remain available.
+ 
+The second reviewed batch includes 124 photos / 259 regions across 36 products; the original 24 labels (including three covers) are preserved. The accompanying manifest records exact original media IDs and reviewed regions, without signed media URLs or credentials. Do not attach annotations if their original SHA or dimensions change. Uncertain text, artwork, and charts with embedded units that still need review have not been replaced. This batch is not a claim that all 293 originally identified photos have been localized.
+ 
+Migration: `20261225092511_wantiss_general_reviewed_photo_regions.sql`. Focused renderer tests include locale selection, invalid metadata rejection, preserved original, fit math, and multiple regions. Device and hosted CI acceptance must be verified independently.

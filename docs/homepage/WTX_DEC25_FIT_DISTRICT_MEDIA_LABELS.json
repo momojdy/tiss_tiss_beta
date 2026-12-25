@@ -45,26 +45,26 @@
     },
     "src/screens/Main/home/discovery/PreviewPrimitives.tsx": {
       "before": "c2b80cdc217408a48cbcc5a4d77cd6ccb9aeb297",
-      "after": "6a14c2c7e4563e1d23e334ca3b608d442b0a82b4",
+      "after": "c906a6012d355bc7a761b81f1258401b531a1985",
       "reverseEdits": [
         [
-          1218,
-          3270,
+          1223,
+          6354,
           ""
         ],
         [
-          5082,
+          8164,
           280,
           ""
         ],
         [
-          6474,
-          126,
-          "      <CachedImage source={source} contentFit={contentFit==='stretch'?'fill':contentFit==='center'?'none':contentFit}\n"
+          9585,
+          9,
+          "s"
         ],
         [
-          7445,
-          98,
+          10527,
+          174,
           ""
         ]
       ]
