@@ -56,3 +56,20 @@ test('reviewed size evidence is source-scoped, keeps unknown units, and never cr
  assert.match(sql,/s\.apify_snapshot->'description_images'->>e\.image_index=e\.source_url/);
  assert.doesNotMatch(sql,/update wantiss_import_private\.general_catalogue/);
 });
+test('source size aliases with trailing punctuation match existing seller SKUs',()=>{
+ const {readVerifiedGarmentTables}=m.exports;
+ const table={scope:'featured',unit:'cm',part:'garment',columns:['length','chest'],rows:[{size:'M',measurements:[67,100]},{size:'2XL',measurements:[75,120]}]};
+ assert.deepEqual(readVerifiedGarmentTables([table],['M.','Xxl.'])[0].rows.map(r=>r.size),['M.','Xxl.']);
+});
+test('truncated published photo ordering preserves every approved asset and all existing authorization gates',()=>{
+ const sql=read('supabase/migrations/20261225083538_wantiss_general_published_gallery_prefix_compatibility.sql');
+ assert.match(sql,/general_member\(p_business_id,auth.uid\(\)\)/);
+ assert.match(sql,/draft.revision is distinct from p_revision/);
+ assert.match(sql,/draft.status='published' and draft.rights_confirmed and cardinality\(p_media_ids\)=24/);
+ assert.match(sql,/cardinality\(approved_ids\) between 25 and 48/);
+ assert.match(sql,/not exists\(select 1 from unnest\(p_media_ids\) u\(id\) where not \(u.id=any\(approved_ids\)\)\)/);
+ assert.match(sql,/where not \(u.id=any\(p_media_ids\)\) order by u.pos/);
+ assert.match(sql,/cardinality\(p_media_ids\)>48/);
+ assert.match(sql,/where product_id=listing.id order by media_id/);
+ assert.doesNotMatch(sql,/delete from wantiss_import_private.general_catalogue_media/);
+});
