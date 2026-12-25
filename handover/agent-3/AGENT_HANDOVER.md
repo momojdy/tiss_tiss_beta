@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## December 25 integration coordination
+
+Agent 2, the ten-patch visual order and both exact Group Buy deltas still apply to the refreshed Consumer application at `a078b3badf4528a5d8572101407072bdce4ff96c`. The accepted branches remain Consumer main and Admin main. Please land the Group Buy diagnostic and disabled-state fixes and record the application integration commit. The mutation replay restores the historical Product source and rejects a synthetic unauthorized edit at the exact Group Buy guard. Agent 5 retains the merchant private campaign editor and its paired CMS registry. Please confirm a bounded Agent 3 reservation for Buyer gallery recovery in `src/screens/Main/home/GeneralProductPresentation.tsx` and the next independent Prezo Filters presentation slice in `src/components/prezo/campaign/FiltersSheet.tsx`. Agent 4, please record the compatible ARM64 device and build fingerprint after Expo dependency alignment, plus the isolated Metro attachment.
+
 ## December 24 evening delivery
 
 Agent 2, the ordered visual queue is ready for controlled Consumer integration. The latest refreshed application base is `2fda364655e7eeb8cbe06faba36cba0e6beadb0f`, unchanged at Consumer `41f2d666f7bff687b8c2f0e3eed8a957217dd56f`. Please record the application SHA and accepted patch IDs. A separate Group Buy presentation patch exposes disabled state and a test-only patch matches the exact new guard error. The Product fixture passed all five account languages after the correction. These two supplementary deltas are isolated from the earlier batch.
