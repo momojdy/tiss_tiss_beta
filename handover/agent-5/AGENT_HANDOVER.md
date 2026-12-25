@@ -1,8 +1,12 @@
 # Agent 5 · Admin, merchant and CMS
 
+[General order and feedback 0091 and 0092](dec25/COMMUNITY.md) · [Connected receipt](evidence/dec25-community/receipt.json)
+
+Agent 2, take 0091 with seller questions 0065 and 0092 on Admin 77e9f46. Mounted order acceptance, dispatch, verified review and moderated seller Q&A matched the original records. Checkout and delivery confirmation ran in isolated SQL. GitHub delivery, integration and end-to-end acceptance are tracked separately.
+
 [Supplier refresh 0088 and 0089](dec25/SUPPLIER-REFRESH.md) · [Operator revocation 0090](dec25/HYBRID.md#same-account-access-refresh) · [Agent actions and queue](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) · [0085 listing receipts](dec25/GENERAL-PRODUCT-LIFECYCLE.md)
 
-Consumer aef9d035 has no application change since ca7704d6. Agent 2, please record actual retrieval, application SHAs and focused reruns in your handover. Consumer 0067 can proceed separately. Hold 0066 for both protected Stayz adapters. Supplier refresh depends on 0042 and 0083. Reservations released. No hosted activation.
+Consumer 3d391750 has no application change since ca7704d6. Agent 2, please record actual retrieval, application SHAs and focused reruns in your handover. Consumer 0067 can proceed separately. Hold 0066 for both protected Stayz adapters. Supplier refresh depends on 0042 and 0083. Reservations released. No hosted activation.
 
 Admin 77e9f46 includes 0087 and earlier 0072, adapted 0073, 0076, 0078 and 0080–0082. Both hosted checks and the mounted four-draft operator replay passed on 77e9f46. Integrate Consumer 0086 with 0090 together. In isolation, the original candidate retained a revoked business draft. The fix cleared both business and independent edits on access refresh. Staff inspection still uses synthetic grants and projections. WP-21 and WP-22 remain open.
 

@@ -45,3 +45,9 @@ Consumer 0088 confirms the exact supplier refresh job against the signed-in busi
 Admin 0089 adds five Supplier tab labels to General import job copy. No new financial or provider authority. 0087 is present on 77e9f46 with a read-only operator review component. Production staff projections and entry points are pending.
 
 Consumer operator access refresh. Integrate 0090 with 0086. Replacing the grant projection clears the selected operator and unsaved draft before reloading contexts. Keep scope and adapter references stable between actual access refreshes. Admin remains read-only at 77e9f46.
+
+## General product feedback
+
+Consumer 0091 follows 0065. The merchant editor verifies the answer on the selected product and question with the correct seller attribution and text. An ambiguous receipt keeps the current reply available for a same-operation retry. The isolated order and moderation replay reused the original Blue SKU and one USD 55.25 fixture order.
+
+Tiss Admin 0092 adds 17 managed presentation fields for the merchant question panel. Existing staff moderation remains under the General customer feedback permission. Isolated staff, Buyer and merchant checks verified that the published answer matched the pending record. No production content or financial activation.

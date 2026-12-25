@@ -1,0 +1,12 @@
+{
+  "questionId": "8f6885c4-e784-481c-a099-203eee33ae8a",
+  "pendingAnswerId": "28602029-18f7-4c86-a7f1-45a3c6a25b23",
+  "failedReadRetry": true,
+  "sameOperationAfterUnconfirmedResponse": true,
+  "sellerPendingReadback": true,
+  "marketIsolation": true,
+  "lateReceiptIgnored": true,
+  "ineligibleRoleHidden": true,
+  "mismatchedReadbacksDenied": 5,
+  "writeRequests": 8
+}

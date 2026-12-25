@@ -8,6 +8,7 @@ const [directory,fixturePath,evidence,surface = 'stayz'] = process.argv.slice(2)
 assert(directory&&fixturePath&&evidence);
 const rows = JSON.parse(fs.readFileSync(fixturePath,'utf8'));
 const screens = {
+  seller: {suffix:'generalproductquestions',title:'General seller questions',count:17},
   supplier: {suffix:'generalimportjobs',title:'General supplier import jobs',count:21},
   operator: {suffix:'operatorworkspace',title:'Glowz and Gatherz operator workspace',count:23},
   stayz: {suffix:'stayzmerchantbookings',title:'Stayz merchant bookings',count:16},

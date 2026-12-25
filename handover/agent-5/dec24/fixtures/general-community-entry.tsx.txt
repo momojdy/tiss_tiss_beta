@@ -1,0 +1,25 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView,Text} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {GeneralCommunitySheet} from './src/screens/Main/home/GeneralCommunitySheet';
+import {GeneralProductQuestions} from './src/screens/businessSpace/GeneralProductQuestions';
+import {AppCtx,type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {ManagedAccountCopyProvider} from './src/lib/useManagedAccountCopy';
+
+const {view,product,market,business,owner}=(globalThis as any).communityFixture;
+const noop=()=>{};
+function Fixture(){
+ const [notice,setNotice]=useState('');
+ const app={userId:owner,biz:{id:business,role:'owner'},toast:setNotice} as App;
+ return <SafeAreaProvider>
+   {view==='merchant'?<ManagedAccountCopyProvider><AppCtx.Provider value={app}>
+     <ScrollView contentContainerStyle={{padding:16}}>
+       <Text testID="answer-notice">{notice}</Text>
+       <GeneralProductQuestions productId={product} primaryMarket={market} markets={[{id:market,name:'Haiti',selected:true}]}/>
+     </ScrollView>
+   </AppCtx.Provider></ManagedAccountCopyProvider>:
+   <GeneralCommunitySheet marketId={market} productId={product} mode={view} onClose={noop} onChanged={noop}/>}
+ </SafeAreaProvider>;
+}
+registerRootComponent(Fixture);

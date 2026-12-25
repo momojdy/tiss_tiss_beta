@@ -54,6 +54,8 @@ const setup = async db => {
 test('General follows one published SKU through merchant voucher, delivery, gated payment, order and feedback', async () => {
   await isolatedPostgres(async (db, open) => {
     await setup(db);
+    const mounted = process.env.WANTISS_COMMUNITY_WEB ? require('../dec25/community-mounted.cjs') : null;
+    if (mounted) await mounted.pin(db);
     const [owner,buyer,other,business,otherBusiness,market,address,foreignAddress,media,operation] = [1701,1702,1703,1710,1711,1712,1720,1721,1730,1740].map(id);
     const staff = '10100000-0000-4000-8000-000000000001';
     await db.query('insert into auth.users(id) select unnest($1::uuid[])', [[owner,buyer,other]]);
@@ -281,10 +283,11 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     await assert.rejects(rpc(outsider,'orders',business,0,30),{code:'42501'});
     await assert.rejects(rpc(outsider,'order_action',order.id,'accept',null,null),{code:'42501'});
     await assert.rejects(rpc(customer,'order_action',order.id,'accept',null,null),{code:'55000'});
-    const accepted = await rpc(merchant,'order_action',order.id,'accept',null,null);
-    assert.deepEqual(accepted,await crossRoleOrder('accepted'));
+    const actions = mounted ? await mounted.dispatch({merchant,rpc,order,business,crossRoleOrder}) : null;
+    const accepted = actions ? actions.accepted : await rpc(merchant,'order_action',order.id,'accept',null,null);
+    if(!actions) assert.deepEqual(accepted,await crossRoleOrder('accepted'));
     await assert.rejects(rpc(merchant,'order_action',order.id,'accept',null,null),{code:'55000'});
-    const shipped = await rpc(merchant,'order_action',order.id,'ship',null,'Synthetic delivery reference');
+    const shipped = actions ? actions.shipped : await rpc(merchant,'order_action',order.id,'ship',null,'Synthetic delivery reference');
     assert.equal(shipped.fulfillment_reference,'Synthetic delivery reference');
     assert.deepEqual(shipped,await crossRoleOrder('shipped'));
     if(process.env.WANTISS_GENERAL_ADMIN_ORDER_REHEARSAL === '1') {
@@ -331,19 +334,25 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     if(process.env.WANTISS_GENERAL_ORDER_FIXTURE)fs.writeFileSync(process.env.WANTISS_GENERAL_ORDER_FIXTURE,
       JSON.stringify({order,accepted,shipped,delivered,business,otherBusiness,owner,other,product,sku:blue.id,media,voucher},null,2)+'\n');
     console.log('PASS merchant order receipts and scoped Buyer, merchant and staff readback across four states');
-    const feedback = await rpc(customer,'submit_customer_review',order.id,blue.id,5,'Synthetic review of published SKU',null);
-    assert((await rpc(admin,'feedback_queue',0)).some(row=>row.id===feedback&&row.product_id===product));
-    assert.equal(await rpc(admin,'feedback_decide','review',feedback,true,'Synthetic approval'),true);
-    assert((await rpc(outsider,'community',market,product,0)).reviews.some(row=>row.id===feedback));
-    const question = await rpc(customer,'ask_question',market,product,id(1760),'Synthetic question for the published product');
-    assert((await rpc(admin,'feedback_queue',0)).some(row=>row.id===question&&row.product_id===product));
-    assert.equal(await rpc(admin,'feedback_decide','question',question,true,'Synthetic approval'),true);
-    const answer = await rpc(merchant,'answer_question',question,id(1761),'Synthetic answer for the same product');
-    assert((await rpc(admin,'feedback_queue',0)).some(row=>row.id===answer&&row.product_id===product));
-    const questionForBuyer = async () => (await rpc(customer,'community',market,product,0)).questions.find(row=>row.id===question);
-    assert.deepEqual((await questionForBuyer()).answers,[]);
-    assert.equal(await rpc(admin,'feedback_decide','answer',answer,true,'Synthetic approval'),true);
-    assert((await questionForBuyer()).answers.some(row=>row.id===answer&&row.author_kind==='seller'));
+    let feedback,question,answer;
+    if (mounted) {
+      ({feedback,question,answer}=await mounted.community({db,actor,rpc,merchant,customer,outsider,product,market,owner,business,
+        order:delivered,sku:blue.id,address,media,voucher}));
+    } else {
+      feedback = await rpc(customer,'submit_customer_review',order.id,blue.id,5,'Synthetic review of published SKU',null);
+      assert((await rpc(admin,'feedback_queue',0)).some(row=>row.id===feedback&&row.product_id===product));
+      assert.equal(await rpc(admin,'feedback_decide','review',feedback,true,'Synthetic approval'),true);
+      assert((await rpc(outsider,'community',market,product,0)).reviews.some(row=>row.id===feedback));
+      question = await rpc(customer,'ask_question',market,product,id(1760),'Synthetic question for the published product');
+      assert((await rpc(admin,'feedback_queue',0)).some(row=>row.id===question&&row.product_id===product));
+      assert.equal(await rpc(admin,'feedback_decide','question',question,true,'Synthetic approval'),true);
+      answer = await rpc(merchant,'answer_question',question,id(1761),'Synthetic answer for the same product');
+      assert((await rpc(admin,'feedback_queue',0)).some(row=>row.id===answer&&row.product_id===product));
+      const questionForBuyer = async () => (await rpc(customer,'community',market,product,0)).questions.find(row=>row.id===question);
+      assert.deepEqual((await questionForBuyer()).answers,[]);
+      assert.equal(await rpc(admin,'feedback_decide','answer',answer,true,'Synthetic approval'),true);
+      assert((await questionForBuyer()).answers.some(row=>row.id===answer&&row.author_kind==='seller'));
+    }
     assert.deepEqual((await rpc(outsider,'available_vouchers',market,business,'USD')).map(row=>row.id),[voucher]);
     assert.equal(await rpc(merchant,'archive_voucher_draft',voucher,null),true);
     assert.deepEqual(await rpc(outsider,'available_vouchers',market,business,'USD'),[]);

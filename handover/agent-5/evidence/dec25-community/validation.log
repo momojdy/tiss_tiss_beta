@@ -1,0 +1,3 @@
+PASS Merchant seller answer lint with zero warnings
+PASS Admin typecheck
+PASS Consumer typecheck

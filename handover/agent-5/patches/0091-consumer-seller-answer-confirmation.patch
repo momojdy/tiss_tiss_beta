@@ -1,0 +1,209 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d..4ca59acc 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -1,4 +1,79 @@
+ [
++  {
++    "key": "dictionary.account.vendor.generalproductquestions",
++    "group": "Vendor",
++    "title": "General seller questions",
++    "fields": [
++      {
++        "id": "close",
++        "fallback": "Close product questions"
++      },
++      {
++        "id": "open",
++        "fallback": "Product questions"
++      },
++      {
++        "id": "sent",
++        "fallback": "Answer submitted for moderation"
++      },
++      {
++        "id": "seller",
++        "fallback": "Seller"
++      },
++      {
++        "id": "buyer",
++        "fallback": "Verified buyer"
++      },
++      {
++        "id": "guide",
++        "fallback": "Respond to approved product questions. Seller answers are reviewed before buyers can see them."
++      },
++      {
++        "id": "empty",
++        "fallback": "No approved questions on this page."
++      },
++      {
++        "id": "uncertain",
++        "fallback": "Could not confirm the answer. Retry this answer to check the submission."
++      },
++      {
++        "id": "error",
++        "fallback": "Could not load product questions."
++      },
++      {
++        "id": "answer",
++        "fallback": "Seller answer"
++      },
++      {
++        "id": "submit",
++        "fallback": "Submit seller answer"
++      },
++      {
++        "id": "cancel",
++        "fallback": "Cancel answer"
++      },
++      {
++        "id": "reply",
++        "fallback": "Answer as seller"
++      },
++      {
++        "id": "previous",
++        "fallback": "Previous questions"
++      },
++      {
++        "id": "next",
++        "fallback": "Next questions"
++      },
++      {
++        "id": "pending",
++        "fallback": "pending"
++      },
++      {
++        "id": "rejected",
++        "fallback": "rejected"
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.me.skinarchivepreview",
+     "group": "Me",
+diff --git a/src/screens/businessSpace/GeneralProductQuestions.tsx b/src/screens/businessSpace/GeneralProductQuestions.tsx
+index 6cc9176f..59df3a06 100644
+--- a/src/screens/businessSpace/GeneralProductQuestions.tsx
++++ b/src/screens/businessSpace/GeneralProductQuestions.tsx
+@@ -1,6 +1,7 @@
+ import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+ import {Text, View} from 'react-native';
+ import {answerGeneralQuestion, generalOperationId, readGeneralCommunity, type GeneralCommunity} from '../../lib/generalCommerce';
++import {useManagedAccountCopy} from '../../lib/useManagedAccountCopy';
+ import {isGeneralId} from '../../lib/generalShare';
+ import {Btn, ErrBox, Field, Loading, useApp, useS, useTheme} from './BusinessSpaceShared';
+ 
+@@ -17,6 +18,7 @@ export function GeneralProductQuestions(props: Props) {
+ }
+ 
+ function ProductQuestions({productId, primaryMarket, markets}: Props) {
++  const copy = useManagedAccountCopy('dictionary.account.vendor.generalproductquestions');
+   const s = useS();
+   const [open, setOpen] = useState(false);
+   const [chosen, choose] = useState('');
+@@ -35,7 +37,7 @@ function ProductQuestions({productId, primaryMarket, markets}: Props) {
+   const marketId = current?.id || (isGeneralId(primaryMarket) ? primaryMarket : null);
+   if (!marketId) return null;
+   return <View style={[s.card, {gap: 8}]}>
+-    <Btn kind="soft" label={open ? 'Close product questions' : 'Product questions'} onPress={() => setOpen(value => !value)} />
++    <Btn kind="soft" label={open ? copy('close', 'Close product questions') : copy('open', 'Product questions')} onPress={() => setOpen(value => !value)} />
+     {open ? <>
+       {publishedMarkets.length > 1 ? <View style={[s.row, {flexWrap: 'wrap'}]}>{publishedMarkets.map(market =>
+         <Btn key={market.id} small kind={market.id === marketId ? 'primary' : 'soft'} label={market.name}
+@@ -56,6 +58,7 @@ function validQuestion(row: Question) {
+ function QuestionsForMarket({productId, marketId, getOperation, confirmOperation}: {
+   productId: string; marketId: string; getOperation: (attempt: string) => string; confirmOperation: (attempt: string) => void;
+ }) {
++  const copy = useManagedAccountCopy('dictionary.account.vendor.generalproductquestions');
+   const s = useS(), t = useTheme(), app = useApp();
+   const [request, setRequest] = useState({offset: 0});
+   const [result, setResult] = useState<{request: typeof request; rows: Question[] | null}>();
+@@ -100,24 +103,39 @@ function QuestionsForMarket({productId, marketId, getOperation, confirmOperation
+     saving.current = true;
+     setBusy(true);
+     setFailure(false);
+-    let receipt: string | undefined;
++    let confirmed: Question[] | undefined;
+     try {
+-      receipt = await answerGeneralQuestion(question, operation, text);
++      const receipt = await answerGeneralQuestion(question, operation, text);
++      if (!mounted.current) return;
++      if (isGeneralId(receipt)) {
++        // The server can accept both seller and verified-buyer replies. A UUID
++        // alone cannot establish which author, market or question was saved.
++        const snapshot = await readGeneralCommunity(marketId, productId, request.offset);
++        const list = snapshot?.questions;
++        if (Array.isArray(list) && list.length <= pageSize && list.every(validQuestion)) {
++          const matches = list.filter(row => row.id === question);
++          const answers = matches[0]?.answers.filter(answer => answer.id === receipt);
++          if (matches.length === 1 && matches[0].state === 'approved' && answers?.length === 1
++            && answers[0].own && answers[0].author_kind === 'seller' && answers[0].body === text) {
++            confirmed = list;
++          }
++        }
++      }
+     } catch {
+       // Reuse this operation ID while this question and its entered answer remain the same.
+     } finally {
+       saving.current = false;
+     }
+-    if (isGeneralId(receipt)) confirmOperation(attempt);
+     if (!mounted.current) return;
+     setBusy(false);
+-    if (!isGeneralId(receipt)) {
++    if (!confirmed) {
+       setFailure(true);
+       return;
+     }
++    confirmOperation(attempt);
+     changeQuestion();
+-    setRequest(previous => ({offset: previous.offset}));
+-    app.toast('Answer submitted for moderation');
++    setResult({request, rows: confirmed});
++    app.toast(copy('sent', 'Answer submitted for moderation'));
+   }
+ 
+   function page(offset: number) {
+@@ -126,29 +144,29 @@ function QuestionsForMarket({productId, marketId, getOperation, confirmOperation
+   }
+ 
+   return <>
+-    <Text style={s.mut}>Respond to approved product questions. Seller answers are reviewed before buyers can see them.</Text>
++    <Text style={s.mut}>{copy('guide', 'Respond to approved product questions. Seller answers are reviewed before buyers can see them.')}</Text>
+     {rows === undefined ? <Loading /> : rows === null ?
+-      <ErrBox description="Could not load product questions." retry={() => setRequest(previous => ({offset: previous.offset}))} /> : <>
+-        {!questions?.length ? <Text style={s.mut}>No approved questions on this page.</Text> : null}
++      <ErrBox description={copy('error', 'Could not load product questions.')} retry={() => setRequest(previous => ({offset: previous.offset}))} /> : <>
++        {!questions?.length ? <Text style={s.mut}>{copy('empty', 'No approved questions on this page.')}</Text> : null}
+         {questions?.map(row => <View key={row.id} style={[s.card, {gap: 6}]}>
+           <Text style={s.rt}>{row.body}</Text>
+           {row.answers.map(answer => <View key={answer.id}>
+-            <Text style={s.mut}>{answer.author_kind === 'seller' ? 'Seller' : 'Verified buyer'}
+-              {answer.own && answer.state !== 'approved' ? ' · ' + answer.state : ''}</Text>
++            <Text style={s.mut}>{answer.author_kind === 'seller' ? copy('seller', 'Seller') : copy('buyer', 'Verified buyer')}
++              {answer.own && answer.state !== 'approved' ? ' · ' + (answer.state === 'pending' ? copy('pending', 'pending') : copy('rejected', 'rejected')) : ''}</Text>
+             <Text style={s.sub}>{answer.body}</Text>
+           </View>)}
+           {target === row.id ? <>
+-            <Field label="Seller answer" accessibilityLabel="Seller answer" multiline value={body} onChangeText={setBody}
++            <Field label={copy('answer', 'Seller answer')} accessibilityLabel={copy('answer', 'Seller answer')} multiline value={body} onChangeText={setBody}
+               editable={!busy} maxLength={1000} />
+-            {failure ? <Text accessibilityRole="alert" style={{color: t.bad}}>Could not confirm the answer. Retry this answer to check the submission.</Text> : null}
+-            <Btn label="Submit seller answer" onPress={() => void submit(row.id)} disabled={busy || body.trim().length < 2} busy={busy} />
+-            <Btn small kind="soft" label="Cancel answer" disabled={busy} onPress={() => changeQuestion()} />
+-          </> : <Btn small kind="soft" label="Answer as seller" disabled={busy} onPress={() => changeQuestion(row.id)} />}
++            {failure ? <Text accessibilityRole="alert" style={{color: t.bad}}>{copy('uncertain', 'Could not confirm the answer. Retry this answer to check the submission.')}</Text> : null}
++            <Btn label={copy('submit', 'Submit seller answer')} onPress={() => void submit(row.id)} disabled={busy || body.trim().length < 2} busy={busy} />
++            <Btn small kind="soft" label={copy('cancel', 'Cancel answer')} disabled={busy} onPress={() => changeQuestion()} />
++          </> : <Btn small kind="soft" label={copy('reply', 'Answer as seller')} disabled={busy} onPress={() => changeQuestion(row.id)} />}
+         </View>)}
+         <View style={s.row}>
+-          {request.offset > 0 ? <Btn small kind="soft" label="Previous questions" disabled={busy} onPress={() => page(request.offset - pageSize)} /> : null}
++          {request.offset > 0 ? <Btn small kind="soft" label={copy('previous', 'Previous questions')} disabled={busy} onPress={() => page(request.offset - pageSize)} /> : null}
+           {rows.length === pageSize && request.offset < maximumOffset ?
+-            <Btn small kind="soft" label="Next questions" disabled={busy} onPress={() => page(request.offset + pageSize)} /> : null}
++            <Btn small kind="soft" label={copy('next', 'Next questions')} disabled={busy} onPress={() => page(request.offset + pageSize)} /> : null}
+         </View>
+       </>}
+   </>;

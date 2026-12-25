@@ -11,7 +11,7 @@ import {ToastProvider} from './src/features/admin/ui/Toast';
 
 type Level = 'manage' | 'view' | 'none';
 function staff(n: number, level: Level) {
-  session.userId = '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+  session.userId = (globalThis as any).feedbackStaffId ?? ('00000000-0000-4000-8000-' + String(n).padStart(12, '0'));
   session.status = 'active';
   session.role = 'staff';
   setServerGrants([

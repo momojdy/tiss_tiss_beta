@@ -113,19 +113,24 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       assert.deepEqual(await live(db, key, 'zh-CN'), [{ locale: 'zh-CN', version: 1, payload: { title: '示例账单' } }]);
       assert.deepEqual(await live(db, key, 'zh-Hans'), []);
     });
-    await t.test('Hybrid operator copy stays separate from scoped records in five locales', {
-      skip: process.env.WANTISS_OPERATOR_COPY === undefined,
+    for(const [title,screenKey,component,count,output,editKey] of [
+      ['Hybrid operator','dictionary.account.vendor.operatorworkspace','operators/OperatorWorkspace.tsx',23,process.env.WANTISS_OPERATOR_COPY,'choose'],
+      ['General seller answer','dictionary.account.vendor.generalproductquestions','businessSpace/GeneralProductQuestions.tsx',17,process.env.WANTISS_SELLER_COPY,'reply'],
+    ]) await t.test(title+' copy stays separate from scoped records in five locales', {
+      skip: output === undefined,
     }, async () => {
-      const screenKey = 'dictionary.account.vendor.operatorworkspace';
       const registry = file => JSON.parse(readFileSync(file,'utf8')).filter(row=>row.key===screenKey);
       const rows=registry(path.join(root,'src/content/accountSurfaceCopy.json'));
       assert.equal(rows.length,1);
       assert.deepEqual(rows,registry(path.join(admin,'src/features/admin/screens/content/accountSurfaceCopy.json')));
       const fields=rows[0].fields;
-      const source=readFileSync(path.join(root,'src/screens/operators/OperatorWorkspace.tsx'),'utf8');
-      const labels=[...source.matchAll(/copy\('([^']+)','([^']+)'\)/g)].map(([,id,fallback])=>({id,fallback}));
-      assert.deepEqual(fields,labels);
-      assert.equal(new Set(fields.map(field=>field.id)).size,23);
+      const source=readFileSync(path.join(root,'src/screens',component),'utf8');
+      const labels=[...source.matchAll(/copy\('([^']+)', *'([^']+)'\)/g)].map(([,id,fallback])=>({id,fallback}));
+      assert.deepEqual(Object.fromEntries(fields.map(x=>[x.id,x.fallback])),Object.fromEntries(labels.map(x=>[x.id,x.fallback])));
+      if(screenKey.endsWith('.operatorworkspace'))assert.deepEqual(fields,labels);
+      for(const label of labels)assert.deepEqual(fields.find(field=>field.id===label.id),label);
+      assert.equal(fields.length,count);
+      assert.equal(new Set(fields.map(field=>field.id)).size,count);
       const published=[];
       for(const locale of ['en','ht','fr','es','zh-CN']){
         const payload=Object.fromEntries(fields.map(({id,fallback})=>[id,fallback+' · '+locale]));
@@ -141,7 +146,7 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
         await actor(db);
         assert.deepEqual(await live(db,screenKey,locale),[{locale,version:1,payload}]);
         if(locale==='en') {
-          for(const [n,value] of [[2,{...payload,choose:'Synthetic changed label'}],[3,payload]]) {
+          for(const [n,value] of [[2,{...payload,[editKey]:'Synthetic changed label'}],[3,payload]]) {
             await actor(db,editor);
             const id=await draft(db,screenKey,locale,value);
             await actor(db,publisher);
@@ -152,7 +157,7 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
         }
         published.push({content_key:screenKey,...(await live(db,screenKey,locale))[0]});
       }
-      writeFileSync(process.env.WANTISS_OPERATOR_COPY,JSON.stringify(published,null,2)+'\n');
+      writeFileSync(output,JSON.stringify(published,null,2)+'\n');
     });
     await t.test('General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback', {
       skip: process.env.WANTISS_CMS_VOUCHERS !== '1',

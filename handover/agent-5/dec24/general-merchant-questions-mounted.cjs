@@ -23,6 +23,14 @@ async function run() {
   const writes = [], errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.routeWebSocket('**/*', socket => socket.close());
+  const mismatches = process.env.WANTISS_ANSWER_CONFIRMATION === '1' ? [
+    [{...pendingAnswer, own: false}],
+    [{...pendingAnswer, author_kind: 'verified_buyer'}],
+    [{...pendingAnswer, body: 'Another answer'}],
+    [pendingAnswer, pendingAnswer],
+    [],
+  ] : [];
+  const confirmedAttempt = 2 + mismatches.length;
   let releaseOld, primaryReads = 0;
   const held = new Promise(resolve => { releaseOld = resolve; });
 
@@ -39,14 +47,14 @@ async function run() {
         assert.equal(args.p_market_id, market);
         assert.equal(args.p_offset, 0);
         if (++primaryReads === 1) return reply(null);
-        const answers = writes.length >= 2 ? [pendingAnswer] : [];
+        const answers = mismatches[writes.length - 2] ?? (writes.length >= confirmedAttempt ? [pendingAnswer] : []);
         return reply({questions: [{...publishedQuestion, answers}]});
       }
       assert.equal(routine, 'wantiss_general_answer_question');
       assert.equal(args.p_question_id, publishedQuestion.id);
       writes.push(args);
       if (writes.length === 1) return reply(null);
-      if (writes.length === 2) return reply(pendingAnswer.id);
+      if (writes.length <= confirmedAttempt) return reply(pendingAnswer.id);
       await held;
       return reply('00000000-0000-4000-8000-000000000098');
     });
@@ -69,11 +77,18 @@ async function run() {
     await button('Cancel answer').click();
     await button('Answer as seller').click();
     await input.fill(pendingAnswer.body);
+    for (const _ of mismatches) {
+      await button('Submit seller answer').click();
+      await label('Could not confirm the answer. Retry this answer to check the submission.').waitFor();
+      assert.equal(await input.inputValue(), pendingAnswer.body);
+      assert.equal(await notice.innerText(), '');
+    }
+    assert.equal(writes.length, confirmedAttempt - 1);
     await button('Submit seller answer').click();
     await notice.getByText('Answer submitted for moderation').waitFor();
     await label(pendingAnswer.body).waitFor();
     await label('Seller · pending').waitFor();
-    assert.deepEqual(writes[0], writes[1]);
+    for (const write of writes) assert.deepEqual(write, writes[0]);
     await page.screenshot({path: path.join(evidence, 'seller-answer-pending.png')});
 
     await button('Answer as seller').click();
@@ -96,7 +111,7 @@ async function run() {
     assert.deepEqual(errors, []);
     const result = {questionId: publishedQuestion.id, pendingAnswerId: pendingAnswer.id, failedReadRetry: true,
       sameOperationAfterUnconfirmedResponse: true, sellerPendingReadback: true, marketIsolation: true,
-      lateReceiptIgnored: true, ineligibleRoleHidden: true, writeRequests: writes.length};
+      lateReceiptIgnored: true, ineligibleRoleHidden: true, mismatchedReadbacksDenied: mismatches.length, writeRequests: writes.length};
     fs.writeFileSync(path.join(evidence, 'mounted.json'), JSON.stringify(result, null, 2) + '\n');
     console.log(JSON.stringify(result, null, 2));
   } finally {

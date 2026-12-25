@@ -44,3 +44,7 @@ No new image slot, pricing field or document editor was added. The tests use mar
 WTX-BUSINESS-GENERAL-V-6b6e081b6da9 Supplier tab reuses the Supplier imports dictionary from WTX-BUSINESS-SPACE-V-f420ab1869e6. Account Studio key `dictionary.account.vendor.generalimportjobs` now has 21 fields. Five new labels cover start, same-operation retry, read-only status check, unconfirmed receipt and reopening after completion. Existing job states, cancellation notice and reference label are reused. No merchant identifier, job or draft reference, operation key, authorization, supplier rights, stock, price, quota or actual job state is editable. [Isolated publication, rollback and previews](SUPPLIER-REFRESH.md).
 
 Operator access refresh 0090 reuses the operatorworkspace loading, choose, denied, none and retry strings. Revoked records and titles are cleared during revalidation. No additional editable fields or permission settings.
+
+## General seller questions 0091 and 0092
+
+Vendor Account Studio key `dictionary.account.vendor.generalproductquestions` adds 17 fields for opening and closing, guidance, empty and error states, answer form and accessibility label, seller and verified-buyer labels, pending and rejected labels, submit, cancel, retry guidance, success and paging. The shared Retry control keeps its existing authority. The actual text, author classification, grant, status and market are server facts. [Mounted evidence and limits](COMMUNITY.md).

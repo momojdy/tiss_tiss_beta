@@ -1,0 +1,28 @@
+Web Bundled 21118ms index.tsx (547 modules)
+Web Bundled 14416ms index.tsx (311 modules)
+Web Bundled 1355ms index.tsx (507 modules)
+Web Bundled 2618ms index.tsx (547 modules)
+Web Bundled 860ms index.tsx (513 modules)
+Web Bundled 1901ms index.tsx (312 modules)
+# tests 22
+# pass 14
+# fail 0
+# skipped 8
+PASS merchant review and publication, exact product, distinct SKU prices and retained media identity
+PASS disabled fee preserved, address and pickup scope, exact cart and voucher quote, separate platform draft, payment gates closed
+PASS mounted 0075 accepted and dispatched the original paid order and Blue SKU, confirmed by all role reads
+PASS merchant order receipts and scoped Buyer, merchant and staff readback across four states
+PASS mounted Buyer verified review tied to delivered order and exact SKU, pending invisible to peer, staff decision and Buyer readback
+CONTROL unrelated review UUID displayed seller submission success without an answer
+PASS same question, preserved retry key, one pending seller answer, revoked staff denied, scoped moderation and mounted Buyer readback
+PASS one isolated Wallet debit, exact order, verified-purchase review, seller Q&A approval, active and archived voucher readback
+PASS connector market-only edit, exact replay, denied mixed and foreign edits, original identity and alternate market visibility
+# tests 1
+# pass 1
+# fail 0
+# skipped 0
+PASS receipt.json identical in clean replay
+PASS copy.json identical in clean replay
+PASS general-records.json identical in clean replay
+PASS merchant/mounted.json identical in clean replay
+PASS mounted-admin.json identical in clean replay
