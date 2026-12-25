@@ -1,0 +1,28 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {Text, View, TextInput, Button} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {GoodiesApp} from './src/features/Goodies/GoodiesApp';
+import {supabase} from './src/lib/supabase';
+
+function CheckoutFixture() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [signedIn, setSignedIn] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const store = new URLSearchParams(window.location.search).get('store');
+  if (signedIn) return <SafeAreaProvider><GoodiesApp initialRoute={'store:' + store} /></SafeAreaProvider>;
+  return <View style={{padding: 20, gap: 8}}>
+    <TextInput placeholder="Fixture email" value={email} onChangeText={setEmail} />
+    <TextInput placeholder="Fixture password" value={password} secureTextEntry onChangeText={setPassword} />
+    <Button title="Sign in to fixture" onPress={() => {
+      void supabase.auth.signInWithPassword({email, password}).then(({error}) => {
+        setFailed(!!error);
+        setSignedIn(!error);
+      });
+    }} />
+    {failed ? <Text>Isolated sign-in failed</Text> : null}
+  </View>;
+}
+
+registerRootComponent(CheckoutFixture);

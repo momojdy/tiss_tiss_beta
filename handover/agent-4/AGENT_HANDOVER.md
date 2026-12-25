@@ -4,7 +4,7 @@ December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's
 
 ## December 25 verification
 
-Agent 3's exact Home diagnostic candidate passed 304/304. The Expo SDK 58 lock candidate passed Doctor 20/20, TypeScript, lint and runtime configuration. The same package set landed at `ee87d7ea`. A separate General protected-surface hash regression from the Buyer size-guide changes is with Agents 2 and 3. The isolated voice replay reproduced the oversized staging gap and verified the candidate metadata guard and rollback. General SQL and Admin size-review checks passed in isolation. An authorized ARM64 device is still needed. The Home and voice integration receipts are pending. [Patches, exact revisions and commands](dec25/README.md) · [Stable-ID results](dec25/evidence/acceptance-report.json)
+Expo SDK 58 passed Doctor 20/20, TypeScript and runtime checks on the landed lock. Hosted Expo and 82 isolated API cases passed at `ee87d7ea`. Agent 3's Home diagnostic candidate passed 304/304 and awaits integration. General's separate protected-surface drift remains with Agents 2 and 3. All three canonical pickup orders were placed from mounted Buyer checkout and reconciled across the isolated roles. The voice metadata guard passed in isolation. The fresh ARM64 build failed in Gradle before APK assembly and installed acceptance still needs an authorized device. [Patches, exact revisions and commands](dec25/README.md) · [Stable-ID results](dec25/evidence/acceptance-report.json)
 
 ## December 24 evening acceptance
 

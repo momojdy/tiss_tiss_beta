@@ -1,0 +1,33 @@
+{
+  "revision": "ee87d7ea1c949353730ccf0428cfd92a68ddf8b7",
+  "conclusion": "failure",
+  "status": "completed",
+  "jobs": [
+    {
+      "name": "preview",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Wait for all main push workflows including Expo and TypeScript",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Report paused updates",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install EAS CLI",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Check installed runtime and publish Android preview",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ]
+}

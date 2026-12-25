@@ -1,0 +1,21 @@
+Hosted job 51697398387 at ee87d7ea1c949353730ccf0428cfd92a68ddf8b7.
+2026-12-25T00:55:05.6232556Z FAILURE: Build failed with an exception.
+2026-12-25T00:55:05.6233136Z
+2026-12-25T00:55:05.6233504Z * Where:
+2026-12-25T00:55:05.6234562Z Settings file '<consumer>/node_modules/@react-native/gradle-plugin/settings.gradle.kts' line: 16
+2026-12-25T00:55:05.6235524Z
+2026-12-25T00:55:05.6235779Z * What went wrong:
+2026-12-25T00:55:05.6236751Z Plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0'] was not found in any of the following sources:
+2026-12-25T00:55:05.6237538Z
+2026-12-25T00:55:05.6238004Z - Gradle Core Plugins (plugin is not in 'org.gradle' namespace)
+2026-12-25T00:55:05.6238743Z - Included Builds (No included builds contain this plugin)
+2026-12-25T00:55:05.6240172Z - Plugin Repositories (could not resolve plugin artifact 'org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0')
+2026-12-25T00:55:05.6241263Z   Searched in the following repositories:
+2026-12-25T00:55:05.6241857Z     MavenRepo
+2026-12-25T00:55:05.6242189Z     Google
+2026-12-25T00:55:05.6242601Z     Gradle Central Plugin Repository
+2026-12-25T00:55:05.6242906Z
+2026-12-25T00:55:05.6243102Z * Try:
+
+Cloud control GET of the plugin portal marker returned HTTP 200.
+Hosted assembleDebug exit code: 1.

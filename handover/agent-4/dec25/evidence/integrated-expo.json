@@ -1,0 +1,36 @@
+{
+  "revision": "ee87d7ea1c949353730ccf0428cfd92a68ddf8b7",
+  "conclusion": "success",
+  "status": "completed",
+  "jobs": [
+    {
+      "name": "validate",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Export Expo web bundle",
+          "conclusion": "success"
+        },
+        {
+          "name": "Expo Doctor",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "settlement-concurrency",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "name": "edge-functions",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "name": "goodies-local-api",
+      "conclusion": "success",
+      "steps": []
+    }
+  ]
+}

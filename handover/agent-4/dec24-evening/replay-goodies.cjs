@@ -54,7 +54,8 @@ replace(marker, `
 ` + marker);
 const load = createRequire(runner);
 const loadRunnerModule = file => {
-  if (!native || !process.env.WANTISS_EVENING_ORDER_HOOK || file !== './goodies-local-api-scenarios.cjs') return load(file);
+  const buyerCheckout = process.env.WANTISS_MOUNTED_PICKUP_CHECKOUT;
+  if (!native || (!process.env.WANTISS_EVENING_ORDER_HOOK && !buyerCheckout) || file !== './goodies-local-api-scenarios.cjs') return load(file);
   const modulePath = load.resolve(file);
   const text = fs.readFileSync(modulePath, 'utf8');
   const around = (start, end) => {
@@ -64,8 +65,11 @@ const loadRunnerModule = file => {
     return text.slice(from, to);
   };
   const fixture = { exports: {} };
+  const scope = buyerCheckout
+    ? 'Three canonical Goodies pickup fixtures with mounted checkout and isolated API role readback.'
+    : 'Nine canonical Goodies fixtures through real local services and focused mounted readback.';
   const focused = around('const assert=', " await scenario('Authenticated clients cannot forge Stripe") + `
-    report.scope = 'Nine canonical Goodies fixtures through real local services and focused mounted readback.';
+    report.scope = ${JSON.stringify(scope)};
     let product;
     ${around(' const checkout=', " await scenario('Server pricing rejects")}
     ${around(' const deliveryCheckout=', " await scenario('A delivery quote belongs")}
@@ -78,7 +82,8 @@ const loadRunnerModule = file => {
   function loadScenario(file) {
     const useCourier = process.env.WANTISS_EVENING_COURIER === '1';
     const useMerchant = process.env.WANTISS_EVENING_MERCHANT === '1';
-    if ((!useCourier && !useMerchant) || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
+    if ((!useCourier && !useMerchant && !buyerCheckout) || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
+    assert.ok(!buyerCheckout || (!useCourier && !useMerchant), 'Buyer checkout verifies only the three canonical pickup cases.');
     const fulfillment = requireScenario.resolve(file);
     let patched = fs.readFileSync(fulfillment, 'utf8');
     if (useCourier) {
@@ -108,10 +113,33 @@ const loadRunnerModule = file => {
         // The mounted merchant already completed this exact pickup.
       ` + patched.slice(last);
     }
+    if (buyerCheckout) {
+      const selected = "catalogue.cases.filter(fixture => fixture.variant === 'pickup')";
+      const originalCheckout = patched.indexOf("      const placed = await call(customer, 'place_goodies_order_with_payment_once'");
+      const accept = patched.indexOf("      await call(vendor, 'accept_goodies_order'", originalCheckout);
+      const transitionEnd = patched.indexOf("      } else if (fixture.variant === 'platform-courier')", accept);
+      const record = patched.indexOf("      const fields = ", transitionEnd);
+      assert.ok(originalCheckout > 0 && accept > originalCheckout && transitionEnd > accept && record > transitionEnd);
+      patched = patched.slice(0, originalCheckout) + `
+      const [order] = await mountCheckout({customer, productId, fixture, pg, store: orderPayload.p_store_id, report});
+      const orderId = order.id;
+      assert.match(orderId, /^[0-9a-f-]{36}$/);
+      const status = order.status === 'scheduled' ? 'scheduled' : 'completed';
+      if (status !== 'scheduled') {
+        await call(vendor, 'accept_goodies_order', { p_order_id: orderId });
+        for (const state of ['preparing','ready','completed']) {
+          await call(vendor, 'set_goodies_order_status', { p_order_id: orderId, p_status: state });
+        }
+      }
+      ` + patched.slice(record);
+      assert.equal(patched.split('catalogue.cases').length, 3, 'Review the canonical fixture loop and total');
+      patched = patched.replaceAll('catalogue.cases', selected);
+    }
     const delivery = { exports: {} };
-    const hook = require(process.env.WANTISS_EVENING_ORDER_HOOK);
-    new Function('require', 'module', 'mountCourier', 'mountMerchant', patched)(
-      createRequire(fulfillment), delivery, hook.courier, hook.merchant,
+    const hook = process.env.WANTISS_EVENING_ORDER_HOOK ? require(process.env.WANTISS_EVENING_ORDER_HOOK) : {};
+    const checkout = buyerCheckout && require(buyerCheckout);
+    new Function('require', 'module', 'mountCourier', 'mountMerchant', 'mountCheckout', patched)(
+      createRequire(fulfillment), delivery, hook.courier, hook.merchant, checkout,
     );
     return delivery.exports;
   }

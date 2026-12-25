@@ -1,0 +1,11 @@
+
+> tiss_tiss_beta@1.10.0 check:expo-runtime
+> expo install --check && node scripts/check-expo-runtime.cjs
+
+Dependency validation is unreliable in offline-mode
+Dependencies are up to date
+ios: Worklets runtime and transformed guard both 0.13.3
+android: Worklets runtime and transformed guard both 0.13.3
+Expo 58.1.5: single locked SDK-compatible runtime, correct Babel plugin, dependency-keyed Metro cache
+
+Exit code: 0

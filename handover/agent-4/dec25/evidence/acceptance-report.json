@@ -1,24 +1,24 @@
 {
   "targets": {
-    "consumer": "f0afcad8ac60f8d1f463156e315cc8bcd0f37bbb",
-    "admin": "c433275e6a01110422e875b00dd6d649ded5e53c"
+    "consumer": "c52230656fa9c0283334eef173457567d46f519e",
+    "admin": "125c54b151617f8c47b25a40956e88ff898afde0"
   },
   "selectedId": null,
   "layers": [
     {
-      "layer": "database",
+      "layer": "browser",
       "outcomes": {
-        "passed": 4,
-        "failed": 1,
+        "passed": 1,
+        "failed": 0,
         "blocked": 0,
         "skipped": 0
       },
       "evidence": {
         "currentVerifiedPasses": 0,
-        "differentRevisionPasses": 4,
+        "differentRevisionPasses": 1,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
-        "candidateVerifiedPasses": 3
+        "candidateVerifiedPasses": 1
       },
       "screensWithCurrentEvidence": [],
       "statesWithCurrentEvidence": [],
@@ -30,6 +30,86 @@
         "business-space": 0,
         "admin": 0,
         "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "goodies-pickup",
+          "variant": "Pickup",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "build",
+      "outcomes": {
+        "passed": 0,
+        "failed": 1,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 0,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 0
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "goodies-pickup",
+          "variant": "Pickup",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "database",
+      "outcomes": {
+        "passed": 5,
+        "failed": 1,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 1,
+        "differentRevisionPasses": 4,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 3
+      },
+      "screensWithCurrentEvidence": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 1,
         "courier": 0,
         "cms": 0
       },
@@ -92,15 +172,13 @@
         "skipped": 0
       },
       "evidence": {
-        "currentVerifiedPasses": 1,
-        "differentRevisionPasses": 1,
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 2,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
         "candidateVerifiedPasses": 1
       },
-      "screensWithCurrentEvidence": [
-        "WTX-ADMIN-HOST-A-8e4e05c4d270"
-      ],
+      "screensWithCurrentEvidence": [],
       "statesWithCurrentEvidence": [],
       "interactionTemplatesWithCurrentEvidence": [],
       "controlTemplatesWithCurrentEvidence": [],
@@ -108,7 +186,7 @@
       "testedPillars": {
         "buyer": 0,
         "business-space": 0,
-        "admin": 1,
+        "admin": 0,
         "supabase": 0,
         "courier": 0,
         "cms": 0
@@ -127,6 +205,45 @@
     {
       "layer": "toolchain",
       "outcomes": {
+        "passed": 2,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "evidence": {
+        "currentVerifiedPasses": 0,
+        "differentRevisionPasses": 2,
+        "unverifiedPasses": 0,
+        "unpairedPasses": 0,
+        "candidateVerifiedPasses": 1
+      },
+      "screensWithCurrentEvidence": [],
+      "statesWithCurrentEvidence": [],
+      "interactionTemplatesWithCurrentEvidence": [],
+      "controlTemplatesWithCurrentEvidence": [],
+      "exercisedInstances": [],
+      "testedPillars": {
+        "buyer": 0,
+        "business-space": 0,
+        "admin": 0,
+        "supabase": 0,
+        "courier": 0,
+        "cms": 0
+      },
+      "fixtures": [
+        {
+          "fixtureId": "goodies-pickup",
+          "variant": "Pickup",
+          "catalogued": 3,
+          "readBack": 0,
+          "recordIds": [],
+          "threeRecordsVerified": false
+        }
+      ]
+    },
+    {
+      "layer": "transport",
+      "outcomes": {
         "passed": 1,
         "failed": 0,
         "blocked": 0,
@@ -137,7 +254,7 @@
         "differentRevisionPasses": 1,
         "unverifiedPasses": 0,
         "unpairedPasses": 0,
-        "candidateVerifiedPasses": 1
+        "candidateVerifiedPasses": 0
       },
       "screensWithCurrentEvidence": [],
       "statesWithCurrentEvidence": [],
@@ -342,7 +459,7 @@
       "testedPillars": [
         "admin"
       ],
-      "comparison": "current",
+      "comparison": "different-revision",
       "integrity": "verified",
       "candidateVerified": false,
       "interactionIds": [],
@@ -422,7 +539,175 @@
       },
       "evidence": "evidence/native-target.log",
       "evidenceSha256": "fbc986720369938e3fca2f5748785b23b07aeb543cf0812af4a1cca6333f3ae1",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Three mounted pickup orders with exact SKU, amount, schedule and lost receipt recovery",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-0595af3cd00c",
+        "WTX-GOODIES-C-0ca2b46febeb",
+        "WTX-GOODIES-C-01a7391a9020"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-C-5a39c7079676-2"
+      ],
+      "stateIds": [
+        "goodies-pickup-checkout-confirmed"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-C-5a39c7079676-2",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-pickup-checkout-confirmed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5a39c7079676-2",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-pickup-checkout-confirmed"
+        },
+        {
+          "interactionId": "WTX-GOODIES-C-5a39c7079676-2",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-pickup-checkout-confirmed"
+        }
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/checkout/paired-readback.json",
+      "evidenceSha256": "907f3e3a17e7b7faf38122d86a823c1bee2082ad94301faafe052e71d3f46382",
+      "candidateInputs": [
+        {
+          "evidence": "patches/expo-sdk58-patch-versions.patch",
+          "evidenceSha256": "76ed039e59f1cf016643801641a0e8de8ccd259b79ec9fb41720e2f80a6c30cc"
+        }
+      ],
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": true
+    },
+    {
+      "scenario": "Three exact order UUIDs across isolated Buyer, Business Space, Admin and PostgreSQL",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-C-01a7391a9020"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-pickup",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "revisions": {
+        "consumer": "41a754dfbe67e33fa7c183d241d300e1578bd793"
+      },
+      "evidence": "evidence/checkout/paired-readback.json",
+      "evidenceSha256": "907f3e3a17e7b7faf38122d86a823c1bee2082ad94301faafe052e71d3f46382",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": []
+    },
+    {
+      "scenario": "Tracked Expo SDK lock Dockerless tools and cloud validation",
+      "layer": "toolchain",
+      "status": "passed",
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047"
+      ],
+      "revisions": {
+        "consumer": "ee87d7ea1c949353730ccf0428cfd92a68ddf8b7"
+      },
+      "evidence": "evidence/integrated-expo.json",
+      "evidenceSha256": "968bebd122f9ba99e172cbfe78b1a33857796f0d19c89f8640e5b0303dbb2579",
+      "comparison": "different-revision",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": [],
+      "testedPillars": []
+    },
+    {
+      "scenario": "Private option display preserves variant facts across five languages",
+      "layer": "database",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GENERAL-C-d3fbc0246cd8"
+      ],
+      "testedPillars": [
+        "supabase"
+      ],
+      "revisions": {
+        "consumer": "c52230656fa9c0283334eef173457567d46f519e"
+      },
+      "evidence": "evidence/fit-district-option-display.log",
+      "evidenceSha256": "6f0aeb94599cbf948459634ed05dacb020f3bdbf23d3b4b45b8813deef11e78b",
       "comparison": "current",
+      "integrity": "verified",
+      "candidateVerified": false,
+      "interactionIds": [],
+      "stateIds": [],
+      "instances": [],
+      "records": []
+    },
+    {
+      "scenario": "Fresh ARM64 development APK assembly",
+      "layer": "build",
+      "status": "failed",
+      "screenIds": [
+        "WTX-CONSUMER-AUTH-C-b7afa87d5047"
+      ],
+      "revisions": {
+        "consumer": "ee87d7ea1c949353730ccf0428cfd92a68ddf8b7"
+      },
+      "evidence": "evidence/android-build-failure.log",
+      "evidenceSha256": "4069cdb04e0bedaea65a56701f7b6da775936b4aca06812c620016064e71a646",
+      "comparison": "different-revision",
       "integrity": "verified",
       "candidateVerified": false,
       "interactionIds": [],

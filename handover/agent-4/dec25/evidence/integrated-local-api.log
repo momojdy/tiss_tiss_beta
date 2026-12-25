@@ -1,0 +1,5 @@
+Hosted Expo run 51697398383, job 159811298281, Consumer ee87d7ea1c949353730ccf0428cfd92a68ddf8b7.
+PASS lines in the checked Actions log: 82
+PASS: A complete local synthetic database copy restores every table fingerprint, role and policy
+PASS: Restored Auth sessions recover the same paid order without a second checkout debit
+Hosted job conclusion: success.
