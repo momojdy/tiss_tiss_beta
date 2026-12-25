@@ -57,3 +57,9 @@ Tiss Admin 0092 adds 17 managed presentation fields for the merchant question pa
 Consumer README after integration — General checkout validates returned parent terms for plain and merchant-voucher operations. An unconfirmed response keeps the existing pending operation for explicit retry. Reproduce in isolated services with handover/agent-5/dec25/replay-checkout.sh and its community prerequisites. The browser confirmation bridge is fixture-only.
 
 Admin README — The General feedback queue was exercised after mounted Buyer delivery confirmation using the same synthetic purchase and moderated answer. No payment permission or financial settings were added. Cross-role evidence is in Consumer handover/agent-5/dec25/CHECKOUT.md.
+
+### Hybrid review revalidation · 0094
+
+Admin README after integration — Supply a stable staff scope to OperatorReview and replace it on authorization refresh. A replacement clears the selection and cancels old reads. Conflicting operator or resource ownership blocks the queue. The host still needs the approved grant and server projection.
+
+Consumer README — Agent 5's replay-staff-refresh.sh pairs the existing operator workspace fixture with the Admin reviewer using the same synthetic IDs. The staff replay does not authorize a decision or change the operator lifecycle.

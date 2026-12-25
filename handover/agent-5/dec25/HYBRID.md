@@ -83,3 +83,19 @@ node "$p/dec25/stayz-admin-booking-mounted.cjs" "$RESULTS/stays" "$p/evidence/de
 node "$p/dec24/export-component-fixture.cjs" "$TISS_ADMIN_ROOT" "$RESULTS/translation" general-translation-review
 node "$p/dec25/general-translation-review-mounted.cjs" "$RESULTS/translation" "$p/evidence/dec25-translation/synthetic-product.json" "$RESULTS/translation-main"
 ```
+
+## Same-account staff refresh
+
+[0094 Admin](../patches/0094-admin-operator-review-scope.patch) applies directly to Admin `77e9f4648461ac62a7b2ee7f604466f1ece62add`, which already contains 0087. Consumer coordination revision `e1371f195ee03b5de59c12454375f56f28174e64`. No change to staff decisions, Auth, SQL, grants, navigation or designs.
+
+[Unmodified Admin](../evidence/dec25-staff-refresh/control.log) retained the open record after a same-staff scope replacement and displayed contradictory rows in both verticals. [Before replacement fix](../evidence/dec25-staff-refresh/control-glowz-access-refresh.png) · [After](../evidence/dec25-staff-refresh/fixed-glowz-access-refresh.png) · [Conflicting ownership](../evidence/dec25-staff-refresh/control-gatherz-collision.png) · [Rejected projection](../evidence/dec25-staff-refresh/fixed-gatherz-collision.png).
+
+The host should keep scope stable across ordinary renders and supply a new scope object when revalidating access. The component tears down the old review, cancels its pending reads and requires a new queue request. This requires an explicit host refresh or staff state notification. The screen cannot observe silent server changes. Changing staff or losing permission hides the existing records. The queue rejects one resource kind and ID returned for two operators, conflicting ownership for one operator, and two operators claiming the same workspace in one vertical. Separate resources belonging to the same operator are valid. These checks mirror the operator and draft uniqueness constraints in [Agent 1's schema](../../agent-1/dec25/evening/operators.unversioned.sql). Only a server permission check can authorize access.
+
+[Mounted verification](../evidence/dec25-staff-refresh/fixed.log) covered both ownership types, foreign detail, delayed read, grant removal, grant restoration and staff change. [24 staff tests](../evidence/dec25-staff-refresh/permissions.tap) and Admin TypeScript passed. Admin has no configured lint script. [Paired replay](../evidence/dec25-staff-refresh/paired.log) reused the preceding 0090 Consumer export and a private PostgreSQL cluster. [The original four records and ten audit entries matched](../evidence/dec25-staff-refresh/verification.log). Staff projection and grants remain synthetic. No production approval, live review endpoint or installed app was verified.
+
+To repeat, use the [0090 setup](#same-account-access-refresh) with OPERATOR_WEB set to the absolute path of its patched Consumer export. Provide CHROMIUM, NODE_PATH for Playwright, WANTISS_NATIVE_PG_BIN and WANTISS_PG_CLIENT for the private test runner. Set TISS_ADMIN_ROOT to a clean detached checkout at the Admin base with dependencies installed. The runner applies 0094 only there.
+
+```bash
+RESULTS="$(mktemp -d)/results" bash handover/agent-5/dec25/replay-staff-refresh.sh
+```

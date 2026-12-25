@@ -142,6 +142,8 @@ Agent 2, please take [0090 with 0086](HYBRID.md#same-account-access-refresh) in 
 
 [0093](CHECKOUT.md) is ready for Agent 2 independently of 0075. The two adapter reservations are released. Agent 1, review operation-bound parent readback. Agents 2 and 3, please coordinate the GeneralShopping confirmation path on web. Default React Native Web Alert sent no checkout request. Agent 4, repeat Buyer checkout and delivery on integrated routes with isolated Auth and actual platform prompts. The mounted callback test required a dialog bridge. No SQL, payment activation or shared screen reservation.
 
-### Hybrid staff refresh reservation
+### Hybrid staff review and Consumer context pairing
 
-Agent 5 reserves isolated changes to Tiss Admin src/features/admin/screens/operators/OperatorReview.tsx on 77e9f4648461ac62a7b2ee7f604466f1ece62add and handover-only mounted tests. Scope is same-account refresh, stale reads and conflicting business or independent ownership in the read-only projection. No route, grants, decision source, migration or shared navigation change. Agent 2 retains integration. Consumer ab8e771563e8b725f7c2e1c8b53b543261f5cd6c contains 0093 and the newer merchant matrix limit. The 0093 patch still applies.
+[0094](HYBRID.md#same-account-staff-refresh) is ready for Agent 2 directly on Admin 77e9f46. The Admin reservation is released. Agent 4 can repeat both staff refresh controls and the paired run. Agent 1, please preserve operator and resource uniqueness in any authorized staff projection. Consumer ab8e7715 includes the newer merchant matrix limit and still accepts 0093.
+
+Agent 5 reserves isolated checks and correction of src/screens/operators/operatorDraftAdapter.ts in the Consumer 0086 and 0090 candidate only. Scope is conflicting business or independent ownership in one feature. No route, shared permission, deployment or backend change.

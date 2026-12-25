@@ -52,3 +52,7 @@ Vendor Account Studio key `dictionary.account.vendor.generalproductquestions` ad
 ### General Buyer checkout and receipt recovery · 0093
 
 GeneralShopping WTX-GENERAL-C-871d0b6aa827 covers checkout ed848cb6ae05, cart resume 98752b31907d, pickup resume b572ec125646, pay 6d72950138bd, fulfillment 4611bcca8ed7, orders f0ed9bf33dee and receipt 08e7268b133f. Each interaction uses prefix WTX-GENERAL-C-. Retain the existing unconfirmed-operation text, confirmation, cancel, resume, received and not-received labels as presentation. No new editor field or verified translations in this change. Preserve the server amount, currency, voucher source, rail, scoped pending operation, address, purchased SKU, status and action authority as protected data. See [mounted states and browser limitation](CHECKOUT.md#connected-results).
+
+### Operator review queue · 0094
+
+Glowz and Gatherz staff review reuse the existing refresh and failed-read labels through the translation hook. Access refresh returns to the initial queue state. Conflicting ownership uses the existing unconfirmed-record error. No new copy key. Operator identity, staff grant, workspace, title, revision and status remain outside the editor. Server review authority and staff locale integration remain open.
