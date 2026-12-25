@@ -15,3 +15,5 @@ Tiss Admin. After 0073 integrates, record current-staff and source-bound General
 Consumer. After 0074 integrates, record exact published SKU stock readback and the existing Buyer reservation boundary. Keep the merchant confirmation and Buyer availability distinct. [General stock evidence](GENERAL-STOCK-READBACK.md)
 
 Consumer and Tiss Admin. After 0075 integrates, record the exact merchant order receipt and approved readback on the same Buyer, merchant and staff order. The staff order projection stays under its existing Operations grant. State, amount and payment actions remain server-authoritative. Link the matching integration-revision replay. [General order verification](GENERAL-ORDER-READBACK.md)
+
+Tiss Admin. After 0076 integrates, record the existing order verification and return controls with exact staff-scoped decision receipts and the separate refund permission. Keep the rolled-back Wallet test apart from operational payment activation. [Order decision verification](GENERAL-ORDER-READBACK.md#admin-order-decisions)

@@ -22,7 +22,7 @@ The current census interaction IDs are `WTX-BUSINESS-SPACE-V-ec066d9aaf12` (refr
 
 ## Reproduce
 
-Run from Consumer main's handover directory parent. Use clean detached Consumer and Admin worktrees at the source bases above. Set `HOME_CONSUMER_ROOT`, `TISS_ADMIN_ROOT`, `WANTISS_NATIVE_PG_BIN`, `WANTISS_PG_CLIENT`, `NODE_PATH`, `CHROMIUM` and scratch output paths as in the previous General fixture. Prepare in isolation and retain the installed native and paired main reruns for Agent 4.
+Run from the Consumer repository root. Use clean detached Consumer and Admin worktrees at the source bases above. Set `HOME_CONSUMER_ROOT`, `TISS_ADMIN_ROOT`, `WANTISS_NATIVE_PG_BIN`, `WANTISS_PG_CLIENT`, `NODE_PATH`, `CHROMIUM` and scratch output paths as in the previous General fixture. Prepare in isolation and retain the installed native and paired main reruns for Agent 4.
 
 ```bash
 packet="$PWD/handover/agent-5"
@@ -37,3 +37,20 @@ node "$packet/dec25/general-order-mounted.cjs" "$ORDER_EXPORT" "$WANTISS_GENERAL
 ```
 
 Use a clean untouched Consumer export and append `--baseline` to the last command for the baseline reproduction. After main integration, Agent 4 can verify the same merchant and order in the full Buyer, Business Space and Admin application mounts. Agent 2 should record the retrieved patch and integrated revision. The scoped source reservation is released.
+
+## Admin order decisions
+
+[Admin patch 0076](../patches/0076-admin-general-order-decision-receipts.patch) follows the existing `GeneralCommerceAdmin.tsx` mount on Admin `125c54b151617f8c47b25a40956e88ff898afde0`. It can be integrated independently of Consumer 0075. Consumer main at preparation was `6ed8d051953e829ad0d05d2084d1b8e0d5381a74`. The original panel showed Saved after a missing receipt. The existing Verify delivery, Reject return and Approve return and refund actions now confirm the exact order, workspace, amount and appropriate result. They stop using a form opened under another page, staff identity or effective refund grant. An uncertain response refreshes the order list and requires a new form. The existing `general.orders.manage` and `finance.refund` checks retain their separate authority. No financial policy or CMS key changes.
+
+Native PostgreSQL verified staff delivery, return rejection, an isolated Wallet refund and denial of a merchant attempting staff delivery verification. It rolled back the rehearsal, confirmed the original dispatched order and zero refund records, then ran the existing Buyer receipt path. The mounted Admin and merchant runs reused that same order and SKU. Admin Chromium reproduced the original false success and passed exact readback, stale form, revoked refund grant and late staff switch cases. Admin TypeScript and nine focused checks passed with the pinned Expo 58.0.26 dependencies. The Consumer browser retains the SDK patch limitation recorded above. [Native run](../evidence/dec25-admin-order/native.tap) · [Admin baseline](../evidence/dec25-admin-order/mounted-baseline.log) · [Admin receipt](../evidence/dec25-admin-order/mounted.json) · [Matching merchant receipt](../evidence/dec25-admin-order/merchant/mounted.json) · [Admin screen capture](../evidence/dec25-admin-order/admin-order-delivery-verified.png)
+
+Use the same fixture setup from the Consumer repository root and stage 0076 in the isolated Admin worktree. Keep the native rehearsal entirely inside disposable PostgreSQL. The Browser commands intercept RPCs and require no provider connection.
+
+```bash
+git -C "$TISS_ADMIN_ROOT" apply --whitespace=error "$packet"/patches/0076-*.patch
+WANTISS_GENERAL_ADMIN_ORDER_REHEARSAL=1 node --test --test-name-pattern='follows one published SKU' "$packet/dec24/general-commerce-paired.test.cjs"
+node "$packet/dec24/export-component-fixture.cjs" "$TISS_ADMIN_ROOT" "$ADMIN_ORDER_EXPORT" general-admin-order
+node "$packet/dec25/general-admin-order-mounted.cjs" "$ADMIN_ORDER_EXPORT" "$WANTISS_GENERAL_ORDER_FIXTURE" "$RESULTS"
+```
+
+Re-export the untouched Admin revision and append `--baseline` to reproduce the earlier false save. The Admin reservation is released. Exact application integration and full mounted acceptance remain pending with Agents 2 and 4.

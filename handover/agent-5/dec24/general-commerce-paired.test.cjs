@@ -159,6 +159,38 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     const shipped = await rpc(merchant,'order_action',order.id,'ship',null,'Synthetic delivery reference');
     assert.equal(shipped.fulfillment_reference,'Synthetic delivery reference');
     assert.deepEqual(shipped,await crossRoleOrder('shipped'));
+    if(process.env.WANTISS_GENERAL_ADMIN_ORDER_REHEARSAL === '1') {
+      const auditReason = 'Synthetic order decision audit';
+      const identity = id => admin.query("select set_config('request.jwt.claim.sub',$1,true)",[id]);
+      const adminOrder = async () => (await rpc(admin,'admin_orders',0,30)).find(row=>row.id===order.id);
+      const action = command => rpc(admin,'order_action',order.id,command,auditReason,null);
+      await assert.rejects(rpc(merchant,'order_action',order.id,'admin_confirm_delivery',auditReason,null),{code:'42501'});
+      await admin.query('begin');
+      try {
+        const verified = await action('admin_confirm_delivery');
+        assert.deepEqual([verified.id,verified.business_id,verified.items[0].sku_id,verified.total_minor,verified.state],
+          [order.id,business,blue.id,5525,'delivered']);
+        assert.deepEqual(verified,await adminOrder());
+        await identity(buyer);
+        await action('request_return');
+        await identity(staff);
+        const rejected = await action('admin_reject_return');
+        assert.deepEqual([rejected.id,rejected.state,rejected.payment_state,rejected.decision_reason],
+          [order.id,'delivered','paid',auditReason]);
+        await identity(buyer);
+        await action('request_return');
+        await identity(staff);
+        const returned = await action('admin_accept_return');
+        assert.deepEqual([returned.id,returned.total_minor,returned.state,returned.payment_state,returned.decision_reason],
+          [order.id,5525,'returned','refunded',auditReason]);
+        assert.deepEqual(returned,await adminOrder());
+      } finally {
+        await admin.query('rollback');
+      }
+      assert.deepEqual(shipped,await crossRoleOrder('shipped'));
+      assert.equal(await scalar(db,"(select count(*)::int from public.wallet_transactions where activity_type='general_order_refund' and reference_id=$1)",[order.id]),0);
+      console.log('PASS staff delivery, return denial and isolated Wallet refund receipts, foreign merchant denial and transaction rollback');
+    }
     await rpc(customer,'order_action',order.id,'confirm_receipt',null,null);
     const delivered = await crossRoleOrder('delivered');
     if(process.env.WANTISS_GENERAL_ORDER_FIXTURE)fs.writeFileSync(process.env.WANTISS_GENERAL_ORDER_FIXTURE,

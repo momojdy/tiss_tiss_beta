@@ -1,0 +1,51 @@
+✔ General requires ecosystem access plus explicit import permission (4.373552ms)
+✔ USD micros are exact and counts reject invalid values (46.285644ms)
+✔ admin actions remain draft/control-only without extract or billing (0.623046ms)
+(node:12014) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.552423
+✔ Jobs tab is scoped to provider manager view and is read-only (1.923589ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.811258
+(node:12039) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec25-order-admin/src/features/admin/screens/general/generalSizeGuide.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec25-order-admin/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ new moderation and rollout sections are permission-scoped and no automatic activation (6.80683ms)
+✔ plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate (0.647492ms)
+✔ Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs (0.400288ms)
+✔ translation review previews canonical size data without writing prices, stock or supplier facts (135.018488ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.975564
+(node:12046) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec25-order-admin/src/features/admin/auth/staffText.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec25-order-admin/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Staff access, invite, recovery messages and password rules have localized copy (2.368654ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.479442

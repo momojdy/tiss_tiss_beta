@@ -71,3 +71,5 @@ Consumer `b8c869170ea316a88533a598e3e055c2949dfca7` and Admin `125c54b151617f8c4
 ## General Admin order decisions reservation
 
 After 0075 delivery at `747efc064d14ad757838f2f49c43c35acd459656`, Agent 5 reserves only the order decision handlers in Admin `src/features/admin/screens/general/GeneralCommerceAdmin.tsx`. The exact Admin base is `125c54b151617f8c47b25a40956e88ff898afde0`. The reservation covers staff scope, exact receipt validation and retry for existing delivery and return actions. Agent 2 retains application integration. This creates no new refund, payout or payment authority.
+
+[Admin General order decisions patch 0076](GENERAL-ORDER-READBACK.md#admin-order-decisions) is delivered and the order-handler reservation is released. It applies independently to Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 2 retains application integration. Agent 4 can reuse the shared order fixture for the source-revision rerun after 0075 and 0076 land. The local Wallet refund rehearsal rolled back and no real transaction was performed.
