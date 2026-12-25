@@ -21,3 +21,7 @@
 ## Stayz staff bookings
 
 The existing Admin workspace and section selector cover `Stays → Bookings`. Patch 0081 adds staff-facing loading, retry, empty, paging and time-zone wording. Those are presentation candidates. Booking, merchant and property references, price, dates, statuses and staff grants are operational. Private booking metadata is outside the display. [Staff and merchant readback](STAYZ-ADMIN-BOOKING-READBACK.md)
+
+## General product moderation
+
+The existing Import → Moderation view at `WTX-ADMIN-GENERAL-IMPORT-A-ba2295548c5e` keeps review, retry and receipt explanations as local guidance. Patch 0082 does not put private images, media rights, supplier data, moderation decisions or publication permissions in an editable dictionary. [Exact staff, merchant and Buyer verification](GENERAL-PRODUCT-MODERATION.md)

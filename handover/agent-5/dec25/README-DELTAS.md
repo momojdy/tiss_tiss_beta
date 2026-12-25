@@ -23,3 +23,5 @@ Consumer and Tiss Admin. After 0077–0078 integrate, record the nine Vendor Acc
 Consumer and Tiss Admin. After 0079 and 0080 integrate, record Habita’s Simplified Chinese storage locale, legacy published reference and confirmed draft and publish readback. Cite the paired isolated locale verification. [Habita CMS locale evidence](HABITA-CMS-LOCALE.md)
 
 Tiss Admin. After 0081 integrates, record the existing Ecosystem → Stays → Bookings tab’s staff-scoped reader and matching booking ID, dates, amount and room across Buyer and Business Space. Link the exact Admin and Consumer integration revisions. [Stayz Admin booking verification](STAYZ-ADMIN-BOOKING-READBACK.md)
+
+Tiss Admin. After 0082 integrates, record exact General product review status and refreshed queue confirmation, alongside current-staff and photo validation. Merchant publication and public Buyer visibility continue through their existing gates. [General product moderation verification](GENERAL-PRODUCT-MODERATION.md)

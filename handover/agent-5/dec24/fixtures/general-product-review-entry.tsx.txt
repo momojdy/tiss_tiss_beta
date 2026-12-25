@@ -1,0 +1,33 @@
+import React from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {GeneralImportAdminScreen} from './src/features/admin/screens/general/GeneralImportAdminScreen';
+import {session, setServerGrants} from './src/features/admin/state/access';
+import {bump, setDataMode} from './src/features/admin/state/db';
+import {NavProvider} from './src/features/admin/shell/Nav';
+import {ThemeProvider} from './src/features/admin/theme/ThemeContext';
+import {OverlayProvider} from './src/features/admin/ui/Overlay';
+import {ToastProvider} from './src/features/admin/ui/Toast';
+
+function staff(number: number, access: 'manage'|'view') {
+  session.userId='10000000-0000-4000-8000-'+String(number).padStart(12,'0');
+  session.status='active';
+  session.role='staff';
+  setServerGrants([{permission_key:'importer.moderation.review',access_level:access,revoked_at:null,expires_at:null}]);
+  bump();
+}
+
+setDataMode('live');
+staff(1,'manage');
+(globalThis as typeof globalThis & {setProductReviewStaff?: typeof staff}).setProductReviewStaff=staff;
+
+function Fixture() {
+  return <SafeAreaProvider><ThemeProvider><ToastProvider><OverlayProvider><NavProvider>
+    <ScrollView style={{flex:1}} contentContainerStyle={{padding:16}}>
+      <GeneralImportAdminScreen/>
+    </ScrollView>
+  </NavProvider></OverlayProvider></ToastProvider></ThemeProvider></SafeAreaProvider>;
+}
+
+registerRootComponent(Fixture);

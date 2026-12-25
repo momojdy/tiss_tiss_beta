@@ -78,7 +78,34 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     assert.equal(submitted.status,'submitted');
     const reviewId = await scalar(db,'(select id from wantiss_import_private.general_reviews where draft_id=$1)',[draft.id]);
     await assert.rejects(rpc(merchant,'admin_decide',reviewId,'approved','Synthetic review'), {code:'42501'});
-    await rpc(admin,'admin_decide',reviewId,'approved','Synthetic review');
+    const queuedReview = (await rpc(admin,'admin_review_queue',0,25)).find(row=>row.id===reviewId);
+    assert.deepEqual([queuedReview.draft_id,queuedReview.business_id,queuedReview.status],[draft.id,business,'submitted']);
+    if(process.env.WANTISS_GENERAL_REVIEW_REHEARSAL === '1') {
+      await db.query('alter table public.wantiss_admin_permission_grants add column revoked_at timestamptz, add column expires_at timestamptz');
+      const photos = await rpc(db,'review_media',staff,reviewId);
+      assert.deepEqual(photos.map(row=>row.id),[media]);
+      await assert.rejects(rpc(db,'review_media',owner,reviewId),{code:'42501'});
+      await admin.query('begin');
+      try {
+        assert.deepEqual(await rpc(admin,'admin_decide',reviewId,'rejected','Synthetic rejection audit'),{status:'rejected'});
+        assert.deepEqual(await rpc(admin,'admin_review_queue',0,25),[]);
+        await admin.query("select set_config('request.jwt.claim.sub',$1,true)",[owner]);
+        const rejected = await rpc(admin,'get_draft',business,draft.id);
+        assert.deepEqual([rejected.id,rejected.status,rejected.review_reason],[draft.id,'rejected','Synthetic rejection audit']);
+      } finally {
+        await admin.query('rollback');
+      }
+      assert.deepEqual(await rpc(admin,'admin_review_queue',0,25),[queuedReview]);
+      console.log('PASS private photos by exact review and authorized staff, rolled-back rejection and merchant draft readback');
+    }
+    const reviewReceipt = await rpc(admin,'admin_decide',reviewId,'approved','Synthetic review');
+    assert.deepEqual(reviewReceipt,{status:'approved'});
+    assert.deepEqual(await rpc(admin,'admin_review_queue',0,25),[]);
+    assert.deepEqual(await rpc(admin,'admin_decide',reviewId,'approved','Synthetic review'),reviewReceipt);
+    const approvedDraft = await rpc(merchant,'get_draft',business,draft.id);
+    assert.deepEqual([approvedDraft.id,approvedDraft.status,approvedDraft.review_reason],[draft.id,'approved','Synthetic review']);
+    if(process.env.WANTISS_GENERAL_REVIEW_FIXTURE) fs.writeFileSync(process.env.WANTISS_GENERAL_REVIEW_FIXTURE,
+      JSON.stringify({queuedReview,reviewReceipt,media,approval:{draft:draft.id,revision:approvedDraft.revision,status:approvedDraft.status}},null,2)+'\n');
     const revision = await scalar(db,'(select revision from wantiss_import_private.general_drafts where id=$1)',[draft.id]);
     await assert.rejects(rpc(merchant,'publish',business,draft.id,revision), {code:'55000'});
     await db.query('update wantiss_import_private.settings set catalogue_enabled=true where singleton');
