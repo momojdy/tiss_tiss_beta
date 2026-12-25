@@ -1,0 +1,34 @@
+  const ns='wantiss_import_private.';
+  const grants=ns+'general_catalogue_pilot_grants';
+  await db.query('insert into '+grants+'(business_id,user_id,market_id,capability,merchant_direct_publication,expires_at) values($1,$2,$3,\'publish\',true,now()-interval \'1 day\')',[biz,owner,id(55)]);
+  const eligible=()=>value('select wantiss_import_private.catalogue_pilot_can_publish_directly($1,$2,$3)',[biz,id(55),owner]);
+  assert.equal(await eligible(),true);
+  await db.query('update '+grants+' set revoked_at=now()');
+  assert.equal(await eligible(),false);
+  console.log('PASS permanent eligibility, explicit revocation and supplier kit regression');
+  const service=await open();
+  await service.query("set role service_role");
+  const alias='https://fixture.invalid/alias.jpg', asset=id(71), sourceDraft=id(72);
+  await db.query("insert into "+ns+"general_drafts(id,business_id,operation_key,market_id,rights_confirmed) values($1,$2,$3,$4,true)",[sourceDraft,biz,id(73),id(55)]);
+  await db.query('insert into '+ns+'merchant_manager_sources values($1,$2,$3)',[sourceDraft,biz,{gallery:[alias]}]);
+  await db.query("insert into "+ns+"general_media(id,draft_id,source_url,sha256,bytes,width,height,state) values($1,$2,'https://fixture.invalid/direct.jpg',repeat('a',64),1024,256,256,'ready')",[asset,sourceDraft]);
+  const admit=(actor=owner,url=alias,hash='a',client=service,key=id(74))=>client.query(
+   'select public.wantiss_general_media_admit($1,$2,$3,$4,$5,1024,$6,256,256) result',[actor,biz,sourceDraft,key,url,hash.repeat(64)]);
+  await assert.rejects(admit(foreign),{code:'42501'});
+  await assert.rejects(admit(owner,alias,'a',manager),{code:'42501'});
+  await assert.rejects(admit(owner,'https://fixture.invalid/foreign.jpg'),/GENERAL_MEDIA_NOT_SELECTED/);
+  const retry=await open();await retry.query('set role service_role');
+  for(const r of await Promise.all([admit(),admit(owner,alias,'a',retry)])){
+    assert.equal(r.rows[0].result.id,asset);assert.equal(r.rows[0].result.source_url,undefined);
+  }
+  await assert.rejects(admit(owner,alias,'b'),/GENERAL_IDEMPOTENCY_CONFLICT/);
+  await assert.rejects(admit(owner,alias,'b',service,id(76)),/GENERAL_MEDIA_SOURCE_CONFLICT/);
+  assert.equal(await value('select count(*)::int from '+ns+'general_media_source_aliases'),1);
+  assert.equal(await value('select revision from '+ns+'general_drafts where id=$1',[sourceDraft]),'2');
+  await assert.rejects(db.query('insert into '+ns+'general_media_source_aliases(draft_id,media_id,source_url,operation_key) values($1,$2,$3,$4)',[product,asset,alias,id(75)]),{code:'23503'});
+  const sources=key=>value('select count(*)::int from '+ns+'general_ready_media_sources($1)',[key]);
+  assert.equal(await sources(sourceDraft),2);assert.equal(await sources(product),0);
+  await db.query("update "+ns+"general_media set state='removed' where id=$1",[asset]);
+  assert.equal(await sources(sourceDraft),0);
+  await assert.rejects(admit(),/GENERAL_MEDIA_OPERATION_PENDING/);
+  console.log('PASS service-only media, foreign actor, source selection, simultaneous alias replay, hash conflict, composite ownership and removal');

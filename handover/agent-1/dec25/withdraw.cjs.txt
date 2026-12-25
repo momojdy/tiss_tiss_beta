@@ -1,0 +1,7 @@
+  assert.equal(await race('wantiss_shopping_markets',manager,()=>post(),'update wantiss_shopping_markets set is_listed=false'),'55000');
+  await db.query("update wantiss_shopping_markets set is_listed=true");
+  await db.query('update '+grants+' set revoked_at=null; update '+ns+'settings set catalogue_enabled=false');
+  assert.equal(await race(grants,manager,()=>post(),'update '+grants+' set revoked_at=now()'),'55000');
+  assert.equal(await value('select count(*)::int from wantiss_import_private.general_catalogue'),0);
+  await db.query('update '+ns+'settings set catalogue_enabled=true');
+  console.log('PASS market withdrawal and publication revocation during observed lock waits');

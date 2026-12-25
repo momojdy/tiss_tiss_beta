@@ -1,0 +1,7 @@
+PASS wantiss_general_save_draft b85bff6655ff86aa1e20c8d1e4cf81366a47226884817a903877eb5cca119496 -> d168aca0fd28468901c3ab404723ed4f88d0806502d5e9b4bb612f0cd27c2ede
+PASS wantiss_general_publish d2402c6988d329d06cdda20b094de7b29315adfab8ad668178da895df54c46eb -> 8e7b5600cc8f73dd6139394c3bb23abd386e483fa42a3e5c78818540794ed086
+PASS permanent eligibility, explicit revocation and supplier kit regression
+PASS service-only media, foreign actor, source selection, simultaneous alias replay, hash conflict, composite ownership and removal
+PASS market withdrawal and publication revocation during observed lock waits
+PASS current arrivals fingerprint, missing dependency, preserved ACL, calendar visibility, drift rejection and rollback
+PASS importer scope, Goodies stock and moderation, General stock, reviewed publication and idempotent stock, seven deterministic blocked writes, rollback function parity
