@@ -1,0 +1,18 @@
+import React,{useMemo,useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {OperatorWorkspace} from './src/screens/operators/OperatorWorkspace';
+import {operatorDraftAdapter} from './src/screens/operators/operatorDraftAdapter';
+import {ManagedAccountCopyProvider} from './src/lib/useManagedAccountCopy';
+
+const harness=globalThis as any;
+function Fixture(){
+ const [session,setSession]=useState(harness.session);
+ harness.rotate=(value:any)=>{harness.session=value;setSession(value);};
+ const scope=useMemo(()=>({...session,current:()=>harness.session===session}),[session]);
+ const adapter=useMemo(()=>operatorDraftAdapter(scope,(target,action)=>harness.session.grants?.[target.operator]?.includes(action)===true),[scope]);
+ return <ManagedAccountCopyProvider><ScrollView contentContainerStyle={{padding:16}}>
+   <OperatorWorkspace scope={scope} adapter={adapter}/>
+ </ScrollView></ManagedAccountCopyProvider>;
+}
+registerRootComponent(Fixture);

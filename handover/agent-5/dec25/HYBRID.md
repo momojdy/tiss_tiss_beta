@@ -1,0 +1,59 @@
+# Glowz and Gatherz operator handover
+
+[Issue 39](https://github.com/momojdy/tiss_tiss_beta/issues/39) permits business and independently approved operators. The [Consumer workspace](../patches/0086-consumer-hybrid-operator-drafts.patch) and [Admin inspection and Account Studio](../patches/0087-admin-hybrid-operator-review.patch) are isolated application candidates. Application integration, Agent 2 receipt, staff authority, native verification and work-package acceptance remain open.
+
+| Input | Exact revision |
+| --- | --- |
+| Consumer, Agent 1 v1 and Agent 4 fixtures | b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7 |
+| Tiss Admin | b4ee0de3043e7792a028d555a5224da727d1ffd3 |
+| Agent 4 shared catalogue introduction | 81267f0b |
+
+## What works in isolation
+
+The authenticated SQL routines executed in PostgreSQL 17.6 on a private socket. Chromium intercepted the app’s three RPCs and passed their actual arguments to those functions as authenticated fixture users. A test-only UUID default fixes the four newly created draft IDs to the first [Glowz](../../agent-4/dec25-hybrid/fixtures/glowz.json) and [Gatherz](../../agent-4/dec25-hybrid/fixtures/gatherz.json) business and dualIndependent examples. The client supplies null on creation. No alternate ledger, fake independent workspace or private documents are used.
+
+| Consumer feature anchor | Operator action | Admin and CMS | Canonical record and limits |
+| --- | --- | --- | --- |
+| WTX-GLOWZ-C-c3caefc547d3 | Choose an approved operator, create or rename a service draft, browse or reload | Inspect exact operator and service, Vendor editor labels | A Glowz draft belongs to the selected operator. No public schedule, staff delegation, appointment or publication action. |
+| WTX-GATHERZ-C-7d133be21bb2 | Select business or independent organizer, create or rename an event draft, browse or reload | Inspect exact operator and event, same Vendor editor | A Gatherz draft belongs to one operator. No client capacity mutation, ticket issuance, admission, transfer or settlement. |
+| Both contexts | Explicit selection per session. Clear on background or access loss. Verify every detail and save. | Staff queue accepts projected applications and resources only under an explicit current grant. No default staff access. | Actor, feature, operator, workspace, resource, grants and revisions remain protected. Admin staff identity is distinct from the operator actor. |
+
+The mounted test created and revised four drafts and verified ten audit entries, including one competing edit and one committed edit with a deliberately corrupted response. It verified a 51-row page boundary, decimal bigint precision, a stale revision, revoked editing, malformed scope, a late account response and staff access loss. A corrupted response shows uncertainty. The client never retries creation automatically. [Run](../evidence/dec25-hybrid/hybrid.log) · [Record and history IDs](../evidence/dec25-hybrid/scoped-records.json) · [Glowz](../evidence/dec25-hybrid/glowz-workspace.png) · [Gatherz](../evidence/dec25-hybrid/gatherz-workspace.png)
+
+The [staff view](../evidence/dec25-hybrid/gatherz-review.png) read the same records using a fixture projection. Its staff grants, queue and detail calls are synthetic. No staff decision, real operator approval, production authentication or PostgREST transport was verified. Agent 1’s [v1 native replay](../evidence/dec25-hybrid/native-v1.log) covered all six shared examples. The [internal scheduling and capacity tests](../evidence/dec25-hybrid/verticals.log) ran separately. Those private functions cannot be invoked by the app.
+
+## Integration order
+
+1. Agent 1 and Agent 2 own [operator scope and v1](../../agent-1/dec25/evening/README.md) as one reviewed installation, then the private resource guards in their documented order. Do not install fixture decisions. The real decision function currently denies access. No migration version is reserved by Agent 5.
+2. Apply 0086 to Consumer and 0087 to Admin. The new components have no route registration. Agent 2 wires a stable scope with current Auth actor, feature and an epoch rotated on every session, permission or workspace change. The synchronous current callback must recheck that epoch. Use operatorDraftAdapter with the same stable scope. Its action callback defaults to deny. Bind separate authorized create and edit capabilities per operator. A successful view never grants either action. No automatic selection or independent business creation.
+3. The adapter calls wantiss_operator_list_v1, wantiss_operator_drafts_v1 and wantiss_operator_save_v1. The latter two include p_expected_actor as a stale-session check. The server resolves authority from Auth. A write is confirmed only after one matching receipt and an exact resource read at the returned decimal revision and title. PT409 reloads the current page and 42501 clears the list. No legacy RPC fallback.
+4. Admin requires active staff, live data mode and a current feature-specific review grant. Agent 1 must supply the staff read projection and decision source. Agent 2 owns Operations entry and translation bindings. Agent 3 reviews visual parity. Agent 4 should rerun under the integrated revision with actual session rotation and installed clients. Reserve new screen and interaction IDs through Agent 2 once routes exist. The two existing anchors above identify the fixture features only.
+
+The unresolved founder decision concerns who may approve, suspend and grant each feature action. Explicitly extending Operations to these roles would expand existing reviewers’ scope. Dedicated vertical grants would require role assignment and keep current staff outside by default. Neither approach is enabled. Business application approval alone cannot authorize an independent operator or confer feature actions. No new verification or financial requirement was added.
+
+## Reproduce
+
+Use the published Consumer handover as the working directory root. Prepare two disposable checkouts at the exact inputs above with existing dependencies installed. Set HOME_CONSUMER_ROOT and TISS_ADMIN_ROOT to those checkouts, WANTISS_NATIVE_PG_BIN to PostgreSQL 17.6 binaries, WANTISS_PG_CLIENT to pg, WANTISS_PGLITE_MODULE to PGlite, NODE_PATH to the Playwright modules, CHROMIUM to Chromium and RESULTS to a new absolute scratch directory.
+
+```bash
+p="$PWD/handover/agent-5"
+git -C "$HOME_CONSUMER_ROOT" apply --whitespace=error "$p"/patches/0086-*.patch
+git -C "$TISS_ADMIN_ROOT" apply --whitespace=error "$p"/patches/0087-*.patch
+bash "$p/dec25/replay-hybrid.sh"
+```
+
+Consumer and Admin typechecks and scoped Consumer ESLint passed. The Consumer export used installed Expo 58.1.4 with 58.1.5 requested. Admin used 58.0.26. The [combined runner](../evidence/dec25-hybrid/combined-replay.log) also passed. The record IDs, audit rows, CMS payload and editor results matched the individual runs byte for byte. [CMS lifecycle](../evidence/dec25-hybrid/cms.tap) passed 14 checks with seven unrelated opt-in cases skipped. Synthetic locale markers establish storage, publication and restoration for 23 presentation fields across five locales. Actual translation approval remains open. The mounted [Account Studio reader](../evidence/dec25-hybrid/mounted-admin.json) displayed all 23 French and Simplified Chinese fields, checked the legacy fallback and withheld publishing from the editor. English version 3 restored version 1 in the mounted Consumer fixture.
+
+## Integrated Admin verification
+
+The [source comparison](../evidence/dec25-hybrid/preparation.log) supersedes earlier pending Admin dispositions. 0072 and 0081 landed in c912c96. 0082 and adapted 0073 landed in 79b0a24 with the new source measurement and reviewed photo panels retained. 0076 and 0078 landed in 280eada. 0080 landed in b4ee0de. Do not reapply these patches. At b4ee0de the [Stayz replay](../evidence/dec25-hybrid/mounted.json) verified booking 0952, Garden Studio, two rooms, the exact stay, USD 99.50, retry, microsecond cursor and grant revocation. [Translation replay](../evidence/dec25-hybrid/translation/mounted.json) verified staff-bound receipts, source size review and stale form rejection. The [133 Admin checks](../evidence/dec25-hybrid/admin-main.tap) passed with a Node module-type warning. The [22 Consumer supplier tests](../evidence/dec25-hybrid/general.tap) passed on the current unchanged application source. The [hosted CI receipt](../evidence/dec25-hybrid/hosted-ci.json) records three successful workflows on Admin b4ee0de and four on Consumer 9c5b9e57. No application changes intervened on Consumer through b3f61dca. The new candidate patches are outside those CI runs. Full mounted checkout and integrated Consumer reruns are pending.
+
+```bash
+# From Consumer root with a clean unpatched Admin checkout at b4ee0de.
+node --test --test-reporter=tap tests/general-{photo-labels,size-media,merchant-photo-management}.test.cjs
+(cd "$TISS_ADMIN_ROOT" && node --test --test-reporter=tap tests/{stayz-country-review,general-import-phase4-8,home-market-entry,home-market-selection}.test.cjs)
+node "$p/dec24/export-component-fixture.cjs" "$TISS_ADMIN_ROOT" "$RESULTS/stays" stayz-admin-bookings
+node "$p/dec25/stayz-admin-booking-mounted.cjs" "$RESULTS/stays" "$p/evidence/dec25-stayz-admin-booking/synthetic-admin-bookings.json" "$RESULTS/stayz-main"
+node "$p/dec24/export-component-fixture.cjs" "$TISS_ADMIN_ROOT" "$RESULTS/translation" general-translation-review
+node "$p/dec25/general-translation-review-mounted.cjs" "$RESULTS/translation" "$p/evidence/dec25-translation/synthetic-product.json" "$RESULTS/translation-main"
+```

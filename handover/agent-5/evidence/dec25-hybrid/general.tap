@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: move any of 48 saved media IDs to any position without mutating the original order
+ok 1 - move any of 48 saved media IDs to any position without mutating the original order
+  ---
+  duration_ms: 1.572315
+  type: 'test'
+  ...
+# Subtest: native export chooses a folder before renewing authorization and saves actual JPEG bytes
+ok 2 - native export chooses a folder before renewing authorization and saves actual JPEG bytes
+  ---
+  duration_ms: 304.789567
+  type: 'test'
+  ...
+# Subtest: canceled picker performs no authorization or download
+ok 3 - canceled picker performs no authorization or download
+  ---
+  duration_ms: 32.079738
+  type: 'test'
+  ...
+# Subtest: invalid type never writes an exported file
+ok 4 - invalid type never writes an exported file
+  ---
+  duration_ms: 22.56478
+  type: 'test'
+  ...
+# Subtest: published ordering preserves stable media IDs and requires current authorized full permutation
+ok 5 - published ordering preserves stable media IDs and requires current authorized full permutation
+  ---
+  duration_ms: 1.638032
+  type: 'test'
+  ...
+# Subtest: agents and both readmes reference canonical import instructions
+ok 6 - agents and both readmes reference canonical import instructions
+  ---
+  duration_ms: 26.468071
+  type: 'test'
+  ...
+# Subtest: reviewed media label uses bounded coordinates and falls back to genuine image on malformed metadata
+ok 7 - reviewed media label uses bounded coordinates and falls back to genuine image on malformed metadata
+  ---
+  duration_ms: 3.013516
+  type: 'test'
+  ...
+# Subtest: fit math positions the label correctly with full image, cropped hero and letterboxed zoom
+ok 8 - fit math positions the label correctly with full image, cropped hero and letterboxed zoom
+  ---
+  duration_ms: 0.395385
+  type: 'test'
+  ...
+# Subtest: locale-specific labels preserve set meaning; Chinese original and English fallback are deliberate
+ok 9 - locale-specific labels preserve set meaning; Chinese original and English fallback are deliberate
+  ---
+  duration_ms: 0.410787
+  type: 'test'
+  ...
+# Subtest: actual image primitive strips label metadata before decoding and renders only after original photo loads
+ok 10 - actual image primitive strips label metadata before decoding and renders only after original photo loads
+  ---
+  duration_ms: 1.924055
+  type: 'test'
+  ...
+# Subtest: buyer endpoints retain signing and authorization; reviewed labels cannot change image identities
+ok 11 - buyer endpoints retain signing and authorization; reviewed labels cannot change image identities
+  ---
+  duration_ms: 1.091994
+  type: 'test'
+  ...
+# Subtest: v2 validates every reviewed rectangle and every localized copy, preserving v1 compatibility
+ok 12 - v2 validates every reviewed rectangle and every localized copy, preserving v1 compatibility
+  ---
+  duration_ms: 0.986168
+  type: 'test'
+  ...
+# Subtest: multi-region metadata renders the selected locale only after the original image has loaded
+ok 13 - multi-region metadata renders the selected locale only after the original image has loaded
+  ---
+  duration_ms: 1.388572
+  type: 'test'
+  ...
+# Subtest: shoe guidance never fabricates unprovided sizes or confuses internal length with foot length
+ok 14 - shoe guidance never fabricates unprovided sizes or confuses internal length with foot length
+  ---
+  duration_ms: 2.990742
+  type: 'test'
+  ...
+# Subtest: garment guides use seller ranges, reject ambiguous measurements, and hide unsupported sizes
+ok 15 - garment guides use seller ranges, reject ambiguous measurements, and hide unsupported sizes
+  ---
+  duration_ms: 0.733895
+  type: 'test'
+  ...
+# Subtest: all General photo count paths allow 48, still guarded by limits and unique ordering
+ok 16 - all General photo count paths allow 48, still guarded by limits and unique ordering
+  ---
+  duration_ms: 1.038005
+  type: 'test'
+  ...
+# Subtest: authorized image signing is batched and hero is bounded to adjacent photos
+ok 17 - authorized image signing is batched and hero is bounded to adjacent photos
+  ---
+  duration_ms: 1.625373
+  type: 'test'
+  ...
+# Subtest: localized descriptions never control supplier size data; preserve decimal ranges and canonical SKU labels
+ok 18 - localized descriptions never control supplier size data; preserve decimal ranges and canonical SKU labels
+  ---
+  duration_ms: 0.859681
+  type: 'test'
+  ...
+# Subtest: native garment measurements preserve decimals, reject unknown columns and do not generalize mixed garments
+ok 19 - native garment measurements preserve decimals, reject unknown columns and do not generalize mixed garments
+  ---
+  duration_ms: 2.5912
+  type: 'test'
+  ...
+# Subtest: reviewed size evidence is source-scoped, keeps unknown units, and never creates SKU options
+ok 20 - reviewed size evidence is source-scoped, keeps unknown units, and never creates SKU options
+  ---
+  duration_ms: 1.020048
+  type: 'test'
+  ...
+# Subtest: source size aliases with trailing punctuation match existing seller SKUs
+ok 21 - source size aliases with trailing punctuation match existing seller SKUs
+  ---
+  duration_ms: 0.384488
+  type: 'test'
+  ...
+# Subtest: truncated published photo ordering preserves every approved asset and all existing authorization gates
+ok 22 - truncated published photo ordering preserves every approved asset and all existing authorization gates
+  ---
+  duration_ms: 0.624122
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1037.197582

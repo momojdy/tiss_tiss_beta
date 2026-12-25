@@ -1,0 +1,32 @@
+b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7
+0086 clean
+b4ee0de3043e7792a028d555a5224da727d1ffd3
+0087 clean
+0069 exact reverse
+0070 exact reverse
+0072 exact reverse
+0076 exact reverse
+0078 exact reverse
+0080 exact reverse
+0081 exact reverse
+0082 exact reverse
+b4ee0de3043e7792a028d555a5224da727d1ffd3 Verify Habita draft and publication in the requested storage locale
+280eada00fce95869d7ce0b6267ba12e6ad865e4 Confirm staff order decisions and pair merchant guidance with Account Studio
+79b0a243931d5cc4aaa4044e18131ca3fdc21352 Scope General product review and translation receipts to the current staff and version
+c912c968f991c4e60746e5cd66344cea2b0e7731 Pair Stayz booking copy with scoped booking readback
+02f8772a9572074d518e9a325931c6ddf67bc562 Record hybrid operator boundaries from founder decision #39
+567bc9d1ed6cb4b4eee171a445134afe874cf696 Show reviewed supplier photo label coverage in translation workbench
+0086 also applies after 0077
+b3f61dcaef5c62ac248ade5e05b0a0605ed6a6c7
+Source paths, migrations and tests unchanged since 9c5b9e57
+0046 independent applies
+0051 independent applies
+0067 independent applies
+0079 independent applies
+0086 independent applies
+de2dc565507c05b896ddc1a2734723aef91d933d
+ M src/content/accountSurfaceCopy.json
+ M src/lib/profileExtraText.ts
+ M src/screens/businessSpace/GeneralMerchantOrders.tsx
+0077 on prepared Consumer copy
+0086 after 0077

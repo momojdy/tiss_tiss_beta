@@ -1,0 +1,12 @@
+{
+  "key": "dictionary.account.vendor.operatorworkspace",
+  "fields": 23,
+  "readbackLocales": [
+    "fr",
+    "zh-CN"
+  ],
+  "legacyChineseFallbackQueried": true,
+  "editorControls": true,
+  "publishControlsForEditor": false,
+  "mutationCalls": 0
+}

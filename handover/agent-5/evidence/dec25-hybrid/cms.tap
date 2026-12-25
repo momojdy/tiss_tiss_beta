@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+    # Subtest: anonymous and ordinary member have read-only published access
+    ok 1 - anonymous and ordinary member have read-only published access
+      ---
+      duration_ms: 57.381194
+      type: 'test'
+      ...
+    # Subtest: writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+      ---
+      duration_ms: 55.358909
+      type: 'test'
+      ...
+    # Subtest: publisher exposes the exact zh-CN copy through the public reader
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+      ---
+      duration_ms: 36.65479
+      type: 'test'
+      ...
+    # Subtest: Hybrid operator copy stays separate from scoped records in five locales
+    ok 4 - Hybrid operator copy stays separate from scoped records in five locales
+      ---
+      duration_ms: 256.585831
+      type: 'test'
+      ...
+    # Subtest: General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback
+    ok 5 - General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback # SKIP
+      ---
+      duration_ms: 0.222449
+      type: 'test'
+      ...
+    # Subtest: General fulfillment copy requires authorized publication in five locales and rolls back to the live version
+    ok 6 - General fulfillment copy requires authorized publication in five locales and rolls back to the live version # SKIP
+      ---
+      duration_ms: 0.109382
+      type: 'test'
+      ...
+    # Subtest: General Group Buy copy publishes in five locales without editing campaign data
+    ok 7 - General Group Buy copy publishes in five locales without editing campaign data # SKIP
+      ---
+      duration_ms: 0.08774
+      type: 'test'
+      ...
+    # Subtest: Stayz merchant booking labels publish in five locales and preserve the previous copy on rollback
+    ok 8 - Stayz merchant booking labels publish in five locales and preserve the previous copy on rollback # SKIP
+      ---
+      duration_ms: 0.093188
+      type: 'test'
+      ...
+    # Subtest: General merchant order presentation publishes in five locales and restores earlier live copy
+    ok 9 - General merchant order presentation publishes in five locales and restores earlier live copy # SKIP
+      ---
+      duration_ms: 0.170663
+      type: 'test'
+      ...
+    # Subtest: Habita stores Simplified Chinese drafts as zh-CN and publishes the same copy
+    ok 10 - Habita stores Simplified Chinese drafts as zh-CN and publishes the same copy # SKIP
+      ---
+      duration_ms: 0.234316
+      type: 'test'
+      ...
+    # Subtest: Wallet Insights loading copy follows published locale and preserves the prior version on rollback
+    ok 11 - Wallet Insights loading copy follows published locale and preserves the prior version on rollback # SKIP
+      ---
+      duration_ms: 0.118916
+      type: 'test'
+      ...
+    # Subtest: Wallet Activity whole sentences stay private until published and read back in all five storage locales
+    ok 12 - Wallet Activity whole sentences stay private until published and read back in all five storage locales
+      ---
+      duration_ms: 86.830249
+      type: 'test'
+      ...
+    # Subtest: Creator Drafts presentation reads back only after publication in each approved locale
+    ok 13 - Creator Drafts presentation reads back only after publication in each approved locale
+      ---
+      duration_ms: 92.233078
+      type: 'test'
+      ...
+    # Subtest: Wishlist address guidance publishes as presentation in all five storage locales
+    ok 14 - Wishlist address guidance publishes as presentation in all five storage locales
+      ---
+      duration_ms: 163.351157
+      type: 'test'
+      ...
+    # Subtest: Published Works gallery labels read back only after authorized publication
+    ok 15 - Published Works gallery labels read back only after authorized publication
+      ---
+      duration_ms: 85.246458
+      type: 'test'
+      ...
+    # Subtest: General import job copy publishes by locale and a rolled-back publication preserves the current version
+    ok 16 - General import job copy publishes by locale and a rolled-back publication preserves the current version
+      ---
+      duration_ms: 98.008567
+      type: 'test'
+      ...
+    # Subtest: Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+    ok 17 - Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload
+      ---
+      duration_ms: 451.578751
+      type: 'test'
+      ...
+    # Subtest: Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 18 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+      ---
+      duration_ms: 40.151905
+      type: 'test'
+      ...
+    # Subtest: draft, published, and archived versions read back on their exact locale
+    ok 19 - draft, published, and archived versions read back on their exact locale
+      ---
+      duration_ms: 64.402401
+      type: 'test'
+      ...
+    # Subtest: revoked editorial permission prevents the next draft save
+    ok 20 - revoked editorial permission prevents the next draft save
+      ---
+      duration_ms: 9.47544
+      type: 'test'
+      ...
+    1..20
+ok 1 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ---
+  duration_ms: 4167.273552
+  type: 'test'
+  ...
+1..1
+# tests 21
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 7
+# todo 0
+# duration_ms 4227.49095

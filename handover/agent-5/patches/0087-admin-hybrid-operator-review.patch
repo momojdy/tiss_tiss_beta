@@ -1,0 +1,248 @@
+diff --git a/src/features/admin/screens/content/accountSurfaceCopy.json b/src/features/admin/screens/content/accountSurfaceCopy.json
+index 65f2e2d..7718380 100644
+--- a/src/features/admin/screens/content/accountSurfaceCopy.json
++++ b/src/features/admin/screens/content/accountSurfaceCopy.json
+@@ -4661,6 +4661,105 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.operatorworkspace",
++    "group": "Vendor",
++    "title": "Glowz and Gatherz operator workspace",
++    "fields": [
++      {
++        "id": "loading",
++        "fallback": "Checking operator access…"
++      },
++      {
++        "id": "unavailable",
++        "fallback": "Could not load operator records."
++      },
++      {
++        "id": "changed",
++        "fallback": "The record changed. Review the latest version."
++      },
++      {
++        "id": "saved",
++        "fallback": "Changes confirmed."
++      },
++      {
++        "id": "uncertain",
++        "fallback": "Could not confirm the update. Reload before trying again."
++      },
++      {
++        "id": "denied",
++        "fallback": "Access changed. Select an authorized operator again."
++      },
++      {
++        "id": "service",
++        "fallback": "Service draft"
++      },
++      {
++        "id": "event",
++        "fallback": "Event draft"
++      },
++      {
++        "id": "none",
++        "fallback": "No approved operators available."
++      },
++      {
++        "id": "retry",
++        "fallback": "Reload operators"
++      },
++      {
++        "id": "choose",
++        "fallback": "Choose an operating context"
++      },
++      {
++        "id": "business",
++        "fallback": "Business workspace"
++      },
++      {
++        "id": "individual",
++        "fallback": "Independent operator"
++      },
++      {
++        "id": "newService",
++        "fallback": "New service draft"
++      },
++      {
++        "id": "newEvent",
++        "fallback": "New event draft"
++      },
++      {
++        "id": "empty",
++        "fallback": "No records for this operator."
++      },
++      {
++        "id": "revision",
++        "fallback": "Revision"
++      },
++      {
++        "id": "edit",
++        "fallback": "Edit title"
++      },
++      {
++        "id": "all",
++        "fallback": "All drafts"
++      },
++      {
++        "id": "next",
++        "fallback": "Next drafts"
++      },
++      {
++        "id": "title",
++        "fallback": "Title"
++      },
++      {
++        "id": "confirm",
++        "fallback": "Confirm change"
++      },
++      {
++        "id": "back",
++        "fallback": "Back to records"
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.vendor.businessspacehomescreen",
+     "group": "Vendor",
+diff --git a/src/features/admin/screens/operators/OperatorReview.tsx b/src/features/admin/screens/operators/OperatorReview.tsx
+new file mode 100644
+index 0000000..bc16da0
+--- /dev/null
++++ b/src/features/admin/screens/operators/OperatorReview.tsx
+@@ -0,0 +1,92 @@
++import React, {useLayoutEffect, useRef, useState} from 'react';
++import {AppState, View} from 'react-native';
++import {session} from '../../state/access';
++import {dataMode, useDb} from '../../state/db';
++import {Card, Section} from '../../ui/Card';
++import {OutlineBtn} from '../../ui/Controls';
++import {Txt} from '../../ui/Txt';
++import {matches, revision, select, unique, validContext, type Context, type Scope, type Selection} from './operatorScope';
++
++type Target = Selection & {resource:string; kind:'application'|'service'|'event'};
++type Row = Target & {context:Context; revision:string; status:string};
++type Detail = Row & {title:string};
++type Props = {
++  scope: Scope;
++  // Bound to a reviewed staff grant by the host. Never use a generic workspace role here.
++  canReview: () => boolean;
++  queue: (feature:Scope['feature'],signal:AbortSignal)=>Promise<{actor:string;feature:Scope['feature'];rows:Row[]}>;
++  read: (target:Target,signal:AbortSignal)=>Promise<Detail>;
++  translate: (source:string)=>string;
++};
++function authorized(p:Props) {
++  return dataMode==='live' && session.userId===p.scope.actor && !!p.scope.epoch &&
++    session.status==='active' && p.scope.current() && p.canReview()===true;
++}
++function valid(scope:Scope,row:Row) {
++  return validContext(scope,row.context) && row.feature===scope.feature && row.operator===row.context.operator &&
++    (row.kind==='application'||row.kind===(row.feature==='glowz'?'service':'event')) &&
++    unique([row.resource]) && revision(row.revision) && typeof row.status==='string' && !!row.status.trim();
++}
++export function OperatorReview(props:Props) {
++  useDb();
++  if (!authorized(props)) return null;
++  const {actor,epoch,feature}=props.scope;
++  return <Review key={JSON.stringify([actor,epoch,feature])} {...props}/>;
++}
++
++// Read-only until a feature-specific decision contract and permission are approved.
++function Review(props:Props) {
++  const {scope,translate:t}=props;
++  const [rows,setRows]=useState<Row[]>([]);
++  const [detail,setDetail]=useState<Detail>();
++  const [state,setState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
++  const pending=useRef<AbortController|null>(null);
++  useLayoutEffect(()=>{
++    const listener=AppState.addEventListener('change',()=>{
++      pending.current?.abort();setRows([]);setDetail(undefined);setState('idle');
++    });
++    return ()=>{pending.current?.abort();listener.remove();};
++  },[]);
++  async function load(selected?:Row) {
++    if (!authorized(props) || (selected && !rows.includes(selected))) return;
++    pending.current?.abort();
++    const request=new AbortController();
++    pending.current=request;
++    const current=()=>!request.signal.aborted && authorized(props);
++    setDetail(undefined);setState('loading');
++    if (!selected) setRows([]);
++    try {
++      if (!selected) {
++        const list=await props.queue(scope.feature,request.signal);
++        if (!current()) return;
++        if (list.actor!==scope.actor || list.feature!==scope.feature || !Array.isArray(list.rows) ||
++            !list.rows.every(row=>valid(scope,row)) ||
++            !unique(list.rows.map(row=>JSON.stringify([row.operator,row.kind,row.resource])))) throw Error();
++        setRows(list.rows);
++      } else {
++        const row=await props.read({...select(selected.context),resource:selected.resource,kind:selected.kind},request.signal);
++        if (!current()) return;
++        if (!valid(scope,row) || !matches(scope,selected.context,row.context) ||
++            row.resource!==selected.resource || row.kind!==selected.kind ||
++            row.revision!==selected.revision || row.status!==selected.status ||
++            typeof row.title!=='string' || !row.title.trim()) throw Error();
++        setDetail(row);
++      }
++      setState('ready');
++    } catch {
++      if (current()) {setRows([]);setDetail(undefined);setState('error');}
++    }
++  }
++  const label=(row:Row)=>[row.context.owner==='business'?t('Business workspace'):t('Independent operator'),
++    row.context.workspace,row.operator,t(row.kind),row.resource].filter(Boolean).join(' · ');
++  return <Card>
++    <Section title={scope.feature==='glowz'?t('Glowz operator review'):t('Gatherz operator review')}/>
++    <OutlineBtn onPress={()=>load()}>{t('Refresh review queue')}</OutlineBtn>
++    {state==='loading'?<Txt>{t('Checking operator access…')}</Txt>:null}
++    {state==='error'?<Txt>{t('Could not confirm the review record. Refresh the queue.')}</Txt>:null}
++    {state==='ready'&&!rows.length?<Txt>{t('No records for review.')}</Txt>:null}
++    {rows.map(row=><OutlineBtn key={JSON.stringify([row.operator,row.kind,row.resource])} onPress={()=>load(row)}>{label(row)}</OutlineBtn>)}
++    {detail?<View><Txt weight={600}>{detail.title}</Txt><Txt>{label(detail)}</Txt>
++      <Txt>{detail.status} · {t('Revision')} {detail.revision}</Txt></View>:null}
++  </Card>;
++}
+diff --git a/src/features/admin/screens/operators/operatorScope.ts b/src/features/admin/screens/operators/operatorScope.ts
+new file mode 100644
+index 0000000..30b9269
+--- /dev/null
++++ b/src/features/admin/screens/operators/operatorScope.ts
+@@ -0,0 +1,34 @@
++// Normalized projections for the authenticated host adapter. No local operator store.
++export type Feature = 'glowz' | 'gatherz';
++export type Context = {
++  operator: string;
++  name: string;
++  feature: Feature;
++  actor: string;
++  owner: 'business' | 'independent';
++  workspace: string | null;
++};
++export type Selection = Pick<Context, 'feature' | 'operator'>;
++export type Scope = { actor: string; feature: Feature; epoch: string; current: () => boolean };
++const id = (v: unknown): v is string => typeof v === 'string' && !!v.trim() && v.trim() === v;
++export const revision = (v: string) => typeof v==='string' && /^[1-9][0-9]{0,18}$/.test(v) && BigInt(v)<=BigInt('9223372036854775807');
++export const select = ({feature,operator}: Context): Selection => ({feature,operator});
++export function unique(values: string[]) {
++  return values.every(id) && new Set(values).size === values.length;
++}
++export function validContext(scope: Scope, value: Context) {
++  return !!value && id(scope.actor) && id(scope.epoch) && value.actor === scope.actor &&
++    (value.feature === 'glowz' || value.feature === 'gatherz') && value.feature === scope.feature &&
++    id(value.operator) && id(value.name) && (value.owner === 'business' ? id(value.workspace) :
++      value.owner === 'independent' && value.workspace === null);
++}
++export function matches(scope: Scope, expected: Context, actual: Context) {
++  return validContext(scope,actual) && expected.operator === actual.operator &&
++    expected.owner === actual.owner && expected.workspace === actual.workspace;
++}
++export function denied(error: unknown) {
++  return (error as {code?: string})?.code === '42501';
++}
++export function conflict(error: unknown) {
++  return (error as {code?: string})?.code === 'PT409';
++}

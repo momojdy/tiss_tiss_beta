@@ -1,0 +1,20 @@
+# tests 21
+# pass 14
+# fail 0
+# skipped 7
+PASS glowz three Agent 4 examples, versioned projections, dual role, session switch, separate view/edit, stale denial
+PASS gatherz three Agent 4 examples, versioned projections, dual role, session switch, separate view/edit, stale denial
+PASS combined operators, Glowz and Gatherz installation, no legacy projection or anonymous/service client access
+PASS business resource intersection, foreign scope and client denial, changed assignment and professional revocation after observed waits
+PASS stale and overlapping requests, one race winner, idempotent replay, independent calendar isolation
+PASS missing publication, cross-scope request and pool, client denial, atomic multi-pool failure and withdrawn publication after wait
+PASS capacity race, duplicate replay, frozen lines, minimum inventory, business and independent isolation, stale event and revoked retry
+Web Bundled 17562ms index.tsx (510 modules)
+Web Bundled 8847ms index.tsx (236 modules)
+Web Bundled 6353ms index.tsx (312 modules)
+PASS glowz created and revised independent and workspace drafts on distinct operator IDs
+PASS gatherz created and revised independent and workspace drafts on distinct operator IDs
+PASS UUID continuation page and decimal revision beyond safe JavaScript integer range
+PASS stale revision refreshed, edit revocation cleared access, wrong owner and malformed receipt denied, late account result discarded
+PASS same four database records in mounted staff projection, mismatched detail and revoked staff hidden, ten SQL audit entries
+{"key":"dictionary.account.vendor.operatorworkspace","fields":23,"readbackLocales":["fr","zh-CN"],"legacyChineseFallbackQueried":true,"editorControls":true,"publishControlsForEditor":false,"mutationCalls":0}

@@ -25,3 +25,16 @@ The existing Admin workspace and section selector cover `Stays → Bookings`. Pa
 ## General product moderation
 
 The existing Import → Moderation view at `WTX-ADMIN-GENERAL-IMPORT-A-ba2295548c5e` keeps review, retry and receipt explanations as local guidance. Patch 0082 does not put private images, media rights, supplier data, moderation decisions or publication permissions in an editable dictionary. [Exact staff, merchant and Buyer verification](GENERAL-PRODUCT-MODERATION.md)
+
+## Hybrid operator views
+
+0086 and 0087 share Vendor Account Studio key `dictionary.account.vendor.operatorworkspace`. [Registry payload and five-locale replay](../evidence/dec25-hybrid/copy.json). Existing Consumer feature anchors are WTX-GLOWZ-C-c3caefc547d3 and WTX-GATHERZ-C-7d133be21bb2. Agent 2 assigns route and interaction IDs at integration.
+
+| Surface | Managed presentation | Protected data |
+| --- | --- | --- |
+| Context choice and recovery | choose, business, individual, none, retry, loading, denied, unavailable | Actor, eligibility, workspace and operator IDs. No implicit selection. |
+| Service and event draft page | service, event, empty, revision, all, next | Kind, title, exact revision and UUID cursor from the authenticated projection |
+| Creation, rename and confirmation | newService, newEvent, edit, title, confirm, back, changed, saved, uncertain | Create and edit grants, saved title, resource and confirmation |
+| Staff application and resource inspection | Staff shell translation callback for headings, retry, ownership labels and error states. No customer-facing dictionary may set an Admin decision. | Authenticated staff identity, current feature permission, ownership, review state, revision and resource. Fixture reader pending a staff contract. |
+
+No new image slot, pricing field or document editor was added. The tests use marked synthetic payloads. Locale routing and restoration passed. Linguistic and visual approvals remain outstanding.

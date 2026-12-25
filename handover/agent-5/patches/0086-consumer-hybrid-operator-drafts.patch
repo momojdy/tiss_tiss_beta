@@ -1,0 +1,409 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d..ed9bd6eb 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -4519,6 +4519,105 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.operatorworkspace",
++    "group": "Vendor",
++    "title": "Glowz and Gatherz operator workspace",
++    "fields": [
++      {
++        "id": "loading",
++        "fallback": "Checking operator access…"
++      },
++      {
++        "id": "unavailable",
++        "fallback": "Could not load operator records."
++      },
++      {
++        "id": "changed",
++        "fallback": "The record changed. Review the latest version."
++      },
++      {
++        "id": "saved",
++        "fallback": "Changes confirmed."
++      },
++      {
++        "id": "uncertain",
++        "fallback": "Could not confirm the update. Reload before trying again."
++      },
++      {
++        "id": "denied",
++        "fallback": "Access changed. Select an authorized operator again."
++      },
++      {
++        "id": "service",
++        "fallback": "Service draft"
++      },
++      {
++        "id": "event",
++        "fallback": "Event draft"
++      },
++      {
++        "id": "none",
++        "fallback": "No approved operators available."
++      },
++      {
++        "id": "retry",
++        "fallback": "Reload operators"
++      },
++      {
++        "id": "choose",
++        "fallback": "Choose an operating context"
++      },
++      {
++        "id": "business",
++        "fallback": "Business workspace"
++      },
++      {
++        "id": "individual",
++        "fallback": "Independent operator"
++      },
++      {
++        "id": "newService",
++        "fallback": "New service draft"
++      },
++      {
++        "id": "newEvent",
++        "fallback": "New event draft"
++      },
++      {
++        "id": "empty",
++        "fallback": "No records for this operator."
++      },
++      {
++        "id": "revision",
++        "fallback": "Revision"
++      },
++      {
++        "id": "edit",
++        "fallback": "Edit title"
++      },
++      {
++        "id": "all",
++        "fallback": "All drafts"
++      },
++      {
++        "id": "next",
++        "fallback": "Next drafts"
++      },
++      {
++        "id": "title",
++        "fallback": "Title"
++      },
++      {
++        "id": "confirm",
++        "fallback": "Confirm change"
++      },
++      {
++        "id": "back",
++        "fallback": "Back to records"
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.vendor.businessspacehomescreen",
+     "group": "Vendor",
+diff --git a/src/screens/operators/OperatorWorkspace.tsx b/src/screens/operators/OperatorWorkspace.tsx
+new file mode 100644
+index 00000000..762ee1bb
+--- /dev/null
++++ b/src/screens/operators/OperatorWorkspace.tsx
+@@ -0,0 +1,138 @@
++import React, {useLayoutEffect, useRef, useState} from 'react';
++import {AppState, Text, View} from 'react-native';
++import {useManagedAccountCopy} from '../../lib/useManagedAccountCopy';
++import {Btn, Field, useS} from '../businessSpace/BusinessSpaceShared';
++import {type OperatorAdapter, type OperatorView, type RecordView} from './operatorRecords';
++import {conflict, denied, select, type Context, type Scope} from './operatorScope';
++
++type Props = {scope:Scope; adapter:OperatorAdapter};
++type Edit = {record:RecordView|null; title:string};
++type Notice = 'loading'|'unavailable'|'changed'|'saved'|'uncertain'|'denied'|'';
++
++// The host rotates epoch on sign-in, workspace, permission and session changes.
++export function OperatorWorkspace(props:Props) {
++  const {actor,feature,epoch,current}=props.scope;
++  if (!actor || !epoch || !current()) return null;
++  return <Workspace key={JSON.stringify([actor,feature,epoch])} {...props}/>;
++}
++
++function Workspace({scope,adapter}:Props) {
++  const s=useS(), copy=useManagedAccountCopy('dictionary.account.vendor.operatorworkspace');
++  const [list,setList]=useState<Context[]>([]);
++  const [view,setView]=useState<OperatorView>();
++  const [edit,setEdit]=useState<Edit>();
++  const [notice,setNotice]=useState<Notice>('loading');
++  const [pending,setPending]=useState(false);
++  const active=useRef<AbortController|null>(null), writing=useRef(false);
++  const [attempt,setAttempt]=useState(0);
++  const [foreground,setForeground]=useState(AppState.currentState!=='background');
++  const reset=()=>{
++    active.current?.abort();
++    writing.current=false;
++    setPending(false); setEdit(undefined); setView(undefined); setList([]);
++  };
++  useLayoutEffect(()=>{
++    const listener=AppState.addEventListener('change',state=>{
++      reset(); setForeground(state==='active'); setNotice('loading');
++      if (state==='active') setAttempt(n=>n+1);
++    });
++    return ()=>listener.remove();
++  },[]);
++  useLayoutEffect(()=>{
++    // Session and feature changes remount this component.
++    if (!foreground || !scope.current()) return;
++    const controller=new AbortController();
++    active.current=controller;
++    const current=()=>!controller.signal.aborted && scope.current();
++    void (async()=>{
++      try {
++        const response=await adapter.contexts(scope.feature,controller.signal);
++        if (!current()) return;
++        setList(response); setNotice('');
++      } catch (error) {
++        if (current()) setNotice(denied(error)?'denied':'unavailable');
++      }
++    })();
++    return ()=>active.current?.abort();
++  },[adapter,attempt,foreground,scope]);
++
++  async function open(context:Context,change?:Edit,after:string|null=null) {
++    if (!scope.current() || writing.current || !list.includes(context)) return;
++    active.current?.abort();
++    const controller=new AbortController();
++    active.current=controller;
++    const {signal}=controller;
++    const current=()=>!signal.aborted && scope.current();
++    setEdit(undefined);
++    setNotice('loading');
++    setView(undefined);
++    try {
++      let updated:OperatorView;
++      if (change && view) {
++        writing.current=true; setPending(true);
++        if (view.context!==context || (change.record && !view.records.includes(change.record))) throw Error();
++        updated=await adapter.save(context,change.record,change.title,signal);
++      } else {
++        updated=await adapter.page(context,after,signal);
++      }
++      if (!current()) return;
++      setView(updated); setNotice(change?'saved':'');
++    } catch (error) {
++      if (!current()) return;
++      if (denied(error)) {setList([]); setNotice('denied');}
++      else if (conflict(error)) {
++        try {
++          const fresh=await adapter.page(context,view?.after??null,signal);
++          if (current()) {setView(fresh); setNotice('changed');}
++        } catch {
++          if (current()) {setList([]); setNotice('unavailable');}
++        }
++      } else {setList([]); setNotice(change?'uncertain':'unavailable');}
++    } finally {
++      if (current()) {writing.current=false; setPending(false);}
++    }
++  }
++  if (!foreground || !scope.current()) return null;
++  const notices={
++    loading:copy('loading','Checking operator access…'), unavailable:copy('unavailable','Could not load operator records.'),
++    changed:copy('changed','The record changed. Review the latest version.'),
++    saved:copy('saved','Changes confirmed.'), uncertain:copy('uncertain','Could not confirm the update. Reload before trying again.'),
++    denied:copy('denied','Access changed. Select an authorized operator again.'),
++  };
++  const glowz=scope.feature==='glowz';
++  const kind=glowz?copy('service','Service draft'):copy('event','Event draft');
++  return <View style={s.card}>
++    <Text style={s.title}>{scope.feature==='glowz'?'Glowz':'Gatherz'}</Text>
++    {notice?<Text accessibilityLiveRegion="polite" style={s.rt}>{notices[notice]}</Text>:null}
++    {!view && list.length===0 && notice!=='loading'?<>
++      {!notice?<Text style={s.mut}>{copy('none','No approved operators available.')}</Text>:null}
++      <Btn label={copy('retry','Reload operators')} onPress={()=>{reset();setNotice('loading');setAttempt(n=>n+1);}}/>
++    </>:null}
++    {list.length>0?<Text style={s.rt}>{copy('choose','Choose an operating context')}</Text>:null}
++    {list.map(row=><Btn key={row.operator} disabled={pending} kind={view?.context.operator===row.operator?'primary':'soft'}
++      label={[(row.owner==='business'?copy('business','Business workspace'):copy('individual','Independent operator')),row.name,row.operator].join(' · ')}
++      onPress={()=>open(row)}/>)}
++    {view?<View style={s.card}>
++      <Text style={s.title}>{view.context.name} · {view.context.operator}</Text>
++      {adapter.can(select(view.context),'create') && !edit?<Btn label={glowz?copy('newService','New service draft'):copy('newEvent','New event draft')}
++        onPress={()=>setEdit({record:null,title:''})}/>:null}
++      {!view.records.length?<Text style={s.mut}>{copy('empty','No records for this operator.')}</Text>:null}
++      {view.records.map(row=><View key={row.id} style={s.card}>
++        <Text style={s.rt}>{kind} · {row.title}</Text>
++        <Text style={s.mut}>{row.id} · {copy('revision','Revision')} {row.revision}</Text>
++        {adapter.can(select(view.context),'edit') && !edit?<Btn kind="soft" label={copy('edit','Edit title')} onPress={()=>setEdit({record:row,title:row.title})}/>:null}
++      </View>)}
++      {!edit && (view.after || view.detail)?<Btn kind="soft" label={copy('all','All drafts')} onPress={()=>open(view.context)}/>:null}
++      {!edit && view.records.length===50?<Btn kind="soft" label={copy('next','Next drafts')}
++        onPress={()=>open(view.context,undefined,view.records[49].id)}/>:null}
++      {edit?<View style={s.card}>
++        <Text style={s.rt}>{view.context.name} · {view.context.operator} · {edit.record?.id}</Text>
++        <Field label={copy('title','Title')} value={edit.title}
++          onChangeText={(title:string)=>setEdit({...edit,title})}/>
++        <Btn label={copy('confirm','Confirm change')} disabled={!edit.title.trim()||edit.title.trim()===edit.record?.title}
++          onPress={()=>open(view.context,edit)}/>
++        <Btn kind="text" label={copy('back','Back to records')} onPress={()=>setEdit(undefined)}/>
++      </View>:null}
++    </View>:null}
++  </View>;
++}
+diff --git a/src/screens/operators/operatorDraftAdapter.ts b/src/screens/operators/operatorDraftAdapter.ts
+new file mode 100644
+index 00000000..b2ba3d7c
+--- /dev/null
++++ b/src/screens/operators/operatorDraftAdapter.ts
+@@ -0,0 +1,74 @@
++import {supabase} from '../../lib/supabase';
++import {select, unique, validContext, type Context, type Scope} from './operatorScope';
++import {deniedScope, record, uuid, type Capability, type OperatorAdapter} from './operatorRecords';
++
++// Only a current, separate capability may reveal an action. The RPC checks the grant again.
++export function operatorDraftAdapter(scope:Scope, can:Capability=()=>false):OperatorAdapter {
++  function guard(signal:AbortSignal,target?:Context) {
++    if (signal.aborted || !scope.current() || !uuid(scope.actor) ||
++      (target && !validContext(scope,target))) deniedScope();
++  }
++  function args(target:Context) {
++    return {p_expected_actor:scope.actor,p_feature:scope.feature,p_operator:target.operator};
++  }
++  async function drafts(target:Context,id:string|null,after:string|null,signal:AbortSignal) {
++    guard(signal,target);
++    if ((id!==null&&!uuid(id)) || (after!==null&&!uuid(after)) || (after&&id)) throw Error();
++    const {data,error}=await supabase.rpc('wantiss_operator_drafts_v1',{
++      ...args(target),p_resource:id,p_after:after,
++    }).abortSignal(signal);
++    guard(signal,target);
++    if (error) throw error;
++    if (!Array.isArray(data) || data.length>50) throw Error();
++    const rows=data.map(row=>record(scope,target,row));
++    if (id!==null && (rows.length!==1 || rows[0].id!==id)) throw Error();
++    let cursor=after;
++    for(const row of rows) {
++      if (cursor && row.id<=cursor) throw Error();
++      cursor=row.id;
++    }
++    return rows;
++  }
++  return {
++    can,
++    async contexts(feature,signal) {
++      guard(signal);
++      if (feature!==scope.feature) deniedScope();
++      const {data,error}=await supabase.rpc('wantiss_operator_list_v1',{p_feature:feature}).abortSignal(signal);
++      guard(signal);
++      if (error) throw error;
++      if (!Array.isArray(data)) throw Error();
++      const rows:Context[]=data.map(item=>{
++        if (!uuid(item?.operator_id) || item.actor_id!==scope.actor || item.feature!==feature ||
++            (item.scope==='business' ? !uuid(item.workspace) :
++            item.scope!=='independent'||item.workspace!==null)) deniedScope();
++        return {actor:item.actor_id,feature,operator:item.operator_id,owner:item.scope,
++          name:feature==='glowz'?'Glowz':'Gatherz',workspace:item.workspace};
++      });
++      if (!unique(rows.map(row=>row.operator))) throw Error();
++      return rows;
++    },
++    async page(context,after,signal) {
++      return {context,records:await drafts(context,null,after,signal),after,detail:false};
++    },
++    async save(target,original,title,signal) {
++      guard(signal,target);
++      const action=original?'edit':'create';
++      if (!can(select(target),action)) deniedScope();
++      const value=title.trim();
++      if (!value || value===original?.title) throw Error();
++      const {data,error}=await supabase.rpc('wantiss_operator_save_v1',{
++        ...args(target),p_resource:original?.id??null,p_revision:original?.revision??null,p_title:value,
++      }).abortSignal(signal);
++      guard(signal,target);
++      if (error) throw error;
++      if (!Array.isArray(data) || data.length!==1) throw Error();
++      const saved=record(scope,target,data[0],true);
++      if ((original && saved.id!==original.id) ||
++          saved.revision!==(original ? String(BigInt(original.revision)+BigInt(1)) : '1')) throw Error();
++      const [exact]=await drafts(target,saved.id,null,signal);
++      if (exact.title!==value || exact.revision!==saved.revision) throw Error();
++      return {context:target,records:[exact],after:null,detail:true};
++    },
++  };
++}
+diff --git a/src/screens/operators/operatorRecords.ts b/src/screens/operators/operatorRecords.ts
+new file mode 100644
+index 00000000..4664a7d3
+--- /dev/null
++++ b/src/screens/operators/operatorRecords.ts
+@@ -0,0 +1,29 @@
++import {type Context, type Feature, type Scope, type Selection} from './operatorScope';
++
++export type RecordView = {id:string; title:string; revision:string};
++export type OperatorView = {
++  context:Context; records:RecordView[]; after:string|null; detail:boolean;
++};
++export type Capability = (selection:Selection, action:'create'|'edit')=>boolean;
++export type OperatorAdapter = {
++  contexts:(feature:Feature,signal:AbortSignal)=>Promise<Context[]>;
++  page:(target:Context,after:string|null,signal:AbortSignal)=>Promise<OperatorView>;
++  save:(target:Context,original:RecordView|null,title:string,signal:AbortSignal)=>Promise<OperatorView>;
++  can:Capability;
++};
++export const uuid=(v:unknown):v is string=>typeof v==='string' &&
++  /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(v);
++export function deniedScope():never {
++  throw Object.assign(new Error('Operator access changed'),{code:'42501'});
++}
++export function record(scope:Scope,target:Context,row:unknown,receipt=false):RecordView {
++  const result=row as Record<string,unknown>;
++  if (result?.actor_id!==scope.actor || result.feature!==scope.feature ||
++      result.operator_id!==target.operator) deniedScope();
++  if (!uuid(result.resource_id) || typeof result.revision!=='string' ||
++      !/^[1-9][0-9]{0,18}$/.test(result.revision) ||
++      BigInt(result.revision)>BigInt('9223372036854775807')) throw Error();
++  const title=receipt?'':result.title;
++  if (typeof title!=='string' || (!receipt&&!title.trim())) throw Error();
++  return {id:result.resource_id,revision:result.revision,title};
++}
+diff --git a/src/screens/operators/operatorScope.ts b/src/screens/operators/operatorScope.ts
+new file mode 100644
+index 00000000..30b92691
+--- /dev/null
++++ b/src/screens/operators/operatorScope.ts
+@@ -0,0 +1,34 @@
++// Normalized projections for the authenticated host adapter. No local operator store.
++export type Feature = 'glowz' | 'gatherz';
++export type Context = {
++  operator: string;
++  name: string;
++  feature: Feature;
++  actor: string;
++  owner: 'business' | 'independent';
++  workspace: string | null;
++};
++export type Selection = Pick<Context, 'feature' | 'operator'>;
++export type Scope = { actor: string; feature: Feature; epoch: string; current: () => boolean };
++const id = (v: unknown): v is string => typeof v === 'string' && !!v.trim() && v.trim() === v;
++export const revision = (v: string) => typeof v==='string' && /^[1-9][0-9]{0,18}$/.test(v) && BigInt(v)<=BigInt('9223372036854775807');
++export const select = ({feature,operator}: Context): Selection => ({feature,operator});
++export function unique(values: string[]) {
++  return values.every(id) && new Set(values).size === values.length;
++}
++export function validContext(scope: Scope, value: Context) {
++  return !!value && id(scope.actor) && id(scope.epoch) && value.actor === scope.actor &&
++    (value.feature === 'glowz' || value.feature === 'gatherz') && value.feature === scope.feature &&
++    id(value.operator) && id(value.name) && (value.owner === 'business' ? id(value.workspace) :
++      value.owner === 'independent' && value.workspace === null);
++}
++export function matches(scope: Scope, expected: Context, actual: Context) {
++  return validContext(scope,actual) && expected.operator === actual.operator &&
++    expected.owner === actual.owner && expected.workspace === actual.workspace;
++}
++export function denied(error: unknown) {
++  return (error as {code?: string})?.code === '42501';
++}
++export function conflict(error: unknown) {
++  return (error as {code?: string})?.code === 'PT409';
++}

@@ -8,6 +8,7 @@ const [directory,fixturePath,evidence,surface = 'stayz'] = process.argv.slice(2)
 assert(directory&&fixturePath&&evidence);
 const rows = JSON.parse(fs.readFileSync(fixturePath,'utf8'));
 const screens = {
+  operator: {suffix:'operatorworkspace',title:'Glowz and Gatherz operator workspace',count:23},
   stayz: {suffix:'stayzmerchantbookings',title:'Stayz merchant bookings',count:16},
   general: {suffix:'generalmerchantorders',title:'General merchant orders',count:9},
 };
@@ -52,6 +53,7 @@ async function verify(){
       await button('Language').click();
       await button(appLocale).click();
       const {payload}=rows.find(row=>row.locale===storedLocale&&row.content_key===contentKey);
+      if(screen.count>20&&appLocale==='fr')await button('Show more fields').click();
       for(const value of Object.values(payload))await page.getByText(value,{exact:true}).waitFor({state:'attached'});
       assert.equal(await page.getByRole('button',{name:'Edit text',exact:true}).count(),screen.count);
       assert.equal(await button('Publish screen draft').count(),0);

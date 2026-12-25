@@ -1,6 +1,19 @@
 # Agent 5 · Admin, merchant and CMS
 
-[Current queue and issue 39](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) · [0085 General listing receipts](dec25/GENERAL-PRODUCT-LIFECYCLE.md). Hybrid ownership is approved. Operator grants and callable operations remain with Agent 1.
+[Hybrid operators 0086 and 0087](dec25/HYBRID.md) · [Agent actions and queue](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) · [0085 listing receipts](dec25/GENERAL-PRODUCT-LIFECYCLE.md)
+
+December 25 current status. The versioned operator draft workflow passed in isolation with both ownership types and four shared draft IDs. Admin staff inspection still uses fixture permissions and projections. Account Studio and the Consumer share 23 fields. Agent 2 owns routes and integration. WP-21 and WP-22 remain open.
+
+Admin b4ee0de includes 0072, adapted 0073, 0076, 0078 and 0080–0082. The mounted booking and translation checks passed there. Consumer application integration remains unconfirmed. The current queue supersedes earlier pending dispositions below.
+
+## Immediate integration
+
+Agent 2, please acknowledge the [paired files](dec25/HYBRID.md#integration-order) after retrieval. Use the [current queue](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) and the [existing Consumer series](dec24/EVENING-INTEGRATION.md). 0067 can proceed separately. 0066 still needs both guarded Stayz adapters. No commercial or production activation.
+
+[Shared fixture evidence](evidence/dec25-hybrid/scoped-records.json) · [Reproduction script](dec25/replay-hybrid.sh) · [CMS delta](dec25/CMS-STATE-DELTA.md) · [README deltas](dec25/README-DELTAS.md) · [Checksums](SHA256SUMS)
+
+<details>
+<summary>Earlier delivery notes and original dispositions</summary>
 
 ## December 25 integration coordination
 
@@ -232,3 +245,5 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 [Patches 0036 and 0037](dec17/PUBLISHED-WORKS-SCOPE.md) suspend stale gallery rows until the viewer’s current read completes and expose six Account Studio fields. The Works and Wishlist pair passed 29 focused and CMS checks, five adjacent checks and six native database checks. [Sanitized results](evidence/published-works-and-wishlist-current.log)
 
 [Patch 0040](dec17/HOME-SHOPPING-SCROLL-PARITY.md) fixes the two reproduced Home scroll-body parity assertions on the refreshed pair. The repaired pair passed 202 parity and 14 scroll and gesture checks. Agent 2 integrated at Admin `1fa776dcdc1cca78d1d0a5fb3598570e4c96805b` and passed hosted validation. [Sanitized results](evidence/home-shopping-scroll-parity.log)
+
+</details>

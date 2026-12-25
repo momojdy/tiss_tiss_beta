@@ -1,0 +1,4 @@
+PASS business resource intersection, foreign scope and client denial, changed assignment and professional revocation after observed waits
+PASS stale and overlapping requests, one race winner, idempotent replay, independent calendar isolation
+PASS missing publication, cross-scope request and pool, client denial, atomic multi-pool failure and withdrawn publication after wait
+PASS capacity race, duplicate replay, frozen lines, minimum inventory, business and independent isolation, stale event and revoked retry

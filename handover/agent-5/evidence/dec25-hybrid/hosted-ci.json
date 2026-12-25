@@ -1,0 +1,56 @@
+[
+  {
+    "repo_full_name": "momojdy/tiss-admin",
+    "commit_sha": "b4ee0de3043e7792a028d555a5224da727d1ffd3",
+    "runs": [
+      {
+        "id": 51772767978,
+        "name": "General import phases 4–8 validation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51772767954,
+        "name": "Habita admin validation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51772768114,
+        "name": "Admin validation",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "repo_full_name": "momojdy/tiss_tiss_beta",
+    "commit_sha": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303",
+    "runs": [
+      {
+        "id": 51765599470,
+        "name": "Wantiss purchase preview design guard",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51765599395,
+        "name": "TypeScript and Expo build checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51765599437,
+        "name": "Expo validation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 51765599421,
+        "name": "Android preview OTA",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+]

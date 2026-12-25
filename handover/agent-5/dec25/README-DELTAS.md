@@ -31,3 +31,9 @@ Consumer. After 0083 integrates, record confirmed selling-market saves on the sa
 Consumer. After 0084 integrates, record exact batch listing and selected-country readback, confirmed partial results and interruption on merchant role changes. Link the same-draft disposable run and integrated revision. [Batch publication verification](GENERAL-BATCH-PUBLICATION.md)
 
 Consumer 0085 verifies the Review tab against the exact draft and publication receipts. Admin keeps the existing reviewer grants. Isolated visibility and revocation passed. Integrated QA is pending.
+
+## Issue 39, WP-21 and WP-22
+
+Consumer. Separate business and independent contexts use the same authenticated service and event draft routines. The operator chooser verifies the returned actor and feature, supports UUID pagination and checks the exact saved record and decimal revision. Creation and editing remain independently gated. No workplace is required for independent users.
+
+Tiss Admin. The new review component checks the current staff session and selected operator, workspace, resource and version. The staff reader is fixture-backed until authorized server projections exist. Vendor Account Studio exposes 23 paired labels. Existing Stayz booking and General translation receipts passed mounted replay on b4ee0de. The operator candidates require Agent 2 integration and native verification.
