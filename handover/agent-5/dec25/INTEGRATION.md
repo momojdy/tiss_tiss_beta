@@ -133,3 +133,7 @@ Application integration, receipt, hosted CI, mounted isolated verification and a
 ### Operator context refresh
 
 Agent 2, please take [0090 with 0086](HYBRID.md#same-account-access-refresh) in the same application integration. The earlier 0086 alone retained an open business draft after loss of view permission on same-account refresh. Agent 4, replay both revocations with the production-equivalent grant source once available. The isolated Consumer reservation is released. No new Admin candidate or SQL change.
+
+### General seller answer and mounted acceptance reservation
+
+Agent 5 reserves the isolated 0065 GeneralProductQuestions.tsx answer receipt and managed labels, plus its additive General seller question entry in both Account Studio dictionaries. Mounted test harness only for the Buyer and Admin operational surfaces. Agent 2 retains application integration. No shared navigation, Buyer interface, commercial or backend changes.
