@@ -1,0 +1,150 @@
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index b02a7eed..9afa32a0 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -1,4 +1,4 @@
+-import React, {useCallback, useEffect, useRef, useState} from 'react';
++import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+ import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,KeyboardAvoidingView,Platform} from 'react-native';
+ import {useSafeAreaInsets} from 'react-native-safe-area-context';
+ import * as ImagePicker from 'expo-image-picker';
+@@ -122,7 +122,7 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
+   <BulkDraftCountries key={app.userId+b} rows={shown} refresh={drafts.reload}/>
+   {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row left={<DraftCover url={covers[d.id]}/>} title={d.title||'Untitled product'} titleLines={2} sub={categoryWork?(d.category||'Unclassified')+' · '+(d.taxonomy_category_id?'Choose specific type':'No category assignment'):(d.platform??'Manual')} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
+   <View style={[s.row,{justifyContent:'space-between'}]}><Btn small kind="text" label="Previous" disabled={busy||drafts.l||page===0} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p-1);}}/><Text style={s.mut}>Page {page+1}</Text><Btn small kind="text" label="Next" disabled={busy||drafts.l||all.length!==30} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p+1);}}/></View>
+-  {open?<DraftEditor key={b+open} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
++  {open?<DraftEditor key={JSON.stringify([app.userId,b,app.biz.role,app.biz.verification,open])} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
+  </>;
+ }
+ // Selection persists while paging/searching within a single merchant. Each
+@@ -205,18 +205,75 @@ function BulkDraftCountries({rows,refresh}:{rows:Summary[];refresh:()=>Promise<v
+  </>;
+ }
+ 
++async function readProductDraft(business: string, id: string) {
++ const draft = await rpc<Draft>('wantiss_general_get_draft', {p_business_id:business,p_draft_id:id});
++ if (!draft || draft.id !== id || !Number.isSafeInteger(draft.revision) || !Array.isArray(draft.sku_rows)) {
++  throw new Error('Could not load this product draft.');
++ }
++ return draft;
++}
++
+ function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClose:()=>void}){
+  const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
+  const [section,setSection]=useState('details');
++ const [loaded,setLoaded]=useState<{draft?:Draft;error?:unknown}>({});
+  const closeRef=useRef(onClose);
+- const loaded=useQ(()=>rpc<Draft>('wantiss_general_get_draft',{p_business_id:b,p_draft_id:id}),[b,id,app.userId]);
++ const active=useRef(false);
++ const readGeneration=useRef(0);
++ useLayoutEffect(()=>{
++  active.current=true;
++  readGeneration.current++;
++  return ()=>{active.current=false;};
++ },[]);
++
++ const refresh=useCallback(async()=>{
++  if(!active.current)return;
++  const generation=++readGeneration.current;
++  try {
++   const draft=await readProductDraft(b,id);
++   if(active.current&&generation===readGeneration.current)setLoaded({draft});
++  } catch(error) {
++   if(active.current&&generation===readGeneration.current)setLoaded({error});
++  }
++ },[b,id]);
++ useEffect(()=>{
++  let cancelled=false;
++  void Promise.resolve().then(()=>{if(!cancelled)return refresh();});
++  return ()=>{cancelled=true;};
++ },[refresh]);
++
++ async function confirmMarkets(previous:Draft, selected:string[]) {
++  if(!active.current)return;
++  try {
++   const revision=await rpc<unknown>('wantiss_general_set_listing_markets',{
++    p_business_id:b,p_draft_id:id,p_revision:previous.revision,p_market_ids:selected,
++   });
++   if(!active.current)return;
++   if(revision!==previous.revision&&revision!==previous.revision+1)throw new Error('Unconfirmed market revision.');
++   const saved=await readProductDraft(b,id);
++   if(!active.current)return;
++   if(saved.revision!==revision||saved.product_id!==previous.product_id||saved.status!=='published'||
++    saved.market_id!==previous.market_id||!Array.isArray(saved.listing_markets)||
++    saved.listing_markets.some(row=>!row||typeof row.id!=='string'||typeof row.selected!=='boolean')||
++    new Set(saved.listing_markets.map(row=>row.id)).size!==saved.listing_markets.length||
++    JSON.stringify(extrasFor(saved.listing_markets.filter(row=>row.selected).map(row=>row.id),saved.market_id))!==JSON.stringify(selected)){
++    throw new Error('Unconfirmed selling markets.');
++   }
++   readGeneration.current++;
++   setLoaded({draft:saved});
++   app.toast('Selling markets saved.');
++  } catch(error) {
++   if(active.current)throw error;
++  }
++ }
++
+  return <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>closeRef.current()}>
+   <View style={{flex:1,backgroundColor:t.bg,paddingTop:ins.top}}>
+-   {loaded.e||!loaded.d?<><View style={[s.row,{paddingHorizontal:16,minHeight:48}]}><Btn small kind="text" label="Back" onPress={onClose}/><Text style={[s.title,s.g]}>Product editor</Text></View><View style={{padding:16}}>{loaded.e?<ErrBox e={loaded.e} retry={loaded.reload}/>:<Loading/>}</View></>:<DraftForm key={loaded.d.id+':'+loaded.d.revision} initial={loaded.d} refresh={loaded.reload} canRefresh={canRefresh} section={section} setSection={setSection} onClose={onClose} closeRef={closeRef}/>}
++   {loaded.error||!loaded.draft?<><View style={[s.row,{paddingHorizontal:16,minHeight:48}]}><Btn small kind="text" label="Back" onPress={onClose}/><Text style={[s.title,s.g]}>Product editor</Text></View><View style={{padding:16}}>{loaded.error?<ErrBox e={loaded.error} retry={refresh} description="Could not load this product draft."/>:<Loading/>}</View></>:<DraftForm key={loaded.draft.id+':'+loaded.draft.revision} initial={loaded.draft} refresh={refresh} confirmMarkets={confirmMarkets} canRefresh={canRefresh} section={section} setSection={setSection} onClose={onClose} closeRef={closeRef}/>}
+   </View>
+  </Modal>;
+ }
+-function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,closeRef}:{initial:Draft;refresh:()=>Promise<void>;canRefresh:boolean;section:string;setSection:(key:string)=>void;onClose:()=>void;closeRef:React.MutableRefObject<()=>void>}){
++function DraftForm({initial:d,refresh,confirmMarkets,canRefresh,section,setSection,onClose,closeRef}:{initial:Draft;refresh:()=>Promise<void>;confirmMarkets:(previous:Draft,selected:string[])=>Promise<void>;canRefresh:boolean;section:string;setSection:(key:string)=>void;onClose:()=>void;closeRef:React.MutableRefObject<()=>void>}){
+  const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
+  const [title,setTitle]=useState(d.title),[description,setDescription]=useState(d.description),[currency,setCurrency]=useState(d.currency??''),
+  [price,setPrice]=useState(amount(d.price_minor)),[compare,setCompare]=useState(amount(d.compare_at_minor)),[stock,setStock]=useState(d.stock===null?'':String(d.stock)),
+@@ -230,6 +287,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
+  const listingMarkets=d.listing_markets??[];
+  const savedSelections=listingMarkets.filter(m=>m.selected).map(m=>m.id);
+  const [selections,setSelections]=useState<string[]>(savedSelections);
++ const [marketCheckRequired,setMarketCheckRequired]=useState(false);
+  const selectedExtras=extrasFor(selections,market);
+  const marketsDirty=market!==d.market_id||JSON.stringify(selectedExtras)!==JSON.stringify(extrasFor(savedSelections,d.market_id));
+  const canEditMarkets=editable||d.status==='published';
+@@ -253,8 +311,19 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
+  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
+  const save=async()=>{await rpc('wantiss_general_save_product',{...ctx,p_additional_market_ids:market&&marketsDirty?selectedExtras:null,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:categoryId&&(categoryId!==(d.taxonomy_category_id??null)||category!==(d.category??''))?taxonomyToken(categoryId):category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
+  const saveMarkets=()=>run(async()=>{
+-  await rpc('wantiss_general_set_listing_markets',{...ctx,p_revision:d.revision,p_market_ids:selectedExtras});
+-  await refresh();app.toast('Selling markets saved.');
++  if(marketCheckRequired)return;
++  try {
++   await confirmMarkets(d,selectedExtras);
++  } catch(error) {
++   setMarketCheckRequired(true);
++   throw error;
++  }
++ });
++ const reloadMarkets=()=>run(async()=>{
++  await refresh();
++  setMarket(d.market_id);
++  setSelections(savedSelections);
++  setMarketCheckRequired(false);
+  });
+  const canUploadPhotos=d.photo_upload_enabled??d.publication_enabled;
+  const upload=(url?:string)=>run(async()=>{
+@@ -340,9 +409,9 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
+   {markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l?<Loading n={1} h={36}/>:markets.d?.map(m=>{
+    const info=listingMarkets.find(row=>row.id===m.id);
+    const primary=market===m.id,checked=primary||selections.includes(m.id);
+-   const disabled=busy||!canEditMarkets||primary||(!editable&&!checked&&info?.publication_enabled===false);
++   const disabled=busy||marketCheckRequired||!canEditMarkets||primary||(!editable&&!checked&&info?.publication_enabled===false);
+    return <View key={m.id} style={[s.row,{minHeight:48}]}>
+-    <Pressable style={[s.g,s.row,{minHeight:44}]} accessibilityRole="checkbox" accessibilityState={{checked,disabled}} disabled={disabled}
++    <Pressable style={[s.g,s.row,{minHeight:44}]} accessibilityRole="checkbox" aria-checked={checked} accessibilityState={{checked,disabled}} disabled={disabled}
+      onPress={()=>{if(!market)setMarket(m.id);setSelections(old=>checked?old.filter(id=>id!==m.id):[...old,m.id]);}}>
+      <Icon name={checked?'checkbox-marked-outline':'checkbox-blank-outline'} color={checked?t.blue:t.mute}/>
+      <View style={s.g}><Text style={s.rt}>{m.name}</Text>
+@@ -354,7 +423,8 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
+      <Btn small kind="text" label="Make primary" disabled={busy} onPress={()=>{setSelections(old=>[...new Set([...old,...(market?[market]:[]),m.id])]);setMarket(m.id);}}/>:null}
+    </View>;
+   })}
+-  {!editable&&marketsDirty?<Btn label="Save selling markets" disabled={busy} onPress={saveMarkets}/>:null}
++  {marketCheckRequired?<Btn label="Reload saved markets" disabled={busy} onPress={reloadMarkets}/>
++   :d.status==='published'&&marketsDirty?<Btn label="Save selling markets" disabled={busy} onPress={saveMarkets}/>:null}
+   <Field label="Package weight (grams, optional)" value={weight} onChangeText={setWeight} keyboardType="number-pad" editable={editable&&!busy}/>
+   <Pressable accessibilityRole="checkbox" accessibilityState={{checked:rights}} disabled={!editable||busy} onPress={()=>setRights(v=>!v)} style={[s.row,{minHeight:44}]}><Icon name={rights?'checkbox-marked-outline':'checkbox-blank-outline'} color={rights?t.blue:t.mute}/><Text style={[s.rt,s.g]}>I have permission to use these photos and descriptions.</Text></Pressable>
+  </>:null}

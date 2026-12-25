@@ -1,0 +1,31 @@
+import React, {useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView, Text, View} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {AppCtx, type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {GeneralProductsWorkspace} from './src/screens/businessSpace/GeneralProductsWorkspace';
+
+let replaceRole: () => void;
+(globalThis as typeof globalThis & {revokeGeneralMarketFixture?: () => void}).revokeGeneralMarketFixture=()=>replaceRole();
+
+function Fixture() {
+  const [role, setRole] = useState('owner');
+  const [notice, setNotice] = useState('');
+  replaceRole=()=>{setRole('staff');setNotice('');};
+  const app = {
+    userId: '00000000-0000-4000-8000-000000001701',
+    biz: {id: '00000000-0000-4000-8000-000000001710', role, verification: 'verified'},
+    tick: 0,
+    toast: setNotice,
+  } as App;
+  return <SafeAreaProvider><AppCtx.Provider value={app}>
+    <View accessibilityLiveRegion="polite">
+      <Text>{notice}</Text>
+    </View>
+    <ScrollView contentContainerStyle={{padding:16}}>
+      <GeneralProductsWorkspace access={null} verified={false}/>
+    </ScrollView>
+  </AppCtx.Provider></SafeAreaProvider>;
+}
+
+registerRootComponent(Fixture);

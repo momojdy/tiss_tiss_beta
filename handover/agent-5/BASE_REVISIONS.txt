@@ -217,3 +217,7 @@ Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
 December 25 General product moderation receipts (patch 0082)
 Consumer aac450d85705126843ed91626273bdaaa8d611f7
 Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
+
+December 25 General selling market save (patch 0083)
+Consumer bcbb0b290a8949310366126fe5ef825987f3cb50
+Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0

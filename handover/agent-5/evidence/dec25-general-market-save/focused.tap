@@ -1,0 +1,39 @@
+✔ batch publication remains tenant-scoped, revision checked and authenticated only (1.732098ms)
+✔ one canonical publication is followed by exact market assignment in the same transaction (0.39375ms)
+✔ vendor selects products across pages, reviews selected countries, confirms and handles per-product failures (0.292811ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.480455
+✔ selected available pilot and normal lines remain visible while payment is off (1.735343ms)
+✔ only permitted real lines and configured rails can enter payment authorization (0.25186ms)
+✔ non-payment order review has an independent route and no payment callback (0.629226ms)
+✔ image queries are authorized, bounded, ordered, and include index progress (0.491433ms)
+✔ address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order (0.520946ms)
+✔ 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump (64.490519ms)
+✔ real multiple selections use exact SKU, stock, and per-variant prices (14.623944ms)
+✔ live buy sheet exposes review controls without demo quote or payment side effects (0.787789ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.917943
+✔ primary changes retain the former selection without duplicates (1.954255ms)
+✔ bulk additions preserve primary and prior markets and reject unavailable countries (0.574255ms)
+✔ prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments (0.848979ms)
+✔ explicit zero inventory differs from absent stock and photo checks remain independent (0.245151ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.126329

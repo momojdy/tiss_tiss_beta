@@ -101,3 +101,5 @@ Consumer `c0e8f8389cda98c898d5a2594c515e4ad2a88299` and Admin `125c54b151617f8c4
 ## General merchant market save reservation
 
 Consumer `1618c650e3e7147ce48feb4ea0b8cb4661c38244` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves the published selling-markets save and exact draft read in Consumer `GeneralProductsWorkspace.tsx`. The existing market RPC, publication eligibility, Buyer visibility and inventory authority remain in use. The scope is separate from the General import job, seller question and stock candidates in the same workspace. Agent 2 retains application integration. No migration or production operation is reserved.
+
+[General merchant market patch 0083](GENERAL-SELLING-MARKETS.md) is delivered and the scoped reservation is released. It applies independently and with the staged General import, seller answers and stock changes. Agent 2 retains source integration. Agent 4 can use the same published SKU and market snapshot for the integrated Buyer and merchant rerun.

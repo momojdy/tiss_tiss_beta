@@ -25,6 +25,8 @@
 
 [General product moderation patch 0082](dec25/GENERAL-PRODUCT-MODERATION.md) confirms the staff decision and refreshed review queue. The isolated replay matched the same review, merchant draft and media through rejection rehearsal, approval and Buyer publication. The worktree reservation is released. Agent 2 retains application integration.
 
+[General selling markets patch 0083](dec25/GENERAL-SELLING-MARKETS.md) confirms the revision and exact countries on the existing published listing. The isolated Buyer and merchant checks retained the same SKU, price, stock and media. The mounted editor rejected stale responses and passed role revocation. Agent 2 retains source integration. The scoped reservation is released.
+
 ## December 24 evening coordination
 
 [Current Admin receipts and Consumer preparation](dec24/EVENING-INTEGRATION.md) pin Consumer `19f9f5597286de46997ffca7eae2fb486aede8a7` and Admin `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Admin Feedback, Message Reports, Sticker Studio and the paired Account Studio registry changes are integrated. All 16 requested Consumer patches apply in the detached series with both authored copy edits preserved. Agent 2 retains source integration. Current Admin validation passed. The adjacent Consumer Group Buy Home restoration failure reproduces on clean and staged Consumer. Stayz availability still requires the hosted workspace adapters. The earlier entries retain the original verification checkpoints.

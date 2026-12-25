@@ -25,3 +25,5 @@ Consumer and Tiss Admin. After 0079 and 0080 integrate, record Habita’s Simpli
 Tiss Admin. After 0081 integrates, record the existing Ecosystem → Stays → Bookings tab’s staff-scoped reader and matching booking ID, dates, amount and room across Buyer and Business Space. Link the exact Admin and Consumer integration revisions. [Stayz Admin booking verification](STAYZ-ADMIN-BOOKING-READBACK.md)
 
 Tiss Admin. After 0082 integrates, record exact General product review status and refreshed queue confirmation, alongside current-staff and photo validation. Merchant publication and public Buyer visibility continue through their existing gates. [General product moderation verification](GENERAL-PRODUCT-MODERATION.md)
+
+Consumer. After 0083 integrates, record confirmed selling-market saves on the same published listing and the existing Buyer availability boundaries. Link the exact revision and paired stock and listing readback. [Selling-market verification](GENERAL-SELLING-MARKETS.md)

@@ -281,6 +281,37 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     await db.query('update wantiss_import_private.merchant_manager_grants set revoked_at=now() where user_id=$1 and business_id=$2',[owner,business]);
     await assert.rejects(selectMarkets(db,business,marketOperation,selection), {code:'42501'});
     console.log('PASS connector market-only edit, exact replay, denied mixed and foreign edits, original identity and alternate market visibility');
+    if (process.env.WANTISS_GENERAL_MARKET_SAVE_FIXTURE) {
+      for(const version of ['20261217172722','20261218073752','20261218134430','20261224184044']){
+        await db.query(sql(version));
+      }
+      const before = await rpc(merchant,'get_draft',business,draft.id);
+      const marketIds = value => value.listing_markets.filter(row=>row.selected).map(row=>row.id).sort();
+      assert.deepEqual([before.id,before.product_id,before.status,marketIds(before)],[draft.id,product,'published',[market]]);
+      await assert.rejects(rpc(outsider,'set_listing_markets',business,draft.id,before.revision,[alternateMarket]),{code:'42501'});
+      await assert.rejects(rpc(merchant,'set_listing_markets',business,draft.id,before.revision,[market]),{code:'22023'});
+      const receipt = Number(await rpc(merchant,'set_listing_markets',business,draft.id,before.revision,[alternateMarket]));
+      assert.equal(receipt,before.revision+1);
+      const after = await rpc(merchant,'get_draft',business,draft.id);
+      assert.deepEqual([after.id,after.product_id,after.market_id,after.revision,marketIds(after)],
+        [draft.id,product,market,receipt,[market,alternateMarket].sort()]);
+      assert.equal(Number(await rpc(merchant,'set_listing_markets',business,draft.id,after.revision,[alternateMarket])),receipt);
+      await assert.rejects(rpc(merchant,'set_listing_markets',business,draft.id,before.revision,[]),{code:'40001'});
+      const [sameProduct] = await marketRows(alternateMarket);
+      assert.equal(sameProduct.id,product);
+      assert.deepEqual(sameProduct.skus.map(sku=>[sku.id,sku.price_minor,sku.stock]).sort(),
+        (await marketRows(market))[0].skus.map(sku=>[sku.id,sku.price_minor,sku.stock]).sort());
+      assert.equal(await scalar(db,'(select media_id from wantiss_import_private.general_catalogue_media where product_id=$1)',[product]),media);
+      const removal = Number(await rpc(merchant,'set_listing_markets',business,draft.id,receipt,[]));
+      const removed = await rpc(merchant,'get_draft',business,draft.id);
+      assert.deepEqual([removed.id,removed.product_id,removed.revision,marketIds(removed)],[draft.id,product,removal,[market]]);
+      assert.equal(removal,receipt+1);
+      assert.deepEqual(await marketRows(alternateMarket),[]);
+      assert.deepEqual((await marketRows(market)).map(row=>row.id),[product]);
+      fs.writeFileSync(process.env.WANTISS_GENERAL_MARKET_SAVE_FIXTURE,
+        JSON.stringify({before,after,removed,business,otherBusiness,market,alternateMarket,sku:blue.id,media},null,2)+'\n');
+      console.log('PASS exact published draft and add/remove market readback, idempotent receipt, stale and foreign denial, same Buyer SKU, stock and media');
+    }
     if (process.env.WANTISS_GENERAL_PAIRED_RESULT) fs.writeFileSync(process.env.WANTISS_GENERAL_PAIRED_RESULT,
       JSON.stringify({product,sku:blue.id,media,voucher,order:order.id,feedback,question,answer,alternateMarket,totalMinor:5525,chargedRail:'isolated-wallet',currency:'USD'},null,2)+'\n');
   });

@@ -1,0 +1,5 @@
+
+./src/screens/businessSpace/GeneralProductsWorkspace.tsx
+  198:121  warning  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+✖ 1 problem (0 errors, 1 warning)

@@ -1,0 +1,16 @@
+{
+  "draft": "cce08752-57a0-4247-a040-3573beb76f1a",
+  "product": "957a049f-d3da-496d-9061-75884418537b",
+  "business": "00000000-0000-4000-8000-000000001710",
+  "sku": "9260930f-4a4c-4b80-86c7-e20ef2353a4a",
+  "primaryMarket": "00000000-0000-4000-8000-000000001712",
+  "alternateMarket": "00000000-0000-4000-8000-000000001713",
+  "confirmedRevision": 7,
+  "removedRevision": 8,
+  "wrongDraftRejected": true,
+  "missingReceiptDenied": true,
+  "staleMarketsDenied": true,
+  "latestMarketsConfirmed": true,
+  "lateReceiptIgnoredAfterRoleChange": true,
+  "writes": 5
+}
