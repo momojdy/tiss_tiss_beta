@@ -1,0 +1,13 @@
+CONTROL glowz business duplicate owner displayed as another selectable operator
+CONTROL glowz independent duplicate owner displayed as another selectable operator
+PASS glowz second workspace stayed read-only, SQL creation denied, revocation retained only the original two operators
+PASS glowz created and revised independent and workspace drafts on distinct operator IDs
+CONTROL gatherz business duplicate owner displayed as another selectable operator
+CONTROL gatherz independent duplicate owner displayed as another selectable operator
+PASS gatherz second workspace stayed read-only, SQL creation denied, revocation retained only the original two operators
+PASS gatherz created and revised independent and workspace drafts on distinct operator IDs
+PASS UUID continuation page and decimal revision beyond safe JavaScript integer range
+PASS same-account business view revocation cleared the open editor, independent view retained its own grants, denial cleared both and reload required a new selection
+PASS Gatherz independent title hidden during delayed refresh, only the business remained, no automatic selection or writes
+PASS stale revision refreshed, edit revocation cleared access, wrong owner and malformed receipt denied, late account result discarded
+PASS same four database records in mounted staff projection, mismatched detail and revoked staff hidden, ten SQL audit entries

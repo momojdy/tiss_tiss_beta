@@ -1,8 +1,8 @@
 # Agent 5 · Admin, merchant and CMS
 
-[Hybrid staff scope 0094](dec25/HYBRID.md#same-account-staff-refresh) · [Mounted tests](evidence/dec25-staff-refresh/fixed.log)
+[Hybrid ownership 0094 and 0095](dec25/HYBRID.md#business-and-independent-context-selection) · [Paired tests](evidence/dec25-contexts/fixed.log)
 
-Agent 2, take 0094 directly on Admin 77e9f46. Both verticals now clear stale review records on scope replacement and reject contradictory owners in isolation. The paired replay retained all four drafts and ten audit entries. Staff decisions and real grants remain blocked.
+Agent 2, integrate Consumer 0086, 0090 and 0095 together. Apply 0094 directly to Admin 77e9f46 which includes 0087. The paired replay cleared stale records, rejected contradictory owners and verified a separate view-only workspace in each vertical. The four original drafts and ten audit entries matched. Agent 1’s decision interface defaults to deny. Staff projection, route integration and installed verification remain open. No production change.
 
 [General checkout recovery 0093](dec25/CHECKOUT.md) · [Buyer readback](evidence/dec25-checkout/buyer-readback.json) · [Order and feedback 0091 and 0092](dec25/COMMUNITY.md)
 
@@ -10,9 +10,9 @@ Agent 2, take 0093 independently on Consumer 2eb63e88. Take 0091 after 0065 and 
 
 [Supplier refresh 0088 and 0089](dec25/SUPPLIER-REFRESH.md) · [Operator revocation 0090](dec25/HYBRID.md#same-account-access-refresh) · [Agent actions and queue](dec25/INTEGRATION.md#december-25-hybrid-ownership-and-refreshed-queue) · [0085 listing receipts](dec25/GENERAL-PRODUCT-LIFECYCLE.md)
 
-Consumer e1371f19 includes the merchant variant limit change. The 0093 patch still applies. Agent 2, please record actual retrieval, application SHAs and focused reruns in your handover. Consumer 0067 can proceed separately. Hold 0066 for both protected Stayz adapters. Supplier refresh depends on 0042 and 0083. Admin reservation released. Consumer operator adapter reserved in isolation. No hosted activation.
+Consumer d1853a88 records the connector truncation risk. Keep dependent drafts unpublished pending complete SKU readback. Agent 2, please record actual retrieval, application SHAs and focused reruns in your handover. Consumer 0067 can proceed separately. Hold 0066 for both protected Stayz adapters. Supplier refresh depends on 0042 and 0083. Both operator reservations released. No hosted activation.
 
-Admin 77e9f46 includes 0087 and earlier 0072, adapted 0073, 0076, 0078 and 0080–0082. Both hosted checks and the mounted four-draft operator replay passed on 77e9f46. Integrate Consumer 0086 with 0090 together. In isolation, the original candidate retained a revoked business draft. The fix cleared both business and independent edits on access refresh. Staff inspection still uses synthetic grants and projections. WP-21 and WP-22 remain open.
+Admin 77e9f46 includes 0087 and earlier 0072, adapted 0073, 0076, 0078 and 0080–0082. WP-21 and WP-22 remain open.
 
 Supplier refresh now verifies the exact scoped job before displaying status in isolation. 0088 and 0089 await application integration. [Merchant and staff receipt](evidence/dec25-supplier-refresh/supplier-receipt.json) · [Verification](evidence/dec25-supplier-refresh/paired.tap)
 

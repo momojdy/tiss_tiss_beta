@@ -1,0 +1,17 @@
+diff --git a/src/screens/operators/operatorDraftAdapter.ts b/src/screens/operators/operatorDraftAdapter.ts
+index b2ba3d7c..d51bff59 100644
+--- a/src/screens/operators/operatorDraftAdapter.ts
++++ b/src/screens/operators/operatorDraftAdapter.ts
+@@ -45,7 +45,11 @@ export function operatorDraftAdapter(scope:Scope, can:Capability=()=>false):Oper
+         return {actor:item.actor_id,feature,operator:item.operator_id,owner:item.scope,
+           name:feature==='glowz'?'Glowz':'Gatherz',workspace:item.workspace};
+       });
+-      if (!unique(rows.map(row=>row.operator))) throw Error();
++      // v1 lists this actor's own independent context and at most one
++      // operator for each business in the requested feature. Reject a
++      // contradictory list as a whole instead of choosing an owner.
++      if (!unique(rows.map(row=>row.operator)) ||
++          !unique(rows.map(row=>row.workspace??'independent'))) deniedScope();
+       return rows;
+     },
+     async page(context,after,signal) {

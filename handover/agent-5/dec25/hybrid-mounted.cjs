@@ -58,6 +58,9 @@ isolatedPostgres(async(db,open)=>{
     const grants=Object.fromEntries([g,w,t,v].map(id=>[id,['edit','create']]));
     const {page,origin,button}=await mounted(consumer,{actor:u,feature:'glowz',epoch:'1',grants});
     const accessRefresh=process.env.WANTISS_OPERATOR_REFRESH;
+    const ownership=process.env.WANTISS_OPERATOR_OWNERSHIP;
+    if(ownership)assert(['control','fixed'].includes(ownership));
+    let conflictingOwner=null;
     let failList=false,holdList=false,unlockList,notifyList;
     const heldList=new Promise(r=>{unlockList=r;});
     const requestedList=new Promise(r=>{notifyList=r;});
@@ -77,7 +80,14 @@ isolatedPostgres(async(db,open)=>{
           assert.deepEqual(Object.keys(args),['p_feature']);
           if(holdList){notifyList();await heldList;}
           if(failList)return reply({code:'42501',message:'Fixture access revoked'},403);
-          return reply(await list(client(),args.p_feature));
+          const contexts=await list(client(),args.p_feature);
+          if(conflictingOwner){
+            const selected=contexts.find(row=>row.scope===conflictingOwner);
+            assert(selected);
+            // Corrupt only the intercepted response. The schema forbids a second operator for this owner.
+            contexts.push({...selected,operator_id:id(890)});
+          }
+          return reply(contexts);
         }
         const {p_expected_actor,p_feature,p_operator,p_resource,p_after,p_revision,p_title}=args;
         if(endpoint==='/rest/v1/rpc/wantiss_operator_drafts_v1'){
@@ -115,6 +125,53 @@ isolatedPostgres(async(db,open)=>{
     assert.equal(await cms('New service draft').count(),0);
     for(const [feature,individual,business,kind] of [['glowz',g,w,'service'],['gatherz',t,v,'event']]){
       if(feature==='gatherz')await rotate(feature,'2');
+      if(ownership){
+        const initialWrites=saves.length;
+        await select(individual).waitFor();
+        for(const owner of ['business','independent']){
+          conflictingOwner=owner;
+          await rotate(feature,feature+'-'+owner);
+          if(ownership==='control'){
+            await select(id(890)).waitFor();
+            await select(individual).waitFor();await select(business).waitFor();
+            console.log('CONTROL',feature,owner,'duplicate owner displayed as another selectable operator');
+          }else{
+            await text('Access changed. Select an authorized operator again. · en').waitFor();
+            for(const operator of [individual,business,id(890)])assert.equal(await select(operator).count(),0);
+            assert.equal(await cms('New '+kind+' draft').count(),0);
+            log(feature+' rejected duplicate '+owner+' ownership and cleared the entire selector');
+          }
+          await capture(page,ownership+'-'+feature+'-'+owner);
+          conflictingOwner=null;
+          if(ownership==='fixed')await cms('Reload operators').click();
+          else await rotate(feature,feature+'-valid-'+owner);
+          await select(individual).waitFor();await select(business).waitFor();
+          assert.equal(await select(id(890)).count(),0);
+        }
+        // Grant a second real workspace view only in this disposable database.
+        const base=feature==='glowz'?900:910;
+        const [shop,member,extra,approval]=[base,base+1,base+2,base+3].map(id);
+        await db.query("insert into businesses values($1,'verified')",[shop]);
+        await db.query("insert into business_members values($1,$2,$3)",[member,actor,shop]);
+        await db.query("insert into business_features values($1,$2,'active')",[shop,feature]);
+        await db.query('insert into '+op+'operators values($1,$2,$3,null)',[extra,feature,shop]);
+        await db.query('insert into synthetic.reviews values($1,$2,true)',[extra,approval]);
+        await db.query("insert into synthetic.grants values($1,$2,$3,'view',true)",[extra,actor,member]);
+        await rotate(feature,feature+'-second');
+        await select(extra).click();
+        await text('No records for this operator. · en').waitFor();
+        await select(individual).waitFor();await select(business).waitFor();
+        assert.equal(await cms('New '+kind+' draft').count(),0);
+        assert.equal(saves.length,initialWrites);
+        await assert.rejects(client().query('select * from wantiss_operator_save_v1($1,$2,$3,null,null,$4)',[actor,feature,extra,'Denied']),{code:'42501'});
+        await capture(page,ownership+'-'+feature+'-readonly');
+        await db.query("update synthetic.grants set active=false where op=$1",[extra]);
+        await rotate(feature,feature+'-revoke');
+        await select(individual).waitFor();await select(business).waitFor();
+        await select(extra).waitFor({state:'detached'});
+        assert.equal((await db.query('select id from '+op+'drafts where operator_id=$1',[extra])).rowCount,0);
+        log(feature+' second workspace stayed read-only, SQL creation denied, revocation retained only the original two operators');
+      }
       for(const operator of [individual,business]){
         await select(operator).click();
         await cms('New '+kind+' draft').click();

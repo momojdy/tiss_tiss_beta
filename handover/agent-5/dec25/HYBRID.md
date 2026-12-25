@@ -99,3 +99,21 @@ To repeat, use the [0090 setup](#same-account-access-refresh) with OPERATOR_WEB 
 ```bash
 RESULTS="$(mktemp -d)/results" bash handover/agent-5/dec25/replay-staff-refresh.sh
 ```
+
+## Business and independent context selection
+
+[0095 Consumer](../patches/0095-consumer-operator-owner-scope.patch) follows 0086 and 0090 at `d1853a88bfed644312c110e9bf447f21f16e7032`. Pair with 0094 on Admin `77e9f4648461ac62a7b2ee7f604466f1ece62add`. Only operatorDraftAdapter.ts changes. The registered screen and interaction IDs remain with Agent 2. No new grant, approval, commercial action or document requirement.
+
+The current [v1 source](../../agent-1/dec25/evening/operators.unversioned.sql) filters individual ownership by auth.uid() and enforces uniqueness on feature and business or individual. The shared list previously validated unique operator IDs alone. [Control run](../evidence/dec25-contexts/control.log) exposed a second ID for the [same Glowz workspace](../evidence/dec25-contexts/control-glowz-business.png) and [same independent Gatherz organizer](../evidence/dec25-contexts/control-gatherz-independent.png) after deliberate corruption of the intercepted list. PostgreSQL itself never contained duplicate operators. [Corrected run](../evidence/dec25-contexts/fixed.log) withheld the list and used [access recovery](../evidence/dec25-contexts/fixed-gatherz-independent.png) until a clean response arrived. Multiple distinct business contexts remain supported. Staff may review separate independent accounts. The Consumer own-account check does not apply to the staff queue.
+
+The paired fixture preserves Agent 4's four [draft and history references](../evidence/dec25-hybrid/scoped-records.json). The extra synthetic workspace, membership, operator and approval use the Agent 1 UUID helper with suffixes 900–903 in Glowz and 910–913 in Gatherz. The injected duplicate uses suffix 890 only in the response. The extra workspace had a view grant. Both [Glowz](../evidence/dec25-contexts/fixed-glowz-readonly.png) and [Gatherz](../evidence/dec25-contexts/fixed-gatherz-readonly.png) showed no creation control there, SQL denied creation with 42501 and the extra context disappeared on revocation. Original business and independent drafts still opened and updated separately. No staff decision or hosted mutation.
+
+### Reproduce the current pair
+
+Use clean detached copies at the two revisions above with installed dependencies and the same Chromium and private PostgreSQL environment as [0094](#same-account-staff-refresh). Set HOME_CONSUMER_ROOT and TISS_ADMIN_ROOT to those copies. Invoke from the latest Consumer handover.
+
+```bash
+RESULTS="$(mktemp -d)/operator-results" bash handover/agent-5/dec25/replay-operator-ownership.sh
+```
+
+The script applies the isolated candidates, builds both screens and compares the control and corrected runs. The Consumer commands ran individually here. The Admin replay script then rebuilt its untouched control and candidate and repeated the paired scenario. [Validation](../evidence/dec25-contexts/verification.log) records compiler, lint and reference checks. Installed Consumer Expo 58.1.4 differed from requested 58.1.5. Testing used synthetic decisions and intercepted v1 traffic to private PostgreSQL. PostgREST, real Auth, staff decisions, route wiring, installed devices and application integration remain open.

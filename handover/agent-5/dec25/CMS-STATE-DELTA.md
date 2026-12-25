@@ -56,3 +56,7 @@ GeneralShopping WTX-GENERAL-C-871d0b6aa827 covers checkout ed848cb6ae05, cart re
 ### Operator review queue · 0094
 
 Glowz and Gatherz staff review reuse the existing refresh and failed-read labels through the translation hook. Access refresh returns to the initial queue state. Conflicting ownership uses the existing unconfirmed-record error. No new copy key. Operator identity, staff grant, workspace, title, revision and status remain outside the editor. Server review authority and staff locale integration remain open.
+
+### Consumer operator context selection · 0095
+
+WTX-GLOWZ-C-c3caefc547d3 and WTX-GATHERZ-C-7d133be21bb2 remain feature anchors. Conflicting owners use denied and retry under dictionary.account.vendor.operatorworkspace. Valid read-only workspaces use choose, business, individual and empty. The grant, owner identity, resource IDs, action visibility and staff scope stay protected. The fixture read English markers from the earlier locale lifecycle. No new authored translation or publication.

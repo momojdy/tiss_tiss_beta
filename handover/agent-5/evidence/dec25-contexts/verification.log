@@ -1,0 +1,13 @@
+Consumer d1853a88bfed644312c110e9bf447f21f16e7032 with 0086, 0090, 0095
+Admin 77e9f4648461ac62a7b2ee7f604466f1ece62add with 0094
+PASS both local source deltas match 0094 and 0095
+PASS Consumer tsc --noEmit and eslint --max-warnings=0 src/screens/operators
+PASS Admin replay-staff-refresh.sh with 0095 export and WANTISS_OPERATOR_OWNERSHIP=fixed
+# pass 24
+# fail 0
+# skipped 0
+PASS check0 matched the original record and audit IDs
+PASS check1 matched the original record and audit IDs
+PASS combo/paired matched the original record and audit IDs
+aab2a59a9cd35428c646311bf19dd89cd14f2db609a446a700ba72905442d3f2 scoped-records.json
+PASS repeated paired and Admin logs match

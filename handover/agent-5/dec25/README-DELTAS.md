@@ -63,3 +63,9 @@ Admin README — The General feedback queue was exercised after mounted Buyer de
 Admin README after integration — Supply a stable staff scope to OperatorReview and replace it on authorization refresh. A replacement clears the selection and cancels old reads. Conflicting operator or resource ownership blocks the queue. The host still needs the approved grant and server projection.
 
 Consumer README — Agent 5's replay-staff-refresh.sh pairs the existing operator workspace fixture with the Admin reviewer using the same synthetic IDs. The staff replay does not authorize a decision or change the operator lifecycle.
+
+### Consumer operator context selection · 0095
+
+Consumer README after integration — The v1 selector expects each business once per feature and at most one independent context for the signed-in individual. Conflicting rows invalidate the whole selection until reload. Independent approval creates no workspace membership. Use replay-operator-ownership.sh for the Consumer and Admin fixture.
+
+Admin README — The staff queue can contain multiple independent operators. Preserve one owning operator per service or event and the explicit staff grant checks. Consumer account-specific uniqueness does not restrict the cross-account review queue.
