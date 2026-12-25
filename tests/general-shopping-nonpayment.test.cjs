@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 const read=p=>fs.readFileSync(p,'utf8');
-const transpile=p=>{const m={exports:{}};new Function('module','exports',ts.transpileModule(read(p),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(m,m.exports);return m.exports;};
+const transpile=p=>{const m={exports:{}};new Function('require','module','exports',ts.transpileModule(read(p),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(name=>{if(name==='./generalQuantityPricing'&&p==='src/lib/generalPurchaseReview.ts')return transpile('src/lib/generalQuantityPricing.ts');throw Error('Unexpected test dependency '+name);},m,m.exports);return m.exports;};
 const {selectedGeneralReviewItems,generalReviewPaymentEnabled}=transpile('src/lib/generalOrderReview.ts');
 const off={catalogue_enabled:true,checkout_enabled:false,wallet_enabled:false,card_enabled:false};
 const on={...off,checkout_enabled:true,wallet_enabled:true};
