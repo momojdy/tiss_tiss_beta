@@ -17,3 +17,7 @@
 ## Habita homepage locale
 
 `habita.home` continues to own published homepage copy and artwork references. Consumer 0079 and Admin 0080 align Simplified Chinese with the `zh-CN` storage locale and preserve legacy published `zh-Hans` readback. The existing Admin grant controls draft and publication. Property facts, prices, inquiries and account preferences remain outside this content contract. [Paired locale evidence](HABITA-CMS-LOCALE.md)
+
+## Stayz staff bookings
+
+The existing Admin workspace and section selector cover `Stays → Bookings`. Patch 0081 adds staff-facing loading, retry, empty, paging and time-zone wording. Those are presentation candidates. Booking, merchant and property references, price, dates, statuses and staff grants are operational. Private booking metadata is outside the display. [Staff and merchant readback](STAYZ-ADMIN-BOOKING-READBACK.md)

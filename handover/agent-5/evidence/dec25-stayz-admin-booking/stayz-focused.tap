@@ -1,0 +1,16 @@
+✔ staff can verify a physical country and reopen the saved property (6.420964ms)
+✔ view-only staff see status without verification controls (4.267887ms)
+✔ changing accounts or losing the read grant clears the selected property before another read (2.443764ms)
+✔ a conflicting verification is shown as a reload requirement (0.925612ms)
+✔ Admin confirms source approval, rejection and withdrawal through the same versioned decision (4.982097ms)
+✔ Admin labels cover measurement separately from property publication (0.910038ms)
+✔ a lost Stayz decision refresh cannot report success or restart a stale confirmation (0.954394ms)
+✔ an old Stayz confirmation cannot use a replaced staff account or revoked grant (1.035714ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.268858

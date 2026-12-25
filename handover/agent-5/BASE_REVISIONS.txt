@@ -209,3 +209,7 @@ Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
 December 25 Habita homepage storage locale (patches 0079 and 0080)
 Consumer 503bba8cabd49f928dcde0f9a5fd35c734f15cbe
 Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
+
+December 25 Stayz staff booking readback (patch 0081)
+Consumer e225420eb247bb0c345c94a1d634f0a6e361d723
+Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0

@@ -21,3 +21,5 @@ Tiss Admin. After 0076 integrates, record the existing order verification and re
 Consumer and Tiss Admin. After 0077–0078 integrate, record the nine Vendor Account Studio order presentation fields and the isolated five-locale publication and French restore results. Account preferences, canonical order status and pricing retain their separate authorities. [Order copy verification](GENERAL-ORDER-COPY.md)
 
 Consumer and Tiss Admin. After 0079 and 0080 integrate, record Habita’s Simplified Chinese storage locale, legacy published reference and confirmed draft and publish readback. Cite the paired isolated locale verification. [Habita CMS locale evidence](HABITA-CMS-LOCALE.md)
+
+Tiss Admin. After 0081 integrates, record the existing Ecosystem → Stays → Bookings tab’s staff-scoped reader and matching booking ID, dates, amount and room across Buyer and Business Space. Link the exact Admin and Consumer integration revisions. [Stayz Admin booking verification](STAYZ-ADMIN-BOOKING-READBACK.md)

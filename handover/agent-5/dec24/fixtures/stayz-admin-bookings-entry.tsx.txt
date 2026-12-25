@@ -1,0 +1,36 @@
+import React from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {ServiceWorkspaceScreen} from './src/features/admin/screens/workspace/ServiceWorkspaceScreen';
+import {session, setServerGrants} from './src/features/admin/state/access';
+import {bump, setDataMode, ui} from './src/features/admin/state/db';
+import {NavProvider} from './src/features/admin/shell/Nav';
+import {ThemeProvider} from './src/features/admin/theme/ThemeContext';
+import {OverlayProvider} from './src/features/admin/ui/Overlay';
+
+function staff(number: number, canView: boolean) {
+  session.userId='00000000-0000-4000-8000-'+String(number).padStart(12,'0');
+  session.status='active';
+  session.role='staff';
+  setServerGrants(canView
+    ? [{permission_key:'ecosystem',access_level:'view',revoked_at:null,expires_at:null}]
+    : []);
+  bump();
+}
+
+setDataMode('live');
+ui.wsvc='Stays';
+ui.wmod='Bookings';
+staff(813,true);
+(globalThis as typeof globalThis & {setStayzBookingStaff?: typeof staff}).setStayzBookingStaff=staff;
+
+function Fixture() {
+  return <SafeAreaProvider><ThemeProvider><OverlayProvider><NavProvider initial="workspace">
+    <ScrollView style={{flex:1}} contentContainerStyle={{padding:16}}>
+      <ServiceWorkspaceScreen/>
+    </ScrollView>
+  </NavProvider></OverlayProvider></ThemeProvider></SafeAreaProvider>;
+}
+
+registerRootComponent(Fixture);

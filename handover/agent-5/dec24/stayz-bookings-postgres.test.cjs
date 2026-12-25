@@ -112,7 +112,17 @@ test('current Stayz booking reads share exact property, booking, dates and total
     assert.equal(booking.id,id(952));
     assert.equal(booking.title,property.title+' · 2 × Synthetic room');
     const buyerDetails = await call(buyer,'buyer',[booking.id]);
-    const admin = (await call(staff,'admin',[null,null])).find(row => row.id===booking.id);
+    const staffFirst = await call(staff,'admin',[null,null]);
+    const admin = staffFirst.find(row => row.id===booking.id);
+    assert.equal(staffFirst.length,51);
+    const staffCursor = staffFirst[49];
+    assert.match(staffCursor.created_at,/\.000432/);
+    const staffSecond = await call(staff,'admin',[staffCursor.created_at,staffCursor.id]);
+    assert.equal(staffSecond.length,3);
+    const staffBookings = staffFirst.slice(0,50).concat(staffSecond);
+    assert.equal(new Set(staffBookings.map(row => row.id)).size,53);
+    assert.equal(staffBookings.find(row => row.id===id(990)).business_id,foreignBusiness);
+    await assert.rejects(call(staff,'admin',[staffCursor.created_at,null]), /Invalid cursor/);
     for (const dimension of ['id','title','total','currency','status']) {
       assert.equal(buyerDetails[dimension],booking[dimension]);
       assert.equal(admin[dimension],booking[dimension]);
@@ -143,5 +153,13 @@ test('current Stayz booking reads share exact property, booking, dates and total
     console.log('PASS foreign, anonymous, revoked merchant and revoked staff denial on the current server guards');
     const output = process.env.WANTISS_STAYZ_BOOKING_FIXTURE;
     if (output) fs.writeFileSync(output, JSON.stringify({property,business,foreignBusiness,first,second,booking},null,2)+'\n');
+    const adminOutput = process.env.WANTISS_STAYZ_ADMIN_BOOKING_FIXTURE;
+    if (adminOutput) {
+      const displayFields = ({id,listing_id,business_id,title,start_at,end_at,status,currency,total,created_at}) =>
+        ({id,listing_id,business_id,title,start_at,end_at,status,currency,total,created_at});
+      fs.writeFileSync(adminOutput, JSON.stringify({
+        booking:displayFields(admin),first:staffFirst.map(displayFields),second:staffSecond.map(displayFields),
+      },null,2)+'\n');
+    }
   });
 });

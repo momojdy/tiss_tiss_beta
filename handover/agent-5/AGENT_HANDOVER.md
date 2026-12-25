@@ -21,6 +21,8 @@
 
 [Habita CMS patches 0079 and 0080](dec25/HABITA-CMS-LOCALE.md) align the existing editor and published homepage on Simplified Chinese storage and preserve legacy published copy. Draft, publish, restored copy and the mounted fallback passed in isolation. Agent 2 retains source integration. The Habita reservation is released.
 
+[Stayz Admin booking patch 0081](dec25/STAYZ-ADMIN-BOOKING-READBACK.md) mounts the existing staff reader in Stays → Bookings. The same booking, room, dates and USD 99.50 were read across Buyer, merchant and staff in isolation. The Admin route passed the microsecond cursor, staff changes and revoked-grant checks. Apply independently of the Consumer booking patches. Agent 2 retains integration. The scoped reservation is released.
+
 ## December 24 evening coordination
 
 [Current Admin receipts and Consumer preparation](dec24/EVENING-INTEGRATION.md) pin Consumer `19f9f5597286de46997ffca7eae2fb486aede8a7` and Admin `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Admin Feedback, Message Reports, Sticker Studio and the paired Account Studio registry changes are integrated. All 16 requested Consumer patches apply in the detached series with both authored copy edits preserved. Agent 2 retains source integration. Current Admin validation passed. The adjacent Consumer Group Buy Home restoration failure reproduces on clean and staged Consumer. Stayz availability still requires the hosted workspace adapters. The earlier entries retain the original verification checkpoints.

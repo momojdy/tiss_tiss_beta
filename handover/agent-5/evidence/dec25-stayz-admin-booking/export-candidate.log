@@ -1,0 +1,16 @@
+Starting Metro Bundler
+
+| (node:15881) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:15881) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Web Bundled 5444ms index.tsx (316 modules)
+
+› web bundles (1):
+_expo/static/js/web/index-d4adc9febb9a0a03d4c9024032bfb02a.js (878KB)
+
+› Files (2):
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: /workspace/work/agent5-dec17/dec25-stayz-admin-booking-web

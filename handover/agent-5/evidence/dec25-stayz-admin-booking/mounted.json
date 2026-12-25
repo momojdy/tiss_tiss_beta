@@ -1,0 +1,19 @@
+{
+  "booking": "00000000-0000-4000-8000-000000000952",
+  "property": "10500000-0000-4000-8000-000000000001",
+  "business": "00000000-0000-4000-8000-000000000810",
+  "status": "confirmed",
+  "total": 99.5,
+  "currency": "USD",
+  "title": "Garden Studio · 2 × Synthetic room",
+  "start": "2027-01-03T15:00:00+00:00",
+  "end": "2027-01-04T11:00:00+00:00",
+  "cursor": {
+    "p_before": "2026-12-24T10:01:00.000432+00:00",
+    "p_cursor": "00000000-0000-4000-8000-000000000903"
+  },
+  "staffScopeChanged": true,
+  "revokedGrantHidden": true,
+  "privateFieldsHidden": true,
+  "writes": 0
+}
