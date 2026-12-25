@@ -75,3 +75,5 @@ Admin README — The staff queue can contain multiple independent operators. Pre
 Consumer README after integration — The General editor compares submitted options and quantity terms with the save receipt and scoped readback. On mismatch reopen and compare all intended options before publication. External connector completeness still requires separate checks.
 
 Admin README — A merchant save receipt does not establish supplier completeness or grant publication. Retain the existing review and market eligibility controls.
+
+0097 Admin — Use ScopedOperatorReview for one action and feature at a time after operator review RPC installation. See the Consumer operator-binding.cjs replay. The account, live grants and access refresh must come from the current staff session.

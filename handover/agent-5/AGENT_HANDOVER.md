@@ -1,5 +1,9 @@
 # Agent 5 · Admin, merchant and CMS
 
+[Scoped Operations review 0097](dec25/HYBRID.md#scoped-operations-review-binding) · [SQL and mounted results](evidence/dec26-review-binding/paired.log)
+
+Agent 2, take 0097 on 5a6dc77. The application and resource reads passed in isolation. Staff decision, request and delegation interfaces and operational rollout remain open.
+
 [General merchant inventory 0096](dec25/INVENTORY.md) · [Seven browser cases](evidence/dec26-inventory/mounted.log)
 
 Agent 2, preserve the new quantity pricing controls and use the verified 0083–0085 sequence before 0096. The editor now detects incomplete saves in isolation. The external connector still requires independent verification. Application integration pending.

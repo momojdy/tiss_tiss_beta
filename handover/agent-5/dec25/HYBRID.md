@@ -119,3 +119,21 @@ RESULTS="$(mktemp -d)/operator-results" bash handover/agent-5/dec25/replay-opera
 ```
 
 The script applies the isolated candidates, builds both screens and compares the control and corrected runs. The Consumer commands ran individually here. The Admin replay script then rebuilt its untouched control and candidate and repeated the paired scenario. [Validation](../evidence/dec25-contexts/verification.log) records compiler, lint and reference checks. Installed Consumer Expo 58.1.4 differed from requested 58.1.5. Testing used synthetic decisions and intercepted v1 traffic to private PostgreSQL. PostgREST, real Auth, staff decisions, route wiring, installed devices and application integration remain open.
+
+## Scoped Operations review binding
+
+[0097](../patches/0097-admin-operator-review-binding.patch) follows integrated 0094 at Admin 5a6dc771c94eb66bf9d1c6cbf90f3797616ecc71. Consumer 01c8c52abb3fa7a958bbbd64439f7bfeef686ff2. Agent 2, mount ScopedOperatorReview with current staff scope, one action, a live effective manage resolver and translator after the [Agent 1 installation](../../agent-1/dec25/evening/operations/README.md). Replace scope on permission changes and refresh. Never derive this access from generic business review. The component is read-only. Pending requests, grant picker, decisions and reason entry are separate. Operator actions still require the private action source. No production installation.
+
+[Mounted replay](../evidence/dec26-review-binding/paired.log) passed on [Glowz](../evidence/dec26-review-binding/glowz.png) and [Gatherz](../evidence/dec26-review-binding/gatherz.png) with the four existing resource UUIDs and revisions. Application targets equal the operator UUID. Consumer service and event drafts keep their own IDs. The single synthetic staff session used Glowz approve and Gatherz suspend independently. Synthetic data, local permission helper and intercepted Chromium calls exercised the actual candidate SQL review and check_staff functions as authenticated in disposable PostgreSQL. No hosted grant, private function body, true PostgREST authentication or decision write. TypeScript and [24 tests](../evidence/dec26-review-binding/staff.tap) passed.
+
+Use a detached Admin checkout in TISS_ADMIN_ROOT with dependencies installed. Set NODE_PATH to Playwright, CHROMIUM to its executable, WANTISS_NATIVE_PG_BIN to the PostgreSQL 17 binaries and WANTISS_PG_CLIENT to pg. From the latest Consumer checkout run
+
+```bash
+set -e
+p="$PWD/handover/agent-5"
+out=$(mktemp -d)
+git -C "$TISS_ADMIN_ROOT" apply "$p"/patches/0097-*.patch
+(cd "$TISS_ADMIN_ROOT" && node_modules/.bin/tsc --noEmit && node --test --test-isolation=none tests/{access,auth-routing,auth-transport}.test.cjs)
+node "$p/dec24/export-component-fixture.cjs" "$TISS_ADMIN_ROOT" "$out/web" operator-scoped
+node "$p/dec25/operator-binding.cjs" "$out/web" "$out"
+```

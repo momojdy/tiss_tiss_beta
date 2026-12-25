@@ -64,3 +64,5 @@ WTX-GLOWZ-C-c3caefc547d3 and WTX-GATHERZ-C-7d133be21bb2 remain feature anchors. 
 ### Merchant inventory confirmation · 0096
 
 General Products WTX-BUSINESS-GENERAL-V-6b6e081b6da9 adds an unconfirmed inventory message to the existing product editor recovery panel. Local English fallback only. Account Studio and approved translations are pending. Quantity scope, minimums, tier values, prices, supplier references, rights, stock and market permissions remain operational.
+
+0097 reuses OperatorReview translation hooks for queues, details, refresh and read failures. Staff permission keys, review status, actor, application and resource IDs and revision remain protected. No new editor field.

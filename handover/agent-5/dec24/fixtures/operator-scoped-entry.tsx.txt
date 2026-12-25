@@ -1,0 +1,19 @@
+import React,{useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {ScopedOperatorReview} from './src/features/admin/screens/operators/ScopedOperatorReview';
+import {session} from './src/features/admin/state/access';
+import {setDataMode} from './src/features/admin/state/db';
+import {ThemeProvider} from './src/features/admin/theme/ThemeContext';
+const harness=globalThis as any;
+setDataMode('live');
+function Fixture(){
+ const [value,setValue]=useState(harness.session);
+ harness.rotate=(next:any)=>{harness.session=next;setValue(next);};
+ session.userId=value.actor; session.status='active';session.role='staff';
+ const scope={...value,current:()=>value===harness.session};
+ return <ThemeProvider><ScrollView contentContainerStyle={{padding:16}}>
+   <ScopedOperatorReview scope={scope} action={value.action} hasManage={key=>key===value.key} translate={x=>x}/>
+ </ScrollView></ThemeProvider>;
+}
+registerRootComponent(Fixture);

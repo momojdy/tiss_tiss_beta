@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: signed-out and revoked sessions never inherit prototype permissions
+ok 1 - signed-out and revoked sessions never inherit prototype permissions
+  ---
+  duration_ms: 116.722165
+  type: 'test'
+  ...
+# Subtest: CMS and account controls use canonical server keys and required manage level
+ok 2 - CMS and account controls use canonical server keys and required manage level
+  ---
+  duration_ms: 123.137519
+  type: 'test'
+  ...
+# Subtest: expired and revoked grants cannot authorize controls
+ok 3 - expired and revoked grants cannot authorize controls
+  ---
+  duration_ms: 216.132475
+  type: 'test'
+  ...
+# Subtest: permanent bans remain Super Admin only despite arbitrary granted labels
+ok 4 - permanent bans remain Super Admin only despite arbitrary granted labels
+  ---
+  duration_ms: 133.447296
+  type: 'test'
+  ...
+# Subtest: admin invocation hides transport, exception and backend response details
+ok 5 - admin invocation hides transport, exception and backend response details
+  ---
+  duration_ms: 116.719507
+  type: 'test'
+  ...
+# Subtest: staff access actions never render backend or transport exception details
+ok 6 - staff access actions never render backend or transport exception details
+  ---
+  duration_ms: 197.308755
+  type: 'test'
+  ...
+# Subtest: invalid expiration dates are rejected before a staff permission write
+ok 7 - invalid expiration dates are rejected before a staff permission write
+  ---
+  duration_ms: 301.122163
+  type: 'test'
+  ...
+# Subtest: accepted staff restore uses server invitation state regardless of editable metadata
+ok 8 - accepted staff restore uses server invitation state regardless of editable metadata
+  ---
+  duration_ms: 42.995512
+  type: 'test'
+  ...
+# Subtest: editable metadata cannot authorize an outstanding invitation
+ok 9 - editable metadata cannot authorize an outstanding invitation
+  ---
+  duration_ms: 143.58338
+  type: 'test'
+  ...
+# Subtest: suspended, missing and expired staff cannot restore privileged state
+ok 10 - suspended, missing and expired staff cannot restore privileged state
+  ---
+  duration_ms: 81.239989
+  type: 'test'
+  ...
+# Subtest: unavailable grants keep staff outside the admin dashboard
+ok 11 - unavailable grants keep staff outside the admin dashboard
+  ---
+  duration_ms: 25.278066
+  type: 'test'
+  ...
+# Subtest: recovery sessions cannot restore an admin dashboard
+ok 12 - recovery sessions cannot restore an admin dashboard
+  ---
+  duration_ms: 9.211584
+  type: 'test'
+  ...
+# Subtest: login bursts stop at five attempts and resume after the window
+ok 13 - login bursts stop at five attempts and resume after the window
+  ---
+  duration_ms: 84.409777
+  type: 'test'
+  ...
+# Subtest: recovery and signup cooldowns survive screen remounts while refresh and data requests pass through
+ok 14 - recovery and signup cooldowns survive screen remounts while refresh and data requests pass through
+  ---
+  duration_ms: 5.668204
+  type: 'test'
+  ...
+# Subtest: server Retry-After is honored, including HTTP dates
+ok 15 - server Retry-After is honored, including HTTP dates
+  ---
+  duration_ms: 14.608964
+  type: 'test'
+  ...
+# Subtest: parallel auth requests cannot race while the first request is pending
+ok 16 - parallel auth requests cannot race while the first request is pending
+  ---
+  duration_ms: 3.34333
+  type: 'test'
+  ...
+# Subtest: timeout aborts the underlying request and unlocks subsequent attempts
+ok 17 - timeout aborts the underlying request and unlocks subsequent attempts
+  ---
+  duration_ms: 23.180287
+  type: 'test'
+  ...
+# Subtest: caller cancellation is preserved
+ok 18 - caller cancellation is preserved
+  ---
+  duration_ms: 0.980579
+  type: 'test'
+  ...
+# Subtest: a bare reset or invite route cannot unlock password changes
+ok 19 - a bare reset or invite route cannot unlock password changes
+  ---
+  duration_ms: 3.542614
+  type: 'test'
+  ...
+# Subtest: PKCE, token-hash and implicit links establish server-verified sessions
+ok 20 - PKCE, token-hash and implicit links establish server-verified sessions
+  ---
+  duration_ms: 0.896554
+  type: 'test'
+  ...
+# Subtest: concurrent link listeners redeem a one-use token exactly once
+ok 21 - concurrent link listeners redeem a one-use token exactly once
+  ---
+  duration_ms: 4.553898
+  type: 'test'
+  ...
+# Subtest: expired tokens and missing sessions fail closed
+ok 22 - expired tokens and missing sessions fail closed
+  ---
+  duration_ms: 0.729959
+  type: 'test'
+  ...
+# Subtest: unrelated links never create auth sessions
+ok 23 - unrelated links never create auth sessions
+  ---
+  duration_ms: 0.35869
+  type: 'test'
+  ...
+# Subtest: a redeemed link cannot be reused after signout or an identity change
+ok 24 - a redeemed link cannot be reused after signout or an identity change
+  ---
+  duration_ms: 0.407011
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2760.851591
