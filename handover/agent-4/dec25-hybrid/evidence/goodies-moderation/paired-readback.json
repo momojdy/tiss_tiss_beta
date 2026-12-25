@@ -1,0 +1,93 @@
+{
+  "scope": "Three canonical Goodies products with mounted staff moderation and Buyer catalogue readback.",
+  "classification": "PASS",
+  "transport": "Pinned stand-alone GoTrue and PostgREST through a loopback-only proxy.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Distinct role accounts sign in through real local Auth and retrieve their own account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/bakery-counter reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/produce-stall reconciles across four roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fulfillment fixture pickup/coffee-roaster reconciles across four roles",
+      "classification": "PASS"
+    }
+  ],
+  "mountedModeration": [
+    {
+      "role": "staff-moderation",
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "productId": "5936f169-8ba6-4b65-b814-e229cea97897",
+      "transitions": [
+        "restricted",
+        "available"
+      ],
+      "settlementQueue": "empty",
+      "calendarReviewCancelledWithoutWrite": true,
+      "calendarConfirmAnnouncedDisabled": true
+    },
+    {
+      "role": "staff-moderation",
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "productId": "0b7b46c5-8602-4c5a-b0c4-992e6677b5ee",
+      "transitions": [
+        "restricted",
+        "available"
+      ],
+      "settlementQueue": "empty",
+      "calendarReviewCancelledWithoutWrite": true,
+      "calendarConfirmAnnouncedDisabled": true
+    },
+    {
+      "role": "staff-moderation",
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "productId": "f91830d2-87fc-4388-ae50-e4793c293410",
+      "transitions": [
+        "restricted",
+        "available"
+      ],
+      "settlementQueue": "empty",
+      "calendarReviewCancelledWithoutWrite": true,
+      "calendarConfirmAnnouncedDisabled": true
+    }
+  ],
+  "fulfillmentFixtures": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "variant": "pickup",
+      "productId": "5936f169-8ba6-4b65-b814-e229cea97897",
+      "orderId": "8c8f3562-4551-43af-8110-8b564a157674",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "variant": "pickup",
+      "productId": "0b7b46c5-8602-4c5a-b0c4-992e6677b5ee",
+      "orderId": "ae7d15a3-87e6-411f-8d98-6ffc3654e412",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "variant": "pickup",
+      "productId": "f91830d2-87fc-4388-ae50-e4793c293410",
+      "orderId": "f14f4cb0-2bf5-4ce1-9b3c-b8b1c126e330",
+      "status": "completed",
+      "total": 3
+    }
+  ],
+  "fulfillmentCleanup": "Disposable database removed and local Auth and PostgREST exited.",
+  "localRecovery": {
+    "classification": "SKIPPED",
+    "scope": "Scoped run with stand-alone local services."
+  }
+}

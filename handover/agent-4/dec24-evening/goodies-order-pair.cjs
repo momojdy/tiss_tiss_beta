@@ -15,7 +15,7 @@ async function listen(directory) {
   return { server, origin: 'http://127.0.0.1:' + server.address().port };
 }
 
-async function mountRole({ browser, site, backend, anonKey, actor, role, orders, output, pg }) {
+async function mountRole({ browser, site, backend, anonKey, actor, role, orders, output, pg, product, anonymous }) {
   const context = await browser.newContext({
     viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, serviceWorkers: 'block',
   });
@@ -46,6 +46,14 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
         && ['/rest/v1/rpc/goodies_assign_own_driver','/rest/v1/rpc/goodies_vendor_dispatch_waits',
           '/rest/v1/rpc/goodies_private_delivery_proof_uploads_enabled'].includes(url.pathname);
       const merchantCancelRpc = role === 'merchant-cancel' && method === 'POST' && url.pathname === '/rest/v1/rpc/cancel_goodies_order_by_store';
+      const moderationRpc = role === 'staff-moderation' && method === 'POST'
+        && ['/rest/v1/rpc/goodies_admin_review_product','/rest/v1/rpc/goodies_admin_settlement_queue'].includes(url.pathname);
+      if (moderationRpc && rpc === 'goodies_admin_review_product') {
+        const input = request.postDataJSON();
+        assert.equal(input.p_product_id, product.productId);
+        assert.ok(['rejected','approved'].includes(input.p_status));
+        assert.equal(input.p_note, input.p_status === 'rejected' ? 'Synthetic listing review reason' : null);
+      }
       if (merchantCancelRpc) assert.deepEqual(request.postDataJSON(), {
         p_order_id: orders[0].orderId, p_reason_code: 'out_of_stock', p_reason_detail: 'Synthetic internal moderation note',
       });
@@ -72,7 +80,7 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
         assert.equal(input.p_order_id, orders[0].orderId);
         if (rpc === 'set_goodies_order_status') assert.ok(['preparing', 'ready', 'completed'].includes(input.p_status));
       }
-      if (!auth && !read && !readRpc && !courierRpc && !merchantRpc && !ownDriverRpc && !merchantCancelRpc) {
+      if (!auth && !read && !readRpc && !courierRpc && !merchantRpc && !ownDriverRpc && !merchantCancelRpc && !moderationRpc) {
         denied.push({ method, path: url.pathname });
         return route.abort();
       }
@@ -107,8 +115,9 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
       await page.goto(site.origin, { waitUntil: 'domcontentloaded' });
       await button('Sign in').waitFor({ timeout: 40000 });
       if (['merchant', 'merchant-pickup', 'merchant-own-driver', 'merchant-cancel'].includes(role)) await button('B&P 2P').click();
-      const email = role === 'staff' ? page.getByLabel('Work email', { exact: true }) : page.getByPlaceholder('Email', { exact: true });
-      const password = role === 'staff' ? page.getByLabel('Password', { exact: true }) : page.getByPlaceholder('Password', { exact: true });
+      const staffRole = ['staff','staff-moderation'].includes(role);
+      const email = staffRole ? page.getByLabel('Work email', { exact: true }) : page.getByPlaceholder('Email', { exact: true });
+      const password = staffRole ? page.getByLabel('Password', { exact: true }) : page.getByPlaceholder('Password', { exact: true });
       await email.fill(actor.email);
       await password.fill(actor.password);
       await button('Sign in').click();
@@ -228,6 +237,44 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
         await label('Ecosystem / Goodies').waitFor();
         await button('Overview').tap();
         await label('Goodies Admin').waitFor();
+        if (role === 'staff-moderation') {
+          const readBuyer = async () => {
+            const result = await anonymous.from('goodies_products').select('id,price,stock').eq('id', product.productId);
+            assert.equal(result.error, null);
+            return result.data;
+          };
+          const before = await readBuyer();
+          assert.equal(before.length, 1);
+          await label('Product review').tap();
+          const card = label(product.name).locator('..').locator('..');
+          await card.getByText('Restrict listing', { exact: true }).click();
+          await page.getByLabel('Rejection reason').fill('Synthetic listing review reason');
+          await label('Confirm rejection').click();
+          await card.getByText('Restricted', { exact: true }).waitFor();
+          assert.deepEqual(await readBuyer(), []);
+          await card.getByText('Restore listing', { exact: true }).click();
+          await card.getByText('Available', { exact: true }).waitFor();
+          assert.deepEqual(await readBuyer(), before);
+          assert.equal(reads.filter(item => item.path === '/rest/v1/rpc/goodies_admin_review_product' && [200,204].includes(item.status)).length, 2);
+          const changes = JSON.parse(pg("select json_agg(action order by created_at) from wantiss_admin_audit_log where resource_id='" + product.productId + "' and action in ('goodies_product_rejected','goodies_product_approved')"));
+          assert.deepEqual(changes.slice(-2), ['goodies_product_rejected','goodies_product_approved']);
+          await page.screenshot({ path: path.join(output, `${product.fixtureId}.png`), animations: 'disabled' });
+          await label('Settlement').tap();
+          await label('No external payouts.').waitFor();
+          assert.ok(reads.some(item => item.path === '/rest/v1/rpc/goodies_admin_settlement_queue' && item.status === 200));
+          await label('Review bank calendar').click();
+          await page.getByLabel('Financial review reason').waitFor();
+          const confirm = label('Confirm recorded action');
+          const announcedDisabled = await confirm.evaluate(element => !!element.closest('[aria-disabled="true"], [disabled]'));
+          await confirm.click({ force: true });
+          await page.getByLabel('Financial review reason').waitFor();
+          await label('Close').click();
+          await page.getByLabel('Financial review reason').waitFor({ state: 'hidden' });
+          assert.ok(!denied.some(item => /goodies_admin_set_(bank_calendar|payout_channel)|goodies_admin_settlement_action/.test(item.path)));
+          assert.deepEqual(errors, []);
+          return { role, fixtureId: product.fixtureId, productId: product.productId, transitions: ['restricted','available'],
+            settlementQueue: 'empty', calendarReviewCancelledWithoutWrite: true, calendarConfirmAnnouncedDisabled: announcedDisabled };
+        }
         await label('Orders').tap();
         for (const order of orders) {
           const code = label(order.code);
@@ -257,6 +304,7 @@ async function mountRole({ browser, site, backend, anonKey, actor, role, orders,
 }
 
 const readyFixtures = new WeakSet();
+const moderationFixtures = new WeakSet();
 function prepareReadback(pg) {
   if (readyFixtures.has(pg)) return;
   const modes = fs.readFileSync(path.join(resolved, 'supabase/migrations/20261010104513_separate_account_modes.sql'), 'utf8');
@@ -436,6 +484,46 @@ async function verifyMerchant({ vendor, orderId, fixtureId, pg, report }, role) 
 
 module.exports.merchant = parameters => verifyMerchant(parameters, 'merchant-pickup');
 module.exports.merchantCancel = parameters => verifyMerchant(parameters, 'merchant-cancel');
+module.exports.moderation = async function verifyModeration({ staff, restrictedStaff, anonymous, productId, fixture, pg, report }) {
+  assert.match(productId, uuid);
+  const backend = staff.sdk.supabaseUrl;
+  assert.match(backend, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal(restrictedStaff.sdk.supabaseUrl, backend);
+  assert.equal(anonymous.supabaseUrl, backend);
+  assert.equal(report.productionContacted, false);
+  const restricted = await restrictedStaff.sdk.rpc('goodies_admin_review_product', {
+    p_product_id: productId, p_status: 'rejected', p_note: 'Restricted member check',
+  });
+  assert.equal(restricted.error?.code, '42501');
+  prepareReadback(pg);
+  if (!moderationFixtures.has(pg)) {
+    pg(`
+      alter table public.wantiss_cms_content enable row level security;
+      grant select(content_key,locale,status,version,payload) on public.wantiss_cms_content to authenticated;
+      create policy qa_staff_goodies_cms on public.wantiss_cms_content for select to authenticated using (
+        content_key='goodies.content' and status='published' and public.wantiss_has_permission('goodies.ops','view')
+      );
+      notify pgrst,'reload schema';
+    `);
+    moderationFixtures.add(pg);
+  }
+  const output = path.resolve(process.env.WANTISS_EVENING_GOODIES_OUTPUT);
+  fs.mkdirSync(output, { recursive: true });
+  const site = await listen(process.env.WANTISS_EVENING_ADMIN_EXPORT);
+  let browser;
+  try {
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium',
+      proxy: { server: site.origin }, args: ['--no-sandbox', '--disable-background-networking'] });
+    const receipt = await mountRole({ browser, site, backend, anonKey: staff.sdk.supabaseKey, actor: staff,
+      role: 'staff-moderation', output, pg, anonymous, product: { productId, fixtureId: fixture.id, name: fixture.product } });
+    report.mountedModeration ??= [];
+    report.mountedModeration.push(receipt);
+  } finally {
+    await browser?.close();
+    site.server.closeAllConnections();
+    await new Promise(resolve => site.server.close(resolve));
+  }
+};
 module.exports.ownDriver = async function verifyOwnDriver(parameters) {
   const { vendor, courier, orderId } = parameters;
   assert.match(orderId, uuid);

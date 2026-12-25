@@ -48,7 +48,7 @@ if (native) {
 // This hook receives only the current disposable fixture and runs before teardown.
 const marker = native ? '    report.localRecovery = {classification:' : " await require('./goodies-local-recovery.cjs')(";
 replace(marker, `
- if (process.env.WANTISS_EVENING_ORDER_HOOK && process.env.WANTISS_MOUNTED_OWN_DRIVER !== '1' && process.env.WANTISS_MOUNTED_MERCHANT_CANCEL !== '1') {
+ if (process.env.WANTISS_EVENING_ORDER_HOOK && process.env.WANTISS_MOUNTED_OWN_DRIVER !== '1' && process.env.WANTISS_MOUNTED_MERCHANT_CANCEL !== '1' && process.env.WANTISS_MOUNTED_GOODIES_MODERATION !== '1') {
   await require(process.env.WANTISS_EVENING_ORDER_HOOK)({actors, base, anonKey, pg, scenario, report});
  }
 ` + marker);
@@ -71,7 +71,10 @@ const loadRunnerModule = file => {
   const useCardRecovery = process.env.WANTISS_MOUNTED_CARD_RECOVERY === '1';
   const useOwnDriver = process.env.WANTISS_MOUNTED_OWN_DRIVER === '1';
   const useCancel = process.env.WANTISS_MOUNTED_MERCHANT_CANCEL === '1';
-  const scope = useCancel
+  const useModeration = process.env.WANTISS_MOUNTED_GOODIES_MODERATION === '1';
+  const scope = useModeration
+    ? 'Three canonical Goodies products with mounted staff moderation and Buyer catalogue readback.'
+    : useCancel
     ? 'Three canonical Goodies pickup orders with mounted merchant cancellation and exact Wallet refund.'
     : useOwnDriver
     ? 'Three canonical Goodies own-driver orders with mounted merchant assignment and API role readback.'
@@ -99,10 +102,11 @@ const loadRunnerModule = file => {
   function loadScenario(file) {
     const useCourier = process.env.WANTISS_EVENING_COURIER === '1';
     const useMerchant = process.env.WANTISS_EVENING_MERCHANT === '1';
-    if ((!useCourier && !useMerchant && !buyerCheckout && !useOwnDriver && !useCancel) || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
+    if ((!useCourier && !useMerchant && !buyerCheckout && !useOwnDriver && !useCancel && !useModeration) || file !== './goodies-local-fulfillment.cjs') return requireScenario(file);
     assert.ok(!buyerCheckout || (!useCourier && !useMerchant), 'Buyer checkout verifies only the three canonical pickup cases.');
     assert.ok(!useOwnDriver || (!buyerCheckout && !useCourier && !useMerchant));
     assert.ok(!useCancel || (!useOwnDriver && !buyerCheckout && !useCourier && !useMerchant));
+    assert.ok(!useModeration || (!useCancel && !useOwnDriver && !buyerCheckout && !useCourier && !useMerchant));
     const fulfillment = requireScenario.resolve(file);
     let patched = fs.readFileSync(fulfillment, 'utf8');
     if (useCourier) {
@@ -156,6 +160,15 @@ const loadRunnerModule = file => {
       assert.equal(patched.split('catalogue.cases').length, 3);
       patched = patched.replaceAll('catalogue.cases', "catalogue.cases.filter(fixture => fixture.variant === 'pickup')");
     }
+    if (useModeration) {
+      const point = "      const key = 'wp07:' + fixture.id;";
+      assert.equal(patched.split(point).length, 2);
+      patched = patched.replace(point, `
+      await mountModeration({staff: superAdmin, restrictedStaff, anonymous, productId, fixture, pg, report});
+      \n` + point);
+      assert.equal(patched.split('catalogue.cases').length, 3);
+      patched = patched.replaceAll('catalogue.cases', "catalogue.cases.filter(fixture => fixture.variant === 'pickup')");
+    }
     if (buyerCheckout) {
       const selected = "catalogue.cases.filter(fixture => fixture.variant === 'pickup')";
       const originalCheckout = patched.indexOf("      const placed = await call(customer, 'place_goodies_order_with_payment_once'");
@@ -187,8 +200,8 @@ const loadRunnerModule = file => {
     const delivery = { exports: {} };
     const hook = process.env.WANTISS_EVENING_ORDER_HOOK ? require(process.env.WANTISS_EVENING_ORDER_HOOK) : {};
     const checkout = buyerCheckout && require(buyerCheckout);
-    new Function('require', 'module', 'mountCourier', 'mountMerchant', 'mountCheckout', 'mountOwnDriver', 'mountMerchantCancel', patched)(
-      createRequire(fulfillment), delivery, hook.courier, hook.merchant, checkout, hook.ownDriver, hook.merchantCancel,
+    new Function('require', 'module', 'mountCourier', 'mountMerchant', 'mountCheckout', 'mountOwnDriver', 'mountMerchantCancel', 'mountModeration', patched)(
+      createRequire(fulfillment), delivery, hook.courier, hook.merchant, checkout, hook.ownDriver, hook.merchantCancel, hook.moderation,
     );
     return delivery.exports;
   }

@@ -1,7 +1,7 @@
 {
   "targets": {
-    "consumer": "ca7704d62332dd5d5f09bef895937aace6181af7",
-    "admin": "b4ee0de3043e7792a028d555a5224da727d1ffd3"
+    "consumer": "43e96fcab081f91345d61fb8a89b8e07f2efdff6",
+    "admin": "77e9f4648461ac62a7b2ee7f604466f1ece62add"
   },
   "states": [
     {
@@ -33,6 +33,11 @@
       "id": "goodies-merchant-cancel-observed",
       "screenId": "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
       "label": "Merchant cancellation with one exact Wallet refund"
+    },
+    {
+      "id": "goodies-listing-restriction-and-restoration",
+      "screenId": "WTX-GOODIES-ADMIN-MODULES-A-b97f3b2d2e7e",
+      "label": "Same listing restricted and restored with unchanged price and stock"
     }
   ],
   "fixtures": [
@@ -102,6 +107,15 @@
     {
       "id": "goodies-merchant-cancel",
       "variant": "Merchant cancellation with one exact Wallet refund",
+      "recordIds": [
+        "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+        "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+        "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+      ]
+    },
+    {
+      "id": "goodies-product-moderation",
+      "variant": "Admin listing restriction and restoration",
       "recordIds": [
         "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
         "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
@@ -395,8 +409,8 @@
       "revisions": {
         "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303"
       },
-      "evidence": "README.md",
-      "evidenceSha256": "f4ee10789dc32d1d3c51afc74295a93f3e80bcf1fdc90b9114c169e345a95815"
+      "evidence": "evidence/native-current.log",
+      "evidenceSha256": "239731e4742375605bf241096f4972ae2369bcbe326360280a73da5ed332ea8a"
     },
     {
       "scenario": "Gatherz event revision, last capacity, duplicate requests and multi-pool rollback",
@@ -1026,6 +1040,164 @@
       "testedPillars": [
         "supabase"
       ]
+    },
+    {
+      "scenario": "Admin restricts and restores each exact Goodies product; Buyer visibility follows the authorized status",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-ADMIN-MODULES-A-b97f3b2d2e7e"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-A-b64d0526aba2-7",
+        "WTX-GOODIES-A-b64d0526aba2-6",
+        "WTX-GOODIES-A-3e3130da5fb9",
+        "WTX-GOODIES-A-b64d0526aba2-4"
+      ],
+      "stateIds": [
+        "goodies-listing-restriction-and-restoration"
+      ],
+      "instances": [
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-7",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-6",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-3e3130da5fb9",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-4",
+          "instanceId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-7",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-6",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-3e3130da5fb9",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-4",
+          "instanceId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-7",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-6",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-3e3130da5fb9",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        },
+        {
+          "interactionId": "WTX-GOODIES-A-b64d0526aba2-4",
+          "instanceId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+          "stateId": "goodies-listing-restriction-and-restoration"
+        }
+      ],
+      "testedPillars": [
+        "admin"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-product-moderation",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-product-moderation",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-product-moderation",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303",
+        "admin": "77e9f4648461ac62a7b2ee7f604466f1ece62add"
+      },
+      "evidence": "evidence/goodies-moderation/paired-readback.json",
+      "evidenceSha256": "f2a9481d676182a36b39983f021f62156519ca123da807b7d2d36244f9dc6045"
+    },
+    {
+      "scenario": "Goodies reviewed products keep exact product identity through proof of Buyer, Business Space, Admin and database order readback",
+      "layer": "transport",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-ADMIN-MODULES-A-b97f3b2d2e7e"
+      ],
+      "testedPillars": [
+        "buyer",
+        "business-space",
+        "admin",
+        "supabase"
+      ],
+      "records": [
+        {
+          "fixtureId": "goodies-product-moderation",
+          "recordId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86"
+        },
+        {
+          "fixtureId": "goodies-product-moderation",
+          "recordId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4"
+        },
+        {
+          "fixtureId": "goodies-product-moderation",
+          "recordId": "c824981b-f524-51f4-a2ec-8b19a68f0a24"
+        }
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303",
+        "admin": "77e9f4648461ac62a7b2ee7f604466f1ece62add"
+      },
+      "evidence": "evidence/goodies-moderation/paired-readback.json",
+      "evidenceSha256": "f2a9481d676182a36b39983f021f62156519ca123da807b7d2d36244f9dc6045"
+    },
+    {
+      "scenario": "Goodies settlement empty queue and invalid calendar confirmation, cancelled with zero writes",
+      "layer": "browser",
+      "status": "passed",
+      "screenIds": [
+        "WTX-GOODIES-ADMIN-MODULES-A-cfb6254bfe3b"
+      ],
+      "interactionIds": [
+        "WTX-GOODIES-A-2c18a952b90b-4",
+        "WTX-GOODIES-A-2c18a952b90b-2",
+        "WTX-GOODIES-A-2c18a952b90b-3"
+      ],
+      "testedPillars": [
+        "admin"
+      ],
+      "revisions": {
+        "consumer": "9c5b9e5727a7b21c0b0e7265a2366b845d35d303",
+        "admin": "77e9f4648461ac62a7b2ee7f604466f1ece62add"
+      },
+      "evidence": "evidence/goodies-moderation/paired-readback.json",
+      "evidenceSha256": "f2a9481d676182a36b39983f021f62156519ca123da807b7d2d36244f9dc6045"
     }
   ]
 }

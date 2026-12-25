@@ -1,0 +1,11 @@
+Linux x86_64; KVM absent; Xcode unavailable.
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+Authorized ADB devices: 0
+openjdk version "21.0.13" 2026-10-20
+OpenJDK Runtime Environment (build 21.0.13+9-1-deb13u2-Debian)
+Gradle Foojay plugin marker fetched by Cloud: HTTP 200.
+Latest development build-only CI: 51697398387 failed before APK assembly.
+Observed preview workflow 51765599421: success at Consumer 9c5b9e5727a7b21c0b0e7265a2366b845d35d303.
+APK ID 457614d0-57ff-44c1-978a-d0a8fe6e4e9a; preview runtime 90c37eff9767eed6b5f7f596527730681c351e5b.
+Expo managed simulator connector: INVALID_ARGUMENT, no session confirmed. No session started.
