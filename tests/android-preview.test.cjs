@@ -101,3 +101,43 @@ test('only publish with confirmed free update users and bandwidth remaining', ()
   usage.updates.bandwidth.plan.usedBytes = 4;
   assert.equal(freeUpdateAvailable(usage), false);
 });
+
+test('runtime recovery only requests one explicitly authorized free-slot build; reuse is verified', async () => {
+  const { explicitRecoveryRequest, recoverPreview } = require('../scripts/android-preview-recovery.cjs');
+  const sha = 'a'.repeat(40);
+  const env = { GITHUB_REPOSITORY:'momojdy/tiss_tiss_beta', GITHUB_REF:'refs/heads/main',
+    GITHUB_EVENT_NAME:'push', GITHUB_RUN_ATTEMPT:'1', GITHUB_SHA:sha };
+  const event = {ref:env.GITHUB_REF, head_commit:{id:sha,message:'Repair preview\n\n[request-free-preview-apk]'}};
+  assert.equal(explicitRecoveryRequest(env,event),true);
+  assert.equal(explicitRecoveryRequest({...env,GITHUB_RUN_ATTEMPT:'2'},event),false);
+  assert.equal(explicitRecoveryRequest({...env,GITHUB_REF:'refs/heads/other'},event),false);
+  assert.equal(explicitRecoveryRequest(env,{...event,head_commit:{id:sha,message:'ordinary push'}}),false);
+  const id='11111111-2222-4333-8444-555555555555';
+  let calls=[], capacityError=false, existing=false, finished=false, badRuntime=false;
+  const build={id,app:{id:expo.extra.eas.projectId},platform:'ANDROID',status:'FINISHED',
+    distribution:'INTERNAL',buildProfile:'preview',appIdentifier:'com.wantiss.app',
+    updateChannel:{name:'preview'},runtime:{version:'native'},gitCommitHash:sha};
+  const json=(cmd,args)=>{
+    calls.push(args);
+    if(args[0]==='build:list')return args.includes('--status')?(finished?[{id}]:[]):(existing?[{id}]:[]);
+    if(args[0]==='build:view')return {...build,runtime:{version:badRuntime?'foreign':'native'}};
+    if(args[0]==='build')return [{id}];
+    throw Error('Unexpected command');
+  };
+  const run=(cmd,args)=>{calls.push(args);if(capacityError&&args[0].includes('capacity'))throw Error('No free slot');};
+  const recovery=(patch={})=>recoverPreview({json,run,env,packageName:'com.wantiss.app',runtime:'native',
+    verify:(candidate,candidateId)=>verifyBuild(candidate,candidateId,'com.wantiss.app','native'),event,wait:async()=>{},...patch});
+  assert.equal((await recovery()).id,id);
+  assert.equal(calls.filter(args=>args[0]==='build').length,1);
+  assert.ok(calls.find(args=>args.includes('--freeze-credentials')));
+  assert.ok(calls.findIndex(args=>args[0]==='scripts/android-apk-capacity.cjs')<calls.findIndex(args=>args[0]==='build'));
+  calls=[];capacityError=true;await assert.rejects(recovery(),/No free slot/);
+  assert.equal(calls.filter(args=>args[0]==='build').length,0);
+  calls=[];capacityError=false;await assert.rejects(recovery({env:{...env,GITHUB_RUN_ATTEMPT:'2'}}),/explicitly requested/);
+  assert.equal(calls.filter(args=>args[0]==='build').length,0);
+  calls=[];existing=true;assert.equal((await recovery()).id,id);
+  assert.equal(calls.filter(args=>args[0]==='build').length,0);
+  calls=[];existing=false;finished=true;assert.equal((await recovery()).id,id);
+  assert.equal(calls.filter(args=>args[0]==='build').length,0);
+  badRuntime=true;await assert.rejects(recovery(),/runtime changed/);
+});
