@@ -398,13 +398,30 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
 
   server.registerTool("create_product_drafts", {
     title: "Create a batch of product drafts",
-    description: "Process up to ten explicit private draft operations: create a manual draft, create an Apify draft via apify, or confirm source quantity pricing for an existing draft via confirm_quantity_pricing (same source, revision, FX, markup and scope checks as the individual tool). Each operation has its own result. Reuse operation keys on retry.",
+    description: "Process up to ten explicit private draft operations: create a manual draft, create an Apify draft via apify, or confirm source quantity pricing for an existing draft via confirm_quantity_pricing (same source, revision, FX, markup and scope checks as the individual tool). An explicitly confirmed non-product recorded description photo may be soft-removed via remove_source_description_photo; cover, gallery and SKU media are protected. Each operation has its own result. Reuse operation keys on retry.",
     inputSchema: { ...business, items: z.array(z.unknown()).min(1).max(10) },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes },
   }, async ({ business_id, items }: { business_id: string; items: unknown[] }) => {
     const results = [];
     for (const [index, item] of items.entries()) {
+      if (item && typeof item === "object" && "remove_source_description_photo" in item) {
+        const parsed = z.object({remove_source_description_photo:z.object({
+          draft_id:id,operation_key:id,revision:revision.revision,media_id:id,
+          confirmed_non_product_description_photo:z.literal(true),
+        }).strict()}).strict().safeParse(item);
+        if (!parsed.success) {
+          results.push({index,error:"GENERAL_INVALID_MEDIA_ORDER",fields:parsed.error.issues.map(issue=>issue.path.join("."))});
+          continue;
+        }
+        const args=parsed.data.remove_source_description_photo;
+        const {data,error}=await db.rpc("wantiss_merchant_manager_remove_description_photo",{
+          p_access:access,p_resource:resource,p_business:business_id,p_key:args.operation_key,
+          p_draft:args.draft_id,p_revision:args.revision,p_media:args.media_id,
+        });
+        results.push({index,...(error?{error:readableErrors.test(error.message)?error.message:"OPERATION_REJECTED"}:data)});
+        continue;
+      }
       if (item && typeof item === "object" && "confirm_quantity_pricing" in item) {
         const parsed = z.object({confirm_quantity_pricing:z.object(sourceQuantityPricingShape).omit({business_id:true}).strict()}).strict().safeParse(item);
         if (!parsed.success) {
