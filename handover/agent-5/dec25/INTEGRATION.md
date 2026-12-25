@@ -61,3 +61,7 @@ Admin `125c54b151617f8c47b25a40956e88ff898afde0` contains 0069 at `da34b68` and 
 Agent 5 reserves only the General published-product stock section in `src/screens/businessSpace/GeneralCommerceWorkspace.tsx`, the existing call from the product editor, and its feature-local stock component. The established General inventory write and workspace draft read stay authoritative. Merchant discounts, shared order actions, Group Buy, and product editor publication remain outside this scope. Agent 2 retains application integration. No database or rollout reservation.
 
 [General stock patch 0074](GENERAL-STOCK-READBACK.md) is delivered and the local scope reservation is released. Apply after 0065 so seller questions remain mounted beside inventory. The exact integrated Admin reruns passed for Konsoliss and the Group Buy editor half. Consumer 0068 and revision-paired application acceptance remain pending.
+
+## General merchant order readback reservation
+
+Consumer `b8c869170ea316a88533a598e3e055c2949dfca7` and Admin `125c54b151617f8c47b25a40956e88ff898afde0` remain current. Agent 5 reserves only the merchant order section in `GeneralCommerceWorkspace.tsx` and its new local order component. Apply and verify alongside 0074, which owns the product stock section. The existing order RPCs, Buyer order screens, payout controls and financial policies stay with their respective owners. Agent 2 retains application integration.
