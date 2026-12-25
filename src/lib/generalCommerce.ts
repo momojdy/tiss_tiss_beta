@@ -84,7 +84,7 @@ export const listGeneralPromotions=(id:string)=>call<GeneralPromotion[]>('wantis
 export type GeneralArrivalsPage={day:string;days:{day:string;count:number}[]|null;products:GeneralProduct[]};
 export const readGeneralArrivals=(marketId:string,day?:string,offset=0)=>
  readCall<GeneralArrivalsPage>('wantiss_general_arrivals',{p_market_id:marketId,p_day:day??null,p_offset:offset});
-export type GeneralProductService={delivery_available:boolean;pickup_available:boolean;return_window_days:number|null;weight_grams?:number|null};
+export type GeneralProductService={product_id?:string;size_evidence?:unknown;delivery_available:boolean;pickup_available:boolean;return_window_days:number|null;weight_grams?:number|null};
 export const readGeneralProductService=(marketId:string,productId:string)=>
  readCall<GeneralProductService|null>('wantiss_general_product_service',{p_market_id:marketId,p_product_id:productId});
 

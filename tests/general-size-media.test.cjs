@@ -42,3 +42,17 @@ test('native garment measurements preserve decimals, reject unknown columns and 
  assert.deepEqual(readGeneralGarmentTables('Supplier garment measurements (cm; invented): M 70/108; L 71/109.',['M','L']),[]);
  assert.deepEqual(readGeneralGarmentTables(src,['M']),[]);
 });
+test('reviewed size evidence is source-scoped, keeps unknown units, and never creates SKU options',()=>{
+ const {readVerifiedGarmentTables}=m.exports;
+ const table={scope:'featured',unit:'unlabelled',part:'top',columns:['chest','center back length'],rows:[
+  {size:'M',measurements:[108,69]},{size:'2XL',measurements:[120,75]},{size:'5XL',measurements:[132,79]}]};
+ const result=readVerifiedGarmentTables([table],['M','XXL']);
+ assert.deepEqual(result[0].rows.map(r=>r.size),['M','XXL']);assert.equal(result[0].unit,'unlabelled');
+ assert.deepEqual(readVerifiedGarmentTables([{...table,scope:'any'}],['M','XXL']),[]);
+ assert.deepEqual(readVerifiedGarmentTables([{...table,rows:[{size:'M',measurements:[108,-1]},{size:'2XL',measurements:[120,75]}]}],['M','XXL']),[]);
+ assert.deepEqual(readVerifiedGarmentTables([table],['M']),[]);
+ const sql=read('supabase/migrations/20261225082308_wantiss_general_source_backed_size_evidence.sql');
+ assert.match(sql,/enable row level security/);assert.match(sql,/catalogue_visible\(c.id,p_market_id,auth.uid\(\)\)/);assert.match(sql,/require_admin\('importer.moderation.review','view'\)/);
+ assert.match(sql,/s\.apify_snapshot->'description_images'->>e\.image_index=e\.source_url/);
+ assert.doesNotMatch(sql,/update wantiss_import_private\.general_catalogue/);
+});

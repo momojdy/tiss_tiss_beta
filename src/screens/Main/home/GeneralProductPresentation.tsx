@@ -33,7 +33,7 @@ import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {useGeneralCover,useGeneralGalleryReader} from './GeneralCoverMedia';
 import {GeneralSignatureMenu} from './GeneralSignatureMenu';
 import {usePreviewOverlayBack} from './discovery/PreviewNavigationContext';
-import {readGeneralSizeGuide,readGeneralGarmentTables} from '../../../lib/generalSizeGuide';
+import {readGeneralSizeGuide,readGeneralGarmentTables,readVerifiedGarmentTables} from '../../../lib/generalSizeGuide';
 import {GeneralSizeAssistant} from './GeneralSizeAssistant';
 import {GeneralGarmentMeasurements} from './GeneralGarmentMeasurements';
 import type {DemoDelivery} from './discovery/previewProductDisclosureModel';
@@ -152,7 +152,12 @@ export function GeneralProductPresentation({product,marketId,cartCount,busy,acti
  // The canonical source remains stable when buyer display translations change.
  const sizeSource=product.source_description??product.description;
  const sizeGuide=useMemo(()=>readGeneralSizeGuide(sizeSource,sizeGroup?.choices.map(choice=>choice.label)??[]),[sizeSource,sizeGroup]);
- const garmentTables=useMemo(()=>sizeGroup?readGeneralGarmentTables(sizeSource,sizeGroup.choices.map(choice=>choice.label)):[],[sizeSource,sizeGroup]);
+ const garmentTables=useMemo(()=>{
+  if(!sizeGroup)return [];
+  const sizes=sizeGroup.choices.map(choice=>choice.label);
+  const evidence=service?.product_id===product.id?readVerifiedGarmentTables(service.size_evidence,sizes):[];
+  return evidence.length?evidence:readGeneralGarmentTables(sizeSource,sizes);
+ },[sizeSource,sizeGroup,service,product.id]);
  const sizeChoices=sizeGroup?.choices.filter(choice=>!!chooseGeneralVariant(variants,sizeGroups,readVariantDraft(sizeGroups,selection.options),sizeIndex,choice.id)?.sku)??[];
  const selectedSize=sizeGroup?.choices.find(choice=>choice.skuIds.includes(selection.options.sku))?.label;
  const chooseSize=(label:string)=>{

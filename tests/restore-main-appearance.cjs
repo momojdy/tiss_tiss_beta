@@ -88,7 +88,9 @@ const personalizedDiscovery=require('../docs/homepage/WTX_DEC21_PERSONALIZED_DIS
 const messageInteractions=require('../docs/homepage/WTX_DEC21_MESSAGE_INTERACTIONS.json');
 const voiceChatKeyboard=require('../docs/homepage/WTX_DEC22_VOICE_CHAT_KEYBOARD.json');
 const generalGroupBrowse=require('../docs/homepage/WTX_DEC24_GENERAL_GROUP_BROWSE.json');
+const fitDistrictSizeEvidence=require('../docs/homepage/WTX_DEC25_FIT_DISTRICT_SIZE_EVIDENCE.json');
 function restoreMobileSession(file,source){
+ source=reverseEdits(file,source,fitDistrictSizeEvidence.files[file],'Owner-authorized Fit District supplier size evidence');
  source=reverseEdits(file,source,generalGroupBrowse.files[file],'Owner-authorized live Group Buy without checkout');
  if(formKeyboardAccess.files[file]&&!generalLocalization.files[file])source=reverseEdits(file,source,formKeyboardAccess.files[file],'Owner-authorized form keyboard access');
  source=reverseEdits(file,source,voiceChatKeyboard.files[file],'Owner-authorized voice chat and keyboard');
