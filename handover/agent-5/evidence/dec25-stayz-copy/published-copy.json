@@ -1,0 +1,117 @@
+[
+  {
+    "locale": "en",
+    "version": 1,
+    "payload": {
+      "next": "Next bookings",
+      "total": "Booking total",
+      "guests": "Guests",
+      "heading": "Stayz bookings",
+      "refresh": "Refresh bookings",
+      "previous": "Previous bookings",
+      "property": "Property",
+      "timeZone": "Booking times use your device time zone.",
+      "emptyPage": "No bookings on this page.",
+      "openDetail": "View booking",
+      "closeDetail": "Close booking details",
+      "listLoading": "Loading Stayz bookings",
+      "detailHeading": "Booking details",
+      "detailLoading": "Loading booking details",
+      "listUnavailable": "Could not load Stayz bookings.",
+      "detailUnavailable": "Could not load this booking."
+    },
+    "content_key": "dictionary.account.vendor.stayzmerchantbookings"
+  },
+  {
+    "locale": "ht",
+    "version": 1,
+    "payload": {
+      "next": "Pwochen rezèvasyon yo",
+      "total": "Total rezèvasyon an",
+      "guests": "Envite",
+      "heading": "Rezèvasyon Stayz",
+      "refresh": "Rafrechi rezèvasyon yo",
+      "previous": "Rezèvasyon anvan yo",
+      "property": "Pwopriyete",
+      "timeZone": "Lè rezèvasyon yo sèvi ak zòn lè aparèy ou a.",
+      "emptyPage": "Pa gen rezèvasyon sou paj sa a.",
+      "openDetail": "Gade rezèvasyon an",
+      "closeDetail": "Fèmen detay rezèvasyon an",
+      "listLoading": "N ap chaje rezèvasyon Stayz yo",
+      "detailHeading": "Detay rezèvasyon an",
+      "detailLoading": "N ap chaje detay rezèvasyon an",
+      "listUnavailable": "Nou pa t ka chaje rezèvasyon Stayz yo.",
+      "detailUnavailable": "Nou pa t ka chaje rezèvasyon sa a."
+    },
+    "content_key": "dictionary.account.vendor.stayzmerchantbookings"
+  },
+  {
+    "locale": "fr",
+    "version": 1,
+    "payload": {
+      "next": "Réservations suivantes · CMS",
+      "total": "Total de la réservation · CMS",
+      "guests": "Voyageurs · CMS",
+      "heading": "Réservations Stayz · CMS",
+      "refresh": "Actualiser les réservations · CMS",
+      "previous": "Réservations précédentes · CMS",
+      "property": "Hébergement · CMS",
+      "timeZone": "Les horaires utilisent le fuseau horaire de votre appareil. · CMS",
+      "emptyPage": "Aucune réservation sur cette page. · CMS",
+      "openDetail": "Voir la réservation · CMS",
+      "closeDetail": "Fermer les détails de la réservation · CMS",
+      "listLoading": "Chargement des réservations Stayz · CMS",
+      "detailHeading": "Détails de la réservation · CMS",
+      "detailLoading": "Chargement des détails de la réservation · CMS",
+      "listUnavailable": "Impossible de charger les réservations Stayz. · CMS",
+      "detailUnavailable": "Impossible de charger cette réservation. · CMS"
+    },
+    "content_key": "dictionary.account.vendor.stayzmerchantbookings"
+  },
+  {
+    "locale": "es",
+    "version": 1,
+    "payload": {
+      "next": "Siguientes reservas",
+      "total": "Total de la reserva",
+      "guests": "Huéspedes",
+      "heading": "Reservas de Stayz",
+      "refresh": "Actualizar reservas",
+      "previous": "Reservas anteriores",
+      "property": "Alojamiento",
+      "timeZone": "Los horarios usan la zona horaria de tu dispositivo.",
+      "emptyPage": "No hay reservas en esta página.",
+      "openDetail": "Ver reserva",
+      "closeDetail": "Cerrar detalles de la reserva",
+      "listLoading": "Cargando reservas de Stayz",
+      "detailHeading": "Detalles de la reserva",
+      "detailLoading": "Cargando detalles de la reserva",
+      "listUnavailable": "No se pudieron cargar las reservas de Stayz.",
+      "detailUnavailable": "No se pudo cargar esta reserva."
+    },
+    "content_key": "dictionary.account.vendor.stayzmerchantbookings"
+  },
+  {
+    "locale": "zh-CN",
+    "version": 1,
+    "payload": {
+      "next": "下一页预订 · CMS",
+      "total": "预订总额 · CMS",
+      "guests": "住客 · CMS",
+      "heading": "Stayz 预订 · CMS",
+      "refresh": "刷新预订 · CMS",
+      "previous": "上一页预订 · CMS",
+      "property": "房源 · CMS",
+      "timeZone": "预订时间按设备时区显示。 · CMS",
+      "emptyPage": "此页没有预订。 · CMS",
+      "openDetail": "查看预订 · CMS",
+      "closeDetail": "关闭预订详情 · CMS",
+      "listLoading": "正在加载 Stayz 预订 · CMS",
+      "detailHeading": "预订详情 · CMS",
+      "detailLoading": "正在加载预订详情 · CMS",
+      "listUnavailable": "无法加载 Stayz 预订。 · CMS",
+      "detailUnavailable": "无法加载此预订。 · CMS"
+    },
+    "content_key": "dictionary.account.vendor.stayzmerchantbookings"
+  }
+]

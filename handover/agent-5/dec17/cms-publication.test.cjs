@@ -280,6 +280,66 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       assert.deepEqual(await live(db,screenKey,'fr'),before);
     });
 
+    await t.test('Stayz merchant booking labels publish in five locales and preserve the previous copy on rollback', {
+      skip: process.env.WANTISS_CMS_STAYZ_BOOKINGS !== '1',
+    }, async () => {
+      const screenKey = 'dictionary.account.vendor.stayzmerchantbookings';
+      const registry = filename => JSON.parse(readFileSync(filename, 'utf8')).find(screen => screen.key === screenKey);
+      const screen = registry(path.join(root, 'src/content/accountSurfaceCopy.json'));
+      assert.deepEqual(screen, registry(path.join(admin, 'src/features/admin/screens/content/accountSurfaceCopy.json')));
+      assert.deepEqual(screen.fields.map(field => field.id), [
+        'heading','listLoading','listUnavailable','timeZone','emptyPage','refresh','openDetail','closeDetail',
+        'previous','next','detailLoading','detailUnavailable','detailHeading','property','guests','total',
+      ]);
+      const ts = createRequire(path.join(root, 'package.json'))('typescript');
+      const messages = {exports:{}};
+      new Function('module','exports',ts.transpileModule(readFileSync(path.join(root,'src/screens/businessSpace/stayzBookingCopy.ts'),'utf8'), {
+        compilerOptions:{module:ts.ModuleKind.CommonJS},
+      }).outputText)(messages,messages.exports);
+      const copy = messages.exports.stayzBookingText;
+      const published = [];
+      for (const locale of ['en','ht','fr','es','zh-CN']) {
+        const appLocale = locale==='zh-CN' ? 'zh-Hans' : locale;
+        const payload = Object.fromEntries(screen.fields.map(({id,fallback})=>{
+          assert.equal(copy('en',id),fallback);
+          const value = copy(appLocale,id);
+          assert(value.trim()&&value.length<=300);
+          if(locale!=='en')assert.notEqual(value,fallback);
+          // Keep the localized fixtures distinct from the built-in copy in the browser.
+          return [id,locale==='fr'||locale==='zh-CN'?value+' · CMS':value];
+        }));
+        await actor(db,member);
+        await assert.rejects(draft(db,screenKey,locale,payload),{code:'42501'});
+        await actor(db,editor);
+        const v1 = await draft(db,screenKey,locale,payload);
+        await assert.rejects(publish(db,v1),{code:'42501'});
+        await actor(db);
+        assert.deepEqual(await live(db,screenKey,locale),[]);
+        await actor(db,publisher);
+        await publish(db,v1);
+        await actor(db);
+        const rows = await live(db,screenKey,locale);
+        assert.deepEqual(rows,[{locale,version:1,payload}]);
+        published.push({...rows[0],content_key:screenKey});
+      }
+      const before = await live(db,screenKey,'fr');
+      const changed = {...before[0].payload,heading:'Réservations confirmées par la publication'};
+      await actor(db,editor);
+      const v2 = await draft(db,screenKey,'fr',changed);
+      await actor(db,publisher);
+      await db.exec('begin');
+      try {
+        await publish(db,v2);
+        await actor(db);
+        assert.deepEqual(await live(db,screenKey,'fr'),[{locale:'fr',version:2,payload:changed}]);
+      } finally {
+        await db.exec('rollback');
+      }
+      await actor(db);
+      assert.deepEqual(await live(db,screenKey,'fr'),before);
+      if(process.env.WANTISS_STAYZ_BOOKING_COPY_READBACK)writeFileSync(process.env.WANTISS_STAYZ_BOOKING_COPY_READBACK,JSON.stringify(published,null,2)+'\n');
+    });
+
     await t.test('Wallet Insights loading copy follows published locale and preserves the prior version on rollback', {
       skip: process.env.WANTISS_CMS_WALLET_INSIGHTS !== '1',
     }, async () => {

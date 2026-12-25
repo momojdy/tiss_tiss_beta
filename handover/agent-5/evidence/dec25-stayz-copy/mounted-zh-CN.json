@@ -1,0 +1,16 @@
+{
+  "bookingId": "00000000-0000-4000-8000-000000000952",
+  "propertyId": "10500000-0000-4000-8000-000000000001",
+  "malformedPageShowsRetry": true,
+  "wrongBookingAndPropertyHidden": true,
+  "exactBookingDetail": true,
+  "recordCount": 52,
+  "rawCursorPreserved": true,
+  "staleWorkspaceResultIgnored": true,
+  "legacyReads": 0,
+  "mutationCalls": 0,
+  "loadingLabelsVerified": true,
+  "publishedLocale": "zh-CN",
+  "heading": "Stayz 预订 · CMS",
+  "amountDisplayed": "$99.50"
+}

@@ -1,0 +1,1228 @@
+TAP version 13
+# Subtest: 4.24 SQL seed, canonical contract and shortcut boundaries match; no release or market grant
+ok 1 - 4.24 SQL seed, canonical contract and shortcut boundaries match; no release or market grant
+  ---
+  duration_ms: 27.997479
+  type: 'test'
+  ...
+# Subtest: 4.24 all canonical entries, builds and restrictive changes; unknown and noncanonical aliases deny
+ok 2 - 4.24 all canonical entries, builds and restrictive changes; unknown and noncanonical aliases deny
+  ---
+  duration_ms: 1.148288
+  type: 'test'
+  ...
+# Subtest: 4.24 malformed, duplicate, partial, extra, widened, wrong-version or release-bearing registry fails closed
+ok 3 - 4.24 malformed, duplicate, partial, extra, widened, wrong-version or release-bearing registry fails closed
+  ---
+  duration_ms: 0.770133
+  type: 'test'
+  ...
+# Subtest: 4.24 registry checks exact authenticated owner/session before and after request; error and cancel deny
+ok 4 - 4.24 registry checks exact authenticated owner/session before and after request; error and cancel deny
+  ---
+  duration_ms: 1.232753
+  type: 'test'
+  ...
+# Subtest: 4.24 real shortcut dispatcher requests registry admission before opening; absent destinations never query; connected original homepages require registry
+ok 5 - 4.24 real shortcut dispatcher requests registry admission before opening; absent destinations never query; connected original homepages require registry
+  ---
+  duration_ms: 0.691928
+  type: 'test'
+  ...
+# Subtest: V3 unifies navigation only and keeps both older versions immutable
+ok 6 - V3 unifies navigation only and keeps both older versions immutable
+  ---
+  duration_ms: 0.772957
+  type: 'test'
+  ...
+# Subtest: 4.21 all twenty stable identities and 20 built-in brand assets match CMS; 450ms and original geometry
+ok 7 - 4.21 all twenty stable identities and 20 built-in brand assets match CMS; 450ms and original geometry
+  ---
+  duration_ms: 0.872593
+  type: 'test'
+  ...
+# Subtest: 4.22 indicator follows exact original endpoints and opacity curve; no geometry jump
+ok 8 - 4.22 indicator follows exact original endpoints and opacity curve; no geometry jump
+  ---
+  duration_ms: 4.366586
+  type: 'test'
+  ...
+# Subtest: 4.23 original hit-target boundaries are preserved at exact transition edges
+ok 9 - 4.23 original hit-target boundaries are preserved at exact transition edges
+  ---
+  duration_ms: 1.371397
+  type: 'test'
+  ...
+# Subtest: 4.25 all labels and icon keys round-trip through CMS without modifying canonical identity or release
+ok 10 - 4.25 all labels and icon keys round-trip through CMS without modifying canonical identity or release
+  ---
+  duration_ms: 5.418858
+  type: 'test'
+  ...
+# Subtest: 4.25 source replacement resets image attempt, fallback order is original logo then glyph
+ok 11 - 4.25 source replacement resets image attempt, fallback order is original logo then glyph
+  ---
+  duration_ms: 0.544681
+  type: 'test'
+  ...
+# Subtest: actual stage fixes footprint at 244dp and anchors both animated children outside normal layout flow
+ok 12 - actual stage fixes footprint at 244dp and anchors both animated children outside normal layout flow
+  ---
+  duration_ms: 10.825028
+  type: 'test'
+  ...
+# Subtest: real screen contains both teaser paths inside fixed stage, banner and feed outside
+ok 13 - real screen contains both teaser paths inside fixed stage, banner and feed outside
+  ---
+  duration_ms: 0.561436
+  type: 'test'
+  ...
+# Subtest: failed initial Home read cannot be treated as an empty CMS or enable channel writes; reload recovers
+ok 14 - failed initial Home read cannot be treated as an empty CMS or enable channel writes; reload recovers
+  ---
+  duration_ms: 161.112764
+  type: 'test'
+  ...
+# Subtest: Home save is single-flight even before a render commits busy state
+ok 15 - Home save is single-flight even before a render commits busy state
+  ---
+  duration_ms: 82.38426
+  type: 'test'
+  ...
+# Subtest: acknowledged Home draft with mismatched channel order is not accepted as saved
+ok 16 - acknowledged Home draft with mismatched channel order is not accepted as saved
+  ---
+  duration_ms: 86.513877
+  type: 'test'
+  ...
+# Subtest: stalled Home load releases loading, rejects late success and recovers only after fresh reload
+ok 17 - stalled Home load releases loading, rejects late success and recovers only after fresh reload
+  ---
+  duration_ms: 87.231644
+  type: 'test'
+  ...
+# Subtest: uncertain timed-out Home save cannot accept late success or automatically write again
+ok 18 - uncertain timed-out Home save cannot accept late success or automatically write again
+  ---
+  duration_ms: 117.622983
+  type: 'test'
+  ...
+# Subtest: Home publication is also single-flight and unmount cancels its UI lifecycle
+ok 19 - Home publication is also single-flight and unmount cancels its UI lifecycle
+  ---
+  duration_ms: 124.263312
+  type: 'test'
+  ...
+# Subtest: Home editor request cancels before transport and its real deadline ignores a non-cooperative late result
+ok 20 - Home editor request cancels before transport and its real deadline ignores a non-cooperative late result
+  ---
+  duration_ms: 12.816231
+  type: 'test'
+  ...
+# Subtest: all 18 Phase 4 packages use exact canonical IDs and existing CMS slugs
+ok 21 - all 18 Phase 4 packages use exact canonical IDs and existing CMS slugs
+  ---
+  duration_ms: 2.851608
+  type: 'test'
+  ...
+# Subtest: each shortcut keeps the existing build boundary; no callback means visible unavailable explanation
+ok 22 - each shortcut keeps the existing build boundary; no callback means visible unavailable explanation
+  ---
+  duration_ms: 0.663856
+  type: 'test'
+  ...
+# Subtest: missing destinations cannot be enabled by an injected callback; Goodies, More and unknown values stay outside scope
+ok 23 - missing destinations cannot be enabled by an injected callback; Goodies, More and unknown values stay outside scope
+  ---
+  duration_ms: 0.617257
+  type: 'test'
+  ...
+# Subtest: synchronous host error produces unavailable explanation instead of crashing Home
+ok 24 - synchronous host error produces unavailable explanation instead of crashing Home
+  ---
+  duration_ms: 2.108981
+  type: 'test'
+  ...
+# Subtest: notice has shared CMS copy and does not grant a release
+ok 25 - notice has shared CMS copy and does not grant a release
+  ---
+  duration_ms: 0.415831
+  type: 'test'
+  ...
+# Subtest: only one explicit active row allows compatibility entry
+ok 26 - only one explicit active row allows compatibility entry
+  ---
+  duration_ms: 0.157492
+  type: 'test'
+  ...
+# Subtest: both source restriction states deny new shortcut entry
+ok 27 - both source restriction states deny new shortcut entry
+  ---
+  duration_ms: 0.089621
+  type: 'test'
+  ...
+# Subtest: same authenticated owner and session allow entry; no market or discovery input
+ok 28 - same authenticated owner and session allow entry; no market or discovery input
+  ---
+  duration_ms: 2.028884
+  type: 'test'
+  ...
+# Subtest: missing, wrong or changed session never opens entry
+ok 29 - missing, wrong or changed session never opens entry
+  ---
+  duration_ms: 0.350165
+  type: 'test'
+  ...
+# Subtest: RPC failure, restriction and malformed payload remain distinct
+ok 30 - RPC failure, restriction and malformed payload remain distinct
+  ---
+  duration_ms: 0.245181
+  type: 'test'
+  ...
+# Subtest: cancellation before and during checks fails closed
+ok 31 - cancellation before and during checks fails closed
+  ---
+  duration_ms: 0.164772
+  type: 'test'
+  ...
+# Subtest: shortcut presentation and CMS fields are present on this workspace
+ok 32 - shortcut presentation and CMS fields are present on this workspace
+  ---
+  duration_ms: 0.459445
+  type: 'test'
+  ...
+# Subtest: addition is bounded and cancellable even if transport ignores abort; late success cannot acknowledge it
+ok 33 - addition is bounded and cancellable even if transport ignores abort; late success cannot acknowledge it
+  ---
+  duration_ms: 3.96533
+  type: 'test'
+  ...
+# Subtest: administrative read is bounded and cancellable even if transport ignores abort; late success cannot acknowledge it
+ok 34 - administrative read is bounded and cancellable even if transport ignores abort; late success cannot acknowledge it
+  ---
+  duration_ms: 0.990456
+  type: 'test'
+  ...
+# Subtest: edit is bounded and cancellable even if transport ignores abort; late success cannot acknowledge it
+ok 35 - edit is bounded and cancellable even if transport ignores abort; late success cannot acknowledge it
+  ---
+  duration_ms: 0.799836
+  type: 'test'
+  ...
+# Subtest: an already cancelled management request cannot start any RPC
+ok 36 - an already cancelled management request cannot start any RPC
+  ---
+  duration_ms: 0.406147
+  type: 'test'
+  ...
+# Subtest: reference is searchable and excludes listed countries, not a market list
+ok 37 - reference is searchable and excludes listed countries, not a market list
+  ---
+  duration_ms: 0.763293
+  type: 'test'
+  ...
+# Subtest: add uses only guarded RPC, validated code/name, and confirmed UUID response
+ok 38 - add uses only guarded RPC, validated code/name, and confirmed UUID response
+  ---
+  duration_ms: 1.296747
+  type: 'test'
+  ...
+# Subtest: editor represents all shopping selector copy/states and explicit addition review
+ok 39 - editor represents all shopping selector copy/states and explicit addition review
+  ---
+  duration_ms: 0.538482
+  type: 'test'
+  ...
+# Subtest: persistence specimens use live catalogue and actual shared selector without a customer writer
+ok 40 - persistence specimens use live catalogue and actual shared selector without a customer writer
+  ---
+  duration_ms: 0.438435
+  type: 'test'
+  ...
+# Subtest: active selector copy remains editable and obsolete location prompts are absent from editor and preview
+ok 41 - active selector copy remains editable and obsolete location prompts are absent from editor and preview
+  ---
+  duration_ms: 0.956577
+  type: 'test'
+  ...
+# Subtest: full admin catalogue validates listed/unlisted rows, rejects duplicates and uses guarded RPC with expected snapshot
+ok 42 - full admin catalogue validates listed/unlisted rows, rejects duplicates and uses guarded RPC with expected snapshot
+  ---
+  duration_ms: 8.204796
+  type: 'test'
+  ...
+# Subtest: management has explicit review, server readback, immutable identity and existing editor refresh
+ok 43 - management has explicit review, server readback, immutable identity and existing editor refresh
+  ---
+  duration_ms: 0.427178
+  type: 'test'
+  ...
+# Subtest: valid ordered catalogue and empty list map without default or invented rows
+ok 44 - valid ordered catalogue and empty list map without default or invented rows
+  ---
+  duration_ms: 0.213674
+  type: 'test'
+  ...
+# Subtest: malformed, duplicate, oversized and null catalogues fail closed
+ok 45 - malformed, duplicate, oversized and null catalogues fail closed
+  ---
+  duration_ms: 0.218692
+  type: 'test'
+  ...
+# Subtest: read selects only listed catalogue columns in backend order with bounded limit and abort signal
+ok 46 - read selects only listed catalogue columns in backend order with bounded limit and abort signal
+  ---
+  duration_ms: 0.398837
+  type: 'test'
+  ...
+# Subtest: backend errors and aborted reads reject instead of falling back
+ok 47 - backend errors and aborted reads reject instead of falling back
+  ---
+  duration_ms: 0.260973
+  type: 'test'
+  ...
+# Subtest: successful open reports loading then ready, empty result is not an error
+ok 48 - successful open reports loading then ready, empty result is not an error
+  ---
+  duration_ms: 2.378387
+  type: 'test'
+  ...
+# Subtest: closing outstanding read aborts it and suppresses late results
+ok 49 - closing outstanding read aborts it and suppresses late results
+  ---
+  duration_ms: 0.552452
+  type: 'test'
+  ...
+# Subtest: immediate close prevents transport, reopening uses independent fresh read
+ok 50 - immediate close prevents transport, reopening uses independent fresh read
+  ---
+  duration_ms: 0.427759
+  type: 'test'
+  ...
+# Subtest: transport rejection or timeout yields safe error and ignores late success
+ok 51 - transport rejection or timeout yields safe error and ignores late success
+  ---
+  duration_ms: 6.173228
+  type: 'test'
+  ...
+# Subtest: catalogue accepts the same 100 Unicode character limit as the database and admin
+ok 52 - catalogue accepts the same 100 Unicode character limit as the database and admin
+  ---
+  duration_ms: 0.237319
+  type: 'test'
+  ...
+# Subtest: market entry preview mirrors the consumer without adding live market policy
+ok 53 - market entry preview mirrors the consumer without adding live market policy
+  ---
+  duration_ms: 0.644357
+  type: 'test'
+  ...
+# Subtest: catalogue adapter, paired wrapper and migration are synchronized
+ok 54 - catalogue adapter, paired wrapper and migration are synchronized
+  ---
+  duration_ms: 0.426336
+  type: 'test'
+  ...
+# Subtest: market targeting uses same consumer contract, live catalogue and isolated preview
+ok 55 - market targeting uses same consumer contract, live catalogue and isolated preview
+  ---
+  duration_ms: 0.705157
+  type: 'test'
+  ...
+# Subtest: Phase 1.9 migration mirrored byte-for-byte
+ok 56 - Phase 1.9 migration mirrored byte-for-byte
+  ---
+  duration_ms: 0.12915
+  type: 'test'
+  ...
+# Subtest: Phase 2.1 channel identity and pending content state mirror consumer; edit mode remains non-navigating
+ok 57 - Phase 2.1 channel identity and pending content state mirror consumer; edit mode remains non-navigating
+  ---
+  duration_ms: 3.879685
+  type: 'test'
+  ...
+# Subtest: all seven channels share v1 identity and truthful pending state
+ok 58 - all seven channels share v1 identity and truthful pending state
+  ---
+  duration_ms: 0.56458
+  type: 'test'
+  ...
+# Subtest: request rejects spoofed identity, market/coordinates, unsupported version, invalid limits and filters
+ok 59 - request rejects spoofed identity, market/coordinates, unsupported version, invalid limits and filters
+  ---
+  duration_ms: 0.534836
+  type: 'test'
+  ...
+# Subtest: page rejects wrong context/channel/version, malformed timestamps, oversize and cursor contradictions
+ok 60 - page rejects wrong context/channel/version, malformed timestamps, oversize and cursor contradictions
+  ---
+  duration_ms: 1.380781
+  type: 'test'
+  ...
+# Subtest: page requires validating decoder and unique identities; categories are separate from commercial entries
+ok 61 - page requires validating decoder and unique identities; categories are separate from commercial entries
+  ---
+  duration_ms: 0.467618
+  type: 'test'
+  ...
+# Subtest: append requires same generation, advancing opaque cursor, and permits partial coverage
+ok 62 - append requires same generation, advancing opaque cursor, and permits partial coverage
+  ---
+  duration_ms: 0.205141
+  type: 'test'
+  ...
+# Subtest: error contract has bounded retry and no raw internal messages
+ok 63 - error contract has bounded retry and no raw internal messages
+  ---
+  duration_ms: 0.344256
+  type: 'test'
+  ...
+# Subtest: Phase 2.2 shared versioned channel contract and fixture suite match consumer
+ok 64 - Phase 2.2 shared versioned channel contract and fixture suite match consumer
+  ---
+  duration_ms: 0.363885
+  type: 'test'
+  ...
+# Subtest: 2.3 all seven channels have independent read plans; absent context or source remains pending
+ok 65 - 2.3 all seven channels have independent read plans; absent context or source remains pending
+  ---
+  duration_ms: 0.737014
+  type: 'test'
+  ...
+# Subtest: 2.3 all seven sources can resolve independently without substituting another channel
+ok 66 - 2.3 all seven sources can resolve independently without substituting another channel
+  ---
+  duration_ms: 3.444986
+  type: 'test'
+  ...
+# Subtest: 2.3 cancellation rejects late A/B/A, account and market responses even when source ignores abort
+ok 67 - 2.3 cancellation rejects late A/B/A, account and market responses even when source ignores abort
+  ---
+  duration_ms: 0.717195
+  type: 'test'
+  ...
+# Subtest: 2.3 malformed envelopes, wrong context and failed entry decoders never publish data
+ok 68 - 2.3 malformed envelopes, wrong context and failed entry decoders never publish data
+  ---
+  duration_ms: 0.745246
+  type: 'test'
+  ...
+# Subtest: 2.3 empty, partial and advancing empty pages are distinct; no retry or fake fallback
+ok 69 - 2.3 empty, partial and advancing empty pages are distinct; no retry or fake fallback
+  ---
+  duration_ms: 0.612741
+  type: 'test'
+  ...
+# Subtest: 2.3 timeout aborts, late completion ignored, typed authorization failure is unavailable
+ok 70 - 2.3 timeout aborts, late completion ignored, typed authorization failure is unavailable
+  ---
+  duration_ms: 25.874894
+  type: 'test'
+  ...
+# Subtest: 2.5 actual hook invalidates visible state before cleanup, reads only selected channels and reuses fresh pages on revisit
+ok 71 - 2.5 actual hook invalidates visible state before cleanup, reads only selected channels and reuses fresh pages on revisit
+  ---
+  duration_ms: 26.484205
+  type: 'test'
+  ...
+# Subtest: Phase 2.3 channel lifecycle and fixtures mirror consumer; preview has no authenticated source
+ok 72 - Phase 2.3 channel lifecycle and fixtures mirror consumer; preview has no authenticated source
+  ---
+  duration_ms: 0.515989
+  type: 'test'
+  ...
+# Subtest: Home visual states and every user-facing text field round-trip through shared CMS copy
+ok 73 - Home visual states and every user-facing text field round-trip through shared CMS copy
+  ---
+  duration_ms: 2.254395
+  type: 'test'
+  ...
+# Subtest: actual visual state selection distinguishes pending, market/CMS loading or errors, offline and expired data
+ok 74 - actual visual state selection distinguishes pending, market/CMS loading or errors, offline and expired data
+  ---
+  duration_ms: 0.38052
+  type: 'test'
+  ...
+# Subtest: every one of fourteen designs renders editable state copy; only authorized content may occupy populated layout
+ok 75 - every one of fourteen designs renders editable state copy; only authorized content may occupy populated layout
+  ---
+  duration_ms: 1.351868
+  type: 'test'
+  ...
+# Subtest: recovery controls exist only when a callback is supplied, and invoke the intended action
+ok 76 - recovery controls exist only when a callback is supplied, and invoke the intended action
+  ---
+  duration_ms: 0.36751
+  type: 'test'
+  ...
+# Subtest: neutral promo layout retains two teasers and four banner slots without offer text, images or redemption actions
+ok 77 - neutral promo layout retains two teasers and four banner slots without offer text, images or redemption actions
+  ---
+  duration_ms: 0.752537
+  type: 'test'
+  ...
+# Subtest: state overlay uses normal flow for larger text rather than fixed/clipped message height
+ok 78 - state overlay uses normal flow for larger text rather than fixed/clipped message height
+  ---
+  duration_ms: 0.152684
+  type: 'test'
+  ...
+# Subtest: retry cooldown is visibly and accessibly disabled; absent renderer retains truthful error or loading copy
+ok 79 - retry cooldown is visibly and accessibly disabled; absent renderer retains truthful error or loading copy
+  ---
+  duration_ms: 0.418836
+  type: 'test'
+  ...
+# Subtest: Home restored state surfaces and state fixtures exactly mirror consumer
+ok 80 - Home restored state surfaces and state fixtures exactly mirror consumer
+  ---
+  duration_ms: 0.387731
+  type: 'test'
+  ...
+# Subtest: 2.4 all seven channels preserve independent offsets; first visit starts at top
+ok 81 - 2.4 all seven channels preserve independent offsets; first visit starts at top
+  ---
+  duration_ms: 0.71409
+  type: 'test'
+  ...
+# Subtest: 2.4 rapid switching cancels scheduled restore and rejects late momentum from old activation
+ok 82 - 2.4 rapid switching cancels scheduled restore and rejects late momentum from old activation
+  ---
+  duration_ms: 0.158924
+  type: 'test'
+  ...
+# Subtest: 2.4 account and shopping market change clear every offset including previous market revisit
+ok 83 - 2.4 account and shopping market change clear every offset including previous market revisit
+  ---
+  duration_ms: 0.126927
+  type: 'test'
+  ...
+# Subtest: 2.4 wait for layout and content, clamp to shorter content, ignore mount scroll and overscroll
+ok 84 - 2.4 wait for layout and content, clamp to shorter content, ignore mount scroll and overscroll
+  ---
+  duration_ms: 0.098034
+  type: 'test'
+  ...
+# Subtest: 2.4 explicit user gesture wins over pending restoration and disposed frame never executes
+ok 85 - 2.4 explicit user gesture wins over pending restoration and disposed frame never executes
+  ---
+  duration_ms: 0.087749
+  type: 'test'
+  ...
+# Subtest: 2.4 content measurements and scope encoding are safe
+ok 86 - 2.4 content measurements and scope encoding are safe
+  ---
+  duration_ms: 0.193835
+  type: 'test'
+  ...
+# Subtest: 2.4 actual scroll component uses a single keyed vertical body with real scroll, layout and cleanup handlers
+ok 87 - 2.4 actual scroll component uses a single keyed vertical body with real scroll, layout and cleanup handlers
+  ---
+  duration_ms: 8.918585
+  type: 'test'
+  ...
+# Subtest: Phase 2.4 shared scroll memory and vertical body mirror Consumer
+ok 88 - Phase 2.4 shared scroll memory and vertical body mirror Consumer
+  ---
+  duration_ms: 0.340951
+  type: 'test'
+  ...
+# Subtest: Phase 2.4 remounted category carousel synchronizes progress, settles interrupted motion and unlocks scrolling on cleanup
+ok 89 - Phase 2.4 remounted category carousel synchronizes progress, settles interrupted motion and unlocks scrolling on cleanup
+  ---
+  duration_ms: 0.596197
+  type: 'test'
+  ...
+# Subtest: 2.5 complete fresh pages reuse by exact key, source and context; cached emptiness is distinct
+ok 90 - 2.5 complete fresh pages reuse by exact key, source and context; cached emptiness is distinct
+  ---
+  duration_ms: 0.677416
+  type: 'test'
+  ...
+# Subtest: 2.5 normalized filters share a cache key without conflating distinct filters
+ok 91 - 2.5 normalized filters share a cache key without conflating distinct filters
+  ---
+  duration_ms: 0.151683
+  type: 'test'
+  ...
+# Subtest: 2.5 bounded LRU holds four pages, touch promotes a channel and clear removes all
+ok 92 - 2.5 bounded LRU holds four pages, touch promotes a channel and clear removes all
+  ---
+  duration_ms: 0.317307
+  type: 'test'
+  ...
+# Subtest: 2.5 expiry is earliest server validity and 60-second local cap, with latency and clock rollback guards
+ok 93 - 2.5 expiry is earliest server validity and 60-second local cap, with latency and clock rollback guards
+  ---
+  duration_ms: 0.14304
+  type: 'test'
+  ...
+# Subtest: 2.5 partial, errors, append, mismatched pages and expired results never become reusable
+ok 94 - 2.5 partial, errors, append, mismatched pages and expired results never become reusable
+  ---
+  duration_ms: 0.206464
+  type: 'test'
+  ...
+# Subtest: Phase 2.5 channel cache and fixtures mirror consumer, preview cache stays outside remounting body
+ok 95 - Phase 2.5 channel cache and fixtures mirror consumer, preview cache stays outside remounting body
+  ---
+  duration_ms: 0.320802
+  type: 'test'
+  ...
+# Subtest: 2.7 legacy default, strict valid configurations and malformed fallback
+ok 96 - 2.7 legacy default, strict valid configurations and malformed fallback
+  ---
+  duration_ms: 1.816791
+  type: 'test'
+  ...
+# Subtest: 2.7 all enabled subsets and all selected channels have deterministic fallback and disabled selection rejection
+ok 97 - 2.7 all enabled subsets and all selected channels have deterministic fallback and disabled selection rejection
+  ---
+  duration_ms: 40.269184
+  type: 'test'
+  ...
+# Subtest: 2.7 published configuration uses latest version without changing promo authority or labels
+ok 98 - 2.7 published configuration uses latest version without changing promo authority or labels
+  ---
+  duration_ms: 0.795821
+  type: 'test'
+  ...
+# Subtest: Phase 2.7 published channel configuration and schema match consumer
+ok 99 - Phase 2.7 published channel configuration and schema match consumer
+  ---
+  duration_ms: 1.592652
+  type: 'test'
+  ...
+# Subtest: 2.8 axis arbitration rejects taps, vertical and diagonal scrolling, multi-touch and invalid coordinates
+ok 100 - 2.8 axis arbitration rejects taps, vertical and diagonal scrolling, multi-touch and invalid coordinates
+  ---
+  duration_ms: 0.309586
+  type: 'test'
+  ...
+# Subtest: 2.8 slow deliberate swipes open and close on 320–768pt viewports; taps do not lock
+ok 101 - 2.8 slow deliberate swipes open and close on 320–768pt viewports; taps do not lock
+  ---
+  duration_ms: 0.82999
+  type: 'test'
+  ...
+# Subtest: 2.8 velocity, direction reversal and clamp use final net displacement instead of accumulated drift
+ok 102 - 2.8 velocity, direction reversal and clamp use final net displacement instead of accumulated drift
+  ---
+  duration_ms: 0.202748
+  type: 'test'
+  ...
+# Subtest: 2.8 termination, second finger, duplicate grant/release and cleanup cannot strand vertical scroll lock
+ok 103 - 2.8 termination, second finger, duplicate grant/release and cleanup cannot strand vertical scroll lock
+  ---
+  duration_ms: 0.208046
+  type: 'test'
+  ...
+# Subtest: 2.8 shared responder wires real grant/move/release/termination and cleans lock without animation
+ok 104 - 2.8 shared responder wires real grant/move/release/termination and cleans lock without animation
+  ---
+  duration_ms: 8.515323
+  type: 'test'
+  ...
+# Subtest: 4.23 web pointer adapter honors same swipe/tap/vertical policy and suppresses drag clicks
+ok 105 - 4.23 web pointer adapter honors same swipe/tap/vertical policy and suppresses drag clicks
+  ---
+  duration_ms: 1.277619
+  type: 'test'
+  ...
+# Subtest: 4.23 web pointer adapter releases on second finger, pointer loss and complete remount without stale listener
+ok 106 - 4.23 web pointer adapter releases on second finger, pointer loss and complete remount without stale listener
+  ---
+  duration_ms: 0.882327
+  type: 'test'
+  ...
+# Subtest: Phase 2.8 shared gesture policy, responder and body exactly mirror consumer
+ok 107 - Phase 2.8 shared gesture policy, responder and body exactly mirror consumer
+  ---
+  duration_ms: 0.780638
+  type: 'test'
+  ...
+# Subtest: search input exposes native search keyboard, focus and accessible submit; slogans only show when idle and empty
+ok 108 - search input exposes native search keyboard, focus and accessible submit; slogans only show when idle and empty
+  ---
+  duration_ms: 12.712163
+  type: 'test'
+  ...
+# Subtest: blank and whitespace submissions focus input without displaying false search results
+ok 109 - blank and whitespace submissions focus input without displaying false search results
+  ---
+  duration_ms: 11.573298
+  type: 'test'
+  ...
+# Subtest: button and keyboard submit retain draft, blur and report unavailable; edits clear feedback
+ok 110 - button and keyboard submit retain draft, blur and report unavailable; edits clear feedback
+  ---
+  duration_ms: 22.25778
+  type: 'test'
+  ...
+# Subtest: submit button reads the latest edit before React re-render; state is instance-local
+ok 111 - submit button reads the latest edit before React re-render; state is instance-local
+  ---
+  duration_ms: 22.473808
+  type: 'test'
+  ...
+# Subtest: input can shrink at narrow widths while existing button dimensions remain stable; no search transport
+ok 112 - input can shrink at narrow widths while existing button dimensions remain stable; no search transport
+  ---
+  duration_ms: 0.397344
+  type: 'test'
+  ...
+# Subtest: search gold border uses the approved 1-point outline
+ok 113 - search gold border uses the approved 1-point outline
+  ---
+  duration_ms: 0.14916
+  type: 'test'
+  ...
+# Subtest: search input forwards autocomplete focus, query updates and scanner actions
+ok 114 - search input forwards autocomplete focus, query updates and scanner actions
+  ---
+  duration_ms: 12.517076
+  type: 'test'
+  ...
+# Subtest: slogans start with Wantiss in both Home preview paths without changing stored keys
+ok 115 - slogans start with Wantiss in both Home preview paths without changing stored keys
+  ---
+  duration_ms: 1.019779
+  type: 'test'
+  ...
+# Subtest: production home search field and search action open the full-screen entry without activating the inline keyboard
+ok 116 - production home search field and search action open the full-screen entry without activating the inline keyboard
+  ---
+  duration_ms: 11.847792
+  type: 'test'
+  ...
+# Subtest: Phase 3.1 interactive preview shares actual search controls and copy; edit mode retains editor selection
+ok 117 - Phase 3.1 interactive preview shares actual search controls and copy; edit mode retains editor selection
+  ---
+  duration_ms: 0.934294
+  type: 'test'
+  ...
+# Subtest: v1 listing validates an explicit projection, makes defensive nested copies and preserves missing versus zero
+ok 118 - v1 listing validates an explicit projection, makes defensive nested copies and preserves missing versus zero
+  ---
+  duration_ms: 2.350787
+  type: 'test'
+  ...
+# Subtest: reference uses shared feature enum, bounded opaque source IDs, and unambiguous tuple identity
+ok 119 - reference uses shared feature enum, bounded opaque source IDs, and unambiguous tuple identity
+  ---
+  duration_ms: 7.898985
+  type: 'test'
+  ...
+# Subtest: money is exact decimal minor units with bounded canonical shape, not floating point or an implied currency
+ok 120 - money is exact decimal minor units with bounded canonical shape, not floating point or an implied currency
+  ---
+  duration_ms: 0.382462
+  type: 'test'
+  ...
+# Subtest: price variants enforce explicit money, ordered compatible ranges, expiry and no fabricated quote or free price
+ok 121 - price variants enforce explicit money, ordered compatible ranges, expiry and no fabricated quote or free price
+  ---
+  duration_ms: 0.859444
+  type: 'test'
+  ...
+# Subtest: optional conversion must contain explicit rate provenance, different currency and unexpired values; no rate calculation
+ok 122 - optional conversion must contain explicit rate provenance, different currency and unexpired values; no rate calculation
+  ---
+  duration_ms: 0.402702
+  type: 'test'
+  ...
+# Subtest: media requires real positive proportions, HTTPS locator, access flag, identity/version and authorization expiry
+ok 123 - media requires real positive proportions, HTTPS locator, access flag, identity/version and authorization expiry
+  ---
+  duration_ms: 0.646251
+  type: 'test'
+  ...
+# Subtest: market and temporal consistency fail closed, source target must match, private and unknown fields rejected
+ok 124 - market and temporal consistency fail closed, source target must match, private and unknown fields rejected
+  ---
+  duration_ms: 1.520235
+  type: 'test'
+  ...
+# Subtest: optional public merchant, rating, activity and offer reference retain distinct meanings and reject malformed/private metadata
+ok 125 - optional public merchant, rating, activity and offer reference retain distinct meanings and reject malformed/private metadata
+  ---
+  duration_ms: 1.145805
+  type: 'test'
+  ...
+# Subtest: real Phase 2.2 envelope accepts only validated listing entries; rejects category mixing, malformed body and wrong context
+ok 126 - real Phase 2.2 envelope accepts only validated listing entries; rejects category mixing, malformed body and wrong context
+  ---
+  duration_ms: 0.782501
+  type: 'test'
+  ...
+# Subtest: listing entry identity is the canonical source tuple, including opaque IDs at the reference limit
+ok 127 - listing entry identity is the canonical source tuple, including opaque IDs at the reference limit
+  ---
+  duration_ms: 0.722222
+  type: 'test'
+  ...
+# Subtest: Unicode title length agrees with PostgreSQL code points and listing lifetime cannot exceed nested expiry
+ok 128 - Unicode title length agrees with PostgreSQL code points and listing lifetime cannot exceed nested expiry
+  ---
+  duration_ms: 1.253824
+  type: 'test'
+  ...
+# Subtest: Phase 5.1 discovery listing projection and executable fixture suite mirror consumer exactly
+ok 129 - Phase 5.1 discovery listing projection and executable fixture suite mirror consumer exactly
+  ---
+  duration_ms: 0.733339
+  type: 'test'
+  ...
+# Subtest: Goodie resolves Goodies with the official brand asset and typed feature destination
+ok 130 - Goodie resolves Goodies with the official brand asset and typed feature destination
+  ---
+  duration_ms: 0.81599
+  type: 'test'
+  ...
+# Subtest: feature matches fail closed for absent, unknown, malformed or nonmatching release input
+ok 131 - feature matches fail closed for absent, unknown, malformed or nonmatching release input
+  ---
+  duration_ms: 0.85006
+  type: 'test'
+  ...
+# Subtest: known names/aliases share existing brand identities; no fictitious logo for unavailable feature
+ok 132 - known names/aliases share existing brand identities; no fictitious logo for unavailable feature
+  ---
+  duration_ms: 1.129231
+  type: 'test'
+  ...
+# Subtest: all 19 searchable brand assets match the actual local homepage carousel registry
+ok 133 - all 19 searchable brand assets match the actual local homepage carousel registry
+  ---
+  duration_ms: 13.858268
+  type: 'test'
+  ...
+# Subtest: Founder feature name search matcher and tests mirror consumer exactly
+ok 134 - Founder feature name search matcher and tests mirror consumer exactly
+  ---
+  duration_ms: 0.410223
+  type: 'test'
+  ...
+# Subtest: 6.1 strict context and source listing contract
+ok 135 - 6.1 strict context and source listing contract
+  ---
+  duration_ms: 2.733429
+  type: 'test'
+  ...
+# Subtest: 6.1 malformed price, unauthorized media, and false product metadata rejected
+ok 136 - 6.1 malformed price, unauthorized media, and false product metadata rejected
+  ---
+  duration_ms: 1.322154
+  type: 'test'
+  ...
+# Subtest: 6.1 append rejects duplicate, changed generation, expired prior page
+ok 137 - 6.1 append rejects duplicate, changed generation, expired prior page
+  ---
+  duration_ms: 0.492184
+  type: 'test'
+  ...
+# Subtest: 6.1 original destination is server-resolved and strictly bound, no client route string
+ok 138 - 6.1 original destination is server-resolved and strictly bound, no client route string
+  ---
+  duration_ms: 0.880795
+  type: 'test'
+  ...
+# Subtest: 6.1 actual transport obtains context, uses bound market, validates page
+ok 139 - 6.1 actual transport obtains context, uses bound market, validates page
+  ---
+  duration_ms: 0.899102
+  type: 'test'
+  ...
+# Subtest: 6.1 read-only staff aggregate contract rejects malformed counts and duplicate market
+ok 140 - 6.1 read-only staff aggregate contract rejects malformed counts and duplicate market
+  ---
+  duration_ms: 0.357396
+  type: 'test'
+  ...
+# Subtest: 6.1 shared transport and cards identical in both repositories
+ok 141 - 6.1 shared transport and cards identical in both repositories
+  ---
+  duration_ms: 0.492855
+  type: 'test'
+  ...
+# Subtest: 6.1 staff editor uses its own bounded projection gateway and rejects wrong market or continuation
+ok 142 - 6.1 staff editor uses its own bounded projection gateway and rejects wrong market or continuation
+  ---
+  duration_ms: 1.001002
+  type: 'test'
+  ...
+# Subtest: 6.1 pilot operations decoder distinguishes faults, pause, closure and malformed counters
+ok 143 - 6.1 pilot operations decoder distinguishes faults, pause, closure and malformed counters
+  ---
+  duration_ms: 0.612231
+  type: 'test'
+  ...
+# Subtest: 6.1 a page cannot keep a listing visible beyond its own authority deadline
+ok 144 - 6.1 a page cannot keep a listing visible beyond its own authority deadline
+  ---
+  duration_ms: 0.513205
+  type: 'test'
+  ...
+# Subtest: 6.1 shared card keys image requests by verified object version without changing source metadata
+ok 145 - 6.1 shared card keys image requests by verified object version without changing source metadata
+  ---
+  duration_ms: 12.518018
+  type: 'test'
+  ...
+# Subtest: 6.1 editor hook reads its own server projection and keeps expiry fail-closed during a stalled refresh
+ok 146 - 6.1 editor hook reads its own server projection and keeps expiry fail-closed during a stalled refresh
+  ---
+  duration_ms: 112.611765
+  type: 'test'
+  ...
+# Subtest: 6.1 editor renews early enough to keep valid cards visible through repeated mobile response latency
+ok 147 - 6.1 editor renews early enough to keep valid cards visible through repeated mobile response latency
+  ---
+  duration_ms: 72.439041
+  type: 'test'
+  ...
+# Subtest: 6.1 renewal replaces withdrawn content instead of retaining an old card until its former expiry
+ok 148 - 6.1 renewal replaces withdrawn content instead of retaining an old card until its former expiry
+  ---
+  duration_ms: 42.811929
+  type: 'test'
+  ...
+# Subtest: 6.1 editor hook aborts old market reads and ignores a non-cooperative late reply
+ok 149 - 6.1 editor hook aborts old market reads and ignores a non-cooperative late reply
+  ---
+  duration_ms: 44.784154
+  type: 'test'
+  ...
+# Subtest: 6.1 editor initial read has a real deadline even when the transport ignores cancellation
+ok 150 - 6.1 editor initial read has a real deadline even when the transport ignores cancellation
+  ---
+  duration_ms: 44.920214
+  type: 'test'
+  ...
+# Subtest: 6.1 editor projection is cleared on staff change, permission loss and background
+ok 151 - 6.1 editor projection is cleared on staff change, permission loss and background
+  ---
+  duration_ms: 158.166161
+  type: 'test'
+  ...
+# Subtest: 6.1 actual phone preview uses shared real cards and current draft labels; never inserts decorative results
+ok 152 - 6.1 actual phone preview uses shared real cards and current draft labels; never inserts decorative results
+  ---
+  duration_ms: 90.471022
+  type: 'test'
+  ...
+# Subtest: 6.1 real staff status component delivers a worker fault as an accessible alert
+ok 153 - 6.1 real staff status component delivers a worker fault as an accessible alert
+  ---
+  duration_ms: 76.460334
+  type: 'test'
+  ...
+# Subtest: 6.1 staff status distinguishes deliberate pause and closure and hides expired health claims
+ok 154 - 6.1 staff status distinguishes deliberate pause and closure and hides expired health claims
+  ---
+  duration_ms: 139.164324
+  type: 'test'
+  ...
+# Subtest: 6.1 malformed operations response preserves catalogue status and never claims worker health
+ok 155 - 6.1 malformed operations response preserves catalogue status and never claims worker health
+  ---
+  duration_ms: 42.572412
+  type: 'test'
+  ...
+# Subtest: 6.1 staff status sends no operations or catalogue read without existing permission
+ok 156 - 6.1 staff status sends no operations or catalogue read without existing permission
+  ---
+  duration_ms: 52.715111
+  type: 'test'
+  ...
+# Subtest: 4.1 shared Goodies shortcut notice, decoder and fixtures mirror Consumer
+ok 157 - 4.1 shared Goodies shortcut notice, decoder and fixtures mirror Consumer
+  ---
+  duration_ms: 0.490792
+  type: 'test'
+  ...
+# Subtest: 4.2–4.19 shared shortcut policy, notice and fixture parity; Admin simulation is not buyer navigation
+ok 158 - 4.2–4.19 shared shortcut policy, notice and fixture parity; Admin simulation is not buyer navigation
+  ---
+  duration_ms: 0.348683
+  type: 'test'
+  ...
+# Subtest: 4.21–4.25 paired carousel contract, artwork and fixtures exactly mirror consumer
+ok 159 - 4.21–4.25 paired carousel contract, artwork and fixtures exactly mirror consumer
+  ---
+  duration_ms: 0.514848
+  type: 'test'
+  ...
+# Subtest: 4.24 server registry, migration and portable tests mirror consumer; editor only inspects policies
+ok 160 - 4.24 server registry, migration and portable tests mirror consumer; editor only inspects policies
+  ---
+  duration_ms: 0.559953
+  type: 'test'
+  ...
+# Subtest: fixed carousel stage, neutral promo source and regression suite exactly mirror consumer
+ok 161 - fixed carousel stage, neutral promo source and regression suite exactly mirror consumer
+  ---
+  duration_ms: 0.178653
+  type: 'test'
+  ...
+# Subtest: V3 normal feature entry and source readiness are separate in Admin; no duplicate shell contract
+ok 162 - V3 normal feature entry and source readiness are separate in Admin; no duplicate shell contract
+  ---
+  duration_ms: 0.551862
+  type: 'test'
+  ...
+# Subtest: Home slogan typography uses the same bundled font hook in both preview modes
+ok 163 - Home slogan typography uses the same bundled font hook in both preview modes
+  ---
+  duration_ms: 0.207285
+  type: 'test'
+  ...
+# Subtest: explicit reload recovers a concurrent-edit readback mismatch using fresh authoritative rows
+ok 164 - explicit reload recovers a concurrent-edit readback mismatch using fresh authoritative rows
+  ---
+  duration_ms: 18.998397
+  type: 'test'
+  ...
+# Subtest: reload resolves an acknowledged addition that another admin has already unlisted, without another write
+ok 165 - reload resolves an acknowledged addition that another admin has already unlisted, without another write
+  ---
+  duration_ms: 17.704714
+  type: 'test'
+  ...
+# Subtest: approved default Haiti resolves from the listed server row, not array order or a fake ID
+ok 166 - approved default Haiti resolves from the listed server row, not array order or a fake ID
+  ---
+  duration_ms: 0.234926
+  type: 'test'
+  ...
+# Subtest: without a listed Haiti there is no implicit alternative or fake option
+ok 167 - without a listed Haiti there is no implicit alternative or fake option
+  ---
+  duration_ms: 0.279541
+  type: 'test'
+  ...
+# Subtest: every approved option can be drafted but only confirm commits it
+ok 168 - every approved option can be drafted but only confirm commits it
+  ---
+  duration_ms: 0.207375
+  type: 'test'
+  ...
+# Subtest: cancel and native back discard draft and keep last confirmed choice
+ok 169 - cancel and native back discard draft and keep last confirmed choice
+  ---
+  duration_ms: 0.136331
+  type: 'test'
+  ...
+# Subtest: delisted previous selection never silently reverts to default
+ok 170 - delisted previous selection never silently reverts to default
+  ---
+  duration_ms: 0.14284
+  type: 'test'
+  ...
+# Subtest: unknown IDs, duplicate confirms, closed entries and stale generations do nothing
+ok 171 - unknown IDs, duplicate confirms, closed entries and stale generations do nothing
+  ---
+  duration_ms: 0.243438
+  type: 'test'
+  ...
+# Subtest: fresh mount starts independent of an earlier mounted entry
+ok 172 - fresh mount starts independent of an earlier mounted entry
+  ---
+  duration_ms: 0.171212
+  type: 'test'
+  ...
+# Subtest: connected selector callbacks apply draft, confirm, cancel, external close and fresh reopen
+ok 173 - connected selector callbacks apply draft, confirm, cancel, external close and fresh reopen
+  ---
+  duration_ms: 7.421243
+  type: 'test'
+  ...
+# Subtest: login country selects any of the five approved markets; other or missing location falls back to listed Haiti
+ok 174 - login country selects any of the five approved markets; other or missing location falls back to listed Haiti
+  ---
+  duration_ms: 0.206844
+  type: 'test'
+  ...
+# Subtest: account save waits for acknowledgment, keeps draft after failure and ignores abandoned operations
+ok 175 - account save waits for acknowledgment, keeps draft after failure and ignores abandoned operations
+  ---
+  duration_ms: 11.462156
+  type: 'test'
+  ...
+# Subtest: default entry is unavailable, contains zero country rows and retains the old entry alias
+ok 176 - default entry is unavailable, contains zero country rows and retains the old entry alias
+  ---
+  duration_ms: 1.021483
+  type: 'test'
+  ...
+# Subtest: loading, error and verified empty result are distinct and never expose rows
+ok 177 - loading, error and verified empty result are distinct and never expose rows
+  ---
+  duration_ms: 0.237339
+  type: 'test'
+  ...
+# Subtest: only supplied options render, in supplied order, with no default selection
+ok 178 - only supplied options render, in supplied order, with no default selection
+  ---
+  duration_ms: 0.394921
+  type: 'test'
+  ...
+# Subtest: explicit selection is controlled by caller, press sends only supplied market identity
+ok 179 - explicit selection is controlled by caller, press sends only supplied market identity
+  ---
+  duration_ms: 0.585661
+  type: 'test'
+  ...
+# Subtest: Close and native back delegate to onClose without a market write
+ok 180 - Close and native back delegate to onClose without a market write
+  ---
+  duration_ms: 0.399237
+  type: 'test'
+  ...
+# Subtest: confirmation and cancellation are explicit and guarded by a valid visible selected row
+ok 181 - confirmation and cancellation are explicit and guarded by a valid visible selected row
+  ---
+  duration_ms: 0.958139
+  type: 'test'
+  ...
+# Subtest: compact centered wheel has stationary pink band, no visible circles and native snapping
+ok 182 - compact centered wheel has stationary pink band, no visible circles and native snapping
+  ---
+  duration_ms: 0.552372
+  type: 'test'
+  ...
+# Subtest: partial scroll uses one animated idle correction, commits only after settling
+ok 183 - partial scroll uses one animated idle correction, commits only after settling
+  ---
+  duration_ms: 0.276026
+  type: 'test'
+  ...
+# Subtest: draft CMS copy renders all selector states and action labels
+ok 184 - draft CMS copy renders all selector states and action labels
+  ---
+  duration_ms: 0.239622
+  type: 'test'
+  ...
+# Subtest: confirm cannot commit during native drag or momentum even through a previously rendered callback
+ok 185 - confirm cannot commit during native drag or momentum even through a previously rendered callback
+  ---
+  duration_ms: 0.174967
+  type: 'test'
+  ...
+# Subtest: initial zero scroll with no platform event cannot trap later web wheel scrolling
+ok 186 - initial zero scroll with no platform event cannot trap later web wheel scrolling
+  ---
+  duration_ms: 0.148038
+  type: 'test'
+  ...
+# Subtest: web wheel input releases initial alignment without a native drag event
+ok 187 - web wheel input releases initial alignment without a native drag event
+  ---
+  duration_ms: 0.256437
+  type: 'test'
+  ...
+# Subtest: saving is visible and blocks confirmation, wheel, cancel and native back; errors are editable and retryable
+ok 188 - saving is visible and blocks confirmation, wheel, cancel and native back; errors are editable and retryable
+  ---
+  duration_ms: 0.39436
+  type: 'test'
+  ...
+# Subtest: short windows keep the selector and save failure within the reduced panel
+ok 189 - short windows keep the selector and save failure within the reduced panel
+  ---
+  duration_ms: 0.169899
+  type: 'test'
+  ...
+# Subtest: native navigation label renders inside Text: Content Studio
+ok 190 - native navigation label renders inside Text: Content Studio
+  ---
+  duration_ms: 8.14754
+  type: 'test'
+  ...
+# Subtest: native navigation label renders inside Text: Open page editor
+ok 191 - native navigation label renders inside Text: Open page editor
+  ---
+  duration_ms: 8.392822
+  type: 'test'
+  ...
+# Subtest: native navigation label renders inside Text: Stage edit
+ok 192 - native navigation label renders inside Text: Stage edit
+  ---
+  duration_ms: 9.120101
+  type: 'test'
+  ...
+# Subtest: native navigation label renders inside Text: Back
+ok 193 - native navigation label renders inside Text: Back
+  ---
+  duration_ms: 2.064616
+  type: 'test'
+  ...
+# Subtest: native navigation label renders inside Text: Ecosystem
+ok 194 - native navigation label renders inside Text: Ecosystem
+  ---
+  duration_ms: 3.9443
+  type: 'test'
+  ...
+# Subtest: native navigation label renders inside Text: Operations
+ok 195 - native navigation label renders inside Text: Operations
+  ---
+  duration_ms: 5.225664
+  type: 'test'
+  ...
+# Subtest: staff can verify a physical country and reopen the saved property
+ok 196 - staff can verify a physical country and reopen the saved property
+  ---
+  duration_ms: 20.58429
+  type: 'test'
+  ...
+# Subtest: view-only staff see status without verification controls
+ok 197 - view-only staff see status without verification controls
+  ---
+  duration_ms: 2.292642
+  type: 'test'
+  ...
+# Subtest: changing accounts or losing the read grant clears the selected property before another read
+ok 198 - changing accounts or losing the read grant clears the selected property before another read
+  ---
+  duration_ms: 1.137883
+  type: 'test'
+  ...
+# Subtest: a conflicting verification is shown as a reload requirement
+ok 199 - a conflicting verification is shown as a reload requirement
+  ---
+  duration_ms: 1.090333
+  type: 'test'
+  ...
+# Subtest: Admin confirms source approval, rejection and withdrawal through the same versioned decision
+ok 200 - Admin confirms source approval, rejection and withdrawal through the same versioned decision
+  ---
+  duration_ms: 1.966261
+  type: 'test'
+  ...
+# Subtest: Admin labels cover measurement separately from property publication
+ok 201 - Admin labels cover measurement separately from property publication
+  ---
+  duration_ms: 1.051496
+  type: 'test'
+  ...
+# Subtest: a lost Stayz decision refresh cannot report success or restart a stale confirmation
+ok 202 - a lost Stayz decision refresh cannot report success or restart a stale confirmation
+  ---
+  duration_ms: 1.376244
+  type: 'test'
+  ...
+# Subtest: an old Stayz confirmation cannot use a replaced staff account or revoked grant
+ok 203 - an old Stayz confirmation cannot use a replaced staff account or revoked grant
+  ---
+  duration_ms: 1.256678
+  type: 'test'
+  ...
+1..203
+# tests 203
+# suites 0
+# pass 203
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3184.976417

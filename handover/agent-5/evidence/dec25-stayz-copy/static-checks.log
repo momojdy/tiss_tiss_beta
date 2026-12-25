@@ -1,0 +1,7 @@
+Consumer 1d4d39e63273ea704abfacda16e3c76f47247e6a plus 0067 and 0071
+npm run lint: exit 0 (configured Consumer lint targets)
+tsc --noEmit --pretty false: exit 0
+0071 apply-check passed after the prior eligible Consumer series and 0068.
+Admin c433275e6a01110422e875b00dd6d649ded5e53c plus 0072
+npm run typecheck: exit 0
+Home parity and related regressions: 203 passed.

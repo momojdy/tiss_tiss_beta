@@ -1,0 +1,209 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index e75d175d..748862a1 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -5347,6 +5347,77 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.stayzmerchantbookings",
++    "group": "Vendor",
++    "title": "Stayz merchant bookings",
++    "fields": [
++      {
++        "id": "heading",
++        "fallback": "Stayz bookings"
++      },
++      {
++        "id": "listLoading",
++        "fallback": "Loading Stayz bookings"
++      },
++      {
++        "id": "listUnavailable",
++        "fallback": "Could not load Stayz bookings."
++      },
++      {
++        "id": "timeZone",
++        "fallback": "Booking times use your device time zone."
++      },
++      {
++        "id": "emptyPage",
++        "fallback": "No bookings on this page."
++      },
++      {
++        "id": "refresh",
++        "fallback": "Refresh bookings"
++      },
++      {
++        "id": "openDetail",
++        "fallback": "View booking"
++      },
++      {
++        "id": "closeDetail",
++        "fallback": "Close booking details"
++      },
++      {
++        "id": "previous",
++        "fallback": "Previous bookings"
++      },
++      {
++        "id": "next",
++        "fallback": "Next bookings"
++      },
++      {
++        "id": "detailLoading",
++        "fallback": "Loading booking details"
++      },
++      {
++        "id": "detailUnavailable",
++        "fallback": "Could not load this booking."
++      },
++      {
++        "id": "detailHeading",
++        "fallback": "Booking details"
++      },
++      {
++        "id": "property",
++        "fallback": "Property"
++      },
++      {
++        "id": "guests",
++        "fallback": "Guests"
++      },
++      {
++        "id": "total",
++        "fallback": "Booking total"
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.me.membershippreview",
+     "group": "Me",
+diff --git a/src/screens/businessSpace/StayzMerchantBookings.tsx b/src/screens/businessSpace/StayzMerchantBookings.tsx
+index 703b9e1a..443cc936 100644
+--- a/src/screens/businessSpace/StayzMerchantBookings.tsx
++++ b/src/screens/businessSpace/StayzMerchantBookings.tsx
+@@ -1,7 +1,16 @@
+ import {useCallback, useEffect, useState} from 'react';
+ import {ActivityIndicator, Text, View} from 'react-native';
+ import {supabase} from '../../lib/supabase';
++import {useManagedAccountCopy} from '../../lib/useManagedAccountCopy';
++import {useWantissLanguage} from '../../lib/wantissLanguage';
+ import {Btn, ErrBox, Section, money, useApp, useS} from './BusinessSpaceShared';
++import {stayzBookingCopyKey, stayzBookingText, type StayzBookingLabel} from './stayzBookingCopy';
++
++function useBookingText() {
++  const {locale} = useWantissLanguage();
++  const copy = useManagedAccountCopy(stayzBookingCopyKey);
++  return (field: StayzBookingLabel) => copy(field, stayzBookingText(locale, field));
++}
+ 
+ const pageSize = 50;
+ const idPattern = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+@@ -63,7 +72,7 @@ export function StayzMerchantBookings() {
+ }
+ 
+ function BookingPages({business}: {business: string}) {
+-  const s = useS();
++  const s = useS(), text = useBookingText();
+   const [path, setPath] = useState<(Cursor | null)[]>([null]);
+   const [open, setOpen] = useState<Booking>();
+   const cursor = path.at(-1);
+@@ -90,45 +99,45 @@ function BookingPages({business}: {business: string}) {
+   }
+ 
+   return <>
+-    <Section title="Stayz bookings" />
+-    {data === undefined ? <ActivityIndicator accessibilityLabel="Loading Stayz bookings" /> :
+-      data === null ? <ErrBox description="Could not load Stayz bookings." retry={reload} /> : <>
+-        {data.rows.length ? <Text style={s.mut}>Booking times use your device time zone.</Text> :
+-          <Text style={s.mut}>No bookings on this page.</Text>}
+-        <Btn small kind="soft" label="Refresh bookings" onPress={() => { setOpen(undefined); reload(); }} />
++    <Section title={text('heading')} />
++    {data === undefined ? <ActivityIndicator accessibilityLabel={text('listLoading')} /> :
++      data === null ? <ErrBox description={text('listUnavailable')} retry={reload} /> : <>
++        {data.rows.length ? <Text style={s.mut}>{text('timeZone')}</Text> :
++          <Text style={s.mut}>{text('emptyPage')}</Text>}
++        <Btn small kind="soft" label={text('refresh')} onPress={() => { setOpen(undefined); reload(); }} />
+         {data.rows.map(row => <View key={row.id} style={[s.card, {gap: 8}]}>
+           <Text style={s.rt}>{row.title}</Text>
+           <Text style={s.sub}>{row.status.replaceAll('_', ' ')} · {row.mode.replaceAll('_', ' ')}</Text>
+           <Text style={s.mut}>{new Date(row.start).toLocaleString()} – {new Date(row.end).toLocaleString()}</Text>
+-          <Btn small kind="soft" label={open?.id === row.id ? 'Close booking details' : 'View booking · ' + row.id}
++          <Btn small kind="soft" label={open?.id === row.id ? text('closeDetail') : text('openDetail') + ' · ' + row.id}
+             onPress={() => setOpen(current => current?.id === row.id ? undefined : row)} />
+           {open?.id === row.id ? <BookingDetail key={row.id} business={business} booking={row} /> : null}
+         </View>)}
+         <View style={s.row}>
+-          {path.length > 1 ? <Btn small kind="soft" label="Previous bookings" onPress={previous} /> : null}
+-          {boundary && data.hasNext ? <Btn small kind="soft" label="Next bookings" onPress={next} /> : null}
++          {path.length > 1 ? <Btn small kind="soft" label={text('previous')} onPress={previous} /> : null}
++          {boundary && data.hasNext ? <Btn small kind="soft" label={text('next')} onPress={next} /> : null}
+         </View>
+       </>}
+   </>;
+ }
+ 
+ function BookingDetail({business, booking}: {business: string; booking: Booking}) {
+-  const s = useS();
++  const s = useS(), text = useBookingText();
+   const read = useCallback(async (signal: AbortSignal) => {
+     const result = await bookingRpc('stayz_merchant_booking', {p_business: business, p_id: booking.id}, signal);
+     if (!isBooking(result) || result.id !== booking.id || result.listingId !== booking.listingId) throw new Error('Invalid booking response');
+     return result;
+   }, [business, booking.id, booking.listingId]);
+   const {data, reload} = useBookingRead(read);
+-  if (data === undefined) return <ActivityIndicator accessibilityLabel="Loading booking details" />;
+-  if (data === null) return <ErrBox description="Could not load this booking." retry={reload} />;
++  if (data === undefined) return <ActivityIndicator accessibilityLabel={text('detailLoading')} />;
++  if (data === null) return <ErrBox description={text('detailUnavailable')} retry={reload} />;
+ 
+   return <View style={{gap: 5}}>
+-    <Text style={s.rt}>Booking details</Text>
++    <Text style={s.rt}>{text('detailHeading')}</Text>
+     <Text style={s.sub}>{data.id}</Text>
+-    <Text style={s.mut}>Property · {data.listingId}</Text>
+-    {Number.isInteger(data.guests) ? <Text style={s.sub}>Guests · {data.guests}</Text> : null}
++    <Text style={s.mut}>{text('property')} · {data.listingId}</Text>
++    {Number.isInteger(data.guests) ? <Text style={s.sub}>{text('guests')} · {data.guests}</Text> : null}
+     {typeof data.total === 'number' && Number.isFinite(data.total) && typeof data.currency === 'string' && /^[A-Z]{3}$/.test(data.currency) ?
+-      <Text style={s.sub}>Booking total · {money(data.total, data.currency)}</Text> : null}
++      <Text style={s.sub}>{text('total')} · {money(data.total, data.currency)}</Text> : null}
+   </View>;
+ }
+diff --git a/src/screens/businessSpace/stayzBookingCopy.ts b/src/screens/businessSpace/stayzBookingCopy.ts
+new file mode 100644
+index 00000000..98300544
+--- /dev/null
++++ b/src/screens/businessSpace/stayzBookingCopy.ts
+@@ -0,0 +1,29 @@
++import type {WantissLocale} from '../../lib/locales';
++
++export const stayzBookingCopyKey = 'dictionary.account.vendor.stayzmerchantbookings';
++
++const labels = {
++  heading: ['Stayz bookings', 'Réservations Stayz', 'Rezèvasyon Stayz', 'Reservas de Stayz', 'Stayz 预订'],
++  listLoading: ['Loading Stayz bookings', 'Chargement des réservations Stayz', 'N ap chaje rezèvasyon Stayz yo', 'Cargando reservas de Stayz', '正在加载 Stayz 预订'],
++  listUnavailable: ['Could not load Stayz bookings.', 'Impossible de charger les réservations Stayz.', 'Nou pa t ka chaje rezèvasyon Stayz yo.', 'No se pudieron cargar las reservas de Stayz.', '无法加载 Stayz 预订。'],
++  timeZone: ['Booking times use your device time zone.', 'Les horaires utilisent le fuseau horaire de votre appareil.', 'Lè rezèvasyon yo sèvi ak zòn lè aparèy ou a.', 'Los horarios usan la zona horaria de tu dispositivo.', '预订时间按设备时区显示。'],
++  emptyPage: ['No bookings on this page.', 'Aucune réservation sur cette page.', 'Pa gen rezèvasyon sou paj sa a.', 'No hay reservas en esta página.', '此页没有预订。'],
++  refresh: ['Refresh bookings', 'Actualiser les réservations', 'Rafrechi rezèvasyon yo', 'Actualizar reservas', '刷新预订'],
++  openDetail: ['View booking', 'Voir la réservation', 'Gade rezèvasyon an', 'Ver reserva', '查看预订'],
++  closeDetail: ['Close booking details', 'Fermer les détails de la réservation', 'Fèmen detay rezèvasyon an', 'Cerrar detalles de la reserva', '关闭预订详情'],
++  previous: ['Previous bookings', 'Réservations précédentes', 'Rezèvasyon anvan yo', 'Reservas anteriores', '上一页预订'],
++  next: ['Next bookings', 'Réservations suivantes', 'Pwochen rezèvasyon yo', 'Siguientes reservas', '下一页预订'],
++  detailLoading: ['Loading booking details', 'Chargement des détails de la réservation', 'N ap chaje detay rezèvasyon an', 'Cargando detalles de la reserva', '正在加载预订详情'],
++  detailUnavailable: ['Could not load this booking.', 'Impossible de charger cette réservation.', 'Nou pa t ka chaje rezèvasyon sa a.', 'No se pudo cargar esta reserva.', '无法加载此预订。'],
++  detailHeading: ['Booking details', 'Détails de la réservation', 'Detay rezèvasyon an', 'Detalles de la reserva', '预订详情'],
++  property: ['Property', 'Hébergement', 'Pwopriyete', 'Alojamiento', '房源'],
++  guests: ['Guests', 'Voyageurs', 'Envite', 'Huéspedes', '住客'],
++  total: ['Booking total', 'Total de la réservation', 'Total rezèvasyon an', 'Total de la reserva', '预订总额'],
++} satisfies Record<string, readonly [string,string,string,string,string]>;
++
++export type StayzBookingLabel = keyof typeof labels;
++const localeIndex = {en:0,fr:1,ht:2,es:3,'zh-Hans':4} as const;
++
++export function stayzBookingText(locale:WantissLocale, field:StayzBookingLabel) {
++  return labels[field][localeIndex[locale]];
++}

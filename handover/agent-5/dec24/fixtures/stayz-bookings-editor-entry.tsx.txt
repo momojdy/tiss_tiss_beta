@@ -1,0 +1,25 @@
+import React from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {AccountSurfaceCopyEditor} from './src/features/admin/screens/content/AccountSurfaceCopyEditor';
+import {session, setServerGrants} from './src/features/admin/state/access';
+import {setDataMode} from './src/features/admin/state/db';
+import {ThemeProvider} from './src/features/admin/theme/ThemeContext';
+import {OverlayProvider} from './src/features/admin/ui/Overlay';
+import {ToastProvider} from './src/features/admin/ui/Toast';
+
+setDataMode('live');
+session.userId='10000000-0000-4000-8000-000000000051';
+session.status='active';
+session.role='staff';
+setServerGrants([{permission_key:'content.manage',access_level:'edit',revoked_at:null,expires_at:null}]);
+
+function Fixture() {
+  return <SafeAreaProvider><ThemeProvider><ToastProvider><OverlayProvider>
+    <ScrollView style={{flex:1}} contentContainerStyle={{padding:16}}>
+      <AccountSurfaceCopyEditor initialGroup="Vendor"/>
+    </ScrollView>
+  </OverlayProvider></ToastProvider></ThemeProvider></SafeAreaProvider>;
+}
+registerRootComponent(Fixture);

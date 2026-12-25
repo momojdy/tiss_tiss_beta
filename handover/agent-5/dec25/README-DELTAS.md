@@ -7,3 +7,5 @@ Tiss Admin. Record the Vendor Account Studio Group Buy draft controls and the se
 [Source patches, controls and results](GENERAL-AND-STAYZ.md)
 
 Tiss Admin. After 0070 integration, record staff-scoped Konsoliss quote reads, recovery and receipt confirmation. The same Buyer quote and review version were verified in isolated PostgreSQL. Paid reservation and carrier workflows keep their existing approval gates. [Konsoliss evidence](KONSOLISS-QUOTE.md)
+
+Consumer and Tiss Admin. After 0067 and 0071–0072 integrate, record the 16 Vendor Account Studio labels for Stayz merchant booking states and their five-locale publication checks. Keep booked dates, price, status and IDs under the booking contract. Cite the same-record browser rerun at the integrated revisions. [Stayz booking copy](STAYZ-BOOKING-COPY.md)
