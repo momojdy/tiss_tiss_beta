@@ -107,3 +107,5 @@ Consumer `1618c650e3e7147ce48feb4ea0b8cb4661c38244` and Admin `125c54b151617f8c4
 ## General batch publication receipt reservation
 
 Consumer `f1b3609dab9ebacb8c45c099aff89764ebd9b35d` and Admin `125c54b151617f8c47b25a40956e88ff898afde0`. Agent 5 reserves the existing `BulkDraftCountries` component in Consumer `GeneralProductsWorkspace.tsx` and its focused contract assertion. This follows the draft read scope in 0083. The established per-product publish RPC, design, review, market, stock and photo requirements remain authoritative. Agent 2 owns application integration.
+
+[General batch publication patch 0084](GENERAL-BATCH-PUBLICATION.md) is delivered and the reservation is released. Apply after 0083. Agent 2 retains source integration and can use the exact staged order above. Agent 4 can use the existing approved draft and synthetic multi-product mounted run for validation. No hosted listing was published.

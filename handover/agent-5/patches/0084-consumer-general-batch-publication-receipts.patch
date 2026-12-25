@@ -1,0 +1,151 @@
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index 9afa32a0..3782f401 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -119,7 +119,7 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
+   <View style={s.row}><Text style={[s.mut,s.g]}>{categoryWork?'Products needing a specific category':'All products'}</Text><Btn small kind="text" label={categoryWork?'Show all':'Needs category'} disabled={busy||drafts.l} onPress={()=>{setCategoryWork(v=>!v);setPage(0);setFilter('All');setQuery('');}}/></View>
+   <Field value={query} onChangeText={setQuery} placeholder="Search this page of products" accessibilityLabel="Search this page of products" autoCorrect={false}/>
+   <Chips value={filter} onChange={setFilter} items={['All',...Array.from(new Set(all.map(d=>d.status)))].map(k=>({k,l:k==='All'?k:k.replaceAll('_',' ')}))}/>
+-  <BulkDraftCountries key={app.userId+b} rows={shown} refresh={drafts.reload}/>
++  <BulkDraftCountries key={JSON.stringify([app.userId,b,app.biz.role,app.biz.verification])} rows={shown} refresh={drafts.reload}/>
+   {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row left={<DraftCover url={covers[d.id]}/>} title={d.title||'Untitled product'} titleLines={2} sub={categoryWork?(d.category||'Unclassified')+' · '+(d.taxonomy_category_id?'Choose specific type':'No category assignment'):(d.platform??'Manual')} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
+   <View style={[s.row,{justifyContent:'space-between'}]}><Btn small kind="text" label="Previous" disabled={busy||drafts.l||page===0} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p-1);}}/><Text style={s.mut}>Page {page+1}</Text><Btn small kind="text" label="Next" disabled={busy||drafts.l||all.length!==30} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p+1);}}/></View>
+   {open?<DraftEditor key={JSON.stringify([app.userId,b,app.biz.role,app.biz.verification,open])} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
+@@ -135,27 +135,33 @@ function BulkDraftCountries({rows,refresh}:{rows:Summary[];refresh:()=>Promise<v
+  const [picks,setPicks]=useState<string[]>([]),[result,setResult]=useState('');
+  const [checked,setChecked]=useState<Record<string,Draft>>({});
+  const lock=useRef(false);
++ const active=useRef(false);
++ useLayoutEffect(()=>{
++  active.current=true;
++  return ()=>{active.current=false;};
++ },[]);
+  const choices=useQ(()=>open?rpc<{id:string;name:string}[]>('wantiss_general_markets',{}):Promise.resolve([]),[open,app.userId,b]);
+  const drafts=rows.filter(publishable);
+  const selectedIds=new Set(selected.map(d=>d.id));
+  const selectedOnPage=drafts.length>0&&drafts.every(d=>selectedIds.has(d.id));
+  const changeSelection=(next:Summary[])=>{setSelected(next.slice(0,BATCH_LIMIT));setChecked({});setPicks([]);setResult('');};
+  const context=(id:string)=>({p_business_id:b,p_draft_id:id});
+- const read=async(item:Summary)=>rpc<Draft>('wantiss_general_get_draft',context(item.id));
+  const review=async()=>{
+-  if(lock.current||!selected.length)return;
++  if(!active.current||lock.current||!selected.length)return;
+   lock.current=true;setBusy(true);setResult('');
+   const next:Record<string,Draft>={},failures:string[]=[];
+   try{
+    for(const [i,item] of selected.entries()){
++    if(!active.current)return;
+     setResult('Checking product '+(i+1)+' of '+selected.length+'…');
+-    try{const d=await read(item);if(!publishable(d)||d.revision!==item.revision)throw Error('GENERAL_REVISION_CONFLICT');next[d.id]=d;}
++    try{const d=await readProductDraft(b,item.id);if(!publishable(d)||d.revision!==item.revision)throw Error('GENERAL_REVISION_CONFLICT');next[d.id]=d;}
+     catch(e){failures.push((item.title||'Untitled product')+' — '+human(e));}
+    }
++   if(!active.current)return;
+    setChecked(next);
+    setPicks(old=>[...new Set([...old,...Object.values(next).flatMap(d=>(d.listing_markets??[]).filter(m=>m.selected).map(m=>m.id))])]);
+    setResult(failures.join('\n'));
+-  }finally{lock.current=false;setBusy(false);}
++  }finally{lock.current=false;if(active.current)setBusy(false);}
+  };
+  const problems=(d:Draft)=>{
+   const msgs:string[]=[];
+@@ -169,21 +175,44 @@ function BulkDraftCountries({rows,refresh}:{rows:Summary[];refresh:()=>Promise<v
+  };
+  const ready=selected.filter(d=>checked[d.id]&&problems(checked[d.id]).length===0);
+  const apply=async()=>{
+-  if(lock.current||ready.length!==selected.length||!ready.length||!picks.length)return;
+-  lock.current=true;setBusy(true);const failures:string[]=[],retry:Summary[]=[];
+-  try{
++  if(!active.current||lock.current||ready.length!==selected.length||!ready.length||!picks.length)return;
++  lock.current=true;
++  setBusy(true);
++  const failures:string[]=[],retry:Summary[]=[];
++  try {
+    for(const [i,item] of ready.entries()){
++    if(!active.current)return;
+     setResult('Publishing '+(i+1)+' of '+ready.length+'…');
+-    try{await rpc<string>('wantiss_general_publish_to_markets',{...context(item.id),p_revision:checked[item.id].revision,p_market_ids:picks});}
+-    catch(e){failures.push((item.title||'Untitled product')+' — '+human(e));retry.push(item);}
++    try {
++     const previous=checked[item.id];
++     const product=await rpc<unknown>('wantiss_general_publish_to_markets',{
++      ...context(item.id),p_revision:previous.revision,p_market_ids:picks,
++     });
++     if(!active.current)return;
++     if(typeof product!=='string'||!product)throw new Error('Unconfirmed product publication.');
++     const saved=await readProductDraft(b,item.id);
++     if(!active.current)return;
++     if(saved.product_id!==product||saved.status!=='published'||saved.market_id!==previous.market_id||
++      ![previous.revision+1,previous.revision+2].includes(saved.revision)||
++      !matchesAdditionalMarkets(saved,extrasFor(picks,previous.market_id))){
++      throw new Error('Unconfirmed product publication.');
++     }
++    } catch(error) {
++     failures.push((item.title||'Untitled product')+' — '+human(error));
++     retry.push(item);
++    }
+    }
++   if(!active.current)return;
+    setSelected(retry);setChecked({});if(!retry.length)setPicks([]);
+-   setResult(['Published '+(ready.length-retry.length)+' of '+ready.length+' products.',...failures].join('\n'));
++   setResult(['Confirmed publication for '+(ready.length-retry.length)+' of '+ready.length+' products.',...failures].join('\n'));
+    await refresh();
+-  }finally{lock.current=false;setBusy(false);}
++  } finally {
++   lock.current=false;
++   if(active.current)setBusy(false);
++  }
+  };
+  const confirm=()=>Alert.alert('Publish selected products?','Publish '+ready.length+' products in exactly the '+picks.length+' selected countries. Existing unselected additional countries will not be included. Inventory remains shared.',[{text:'Cancel',style:'cancel'},{text:'Publish all',onPress:()=>void apply()}]);
+- const option=(id:string,name:string,active:boolean,toggle:()=>void,disabled=false)=><Pressable key={id} style={[s.row,{minHeight:44}]} disabled={busy||disabled} accessibilityRole="checkbox" accessibilityState={{checked:active,disabled:busy||disabled}} onPress={toggle}>
++ const option=(id:string,name:string,active:boolean,toggle:()=>void,disabled=false)=><Pressable key={id} style={[s.row,{minHeight:44}]} disabled={busy||disabled} accessibilityRole="checkbox" aria-checked={active} accessibilityState={{checked:active,disabled:busy||disabled}} onPress={toggle}>
+   <Icon name={active?'checkbox-marked-outline':'checkbox-blank-outline'} color={active?t.blue:t.mute}/><Text style={[s.g,s.rt]}>{name}</Text>
+  </Pressable>;
+  if(!drafts.length&&!open&&!selected.length)return null;
+@@ -205,6 +234,13 @@ function BulkDraftCountries({rows,refresh}:{rows:Summary[];refresh:()=>Promise<v
+  </>;
+ }
+ 
++function matchesAdditionalMarkets(draft:Draft, selected:readonly string[]) {
++ const markets=draft.listing_markets;
++ if(!Array.isArray(markets)||markets.some(row=>!row||typeof row.id!=='string'||typeof row.selected!=='boolean')
++  ||new Set(markets.map(row=>row.id)).size!==markets.length)return false;
++ return JSON.stringify(extrasFor(markets.filter(row=>row.selected).map(row=>row.id),draft.market_id))===JSON.stringify(selected);
++}
++
+ async function readProductDraft(business: string, id: string) {
+  const draft = await rpc<Draft>('wantiss_general_get_draft', {p_business_id:business,p_draft_id:id});
+  if (!draft || draft.id !== id || !Number.isSafeInteger(draft.revision) || !Array.isArray(draft.sku_rows)) {
+@@ -253,10 +289,7 @@ function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClo
+    const saved=await readProductDraft(b,id);
+    if(!active.current)return;
+    if(saved.revision!==revision||saved.product_id!==previous.product_id||saved.status!=='published'||
+-    saved.market_id!==previous.market_id||!Array.isArray(saved.listing_markets)||
+-    saved.listing_markets.some(row=>!row||typeof row.id!=='string'||typeof row.selected!=='boolean')||
+-    new Set(saved.listing_markets.map(row=>row.id)).size!==saved.listing_markets.length||
+-    JSON.stringify(extrasFor(saved.listing_markets.filter(row=>row.selected).map(row=>row.id),saved.market_id))!==JSON.stringify(selected)){
++    saved.market_id!==previous.market_id||!matchesAdditionalMarkets(saved,selected)){
+     throw new Error('Unconfirmed selling markets.');
+    }
+    readGeneration.current++;
+diff --git a/tests/general-batch-publication.test.cjs b/tests/general-batch-publication.test.cjs
+index 781f6534..1aacfa4f 100644
+--- a/tests/general-batch-publication.test.cjs
++++ b/tests/general-batch-publication.test.cjs
+@@ -18,11 +18,13 @@ test('one canonical publication is followed by exact market assignment in the sa
+  assert.doesNotMatch(sql,/exception when/);
+ });
+ test('vendor selects products across pages, reviews selected countries, confirms and handles per-product failures',()=>{
+- assert.match(ui,/BulkDraftCountries key=\{app.userId\+b\}/);
++ assert.match(ui,/BulkDraftCountries key=\{JSON.stringify\(\[app.userId,b,app.biz.role,app.biz.verification\]\)\}/);
+  assert.match(ui,/Select this page/);
+- assert.match(ui,/checked\[item.id\]\.revision,p_market_ids:picks/);
++ assert.match(ui,/previous\.revision,p_market_ids:picks/);
+  assert.match(ui,/Alert.alert\('Publish selected products\?'/);
+- assert.match(ui,/Published '\+\(ready.length-retry.length\)/);
++ assert.match(ui,/Confirmed publication for '\+\(ready.length-retry.length\)/);
++ assert.match(ui,/saved.product_id!==product\|\|saved.status!=='published'/);
++ assert.match(ui,/matchesAdditionalMarkets\(saved,extrasFor\(picks,previous.market_id\)\)/);
+  assert.match(ui,/d\.status!=='approved'&&!d.merchant_direct_publication/);
+  assert.match(ui,/supplierPreviewUrl\(x\?\.image_url\)/);
+ });

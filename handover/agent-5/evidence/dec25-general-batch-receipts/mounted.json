@@ -1,0 +1,14 @@
+{
+  "draft": "122ac3e3-094a-4e7a-aea9-4c7a8de3e573",
+  "product": "b7dce17d-f7c9-499a-8769-d62eb2721877",
+  "business": "00000000-0000-4000-8000-000000001710",
+  "markets": [
+    "00000000-0000-4000-8000-000000001712",
+    "00000000-0000-4000-8000-000000001790"
+  ],
+  "confirmedPartialBatch": true,
+  "emptyReceiptDenied": true,
+  "wrongMarketsDenied": true,
+  "confirmedRetry": true,
+  "remainingWritesStoppedAfterRoleChange": true
+}

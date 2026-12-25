@@ -109,6 +109,35 @@ test('General follows one published SKU through merchant voucher, delivery, gate
     const revision = await scalar(db,'(select revision from wantiss_import_private.general_drafts where id=$1)',[draft.id]);
     await assert.rejects(rpc(merchant,'publish',business,draft.id,revision), {code:'55000'});
     await db.query('update wantiss_import_private.settings set catalogue_enabled=true where singleton');
+    if (process.env.WANTISS_GENERAL_BATCH_RECEIPT_FIXTURE) {
+      await db.query(sql('20261218154533'));
+      const extra = id(1790);
+      await db.query("insert into public.wantiss_shopping_markets values($1,'Dominican Republic','DO',true,2)",[extra]);
+      const countries = [market,extra];
+      const readBatchDraft = async () => ({
+        ...await rpc(merchant,'get_draft',business,draft.id),
+        listing_markets:await rpc(merchant,'listing_markets',business,draft.id),
+      });
+      const beforeBatch = await readBatchDraft();
+      await assert.rejects(rpc(outsider,'publish_to_markets',business,draft.id,revision,countries),{code:'42501'});
+      await assert.rejects(rpc(merchant,'publish_to_markets',business,draft.id,revision,[extra]),{code:'22023'});
+      await merchant.query('begin');
+      try {
+        const published = await rpc(merchant,'publish_to_markets',business,draft.id,revision,countries);
+        const afterBatch = await readBatchDraft();
+        assert.deepEqual([afterBatch.id,afterBatch.status,afterBatch.product_id,afterBatch.market_id],
+          [draft.id,'published',published,market]);
+        assert.deepEqual(afterBatch.listing_markets.filter(row=>row.selected).map(row=>row.id).sort(),countries.slice().sort());
+        assert([Number(revision)+1,Number(revision)+2].includes(afterBatch.revision));
+        assert.equal(await rpc(merchant,'publish_to_markets',business,draft.id,revision,countries),published);
+        fs.writeFileSync(process.env.WANTISS_GENERAL_BATCH_RECEIPT_FIXTURE,
+          JSON.stringify({before:beforeBatch,after:afterBatch,business,market,extra,receipt:published},null,2)+'\n');
+      } finally {
+        await merchant.query('rollback');
+      }
+      assert.deepEqual(await readBatchDraft(),beforeBatch);
+      console.log('PASS exact batch publication receipt and countries, same replay UUID, foreign and primary-market denial, rollback');
+    }
     const product = await rpc(merchant,'publish',business,draft.id,revision);
     const skus = (await db.query('select id,name,price_minor::int,inventory from wantiss_import_private.general_catalogue_skus where product_id=$1 order by name',[product])).rows;
     assert.deepEqual(skus.map(row=>[row.name,row.price_minor,row.inventory]),[['Blue',2700,3],['Red',2000,5]]);

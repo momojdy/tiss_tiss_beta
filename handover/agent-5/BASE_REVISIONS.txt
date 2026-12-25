@@ -221,3 +221,7 @@ Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
 December 25 General selling market save (patch 0083)
 Consumer bcbb0b290a8949310366126fe5ef825987f3cb50
 Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
+
+December 25 General batch publication readback (patch 0084)
+Consumer b1f9e6a95a19582727674796b64560dbce0da01b with 0083 staged
+Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0

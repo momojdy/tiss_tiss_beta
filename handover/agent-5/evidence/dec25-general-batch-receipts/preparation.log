@@ -1,0 +1,3 @@
+PASS 0083 and 0084 apply in sequence on clean Consumer source
+PASS 0083 and 0084 apply in sequence on prepared Consumer source
+PASS exact reverse check on the mounted 0084 candidate

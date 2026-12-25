@@ -1,9 +1,18 @@
 import React, {useState} from 'react';
 import {registerRootComponent} from 'expo';
-import {ScrollView, Text, View} from 'react-native';
+import {Alert, ScrollView, Text, View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {AppCtx, type App} from './src/screens/businessSpace/BusinessSpaceShared';
 import {GeneralProductsWorkspace} from './src/screens/businessSpace/GeneralProductsWorkspace';
+
+const originalAlert = Alert.alert;
+Alert.alert = (title, message, buttons, options) => {
+  if (title === 'Publish selected products?') {
+    if (globalThis.confirm(title)) buttons?.find(button => button.text === 'Publish all')?.onPress?.();
+    return;
+  }
+  return originalAlert(title, message, buttons, options);
+};
 
 let replaceRole: () => void;
 (globalThis as typeof globalThis & {revokeGeneralMarketFixture?: () => void}).revokeGeneralMarketFixture=()=>replaceRole();
