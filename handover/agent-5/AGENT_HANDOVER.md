@@ -10,6 +10,8 @@
 
 [Admin General translation patch 0073](dec25/GENERAL-TRANSLATION-RECEIPT.md) verifies the exact saved product, locale and source and protects open forms across staff changes. The paired PostgreSQL and mounted Admin cases passed. Consumer dependency alignment still accepts the unblocked series with 0068 and 0071. Agent 2 retains application integration. The translation reservation is released.
 
+[General stock patch 0074](dec25/GENERAL-STOCK-READBACK.md) confirms the current merchant SKU and updates shared quantities from the actual saved draft. Apply after 0065. The exact-Admin 0069 and 0070 reruns passed. Consumer integration is still with Agent 2. The isolated stock reservation is released.
+
 ## December 24 evening coordination
 
 [Current Admin receipts and Consumer preparation](dec24/EVENING-INTEGRATION.md) pin Consumer `19f9f5597286de46997ffca7eae2fb486aede8a7` and Admin `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Admin Feedback, Message Reports, Sticker Studio and the paired Account Studio registry changes are integrated. All 16 requested Consumer patches apply in the detached series with both authored copy edits preserved. Agent 2 retains source integration. Current Admin validation passed. The adjacent Consumer Group Buy Home restoration failure reproduces on clean and staged Consumer. Stayz availability still requires the hosted workspace adapters. The earlier entries retain the original verification checkpoints.

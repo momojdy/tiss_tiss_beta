@@ -1,0 +1,24 @@
+import React, {useCallback,useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {Button,ScrollView,Text} from 'react-native';
+import {AppCtx,type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {GeneralProductControls} from './src/screens/businessSpace/GeneralCommerceWorkspace';
+
+const id=(number:number)=>'00000000-0000-4000-8000-'+String(number).padStart(12,'0');
+
+function Fixture(){
+  const [second,setSecond]=useState(false),[revisionRefreshes,setRevisionRefreshes]=useState(0);
+  const change=useCallback(async()=>setRevisionRefreshes(count=>count+1),[]);
+  const app={userId:id(second?1963:1961),biz:{id:id(second?1975:1970),role:'owner',verification:'verified'}} as App;
+  const product={productId:id(1973),currency:'USD',draftId:id(1972),editorRevision:1,onDraftChanged:change,
+    skus:[{id:id(1974),name:'Fixture blue',stock:8,active:true},{id:id(1977),name:'Fixture red',stock:8,active:true}]};
+  return <AppCtx.Provider value={app}>
+    <ScrollView contentContainerStyle={{padding:16}}>
+      <Button title="Switch inventory workspace" onPress={()=>setSecond(true)}/>
+      <Text>{second?'Synthetic second workspace':'Synthetic first workspace'}</Text>
+      <Text>Revision refreshes {revisionRefreshes}</Text>
+      <GeneralProductControls {...product}/>
+    </ScrollView>
+  </AppCtx.Provider>;
+}
+registerRootComponent(Fixture);

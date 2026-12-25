@@ -1,0 +1,158 @@
+(node:9623) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec25-stock-consumer/src/screens/businessSpace/generalImportLinks.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec25-stock-consumer/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: primary changes retain the former selection without duplicates
+ok 1 - primary changes retain the former selection without duplicates
+  ---
+  duration_ms: 2.458146
+  type: 'test'
+  ...
+# Subtest: bulk additions preserve primary and prior markets and reject unavailable countries
+ok 2 - bulk additions preserve primary and prior markets and reject unavailable countries
+  ---
+  duration_ms: 2.565142
+  type: 'test'
+  ...
+# Subtest: prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+ok 3 - prioritize exact variant URLs, preserve distinct designs and skip saved sources and fragments
+  ---
+  duration_ms: 0.957107
+  type: 'test'
+  ...
+# Subtest: explicit zero inventory differs from absent stock and photo checks remain independent
+ok 4 - explicit zero inventory differs from absent stock and photo checks remain independent
+  ---
+  duration_ms: 0.267753
+  type: 'test'
+  ...
+# Subtest: client and server use identical canonical source parser
+ok 5 - client and server use identical canonical source parser
+  ---
+  duration_ms: 6.28949
+  type: 'test'
+  ...
+# Subtest: source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+ok 6 - source resolver and photo server reject uncontrolled redirects and bind to authenticated access
+  ---
+  duration_ms: 0.725307
+  type: 'test'
+  ...
+# Subtest: General editor never makes supplier cost a retail price or invents fulfillment
+ok 7 - General editor never makes supplier cost a retail price or invents fulfillment
+  ---
+  duration_ms: 0.933754
+  type: 'test'
+  ...
+# Subtest: published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+ok 8 - published subscription catalogue is informational and complimentary quota has an explicit lifetime label
+  ---
+  duration_ms: 0.510261
+  type: 'test'
+  ...
+# Subtest: General production cart and merchant workspace are gated and use canonical RPCs
+ok 9 - General production cart and merchant workspace are gated and use canonical RPCs
+  ---
+  duration_ms: 1.403194
+  type: 'test'
+  ...
+# Subtest: Published General products replace the neutral For you mosaic with the two-column shopping grid
+ok 10 - Published General products replace the neutral For you mosaic with the two-column shopping grid
+  ---
+  duration_ms: 5.140681
+  type: 'test'
+  ...
+# Subtest: physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+ok 11 - physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets
+  ---
+  duration_ms: 0.542608
+  type: 'test'
+  ...
+# Subtest: confirmed financial requests persist their operation and exact quote/terms before RPC
+ok 12 - confirmed financial requests persist their operation and exact quote/terms before RPC
+  ---
+  duration_ms: 0.886323
+  type: 'test'
+  ...
+# Subtest: native Stripe PaymentSheet is excluded from web bundling and availability
+ok 13 - native Stripe PaymentSheet is excluded from web bundling and availability
+  ---
+  duration_ms: 0.571109
+  type: 'test'
+  ...
+# Subtest: New Arrivals shares the preview calendar and automatically requests further authorized products
+ok 14 - New Arrivals shares the preview calendar and automatically requests further authorized products
+  ---
+  duration_ms: 2.586684
+  type: 'test'
+  ...
+# Subtest: General Group Buy drafts use the approved price and timer presentation without opening a session
+ok 15 - General Group Buy drafts use the approved price and timer presentation without opening a session
+  ---
+  duration_ms: 0.411986
+  type: 'test'
+  ...
+# Subtest: live Showcase, details and shop mount the original screens and retain routes on Back
+ok 16 - live Showcase, details and shop mount the original screens and retain routes on Back
+  ---
+  duration_ms: 1.091064
+  type: 'test'
+  ...
+# Subtest: General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+ok 17 - General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes
+  ---
+  duration_ms: 1.008298
+  type: 'test'
+  ...
+# Subtest: General buyer actions reuse the preview shell while checkout stays paused
+ok 18 - General buyer actions reuse the preview shell while checkout stays paused
+  ---
+  duration_ms: 1.166946
+  type: 'test'
+  ...
+# Subtest: General cover batches and shop messages reuse scoped live contracts
+ok 19 - General cover batches and shop messages reuse scoped live contracts
+  ---
+  duration_ms: 1.246283
+  type: 'test'
+  ...
+# Subtest: General merchant thumbnails and live related search use authenticated catalogue data only
+ok 20 - General merchant thumbnails and live related search use authenticated catalogue data only
+  ---
+  duration_ms: 1.296166
+  type: 'test'
+  ...
+# Subtest: General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+ok 21 - General purchase sheet displays saved addresses and server prices and preserves real SKU IDs
+  ---
+  duration_ms: 1.182429
+  type: 'test'
+  ...
+# Subtest: live checkout shares approved preview geometry and never substitutes illustrative commerce data
+ok 22 - live checkout shares approved preview geometry and never substitutes illustrative commerce data
+  ---
+  duration_ms: 0.629605
+  type: 'test'
+  ...
+# Subtest: product delivery opens account-backed picker; cart related results use the original listing as context
+ok 23 - product delivery opens account-backed picker; cart related results use the original listing as context
+  ---
+  duration_ms: 0.881547
+  type: 'test'
+  ...
+# Subtest: staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+ok 24 - staged Apify imports preserve identities and exact photo provenance without copying supplier prices or inventory
+  ---
+  duration_ms: 0.391806
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126.500339

@@ -11,3 +11,5 @@ Tiss Admin. After 0070 integration, record staff-scoped Konsoliss quote reads, r
 Consumer and Tiss Admin. After 0067 and 0071–0072 integrate, record the 16 Vendor Account Studio labels for Stayz merchant booking states and their five-locale publication checks. Keep booked dates, price, status and IDs under the booking contract. Cite the same-record browser rerun at the integrated revisions. [Stayz booking copy](STAYZ-BOOKING-COPY.md)
 
 Tiss Admin. After 0073 integrates, record current-staff and source-bound General translation forms, exact save receipts and recovery after uncertain saves. Link the paired Buyer projection that preserves product identity, price and stock. [Translation review evidence](GENERAL-TRANSLATION-RECEIPT.md)
+
+Consumer. After 0074 integrates, record exact published SKU stock readback and the existing Buyer reservation boundary. Keep the merchant confirmation and Buyer availability distinct. [General stock evidence](GENERAL-STOCK-READBACK.md)

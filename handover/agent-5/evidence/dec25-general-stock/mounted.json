@@ -1,0 +1,16 @@
+{
+  "product": "00000000-0000-4000-8000-000000001973",
+  "draft": "00000000-0000-4000-8000-000000001972",
+  "sku": "00000000-0000-4000-8000-000000001974",
+  "sharedSku": "00000000-0000-4000-8000-000000001977",
+  "confirmedStock": 6,
+  "initialMismatchedProductDenied": true,
+  "staleQuantityRequiresRefresh": true,
+  "savedBothSkuLabels": true,
+  "editorRevisionRefreshed": true,
+  "foreignWorkspaceDenied": true,
+  "lateReadbackDiscarded": true,
+  "stockWrites": 3,
+  "discountWrites": 0,
+  "checkoutWrites": 0
+}

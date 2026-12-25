@@ -461,3 +461,76 @@ test('General translation review and Buyer product read share a product without 
     console.log('PASS scoped review, exact receipt, same Buyer product and SKU, source fallback, stale revision and revoked grant denied');
   });
 });
+
+test('General merchant stock reads the exact saved SKU and Buyer availability from the same inventory pool', {
+  skip: process.env.WANTISS_GENERAL_STOCK_READBACK !== '1',
+}, async () => {
+  await isolatedPostgres(async (db,open)=>{
+    await setup(db);
+    for(const version of ['20261217172722','20261218073752','20261218134430','20261224184044']){
+      try{ await db.query(sql(version)); }
+      catch(error){ throw new Error(version+': '+error.message,{cause:error}); }
+    }
+    const [owner,buyer,outsider,business,foreignBusiness,market,draft,product,blue,pool,red] =
+      [1961,1962,1963,1970,1975,1971,1972,1973,1974,1976,1977].map(id);
+    await db.query('insert into auth.users(id) select unnest($1::uuid[])',[[owner,buyer,outsider]]);
+    await db.query('insert into public.profiles select unnest($1::uuid[])',[[owner,buyer,outsider]]);
+    await db.query(`insert into public.businesses(id,name,verification)
+      values($1,'Fixture merchant','verified'),($2,'Foreign merchant','verified')`,[business,foreignBusiness]);
+    await db.query("insert into public.business_members values($1,$2,'owner'),($3,$4,'owner')",[business,owner,foreignBusiness,outsider]);
+    await db.query("insert into public.business_features(business_id,feature,status) values($1,'general','active'),($2,'general','active')",[business,foreignBusiness]);
+    await db.query("insert into public.wantiss_shopping_markets values($1,'Haiti','HT',true,1)",[market]);
+    await db.query(`insert into wantiss_import_private.general_catalogue_pilot_grants
+      (business_id,market_id,user_id,capability,expires_at,reason) values
+      ($1,$2,$3,'publish',now()+interval '1 hour','Synthetic inventory test'),
+      ($1,$2,$4,'browse',now()+interval '1 hour','Synthetic inventory test')`,[business,market,owner,buyer]);
+    await db.query(`insert into wantiss_import_private.general_drafts
+      (id,business_id,created_by,operation_key,status,market_id,stock)
+      values($1,$2,$3,$1,'published',$4,8)`,[draft,business,owner,market]);
+    await db.query(`insert into wantiss_import_private.general_catalogue
+      (id,business_id,draft_id,market_id,title,description,category,currency,price_minor,pilot_only)
+      values($1,$2,$3,$4,'Fixture jacket','Synthetic inventory replay','Jackets','USD',2900,true)`,[product,business,draft,market]);
+    await db.query(`insert into wantiss_import_private.general_catalogue_skus
+      (id,product_id,name,price_minor,inventory,reserved,active)
+      values($1,$2,'Fixture pool',2900,8,2,false)`,[pool,product]);
+    await db.query(`insert into wantiss_import_private.general_catalogue_skus
+      (id,product_id,name,price_minor,inventory,inventory_pool_id,option_values)
+      values($1,$2,'Fixture blue',2900,0,$3,'{"color":"Blue"}'),
+      ($4,$2,'Fixture red',3400,0,$3,'{"color":"Red"}')`,[blue,product,pool,red]);
+    async function actor(identity){
+      const session=await open();
+      await session.query('set role authenticated');
+      await session.query("select set_config('request.jwt.claim.sub',$1,false)",[identity]);
+      return session;
+    }
+    const [merchant,customer,foreign]=await Promise.all([owner,buyer,outsider].map(actor));
+    const snapshot=()=>rpc(merchant,'get_draft',business,draft);
+    const cards=async()=>(await rpc(customer,'product_cards',market,[product]))[0];
+    const brief=({id,product_id,status,revision,published_skus})=>({id,product_id,status,revision,published_skus});
+    const byId=(rows,key)=>rows.find(row=>row.id===key);
+    const initial=brief(await snapshot());
+    assert.equal(initial.product_id,product);
+    assert.deepEqual([byId(initial.published_skus,blue).stock,byId(initial.published_skus,red).stock],[8,8]);
+    assert.deepEqual((await cards()).skus.map(row=>row.stock),[6,6]);
+    await assert.rejects(rpc(foreign,'get_draft',business,draft),{code:'42501'});
+    await assert.rejects(rpc(foreign,'update_inventory',product,blue,6),{code:'42501'});
+    await assert.rejects(rpc(merchant,'update_inventory',product,blue,1),{code:'22023'});
+    await assert.rejects(rpc(merchant,'update_inventory',product,pool,6),{code:'22023'});
+    await rpc(merchant,'update_inventory',product,blue,6);
+    const confirmed=brief(await snapshot());
+    assert.equal(confirmed.revision,initial.revision+1);
+    assert.deepEqual([byId(confirmed.published_skus,blue).stock,byId(confirmed.published_skus,red).stock],[6,6]);
+    const item=await cards();
+    assert.equal(item.id,product);
+    assert.equal(byId(item.skus,blue).price_minor,2900);
+    assert.equal(byId(item.skus,red).price_minor,3400);
+    assert.deepEqual(item.skus.map(row=>row.stock),[4,4]);
+    assert.equal(await scalar(db,'(select reserved from wantiss_import_private.general_catalogue_skus where id=$1)',[pool]),2);
+    await rpc(merchant,'update_inventory',product,red,6);
+    assert.equal((await snapshot()).revision,confirmed.revision);
+    assert.equal(await scalar(db,'(select checkout_enabled from wantiss_import_private.settings where singleton)'),false);
+    if(process.env.WANTISS_GENERAL_STOCK_FIXTURE)fs.writeFileSync(process.env.WANTISS_GENERAL_STOCK_FIXTURE,
+      JSON.stringify({initial,confirmed,business,foreignBusiness,draft,product,blue,red,owner,outsider},null,2)+'\n');
+    console.log('PASS exact merchant stock and Buyer SKU availability, protected reserved units, stable repeat and denied foreign access');
+  });
+});

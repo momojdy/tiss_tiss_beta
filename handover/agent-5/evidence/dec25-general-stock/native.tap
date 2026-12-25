@@ -1,0 +1,17 @@
+TAP version 13
+PASS exact merchant stock and Buyer SKU availability, protected reserved units, stable repeat and denied foreign access
+# Subtest: General merchant stock reads the exact saved SKU and Buyer availability from the same inventory pool
+ok 1 - General merchant stock reads the exact saved SKU and Buyer availability from the same inventory pool
+  ---
+  duration_ms: 2586.310036
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2633.825453

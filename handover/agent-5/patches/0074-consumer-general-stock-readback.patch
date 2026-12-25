@@ -1,0 +1,177 @@
+diff --git a/src/screens/businessSpace/GeneralCommerceWorkspace.tsx b/src/screens/businessSpace/GeneralCommerceWorkspace.tsx
+index f94f910d..a4f22ae1 100644
+--- a/src/screens/businessSpace/GeneralCommerceWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralCommerceWorkspace.tsx
+@@ -3,6 +3,7 @@ import {Alert,Text,View} from 'react-native';
+ import {Btn,ErrBox,Field,Loading,Section,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+ import {GeneralOrderDetailsPanel} from '../../components/GeneralOrderDetailsPanel';
+ import {GeneralGroupBuyDraft} from './GeneralGroupBuyDraft';
++import {GeneralStockEditor} from './GeneralStockEditor';
+ import {generalMoney,generalOrderAction,listGeneralOrders,listGeneralPromotions,type GeneralOrder} from '../../lib/generalCommerce';
+ type Payout={method:string|null;wallet_enabled:boolean;digital_wallet_enabled:boolean;bank_transfer_enabled:boolean;bank_card_enabled:boolean};
+ const payoutOptions=[['wallet','Wantiss Wallet · instant after release'],['digital_wallet','Digital wallet · target 48 hours'],['bank_transfer','Bank transfer · target 10–15 business days'],['bank_card','Bank card · target 10–15 business days']];
+@@ -37,16 +38,17 @@ function MerchantOrder({order:o,busy,run}:{order:GeneralOrder;busy:boolean;run:(
+  {o.state==='accepted'&&o.payment_state==='paid'?<><Field label="Tracking or handoff reference" value={ref} onChangeText={setRef}/><Btn label="Mark dispatched / ready for pickup" disabled={busy||ref.trim().length<2} onPress={()=>action('ship',undefined,ref.trim())}/></>:null}
+  {o.state==='shipped'?<Text style={s.mut}>Waiting for buyer receipt confirmation or Wantiss evidence review.</Text>:null}</View>;
+ }
+-export function GeneralProductControls({productId,currency,skus}:{productId:string;currency:string;skus:{id:string;name:string;stock:number;active:boolean}[]}){
+- const s=useS(),[open,setOpen]=useState(false),[discountType,setDiscountType]=useState<'percent'|'fixed'>('percent'),[value,setValue]=useState(''),[end,setEnd]=useState(''),[stock,setStock]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[error,setError]=useState('');
++export function GeneralProductControls({productId,currency,draftId,editorRevision,onDraftChanged}:{productId:string;currency:string;draftId:string;editorRevision:number;onDraftChanged:()=>Promise<void>}){
++ const s=useS(),[open,setOpen]=useState(false),[discountType,setDiscountType]=useState<'percent'|'fixed'>('percent'),[value,setValue]=useState(''),[end,setEnd]=useState(''),[busy,setBusy]=useState(false),[stockSaving,setStockSaving]=useState(false),[error,setError]=useState('');
+  const lock=useRef(false),promos=useQ(()=>open?listGeneralPromotions(productId):Promise.resolve([]),[open,productId]);
+- const run=async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();await promos.reload();}catch{setError('Could not confirm. Check your inputs and refresh.');}finally{lock.current=false;setBusy(false);}};
++ const run=async(fn:()=>Promise<unknown>)=>{if(lock.current||stockSaving)return;lock.current=true;setBusy(true);setError('');try{await fn();await promos.reload();}catch{setError('Could not confirm. Check your inputs and refresh.');}finally{lock.current=false;setBusy(false);}};
+  const publish=()=>{const pct=Number(value),days=Number(end);if(!Number.isFinite(pct)||pct<=0||(discountType==='percent'&&pct>100)||Math.round(pct*100)>100000000000||!Number.isInteger(days)||days<1||days>365){setError('Enter a valid amount or percentage and days (1–365).');return;}const start=new Date();void run(()=>rpc('wantiss_general_set_promotion',{p_product_id:productId,p_funding:'merchant',p_type:discountType,p_value:Math.round(pct*100),p_starts_at:start.toISOString(),p_ends_at:new Date(start.getTime()+days*86400000).toISOString(),p_reason:null}));};
+  return <><GeneralGroupBuyDraft productId={productId}/><View style={[s.card,{gap:8}]}><Btn kind="soft" label={open?'Close stock and discount controls':'Stock and merchant discounts'} onPress={()=>setOpen(v=>!v)}/>{open?<><Text style={s.mut}>Merchant-funded discounts reduce your proceeds. Only one offer applies per variant.</Text>
+  <View style={s.row}><Btn small kind={discountType==='percent'?'primary':'soft'} label="Percentage" onPress={()=>{setDiscountType('percent');setValue('');}}/><Btn small kind={discountType==='fixed'?'primary':'soft'} label="Fixed amount" onPress={()=>{setDiscountType('fixed');setValue('');}}/></View><Field label={discountType==='percent'?'Discount percentage':'Discount amount ('+currency+')'} value={value} onChangeText={setValue} keyboardType="decimal-pad"/>
+  <Field label="Days active" value={end} onChangeText={setEnd} keyboardType="number-pad"/>
+- <Btn label="Create merchant discount" disabled={busy} onPress={publish}/>
+- {promos.e?<ErrBox e={promos.e} retry={promos.reload}/>:promos.d?.map(p=><View key={p.id} style={s.row}><Text style={[s.mut,{flex:1}]}>{p.discount_type==='percent'?p.discount_value/100+'%':generalMoney(p.discount_value,currency)} · {new Date(p.ends_at).toLocaleDateString()}</Text>{p.enabled?<Btn small kind="soft" label="Disable" disabled={busy} onPress={()=>void run(()=>rpc('wantiss_general_disable_promotion',{p_id:p.id,p_reason:null}))}/>:null}</View>)}
+- {skus.filter(k=>k.active).map(k=><View key={k.id}><Field label={k.name+' · current stock '+k.stock} value={stock[k.id]??''} onChangeText={(v:string)=>setStock(x=>({...x,[k.id]:v}))} keyboardType="number-pad"/><Btn small kind="soft" label="Update stock" disabled={busy||!/^\d+$/.test(stock[k.id]??'')} onPress={()=>void run(()=>rpc('wantiss_general_update_inventory',{p_product:productId,p_sku:k.id,p_inventory:Number(stock[k.id])}))}/></View>)}
++ <Btn label="Create merchant discount" disabled={busy||stockSaving} onPress={publish}/>
++ {promos.e?<ErrBox e={promos.e} retry={promos.reload}/>:promos.d?.map(p=><View key={p.id} style={s.row}><Text style={[s.mut,{flex:1}]}>{p.discount_type==='percent'?p.discount_value/100+'%':generalMoney(p.discount_value,currency)} · {new Date(p.ends_at).toLocaleDateString()}</Text>{p.enabled?<Btn small kind="soft" label="Disable" disabled={busy||stockSaving} onPress={()=>void run(()=>rpc('wantiss_general_disable_promotion',{p_id:p.id,p_reason:null}))}/>:null}</View>)}
++ <GeneralStockEditor draftId={draftId} productId={productId} editorRevision={editorRevision}
++  onDraftChanged={onDraftChanged} onSavingChange={setStockSaving} disabled={busy}/>
+  {error?<Text accessibilityRole="alert" style={s.mut}>{error}</Text>:null}</>:null}</View></>;
+ }
+diff --git a/src/screens/businessSpace/GeneralProductsWorkspace.tsx b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+index 5191a710..dcb5a140 100644
+--- a/src/screens/businessSpace/GeneralProductsWorkspace.tsx
++++ b/src/screens/businessSpace/GeneralProductsWorkspace.tsx
+@@ -502,7 +502,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
+   {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty||checkingPhotos||issues.length>0||(editable&&!categoryReady)} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
+   {d.status==='approved'?<Btn kind="soft" label="Return to draft" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+  </View>:null}
+- {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductQuestions productId={d.product_id} primaryMarket={d.market_id} markets={d.listing_markets??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/></>:null}
++ {d.status==='published'&&d.product_id?<><GeneralVariantPhotos productId={d.product_id} marketId={d.market_id} skus={d.published_skus??[]} assets={assets.d??[]}/><GeneralProductQuestions productId={d.product_id} primaryMarket={d.market_id} markets={d.listing_markets??[]}/><GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} draftId={d.id} editorRevision={d.revision} onDraftChanged={refresh}/></>:null}
+  {['published','withdrawn'].includes(d.status)?<Btn kind="soft" label="Edit and republish product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_published',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
+  {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_withdraw',{p_business_id:b,p_product_id:d.product_id});await refresh();})}/>:null}
+ 
+diff --git a/src/screens/businessSpace/GeneralStockEditor.tsx b/src/screens/businessSpace/GeneralStockEditor.tsx
+new file mode 100644
+index 00000000..5bb4cb2f
+--- /dev/null
++++ b/src/screens/businessSpace/GeneralStockEditor.tsx
+@@ -0,0 +1,122 @@
++import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
++import {ActivityIndicator,Text,View} from 'react-native';
++import {supabase} from '../../lib/supabase';
++import {Btn,Field,useApp,useS,useTheme} from './BusinessSpaceShared';
++
++const maxStock=100000000;
++const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
++type StockSku={id:string;name:string;stock:number;active:boolean;inventory_pool_id?:string|null};
++type StockDraft={id:string;product_id:string;status:string;revision:number;published_skus:StockSku[]};
++type Props={draftId:string;productId:string;editorRevision:number;onDraftChanged:()=>Promise<void>;onSavingChange:(saving:boolean)=>void;disabled:boolean};
++
++function isSku(input:unknown):input is StockSku {
++ const row=input as StockSku|null;
++ return !!row&&typeof row.id==='string'&&uuid.test(row.id)&&typeof row.name==='string'
++  &&typeof row.active==='boolean'&&Number.isSafeInteger(row.stock)&&row.stock>=0&&row.stock<=maxStock
++  &&(row.inventory_pool_id==null||typeof row.inventory_pool_id==='string'&&uuid.test(row.inventory_pool_id));
++}
++
++async function readStock(business:string,draftId:string,productId:string,signal:AbortSignal) {
++ const {data,error}=await supabase.rpc('wantiss_general_get_draft',{p_business_id:business,p_draft_id:draftId}).abortSignal(signal);
++ const row=data as StockDraft|null;
++ if(error||row?.id!==draftId||row.product_id!==productId||row.status!=='published'||!Number.isSafeInteger(row.revision)
++  ||row.revision<1||!Array.isArray(row.published_skus)||!row.published_skus.every(isSku)
++  ||new Set(row.published_skus.map(sku=>sku.id)).size!==row.published_skus.length)throw new Error('Inventory readback unavailable');
++ return row;
++}
++
++export function GeneralStockEditor(props:Props) {
++ const {userId,biz}=useApp();
++ if(!userId||!uuid.test(biz.id)||biz.verification==='restricted'||!['owner','admin'].includes(biz.role))return null;
++ return <StockScope key={JSON.stringify([userId,biz.id,biz.role,biz.verification,props.draftId,props.productId])}
++  business={biz.id} {...props}/>;
++}
++
++function StockScope({business,draftId,productId,editorRevision,onDraftChanged,onSavingChange,disabled}:Props&{business:string}) {
++ const s=useS(),t=useTheme();
++ const [snapshot,setSnapshot]=useState<StockDraft|null>();
++ const [inputs,setInputs]=useState<Record<string,string>>({});
++ const [saving,setSaving]=useState(false),[message,setMessage]=useState('');
++ const writing=useRef(false),active=useRef(false),reader=useRef<AbortController|null>(null);
++ useLayoutEffect(()=>{
++  active.current=true;
++  return()=>{
++   active.current=false;
++   reader.current?.abort();
++   if(writing.current)onSavingChange(false);
++  };
++ },[onSavingChange]);
++ const load=useCallback(async()=>{
++  reader.current?.abort();
++  const controller=new AbortController();
++  reader.current=controller;
++  setSnapshot(undefined);
++  try{
++   const row=await readStock(business,draftId,productId,controller.signal);
++   if(!active.current||controller.signal.aborted)return;
++   setSnapshot(row);
++   if(row.revision!==editorRevision)await onDraftChanged();
++  }catch{
++   if(active.current&&!controller.signal.aborted)setSnapshot(null);
++  }
++ },[business,draftId,editorRevision,onDraftChanged,productId]);
++ useEffect(()=>{void load();},[load]);
++
++ const save=async(sku:StockSku)=>{
++  const input=inputs[sku.id]??'',amount=Number(input);
++  if(disabled||writing.current||!active.current||!snapshot?.published_skus.some(row=>row.id===sku.id&&row.active)
++   ||!/^\d+$/.test(input)||!Number.isSafeInteger(amount)||amount<0||amount>maxStock)return;
++  writing.current=true;
++  setSaving(true);
++  onSavingChange(true);
++  setMessage('');
++  try{
++   const {error}=await supabase.rpc('wantiss_general_update_inventory',{p_product:productId,p_sku:sku.id,p_inventory:amount});
++   if(!active.current)return;
++   if(error)throw error;
++   const controller=new AbortController();
++   reader.current=controller;
++   const row=await readStock(business,draftId,productId,controller.signal);
++   if(!active.current||controller.signal.aborted)return;
++   const confirmed=row.published_skus.find(item=>item.id===sku.id&&item.active);
++   if(confirmed?.stock!==amount)throw new Error('Updated stock does not match');
++   setSnapshot(row);
++   const sharedPool=confirmed.inventory_pool_id;
++   const confirmedIds=new Set(row.published_skus.filter(item=>item.id===sku.id||sharedPool&&item.inventory_pool_id===sharedPool).map(item=>item.id));
++   setInputs(values=>Object.fromEntries(Object.entries(values).filter(([id])=>!confirmedIds.has(id))));
++   setMessage('Stock updated.');
++   if(row.revision!==editorRevision)await onDraftChanged();
++  }catch{
++   if(active.current){
++    setSnapshot(null);
++    setMessage('Could not confirm the stock update. Refresh before trying again.');
++   }
++  }finally{
++   writing.current=false;
++   if(active.current){
++    setSaving(false);
++    onSavingChange(false);
++   }
++  }
++ };
++
++ const available=snapshot?.published_skus.filter(item=>item.active)??[];
++ return <View style={{gap:6}}>
++  {snapshot===undefined?<ActivityIndicator accessibilityLabel="Loading product stock"/>:null}
++  {snapshot===null?<Text accessibilityRole="alert" style={{color:t.bad}}>{message||'Could not load product stock.'}</Text>:null}
++  {snapshot&&message?<Text accessibilityLiveRegion="polite" style={s.mut}>{message}</Text>:null}
++  {snapshot!==undefined?<Btn small kind="soft" label="Refresh stock" disabled={saving||disabled}
++   onPress={()=>{setMessage('');void load();}}/>:null}
++  {snapshot&&!available.length?<Text style={s.mut}>No active variants.</Text>:null}
++  {available.map(sku=>{
++   const input=inputs[sku.id]??'';
++   return <View key={sku.id}>
++    <Field label={sku.name+' · current stock '+sku.stock} accessibilityLabel={sku.name+' stock'}
++     value={input} editable={!saving&&!disabled} onChangeText={(value:string)=>setInputs(previous=>({...previous,[sku.id]:value}))}
++     keyboardType="number-pad"/>
++    <Btn small kind="soft" label="Update stock" disabled={saving||disabled||!/^\d+$/.test(input)||Number(input)>maxStock}
++     onPress={()=>void save(sku)}/>
++   </View>;
++  })}
++ </View>;
++}
