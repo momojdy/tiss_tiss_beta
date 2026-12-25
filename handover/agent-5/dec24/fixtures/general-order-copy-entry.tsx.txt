@@ -1,0 +1,26 @@
+import React from 'react';
+import {registerRootComponent} from 'expo';
+import {ScrollView} from 'react-native';
+import {AppCtx, type App} from './src/screens/businessSpace/BusinessSpaceShared';
+import {GeneralCommerceWorkspace} from './src/screens/businessSpace/GeneralCommerceWorkspace';
+import {ManagedAccountCopyProvider} from './src/lib/useManagedAccountCopy';
+import {useWantissLanguage, useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
+
+function Fixture() {
+  useWantissLanguageBootstrap();
+  const {ready} = useWantissLanguage();
+  const app = {
+    userId: '00000000-0000-4000-8000-000000001701',
+    biz: {id: '00000000-0000-4000-8000-000000001710', role: 'owner', verification: 'verified'},
+    tick: 0,
+  } as App;
+  return <ManagedAccountCopyProvider>
+    <AppCtx.Provider value={app}>
+      <ScrollView contentContainerStyle={{padding: 16}}>
+        {ready ? <GeneralCommerceWorkspace/> : null}
+      </ScrollView>
+    </AppCtx.Provider>
+  </ManagedAccountCopyProvider>;
+}
+
+registerRootComponent(Fixture);

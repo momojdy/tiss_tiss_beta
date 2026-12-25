@@ -1,0 +1,57 @@
+✔ the isolated preview completes local hydration without calling a customer account or backend (119.787676ms)
+✔ the first-order campaign is selectable only in the isolated Edit preview without changing customer eligibility (49.449401ms)
+✔ every registered source field is manually editable in all five locales and survives save serialization (186.377267ms)
+✔ opening an existing draft preserves all edited content, translations and protected configuration (16.179097ms)
+✔ every discovered route has a page entry and every referenced label exists in the starter (17.063687ms)
+✔ FAQ, support topics and policy edits preserve all locales through serialization (32.406934ms)
+✔ required dynamic placeholders cannot disappear on save and edits never promote human review (37.415767ms)
+✔ real structured editor controls save edits and honor read-only access (57.508405ms)
+✔ editing legacy string content preserves its English wording (0.227875ms)
+✔ the existing starter draft remains valid without requiring unrelated text changes (36.683875ms)
+✔ CMS wording never replaces internal payment configuration keys (54.620958ms)
+✔ asset listing reaches beyond the legacy 500-row cap and never reports partial results as complete (20.334449ms)
+✔ publishing is independent of editorial review and preserves production fallback and review status (46.603936ms)
+✔ all registered fields complete a local edit-save-review-serialization-consumer lookup round trip (89.117826ms)
+﹣ store preview preserves the actual consumer hero geometry and asset behavior (0.080819ms) # SKIP
+✔ every customer route is available in the preview selector, including secure card and group pages (0.793718ms)
+✔ preview backend blocks writes, checkout, publication and provider calls without any network client (24.748871ms)
+﹣ preview retains customer group/card visual attributes and records source provenance (0.089672ms) # SKIP
+✔ explicit field identities resolve duplicate and dynamic wording while explicit multiple identities open a chooser (16.849858ms)
+✔ unfinished Creole remains unavailable after publication while reviewed English and legacy fallback remain intact (6.297027ms)
+✔ every mirrored preview dependency is declared for a clean admin install (302.894772ms)
+✔ Shared Bill preview fixtures can read their own sample status but every funding/refund RPC remains blocked (18.179804ms)
+✔ quick-menu preview uses an isolated unread hook and retry without live inbox access (6.704351ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 1157.677251
+✔ Goodies editor receives the deployed published record and preserves server metadata (66.31067ms)
+✔ Goodies editor rejects malformed successful responses instead of presenting an empty published catalogue (59.353128ms)
+✔ CMS transport failures reveal only the existing safe application message (14.324709ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.171121
+(node:13973) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec25-order-copy-admin/src/features/admin/lib/locales.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec25-order-copy-admin/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13973) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ account language reads and writes the real shared settings contract without touching unrelated fields (10.477911ms)
+✔ failed save rolls back and stale account read cannot leak language (24.937128ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.397108

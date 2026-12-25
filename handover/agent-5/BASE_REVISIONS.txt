@@ -201,3 +201,7 @@ Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
 December 25 General Admin order decisions (patch 0076)
 Consumer 6ed8d051953e829ad0d05d2084d1b8e0d5381a74 (handover-only baseline), with staged 0075 for the paired mount
 Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0
+
+December 25 General merchant order presentation (patches 0077 and 0078)
+Consumer 8ede477ebff2a5c2b458d1dfa691fe37229a42d5 with the unblocked December 24 series, 0068, 0071, 0074 and 0075 applied
+Tiss Admin 125c54b151617f8c47b25a40956e88ff898afde0

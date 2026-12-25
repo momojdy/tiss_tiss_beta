@@ -1,0 +1,195 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index a43c8f00..65f2e2d4 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -4618,6 +4618,49 @@
+       }
+     ]
+   },
++  {
++    "key": "dictionary.account.vendor.generalmerchantorders",
++    "group": "Vendor",
++    "title": "General merchant orders",
++    "fields": [
++      {
++        "id": "listLoading",
++        "fallback": "Loading General orders"
++      },
++      {
++        "id": "listUnavailable",
++        "fallback": "Could not load General orders."
++      },
++      {
++        "id": "emptyPage",
++        "fallback": "No General orders."
++      },
++      {
++        "id": "refresh",
++        "fallback": "Refresh orders"
++      },
++      {
++        "id": "previous",
++        "fallback": "Previous"
++      },
++      {
++        "id": "next",
++        "fallback": "Next"
++      },
++      {
++        "id": "updateUnconfirmed",
++        "fallback": "Could not confirm the order update. Refresh orders before trying again."
++      },
++      {
++        "id": "updateConfirmed",
++        "fallback": "Order update confirmed."
++      },
++      {
++        "id": "waitingForReceipt",
++        "fallback": "Waiting for buyer receipt confirmation or Wantiss evidence review."
++      }
++    ]
++  },
+   {
+     "key": "dictionary.account.vendor.businessspacehomescreen",
+     "group": "Vendor",
+diff --git a/src/lib/profileExtraText.ts b/src/lib/profileExtraText.ts
+index c0f3bf3a..12da2570 100644
+--- a/src/lib/profileExtraText.ts
++++ b/src/lib/profileExtraText.ts
+@@ -367,7 +367,20 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
+ const labels = new Map(rows.map(row => [row[0],row] as const));
+ const index: Record<WantissLocale,number> = {en:0,fr:1,ht:2,es:3,'zh-Hans':4};
+ 
++const generalMerchantOrders = new Map<string, readonly [string, string, string, string]>([
++  ["Loading General orders", ["Chargement des commandes General", "N ap chaje kòmand General yo", "Cargando los pedidos de General", "正在加载 General 订单"]],
++  ["Could not load General orders.", ["Impossible de charger les commandes General.", "Nou pa t ka chaje kòmand General yo.", "No se pudieron cargar los pedidos de General.", "无法加载 General 订单。"]],
++  ["No General orders.", ["Aucune commande General.", "Pa gen kòmand General.", "No hay pedidos de General.", "没有 General 订单。"]],
++  ["Refresh orders", ["Actualiser les commandes", "Rafrechi kòmand yo", "Actualizar pedidos", "刷新订单"]],
++  ["Previous", ["Précédent", "Anvan", "Anterior", "上一页"]],
++  ["Next", ["Suivant", "Pwochen", "Siguiente", "下一页"]],
++  ["Could not confirm the order update. Refresh orders before trying again.", ["Impossible de confirmer la mise à jour de la commande. Actualisez les commandes avant de réessayer.", "Nou pa t ka konfime chanjman nan kòmand lan. Rafrechi kòmand yo anvan ou eseye ankò.", "No se pudo confirmar la actualización del pedido. Actualiza los pedidos antes de volver a intentarlo.", "无法确认订单更新。请刷新订单后重试。"]],
++  ["Order update confirmed.", ["Mise à jour de la commande confirmée.", "Chanjman nan kòmand lan konfime.", "Actualización del pedido confirmada.", "订单更新已确认。"]],
++  ["Waiting for buyer receipt confirmation or Wantiss evidence review.", ["En attente de la confirmation de réception par l’acheteur ou de la vérification des justificatifs par Wantiss.", "N ap tann achtè a konfime li resevwa kòmand lan oswa Wantiss verifye prèv yo.", "En espera de que el comprador confirme la recepción o de que Wantiss revise las pruebas.", "正在等待买家确认收货或 Wantiss 审核凭证。"]],
++]);
++
+ export function profileExtraText(key:string,locale:WantissLocale,source:string):string {
++ if(key==='dictionary.account.vendor.generalmerchantorders') return generalMerchantOrders.get(source)?.[index[locale] - 1] ?? source;
+  if(key==='dictionary.account.me.bodyavatareditor' && source==='Long') return ['Long','Longs','Long','Largo','长发'][index[locale]];
+  if(key==='dictionary.account.me.sizearchivepreview' && source==='Pear') return ['Pear','En poire','Fòm pwa','Pera','梨形身材'][index[locale]];
+  return labels.get(source)?.[index[locale]] ?? source;
+diff --git a/src/screens/businessSpace/GeneralMerchantOrders.tsx b/src/screens/businessSpace/GeneralMerchantOrders.tsx
+index 079b5828..a054c6e0 100644
+--- a/src/screens/businessSpace/GeneralMerchantOrders.tsx
++++ b/src/screens/businessSpace/GeneralMerchantOrders.tsx
+@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from '
+ import {Text, View} from 'react-native';
+ import {GeneralOrderDetailsPanel} from '../../components/GeneralOrderDetailsPanel';
+ import {generalMoney, generalOrderAction, listGeneralOrders, type GeneralOrder} from '../../lib/generalCommerce';
++import {useManagedScreenText} from '../../lib/useManagedAccountCopy';
+ import {Btn, Field, Loading, useApp, useS, useTheme} from './BusinessSpaceShared';
+ 
+ type MerchantOrderCommand =
+@@ -10,6 +11,7 @@ type MerchantOrderCommand =
+   | {action: 'ship'; reference: string};
+ 
+ const pageSize = 30;
++const copyKey = 'dictionary.account.vendor.generalmerchantorders';
+ 
+ async function readOrderPage(businessId: string, page: number) {
+   const rows = await listGeneralOrders(businessId, page * pageSize);
+@@ -54,11 +56,12 @@ export function GeneralMerchantOrders() {
+ function MerchantOrderPage({businessId, tick}: {businessId: string; tick: number}) {
+   const s = useS();
+   const t = useTheme();
++  const text = useManagedScreenText(copyKey);
+   const [page, setPage] = useState(0);
+   const [orders, setOrders] = useState<GeneralOrder[] | null>(null);
+   const [loading, setLoading] = useState(true);
+   const [busy, setBusy] = useState(false);
+-  const [error, setError] = useState('');
++  const [error, setError] = useState<'load' | 'action' | null>(null);
+   const [confirmed, setConfirmed] = useState(false);
+   const request = useRef(0);
+   const writing = useRef(false);
+@@ -69,7 +72,7 @@ function MerchantOrderPage({businessId, tick}: {businessId: string; tick: number
+     if (writing.current) return;
+     const attempt = ++request.current;
+     setLoading(true);
+-    setError('');
++    setError(null);
+     setConfirmed(false);
+     try {
+       const nextOrders = await readOrderPage(businessId, page);
+@@ -77,7 +80,7 @@ function MerchantOrderPage({businessId, tick}: {businessId: string; tick: number
+     } catch {
+       if (attempt !== request.current) return;
+       setOrders(null);
+-      setError('Could not load General orders.');
++      setError('load');
+     } finally {
+       if (attempt === request.current) setLoading(false);
+     }
+@@ -96,7 +99,7 @@ function MerchantOrderPage({businessId, tick}: {businessId: string; tick: number
+     writing.current = true;
+     const attempt = ++request.current;
+     setBusy(true);
+-    setError('');
++    setError(null);
+     setConfirmed(false);
+     try {
+       const reason = command.action === 'reject' ? command.reason : null;
+@@ -118,7 +121,7 @@ function MerchantOrderPage({businessId, tick}: {businessId: string; tick: number
+     } catch {
+       if (attempt !== request.current) return;
+       setOrders(null);
+-      setError('Could not confirm the order update. Refresh orders before trying again.');
++      setError('action');
+     } finally {
+       if (attempt === request.current) {
+         writing.current = false;
+@@ -134,21 +137,29 @@ function MerchantOrderPage({businessId, tick}: {businessId: string; tick: number
+   }
+ 
+   return <>
+-    <Btn small kind="soft" label="Refresh orders" onPress={() => void refresh()} disabled={busy}/>
+-    {error ? <Text accessibilityRole="alert" style={{color: t.bad}}>{error}</Text> : null}
+-    {confirmed ? <Text accessibilityLiveRegion="polite" style={s.mut}>Order update confirmed.</Text> : null}
+-    {loading ? <Loading/> : orders?.length === 0 ? <Text style={s.mut}>No General orders.</Text>
+-      : orders?.map(order => <MerchantOrder key={order.id} order={order} busy={busy} run={run}/>)}
++    <Btn small kind="soft" label={text('Refresh orders')} onPress={() => void refresh()} disabled={busy}/>
++    {error ? <Text accessibilityRole="alert" style={{color: t.bad}}>
++      {text(error === 'load'
++        ? 'Could not load General orders.'
++        : 'Could not confirm the order update. Refresh orders before trying again.')}
++    </Text> : null}
++    {confirmed ? <Text accessibilityLiveRegion="polite" style={s.mut}>{text('Order update confirmed.')}</Text> : null}
++    {loading ? <View accessible accessibilityRole="progressbar" accessibilityLabel={text('Loading General orders')}>
++      <Loading/>
++    </View> : orders?.length === 0 ? <Text style={s.mut}>{text('No General orders.')}</Text>
++      : orders?.map(order => <MerchantOrder key={order.id} order={order} busy={busy} run={run}
++        waitingForReceipt={text('Waiting for buyer receipt confirmation or Wantiss evidence review.')}/>)}
+     <View style={s.row}>
+-      {page > 0 ? <Btn small kind="soft" label="Previous" disabled={busy || loading} onPress={() => changePage(page - 1)}/> : null}
+-      {orders?.length === pageSize ? <Btn small kind="soft" label="Next" disabled={busy || loading} onPress={() => changePage(page + 1)}/> : null}
++      {page > 0 ? <Btn small kind="soft" label={text('Previous')} disabled={busy || loading} onPress={() => changePage(page - 1)}/> : null}
++      {orders?.length === pageSize ? <Btn small kind="soft" label={text('Next')} disabled={busy || loading} onPress={() => changePage(page + 1)}/> : null}
+     </View>
+   </>;
+ }
+ 
+-function MerchantOrder({order, busy, run}: {
++function MerchantOrder({order, busy, run, waitingForReceipt}: {
+   order: GeneralOrder;
+   busy: boolean;
++  waitingForReceipt: string;
+   run: (order: GeneralOrder, command: MerchantOrderCommand) => Promise<void>;
+ }) {
+   const s = useS();
+@@ -177,6 +188,6 @@ function MerchantOrder({order, busy, run}: {
+       <Btn label="Mark dispatched / ready for pickup" disabled={busy || reference.trim().length < 2}
+         onPress={() => void run(order, {action: 'ship', reference: reference.trim()})}/>
+     </> : null}
+-    {order.state === 'shipped' ? <Text style={s.mut}>Waiting for buyer receipt confirmation or Wantiss evidence review.</Text> : null}
++    {order.state === 'shipped' ? <Text style={s.mut}>{waitingForReceipt}</Text> : null}
+   </View>;
+ }

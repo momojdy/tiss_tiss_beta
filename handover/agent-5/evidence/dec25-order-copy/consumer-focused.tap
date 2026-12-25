@@ -1,0 +1,33 @@
+(node:13923) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec25-order-copy-consumer/src/lib/accountText.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec25-order-copy-consumer/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Me settings, security and addresses have local copy without CMS entries (2.238492ms)
+✔ Security alerts distinguish deactivation from deletion (0.201636ms)
+✔ Business Space home and account copy covers all registered Chinese labels and action semantics (0.705447ms)
+✔ Wallet and additional Me and social screens preserve variables in every language (7.806882ms)
+✔ Face shapes, hair lengths and transaction status use the appropriate context (0.284729ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20.54312
+✔ selected available pilot and normal lines remain visible while payment is off (2.489511ms)
+✔ only permitted real lines and configured rails can enter payment authorization (0.275986ms)
+✔ non-payment order review has an independent route and no payment callback (1.287974ms)
+✔ image queries are authorized, bounded, ordered, and include index progress (0.816501ms)
+✔ address-based fulfillment reads only own address, excludes nonmarket pickups, never posts an order (0.45506ms)
+✔ 80 concrete SKUs become ten appearance choices and eight sizes, never an Options dump (73.492183ms)
+✔ real multiple selections use exact SKU, stock, and per-variant prices (12.572162ms)
+✔ live buy sheet exposes review controls without demo quote or payment side effects (0.901416ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.596611

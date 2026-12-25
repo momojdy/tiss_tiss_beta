@@ -340,6 +340,74 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       if(process.env.WANTISS_STAYZ_BOOKING_COPY_READBACK)writeFileSync(process.env.WANTISS_STAYZ_BOOKING_COPY_READBACK,JSON.stringify(published,null,2)+'\n');
     });
 
+    await t.test('General merchant order presentation publishes in five locales and restores earlier live copy', {
+      skip: process.env.WANTISS_CMS_GENERAL_ORDER_COPY !== '1',
+    }, async () => {
+      const screenKey = 'dictionary.account.vendor.generalmerchantorders';
+      const registry = filename => JSON.parse(readFileSync(filename, 'utf8')).find(screen => screen.key === screenKey);
+      const screen = registry(path.join(root,'src/content/accountSurfaceCopy.json'));
+      assert.deepEqual(screen,registry(path.join(admin,'src/features/admin/screens/content/accountSurfaceCopy.json')));
+      assert.deepEqual(screen.fields.map(field=>field.id), [
+        'listLoading','listUnavailable','emptyPage','refresh','previous','next','updateUnconfirmed','updateConfirmed','waitingForReceipt',
+      ]);
+      const ts = createRequire(path.join(root,'package.json'))('typescript');
+      const translations = {exports:{}};
+      new Function('module','exports',ts.transpileModule(readFileSync(path.join(root,'src/lib/profileExtraText.ts'),'utf8'), {
+        compilerOptions:{module:ts.ModuleKind.CommonJS},
+      }).outputText)(translations,translations.exports);
+      const copy = translations.exports.profileExtraText;
+      const published = [];
+      for (const locale of ['en','ht','fr','es','zh-CN']) {
+        const appLocale = locale==='zh-CN' ? 'zh-Hans' : locale;
+        const payload = Object.fromEntries(screen.fields.map(({id,fallback})=>{
+          assert.equal(copy(screenKey,'en',fallback),fallback);
+          const value = copy(screenKey,appLocale,fallback);
+          assert(value.trim() && (value+' · CMS').length<=300);
+          if(locale!=='en') {
+            assert.notEqual(value,fallback);
+            if (id !== 'previous' && id !== 'next') {
+              assert.equal(copy('dictionary.account.vendor.other',appLocale,fallback),fallback);
+            }
+          }
+          return [id,value+' · CMS'];
+        }));
+        await actor(db,member);
+        await assert.rejects(draft(db,screenKey,locale,payload),{code:'42501'});
+        await actor(db,editor);
+        const version = await draft(db,screenKey,locale,payload);
+        await assert.rejects(publish(db,version),{code:'42501'});
+        await actor(db);
+        assert.deepEqual(await live(db,screenKey,locale),[]);
+        await actor(db,publisher);
+        await publish(db,version);
+        await actor(db);
+        const rows = await live(db,screenKey,locale);
+        assert.deepEqual(rows,[{locale,version:1,payload}]);
+        published.push({...rows[0],content_key:screenKey});
+      }
+      const [before] = await live(db,screenKey,'fr');
+      const changed = {...before.payload,listUnavailable:'La liste des commandes est temporairement indisponible.'};
+      await actor(db,editor);
+      const changedDraft=await draft(db,screenKey,'fr',changed);
+      await actor(db);
+      assert.deepEqual(await live(db,screenKey,'fr'),[before]);
+      await actor(db,publisher);
+      await publish(db,changedDraft);
+      await actor(db);
+      assert.deepEqual(await live(db,screenKey,'fr'),[{locale:'fr',version:2,payload:changed}]);
+      await actor(db,editor);
+      const restoredDraft=await draft(db,screenKey,'fr',before.payload);
+      await actor(db,publisher);
+      await publish(db,restoredDraft);
+      await actor(db);
+      const [restored] = await live(db,screenKey,'fr');
+      assert.deepEqual(restored,{...before,version:3});
+      published[published.findIndex(row=>row.locale==='fr')]={...restored,content_key:screenKey};
+      if(process.env.WANTISS_GENERAL_ORDER_COPY_READBACK) {
+        writeFileSync(process.env.WANTISS_GENERAL_ORDER_COPY_READBACK,JSON.stringify(published,null,2)+'\n');
+      }
+    });
+
     await t.test('Wallet Insights loading copy follows published locale and preserves the prior version on rollback', {
       skip: process.env.WANTISS_CMS_WALLET_INSIGHTS !== '1',
     }, async () => {

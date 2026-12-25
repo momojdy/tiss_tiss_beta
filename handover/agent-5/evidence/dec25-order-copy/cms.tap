@@ -1,0 +1,28 @@
+▶ tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ✔ anonymous and ordinary member have read-only published access (20.676932ms)
+  ✔ writer accepts zh-CN and rejects zh-Hans while drafts stay private (20.226119ms)
+  ✔ publisher exposes the exact zh-CN copy through the public reader (13.094931ms)
+  ﹣ General merchant voucher presentation publishes in five locales and preserves the earlier version after rollback (0.21064ms) # SKIP
+  ﹣ General fulfillment copy requires authorized publication in five locales and rolls back to the live version (0.125956ms) # SKIP
+  ﹣ General Group Buy copy publishes in five locales without editing campaign data (0.103422ms) # SKIP
+  ﹣ Stayz merchant booking labels publish in five locales and preserve the previous copy on rollback (0.089271ms) # SKIP
+  ✔ General merchant order presentation publishes in five locales and restores earlier live copy (580.03957ms)
+  ﹣ Wallet Insights loading copy follows published locale and preserves the prior version on rollback (0.504512ms) # SKIP
+  ✔ Wallet Activity whole sentences stay private until published and read back in all five storage locales (61.223637ms)
+  ✔ Creator Drafts presentation reads back only after publication in each approved locale (61.291297ms)
+  ✔ Wishlist address guidance publishes as presentation in all five storage locales (141.21689ms)
+  ✔ Published Works gallery labels read back only after authorized publication (53.341003ms)
+  ✔ General import job copy publishes by locale and a rolled-back publication preserves the current version (74.019517ms)
+  ✔ Shopping Guide saves complete language copy and rolls back a version to the exact prior public payload (305.529214ms)
+  ✔ Creator title publication requires its approved locale, nickname placeholder and Creole wording (20.188663ms)
+  ✔ draft, published, and archived versions read back on their exact locale (15.910911ms)
+  ✔ revoked editorial permission prevents the next draft save (4.023218ms)
+✔ tracked CMS lifecycle and Creator contract in disposable PostgreSQL (3425.686906ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 5
+ℹ todo 0
+ℹ duration_ms 3488.27397

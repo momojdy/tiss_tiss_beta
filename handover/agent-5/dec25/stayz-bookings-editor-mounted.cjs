@@ -4,10 +4,16 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const serve = require('../../../scripts/serve-census-export.cjs');
 
-const [directory,fixturePath,evidence] = process.argv.slice(2);
+const [directory,fixturePath,evidence,surface = 'stayz'] = process.argv.slice(2);
 assert(directory&&fixturePath&&evidence);
 const rows = JSON.parse(fs.readFileSync(fixturePath,'utf8'));
-const contentKey = 'dictionary.account.vendor.stayzmerchantbookings';
+const screens = {
+  stayz: {suffix:'stayzmerchantbookings',title:'Stayz merchant bookings',count:16},
+  general: {suffix:'generalmerchantorders',title:'General merchant orders',count:9},
+};
+const screen = screens[surface];
+assert(screen);
+const contentKey = 'dictionary.account.vendor.'+screen.suffix;
 const host = 'https://ycbirmgppwavorwudlrv.supabase.co';
 
 async function verify(){
@@ -40,23 +46,23 @@ async function verify(){
     const button=name=>page.getByRole('button',{name,exact:true});
     await page.goto(origin);
     await button('Screen').click();
-    await button('Stayz merchant bookings').click();
+    await button(screen.title).click();
     fs.mkdirSync(evidence,{recursive:true});
     for(const [appLocale,storedLocale] of [['fr','fr'],['zh-Hans','zh-CN']]){
       await button('Language').click();
       await button(appLocale).click();
       const {payload}=rows.find(row=>row.locale===storedLocale&&row.content_key===contentKey);
       for(const value of Object.values(payload))await page.getByText(value,{exact:true}).waitFor({state:'attached'});
-      assert.equal(await page.getByRole('button',{name:'Edit text',exact:true}).count(),16);
+      assert.equal(await page.getByRole('button',{name:'Edit text',exact:true}).count(),screen.count);
       assert.equal(await button('Publish screen draft').count(),0);
-      await page.getByText(payload.heading,{exact:true}).scrollIntoViewIfNeeded();
-      await page.screenshot({path:path.join(evidence,'stayz-account-studio-'+storedLocale+'.png')});
+      await page.getByText(Object.values(payload)[0],{exact:true}).scrollIntoViewIfNeeded();
+      await page.screenshot({path:path.join(evidence,surface+'-account-studio-'+storedLocale+'.png')});
     }
     assert(reads.some(row=>row.key===contentKey&&row.locale==='zh-CN'&&row.status==='published'));
     assert(reads.some(row=>row.key===contentKey&&row.locale==='zh-Hans'&&row.status==='published'));
     assert.deepEqual(unexpected,[]);
     assert.deepEqual(pageErrors,[]);
-    const result={key:contentKey,fields:16,readbackLocales:['fr','zh-CN'],legacyChineseFallbackQueried:true,
+    const result={key:contentKey,fields:screen.count,readbackLocales:['fr','zh-CN'],legacyChineseFallbackQueried:true,
       editorControls:true,publishControlsForEditor:false,mutationCalls:0};
     fs.writeFileSync(path.join(evidence,'mounted-admin.json'),JSON.stringify(result,null,2)+'\n');
     console.log(JSON.stringify(result));

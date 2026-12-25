@@ -1,0 +1,82 @@
+[
+  {
+    "locale": "en",
+    "version": 1,
+    "payload": {
+      "next": "Next · CMS",
+      "refresh": "Refresh orders · CMS",
+      "previous": "Previous · CMS",
+      "emptyPage": "No General orders. · CMS",
+      "listLoading": "Loading General orders · CMS",
+      "listUnavailable": "Could not load General orders. · CMS",
+      "updateConfirmed": "Order update confirmed. · CMS",
+      "updateUnconfirmed": "Could not confirm the order update. Refresh orders before trying again. · CMS",
+      "waitingForReceipt": "Waiting for buyer receipt confirmation or Wantiss evidence review. · CMS"
+    },
+    "content_key": "dictionary.account.vendor.generalmerchantorders"
+  },
+  {
+    "locale": "ht",
+    "version": 1,
+    "payload": {
+      "next": "Pwochen · CMS",
+      "refresh": "Rafrechi kòmand yo · CMS",
+      "previous": "Anvan · CMS",
+      "emptyPage": "Pa gen kòmand General. · CMS",
+      "listLoading": "N ap chaje kòmand General yo · CMS",
+      "listUnavailable": "Nou pa t ka chaje kòmand General yo. · CMS",
+      "updateConfirmed": "Chanjman nan kòmand lan konfime. · CMS",
+      "updateUnconfirmed": "Nou pa t ka konfime chanjman nan kòmand lan. Rafrechi kòmand yo anvan ou eseye ankò. · CMS",
+      "waitingForReceipt": "N ap tann achtè a konfime li resevwa kòmand lan oswa Wantiss verifye prèv yo. · CMS"
+    },
+    "content_key": "dictionary.account.vendor.generalmerchantorders"
+  },
+  {
+    "locale": "fr",
+    "version": 3,
+    "payload": {
+      "next": "Suivant · CMS",
+      "refresh": "Actualiser les commandes · CMS",
+      "previous": "Précédent · CMS",
+      "emptyPage": "Aucune commande General. · CMS",
+      "listLoading": "Chargement des commandes General · CMS",
+      "listUnavailable": "Impossible de charger les commandes General. · CMS",
+      "updateConfirmed": "Mise à jour de la commande confirmée. · CMS",
+      "updateUnconfirmed": "Impossible de confirmer la mise à jour de la commande. Actualisez les commandes avant de réessayer. · CMS",
+      "waitingForReceipt": "En attente de la confirmation de réception par l’acheteur ou de la vérification des justificatifs par Wantiss. · CMS"
+    },
+    "content_key": "dictionary.account.vendor.generalmerchantorders"
+  },
+  {
+    "locale": "es",
+    "version": 1,
+    "payload": {
+      "next": "Siguiente · CMS",
+      "refresh": "Actualizar pedidos · CMS",
+      "previous": "Anterior · CMS",
+      "emptyPage": "No hay pedidos de General. · CMS",
+      "listLoading": "Cargando los pedidos de General · CMS",
+      "listUnavailable": "No se pudieron cargar los pedidos de General. · CMS",
+      "updateConfirmed": "Actualización del pedido confirmada. · CMS",
+      "updateUnconfirmed": "No se pudo confirmar la actualización del pedido. Actualiza los pedidos antes de volver a intentarlo. · CMS",
+      "waitingForReceipt": "En espera de que el comprador confirme la recepción o de que Wantiss revise las pruebas. · CMS"
+    },
+    "content_key": "dictionary.account.vendor.generalmerchantorders"
+  },
+  {
+    "locale": "zh-CN",
+    "version": 1,
+    "payload": {
+      "next": "下一页 · CMS",
+      "refresh": "刷新订单 · CMS",
+      "previous": "上一页 · CMS",
+      "emptyPage": "没有 General 订单。 · CMS",
+      "listLoading": "正在加载 General 订单 · CMS",
+      "listUnavailable": "无法加载 General 订单。 · CMS",
+      "updateConfirmed": "订单更新已确认。 · CMS",
+      "updateUnconfirmed": "无法确认订单更新。请刷新订单后重试。 · CMS",
+      "waitingForReceipt": "正在等待买家确认收货或 Wantiss 审核凭证。 · CMS"
+    },
+    "content_key": "dictionary.account.vendor.generalmerchantorders"
+  }
+]

@@ -1,0 +1,34 @@
+Consumer 8ede477ebff2a5c2b458d1dfa691fe37229a42d5
+Admin 125c54b151617f8c47b25a40956e88ff898afde0
+0036 applies
+0042 applies
+0046 applies
+0047 applies
+0049 applies
+0051 applies
+0052 applies
+0054 applies
+0055 applies
+0058 applies
+0059 existing authored row merged and verified against Admin
+0061 applies
+Context reduced to (1/1) to apply fragment at 3
+0062 applies with the existing Published Works fallback retained
+0065 applies
+0066 deferred while its workspace adapters are pending
+0067 applies
+0068 applied
+0071 applied
+0074 applied
+0075 applied
+[detached HEAD de2dc565] Isolated prerequisites for General order copy
+ 27 files changed, 2156 insertions(+), 290 deletions(-)
+ create mode 100644 src/screens/businessSpace/GeneralMerchantOrders.tsx
+ create mode 100644 src/screens/businessSpace/GeneralProductQuestions.tsx
+ create mode 100644 src/screens/businessSpace/GeneralStockEditor.tsx
+ create mode 100644 src/screens/businessSpace/StayzMerchantBookings.tsx
+ create mode 100644 src/screens/businessSpace/generalImportJobs.ts
+ create mode 100644 src/screens/businessSpace/stayzBookingCopy.ts
+d54fb1b5cbbc37fcf6b30caaea96ce1446bc8c1f
+0077 and 0078 apply with strict whitespace checks and match the mounted build sources.
+Admin 0072, 0073 and 0076 each co-apply with 0078.

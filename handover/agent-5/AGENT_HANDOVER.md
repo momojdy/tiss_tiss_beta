@@ -17,6 +17,8 @@
 
 [Admin General order patch 0076](dec25/GENERAL-ORDER-READBACK.md#admin-order-decisions) validates existing delivery and return decisions against the current staff and exact order. The same isolated order passed the merchant and Admin mounts. Admin 0076 can land independently of Consumer 0075. Application integration and exact-main reruns remain pending. The Admin scope reservation is released.
 
+[General order copy patches 0077 and 0078](dec25/GENERAL-ORDER-COPY.md) add nine Vendor Account Studio fields. The isolated CMS published all five locales and restored French at version 3. The merchant mount verified both localized publications and Spanish fallback on the same order. Consumer 0077 follows 0075. Admin 0078 applies independently. Application integration and integrated-revision QA remain pending.
+
 ## December 24 evening coordination
 
 [Current Admin receipts and Consumer preparation](dec24/EVENING-INTEGRATION.md) pin Consumer `19f9f5597286de46997ffca7eae2fb486aede8a7` and Admin `52ef0ecd16cb8113d57ad92cd8522d95ca8c570e`. Admin Feedback, Message Reports, Sticker Studio and the paired Account Studio registry changes are integrated. All 16 requested Consumer patches apply in the detached series with both authored copy edits preserved. Agent 2 retains source integration. Current Admin validation passed. The adjacent Consumer Group Buy Home restoration failure reproduces on clean and staged Consumer. Stayz availability still requires the hosted workspace adapters. The earlier entries retain the original verification checkpoints.

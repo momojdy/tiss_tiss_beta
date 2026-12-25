@@ -1,0 +1,12 @@
+{
+  "key": "dictionary.account.vendor.generalmerchantorders",
+  "fields": 9,
+  "readbackLocales": [
+    "fr",
+    "zh-CN"
+  ],
+  "legacyChineseFallbackQueried": true,
+  "editorControls": true,
+  "publishControlsForEditor": false,
+  "mutationCalls": 0
+}
