@@ -1,0 +1,4 @@
+Admin c433275e6a01110422e875b00dd6d649ded5e53c + 0073
+npm run typecheck: exit 0
+General importer Admin contract suite: 8 passed
+Patch checked forward against untouched Admin main and reversed against the mounted candidate.

@@ -1,0 +1,64 @@
+(node:7472) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/agent5-dec17/dec25-translation-admin/src/features/admin/screens/general/generalSizeGuide.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/agent5-dec17/dec25-translation-admin/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7455) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: General requires ecosystem access plus explicit import permission
+ok 1 - General requires ecosystem access plus explicit import permission
+  ---
+  duration_ms: 4.400933
+  type: 'test'
+  ...
+# Subtest: USD micros are exact and counts reject invalid values
+ok 2 - USD micros are exact and counts reject invalid values
+  ---
+  duration_ms: 100.163669
+  type: 'test'
+  ...
+# Subtest: admin actions remain draft/control-only without extract or billing
+ok 3 - admin actions remain draft/control-only without extract or billing
+  ---
+  duration_ms: 0.668243
+  type: 'test'
+  ...
+# Subtest: Jobs tab is scoped to provider manager view and is read-only
+ok 4 - Jobs tab is scoped to provider manager view and is read-only
+  ---
+  duration_ms: 0.497431
+  type: 'test'
+  ...
+# Subtest: new moderation and rollout sections are permission-scoped and no automatic activation
+ok 5 - new moderation and rollout sections are permission-scoped and no automatic activation
+  ---
+  duration_ms: 1.14271
+  type: 'test'
+  ...
+# Subtest: plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate
+ok 6 - plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate
+  ---
+  duration_ms: 0.528968
+  type: 'test'
+  ...
+# Subtest: Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs
+ok 7 - Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs
+  ---
+  duration_ms: 0.531021
+  type: 'test'
+  ...
+# Subtest: translation review previews canonical size data without writing prices, stock or supplier facts
+ok 8 - translation review previews canonical size data without writing prices, stock or supplier facts
+  ---
+  duration_ms: 244.734676
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 386.720054

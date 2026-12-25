@@ -1,0 +1,61 @@
+{
+  "first": {
+    "id": "00000000-0000-4000-8000-000000001973",
+    "title": "Fixture jacket",
+    "category": "Jackets",
+    "coverage": 0,
+    "description": "Supplier garment measurements (cm; length/chest): M 70/110; L 72/114.",
+    "translations": {},
+    "business_name": "Fixture merchant",
+    "category_names": {
+      "name_en": "Fixture jackets",
+      "name_es": "Chaquetas de prueba",
+      "name_fr": "Vestes fictives",
+      "name_ht": "Jakèt tès",
+      "name_zh_hans": "测试夹克"
+    }
+  },
+  "second": {
+    "id": "00000000-0000-4000-8000-000000001973",
+    "title": "Fixture jacket",
+    "category": "Jackets",
+    "coverage": 1,
+    "description": "Supplier garment measurements (cm; length/chest): M 70/110; L 72/114.",
+    "translations": {
+      "en": {
+        "title": "Reviewed fixture jacket",
+        "origin": "manual",
+        "updated_at": "2026-12-25T00:58:23.051311+00:00",
+        "description": "Test sizing translation. Supplier measurements remain in the source panel.",
+        "search_terms": [
+          "reviewed jacket",
+          "fixture chart"
+        ]
+      }
+    },
+    "business_name": "Fixture merchant",
+    "category_names": {
+      "name_en": "Fixture jackets",
+      "name_es": "Chaquetas de prueba",
+      "name_fr": "Vestes fictives",
+      "name_ht": "Jakèt tès",
+      "name_zh_hans": "测试夹克"
+    }
+  },
+  "receipt": {
+    "title": "Reviewed fixture jacket",
+    "locale": "en",
+    "origin": "manual",
+    "product_id": "00000000-0000-4000-8000-000000001973",
+    "updated_at": "2026-12-25T00:58:23.051311+00:00",
+    "description": "Test sizing translation. Supplier measurements remain in the source panel.",
+    "search_terms": [
+      "reviewed jacket",
+      "fixture chart"
+    ],
+    "source_title": "Fixture jacket",
+    "source_description": "Supplier garment measurements (cm; length/chest): M 70/110; L 72/114."
+  },
+  "author": "10000000-0000-4000-8000-000000000051",
+  "sku": "00000000-0000-4000-8000-000000001974"
+}

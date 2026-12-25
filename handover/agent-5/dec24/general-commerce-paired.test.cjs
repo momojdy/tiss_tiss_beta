@@ -352,3 +352,112 @@ test('refreshed General publication, media and browse-only Group Buy use the sam
     console.log('PASS same reviewed product, exact kit SKU and media, merchant draft and Buyer campaign with checkout closed');
   });
 });
+
+test('General translation review and Buyer product read share a product without writing catalogue facts', {
+  skip: process.env.WANTISS_GENERAL_TRANSLATION_REVIEW !== '1',
+}, async () => {
+  await isolatedPostgres(async (db,open) => {
+    await setup(db);
+    function before(version, marker) {
+      const file=sql(version),offset=file.indexOf(marker);
+      assert(offset>0,marker);
+      return file.slice(0,offset);
+    }
+    const invite=sql('20261117155800');
+    const permissionStart=invite.indexOf('create or replace function public.wantiss_has_permission(');
+    const permissionEnd=invite.indexOf('$body$;',invite.indexOf('as $body$',permissionStart)+'as $body$'.length);
+    assert(permissionStart>=0&&permissionEnd>permissionStart);
+    await db.query(`
+      create table public.user_settings(user_id uuid primary key,language text);
+      alter table public.wantiss_admin_permission_grants add column revoked_at timestamptz, add column expires_at timestamptz;
+    `);
+    await db.query('drop function public.wantiss_has_permission(text,text)');
+    await db.query(invite.slice(permissionStart,permissionEnd+'$body$;'.length));
+    await db.query(sql('20261218073752'));
+    await db.query(before('20261218123416','create function wantiss_import_private.general_active_categories('));
+    await db.query('alter table wantiss_import_private.general_categories add column name_es text, add column name_zh_hans text');
+    await db.query(before('20261218201843','create or replace function wantiss_import_private.general_favs_sources('));
+    await db.query(before('20261219065911','CREATE OR REPLACE FUNCTION public.wantiss_general_product_cards('));
+    await db.query(before('20261219130911','CREATE OR REPLACE FUNCTION wantiss_import_private.catalogue_discover('));
+    await db.query(sql('20261219131123'));
+    await db.query(sql('20261219175644'));
+
+    const [owner,buyer,viewer,business,market,draft,product,sku] = [1961,1962,1963,1970,1971,1972,1973,1974].map(id);
+    const author='10000000-0000-4000-8000-000000000051';
+    const title='Fixture jacket',description='Supplier garment measurements (cm; length/chest): M 70/110; L 72/114.';
+    const translated={title:'Reviewed fixture jacket',description:'Test sizing translation. Supplier measurements remain in the source panel.',
+      terms:['reviewed jacket','fixture chart']};
+    await db.query('insert into auth.users(id) select unnest($1::uuid[])',[[owner,buyer,viewer,author]]);
+    await db.query('insert into public.profiles select unnest($1::uuid[])',[[owner,buyer,viewer,author]]);
+    await db.query("insert into public.wantiss_admin_staff(user_id,status,role) values($1,'active','staff'),($2,'active','staff')",[author,viewer]);
+    await db.query(`insert into public.wantiss_admin_permission_grants(staff_user_id,permission_key,access_level)
+      values($1,'importer.moderation.review','manage'),($2,'importer.moderation.review','view')`,[author,viewer]);
+    await db.query("insert into public.businesses(id,name,verification) values($1,'Fixture merchant','verified')",[business]);
+    await db.query("insert into public.business_members values($1,$2,'owner')",[business,owner]);
+    await db.query("insert into public.business_features(business_id,feature,status) values($1,'general','active')",[business]);
+    await db.query("insert into public.wantiss_shopping_markets values($1,'Haiti','HT',true,1)",[market]);
+    await db.query("insert into public.user_settings values($1,'English')",[buyer]);
+    await db.query(`insert into wantiss_import_private.general_categories(id,name_en,name_fr,name_ht,name_es,name_zh_hans,sort_order)
+      values('fixture-jacket-category','Fixture jackets','Vestes fictives','Jakèt tès','Chaquetas de prueba','测试夹克',1)`);
+    await db.query(`insert into wantiss_import_private.general_drafts(id,business_id,created_by,operation_key,status,market_id)
+      values($1,$2,$3,$1,'published',$4)`,[draft,business,owner,market]);
+    await db.query(`insert into wantiss_import_private.general_catalogue(id,business_id,draft_id,market_id,title,description,
+      category,taxonomy_category_id,currency,price_minor) values($1,$2,$3,$4,$5,$6,'Jackets','fixture-jacket-category','USD',2900)`,
+    [product,business,draft,market,title,description]);
+    await db.query(`insert into wantiss_import_private.general_catalogue_skus(id,product_id,name,price_minor,inventory)
+      values($1,$2,'Fixture M',2900,8)`,[sku,product]);
+    await db.query('update wantiss_import_private.settings set catalogue_enabled=true where singleton');
+
+    async function actor(identity) {
+      const session=await open();
+      await session.query('set role authenticated');
+      await session.query("select set_config('request.jwt.claim.sub',$1,false)",[identity]);
+      return session;
+    }
+    const [manager,observer,customer,merchant]=await Promise.all([author,viewer,buyer,owner].map(actor));
+    const work=(staff,query=null)=>rpc(staff,'admin_translation_work',0,20,query);
+    const save=(staff,expected=null)=>rpc(staff,'admin_save_translation',product,title,description,'en',
+      translated.title,translated.description,translated.terms,expected,'Synthetic translation review');
+    const card=async()=> (await rpc(customer,'product_cards',market,[product]))[0];
+    const [first]=await work(manager);
+    assert.equal(first.id,product);
+    assert.equal(first.coverage,0);
+    assert.equal(first.category_names.name_en,'Fixture jackets');
+    assert.deepEqual(await work(observer),[first]);
+    await assert.rejects(work(merchant),{code:'42501'});
+    await assert.rejects(save(observer),{code:'42501'});
+    const original=await card();
+    assert.equal(original.source_description,description);
+
+    const receipt=await save(manager);
+    assert.deepEqual(
+      [receipt.product_id,receipt.locale,receipt.source_title,receipt.source_description,receipt.title,receipt.description,receipt.search_terms,receipt.origin],
+      [product,'en',title,description,translated.title,translated.description,translated.terms,'manual'],
+    );
+    const [second]=await work(manager,'reviewed jacket');
+    assert.equal(second.id,product);
+    assert.equal(second.translations.en.updated_at,receipt.updated_at);
+    const localized=await card();
+    assert.deepEqual([localized.id,localized.title,localized.description,localized.display_locale],
+      [product,translated.title,translated.description,'en']);
+    assert.equal(localized.source_description,original.source_description);
+    assert.equal(localized.merchant_name,original.merchant_name);
+    assert.deepEqual(localized.skus,original.skus);
+    assert.equal(localized.skus[0].id,sku);
+    assert.equal(localized.skus[0].price_minor,2900);
+    assert.equal(localized.skus[0].stock,8);
+    await assert.rejects(save(manager),{code:'40001'});
+    assert.equal(await scalar(db,'(select count(*)::int from wantiss_import_private.general_product_localization_events where product_id=$1 and actor=$2)',[product,author]),1);
+
+    await db.query("update wantiss_import_private.general_catalogue set description='Updated supplier source' where id=$1",[product]);
+    await assert.rejects(save(manager,receipt.updated_at),{code:'40001'});
+    const fallback=await card();
+    assert.deepEqual([fallback.title,fallback.source_description,fallback.display_locale],[title,'Updated supplier source',null]);
+    await db.query('update public.wantiss_admin_permission_grants set revoked_at=now() where staff_user_id=$1',[author]);
+    await assert.rejects(work(manager),{code:'42501'});
+    await assert.rejects(save(manager,receipt.updated_at),{code:'42501'});
+    if(process.env.WANTISS_GENERAL_TRANSLATION_FIXTURE)fs.writeFileSync(process.env.WANTISS_GENERAL_TRANSLATION_FIXTURE,
+      JSON.stringify({first,second,receipt,author,sku},null,2)+'\n');
+    console.log('PASS scoped review, exact receipt, same Buyer product and SKU, source fallback, stale revision and revoked grant denied');
+  });
+});
