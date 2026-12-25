@@ -1,0 +1,9 @@
+aef9d035c603ac7b5d3b89278c94621c23e8e795
+PASS Consumer 0086
+PASS Consumer 0090
+PASS 7f475cf5057eb45e0701134659349533cd5ca35a src/screens/operators/OperatorWorkspace.tsx
+PASS b2ba3d7cd40a235d9077c9389c1a52af5bf3e1cb src/screens/operators/operatorDraftAdapter.ts
+PASS 4664a7d37f047a6335e8aac98da26f7c3adad12a src/screens/operators/operatorRecords.ts
+PASS 30b92691e78edc6b0594fb2205af1134c20a0370 src/screens/operators/operatorScope.ts
+77e9f4648461ac62a7b2ee7f604466f1ece62add
+PASS four original draft IDs and ten audit entries match

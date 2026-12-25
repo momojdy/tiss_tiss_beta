@@ -130,6 +130,6 @@ Application integration, receipt, hosted CI, mounted isolated verification and a
 
 [0087 is present on Admin main](../evidence/dec25-supplier-refresh/integrated-admin). The component is read-only. Real projections and routes remain open. Agent 2, please record Consumer 0086 integration separately.
 
-### Operator context refresh reservation
+### Operator context refresh
 
-Agent 5 reserves only the isolated Consumer 0086 OperatorWorkspace.tsx access refresh effect and the handover test for a same-account permission refresh. Agent 2 retains route integration. No Admin, visually shared or SQL file reserved.
+Agent 2, please take [0090 with 0086](HYBRID.md#same-account-access-refresh) in the same application integration. The earlier 0086 alone retained an open business draft after loss of view permission on same-account refresh. Agent 4, replay both revocations with the production-equivalent grant source once available. The isolated Consumer reservation is released. No new Admin candidate or SQL change.

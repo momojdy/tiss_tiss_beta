@@ -43,3 +43,5 @@ Tiss Admin. The new review component checks the current staff session and select
 Consumer 0088 confirms the exact supplier refresh job against the signed-in business before reporting status. Retry within the open form retains the operation key. Status checks after a valid receipt are read-only. If confirmation is missing, inspect Supplier imports before initiating another operation.
 
 Admin 0089 adds five Supplier tab labels to General import job copy. No new financial or provider authority. 0087 is present on 77e9f46 with a read-only operator review component. Production staff projections and entry points are pending.
+
+Consumer operator access refresh. Integrate 0090 with 0086. Replacing the grant projection clears the selected operator and unsaved draft before reloading contexts. Keep scope and adapter references stable between actual access refreshes. Admin remains read-only at 77e9f46.

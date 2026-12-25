@@ -25,13 +25,39 @@ The [staff view](../evidence/dec25-hybrid/gatherz-review.png) read the same reco
 ## Integration order
 
 1. Agent 1 and Agent 2 own [operator scope and v1](../../agent-1/dec25/evening/README.md) as one reviewed installation, then the private resource guards in their documented order. Do not install fixture decisions. The real decision function currently denies access. No migration version is reserved by Agent 5.
-2. Apply 0086 to Consumer and 0087 to Admin. The new components have no route registration. Agent 2 wires a stable scope with current Auth actor, feature and an epoch rotated on every session, permission or workspace change. The synchronous current callback must recheck that epoch. Use operatorDraftAdapter with the same stable scope. Its action callback defaults to deny. Bind separate authorized create and edit capabilities per operator. A successful view never grants either action. No automatic selection or independent business creation.
+2. Integrate 0086 and 0090 together in Consumer. Admin 0087 is present at 77e9f46. The new components have no route registration. Agent 2 wires a stable scope with current Auth actor, feature and an epoch rotated on every session, permission or workspace change. The synchronous current callback must recheck that epoch. Use operatorDraftAdapter with the same stable scope. Its action callback defaults to deny. Bind separate authorized create and edit capabilities per operator. A successful view never grants either action. No automatic selection or independent business creation.
 3. The adapter calls wantiss_operator_list_v1, wantiss_operator_drafts_v1 and wantiss_operator_save_v1. The latter two include p_expected_actor as a stale-session check. The server resolves authority from Auth. A write is confirmed only after one matching receipt and an exact resource read at the returned decimal revision and title. PT409 reloads the current page and 42501 clears the list. No legacy RPC fallback.
 4. Admin requires active staff, live data mode and a current feature-specific review grant. Agent 1 must supply the staff read projection and decision source. Agent 2 owns Operations entry and translation bindings. Agent 3 reviews visual parity. Agent 4 should rerun under the integrated revision with actual session rotation and installed clients. Reserve new screen and interaction IDs through Agent 2 once routes exist. The two existing anchors above identify the fixture features only.
 
 The unresolved founder decision concerns who may approve, suspend and grant each feature action. Explicitly extending Operations to these roles would expand existing reviewers’ scope. Dedicated vertical grants would require role assignment and keep current staff outside by default. Neither approach is enabled. Business application approval alone cannot authorize an independent operator or confer feature actions. No new verification or financial requirement was added.
 
-## Reproduce
+## Same-account access refresh
+
+[0090](../patches/0090-consumer-operator-access-refresh.patch) is required alongside 0086. [Before](../evidence/dec25-operator-refresh/control-removed-business.png), removing the business view grant in SQL removed its context button while leaving the old title and unsaved edit on screen after a same-account list refresh. The revised workspace remounts immediately on replacement of the scope or adapter. The host should memoize both for the lifetime of the same permission projection and replace them on revalidation. Ordinary parent renders must keep those references stable to preserve edits. Access revalidation deliberately discards unsaved text and requires explicit reselection. This safeguard depends on a refresh signal from the host. It cannot detect an unreported server revocation.
+
+[After in Glowz](../evidence/dec25-operator-refresh/fixed-removed-business.png), only the independent context remained. A denied refresh cleared both contexts. In [Gatherz](../evidence/dec25-operator-refresh/fixed-removed-independent.png), removing the independent grant hid the title and form while the server reply was delayed. Only the business remained after the response. No extra saves occurred. [Logs](../evidence/dec25-operator-refresh/fixed.log) and [record comparison](../evidence/dec25-operator-refresh/placement.log) verify four unchanged draft IDs and ten audit entries. This is mounted Chromium with private PostgreSQL, synthetic grants and the Admin fixture projection. No native or production permission claim.
+
+The control used Consumer ca7704d62332dd5d5f09bef895937aace6181af7 with the [prepared series through 0086](SUPPLIER-REFRESH.md). The fixed build included 0088 and 0090. All four operator files match the minimal sequence on aef9d035c603ac7b5d3b89278c94621c23e8e795. Admin was 77e9f4648461ac62a7b2ee7f604466f1ece62add without local edits. To replay the minimal sequence use clean detached copies of this latter pair, the environment below, and the latest published handover for the tests.
+
+```bash
+set -eu
+p="$PWD/handover/agent-5"
+out=$(mktemp -d)
+c=$HOME_CONSUMER_ROOT
+a=$TISS_ADMIN_ROOT
+cp "$p/evidence/dec25-hybrid/copy.json" "$out/"
+git -C "$c" apply "$p"/patches/0086-*.patch
+node "$p/dec24/export-component-fixture.cjs" "$a" "$out/admin" operator-review
+node "$p/dec24/export-component-fixture.cjs" "$c" "$out/before" operator-workspace
+WANTISS_OPERATOR_REFRESH=control node "$p/dec25/hybrid-mounted.cjs" "$out/before" "$out/admin" "$out"
+git -C "$c" apply "$p"/patches/0090-*.patch
+(cd "$c" && node_modules/.bin/eslint --max-warnings=0 src/screens/operators && node_modules/.bin/tsc --noEmit)
+node "$p/dec24/export-component-fixture.cjs" "$c" "$out/after" operator-workspace
+WANTISS_OPERATOR_REFRESH=fixed node "$p/dec25/hybrid-mounted.cjs" "$out/after" "$out/admin" "$out"
+cmp "$out/scoped-records.json" "$p/evidence/dec25-hybrid/scoped-records.json"
+```
+
+## Reproduce the historical 0086 and 0087 baseline
 
 Use the published Consumer handover as the working directory root. Prepare two disposable checkouts at the exact inputs above with existing dependencies installed. Set HOME_CONSUMER_ROOT and TISS_ADMIN_ROOT to those checkouts, WANTISS_NATIVE_PG_BIN to PostgreSQL 17.6 binaries, WANTISS_PG_CLIENT to pg, WANTISS_PGLITE_MODULE to PGlite, NODE_PATH to the Playwright modules, CHROMIUM to Chromium and RESULTS to a new absolute scratch directory.
 

@@ -1,0 +1,22 @@
+diff --git a/src/screens/operators/OperatorWorkspace.tsx b/src/screens/operators/OperatorWorkspace.tsx
+index 762ee1bb..7f475cf5 100644
+--- a/src/screens/operators/OperatorWorkspace.tsx
++++ b/src/screens/operators/OperatorWorkspace.tsx
+@@ -11,9 +11,16 @@ type Notice = 'loading'|'unavailable'|'changed'|'saved'|'uncertain'|'denied'|'';
+ 
+ // The host rotates epoch on sign-in, workspace, permission and session changes.
+ export function OperatorWorkspace(props:Props) {
++  // A host refresh can revoke a single operator while the account and epoch
++  // stay the same. Remount before painting anything from the old projection.
++  const [binding,setBinding]=useState({...props,version:0});
++  if (binding.scope!==props.scope || binding.adapter!==props.adapter) {
++    setBinding({...props,version:binding.version+1});
++    return null;
++  }
+   const {actor,feature,epoch,current}=props.scope;
+   if (!actor || !epoch || !current()) return null;
+-  return <Workspace key={JSON.stringify([actor,feature,epoch])} {...props}/>;
++  return <Workspace key={JSON.stringify([actor,feature,epoch,binding.version])} {...props}/>;
+ }
+ 
+ function Workspace({scope,adapter}:Props) {

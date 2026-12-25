@@ -57,6 +57,10 @@ isolatedPostgres(async(db,open)=>{
   try {
     const grants=Object.fromEntries([g,w,t,v].map(id=>[id,['edit','create']]));
     const {page,origin,button}=await mounted(consumer,{actor:u,feature:'glowz',epoch:'1',grants});
+    const accessRefresh=process.env.WANTISS_OPERATOR_REFRESH;
+    let failList=false,holdList=false,unlockList,notifyList;
+    const heldList=new Promise(r=>{unlockList=r;});
+    const requestedList=new Promise(r=>{notifyList=r;});
     let actor=u,foreign=false,corrupt=false,late=false,release,started;
     const delayed=new Promise(r=>{release=r;});
     const reading=new Promise(r=>{started=r;});
@@ -71,6 +75,8 @@ isolatedPostgres(async(db,open)=>{
         const args=request.postDataJSON();
         if(endpoint==='/rest/v1/rpc/wantiss_operator_list_v1'){
           assert.deepEqual(Object.keys(args),['p_feature']);
+          if(holdList){notifyList();await heldList;}
+          if(failList)return reply({code:'42501',message:'Fixture access revoked'},403);
           return reply(await list(client(),args.p_feature));
         }
         const {p_expected_actor,p_feature,p_operator,p_resource,p_after,p_revision,p_title}=args;
@@ -157,6 +163,72 @@ isolatedPostgres(async(db,open)=>{
     assert(!(await page.locator('body').innerText()).includes('Workspace title'));
     await cms('All drafts').click();await page.getByText(/Workspace title/).waitFor();
     log('UUID continuation page and decimal revision beyond safe JavaScript integer range');
+    if(accessRefresh){
+      assert(['control','fixed'].includes(accessRefresh));
+      // The host refreshes the authorization projection without changing account or epoch.
+      await cms('Edit title').first().click();
+      await field.fill('Unsaved workspace title');
+      const grant=enabled=>db.query("update synthetic.grants set active=$2 where op=$1 and action='view'",[w,enabled]);
+      await grant(false);
+      assert.deepEqual((await list(a,'glowz')).map(r=>r.operator_id),[g]);
+      const sameAccount=()=>page.evaluate(()=>globalThis.rotate({...globalThis.session}));
+      await sameAccount();
+      await select(w).waitFor({state:'detached'});
+      await select(g).waitFor();
+      if(accessRefresh==='control'){
+        assert((await page.locator('body').innerText()).includes('Workspace title'));
+        assert.equal(await field.inputValue(),'Unsaved workspace title');
+        await capture(page,'control-removed-business');
+        console.log('CONTROL view grant removed in SQL and operator absent from refreshed list but old record and unsaved field still visible');
+        assert.deepEqual(failures,[]);
+        return;
+      }
+      const cleared=async()=>{
+        assert(!(await page.locator('body').innerText()).includes('Workspace title'));
+        assert.equal(await field.count(),0);
+        assert.equal(await cms('Edit title').count(),0);
+      };
+      await cleared();
+      await capture(page,'fixed-removed-business');
+      await select(g).click();await page.getByText(/Concurrent title/).waitFor();
+      assert.equal(await cms('Edit title').count(),0);
+      failList=true;await sameAccount();
+      await text('Access changed. Select an authorized operator again. · en').waitFor();
+      assert.equal(await select(g).count(),0);
+      assert(!(await page.locator('body').innerText()).includes('Concurrent title'));
+      await cleared();
+      failList=false;await grant(true);
+      await cms('Reload operators').click();await select(w).waitFor();
+      await cleared();
+      await select(w).click();await page.getByText(/Workspace title/).waitFor();
+      assert.equal(saves.length,11);
+      log('same-account business view revocation cleared the open editor, independent view retained its own grants, denial cleared both and reload required a new selection');
+      await rotate('gatherz','3b');await select(t).click();await cms('Edit title').click();
+      const privateTitle=fixture('gatherz','dualIndependent').title+' revised';
+      assert.equal(await field.inputValue(),privateTitle);
+      const independent=enabled=>db.query("update synthetic.grants set active=$2 where op=$1 and action='view'",[t,enabled]);
+      await independent(false);
+      assert.deepEqual((await list(client(),'gatherz')).map(row=>row.operator_id),[v]);
+      holdList=true;
+      await sameAccount();
+      await Promise.race([requestedList,page.waitForTimeout(6000).then(()=>{throw Error('List request did not start');})]);
+      try {
+        await text('Checking operator access… · en').waitFor();
+        assert.equal(await field.count(),0);
+        assert.equal(await select(t).count(),0);
+        assert(!(await page.locator('body').innerText()).includes(privateTitle));
+      } finally {holdList=false;unlockList();}
+      await select(v).waitFor();
+      assert.equal(await select(t).count(),0);
+      assert.equal(await cms('New event draft').count(),0);
+      await capture(page,'fixed-removed-independent');
+      await select(v).click();await cms('Edit title').click();
+      assert.equal(await field.inputValue(),fixture('gatherz','business').title+' revised');
+      assert.equal(saves.length,11);
+      await independent(true);
+      await rotate('glowz','3c');await select(w).waitFor();
+      log('Gatherz independent title hidden during delayed refresh, only the business remained, no automatic selection or writes');
+    }
     late=true;await select(w).click();await reading;
     await rotate('glowz','4',peer);release();
     await text('No approved operators available. · en').waitFor();
