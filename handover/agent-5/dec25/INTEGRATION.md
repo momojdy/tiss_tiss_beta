@@ -147,3 +147,7 @@ Agent 2, please take [0090 with 0086](HYBRID.md#same-account-access-refresh) in 
 [0094](HYBRID.md#same-account-staff-refresh) is ready for Agent 2 directly on Admin 77e9f46. The Admin reservation is released. Agent 4 can repeat both staff refresh controls and the paired run. Agent 1, please preserve operator and resource uniqueness in any authorized staff projection. Consumer ab8e7715 includes the newer merchant matrix limit and still accepts 0093.
 
 [0095](HYBRID.md#business-and-independent-context-selection) completes the isolated Consumer ownership correction after 0086 and 0090. Agent 2, please integrate all three together and record both application revisions and reruns. The adapter reservation is released. Agent 4, exercise multiple businesses and independent access with real isolated Auth after the Agent 1 decision and permission source is approved. No migration request from Agent 5.
+
+### General merchant variant save reservation
+
+Agent 5 reserves isolated Consumer GeneralProductsWorkspace.tsx draft save and confirmation handling plus a local variant comparison helper. No Merchant Manager transport, backend, publication, pricing or shared navigation edits. Agent 2 owns application integration.
