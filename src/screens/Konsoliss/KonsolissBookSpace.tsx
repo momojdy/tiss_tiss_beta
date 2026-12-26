@@ -63,11 +63,13 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const calc=useMemo(()=>{
   const lines=packs.map(p=>{const q=num(p.q),volume=p.kind==='dims'?num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3:num(p.v);
    const gross=num(p.weight)*(weightUnit==='lb'?.45359237:1);
-   return{volume:volume*q,weight:gross*q,valid:q>0&&Number.isInteger(q)&&Number.isFinite(volume)&&volume>0&&(p.kind!=='dims'||[p.l,p.w,p.h].every(v=>Number.isFinite(num(v))&&num(v)>0)),weightValid:Number.isFinite(gross)&&gross>0}});
-  const physical=method==='dims'?lines.reduce((a,x)=>a+x.volume,0):num(space);
-  const kg=weightUnknown?null:method==='dims'?lines.reduce((a,x)=>a+x.weight,0):num(weight)*(weightUnit==='lb'?.45359237:1);
-  const valid=Number.isFinite(physical)&&physical>=.02&&physical<=68&&(method!=='dims'||lines.every(p=>p.valid&&(weightUnknown||p.weightValid)));
-  const validKg=kg==null||(Number.isFinite(kg)&&kg>0&&kg<=80000);
+   return{volume:volume*q,weight:gross*q,valid:q>0&&q<=100000&&Number.isInteger(q)&&Number.isFinite(volume)&&volume>0&&(p.kind!=='dims'||[p.l,p.w,p.h].every(v=>Number.isFinite(num(v))&&num(v)>0&&num(v)*factors[dimUnit]<=100)),weightValid:Number.isFinite(gross)&&gross>0}});
+  const rawPhysical=method==='dims'?lines.reduce((a,x)=>a+x.volume,0):num(space);
+  const rawKg=weightUnknown?null:method==='dims'?lines.reduce((a,x)=>a+x.weight,0):num(weight)*(weightUnit==='lb'?.45359237:1);
+  const physical=Number(rawPhysical.toFixed(6));
+  const kg=rawKg===null?null:Number(rawKg.toFixed(4));
+  const valid=Number.isFinite(rawPhysical)&&rawPhysical>=.02&&rawPhysical<=68&&physical>=.02&&(method!=='dims'||lines.every(p=>p.valid&&(weightUnknown||p.weightValid)));
+  const validKg=kg==null||(Number.isFinite(kg)&&kg>0&&rawKg!==null&&rawKg<=80000);
   return{physical,kg,valid,validKg,lines};
  },[packs,dimUnit,method,space,weightUnknown,weightUnit,weight]);
 
@@ -125,12 +127,13 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
    if(!route||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8))throw new Error('Review the current shipment details before submitting.');
    const user=await supabase.auth.getUser();if(!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
    if(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))throw new Error('Enter a valid merchandise value or choose unknown value.');
-   const signature=JSON.stringify({route,mode,cbm:calc.physical,kg:calc.kg,count:fclCount,category,battery,description,value:valueUnknown?null:value,address:door?address:null,packs:method==='dims'?packs:[]});
+   const packagePayload=mode==='LCL'&&method==='dims'?packs.map(p=>({kind:p.kind,q:num(p.q),...(p.kind==='dims'?{l:num(p.l),w:num(p.w),h:num(p.h),dimension_unit:dimUnit}:{v:num(p.v)}),...(!weightUnknown?{weight:num(p.weight),weight_unit:weightUnit}:{})})):[];
+   const signature=JSON.stringify({route,mode,cbm:mode==='LCL'?calc.physical:null,kg:mode==='LCL'?calc.kg:null,count:mode==='FCL'?num(fclCount):null,category,battery:category==='battery'?battery:null,description:description.trim(),value:valueUnknown?null:value,address:door?address.trim():null,packs:packagePayload});
    if(requestIdentity.current.signature!==signature)requestIdentity.current={signature,key:idempotency()};
    const payload={p_key:requestIdentity.current.key,p_route:route,p_cbm:mode==='LCL'?calc.physical:null,p_weight:mode==='LCL'?calc.kg:null,p_containers:mode==='FCL'?num(fclCount):null,
     p_category:category==='battery'?'battery':category,p_description:description,p_value:valueUnknown?null:(value.trim()?num(value):null),
-    p_address:door?address:null,p_packages:mode==='LCL'&&method==='dims'?packs:[]};
-   const {data,error}=await supabase.rpc('konsoliss_booking_request',payload);
+    p_address:door?address:null,p_packages:packagePayload,p_battery:category==='battery'?battery:null};
+   const {data,error}=await supabase.rpc('konsoliss_booking_request_v2',payload);
    if(error)throw new Error(error.message);
    const {data:record,error:readErr}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('id',data.id).single();
    if(readErr)throw readErr;
