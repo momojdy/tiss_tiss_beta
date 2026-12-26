@@ -47,8 +47,13 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const [cards,setCards]=useState<SavedCheckoutCard[]|null>(null);
  const [choice,setChoice]=useState<CheckoutChoice>({method:'wallet',cardId:null});
  const [paymentPage,setPaymentPage]=useState<'wallet'|'addcard'|null>(null);
- const checkoutOwner=useRef<string|null>(null),checkoutGeneration=useRef(0),alive=useRef(true);
- useEffect(()=>{alive.current=true;const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(checkoutOwner.current&&session?.user.id!==checkoutOwner.current){checkoutGeneration.current++;checkoutOwner.current=null;setCheckout(null);setCards(null);setChoice({method:'wallet',cardId:null});setPaymentPage(null);setPreflight(null);setStep('edit');setTerms(false);setTruth(false);setNotice('Sign in again to continue booking.');}});return()=>{alive.current=false;checkoutGeneration.current++;subscription.unsubscribe()}},[]);
+ const checkoutOwner=useRef<string|null>(null),checkoutGeneration=useRef(0),alive=useRef(true),accountEpoch=useRef(0),accountId=useRef<string|null>(null);
+ useEffect(()=>{alive.current=true;const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+  const next=session?.user.id||null,previous=accountId.current;accountId.current=next;
+  if((previous&&previous!==next)||event==='SIGNED_OUT'||(checkoutOwner.current&&next!==checkoutOwner.current)){
+   accountEpoch.current++;checkoutGeneration.current++;checkoutOwner.current=null;setCheckout(null);setCards(null);setChoice({method:'wallet',cardId:null});setPaymentPage(null);setPreflight(null);setQuote(null);setQuotes([]);setPaidBookings([]);setServiceRequests([]);setPieces([]);setPieceTracking([]);setRightBalances([]);setRequestOrder(null);setActivePiece(null);setRequestReason('');setPieceRef('');setPieceDescription('');setPieceTrack('');requestId.current=null;requestIdentity.current={signature:'',key:''};setStep('edit');setTerms(false);setTruth(false);setNotice('Sign in again to continue booking.');
+  }
+ });return()=>{alive.current=false;accountEpoch.current++;checkoutGeneration.current++;subscription.unsubscribe()}},[]);
  const [content,setContent]=useState<Record<string,string>>({});
  const [routes,setRoutes]=useState<RouteConfig[]|null>(null),[configError,setConfigError]=useState(false),[configRevision,setConfigRevision]=useState(0);
  const [paidBookings,setPaidBookings]=useState<PaidBooking[]>([]),[serviceRequests,setServiceRequests]=useState<ServiceRequest[]>([]);
@@ -196,22 +201,24 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
    setQuote(record);setStep('sent');
   }catch(e){setNotice(e instanceof Error?e.message:'Could not submit your request. Please retry.')}finally{submitLock.current=false;setBusy(false)}
  };
- const loadQuotes=async()=>{setBusy(true);const {data,error}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').order('created_at',{ascending:false}).limit(30);
-  if(error)setNotice(error.message);else{setQuotes(data||[]);setStep('quotes')}setBusy(false)};
+ const loadQuotes=async()=>{if(busy)return;const epoch=accountEpoch.current;setBusy(true);setNotice('');try{const auth=await supabase.auth.getUser();const owner=auth.data.user?.id;if(auth.error||!owner)throw Error('Sign in to see your bookings.');if(epoch!==accountEpoch.current||!alive.current)return;accountId.current=owner;const {data,error}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('customer_id',owner).order('created_at',{ascending:false}).limit(30);
+  if(epoch!==accountEpoch.current||!alive.current)return;const latest=await supabase.auth.getUser();if(epoch!==accountEpoch.current||!alive.current||latest.data.user?.id!==owner)return;if(error)throw error;setQuotes(data||[]);setStep('quotes');}catch(e){if(alive.current&&epoch===accountEpoch.current)setNotice((e as Error)?.message||'Could not load booking history.')}finally{if(alive.current)setBusy(false)}};
  const loadServiceRequests=async(force=false)=>{
-  if(busy&&!force)return;setBusy(true);setNotice('');try{
+  if(busy&&!force)return;const epoch=accountEpoch.current;setBusy(true);setNotice('');try{
+   const auth=await supabase.auth.getUser(),owner=auth.data.user?.id;if(auth.error||!owner)throw Error('Sign in to see your bookings.');if(!alive.current||epoch!==accountEpoch.current)return;accountId.current=owner;
    const [orders,requests,cargo,tracking,rights,exceptions]=await Promise.all([
-    supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,accepted_scope').in('status',['reserved','held','fulfilling','ready']).order('created_at',{ascending:false}).limit(30),
-    supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,decision_note').order('created_at',{ascending:false}).limit(50),
-    supabase.from('konsoliss_consignment_pieces').select('id,order_id,piece_reference,description,declared_category,declared_value_usd,declared_cbm,measured_cbm,measured_kg,received_at').order('created_at',{ascending:false}).limit(100),
-    supabase.from('konsoliss_piece_carrier_records').select('piece_id,tracking_number,status,first_carrier_scan_at').limit(100),
-    supabase.from('konsoliss_rights_balance').select('right_id,order_id,source_kind,purchased_cbm,active_cbm,total_released_cbm,acquired_at,tracking_due_at,cancel_until').limit(100),
-    supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').order('created_at',{ascending:false}).limit(30)
+    supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,accepted_scope').eq('customer_id',owner).in('status',['reserved','held','fulfilling','ready','completed','cancelled']).order('created_at',{ascending:false}).limit(30),
+    supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,decision_note').eq('customer_id',owner).order('created_at',{ascending:false}).limit(50),
+    supabase.from('konsoliss_consignment_pieces').select('id,order_id,piece_reference,description,declared_category,declared_value_usd,declared_cbm,measured_cbm,measured_kg,received_at').eq('customer_id',owner).order('created_at',{ascending:false}).limit(100),
+    supabase.from('konsoliss_piece_carrier_records').select('piece_id,tracking_number,status,first_carrier_scan_at').eq('customer_id',owner).limit(100),
+    supabase.from('konsoliss_rights_balance').select('right_id,order_id,source_kind,purchased_cbm,active_cbm,total_released_cbm,acquired_at,tracking_due_at,cancel_until').eq('customer_id',owner).limit(100),
+    supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('customer_id',owner).order('created_at',{ascending:false}).limit(30)
    ]);
+   const latest=await supabase.auth.getUser();if(!alive.current||epoch!==accountEpoch.current||latest.data.user?.id!==owner)return;
    if(orders.error||requests.error||cargo.error||tracking.error||rights.error||exceptions.error)throw new Error(orders.error?.message||requests.error?.message||cargo.error?.message||tracking.error?.message||rights.error?.message||exceptions.error?.message);
    setQuotes((exceptions.data||[]) as Quote[]);setPaidBookings((orders.data||[]) as PaidBooking[]);setServiceRequests((requests.data||[]) as ServiceRequest[]);
    setPieces((cargo.data||[]) as CargoPiece[]);setPieceTracking((tracking.data||[]) as PieceTracking[]);setRightBalances((rights.data||[]) as RightBalance[]);setStep('serviceRequests');
-  }catch(e){setNotice(e instanceof Error?e.message:'Could not load your requests')}finally{setBusy(false)}
+  }catch(e){if(alive.current&&epoch===accountEpoch.current)setNotice(e instanceof Error?e.message:'Could not load your bookings')}finally{if(alive.current)setBusy(false)}
  };
  const sendServiceRequest=async()=>{
   if(busy||!requestOrder||requestReason.trim().length<10){setNotice('Enter at least ten characters describing your request.');return}
@@ -399,11 +406,11 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
         {text(r.source_kind+' · purchased '+r.purchased_cbm+' CBM · active '+r.active_cbm+' CBM',11)}
         {text('Tracking due '+new Date(r.tracking_due_at).toLocaleDateString()+' · cancellation '+new Date(r.cancel_until).toLocaleDateString(),10,muted)}
        </View>)}
-       {footer(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse({orderId:b.id,page:'form'});return;}setRequestOrder(b.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')})}
+       {['reserved','held','fulfilling'].includes(b.status)?footer(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse({orderId:b.id,page:'form'});return;}setRequestOrder(b.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')}):null}
        {pieces.filter(p=>p.order_id===b.id).map(p=><View key={p.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:7}}>
-         {text(p.piece_reference+' · '+(p.description||'Goods not described'),11,ink,true)}
+         {onWarehouse?<Pressable accessibilityRole="button" onPress={()=>onWarehouse({pieceId:p.id,orderId:b.id,page:'details'})}>{text(p.piece_reference+' · '+(p.description||'Goods not described')+' ›',11,ink,true)}</Pressable>:text(p.piece_reference+' · '+(p.description||'Goods not described'),11,ink,true)}
          {text('Declared '+p.declared_cbm+' CBM · '+(p.declared_category||'unknown')+' · '+(p.received_at?'Warehouse received':'Not warehouse-received'),11,muted)}
-         {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):footer(tx('addTracking','Add carrier tracking'),()=>{if(onWarehouse){onWarehouse({pieceId:p.id,orderId:b.id,page:'details'});return;}setRequestOrder(b.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')})}
+         {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):!p.received_at&&['reserved','held','fulfilling'].includes(b.status)?footer(tx('addTracking','Add carrier tracking'),()=>{setRequestOrder(b.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')}):null}
        </View>)}
        {footer(tx('bookingSupport','Booking support'),()=>{setRequestOrder(b.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
      </>)}</View>):box(text(tx('noConfirmedBookings','No confirmed bookings yet.'),12,muted))}
