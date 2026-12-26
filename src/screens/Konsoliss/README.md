@@ -719,3 +719,8 @@ Consumer commits 3b42bd2 and f0b6716 remove the standalone My shipment requests/
 - Adjusted only React Native text weights in `src/screens/Konsoliss/konsolissHomeScreen.tsx`: formerly 800 became 600; 700 became 600; 600 became 500. The visual hierarchy remains, but oversized heavy-weight appearance is reduced on the main quantity, percentage, action cards, lower feature sections and popup headings. The same 39 typography occurrences were updated in the generated Tiss Admin homepage preview, and `source-manifest.json` was refreshed.
 - Kept all font sizes, colors, card dimensions, positions, source data, navigation, 3D carton materials and canvas renderer JavaScript identical. This is a visual weight adjustment, not a commercial or database change. Book Space checkout and production payment safeguards are unchanged.
 - Source/preview file readback and SHA-256 manifest updated. A native screenshot and full build/typecheck have **not yet** been run; do not claim pixel-level device verification.
+
+### 2026-12-26 — Founder header clarification [AGREED / IMPLEMENTED]
+
+Konsoliss **Home** explicitly keeps its originally approved compact 60px top row, original top safe-area spacing and **no colored stripe**. Keep the earlier lighter-weight homepage typography. Do **not** impose the standard feature-subpage header on Home. Full-screen Konsoliss **Warehouse and its internal subpages** use the Wantiss 100px header followed by a 20px theme/CMS-palette-controlled Konsoliss stripe. Book Space and Checkout remain nested sheets/flows and must not add a duplicate screen-wide header or stripe. Consumer and Tiss Admin preview sources were both corrected. Device-level screenshot parity remains pending.
+
