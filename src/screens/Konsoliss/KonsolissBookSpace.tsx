@@ -6,7 +6,7 @@ import KonsolissCheckout,{parseCheckoutSnapshot,parseCheckoutCards,type Checkout
 import KonsolissPaymentAccount from './KonsolissPaymentAccount';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
-type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void;onWarehouse?:(destination?:{pieceId?:string;orderId?:string;page?:'form'|'details'|'list'})=>void};
+type Props={t:Palette;copy:Record<string,string>;locale?:string;initialView?:'book'|'shipments';onClose:()=>void;onWarehouse?:(destination?:{pieceId?:string;orderId?:string;page?:'form'|'details'|'list'})=>void};
 type Method='cbm'|'dims'|'future';
 type Preflight={decision:'standard_priced'|'specialist_review'|'needs_information'|'unavailable';reasons:string[];estimate?:{status:string;total_cents?:number;version?:number};checkout_ready:false};
 type Pack={id:number;kind:'dims'|'cbm';l:string;w:string;h:string;v:string;q:string;weight:string};
@@ -53,7 +53,7 @@ const regions=[['PAP','Port-au-Prince'],['CAP','Cap-Haïtien'],['CAY','Les Cayes
 type BookingIconName='warehouse'|'truck'|'lock'|'box'|'measure'|'emptyBox'|'check'|'close'|'down'|'up';
 const iconPaths:Record<BookingIconName,string>={warehouse:'M3 10 12 4l9 6v11H3z M8 21v-8h8v8 M8 16h8 M8 19h8',truck:'M2 6h13v11H2z M15 10h4l3 4v3h-7 M6 17v2m12-2v2 M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M16 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',lock:'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3',box:'M12 3 21 8v9l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v9 M7.5 5.5l9 5',measure:'M5 8h12v12H5z M5 8l5-5h12v12l-5 5 M17 8l5-5 M2 8v12 M1 8h2 M1 20h2 M5 23h12 M5 22v2 M17 22v2',emptyBox:'M4 10 12 14 20 10v9l-8 4-8-4z M4 10 1 6l8-4 3 4 3-4 8 4-3 4 M12 14v9 M4 10l8-4 8 4',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M18 6 6 18',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6'};
 function BookingIcon({name,color,size=20}:{name:BookingIconName;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no"><Path d={iconPaths[name]} stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg>}
-export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehouse}:Props){
+export default function KonsolissBookSpace({t,copy,locale='en',initialView='book',onClose,onWarehouse}:Props){
  const {height}=useWindowDimensions();
  const [country,setCountry]=useState('HT'),[region,setRegion]=useState('PAP'),[mode,setMode]=useState<'LCL'|'FCL'>('LCL'),[door,setDoor]=useState(false);
  const [drop,setDrop]=useState<''|'country'|'region'>('');
@@ -64,7 +64,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const [value,setValue]=useState(''),[valueUnknown,setValueUnknown]=useState(true),[description,setDescription]=useState(''),[address,setAddress]=useState('');
  const [cargoOpen,setCargoOpen]=useState(false),[inspectionOpen,setInspectionOpen]=useState(false),[guaranteeOpen,setGuaranteeOpen]=useState(true);
  const [terms,setTerms]=useState(false),[truth,setTruth]=useState(false);
- const [step,setStep]=useState<'edit'|'review'|'checkout'|'sent'|'quotes'|'quoteReview'|'acknowledged'|'serviceRequests'|'bookingDetails'|'serviceRequestForm'|'pieceDeclaration'|'pieceTracking'>('edit'),[quote,setQuote]=useState<Quote|null>(null),[scopeAgreed,setScopeAgreed]=useState(false);
+ const [step,setStep]=useState<'edit'|'review'|'checkout'|'sent'|'quotes'|'quoteReview'|'acknowledged'|'serviceRequests'|'bookingDetails'|'serviceRequestForm'|'pieceDeclaration'|'pieceTracking'>(initialView==='shipments'?'serviceRequests':'edit'),[quote,setQuote]=useState<Quote|null>(null),[scopeAgreed,setScopeAgreed]=useState(false);
  const [quotes,setQuotes]=useState<Quote[]>([]),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[backend,setBackend]=useState<Record<string,any>|null>(null);
  const [preflight,setPreflight]=useState<{key:string;data:Preflight}|null>(null);
  const [checkout,setCheckout]=useState<{key:string;data:CheckoutSnapshot;owner:string}|null>(null);
@@ -254,6 +254,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
   }catch(e){if(current())setHistoryError(e instanceof Error?e.message:'Could not load your bookings.')}
   finally{if(current()){historyLock.current=false;setHistoryLoading(false);setHistoryRefreshing(false)}}
  };
+ useEffect(()=>{if(initialView==='shipments'){void loadHistory(false,true)}},[initialView]);
  const loadServiceRequests=async(force=false)=>loadHistory(false,force);
  const openBookingDetails=async(id:string)=>{
   if(busy||!paidBookings.some(b=>b.id===id))return;
@@ -331,7 +332,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const historyView=['serviceRequests','quotes','bookingDetails','quoteReview'].includes(step);
  const goHistoryBack=()=>{if(step==='quoteReview'||step==='bookingDetails'||step==='quotes'){setStep('serviceRequests');setNotice('')}else reset()};
  const listHistory=step==='serviceRequests'||step==='quotes';
- const historyEntries:HistoryEntry[]=[...paidBookings.map(record=>({kind:'order' as const,record})),...quotes.map(record=>({kind:'quote' as const,record}))];historyEntries.sort(historyCompare);
+ const historyEntries:HistoryEntry[]=[...paidBookings.map(record=>({kind:'order' as const,record})),...(initialView==='shipments'?[]:quotes.map(record=>({kind:'quote' as const,record})))];historyEntries.sort(historyCompare);
  const historySections:{key:string;title:string;data:HistoryEntry[]}[]=[];const now=new Date();
  for(const entry of historyEntries){const g=bookingHistoryGroup(entry.record.created_at,now,locale,tx),last=historySections[historySections.length-1];if(last?.key===g.key)last.data.push(entry);else historySections.push({...g,data:[entry]})}
  const paidTitle=(b:PaidBooking)=>{const scope=b.accepted_scope||{},country=typeof scope.country==='string'?countries.find(c=>c[0]===scope.country)?.[1]:undefined;const mode=scope.shipping_mode==='FCL'?tx('fullContainer','Full container'):scope.shipping_mode==='LCL'?tx('sharedSpace','Shared space'):tx('booking','Booking');return country?mode+' · '+country:mode+' · '+b.id.slice(0,8)};
@@ -343,11 +344,11 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  return <View style={{maxHeight:height*.86,minHeight:220,backgroundColor:t.bg}}>
   <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
-   {historyView?<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?'My bookings':step==='quotes'?'Booking history':step==='sent'?'Review requested':step==='checkout'?tx('checkout.title','Checkout'):step==='review'?'Review booking':step==='quoteReview'?tx('bookingDetails','Booking details'):step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
+   {historyView?<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?(initialView==='shipments'?tx('myShipments','My shipments'):'My bookings'):step==='quotes'?'Booking history':step==='sent'?'Review requested':step==='checkout'?tx('checkout.title','Checkout'):step==='review'?'Review booking':step==='quoteReview'?tx('bookingDetails','Booking details'):step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
    {!historyView?text(tx('subtitle','China warehouse → Your destination'),11,muted):null}</View>
    <Pressable accessibilityRole="button" accessibilityLabel="Close Book Space" onPress={onClose}><BookingIcon name="close" color={ink} size={24}/></Pressable>
   </View>
-  {listHistory?<SectionList key="booking-history" sections={historySections} keyExtractor={item=>item.kind+':'+item.record.id} renderItem={renderHistoryEntry} renderSectionHeader={({section:g})=><View style={{backgroundColor:t.bg,paddingTop:16,paddingBottom:3}}>{text(g.title,12,dark?'#E6AB83':'#A90E02',true)}</View>} stickySectionHeadersEnabled={false} style={{flexGrow:0,flexShrink:1}} contentContainerStyle={{paddingBottom:8}} showsVerticalScrollIndicator={false} onEndReachedThreshold={.5} onEndReached={()=>{if(historyMore&&!historyLoading&&!historyError&&!busy)void loadHistory(true)}} refreshControl={<RefreshControl refreshing={historyRefreshing} onRefresh={()=>void loadHistory(false)} tintColor={ink} colors={[accent]}/>} ListEmptyComponent={!historyLoading&&!historyError?text(tx('history.empty','No bookings yet.'),12,muted):historyLoading?<ActivityIndicator color={ink}/>:null} ListFooterComponent={historyFooter}/>:<ScrollView style={{flexShrink:1}} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:18}}>
+  {listHistory?<SectionList key="booking-history" sections={historySections} keyExtractor={item=>item.kind+':'+item.record.id} renderItem={renderHistoryEntry} renderSectionHeader={({section:g})=><View style={{backgroundColor:t.bg,paddingTop:16,paddingBottom:3}}>{text(g.title,12,dark?'#E6AB83':'#A90E02',true)}</View>} stickySectionHeadersEnabled={false} style={{flexGrow:0,flexShrink:1}} contentContainerStyle={{paddingBottom:8}} showsVerticalScrollIndicator={false} onEndReachedThreshold={.5} onEndReached={()=>{if(historyMore&&!historyLoading&&!historyError&&!busy)void loadHistory(true)}} refreshControl={<RefreshControl refreshing={historyRefreshing} onRefresh={()=>void loadHistory(false)} tintColor={ink} colors={[accent]}/>} ListEmptyComponent={!historyLoading&&!historyError?text(initialView==='shipments'?tx('shipmentsEmpty','No shipments yet. Your paid shipments will appear here.'):tx('history.empty','No bookings yet.'),12,muted):historyLoading?<ActivityIndicator color={ink}/>:null} ListFooterComponent={historyFooter}/>:<ScrollView style={{flexShrink:1}} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:18}}>
    {step==='edit'?<>
     {pill(btn('LCL · Shared space',true,mode==='LCL',()=>{setMode('LCL');bump()}),btn('FCL · Full container',true,mode==='FCL',()=>{setMode('FCL');bump()}))}
     <View style={{marginTop:10}}>{heading(tx('destination','Destination'))}
