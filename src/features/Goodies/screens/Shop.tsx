@@ -1,3 +1,4 @@
+import {CheckoutFlow,CheckoutPaymentOptions,CheckoutSavedCards,CheckoutWalletRecovery} from '../../../shared/checkout/CheckoutFlow';
 import {rememberCurrentAroundItem} from '../../../lib/searchFootprint';
 import {GoodiesAddressRow} from '../components/GoodiesAddressRow';
 import {GOODIES_SHARED_PAYMENTS_RELEASED} from '../helpPayApi';
@@ -439,17 +440,13 @@ export function Checkout() {
     {cashError?<Card><T color={th.red}>{label('lbl.checkoutCashUnavailable','Could not check cash-on-delivery availability. Please retry or choose another payment method.')}</T><Cta small ghost label={label('lbl.retry','Try again')} onPress={()=>setCashRetry(value=>value+1)}/></Card>:null}
     {!paymentReady ? <Card><T color={S.paymentOptionsStatus === 'error' ? th.red : th.mut}>{paymentStatusText}</T>{S.paymentOptionsStatus === 'error' ? <Cta small ghost label={label('lbl.retry', 'Try again')} onPress={() => void refreshPaymentOptions()} /> : null}</Card> : null}
     <T size={15} weight="600" style={{marginBottom: 8}}>{label('lbl.checkoutPaymentMethod', 'Payment method')}</T>
-    {pays.map(p => <Radio key={p[0]} on={S.pay === p[0]} onPress={() => {if (p[0] !== 'card' || paymentReady) setPay(p[0]);}}><Row><Icon name={p[3]} size={20} color={th.ink} /><View style={{flex: 1}}><T size={14.5} weight="600">{p[1]}</T><T size={12.5} color={th.mut}>{p[2]}</T></View></Row></Radio>)}
+    <CheckoutPaymentOptions options={pays.map(p=>({id:p[0],title:p[1],subtitle:p[2],icon:p[3],disabled:p[0]==='card'&&!paymentReady}))} selected={S.pay} onSelect={setPay} renderOption={(p,on,select)=><Radio on={on} onPress={select}><Row><Icon name={p.icon} size={20} color={th.ink} /><View style={{flex:1}}><T size={14.5} weight="600">{p.title}</T><T size={12.5} color={th.mut}>{p.subtitle}</T></View></Row></Radio>}/>
     {(paymentReady) && !S.hasWallet ? <Card style={{borderColor: th.br}}><T weight="600">{label('lbl.checkoutWalletNotFound', 'Wantiss wallet not found')}</T><T size={12.5} color={th.mut} style={{marginVertical: 6}}>{label('lbl.checkoutWalletHint', 'Create a wallet to pay for Goodies orders with your balance.')}</T><Cta label={label("lbl.shopAutoFLJ2MD", "Create wallet")} onPress={() => setCreatingWallet(true)} /></Card> : null}
-    {(paymentReady) && S.pay === 'wallet' && (!S.hasWallet || S.wallet < t.total) ? <View style={{paddingVertical:10}}>
-      <T size={14} weight="600" color={th.red}>{!S.hasWallet ? label('lbl.checkoutWalletNotFound', 'Wantiss wallet not found') : label('lbl.checkoutInsufficient', 'Insufficient wallet balance')}</T>
-      <T size={12.5} color={th.mut} style={{marginTop:4}}>{!S.hasWallet ? label("lbl.cms.cbbfe5f88c2e", "Create a Wantiss wallet or choose another payment method.") : label("lbl.cms.181c95d39d9a", "Balance: ") + money(S.wallet) + label("lbl.cms.b11cd484018f", " · Add at least ") + money(Math.max(0, t.total - S.wallet)) + label("lbl.cms.e0b12ec3af49", " to continue.")}</T>
-      <Pressable onPress={() => go('payments')} style={{alignSelf:'flex-start',paddingVertical:7}}><T size={13} weight="600" color={th.br}>{label('lbl.checkoutOpenWallet', 'Open Wallet')}</T></Pressable>
-    </View> : null}
+    <CheckoutWalletRecovery show={paymentReady && S.pay==='wallet' && (!S.hasWallet||S.wallet<t.total)} title={!S.hasWallet?label('lbl.checkoutWalletNotFound','Wantiss wallet not found'):label('lbl.checkoutInsufficient','Insufficient wallet balance')} detail={!S.hasWallet?label("lbl.cms.cbbfe5f88c2e","Create a Wantiss wallet or choose another payment method."):label("lbl.cms.181c95d39d9a","Balance: ")+money(S.wallet)+label("lbl.cms.b11cd484018f"," · Add at least ")+money(Math.max(0,t.total-S.wallet))+label("lbl.cms.e0b12ec3af49"," to continue.")} action={label('lbl.checkoutOpenWallet','Open Wallet')} onOpen={()=>go('payments')} renderTitle={v=><T size={14} weight="600" color={th.red}>{v}</T>} renderDetail={v=><T size={12.5} color={th.mut} style={{marginTop:4}}>{v}</T>} renderAction={(v,fn)=><Pressable accessibilityRole="button" onPress={fn} style={{alignSelf:'flex-start',paddingVertical:7}}><T size={13} weight="600" color={th.br}>{v}</T></Pressable>}/>
     {GOODIES_SHARED_PAYMENTS_RELEASED?<Pressable accessibilityRole="button" onPress={() => go('help-pay')} style={{paddingVertical: 13, marginTop: 8}}><T size={14} weight="600" color={th.br}>{label("lbl.cms.42b822c31c92", "Help Pay / Share Bill")}</T><T size={12} color={th.mut}>{label("lbl.cms.d0b078223c9e", "Create a verified payment request and share it with friends")}</T></Pressable>:null}
     {paymentReady && S.pay === 'card' ? <Card style={{marginTop: 10, padding: 12}}>
       <T weight="600" style={{marginBottom: 10}}>{label('lbl.checkoutSavedCard', 'Choose a saved card')}</T>
-      {S.cards.length ? S.cards.map((card: any) => <Pressable key={card.id} accessibilityRole="radio" accessibilityState={{checked:S.selectedCardId === card.id}} onPress={() => setCard(card.id)} style={{marginBottom:10,borderRadius:16,borderWidth:S.selectedCardId === card.id ? 2 : 1,borderColor:S.selectedCardId === card.id ? '#8FAF84' : th.line,overflow:'hidden'}}>
+      <CheckoutSavedCards cards={S.cards as any[]} selectedId={S.selectedCardId||null} onSelect={setCard} renderCard={(card:any,_selected,select)=><Pressable key={card.id} accessibilityRole="radio" accessibilityState={{checked:S.selectedCardId === card.id}} onPress={select} style={{marginBottom:10,borderRadius:16,borderWidth:S.selectedCardId === card.id ? 2 : 1,borderColor:S.selectedCardId === card.id ? '#8FAF84' : th.line,overflow:'hidden'}}>
         <View style={{backgroundColor:'#1A2517',padding:14,minHeight:104,justifyContent:'space-between'}}>
           <Row sp><T size={11} weight="600" color="#ACC8A2">{label("lbl.cms.1ea8cb359549", "WANTISS · ")}{String(card.b || 'CARD').toUpperCase()}</T>{card.isDefault ? <T size={10} weight="600" color="#ACC8A2">{label("lbl.cms.2982d9de568c", "DEFAULT")}</T> : null}</Row>
           <View style={{flexDirection:'row',alignItems:'center',gap:9}}>
@@ -462,12 +459,12 @@ export function Checkout() {
           <T size={13} weight="600">{card.b} {label("lbl.cms.daaf245c613a", "ending in ")}{card.l4}</T>
           <View style={{width:19,height:19,borderRadius:10,borderWidth:2,borderColor:S.selectedCardId === card.id ? '#557B4C' : th.mut,alignItems:'center',justifyContent:'center'}}>{S.selectedCardId === card.id ? <Icon name="check" size={12} color="#557B4C"/> : null}</View>
         </View>
-      </Pressable>) : <View style={{alignItems:'center',paddingVertical:20,paddingHorizontal:10}}>
+      </Pressable>} empty={<View style={{alignItems:'center',paddingVertical:20,paddingHorizontal:10}}>
         <View style={{width:62,height:62,borderRadius:20,backgroundColor:'#DCE8D2',alignItems:'center',justifyContent:'center',marginBottom:10}}><Icon name="card" size={30} color="#1A2517"/></View>
         <T weight="600">{label('lbl.checkoutNoCards', 'No saved cards yet')}</T>
         <T size={12.5} color={th.mut} align="center" style={{marginTop:5,lineHeight:18}}>{S.hasWallet ? label("lbl.cms.1a0545c55765", "Add a debit or credit card to your Wantiss Wallet to pay here.") : label("lbl.cms.0175f1d4a19a", "Your Wantiss Wallet is not set up yet. Create your wallet to add and use saved cards.")}</T>
         <Cta label={S.hasWallet ? label('lbl.checkoutAddCard', 'Add a card') : label("lbl.cms.7f28264e6c5c", "Create wallet")} onPress={() => go('payments')} />
-      </View>}
+      </View>}/>
     </Card> : null}
     {S.pay === 'cash' || S.pay === 'card' ? <T size={12} color={th.mut}>{S.pay === 'cash' ? label('lbl.checkoutCashNotice','Pay in cash when you receive your order.') : label("lbl.cms.3b2939c58c05", "Your payment is processed securely.")}</T> : null}
   </>);
@@ -489,8 +486,7 @@ export function Checkout() {
       {creatingWallet ? <WalletLifecycleScreen opening modal onBack={() => setCreatingWallet(false)}
         onComplete={() => { setCreatingWallet(false); void refreshPaymentOptions(); }} /> : null}
       <View style={{paddingHorizontal: 16}}>
-        <View style={{flexDirection: 'row', gap: 6, marginBottom: 6}}>{stp.map((x, n) => <View key={x} style={{flex: 1, alignItems: 'center'}}><View style={{height: 5, borderRadius: 3, alignSelf: 'stretch', backgroundColor: n <= S.cs ? th.br : th.line}} /><T size={11.5} weight={n === S.cs ? '800' : '500'} style={{marginTop: 5}}>{x}</T></View>)}</View>
-        {body}
+        <CheckoutFlow steps={stp} active={S.cs} accent={th.br} track={th.line} foreground={th.ink} height={5} renderLabel={(v,active)=><T size={11.5} weight={active?'600':'500'}>{v}</T>} body={body}/>
       </View>
     </View>
   );
