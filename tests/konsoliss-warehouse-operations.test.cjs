@@ -113,7 +113,8 @@ test('shared preview follows real explicit staff decisions and paid service/retu
  assert.throws(()=>run('konsoliss_warehouse_pay_service',{p_service:service.id,p_expected_cents:250,p_expected_version:1}),/SERVICE_QUOTE_CHANGED/);
  run('konsoliss_warehouse_pay_service',{p_service:service.id,p_expected_cents:725,p_expected_version:1});
  run('konsoliss_warehouse_complete_service',{p_piece:id,p_kind:'verify',p_evidence:evidence});
- assert.ok(get(id).verified_at);assert.equal(get(id).photo_count,2);
+ assert.ok(get(id).verified_at);assert.equal(get(id).photo_count,0);
+ run('preview_add_evidence',{p_piece:id});assert.equal(get(id).photo_count,1);
  run('konsoliss_warehouse_request_return',{p_piece:id,p_mode:'customer_courier',p_destination:'Supplier test destination'});
  const ret=get(id).return_id;
  run('konsoliss_warehouse_quote_return',{p_return:ret,p_shipping_cents:0,p_evidence:evidence});
@@ -149,11 +150,32 @@ test('Wantiss signature button opens and dismisses the shared popup without an i
  const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
  assert.equal(app.find('Notifications').length,0);
  app.click(app.find('More')[0]);
- assert.ok(app.find('Notifications').length);assert.ok(app.find('Wallet').length);assert.ok(app.buttons('Warehouse address').length);
- app.click(app.buttons('Returned')[0]);
- assert.equal(app.find('Notifications').length,0);assert.match(app.text(),/Returned package/);
+ assert.ok(app.find('Notifications').length);assert.ok(app.find('Wallet').length);assert.equal(app.buttons('Warehouse address').length,0);assert.equal(app.buttons('Refresh').length,0);
+ app.click(app.buttons('Cancel').at(-1));assert.equal(app.find('Notifications').length,0);
+ app.click(app.buttons('Returned')[0]);assert.match(app.text(),/Returned package/);
  app.click(app.find('More')[0]);app.click(app.buttons('Cancel').at(-1));
  assert.equal(app.find('Notifications').length,0);
  app.dispose();
  assert.match(screen,/<KonsolissQuickMenu visible=\{menu\}/);
+ assert.match(screen,/width:5,height:5[\s\S]*width:7,height:7[\s\S]*width:10,height:10/);
+ assert.doesNotMatch(screen,/extraActions=/);
+});
+
+test('detail summary shows original completed seals and defers the photo gallery until tapped',()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ const packageRow=app.buttons('12 days in storageYuan Tong DEMO-004001External purchases · repacked carton')[0];
+ assert.ok(packageRow,'repacked fixture row must be tappable');app.click(packageRow);
+ assert.ok(app.find('Verified · Completed').length);assert.ok(app.find('Repacks · Completed').length);
+ assert.doesNotMatch(app.text(),/Verified · Completed|Repacks · Completed|Before repacking/);
+ assert.match(app.text(),/0.1 CBM/);assert.match(app.text(),/8 kg/);
+ const disclosure=app.find('Package photos · 4')[0];assert.ok(disclosure);app.click(disclosure);
+ assert.match(app.text(),/Before repacking/);app.click(app.find('Package photos · 4')[0]);assert.doesNotMatch(app.text(),/Before repacking/);
+ app.dispose();
+});
+
+test('ordinary parcels have no empty photos section',()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ app.click(app.buttons('7 days in storageYun Da DEMO-002001Hand-woven tote bag')[0]);
+ assert.doesNotMatch(app.text(),/Package photos|No warehouse photos/);
+ app.dispose();
 });
