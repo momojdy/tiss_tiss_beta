@@ -55,8 +55,8 @@ test('preview data is opt-in by the existing demo gate, isolated from real packa
  assert.match(screen,/konsoliss_warehouse_preview_save.*p_revision:revision.current/);
  assert.match(screen,/if\(fixtureOnly\)\{setData\(updated\);\}/);
  assert.doesNotMatch(screen,/preview_staff_step/);
- assert.match(screen,/useWarehousePhotoUrls\(previewMode\?\[\]/);
- assert.match(screen,/previewMode\?<WarehouseSampleGallery/);
+ assert.doesNotMatch(screen,/useWarehousePhotoUrls|WarehousePhotoGallery|WarehouseSampleGallery|WarehousePhotoDisclosure|photo_path&&/);
+ assert.match(screen,/<Icon name="box" color=\{t.mu\} size=\{34\}/);
  assert.match(screen,/Preview objects cannot be used in live requests/);
  const fixture=read('src/screens/Konsoliss/warehousePreview.ts');
  assert.doesNotMatch(fixture,/supabase\.|fetch\(|AsyncStorage|\.rpc\(/);
@@ -108,13 +108,13 @@ test('shared preview follows real explicit staff decisions and paid service/retu
  run('konsoliss_warehouse_receive',{p_piece:id,p_length:50,p_width:50,p_height:40,p_kg:8});
  run('konsoliss_warehouse_request_service',{p_piece:id,p_kind:'verify'});
  const service=get(id).services[0];
- run('konsoliss_warehouse_quote_service',{p_service:service.id,p_cents:725,p_scope:'Inspection and photographs',p_expected_version:0});
+ run('konsoliss_warehouse_quote_service',{p_service:service.id,p_cents:725,p_scope:'Inspection and condition report',p_expected_version:0});
  assert.throws(()=>run('konsoliss_warehouse_complete_service',{p_piece:id,p_kind:'verify',p_evidence:evidence}),/SERVICE_PAYMENT_REQUIRED/);
  assert.throws(()=>run('konsoliss_warehouse_pay_service',{p_service:service.id,p_expected_cents:250,p_expected_version:1}),/SERVICE_QUOTE_CHANGED/);
  run('konsoliss_warehouse_pay_service',{p_service:service.id,p_expected_cents:725,p_expected_version:1});
  run('konsoliss_warehouse_complete_service',{p_piece:id,p_kind:'verify',p_evidence:evidence});
  assert.ok(get(id).verified_at);assert.equal(get(id).photo_count,0);
- run('preview_add_evidence',{p_piece:id});assert.equal(get(id).photo_count,1);
+ assert.throws(()=>run('preview_add_evidence',{p_piece:id}));assert.equal(get(id).photo_count,0);
  run('konsoliss_warehouse_request_return',{p_piece:id,p_mode:'customer_courier',p_destination:'Supplier test destination'});
  const ret=get(id).return_id;
  run('konsoliss_warehouse_quote_return',{p_return:ret,p_shipping_cents:0,p_evidence:evidence});
@@ -169,15 +169,14 @@ test('Wantiss signature button opens and dismisses the shared popup without an i
  assert.doesNotMatch(screen,/extraActions=/);
 });
 
-test('detail summary shows original completed seals and defers the photo gallery until tapped',()=>{
+test('detail summary retains original completed seals without a package photo gallery',()=>{
  const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
  const packageRow=app.buttons('12 days in storageYuan Tong DEMO-004001External purchases · repacked carton')[0];
  assert.ok(packageRow,'repacked fixture row must be tappable');app.click(packageRow);
  assert.ok(app.find('Verified · Completed').length);assert.ok(app.find('Repacks · Completed').length);
  assert.doesNotMatch(app.text(),/Verified · Completed|Repacks · Completed|Before repacking/);
  assert.match(app.text(),/0.1 CBM/);assert.match(app.text(),/8 kg/);
- const disclosure=app.find('Package photos · 4')[0];assert.ok(disclosure);app.click(disclosure);
- assert.match(app.text(),/Before repacking/);app.click(app.find('Package photos · 4')[0]);assert.doesNotMatch(app.text(),/Before repacking/);
+ assert.doesNotMatch(app.text(),/Package photos|Before repacking|No warehouse photos/);
  app.dispose();
 });
 
