@@ -1,6 +1,7 @@
 import React,{useId,useState} from 'react';
 import {Image,StyleSheet,View} from 'react-native';
-import {MaterialIcons} from '@expo/vector-icons';
+import {ThinFeatureIcon} from './ThinFeatureIcon';
+import {bundledFeatureLogos} from './bundledFeatureLogos';
 import Svg,{Defs,LinearGradient,Path,Stop} from 'react-native-svg';
 import {CAROUSEL_BASE,categoryThemeIconSources,type CategoryBrand} from './homeCarouselContract';
 
@@ -29,11 +30,12 @@ export function HomeCategoryIcon({item,override,darkOverride,dark=false}:{item:C
 function IconAttempt({item,sources,dark,darkOverride}:{item:CategoryBrand;sources:string[];dark:boolean;darkOverride?:string}){
  const [{index,loaded},setAttempt]=useState({index:0,loaded:false});
  const uri=sources[index];
+ const bundled=uri===pinnedBase+item.file;
  const mask=dark&&loaded&&uri===pinnedBase+item.file&&uri!==darkOverride?masks.icons[item.file]:undefined;
  const gradientId='categoryGradient'+useId().replace(/[^a-zA-Z0-9]/g,'');
  return <View style={styles.circle}>
-  {(!loaded||!uri)&&<MaterialIcons name={item.icon} size={28} color={dark?MAIN_DARK.ink:"rgba(0,0,0,0.87)"}/>}
-  {!!uri&&<Image key={uri} source={{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode="cover" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}
+  {(!loaded||!uri)&&<ThinFeatureIcon name={item.icon} size={28} color={dark?MAIN_DARK.ink:"rgba(0,0,0,0.87)"}/>}
+  {!!uri&&<Image key={uri} source={bundled?bundledFeatureLogos[item.file]:{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode="cover" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}
   {mask?.path?<Svg pointerEvents="none" width={52} height={52} viewBox={'0 0 '+masks.viewBox+' '+masks.viewBox} style={StyleSheet.absoluteFill}>
    <Defs><LinearGradient id={gradientId} x1={69} y1={0} x2={489} y2={0} gradientUnits="userSpaceOnUse">
     {darkStops.map((color,i)=><Stop key={i} offset={i/2} stopColor={color}/>)}

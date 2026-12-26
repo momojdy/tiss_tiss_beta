@@ -1,0 +1,130 @@
+{
+  "scope": "Founder-authorized original bundled feature art and thin fallback outlines, preserving CMS precedence.",
+  "revision": "7843e8b8218ed33e3f9e6d166896735df9162131",
+  "assets": [
+    {
+      "file": "Goodies.PNG",
+      "path": "src/assets/feature-logos/goodies.png",
+      "sha": "f1737cdea775533507d169210fdcbb89ce9aa965"
+    },
+    {
+      "file": "Woulib.PNG",
+      "path": "src/assets/feature-logos/woulib.png",
+      "sha": "d3def8f36af12aa2e6dc59629e2fc45ef04eaa51"
+    },
+    {
+      "file": "Services.PNG",
+      "path": "src/assets/feature-logos/services.png",
+      "sha": "476bb3a5a870f0f335e166164c773832c144e12a"
+    },
+    {
+      "file": "Globiz.PNG",
+      "path": "src/assets/feature-logos/globiz.png",
+      "sha": "bca0af34fc9749349778c1237b1ae9dff63562dd"
+    },
+    {
+      "file": "Konsoliss.PNG",
+      "path": "src/assets/feature-logos/konsoliss.png",
+      "sha": "bef85239dad52cf506f84bc4fe3f2d9d9815b321"
+    },
+    {
+      "file": "stays.PNG",
+      "path": "src/assets/feature-logos/stays.png",
+      "sha": "cec3126a8930b43c5e2635187e4d1da266388d70"
+    },
+    {
+      "file": "Flyz.PNG",
+      "path": "src/assets/feature-logos/flyz.png",
+      "sha": "050d657cf30183b471f1406c75c77a9708807aac"
+    },
+    {
+      "file": "Habita.PNG",
+      "path": "src/assets/feature-logos/habita.png",
+      "sha": "f90eb3a0b22f8d2362ad9f826a5225675e187e21"
+    },
+    {
+      "file": "Rideza%20.PNG",
+      "path": "src/assets/feature-logos/rideza.png",
+      "sha": "91037c3932e8590775a9290420158f084dc673d1"
+    },
+    {
+      "file": "Frenzies.PNG",
+      "path": "src/assets/feature-logos/frenzies.png",
+      "sha": "06b15af96fdf2e7832278311f4409ea7a5f1bc2f"
+    },
+    {
+      "file": "Arts_lits.PNG",
+      "path": "src/assets/feature-logos/arts-lits.png",
+      "sha": "b9090e6c1e251650b0e1aefcadff7355559a92f3"
+    },
+    {
+      "file": "Streamz.PNG",
+      "path": "src/assets/feature-logos/streamz.png",
+      "sha": "8792a9e37dd1537b02c3dac537294f2a922a6b49"
+    },
+    {
+      "file": "Gatherz.PNG",
+      "path": "src/assets/feature-logos/gatherz.png",
+      "sha": "d9b2456c0199e426e0486328f834e1e5c8becddb"
+    },
+    {
+      "file": "Glowz.PNG",
+      "path": "src/assets/feature-logos/glowz.png",
+      "sha": "faedb0b77c9e37c9376cb49c39a97d5447f73e93"
+    },
+    {
+      "file": "Prezo%20.PNG",
+      "path": "src/assets/feature-logos/prezo.png",
+      "sha": "35e4407d23efd86e408e6a682d02cc3ebca85ccc"
+    },
+    {
+      "file": "Topup.PNG",
+      "path": "src/assets/feature-logos/topup.png",
+      "sha": "42495780f4c4b35c48f9b0710d3854a09e74b3ac"
+    },
+    {
+      "file": "Deals.PNG",
+      "path": "src/assets/feature-logos/deals.png",
+      "sha": "8518a493cfb07ff0e28434adbc9078abb0c270fb"
+    },
+    {
+      "file": "Bidz.PNG",
+      "path": "src/assets/feature-logos/bidz.png",
+      "sha": "b22d5563edc15dd39910dd56d12b206178c497fa"
+    },
+    {
+      "file": "Lutz.PNG",
+      "path": "src/assets/feature-logos/lutz.png",
+      "sha": "79054559f46780b952981a7f6f1898434916b1fd"
+    },
+    {
+      "file": "More.PNG",
+      "path": "src/assets/feature-logos/more.png",
+      "sha": "8132008210be68f0754984ab3c8bc47dcc32145a"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/lib/HomeCategoryIcon.tsx",
+      "before": "a175202d6b92cecdf2ade30783fd0b6e12841eeb",
+      "after": "a6c5426a37c819becbbace703d7f45a4fd975a29",
+      "patches": [
+        {
+          "before": "import React,{useId,useState} from 'react';\nimport {Image,StyleSheet,View} from 'react-native';\nimport {MaterialIcons} from '@expo/vector-icons';\nimport Svg,{Defs,LinearGradient,Path,Stop} from 'react-native-svg';\nimport {CAROUSEL_BASE,categoryThemeIconSources,type CategoryBrand} from './homeCarouselContract';\n\ntype GradientMask={path:string;edge:string};\nconst masks=require('./homeCategoryGradientMasks.json') as {revision:string;viewBox:number;icons:Record<string,GradientMask>};\nconst pinnedBase='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/'+masks.revision+'/';\nconst MAIN_DARK={background:'#17131B',ink:'#F5EFF6'} as const;\nconst stops=['#fffffe','#9b9b9b','#db87db'] as const;\nconst opacity=.23;\nfunction compositeStop(hex:string){\n const channel=(i:number)=>Math.round(parseInt(hex.slice(i,i+2),16)*opacity+parseInt(MAIN_DARK.background.slice(i,i+2),16)*(1-opacity)).toString(16).padStart(2,'0');\n return '#'+channel(1)+channel(3)+channel(5);\n}\nconst darkStops=stops.map(compositeStop);\n\n/** Remount only the artwork when CMS source changes; failures fall back to the original asset, then glyph.\n * The fixed tile identity, dimensions and callback stay independent of CMS labels and URLs.\n * An authored dark PNG takes priority. The previous mask is a temporary fallback only\n * for the exact audited built-in PNG, never for a custom CMS asset.\n */\nexport function HomeCategoryIcon({item,override,darkOverride,dark=false}:{item:CategoryBrand;override?:string;darkOverride?:string;dark?:boolean}){\n const original=pinnedBase+item.file;\n const sources=categoryThemeIconSources(override===CAROUSEL_BASE+item.file?original:override,darkOverride,original,dark);\n return <IconAttempt key={JSON.stringify(sources)} item={item} sources={sources} dark={dark} darkOverride={darkOverride}/>;\n}\nfunction IconAttempt({item,sources,dark,darkOverride}:{item:CategoryBrand;sources:string[];dark:boolean;darkOverride?:string}){\n const [{index,loaded},setAttempt]=useState({index:0,loaded:false});\n const uri=sources[index];\n const mask=dark&&loaded&&uri===pinnedBase+item.file&&uri!==darkOverride?masks.icons[item.file]:undefined;\n const gradientId='categoryGradient'+useId().replace(/[^a-zA-Z0-9]/g,'');\n return <View style={styles.circle}>\n  {(!loaded||!uri)&&<MaterialIcons name={item.icon} size={28} color={dark?MAIN_DARK.ink:\"rgba(0,0,0,0.87)\"}/>}\n  {!!uri&&<Image key={uri} source={{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}\n  {mask?.path?<Svg pointerEvents=\"none\" width={52} height={52} viewBox={'0 0 '+masks.viewBox+' '+masks.viewBox} style={StyleSheet.absoluteFill}>\n   <Defs><LinearGradient id={gradientId} x1={69} y1={0} x2={489} y2={0} gradientUnits=\"userSpaceOnUse\">\n    {darkStops.map((color,i)=><Stop key={i} offset={i/2} stopColor={color}/>)}\n   </LinearGradient></Defs>\n   {mask.edge?<Path d={mask.edge} fill={'url(#'+gradientId+')'} opacity={.5}/>:null}\n   <Path d={mask.path} fill={'url(#'+gradientId+')'}/>\n  </Svg>:null}\n </View>;\n}\nconst styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});\n",
+          "after": "import React,{useId,useState} from 'react';\nimport {Image,StyleSheet,View} from 'react-native';\nimport {ThinFeatureIcon} from './ThinFeatureIcon';\nimport {bundledFeatureLogos} from './bundledFeatureLogos';\nimport Svg,{Defs,LinearGradient,Path,Stop} from 'react-native-svg';\nimport {CAROUSEL_BASE,categoryThemeIconSources,type CategoryBrand} from './homeCarouselContract';\n\ntype GradientMask={path:string;edge:string};\nconst masks=require('./homeCategoryGradientMasks.json') as {revision:string;viewBox:number;icons:Record<string,GradientMask>};\nconst pinnedBase='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/'+masks.revision+'/';\nconst MAIN_DARK={background:'#17131B',ink:'#F5EFF6'} as const;\nconst stops=['#fffffe','#9b9b9b','#db87db'] as const;\nconst opacity=.23;\nfunction compositeStop(hex:string){\n const channel=(i:number)=>Math.round(parseInt(hex.slice(i,i+2),16)*opacity+parseInt(MAIN_DARK.background.slice(i,i+2),16)*(1-opacity)).toString(16).padStart(2,'0');\n return '#'+channel(1)+channel(3)+channel(5);\n}\nconst darkStops=stops.map(compositeStop);\n\n/** Remount only the artwork when CMS source changes; failures fall back to the original asset, then glyph.\n * The fixed tile identity, dimensions and callback stay independent of CMS labels and URLs.\n * An authored dark PNG takes priority. The previous mask is a temporary fallback only\n * for the exact audited built-in PNG, never for a custom CMS asset.\n */\nexport function HomeCategoryIcon({item,override,darkOverride,dark=false}:{item:CategoryBrand;override?:string;darkOverride?:string;dark?:boolean}){\n const original=pinnedBase+item.file;\n const sources=categoryThemeIconSources(override===CAROUSEL_BASE+item.file?original:override,darkOverride,original,dark);\n return <IconAttempt key={JSON.stringify(sources)} item={item} sources={sources} dark={dark} darkOverride={darkOverride}/>;\n}\nfunction IconAttempt({item,sources,dark,darkOverride}:{item:CategoryBrand;sources:string[];dark:boolean;darkOverride?:string}){\n const [{index,loaded},setAttempt]=useState({index:0,loaded:false});\n const uri=sources[index];\n const bundled=uri===pinnedBase+item.file;\n const mask=dark&&loaded&&uri===pinnedBase+item.file&&uri!==darkOverride?masks.icons[item.file]:undefined;\n const gradientId='categoryGradient'+useId().replace(/[^a-zA-Z0-9]/g,'');\n return <View style={styles.circle}>\n  {(!loaded||!uri)&&<ThinFeatureIcon name={item.icon} size={28} color={dark?MAIN_DARK.ink:\"rgba(0,0,0,0.87)\"}/>}\n  {!!uri&&<Image key={uri} source={bundled?bundledFeatureLogos[item.file]:{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}\n  {mask?.path?<Svg pointerEvents=\"none\" width={52} height={52} viewBox={'0 0 '+masks.viewBox+' '+masks.viewBox} style={StyleSheet.absoluteFill}>\n   <Defs><LinearGradient id={gradientId} x1={69} y1={0} x2={489} y2={0} gradientUnits=\"userSpaceOnUse\">\n    {darkStops.map((color,i)=><Stop key={i} offset={i/2} stopColor={color}/>)}\n   </LinearGradient></Defs>\n   {mask.edge?<Path d={mask.edge} fill={'url(#'+gradientId+')'} opacity={.5}/>:null}\n   <Path d={mask.path} fill={'url(#'+gradientId+')'}/>\n  </Svg>:null}\n </View>;\n}\nconst styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});\n"
+        }
+      ]
+    },
+    {
+      "path": "src/components/CategoryIcon.tsx",
+      "before": "8cfdc3121acb759b4504f4551f636453b7923e0e",
+      "after": "75fcc24d09f858d3f989598ff523e8b32e139321",
+      "patches": [
+        {
+          "before": "import React,{useState} from 'react';\nimport {Image,StyleSheet,Text,View} from 'react-native';\nimport {MaterialIcons} from '@expo/vector-icons';\nimport type {Category} from '../data/categories';\nimport {colors,fonts} from '../theme';\nexport default function CategoryIcon({category}:{category:Category}){\n const[loaded,setLoaded]=useState(false); const[failed,setFailed]=useState(false);\n return <View style={styles.item}><View style={styles.circle}>\n {!loaded||failed?<MaterialIcons name={category.icon} size={28} color={colors.black87}/>:null}\n {!failed?<Image source={{uri:category.image}} style={styles.image} resizeMode=\"cover\" onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)}/>:null}\n </View><Text numberOfLines={1} style={styles.label}>{category.label}</Text></View>;\n}\nconst styles=StyleSheet.create({item:{alignItems:'center',paddingTop:5,width:'100%'},circle:{width:52,height:52,borderRadius:26,overflow:'hidden',alignItems:'center',justifyContent:'center',marginBottom:5},image:{...StyleSheet.absoluteFill},label:{fontFamily:fonts.semibold,fontSize:11,lineHeight:14,color:colors.labelGrey,textAlign:'center',width:'100%'}});",
+          "after": "import React,{useState} from 'react';\nimport {Image,StyleSheet,Text,View} from 'react-native';\nimport {HomeCategoryIcon} from '../lib/HomeCategoryIcon';\nimport {ThinFeatureIcon} from '../lib/ThinFeatureIcon';\nimport {CATEGORY_BRANDS,CAROUSEL_BASE} from '../lib/homeCarouselContract';\nimport type {Category} from '../data/categories';\nimport {colors,fonts} from '../theme';\nexport default function CategoryIcon({category}:{category:Category}){\n const[loaded,setLoaded]=useState(false); const[failed,setFailed]=useState(false);\n const brand=CATEGORY_BRANDS.find(item=>item.label===category.label);\n if(brand)return <View style={styles.item}><View style={{marginBottom:5}}><HomeCategoryIcon item={brand} override={category.image===CAROUSEL_BASE+brand.file?undefined:category.image}/></View><Text numberOfLines={1} style={styles.label}>{category.label}</Text></View>;\n return <View style={styles.item}><View style={styles.circle}>\n {!loaded||failed?<ThinFeatureIcon name={category.icon} size={28} color={colors.black87}/>:null}\n {!failed?<Image source={{uri:category.image}} style={styles.image} resizeMode=\"cover\" onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)}/>:null}\n </View><Text numberOfLines={1} style={styles.label}>{category.label}</Text></View>;\n}\nconst styles=StyleSheet.create({item:{alignItems:'center',paddingTop:5,width:'100%'},circle:{width:52,height:52,borderRadius:26,overflow:'hidden',alignItems:'center',justifyContent:'center',marginBottom:5},image:{...StyleSheet.absoluteFill},label:{fontFamily:fonts.semibold,fontSize:11,lineHeight:14,color:colors.labelGrey,textAlign:'center',width:'100%'}});"
+        }
+      ]
+    }
+  ]
+}

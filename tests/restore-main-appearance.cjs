@@ -149,6 +149,7 @@ function restoreSearchRecentGrid(file,source){
  return reverseEdits(file,source,committedLiveIntegration.files[file],'Pre-existing committed General live integration');
 }
 function restoreConsumerCopy(file,source){
+ source=reverseCorrection(file,source,require('../docs/homepage/WTX_DEC26_FEATURE_ARTWORK.json'));
  source=reverseCorrection(file,source,require('../docs/homepage/WTX_DEC26_HOME_LOGO_FIX.json'));
  source=restoreSearchRecentGrid(file,source);
  source=reverseEdits(file,source,reconciledSearchFavs.files[file],'Owner-authorized search and Favs integration reconciliation');
