@@ -188,7 +188,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const submit=async()=>{if(submitLock.current||busy)return;submitLock.current=true;setBusy(true);setNotice('');
   try{
    if(!route||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8))throw new Error('Review the current shipment details before submitting.');
-   const user=await supabase.auth.getUser();if(!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
+   const epoch=accountEpoch.current;const user=await supabase.auth.getUser();if(!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
    if(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))throw new Error('Enter a valid merchandise value or choose unknown value.');
    if(!checked||reviewKeyRef.current!==reviewKey)throw new Error('The booking details changed. Return to edit and review again.');
    if(checked.decision!=='specialist_review'||!exceptionCandidate)throw new Error('Standard shared-space bookings do not require a manual request.');
@@ -196,8 +196,9 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
    const payload={p_key:requestIdentity.current.key,...requestDetails};
    const {data,error}=await supabase.rpc('konsoliss_booking_request_v2',payload);
    if(error)throw new Error(error.message);
-   const {data:record,error:readErr}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('id',data.id).single();
+   const {data:record,error:readErr}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('id',data.id).eq('customer_id',user.data.user.id).single();
    if(readErr)throw readErr;
+   if(!alive.current||epoch!==accountEpoch.current)return;
    setQuote(record);setStep('sent');
   }catch(e){setNotice(e instanceof Error?e.message:'Could not submit your request. Please retry.')}finally{submitLock.current=false;setBusy(false)}
  };
@@ -460,7 +461,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
        {text('Booking '+(requestOrder?.slice(0,8)||'—'),12,muted)}
        {text(tx('requestType','Request type'),11,ink,true,{marginTop:9})}
        <View style={{flexDirection:'row',gap:5,flexWrap:'wrap',marginTop:7}}>
-        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse({orderId:requestOrder,page:'list'});return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
+        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse({orderId:requestOrder||undefined,page:'list'});return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
        </View>
        {text(tx('requestDetails','Explain your request'),11,ink,true,{marginTop:10})}
        <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder="Describe the issue and expected resolution" placeholderTextColor={muted} style={{minHeight:88,borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}}/>
