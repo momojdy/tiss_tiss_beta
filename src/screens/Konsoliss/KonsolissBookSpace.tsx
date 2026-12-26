@@ -6,7 +6,7 @@ import KonsolissCheckout,{parseCheckoutSnapshot,parseCheckoutCards,type Checkout
 import KonsolissPaymentAccount from './KonsolissPaymentAccount';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
-type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void;onWarehouse?:()=>void};
+type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void;onWarehouse?:(destination?:{pieceId?:string;orderId?:string;page?:'form'|'details'|'list'})=>void};
 type Method='cbm'|'dims'|'future';
 type Preflight={decision:'standard_priced'|'specialist_review'|'needs_information'|'unavailable';reasons:string[];estimate?:{status:string;total_cents?:number;version?:number};checkout_ready:false};
 type Pack={id:number;kind:'dims'|'cbm';l:string;w:string;h:string;v:string;q:string;weight:string};
@@ -399,11 +399,11 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
         {text(r.source_kind+' · purchased '+r.purchased_cbm+' CBM · active '+r.active_cbm+' CBM',11)}
         {text('Tracking due '+new Date(r.tracking_due_at).toLocaleDateString()+' · cancellation '+new Date(r.cancel_until).toLocaleDateString(),10,muted)}
        </View>)}
-       {footer(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse();return;}setRequestOrder(b.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')})}
+       {footer(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse({orderId:b.id,page:'form'});return;}setRequestOrder(b.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')})}
        {pieces.filter(p=>p.order_id===b.id).map(p=><View key={p.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:7}}>
          {text(p.piece_reference+' · '+(p.description||'Goods not described'),11,ink,true)}
          {text('Declared '+p.declared_cbm+' CBM · '+(p.declared_category||'unknown')+' · '+(p.received_at?'Warehouse received':'Not warehouse-received'),11,muted)}
-         {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):footer(tx('addTracking','Add carrier tracking'),()=>{if(onWarehouse){onWarehouse();return;}setRequestOrder(b.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')})}
+         {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):footer(tx('addTracking','Add carrier tracking'),()=>{if(onWarehouse){onWarehouse({pieceId:p.id,orderId:b.id,page:'details'});return;}setRequestOrder(b.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')})}
        </View>)}
        {footer(tx('bookingSupport','Booking support'),()=>{setRequestOrder(b.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
      </>)}</View>):box(text(tx('noConfirmedBookings','No confirmed bookings yet.'),12,muted))}
@@ -453,7 +453,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
        {text('Booking '+(requestOrder?.slice(0,8)||'—'),12,muted)}
        {text(tx('requestType','Request type'),11,ink,true,{marginTop:9})}
        <View style={{flexDirection:'row',gap:5,flexWrap:'wrap',marginTop:7}}>
-        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse();return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
+        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse({orderId:requestOrder,page:'list'});return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
        </View>
        {text(tx('requestDetails','Explain your request'),11,ink,true,{marginTop:10})}
        <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder="Describe the issue and expected resolution" placeholderTextColor={muted} style={{minHeight:88,borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}}/>
