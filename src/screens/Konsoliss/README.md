@@ -739,3 +739,11 @@ Following on-device evidence of the compact homepage header overlapping the iOS 
 
 ### Book Space checkout payment methods — 2026-12-26
 Consumer commits 8740183, 6efd804 and c3f6ae1 implement Goodies-style Wallet/card radio selection, exact USD shortfall and Open Wallet, full-screen Wallet and payments with shared WalletBalance, WalletFundingScreen (Cash in), WalletLifecycleScreen and secure WalletAddNewCardScreen. The same authenticated get_my_payment_methods RPC as Goodies is used. Booking state and card choice are retained on payment-screen return and server price/balance/cards refreshed; checkout is cleared on identity change. No new card store, PAN/CVV handling or cash-on-delivery policy. Live card table had zero rows; real card setup and native return flow remain unverified. Host tests 21af1ed registered by 93bb219; CI pending. Freight checkout remains preview-only, without charge, capacity hold or confirmed booking; binding terms and atomic acquisition remain release gates. No tariff/homepage changes.
+
+### 2026-12-26 — Konsoliss dark-mode bottom navigation contrast and active state [IMPLEMENTED]
+
+- The consumer home dock previously used the semi-transparent white `bottomNavBackground()` regardless of theme, producing low contrast against dark-mode labels and unclear active state.
+- Dark mode now uses a dedicated dark dock background `rgba(38,29,27,0.96)` with a cream-toned border and stronger shadow; light mode retains the existing shared Wantiss bottom-nav styling and geometry.
+- Inactive dark labels are `#F2E5D5`; the active label is `#FF7969`, with a thin matching 22×3px underline and restrained coral-framed icon selection treatment. Keep the original PNG icons, 5-tab order, labels, card sizes, and bottom dock positioning.
+- Added `accessibilityRole="tab"` and `accessibilityState.selected`, and a section-aware active-tab calculation for Home, Warehouse, Consolidated, Sourcing+, and Hub overlays. Home resets opened overlays and scrolls to the top.
+- The Tiss Admin generated homepage preview was updated to the same contract and its source-manifest hashes refreshed. The implementation was inspected at source level; **native iOS/Android screenshot, accessibility color-contrast and interaction tests remain outstanding**.
