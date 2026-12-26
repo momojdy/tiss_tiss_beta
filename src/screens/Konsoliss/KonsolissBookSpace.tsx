@@ -6,6 +6,7 @@ import {supabase} from '../../lib/supabase';
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
 type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void;onWarehouse?:()=>void};
 type Method='cbm'|'dims'|'future';
+type Preflight={decision:'standard_priced'|'specialist_review'|'needs_information'|'unavailable';reasons:string[];estimate?:{status:string;total_cents?:number};checkout_ready:false};
 type Pack={id:number;kind:'dims'|'cbm';l:string;w:string;h:string;v:string;q:string;weight:string};
 type RouteConfig={code:string;country:string;region:string;mode:'LCL'|'FCL';delivery:'pickup'|'door';requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;density:number;rate_version?:number;max_cbm?:number};
 type RightBalance={right_id:string;order_id:string;source_kind:string;purchased_cbm:number;active_cbm:number;total_released_cbm:number;acquired_at:string;tracking_due_at:string;cancel_until:string};
@@ -39,6 +40,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const [terms,setTerms]=useState(false),[truth,setTruth]=useState(false);
  const [step,setStep]=useState<'edit'|'review'|'sent'|'quotes'|'quoteReview'|'acknowledged'|'serviceRequests'|'serviceRequestForm'|'pieceDeclaration'|'pieceTracking'>('edit'),[quote,setQuote]=useState<Quote|null>(null),[scopeAgreed,setScopeAgreed]=useState(false);
  const [quotes,setQuotes]=useState<Quote[]>([]),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[backend,setBackend]=useState<Record<string,any>|null>(null);
+ const [preflight,setPreflight]=useState<{key:string;data:Preflight}|null>(null);
  const [content,setContent]=useState<Record<string,string>>({});
  const [routes,setRoutes]=useState<RouteConfig[]|null>(null),[configError,setConfigError]=useState(false),[configRevision,setConfigRevision]=useState(0);
  const [paidBookings,setPaidBookings]=useState<PaidBooking[]>([]),[serviceRequests,setServiceRequests]=useState<ServiceRequest[]>([]);
@@ -121,18 +123,37 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const check=(checked:boolean,label:string,action:()=>void,extra:object={})=><Pressable accessibilityRole="checkbox" accessibilityState={{checked}} onPress={action} style={[{flexDirection:'row',alignItems:'flex-start',gap:8,paddingVertical:5},extra]}><Svg width={17} height={17} viewBox="0 0 24 24" fill="none"><Rect x={3} y={3} width={18} height={18} rx={3} stroke={checked?accent:muted} strokeWidth={1.4}/>{checked?<Path d={iconPaths.check} stroke={accent} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>:null}</Svg><View style={{flex:1}}>{text(label,12)}</View></Pressable>;
  const footer=(label:string,onPress:()=>void,disabled=false)=><Pressable disabled={disabled||busy} onPress={onPress} accessibilityRole="button" style={{paddingVertical:13,paddingHorizontal:18,backgroundColor:disabled||busy?'#B5A891':R,borderRadius:9,alignItems:'center',marginTop:12}}>
   {busy?<ActivityIndicator color={C}/>:text(label,12,C,true)}</Pressable>;
- const review=()=>{if(!route||routes===null||!valid||unsupported||!terms||!truth||(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))){setNotice('Check the shipment details and merchandise value before continuing.');return}setNotice('');setStep('review')};
+ const packagePayload=mode==='LCL'&&method==='dims'?packs.map(p=>({kind:p.kind,q:num(p.q),...(p.kind==='dims'?{l:num(p.l),w:num(p.w),h:num(p.h),dimension_unit:dimUnit}:{v:num(p.v)}),...(!weightUnknown?{weight:num(p.weight),weight_unit:weightUnit}:{})})):[];
+ const requestDetails={p_route:route,p_cbm:mode==='LCL'?calc.physical:null,p_weight:mode==='LCL'?calc.kg:null,p_containers:mode==='FCL'?num(fclCount):null,p_category:category,p_description:description.trim(),p_value:valueUnknown?null:num(value),p_address:door?address.trim():null,p_packages:packagePayload,p_battery:category==='battery'?battery:null};
+ const signature=JSON.stringify(requestDetails);
+ const reviewKey=JSON.stringify([signature,routeRecord?.rate_version,routeRecord?.service_verified,routeRecord?.checkout_enabled,routeRecord?.price_published,terms,truth]);
+ const reviewKeyRef=useRef(reviewKey);reviewKeyRef.current=reviewKey;
+ const checked=preflight?.key===reviewKey?preflight.data:null;
+ const reviewAmount=checked?.estimate?.status==='estimate_only'&&typeof checked.estimate.total_cents==='number'?checked.estimate.total_cents:null;
+ const review=async()=>{
+  if(submitLock.current||busy)return;
+  if(!route||routes===null||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8)||(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))){setNotice('Check the shipment details and merchandise value before continuing.');return}
+  submitLock.current=true;setBusy(true);setNotice('');setPreflight(null);
+  try{
+   const {data,error}=await supabase.rpc('konsoliss_booking_preflight',requestDetails);
+   if(reviewKeyRef.current!==reviewKey)return;
+   if(error||!data)throw new Error(error?.message||'Could not verify shipping details. Please retry.');
+   const result=data as Preflight;
+   if(result.decision==='needs_information'){setNotice('Please check the shipment measurements, delivery details and goods declaration.');return}
+   if(result.decision==='unavailable'){setNotice('This shipment is not currently available. Please check your route and goods.');return}
+   if(result.checkout_ready!==false||!['standard_priced','specialist_review'].includes(result.decision))throw new Error('Could not verify the current booking status.');
+   setPreflight({key:reviewKey,data:result});setStep('review');
+  }catch(e){if(reviewKeyRef.current===reviewKey)setNotice(e instanceof Error?e.message:'Could not verify shipping details.')}
+  finally{submitLock.current=false;setBusy(false)}
+ };
  const submit=async()=>{if(submitLock.current||busy)return;submitLock.current=true;setBusy(true);setNotice('');
   try{
    if(!route||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8))throw new Error('Review the current shipment details before submitting.');
    const user=await supabase.auth.getUser();if(!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
    if(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))throw new Error('Enter a valid merchandise value or choose unknown value.');
-   const packagePayload=mode==='LCL'&&method==='dims'?packs.map(p=>({kind:p.kind,q:num(p.q),...(p.kind==='dims'?{l:num(p.l),w:num(p.w),h:num(p.h),dimension_unit:dimUnit}:{v:num(p.v)}),...(!weightUnknown?{weight:num(p.weight),weight_unit:weightUnit}:{})})):[];
-   const signature=JSON.stringify({route,mode,cbm:mode==='LCL'?calc.physical:null,kg:mode==='LCL'?calc.kg:null,count:mode==='FCL'?num(fclCount):null,category,battery:category==='battery'?battery:null,description:description.trim(),value:valueUnknown?null:value,address:door?address.trim():null,packs:packagePayload});
+   if(!checked||reviewKeyRef.current!==reviewKey)throw new Error('The booking details changed. Return to edit and review again.');
    if(requestIdentity.current.signature!==signature)requestIdentity.current={signature,key:idempotency()};
-   const payload={p_key:requestIdentity.current.key,p_route:route,p_cbm:mode==='LCL'?calc.physical:null,p_weight:mode==='LCL'?calc.kg:null,p_containers:mode==='FCL'?num(fclCount):null,
-    p_category:category==='battery'?'battery':category,p_description:description,p_value:valueUnknown?null:(value.trim()?num(value):null),
-    p_address:door?address:null,p_packages:packagePayload,p_battery:category==='battery'?battery:null};
+   const payload={p_key:requestIdentity.current.key,...requestDetails};
    const {data,error}=await supabase.rpc('konsoliss_booking_request_v2',payload);
    if(error)throw new Error(error.message);
    const {data:record,error:readErr}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('id',data.id).single();
@@ -294,12 +315,12 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      {mode==='LCL'?text('Physical space: '+fmt(calc.physical)+' CBM',12):text('Full containers: '+fclCount+' × 40HQ',12)}
      {mode==='LCL'?text('Gross weight: '+(calc.kg==null?'Not known yet':fmt(calc.kg)+' kg'),12):null}
      {text('Goods: '+(category==='unknown'?'Not chosen yet':category),12)}
-     {text('Estimated freight: '+(amount==null?'Pending review':cash(amount)),14,ink,true,{marginTop:8})}
+     {text('Estimated freight: '+(reviewAmount==null?'Pending review':cash(reviewAmount)),14,ink,true,{marginTop:8})}
      {text('Amount charged today: $0.00 · Payments are not enabled for this route yet.',11,accent,true,{marginTop:8})}
     </>)}
-    {box(<>{heading('What happens next')}{text('Konsoliss will review your goods, available space, customs responsibilities and the service scope. This request does not reserve capacity or take payment.',12,muted)}</>)}
+    {box(<>{heading(checked?.decision==='standard_priced'?'Automatic price available':'What happens next')}{text(!checked?'Booking details changed. Return to edit and review again.':checked.decision==='standard_priced'?'The freight estimate has been calculated automatically. Online payment is not available yet; you may request a reviewed quote. No space is reserved and no payment is taken.':'Konsoliss will review your goods, available space, customs responsibilities and service scope. This request does not reserve capacity or take payment.',12,muted)}</>)}
     {notice?text(notice,11,accent):null}
-    {footer('Submit shipping request',()=>{void submit()})}
+    {footer(checked?.decision==='standard_priced'?'Request reviewed quote':'Submit shipping request',()=>{void submit()},!checked)}
     {footer('‹ Edit booking',reset)}
    </>:null}
    {step==='sent'?<>{box(<>{heading('Request received')}{text('Your reference: '+(quote?.id||'—'),12)}
@@ -412,7 +433,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
   {step==='edit'?<View style={{borderTopWidth:.5,borderTopColor:line,paddingTop:9,paddingBottom:3,marginTop:2}}>
      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
       <View>{text('Indicative freight · not payable yet',10,muted)}{text(unsupported?'Not available':amount==null?'Quote required':cash(amount),18,ink,true)}</View>
-      <View style={{minWidth:145}}>{footer(unsupported?'Unavailable':tx('requestQuote','Review shipping quote'),review,
+      <View style={{minWidth:145}}>{footer(unsupported?'Unavailable':tx('requestQuote','Review shipping quote'),()=>{void review()},
        !route||routes===null||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8))}</View>
      </View>
     </View>:null}
