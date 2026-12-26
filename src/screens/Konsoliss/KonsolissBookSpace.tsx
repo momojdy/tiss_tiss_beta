@@ -91,7 +91,8 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const unsupported=category==='battery'&&battery==='damaged';
  const countValid=Number.isInteger(num(fclCount))&&num(fclCount)>0&&num(fclCount)<=100;
  const valid=mode==='FCL'?countValid:calc.valid&&calc.validKg&&calc.physical<=(routeRecord?.max_cbm??68);
- const quoteOnly=!routeRecord?.checkout_enabled||!routeRecord?.service_verified||!routeRecord?.price_published||category==='battery'||category==='special';
+ const exceptionCandidate=mode==='FCL'||category==='battery'||category==='special';
+ const standardUnavailable=mode==='LCL'&&!exceptionCandidate&&routeRecord?.price_published!==true;
  const estimateKey=JSON.stringify([route,calc.physical,calc.kg,mode,configRevision,routeRecord?.price_published,routeRecord?.density,routeRecord?.rate_version]);
  useEffect(()=>{let active=true;if(!route||mode!=='LCL'||!calc.valid||!calc.validKg){setBackend(null);return()=>{active=false}};
  const timer=setTimeout(async()=>{try{
@@ -152,6 +153,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
    const user=await supabase.auth.getUser();if(!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
    if(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))throw new Error('Enter a valid merchandise value or choose unknown value.');
    if(!checked||reviewKeyRef.current!==reviewKey)throw new Error('The booking details changed. Return to edit and review again.');
+   if(checked.decision!=='specialist_review'||!exceptionCandidate)throw new Error('Standard shared-space bookings do not require a manual request.');
    if(requestIdentity.current.signature!==signature)requestIdentity.current={signature,key:idempotency()};
    const payload={p_key:requestIdentity.current.key,...requestDetails};
    const {data,error}=await supabase.rpc('konsoliss_booking_request_v2',payload);
@@ -165,15 +167,16 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
   if(error)setNotice(error.message);else{setQuotes(data||[]);setStep('quotes')}setBusy(false)};
  const loadServiceRequests=async(force=false)=>{
   if(busy&&!force)return;setBusy(true);setNotice('');try{
-   const [orders,requests,cargo,tracking,rights]=await Promise.all([
+   const [orders,requests,cargo,tracking,rights,exceptions]=await Promise.all([
     supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,accepted_scope').in('status',['reserved','held','fulfilling','ready']).order('created_at',{ascending:false}).limit(30),
     supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,decision_note').order('created_at',{ascending:false}).limit(50),
     supabase.from('konsoliss_consignment_pieces').select('id,order_id,piece_reference,description,declared_category,declared_value_usd,declared_cbm,measured_cbm,measured_kg,received_at').order('created_at',{ascending:false}).limit(100),
     supabase.from('konsoliss_piece_carrier_records').select('piece_id,tracking_number,status,first_carrier_scan_at').limit(100),
-    supabase.from('konsoliss_rights_balance').select('right_id,order_id,source_kind,purchased_cbm,active_cbm,total_released_cbm,acquired_at,tracking_due_at,cancel_until').limit(100)
+    supabase.from('konsoliss_rights_balance').select('right_id,order_id,source_kind,purchased_cbm,active_cbm,total_released_cbm,acquired_at,tracking_due_at,cancel_until').limit(100),
+    supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').order('created_at',{ascending:false}).limit(30)
    ]);
-   if(orders.error||requests.error||cargo.error||tracking.error||rights.error)throw new Error(orders.error?.message||requests.error?.message||cargo.error?.message||tracking.error?.message||rights.error?.message);
-   setPaidBookings((orders.data||[]) as PaidBooking[]);setServiceRequests((requests.data||[]) as ServiceRequest[]);
+   if(orders.error||requests.error||cargo.error||tracking.error||rights.error||exceptions.error)throw new Error(orders.error?.message||requests.error?.message||cargo.error?.message||tracking.error?.message||rights.error?.message);
+   setQuotes((exceptions.data||[]) as Quote[]);setPaidBookings((orders.data||[]) as PaidBooking[]);setServiceRequests((requests.data||[]) as ServiceRequest[]);
    setPieces((cargo.data||[]) as CargoPiece[]);setPieceTracking((tracking.data||[]) as PieceTracking[]);setRightBalances((rights.data||[]) as RightBalance[]);setStep('serviceRequests');
   }catch(e){setNotice(e instanceof Error?e.message:'Could not load your requests')}finally{setBusy(false)}
  };
@@ -226,7 +229,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  return <View style={{maxHeight:height*.86,minHeight:220,backgroundColor:t.bg}}>
   <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
-   <View>{text(step==='quotes'?'My quotes':step==='sent'?'Request received':step==='review'?'Review shipping request':step==='quoteReview'?'Review approved quote':step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
+   <View>{text(step==='serviceRequests'?'My bookings':step==='quotes'?'Specialist reviews':step==='sent'?'Review requested':step==='review'?'Review booking':step==='quoteReview'?'Review approved quote':step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
    {text(tx('subtitle','China warehouse → Your destination'),11,muted)}</View>
    <Pressable accessibilityRole="button" accessibilityLabel="Close Book Space" onPress={onClose}><BookingIcon name="close" color={ink} size={24}/></Pressable>
   </View>
@@ -282,34 +285,33 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      {door?<View>{heading('Destination delivery address')}{input(address,setAddress,'Street, city and postal code','default')}</View>:null}
      <View style={{backgroundColor:dark?'#2B1210':'#2B1210',borderRadius:8,padding:14,marginTop:12,marginBottom:14}}>
        {text(mode==='FCL'?'FCL · CARRIER QUOTATION':country==='HT'&&region==='PAP'?'HAITI LCL · FREIGHT ESTIMATE':'DESTINATION QUOTATION',10,'#D9CCB5',true,{letterSpacing:1})}
-       {text(unsupported?'Not available':amount!=null&&!quoteOnly?cash(amount):amount!=null?cash(amount):'Quote required',35,GOLD,true,{marginTop:4,marginBottom:8})}
-       {amount!=null?<>{text('Indicative freight only · final price follows review.',11,'#D5C7B0')}
+       {text(unsupported?'Not available':amount!=null?cash(amount):standardUnavailable?'Not available':exceptionCandidate?'Price pending':'Calculating…',35,GOLD,true,{marginTop:4,marginBottom:8})}
+       {amount!=null?<>{text('Estimated freight · not yet payable.',11,'#D5C7B0')}
          <View style={{height:.5,backgroundColor:'#67534C',marginVertical:9}}/>
          <View style={{flexDirection:'row',justifyContent:'space-between'}}>{text('Freight for reserved space',11,C)}{text(cash(base),11,C,true)}</View>
          <View style={{flexDirection:'row',justifyContent:'space-between',marginTop:5}}>{text('Additional weight charge',11,C)}{text(calc.kg===null?'Pending':surcharge?('+'+cash(surcharge)):'No extra charge',11,surcharge?COPPER:GREEN,true)}</View>
-       </>:text('A destination-specific, carrier-backed quote is needed before payment.',11,'#D5C7B0')}
+       </>:text('A verified service and price are required before booking.',11,'#D5C7B0')}
      </View>
      {heading(tx('covers','What your shipping service covers'))}
      {['China warehouse receiving & consolidation','Ocean shipping','Destination warehouse pickup'].map((str,i)=><View key={i} style={{flexDirection:'row',gap:8,marginBottom:7}}>
       {text('○',16,'#AD8929')}{text(str,12,ink)}
      </View>)}
-     {text('Customs, duties and final-mile delivery are confirmed in your reviewed quotation.',11,muted,false,{marginTop:5,marginBottom:14})}
+     {text('Customs, duties and delivery coverage are confirmed in the booking terms.',11,muted,false,{marginTop:5,marginBottom:14})}
      <Pressable onPress={()=>setInspectionOpen(x=>!x)}>{heading(tx('inspection','Pricing after inspection')+'   '+(inspectionOpen?'⌃':'⌄'))}</Pressable>
      {inspectionOpen?text('We measure and weigh your goods when they reach our China warehouse. If they differ from your booking, we explain any permitted change and ask for approval before collecting more.',11,muted,false,{marginBottom:12}):null}
      <View style={{backgroundColor:dark?'#33281A':'#F2E5B4',padding:12,borderRadius:8,marginBottom:14}}>
       <Pressable onPress={()=>setGuaranteeOpen(x=>!x)}>{text(tx('delivery','Delivery commitment'),13,ink,true)}
-       {text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?'45–80 calendar days · Day 80 latest':'Confirmed with your destination quote',12,ink,true)}</Pressable>
-      {guaranteeOpen?text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?'The clock starts after eligible goods are verified at our China warehouse and ends at Haiti warehouse pickup readiness. It does not start when you pay.':'Route-specific timing is agreed before a final quotation is accepted.',11,muted,false,{marginTop:8}):null}
+       {text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?'45–80 calendar days · Day 80 latest':'Confirmed in booking terms',12,ink,true)}</Pressable>
+      {guaranteeOpen?text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?'The clock starts after eligible goods are verified at our China warehouse and ends at Haiti warehouse pickup readiness. It does not start when you pay.':'Route-specific timing is confirmed before booking.',11,muted,false,{marginTop:8}):null}
      </View>
      {text('Day 12 cancellation terms · Day 25 carrier-accepted tracking · Optional paid extension to Day 32 when eligible.',11,muted,false,{marginBottom:13})}
      {check(terms,tx('terms','I accept the booking terms and delivery conditions.'),()=>setTerms(x=>!x))}
-     {check(truth,category==='unknown'?tx('consentReserve',"I understand this request does not reserve space or establish a final customs-inclusive shipment price. I'll declare goods before sending."):'My declaration is accurate. I understand goods are subject to inspection and eligible loading.',()=>setTruth(x=>!x),{marginTop:8})}
+     {check(truth,category==='unknown'?tx('bookingDeclarationFuture',"I understand that I must declare my goods before sending them and that space is reserved only after booking confirmation."):'My declaration is accurate. I understand goods are subject to inspection and eligible loading.',()=>setTruth(x=>!x),{marginTop:8})}
      {notice?text(notice,11,accent,true,{marginTop:10}):null}
-     <Pressable onPress={()=>{void loadServiceRequests()}} style={{paddingVertical:7,alignItems:'center'}}>{text(tx('myRequests','My shipment requests'),11,accent,true)}</Pressable>
-     <Pressable onPress={()=>{void loadQuotes()}} style={{paddingVertical:13,alignItems:'center'}}>{text('My quotes',11,accent,true)}</Pressable>
+     <Pressable onPress={()=>{void loadServiceRequests()}} style={{paddingVertical:10,alignItems:'center'}}>{text(tx('myBookings','My bookings'),11,accent,true)}</Pressable>
    </>:null}
    {step==='review'?<>
-    {box(<>{heading(category==='unknown'?'Your provisional space request':'Shipping quote request')}
+    {box(<>{heading(mode==='FCL'?'Container booking':'Shared-space booking')}
      {text('Shipping: '+mode+' · '+(countryOptions.find(x=>x[0]===country)?.[1]||country),12)}
      {text('Destination: '+(regionOptions.find(x=>x[0]===region)?.[1]||region)+' · '+(door?'Door delivery':'Warehouse pickup'),12)}
      {mode==='LCL'?text('Physical space: '+fmt(calc.physical)+' CBM',12):text('Full containers: '+fclCount+' × 40HQ',12)}
@@ -318,14 +320,14 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      {text('Estimated freight: '+(reviewAmount==null?'Pending review':cash(reviewAmount)),14,ink,true,{marginTop:8})}
      {text('Amount charged today: $0.00 · Payments are not enabled for this route yet.',11,accent,true,{marginTop:8})}
     </>)}
-    {box(<>{heading(checked?.decision==='standard_priced'?'Automatic price available':'What happens next')}{text(!checked?'Booking details changed. Return to edit and review again.':checked.decision==='standard_priced'?'The freight estimate has been calculated automatically. Online payment is not available yet; you may request a reviewed quote. No space is reserved and no payment is taken.':'Konsoliss will review your goods, available space, customs responsibilities and service scope. This request does not reserve capacity or take payment.',12,muted)}</>)}
+    {!checked?text('Booking details changed. Return to edit and review again.',11,muted):checked.decision==='specialist_review'&&exceptionCandidate?text('This shipment requires a specialist review before booking.',11,muted):null}
     {notice?text(notice,11,accent):null}
-    {footer(checked?.decision==='standard_priced'?'Request reviewed quote':'Submit shipping request',()=>{void submit()},!checked)}
+    {checked?.decision==='specialist_review'&&exceptionCandidate?footer('Request specialist review',()=>{void submit()}):footer('Continue to checkout',()=>{},true)}
     {footer('‹ Edit booking',reset)}
    </>:null}
    {step==='sent'?<>{box(<>{heading('Request received')}{text('Your reference: '+(quote?.id||'—'),12)}
     {text('Our team will review the service, price and availability. No payment was taken and no space has been reserved.',12,muted,false,{marginTop:6})}</>)}
-    {footer('View my quotes',()=>{void loadQuotes()})}{footer('Back to Book Space',reset)}{footer('Close',onClose)}</>:null}
+    {footer('My bookings',()=>{void loadServiceRequests()})}{footer('Back to Book Space',reset)}{footer('Close',onClose)}</>:null}
    {step==='quoteReview'&&quote?<>
      {box(<>{heading('Approved service and price')}
        {text(quote.shipping_mode+' · '+quote.country+' · '+quote.region+' · '+quote.delivery,13)}
@@ -347,15 +349,15 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      {check(scopeAgreed,'I have read the included services, exclusions and delivery terms. I understand no payment or space reservation is made at this step.',()=>setScopeAgreed(x=>!x))}
      {notice?text(notice,11,accent,true,{marginTop:8}):null}
      {footer('Acknowledge quotation scope',()=>{void acceptQuote()},!scopeAgreed)}
-     {footer('‹ Back to quotes',()=>{void loadQuotes()})}
+     {footer('‹ Back to bookings',()=>{void loadServiceRequests()})}
     </>:null}
    {step==='acknowledged'?<>
      {box(<>{heading('Quote scope acknowledged')}{text('Konsoliss has recorded your reviewed quote. Secure checkout will become available only after route capacity, payment provider and contract terms are verified.',12,muted)}
        {text('No payment taken · No space reserved',12,accent,true,{marginTop:8})}</>)}
-     {footer('View my quotes',()=>{void loadQuotes()})}{footer('Close',onClose)}
+     {footer('My bookings',()=>{void loadServiceRequests()})}{footer('Close',onClose)}
    </>:null}
    {step==='serviceRequests'?<>
-     {box(<>{heading(tx('myRequests','My shipment requests'))}{text(tx('requestExplanation','Request a refund, cargo return or alternative service only for a confirmed paid booking. Requests do not automatically move funds or cargo.'),11,muted)}</>)}
+     {heading(tx('myBookings','My bookings'))}
      {paidBookings.length?paidBookings.map(b=><View key={b.id}>{box(<>
        {text('Booking '+b.id.slice(0,8)+' · '+b.status,12,ink,true)}
        {text('Paid '+cash(b.paid_cents)+' · Server active entitlement '+rightBalances.filter(r=>r.order_id===b.id).reduce((total,r)=>total+Number(r.active_cbm),0).toFixed(3)+' CBM',11,muted)}
@@ -369,15 +371,16 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
          {text('Declared '+p.declared_cbm+' CBM · '+(p.declared_category||'unknown')+' · '+(p.received_at?'Warehouse received':'Not warehouse-received'),11,muted)}
          {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):footer(tx('addTracking','Add carrier tracking'),()=>{if(onWarehouse){onWarehouse();return;}setRequestOrder(b.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')})}
        </View>)}
-       {footer(tx('createRequest','Create service request'),()=>{setRequestOrder(b.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
-     </>)}</View>):box(text(tx('noPaidBookings','No eligible paid shipping bookings yet. Quotation requests are not reservations.'),12,muted))}
+       {footer(tx('bookingSupport','Booking support'),()=>{setRequestOrder(b.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
+     </>)}</View>):box(text(tx('noConfirmedBookings','No confirmed bookings yet.'),12,muted))}
+     {quotes.length?footer('Specialist reviews',()=>{void loadQuotes()}):null}
      {serviceRequests.map(r=><View key={r.id}>{box(<>
        {text(r.request_kind.replace(/_/g,' ')+' · '+r.status.replace(/_/g,' '),12,ink,true)}
        {text('Booking '+r.order_id.slice(0,8)+' · '+r.description,11)}
        {r.decision_note?text('Admin response: '+r.decision_note,11,muted):null}
      </>)}</View>)}
      {notice?text(notice,11,accent):null}
-     {footer(tx('refreshRequests','Refresh requests'),()=>{void loadServiceRequests()})}
+     {footer(tx('refreshBookings','Refresh bookings'),()=>{void loadServiceRequests()})}
      {footer('‹ Book Space',reset)}
    </>:null}
    {step==='pieceDeclaration'?<>
@@ -412,7 +415,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      {footer('‹ My bookings',()=>{void loadServiceRequests()})}
    </>:null}
    {step==='serviceRequestForm'?<>
-     {box(<>{heading(tx('createRequest','Create service request'))}
+     {box(<>{heading(tx('bookingSupport','Booking support'))}
        {text('Booking '+(requestOrder?.slice(0,8)||'—'),12,muted)}
        {text(tx('requestType','Request type'),11,ink,true,{marginTop:9})}
        <View style={{flexDirection:'row',gap:5,flexWrap:'wrap',marginTop:7}}>
@@ -424,17 +427,17 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      </>)}
      {notice?text(notice,11,accent):null}
      {footer(tx('submitRequest','Submit request'),()=>{void sendServiceRequest()},busy||requestReason.trim().length<10)}
-     {footer('‹ My requests',()=>{void loadServiceRequests()})}
+     {footer('‹ My bookings',()=>{void loadServiceRequests()})}
    </>:null}
    {step==='quotes'?<>{quotes.length?quotes.map(renderQuote):box(text('No quote requests yet.',12,muted))}
     {notice?text(notice,11,accent):null}
-    {footer('Refresh quotes',()=>{void loadQuotes()})}{footer('‹ Book Space',reset)}{footer('Close',onClose)}</>:null}
+    {footer('Refresh',()=>{void loadQuotes()})}{footer('‹ Book Space',reset)}{footer('Close',onClose)}</>:null}
   </ScrollView>
   {step==='edit'?<View style={{borderTopWidth:.5,borderTopColor:line,paddingTop:9,paddingBottom:3,marginTop:2}}>
      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
-      <View>{text('Indicative freight · not payable yet',10,muted)}{text(unsupported?'Not available':amount==null?'Quote required':cash(amount),18,ink,true)}</View>
-      <View style={{minWidth:145}}>{footer(unsupported?'Unavailable':tx('requestQuote','Review shipping quote'),()=>{void review()},
-       !route||routes===null||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8))}</View>
+      <View>{text('Estimated freight',10,muted)}{text(unsupported?'Not available':amount==null?(standardUnavailable?'Not available':exceptionCandidate?'Price pending':'Calculating…'):cash(amount),18,ink,true)}</View>
+      <View style={{minWidth:145}}>{footer(unsupported?'Unavailable':tx('reviewBooking','Review booking'),()=>{void review()},
+       !route||routes===null||!valid||unsupported||standardUnavailable||!terms||!truth||(door&&address.trim().length<8))}</View>
      </View>
     </View>:null}
  </View>;
