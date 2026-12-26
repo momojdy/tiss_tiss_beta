@@ -1,8 +1,9 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ActivityIndicator,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {ActivityIndicator,Modal,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import Svg,{Path,Rect} from 'react-native-svg';
 import {supabase} from '../../lib/supabase';
-import KonsolissCheckout,{parseCheckoutSnapshot,type CheckoutSnapshot} from './KonsolissCheckout';
+import KonsolissCheckout,{parseCheckoutSnapshot,parseCheckoutCards,type CheckoutSnapshot,type SavedCheckoutCard,type CheckoutChoice} from './KonsolissCheckout';
+import KonsolissPaymentAccount from './KonsolissPaymentAccount';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
 type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void;onWarehouse?:()=>void};
@@ -42,7 +43,12 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const [step,setStep]=useState<'edit'|'review'|'checkout'|'sent'|'quotes'|'quoteReview'|'acknowledged'|'serviceRequests'|'serviceRequestForm'|'pieceDeclaration'|'pieceTracking'>('edit'),[quote,setQuote]=useState<Quote|null>(null),[scopeAgreed,setScopeAgreed]=useState(false);
  const [quotes,setQuotes]=useState<Quote[]>([]),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[backend,setBackend]=useState<Record<string,any>|null>(null);
  const [preflight,setPreflight]=useState<{key:string;data:Preflight}|null>(null);
- const [checkout,setCheckout]=useState<{key:string;data:CheckoutSnapshot}|null>(null);
+ const [checkout,setCheckout]=useState<{key:string;data:CheckoutSnapshot;owner:string}|null>(null);
+ const [cards,setCards]=useState<SavedCheckoutCard[]|null>(null);
+ const [choice,setChoice]=useState<CheckoutChoice>({method:'wallet',cardId:null});
+ const [paymentPage,setPaymentPage]=useState<'wallet'|'addcard'|null>(null);
+ const checkoutOwner=useRef<string|null>(null),checkoutGeneration=useRef(0),alive=useRef(true);
+ useEffect(()=>{alive.current=true;const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(checkoutOwner.current&&session?.user.id!==checkoutOwner.current){checkoutGeneration.current++;checkoutOwner.current=null;setCheckout(null);setCards(null);setChoice({method:'wallet',cardId:null});setPaymentPage(null);setPreflight(null);setStep('edit');setTerms(false);setTruth(false);setNotice('Sign in again to continue booking.');}});return()=>{alive.current=false;checkoutGeneration.current++;subscription.unsubscribe()}},[]);
  const [content,setContent]=useState<Record<string,string>>({});
  const [routes,setRoutes]=useState<RouteConfig[]|null>(null),[configError,setConfigError]=useState(false),[configRevision,setConfigRevision]=useState(0);
  const [paidBookings,setPaidBookings]=useState<PaidBooking[]>([]),[serviceRequests,setServiceRequests]=useState<ServiceRequest[]>([]);
@@ -152,16 +158,27 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const openCheckout=async()=>{
   if(submitLock.current||busy||checked?.decision!=='standard_priced'||reviewAmount===null||!Number.isSafeInteger(checked.estimate?.version))return;
   const version=checked.estimate!.version as number;
+  const generation=++checkoutGeneration.current;
+  const current=()=>alive.current&&generation===checkoutGeneration.current&&reviewKeyRef.current===reviewKey;
   submitLock.current=true;setBusy(true);setNotice('');
   try{
-   const {data,error}=await supabase.rpc('konsoliss_checkout_preview',{...requestDetails,p_expected_version:version,p_expected_cents:reviewAmount});
-   if(reviewKeyRef.current!==reviewKey)return;
-   if(error)throw new Error(error.message);
-   const snapshot=parseCheckoutSnapshot(data,route,version,reviewAmount);
+   const auth=await supabase.auth.getUser();const owner=auth.data.user?.id;
+   if(!current())return;
+   if(auth.error||!owner||checkoutOwner.current&&checkoutOwner.current!==owner)throw new Error('Sign in again to continue booking.');
+   checkoutOwner.current=owner;
+   const [preview,methods]=await Promise.all([supabase.rpc('konsoliss_checkout_preview',{...requestDetails,p_expected_version:version,p_expected_cents:reviewAmount}),Promise.resolve(supabase.rpc('get_my_payment_methods')).catch(()=>({data:null,error:true}))]);
+   const latest=await supabase.auth.getUser();
+   if(!current())return;
+   if(latest.error||latest.data.user?.id!==owner)throw new Error('Your account changed. Review booking again.');
+   if(preview.error)throw new Error(preview.error.message);
+   const snapshot=parseCheckoutSnapshot(preview.data,route,version,reviewAmount);
    if(!snapshot)throw new Error('Checkout information could not be verified.');
-   setCheckout({key:reviewKey,data:snapshot});setStep('checkout');
-  }catch(e){setCheckout(null);setStep('review');setNotice(e instanceof Error?e.message:'Could not load checkout. Please review again.')}
-  finally{submitLock.current=false;setBusy(false)}
+   const saved=methods.error?null:parseCheckoutCards(methods.data);
+   setCards(saved);
+   setChoice(prev=>({...prev,cardId:saved?.some(c=>c.id===prev.cardId)?prev.cardId:saved?.find(c=>c.is_default)?.id??saved?.[0]?.id??null}));
+   setCheckout({key:reviewKey,data:snapshot,owner});setStep('checkout');
+  }catch(e){if(current()){setCheckout(null);setCards(null);setStep('review');setNotice(e instanceof Error?e.message:'Could not load checkout. Please review again.')}}
+  finally{submitLock.current=false;if(alive.current)setBusy(false)}
  };
  const submit=async()=>{if(submitLock.current||busy)return;submitLock.current=true;setBusy(true);setNotice('');
   try{
@@ -229,7 +246,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
    setPieceTrack('');await loadServiceRequests(true);
   }catch(e){setNotice(e instanceof Error?e.message:'Could not submit carrier tracking')}finally{setBusy(false)}
  };
- const reset=()=>{setCheckout(null);setStep('edit');setNotice('');setScopeAgreed(false);bump()};
+ const reset=()=>{checkoutGeneration.current++;checkoutOwner.current=null;setPaymentPage(null);setCards(null);setChoice({method:'wallet',cardId:null});setCheckout(null);setStep('edit');setNotice('');setScopeAgreed(false);bump()};
  const quoteScope=(key:string):string=>{const v=quote?.approved_scope?.[key];return Array.isArray(v)?v.join(' · '):typeof v==='string'?v:v==null?'Not specified':String(v)};
  const acceptQuote=async()=>{if(!scopeAgreed||busy||!quote||quote.status!=='approved')return;setBusy(true);setNotice('');try{const {data,error:e}=await supabase.rpc('konsoliss_customer_acknowledge_quote',{p_quote_id:quote.id,p_quote_version:quote.quote_version});if(e)throw new Error(e.message);if(data?.payment_taken||data?.space_reserved)throw new Error('Unexpected checkout state; contact support.');setQuote({...quote,status:'accepted_awaiting_checkout'});setStep('acknowledged')}catch(e){setNotice(e instanceof Error?e.message:'Could not confirm your acknowledgement. Please refresh the quote.')}finally{setBusy(false)}};
  const renderQuote=(q:Quote)=><View key={q.id}>{box(<>
@@ -341,7 +358,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
     {checked?.decision==='specialist_review'&&exceptionCandidate?footer('Request specialist review',()=>{void submit()}):footer(tx('checkout.continueToCheckout','Continue to checkout'),()=>{void openCheckout()},!checked||reviewAmount===null||checked.decision!=='standard_priced')}
     {footer('‹ Edit booking',reset)}
    </>:null}
-   {step==='checkout'?checkout?.key===reviewKey?<KonsolissCheckout snapshot={checkout.data} t={t} tx={tx} destination={(countryOptions.find(x=>x[0]===country)?.[1]||country)+' · '+(regionOptions.find(x=>x[0]===region)?.[1]||region)} goods={category==='unknown'?tx('checkout.goodsUnknown','Not chosen yet'):category} onBack={()=>{setStep('review');setNotice('')}} onFinish={reset} onRefresh={()=>{void openCheckout()}} busy={busy} notice={notice}/>:<>{text('Booking details changed. Review again.',12,muted)}{footer('Review booking',()=>{setStep('edit');setCheckout(null);bump()})}</>:null}
+   {step==='checkout'?checkout?.key===reviewKey?<KonsolissCheckout snapshot={checkout.data} t={t} tx={tx} destination={(countryOptions.find(x=>x[0]===country)?.[1]||country)+' · '+(regionOptions.find(x=>x[0]===region)?.[1]||region)} goods={category==='unknown'?tx('checkout.goodsUnknown','Not chosen yet'):category} onBack={()=>{setStep('review');setNotice('')}} onFinish={reset} onRefresh={()=>{void openCheckout()}} cards={cards} choice={choice} onChoice={setChoice} onOpenWallet={()=>setPaymentPage('wallet')} onAddCard={()=>setPaymentPage('addcard')} busy={busy} notice={notice}/>:<>{text('Booking details changed. Review again.',12,muted)}{footer('Review booking',()=>{setStep('edit');setCheckout(null);bump()})}</>:null}
    {step==='sent'?<>{box(<>{heading('Request received')}{text('Your reference: '+(quote?.id||'—'),12)}
     {text('Our team will review the service, price and availability. No payment was taken and no space has been reserved.',12,muted,false,{marginTop:6})}</>)}
     {footer('My bookings',()=>{void loadServiceRequests()})}{footer('Back to Book Space',reset)}{footer('Close',onClose)}</>:null}
@@ -450,6 +467,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
     {notice?text(notice,11,accent):null}
     {footer('Refresh',()=>{void loadQuotes()})}{footer('‹ Book Space',reset)}{footer('Close',onClose)}</>:null}
   </ScrollView>
+  {paymentPage&&checkout?.key===reviewKey?<Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>{setPaymentPage(null);void openCheckout()}}><KonsolissPaymentAccount initialPage={paymentPage} owner={checkout.owner} t={t} tx={tx} onBack={()=>{setPaymentPage(null);void openCheckout()}}/></Modal>:null}
   {step==='edit'?<View style={{borderTopWidth:.5,borderTopColor:line,paddingTop:9,paddingBottom:3,marginTop:2}}>
      <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
       <View>{text('Estimated freight',10,muted)}{text(unsupported?'Not available':amount==null?(standardUnavailable?'Not available':exceptionCandidate?'Price pending':'Calculating…'):cash(amount),18,ink,true)}</View>
