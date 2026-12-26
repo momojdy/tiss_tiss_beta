@@ -130,3 +130,17 @@ test('restored package navigation, compact picker, stripe and infinite scrolling
  assert.match(screen,/'Check rates','Track'/);assert.doesNotMatch(screen,/button\(l\(74\)/);
  assert.doesNotMatch(screen,/Sample preview|Simulate staff/);
 });
+
+test('actual rendered warehouse list opens searchable courier picker and registers a fixture incoming package',async()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ assert.match(app.text(),/13 days in storage/);assert.match(app.text(),/Check rates/);assert.match(app.text(),/Track/);
+ assert.doesNotMatch(app.text(),/Sample preview|Previous|Next|Simulate staff/);
+ app.click(app.find('Add package')[0]);assert.match(app.text(),/Carrier information/);
+ app.click(app.find('Shipping courier')[0]);assert.match(app.text(),/JD Logistics/);
+ app.type('Search couriers','顺丰');assert.match(app.text(),/SF Express/);assert.doesNotMatch(app.text(),/JD Logistics/);
+ app.click(app.buttons('SF Express')[0]);
+ app.type('Tracking number','EXAMPLE12345');app.type('Description','Test camera bag');app.type('Declared CBM','0.05');app.type('Declared value (USD)','25');
+ const add=app.buttons('Add')[0];assert.equal(add.props.disabled,false);app.click(add);
+ await new Promise(setImmediate);app.update();assert.match(app.text(),/EXAMPLE12345/);assert.match(app.text(),/Pending carrier check/);
+ app.dispose();
+});
