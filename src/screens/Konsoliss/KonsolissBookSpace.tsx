@@ -175,7 +175,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
     supabase.from('konsoliss_rights_balance').select('right_id,order_id,source_kind,purchased_cbm,active_cbm,total_released_cbm,acquired_at,tracking_due_at,cancel_until').limit(100),
     supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').order('created_at',{ascending:false}).limit(30)
    ]);
-   if(orders.error||requests.error||cargo.error||tracking.error||rights.error||exceptions.error)throw new Error(orders.error?.message||requests.error?.message||cargo.error?.message||tracking.error?.message||rights.error?.message);
+   if(orders.error||requests.error||cargo.error||tracking.error||rights.error||exceptions.error)throw new Error(orders.error?.message||requests.error?.message||cargo.error?.message||tracking.error?.message||rights.error?.message||exceptions.error?.message);
    setQuotes((exceptions.data||[]) as Quote[]);setPaidBookings((orders.data||[]) as PaidBooking[]);setServiceRequests((requests.data||[]) as ServiceRequest[]);
    setPieces((cargo.data||[]) as CargoPiece[]);setPieceTracking((tracking.data||[]) as PieceTracking[]);setRightBalances((rights.data||[]) as RightBalance[]);setStep('serviceRequests');
   }catch(e){setNotice(e instanceof Error?e.message:'Could not load your requests')}finally{setBusy(false)}
@@ -229,7 +229,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  return <View style={{maxHeight:height*.86,minHeight:220,backgroundColor:t.bg}}>
   <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
-   <View>{text(step==='serviceRequests'?'My bookings':step==='quotes'?'Specialist reviews':step==='sent'?'Review requested':step==='review'?'Review booking':step==='quoteReview'?'Review approved quote':step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
+   <View>{text(step==='serviceRequests'?'My bookings':step==='quotes'?'Booking history':step==='sent'?'Review requested':step==='review'?'Review booking':step==='quoteReview'?'Review approved quote':step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
    {text(tx('subtitle','China warehouse → Your destination'),11,muted)}</View>
    <Pressable accessibilityRole="button" accessibilityLabel="Close Book Space" onPress={onClose}><BookingIcon name="close" color={ink} size={24}/></Pressable>
   </View>
@@ -318,7 +318,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      {mode==='LCL'?text('Gross weight: '+(calc.kg==null?'Not known yet':fmt(calc.kg)+' kg'),12):null}
      {text('Goods: '+(category==='unknown'?'Not chosen yet':category),12)}
      {text('Estimated freight: '+(reviewAmount==null?'Pending review':cash(reviewAmount)),14,ink,true,{marginTop:8})}
-     {text('Amount charged today: $0.00 · Payments are not enabled for this route yet.',11,accent,true,{marginTop:8})}
+     {text(checked?.decision==='specialist_review'&&exceptionCandidate?'No payment is taken for specialist review.':'Checkout is not yet available for this service.',11,muted,false,{marginTop:8})}
     </>)}
     {!checked?text('Booking details changed. Return to edit and review again.',11,muted):checked.decision==='specialist_review'&&exceptionCandidate?text('This shipment requires a specialist review before booking.',11,muted):null}
     {notice?text(notice,11,accent):null}
@@ -373,7 +373,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
        </View>)}
        {footer(tx('bookingSupport','Booking support'),()=>{setRequestOrder(b.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
      </>)}</View>):box(text(tx('noConfirmedBookings','No confirmed bookings yet.'),12,muted))}
-     {quotes.length?footer('Specialist reviews',()=>{void loadQuotes()}):null}
+     {quotes.length?footer('Booking history',()=>{void loadQuotes()}):null}
      {serviceRequests.map(r=><View key={r.id}>{box(<>
        {text(r.request_kind.replace(/_/g,' ')+' · '+r.status.replace(/_/g,' '),12,ink,true)}
        {text('Booking '+r.order_id.slice(0,8)+' · '+r.description,11)}
@@ -429,7 +429,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
      {footer(tx('submitRequest','Submit request'),()=>{void sendServiceRequest()},busy||requestReason.trim().length<10)}
      {footer('‹ My bookings',()=>{void loadServiceRequests()})}
    </>:null}
-   {step==='quotes'?<>{quotes.length?quotes.map(renderQuote):box(text('No quote requests yet.',12,muted))}
+   {step==='quotes'?<>{quotes.length?quotes.map(renderQuote):box(text('No previous booking records.',12,muted))}
     {notice?text(notice,11,accent):null}
     {footer('Refresh',()=>{void loadQuotes()})}{footer('‹ Book Space',reset)}{footer('Close',onClose)}</>:null}
   </ScrollView>
