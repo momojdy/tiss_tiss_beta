@@ -33,7 +33,7 @@ function mirror(dir,rel=''){for(const entry of fs.readdirSync(dir,{withFileTypes
    .replace('ordinaryHomeEntry && !accountHydrated','embedded && !initialRoute && !accountHydrated');
  }
  if(relative==='GoodiesApp.tsx'){code=code.replace('push, refreshLiveSchedules','push, setPreviewOnly, refreshLiveSchedules').replace('push, refreshGoodiesAccess','push, setPreviewOnly, refreshGoodiesAccess').replace('initialRoute}: {','initialRoute, previewMode=false}: {').replace('initialRoute?:string})','initialRoute?:string;previewMode?:boolean})').replace('    let active = true;\n    let stopSync:', '    setPreviewOnly(previewMode);\n    let active = true;\n    let stopSync:').replace('if (active) stopSync = startGoodiesSync();','if (active && !previewMode) stopSync = startGoodiesSync();').replace("from '../../screens/Wallet/WalletAddNewCardScreen'","from './screens/AddCard'");}
- if(relative==='screens/Shop.tsx')code=code.replaceAll("Platform.OS === 'web'",'false').replaceAll("Platform.OS !== 'web'",'true');
+ if(relative==='screens/Shop.tsx')code=code.replace('../../../shared/checkout/CheckoutFlow','../shared/checkout/CheckoutFlow').replaceAll("Platform.OS === 'web'",'false').replaceAll("Platform.OS !== 'web'",'true');
  if(relative==='screens/Payments.tsx')code=code.replace("from '../../../components/wallet/WalletBalance'","from './WalletBalance'");
  // Keep the existing Goodies content preview on its bundled design defaults.
  if(['GoodiesQuickMenu.tsx','components/GoodiesQuickMenuSurface.tsx','screens/Browse.tsx'].includes(relative)){
@@ -48,6 +48,7 @@ function mirror(dir,rel=''){for(const entry of fs.readdirSync(dir,{withFileTypes
 }}}
 for(const copy of previousCopies){if(copy.origins?.length&&copy.origins.every(origin=>origin.file.startsWith('src/features/Goodies/')&&!fs.existsSync(path.join(customer,origin.file)))){const obsolete=path.resolve(target,copy.target);if(!obsolete.startsWith(target+path.sep))throw Error('Invalid generated preview path');fs.rmSync(obsolete,{force:true});}}
 mirror(path.join(customer,'src/features/Goodies'));
+const checkoutFlow='src/shared/checkout/CheckoutFlow.tsx';write('shared/checkout/CheckoutFlow.tsx',fs.readFileSync(path.join(customer,checkoutFlow),'utf8'),[checkoutFlow]);
 const builderTemplates='src/screens/businessSpace/goodiesTemplates.ts';write('previewBuilderTemplates.ts',fs.readFileSync(path.join(customer,builderTemplates),'utf8'),[builderTemplates]);
 const locales='src/lib/locales.ts';write('previewLocales.ts',fs.readFileSync(path.join(customer,locales),'utf8'),[locales]);
 const menu='src/shared/quickMenu/ThinMenuIcon.tsx';write('previewMenu.tsx',"import React from 'react';\nimport Svg,{Circle,Path,Rect,Line,Polyline,G} from 'react-native-svg';\n"+declarations(menu,['ThinMenuIcon']),[menu]);
