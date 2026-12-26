@@ -179,3 +179,8 @@ test('ordinary parcels have no empty photos section',()=>{
  assert.doesNotMatch(app.text(),/Package photos|No warehouse photos/);
  app.dispose();
 });
+
+test('return page uses approved payment-before-release sentence',()=>{
+ assert.match(screen,/Payment required before release, even if you use your own courier\./);
+ assert.doesNotMatch(screen,/even if you send your own courier/);
+});
