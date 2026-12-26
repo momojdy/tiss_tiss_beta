@@ -137,13 +137,13 @@ test('restored package navigation, compact picker, stripe and infinite scrolling
  assert.match(screen,/M15 6l-6 6 6 6/);
  assert.match(screen,/onEndReached=\{\(\)=>void loadMore\(\)\}/);
  assert.match(screen,/CourierMark/);assert.match(screen,/courierMatches/);
- assert.match(screen,/'Check rates','Track'/);assert.doesNotMatch(screen,/button\(l\(74\)/);
+ assert.doesNotMatch(screen,/strip\(extra\[0\],/);assert.doesNotMatch(screen,/run\('konsoliss_warehouse_request_service'/);assert.doesNotMatch(screen,/button\(l\(74\)/);
  assert.doesNotMatch(screen,/Sample preview|Simulate staff/);
 });
 
 test('actual rendered warehouse list opens searchable courier picker and registers a fixture incoming package',async()=>{
  const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
- assert.match(app.text(),/13 days in storage/);assert.match(app.text(),/Check rates/);assert.match(app.text(),/Track/);
+ assert.match(app.text(),/13 days in storage/);assert.doesNotMatch(app.text(),/Check rates/);assert.match(app.text(),/Track/);
  assert.doesNotMatch(app.text(),/Sample preview|Previous|Next|Simulate staff/);
  app.click(app.find('Add package')[0]);assert.match(app.text(),/Carrier information/);
  app.click(app.find('Shipping courier')[0]);assert.match(app.text(),/JD Logistics/);
@@ -307,4 +307,11 @@ test('new warehouse charge screens compile and enforce existing RPC and owner ch
  assert.deepEqual(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error),[]);
  assert.match(file,/get_my_wallet_access_status/);assert.match(file,/walletAccess==='active'/);assert.match(screen,/isWarehousePieceId\(receipt\)/);
  assert.match(file,/CheckoutWalletRecovery/);assert.match(file,/await settle\(\)/);
+});
+
+test('ordinary customer parcel offers neither verification nor repackaging initiation',()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ app.click(app.buttons('7 days in storageYun Da DEMO-002001Hand-woven tote bag')[0]);
+ assert.doesNotMatch(app.text(),/Request verification|Request repackaging/);
+ assert.match(app.text(),/Return to supplier/);app.dispose();
 });
