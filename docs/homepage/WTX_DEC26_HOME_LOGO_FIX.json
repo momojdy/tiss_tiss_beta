@@ -1,0 +1,130 @@
+{
+  "scope": "Founder-authorized offline-safe Home logo; original asset from momojdy/tiss_icons_assets, exact Git blob 3930c90baeb0bf0175ed29c8c28f0e7652ba250e. CMS overrides remain supported in the main dock and Konsoliss; navigation, geometry and theme unchanged.",
+  "asset": {
+    "path": "src/assets/wantiss-home-logo.png",
+    "sha": "3930c90baeb0bf0175ed29c8c28f0e7652ba250e"
+  },
+  "files": [
+    {
+      "path": "src/shared/ui/WantissBottomDock.tsx",
+      "before": "847eeb1b6a5dcca9e927d560cc5ea6da2b86193d",
+      "after": "ca8210139fd6fb48815d6ff805891e5cdde94cfa",
+      "patches": [
+        {
+          "before": " const uri=im.logo_asset_key||WANTISS_LOGO;",
+          "after": " const uri=im.logo_asset_key?.trim();\n const bundledLogo=require('../../assets/wantiss-home-logo.png');"
+        },
+        {
+          "before": "source={failedLogo===uri?require('../../assets/icon.png'):{uri}} onError={()=>setFailedLogo(uri)}",
+          "after": "source={!uri||uri===WANTISS_LOGO||failedLogo===uri?bundledLogo:{uri}} onError={()=>setFailedLogo(uri)}"
+        }
+      ]
+    },
+    {
+      "path": "src/shared/featurePalette/PaletteQuickMenu.tsx",
+      "before": "c8359251f2568ac164716d3b5a9822235acca4f0",
+      "after": "855cc5c899021d1f6c7e021996f4f9aa82f721bf",
+      "patches": [
+        {
+          "before": "{logoFailed?<Text style={{fontSize:22,fontWeight:regularTypography?'500':'800',color:p.teal}}>W</Text>:<Image source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} style={{width:54,height:54,borderRadius:27}} resizeMode=\"contain\" onError={()=>setLogoFailed(true)} accessible={false}/>}",
+          "after": "<Image source={require('../../assets/wantiss-home-logo.png')} style={{width:54,height:54,borderRadius:27}} resizeMode=\"contain\" accessible={false}/>"
+        },
+        {
+          "before": " const [logoFailed,setLogoFailed]=useState(false);\n",
+          "after": ""
+        },
+        {
+          "before": "import React,{useState} from 'react';",
+          "after": "import React from 'react';"
+        }
+      ]
+    },
+    {
+      "path": "src/features/Goodies/components/GoodiesQuickMenuSurface.tsx",
+      "before": "65a83e3a7619df1c3ae3b54ac687110d50478578",
+      "after": "24cb1a9d934808d052c824327494449351318fb6",
+      "patches": [
+        {
+          "before": "source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}}",
+          "after": "source={require('../../../assets/wantiss-home-logo.png')}"
+        }
+      ]
+    },
+    {
+      "path": "src/features/gatherz/GatherzQuickMenu.tsx",
+      "before": "5a92270927cb697c9ff432db4dd694976ee003e6",
+      "after": "f0871a5a409954d8dcf51e77a900150ecd762b36",
+      "patches": [
+        {
+          "before": "source={{ uri: 'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG' }}",
+          "after": "source={require('../../assets/wantiss-home-logo.png')}"
+        }
+      ]
+    },
+    {
+      "path": "src/screens/Habita/HabitaQuickMenu.tsx",
+      "before": "26b3fa0cd7aad8875261171271f7aa5a4e6fd15f",
+      "after": "05a4e527f82d5112ea76c6b963fe067b1b5d77ee",
+      "patches": [
+        {
+          "before": "{logoFailed?<Text style={{fontSize:22,fontWeight:'800',color:palette.menuText??ink}}>W</Text>:<Image source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} style={{width:54,height:54,borderRadius:27}} resizeMode=\"contain\" onError={()=>setLogoFailed(true)} accessible={false}/>}",
+          "after": "<Image source={require('../../assets/wantiss-home-logo.png')} style={{width:54,height:54,borderRadius:27}} resizeMode=\"contain\" accessible={false}/>"
+        },
+        {
+          "before": ",[logoFailed,setLogoFailed]=useState(false);",
+          "after": ";"
+        },
+        {
+          "before": "import React,{useState} from 'react';",
+          "after": "import React from 'react';"
+        }
+      ]
+    },
+    {
+      "path": "src/screens/Konsoliss/KonsolissQuickMenuView.tsx",
+      "before": "fae72889a3a9a7d130405783cb6b174db874955b",
+      "after": "3be7112cc9268a12b96566e368938b275b0d4e71",
+      "patches": [
+        {
+          "before": "import React, {useContext,useState} from 'react';",
+          "after": "import React, {useContext} from 'react';"
+        },
+        {
+          "before": " const [logoFailed,setLogoFailed]=useState(false);\n",
+          "after": ""
+        },
+        {
+          "before": "const {copy,images}=useContext(KonsolissContentContext);",
+          "after": "const {copy}=useContext(KonsolissContentContext);"
+        },
+        {
+          "before": "{logoFailed?<Text style={{fontSize:22,fontWeight:'800',color:accent}}>W</Text>:<CmsImage slot=\"menu.logo\" source={{uri:images['menu.logo']??'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} onError={()=>setLogoFailed(true)} style={{width:54,height:54,borderRadius:27}} resizeMode=\"contain\"/>}",
+          "after": "<CmsImage slot=\"menu.logo\" source={require('../../assets/wantiss-home-logo.png')} style={{width:54,height:54,borderRadius:27}} resizeMode=\"contain\"/>"
+        }
+      ]
+    },
+    {
+      "path": "src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx",
+      "before": "765d733b6fa303cca9dc1b40680859ba38023ad0",
+      "after": "3453cef75d327689708485593486c45605d457a0",
+      "patches": [
+        {
+          "before": "{logoFailed?<Text style={s.logoFallback}>W</Text>:<Image source={{uri:logo}} onError={()=>setLogoFailed(true)} style={s.logoImage} resizeMode=\"contain\" accessible={false}/>}",
+          "after": "<Image source={require('../../../../assets/wantiss-home-logo.png')} style={s.logoImage} resizeMode=\"contain\" accessible={false}/>"
+        },
+        {
+          "before": "  const [logoFailed,setLogoFailed]=useState(false);\n",
+          "after": ""
+        },
+        {
+          "before": "const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG';\n",
+          "after": ""
+        },
+        {
+          "before": "import React, {useEffect,useRef,useState} from 'react';",
+          "after": "import React, {useEffect,useRef} from 'react';"
+        }
+      ]
+    }
+  ]
+}

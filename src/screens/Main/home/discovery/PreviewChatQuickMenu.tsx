@@ -1,5 +1,5 @@
 import { QuickMenuHandle } from '../../../../shared/quickMenu/QuickMenuHandle';
-import React, {useEffect,useRef,useState} from 'react';
+import React, {useEffect,useRef} from 'react';
 import {WALLET_DARK} from '../../../../shared/appearance/walletStyles';
 import {toggleMainAppearance,useMainAppearance} from '../../../../shared/appearance/useAppearance';
 import {Alert,Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
@@ -13,7 +13,6 @@ import {selectPreviewProducts} from './previewCatalog';
 import {getPreviewChatThread,type PreviewChatSession} from './previewSellerChatModel';
 
 export type ChatQuickMenuPage='menu'|QuickMenuAction;
-const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG';
 
 /** Mount in the active modal so notifications stay above the conversation.
  * Never read live inbox, Wallet, account or payment data from this design. */
@@ -37,7 +36,6 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
   const menuInk=wallet ? walletInk : dark ? '#F5EFF6' : palette.menuText;
   const menuIcon=wallet ? walletInk : dark ? '#F5EFF6' : palette.menuIcon??colors.accent;
   const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
-  const [logoFailed,setLogoFailed]=useState(false);
   const position=useRef(new Animated.Value(reducedMotion?0:1)).current;
   useEffect(()=>{
     if(reducedMotion){position.setValue(0);return;}
@@ -51,7 +49,7 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
     <Pressable key={key} testID={'preview-chat-quick-'+key} accessibilityRole="button" accessibilityLabel={key==='dark'&&dark?'Light Mode':label}
       onPress={()=>void activateAction(key)} style={[s.tile,{width:primary?'20%':76}]}>
       {key==='home'?<View style={s.logo}>
-        {logoFailed?<Text style={s.logoFallback}>W</Text>:<Image source={{uri:logo}} onError={()=>setLogoFailed(true)} style={s.logoImage} resizeMode="contain" accessible={false}/>}
+        <Image source={require('../../../../assets/wantiss-home-logo.png')} style={s.logoImage} resizeMode="contain" accessible={false}/>
       </View>:<><ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={menuIcon}/><Text style={[s.label,menuInk?{color:menuInk}:null]}>{key==='dark'&&dark?'Light Mode':label}</Text></>}
       {inbox?.status==='ready'&&(key==='messages'||key==='notifications')&&inbox[key]>0?<View style={[s.count,{backgroundColor:key==='messages'?inbox.messageColor:inbox.notificationColor}]}><Text style={[s.countText,{color:contrastInk(key==='messages'?inbox.messageColor:inbox.notificationColor)}]}>{inbox[key]>99?'99+':inbox[key]}</Text></View>:null}
     </Pressable>;

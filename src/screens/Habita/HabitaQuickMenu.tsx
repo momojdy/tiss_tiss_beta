@@ -1,6 +1,6 @@
 import { QuickMenuHandle } from '../../shared/quickMenu/QuickMenuHandle';
 import {useReducedMotion} from '../../shared/featurePalette/UnreadDot';
-import React,{useState} from 'react';
+import React from 'react';
 import {menuBackground, contrastInk} from '../../shared/featurePalette/contract';
 import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import {Image,Modal,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
@@ -9,12 +9,12 @@ import {ThinMenuIcon} from '../../shared/quickMenu/ThinMenuIcon';
 import {primaryQuickActions,secondaryQuickActions,type QuickMenuAction} from '../../shared/quickMenu/menuContract';
 import {useUnreadSummary} from '../../shared/inbox/useUnreadSummary';
 export default function HabitaQuickMenu({visible,close,onAction,dark,t}:{visible:boolean;close:()=>void;onAction:(a:QuickMenuAction)=>void;dark:boolean;t:(s:string)=>string}){
- const inbox=useUnreadSummary(dark),insets=useSafeAreaInsets(),{height}=useWindowDimensions(),[logoFailed,setLogoFailed]=useState(false);
+ const inbox=useUnreadSummary(dark),insets=useSafeAreaInsets(),{height}=useWindowDimensions();
  const palette=useFeaturePalette('habita',dark);
  const reducedMotion=useReducedMotion();
  const ink=dark?'#F3E8D0':'#3B2F2F',surface=dark?'rgba(41,32,32,0.96)':'rgba(243,232,208,0.96)',border=dark?'#695a4c':'#d8cab2';
  const tile=([key,label,icon]:readonly [QuickMenuAction,string,string],primary:boolean)=>{const count=inbox.status==='ready'?(key==='messages'?inbox.messages:key==='notifications'?inbox.notifications:0):0;return <Pressable key={key} testID={'habita-menu-'+key} accessibilityRole="button" accessibilityLabel={t(key==='dark'&&dark?'Light Mode':label)} onPress={()=>{close();onAction(key)}} style={{width:primary?'20%':76,alignItems:'center',minHeight:78,gap:8,paddingHorizontal:2}}>
- {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:border,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{logoFailed?<Text style={{fontSize:22,fontWeight:'800',color:palette.menuText??ink}}>W</Text>:<Image source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} style={{width:54,height:54,borderRadius:27}} resizeMode="contain" onError={()=>setLogoFailed(true)} accessible={false}/>}</View>:<ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={palette.menuIcon??ink}/>}
+ {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:border,alignItems:'center',justifyContent:'center',overflow:'hidden'}}><Image source={require('../../assets/wantiss-home-logo.png')} style={{width:54,height:54,borderRadius:27}} resizeMode="contain" accessible={false}/></View>:<ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={palette.menuIcon??ink}/>}
  {count>0&&<View style={{position:'absolute',top:-8,right:2,minWidth:25,height:20,borderRadius:10,paddingHorizontal:5,backgroundColor:key==='notifications'?inbox.notificationColor:inbox.messageColor,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:11,fontWeight:'700',color:contrastInk(key==='notifications'?inbox.notificationColor:inbox.messageColor)}}>{count>99?'99+':count}</Text></View>}
  {key!=='home'&&<Text style={{fontSize:10,fontWeight:'600',color:palette.menuText??ink,textAlign:'center'}}>{t(key==='dark'&&dark?'Light Mode':label)}</Text>}
  </Pressable>};

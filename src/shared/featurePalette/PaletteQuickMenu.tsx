@@ -1,5 +1,5 @@
 import { QuickMenuHandle } from '../quickMenu/QuickMenuHandle';
-import React,{useState} from 'react';
+import React from 'react';
 import {menuBackground, contrastInk,type Palette} from './contract';
 import {Image,Modal,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -17,11 +17,10 @@ type Props = {
 
 export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedMotion,inbox,inline=false,testPrefix='arts-lits',regularTypography=false,compact=false,contextActions}:Props) {
  const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
- const [logoFailed,setLogoFailed]=useState(false);
  const tile=([key,label,icon]:readonly [QuickMenuAction,string,string],primary:boolean)=>{
   const count=inbox.status==='ready'?(key==='messages'?inbox.messages:key==='notifications'?inbox.notifications:0):0;
   return <Pressable key={key} testID={testPrefix+'-menu-'+key} accessibilityRole="button" accessibilityLabel={key==='dark'?(dark?'Switch to light mode':'Switch to dark mode'):label} accessibilityState={key==='dark'?{selected:dark}:undefined} accessibilityHint={count>0?count+' unread':undefined} onPress={()=>{close();onAction(key);}} style={{width:primary?'20%':76,alignItems:'center',minHeight:78,gap:8,paddingHorizontal:2}}>
-   {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:p.line,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{logoFailed?<Text style={{fontSize:22,fontWeight:regularTypography?'500':'800',color:p.teal}}>W</Text>:<Image source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} style={{width:54,height:54,borderRadius:27}} resizeMode="contain" onError={()=>setLogoFailed(true)} accessible={false}/>}</View>:<ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={palette.menuIcon??p.teal}/>}
+   {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:p.line,alignItems:'center',justifyContent:'center',overflow:'hidden'}}><Image source={require('../../assets/wantiss-home-logo.png')} style={{width:54,height:54,borderRadius:27}} resizeMode="contain" accessible={false}/></View>:<ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={palette.menuIcon??p.teal}/>}
    {count>0?<View style={{position:'absolute',top:-8,right:2,minWidth:25,height:20,borderRadius:10,paddingHorizontal:5,backgroundColor:key==='notifications'?inbox.notificationColor:inbox.messageColor,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:11,fontWeight:regularTypography?'500':'700',color:contrastInk(key==='notifications'?inbox.notificationColor:inbox.messageColor)}}>{count>99?'99+':count}</Text></View>:null}
    {key!=='home'?<Text style={{fontFamily:p.fontFamily,fontSize:10,fontWeight:regularTypography?'400':'600',color:palette.menuText??p.ink,textAlign:'center'}}>{key==='dark'&&dark?'Light Mode':label}</Text>:null}
   </Pressable>;

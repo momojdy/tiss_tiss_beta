@@ -37,7 +37,8 @@ function MessageBadge({count,color}:{count:number;color?:string}){const s=useMai
 /** One visual contract for the three main buyer docks. Screen owns navigation and placement; no data reads here. */
 export function WantissBottomDock({activeTab='home',onHomePress,onShowcasePress,onMessagesPress,onCartPress,onMePress,cartCount=0,messageCount=0,messageColor,notificationColor=MAGENTA,hasNotifications=false}:{activeTab?:WantissDockTab;cartCount?:number}&WantissDockActions&WantissDockIndicators){
  const {t}=useWantissLanguage();const {copy:h,images:im}=useHome();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);
- const uri=im.logo_asset_key||WANTISS_LOGO;
+ const uri=im.logo_asset_key?.trim();
+ const bundledLogo=require('../../assets/wantiss-home-logo.png');
  const [failedLogo,setFailedLogo]=useState<string>();
  const color=(tab:WantissDockTab)=>activeTab===tab?(dark?MAIN_DARK.accent:MAGENTA):(dark?MAIN_DARK.muted:NAV_MUTED);
  const labelStyle=(tab:WantissDockTab)=>activeTab===tab?{color:dark?MAIN_DARK.accent:MAGENTA}:undefined;
@@ -46,7 +47,7 @@ export function WantissBottomDock({activeTab='home',onHomePress,onShowcasePress,
   <View style={s.nav} testID="wantiss-bottom-dock">
     <Pressable testID="home-dock-home" accessibilityRole="button" accessibilityLabel={t('Home')} accessibilityState={state('home',onHomePress)} disabled={state('home',onHomePress).disabled} onPress={onHomePress} style={s.homeButton}>
       <View style={s.homeCircle}>
-       <Image source={failedLogo===uri?require('../../assets/icon.png'):{uri}} onError={()=>setFailedLogo(uri)} style={s.homeLogo} resizeMode="contain"/>
+       <Image source={!uri||uri===WANTISS_LOGO||failedLogo===uri?bundledLogo:{uri}} onError={()=>setFailedLogo(uri)} style={s.homeLogo} resizeMode="contain"/>
       </View>
     </Pressable>
     <Pressable testID="home-dock-showcase" accessibilityRole="button" accessibilityLabel={h.nav_showcase} accessibilityState={state('showcase',onShowcasePress)} disabled={state('showcase',onShowcasePress).disabled} onPress={onShowcasePress} style={s.navButton}>
