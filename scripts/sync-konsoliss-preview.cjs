@@ -7,7 +7,8 @@ function source(name){const value=fs.readFileSync(path.join(root,'src/screens/Ko
 let home=source('konsolissHomeScreen.tsx');
 // Keep the Admin visual-only preview isolated from live booking and payment actions.
 // The consumer opens the real booking sheet; the preview retains its safe placeholder.
-home=home.replace("import KonsolissBookSpace from './KonsolissBookSpace';\n",'').replace("<KonsolissBookSpace t={t} copy={copy} locale={content.locale} onClose={done} onWarehouse={()=>setSh('warehouse')}/>","<Book t={t} copy={copy} onClose={done} onRequest={volume=>{setSupportDraft({subject:copy['book.heading'],message:volume.toFixed(3)+' CBM'});setSh('support');}}/>");
+home=home.replace("import KonsolissBookSpace from './KonsolissBookSpace';\n",'').replace(/<KonsolissBookSpace t=\{t\}[^\n]*?\/>/,"<Book t={t} copy={copy} onClose={done} onRequest={volume=>{setSupportDraft({subject:copy['book.heading'],message:volume.toFixed(3)+' CBM'});setSh('support');}}/>");
+if(home.includes('<KonsolissBookSpace'))throw Error('Live booking component must not enter the isolated preview');
 home=home.replace('const KONSOLISS_DEMO_TOUR_ENABLED = konsolissDemoEnabled();','const KONSOLISS_DEMO_TOUR_ENABLED = true;'); // isolated CMS preview is always illustrative
 for(const name of ['useKonsolissCopy','useCurrentKonsolissContainer','useKonsolissLoadProgress','useKonsolissContainerOccupancy','useKonsolissAssignedContainers','konsolissDemoContainers','supportApi'])home=home.replaceAll("'./"+name+"'","'./previewData'");
 home=home.replaceAll("'../../shared/quickMenu/useFeatureTheme'","'./previewData'").replaceAll("'./KonsolissQuickMenu'","'./PreviewQuickMenu'").replace(', Modal,',',');
@@ -29,6 +30,9 @@ put('KonsolissQuickMenuView.tsx',source('KonsolissQuickMenuView.tsx').replace("'
 // Warehouse screens share the consumer UI; replace only live data and media adapters.
 let warehouse=source('KonsolissWarehouse.tsx').replace("import {supabase} from '../../lib/supabase';","import {disabledWarehouseApi as warehouseApi,usePaletteDocument} from './warehouseFixtureAdapter';").replaceAll('supabase.','warehouseApi.').replace('FlatList,Modal,Pressable','FlatList,Pressable').replace("import {Image} from 'expo-image';","import {Image} from 'react-native';").replace('cachePolicy="none" contentFit="cover"','resizeMode="cover"').replace('import React,',"import {Modal} from './PreviewModal';\nimport React,").replaceAll("'../../shared/quickMenu/useFeatureTheme'","'./previewData'").replaceAll("'./useKonsolissCopy'","'./previewData'").replaceAll("'./KonsolissQuickMenu'","'./PreviewQuickMenu'").replace("import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';\n",'').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'");
 put('KonsolissWarehouse.tsx',warehouse);
+let warehouseCharge=source('WarehouseChargeCheckout.tsx').replace("import {supabase} from '../../lib/supabase';","import {disabledWarehouseApi as supabase} from './warehouseFixtureAdapter';").replace("import CheckoutPaymentAccount from '../../shared/checkout/CheckoutPaymentAccount';","const CheckoutPaymentAccount=(_props:any)=>null;").replace("'../../shared/checkout/CheckoutFlow'","'./CheckoutFlow'");
+put('WarehouseChargeCheckout.tsx',warehouseCharge);
+const checkoutFlow=fs.readFileSync(path.join(root,'src/shared/checkout/CheckoutFlow.tsx'));hashes['shared/checkout/CheckoutFlow.tsx']=crypto.createHash('sha256').update(checkoutFlow).digest('hex');put('CheckoutFlow.tsx',checkoutFlow);
 for(const name of ['warehousePreview.ts','WarehouseCourierMark.tsx'])put(name,source(name));
 let warehousePhotos=source('KonsolissWarehousePhotos.tsx');
 warehousePhotos=warehousePhotos.slice(0,warehousePhotos.indexOf('export function useWarehousePhotoUrls'))+`
