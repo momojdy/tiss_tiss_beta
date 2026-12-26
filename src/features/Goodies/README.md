@@ -285,3 +285,6 @@ Reconcile migrations by actual schema/function effects and reviewed dependencies
 ## Feature color palette
 
 Tiss Admin can publish the feature’s supported message, notification and Quick Menu colors through the shared CMS. Existing styles provide the defaults. The [design and component registers](../../../README_PRODUCTION_READINESS.md#addendum-01--feature-color-palette) list the applicable surfaces.
+
+## Shared checkout — mandatory reuse (2026-12-26)
+All future feature checkouts must use the shared components under `src/shared/checkout` and follow [the shared checkout standard](../../../docs/shared-checkout-standard.md). Goodies and Konsoliss now use the common step shell, payment choices, saved-card selection and wallet recovery; the shared payment account screen reuses secure Wallet cash-in and card setup. Keep each feature's pricing, eligibility, settlement and fulfillment adapter separate. Customer-facing funding terminology is **Cash in**, not Top up. Native/CI acceptance remains pending; Konsoliss freight settlement is still gated. Do not duplicate the shared flow.
