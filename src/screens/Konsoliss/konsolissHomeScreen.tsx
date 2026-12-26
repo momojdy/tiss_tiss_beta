@@ -19,7 +19,9 @@ import {PREVIEW_GROUP_LABELS,PREVIEW_SCENARIOS,PREVIEW_SCENARIO_COUNT,konsolissD
 import {useKonsolissPreviewController} from './useKonsolissPreviewController';
 import KonsolissQuickMenu, {type KonsolissMenuAction} from './KonsolissQuickMenu';
 import KonsolissBookSpace from './KonsolissBookSpace';
-import Svg, {Path, G, Circle, Rect, Defs, LinearGradient, Stop, Mask, Image as SvgImage} from 'react-native-svg';
+import Svg, {Path, G, Circle, Rect, Defs, LinearGradient, Stop} from 'react-native-svg';
+import MaskedView from '@react-native-masked-view/masked-view';
+import {Image} from 'react-native';
 
 const StatusBarCompat: any = StatusBar;
 
@@ -366,13 +368,11 @@ function Screen({onBack,onUniversalAction,unreadNotifications,unreadMessages,onW
       </View>
     </ScrollView>
     <View pointerEvents={isDemo?'none':'auto'} style={s.bottomWrap}><View testID="konsoliss-bottom-dock" style={[s.bottomNav,dark&&s.bottomNavDark]}>{nav.map((n, k) => {const active=k===activeDockTab;const iconSlot=['nav.home','nav.warehouse','nav.consolidated','nav.sourcing','nav.hub'][k];return <Pressable key={n} testID={'konsoliss-bottom-tab-'+k} accessibilityRole="tab" accessibilityLabel={n} accessibilityState={{selected:active}} onPress={() => {if(k===0){setSh(null);setContainerMenuOpen(false);setQuickMenuOpen(false);scrollRef.current?.scrollTo({y:0,animated:true});}else if(k===1)setSh('warehouse');else if(k===2)setContainerMenuOpen(true);else if(k===3)setSh('sourcing');else setQuickMenuOpen(true);}} style={s.flyzNavItem}><View style={s.flyzNavIcon}>{dark?
- <Pressable accessibilityRole={editing.enabled?'button':undefined} accessibilityLabel={editing.enabled?'Edit image '+iconSlot:undefined} onPress={editing.enabled?(event)=>{event.stopPropagation();editing.onSelect?.('image:'+iconSlot);}:undefined}>
- <Svg width={35} height={35} viewBox="0 0 35 35" accessible={false}>
-   <Defs><Mask id={'konsoliss-dock-alpha-'+k} x="0" y="0" width="35" height="35" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" maskType="alpha">
-     <SvgImage x={1} y={1} width={33} height={33} preserveAspectRatio="xMidYMid meet" href={content.images?.[iconSlot]?{uri:content.images[iconSlot]}:(k===0?require('../../assets/konsoliss/icons/homeicon.png'):k===1?require('../../assets/konsoliss/icons/warehouseicon.png'):k===2?require('../../assets/konsoliss/icons/consolidation.png'):k===3?require('../../assets/konsoliss/icons/sourcingicon.png'):require('../../assets/konsoliss/icons/hub.png'))}/>
-   </Mask></Defs>
-   <Rect x={0} y={0} width={35} height={35} fill={active?'#FF7969':'#FFF5DC'} mask={'url(#konsoliss-dock-alpha-'+k+')'}/>
- </Svg></Pressable>:
+ <MaskedView style={{width:35,height:35}} androidRenderingMode="software" maskElement={
+  <Image source={content.images?.[iconSlot]?{uri:content.images[iconSlot]}:(k===0?require('../../assets/konsoliss/icons/homeicon.png'):k===1?require('../../assets/konsoliss/icons/warehouseicon.png'):k===2?require('../../assets/konsoliss/icons/consolidation.png'):k===3?require('../../assets/konsoliss/icons/sourcingicon.png'):require('../../assets/konsoliss/icons/hub.png'))} style={{width:35,height:35}} resizeMode="contain" />
+ }>
+  <View style={{width:35,height:35,backgroundColor:active?'#FF7969':'#FFF5DC'}} />
+ </MaskedView>:
  <CmsImage slot={iconSlot} source={k===0?require('../../assets/konsoliss/icons/homeicon.png'):k===1?require('../../assets/konsoliss/icons/warehouseicon.png'):k===2?require('../../assets/konsoliss/icons/consolidation.png'):k===3?require('../../assets/konsoliss/icons/sourcingicon.png'):require('../../assets/konsoliss/icons/hub.png')} style={{width:k===3?43:k===4?37:39,height:k===3?43:k===4?37:39}} resizeMode="contain"/>
  }</View><Tx numberOfLines={1} style={[s.flyzNavLabel,{color:dark?(active?'#FF7969':'#F2E5D5'):(active?t.ac:t.tx),fontWeight:active?'600':'500'}]}>{n}</Tx>{active?<View testID="konsoliss-active-tab-indicator" style={[s.flyzNavActiveIndicator,!dark&&s.flyzNavActiveIndicatorLight]}/>:null}</Pressable>})}</View></View>
     {sh && <Sheet t={t} compact={sh==='book'} onClose={() => setSh(null)}>{done => sh === 'calc' ? <Calc t={t} copy={copy} /> : sh==='book'?<KonsolissBookSpace t={t} copy={copy} locale={content.locale} onClose={done} onWarehouse={destination=>{if(onWarehouse){setShState(null);onWarehouse(destination);}else setSh('warehouse');}}/>:sh==='support'?<SupportForm key={content.accountId??'anonymous'} t={t} copy={copy} initial={supportDraft}/>:<><Tx style={[s.h3,{color:t.tx}]}>{copy['panel.'+sh]}</Tx><Tx style={[s.body,{color:t.tx}]}>{sh==='warehouse'?(progress?formatCopy(copy,'warehouse.amount',{volume:warehouseOrTransitValue}):copy['warehouse.unavailable']):copy['panel.'+sh+'Info']}</Tx><Pressable style={s.rev} onPress={()=>{setSupportDraft({subject:copy['panel.'+sh]??copy['support.heading'],message:''});setSh('support');}}><Tx style={{color:CREAM,fontWeight:'600'}}>{copy['support.contact']}</Tx></Pressable><Pressable onPress={done} style={{padding:12}}><Tx style={{color:t.ac}}>{copy['common.back']}</Tx></Pressable></>}</Sheet>}
