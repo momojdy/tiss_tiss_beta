@@ -281,13 +281,13 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
  const statusLabel=(status:string)=>tx('bookingStatus.'+status,({submitted:'Submitted',approved:'Ready to review',accepted_awaiting_checkout:'Awaiting checkout',reserved:'Reserved',held:'On hold',fulfilling:'In progress',ready:'Ready',completed:'Completed',cancelled:'Cancelled',rejected:'Declined',expired:'Expired'} as Record<string,string>)[status]||status.replace(/_/g,' '));
  const renderQuote=(q:Quote)=><View key={q.id}>{rowTitle((q.shipping_mode==='FCL'?tx('fullContainer','Full container'):tx('sharedSpace','Shared space'))+' · '+(countries.find(c=>c[0]===q.country)?.[1]||q.country),statusLabel(q.status)+' · '+(regions.find(r=>r[0]===q.region)?.[1]||q.region)+' · '+q.id.slice(0,8),q.approved_total_cents!=null?cash(q.approved_total_cents):q.requested_total_cents!=null?cash(q.requested_total_cents):'—',()=>{setQuote(q);setScopeAgreed(false);setNotice('');setStep('quoteReview')})}</View>;
  const historyView=['serviceRequests','quotes','bookingDetails','quoteReview'].includes(step);
- const goHistoryBack=()=>{if(step==='quoteReview')setStep('quotes');else if(step==='bookingDetails'||step==='quotes')setStep('serviceRequests');else reset()};
+ const goHistoryBack=()=>{if(step==='quoteReview')setStep('serviceRequests');else if(step==='bookingDetails'||step==='quotes')setStep('serviceRequests');else reset()};
  const refreshHistory=()=>{if(step==='quotes')void loadQuotes();else if(step==='bookingDetails'&&detailBooking)void openBookingDetails(detailBooking.id);else void loadServiceRequests()};
 
  return <View style={{maxHeight:height*.86,minHeight:220,backgroundColor:t.bg}}>
   <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
-   {historyView?<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?'My bookings':step==='quotes'?'Booking history':step==='sent'?'Review requested':step==='checkout'?tx('checkout.title','Checkout'):step==='review'?'Review booking':step==='quoteReview'?'Review approved quote':step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
+   {historyView?<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?'My bookings':step==='quotes'?'Booking history':step==='sent'?'Review requested':step==='checkout'?tx('checkout.title','Checkout'):step==='review'?'Review booking':step==='quoteReview'?tx('bookingDetails','Booking details'):step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
    {!historyView?text(tx('subtitle','China warehouse → Your destination'),11,muted):null}</View>{historyView&&step!=='quoteReview'?<Pressable accessibilityRole="button" accessibilityLabel="Refresh" disabled={busy} onPress={refreshHistory} hitSlop={10} style={{padding:8}}><Svg width={19} height={19} viewBox="0 0 24 24" fill="none"><Path d="M20 7v5h-5M20 12a8 8 0 1 0-2.3 5.7" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel="Close Book Space" onPress={onClose}><BookingIcon name="close" color={ink} size={24}/></Pressable>
   </View>
@@ -388,9 +388,9 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
     {text('Our team will review the service, price and availability. No payment was taken and no space has been reserved.',12,muted,false,{marginTop:6})}</>)}
     {footer('My bookings',()=>{void loadServiceRequests()})}{footer('Back to Book Space',reset)}{footer('Close',onClose)}</>:null}
    {step==='quoteReview'&&quote?<>
-     {box(<>{heading('Approved service and price')}
+     {section(<>{heading(tx('bookingDetails','Booking details'))}{text(statusLabel(quote.status),12,muted)}
        {text(quote.shipping_mode+' · '+quote.country+' · '+quote.region+' · '+quote.delivery,13)}
-       {text('Quote version '+quote.quote_version,11,muted)}
+       {text('Reference '+quote.id.slice(0,8),11,muted)}{text(new Date(quote.created_at).toLocaleDateString(locale),11,muted)}{quote.physical_cbm!=null?text(quote.physical_cbm+' CBM',12):null}{text(cash(quote.approved_total_cents??quote.requested_total_cents),16,ink)}{quote.approved_scope?<>
        {text('Approved route '+quoteScope('route_code')+' · '+quoteScope('country')+' · '+quoteScope('region'),11,ink,true,{marginTop:7})}
        {text('Equipment '+quoteScope('equipment')+' · '+quoteScope('shipping_mode'),11)}
        {text('Delivery method '+quoteScope('delivery_method'),11)}
@@ -403,12 +403,12 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
        {text('Customs and import costs',11,ink,true,{marginTop:9})}{text(quoteScope('customs_treatment'),11)}
        {text('Cargo eligibility',11,ink,true,{marginTop:9})}{text(quoteScope('cargo_review'),11)}
        {text('Delivery commitment',11,ink,true,{marginTop:9})}{text(quoteScope('delivery_commitment'),11)}
-       {text('Quote expires '+(quote.expires_at||'at a time set by Konsoliss'),11,muted,false,{marginTop:7})}
+       {text('Quote expires '+(quote.expires_at||'—'),11,muted,false,{marginTop:7})}</>:null}
      </>)}
-     {check(scopeAgreed,'I have read the included services, exclusions and delivery terms. I understand no payment or space reservation is made at this step.',()=>setScopeAgreed(x=>!x))}
+     {quote.status==='approved'?check(scopeAgreed,'I have read the included services, exclusions and delivery terms. I understand no payment or space reservation is made at this step.',()=>setScopeAgreed(x=>!x)):null}
      {notice?text(notice,11,accent,true,{marginTop:8}):null}
-     {footer('Acknowledge quotation scope',()=>{void acceptQuote()},!scopeAgreed||quote?.status!=='approved')}
-     {footer('‹ Back to bookings',()=>{void loadServiceRequests()})}
+     {quote.status==='approved'?footer('Acknowledge quotation scope',()=>{void acceptQuote()},!scopeAgreed):null}
+     
     </>:null}
    {step==='acknowledged'?<>
      {box(<>{heading('Quote scope acknowledged')}{text('Konsoliss has recorded your reviewed quote. Secure checkout will become available only after route capacity, payment provider and contract terms are verified.',12,muted)}
