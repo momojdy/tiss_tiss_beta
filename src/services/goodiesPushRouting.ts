@@ -28,3 +28,18 @@ export function goodiesPushDestination(notice:Record<string,any>,userId:string):
  if(notice.metadata?.order_id||notice.metadata?.order||destination==='goodies/orders'||type==='goodies_order'||type==='goodies_customer_order')return {mode:'buyer',route:'orders'};
  return {mode:'buyer',route:'notifications'};
 }
+
+export type KonsolissPushReference={feature:'Konsoliss';notification_id:string;user_id:string};
+export type KonsolissPushDestination={mode:'konsoliss';pieceId:string};
+export function parseKonsolissPushReference(value:unknown):KonsolissPushReference|null{
+ if(!value||typeof value!=='object')return null;
+ const data=value as Record<string,unknown>;
+ if(data.feature!=='Konsoliss'||typeof data.notification_id!=='string'||!UUID.test(data.notification_id)||typeof data.user_id!=='string'||!UUID.test(data.user_id))return null;
+ return {feature:'Konsoliss',notification_id:data.notification_id,user_id:data.user_id};
+}
+/** The OS payload cannot choose a piece. Only the canonical owner-scoped notification can. */
+export function konsolissPushDestination(notice:Record<string,any>,userId:string):KonsolissPushDestination|null{
+ if(notice.user_id!==userId||String(notice.feature_name||'').toLowerCase()!=='konsoliss'||notice.notification_type!=='konsoliss_warehouse_status'||notice.destination!=='konsoliss')return null;
+ const piece=notice.metadata?.piece_id;
+ return typeof piece==='string'&&UUID.test(piece)?{mode:'konsoliss',pieceId:piece}:null;
+}

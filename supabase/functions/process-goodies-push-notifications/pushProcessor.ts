@@ -1,4 +1,4 @@
-type Delivery = {id:string;lease_token:string;operation:'send'|'receipt';ticket_id:string|null;token:string;project_id:string;notification_id:string;user_id:string;title:string;body:string};
+type Delivery = {id:string;lease_token:string;operation:'send'|'receipt';ticket_id:string|null;token:string;project_id:string;notification_id:string;user_id:string;feature?:'Goodies'|'Konsoliss';title:string;body:string};
 type Rpc = {rpc:(name:string,args:Record<string,unknown>)=>PromiseLike<{data:unknown;error:unknown}>};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const codes=new Set(['DeviceNotRegistered','MessageTooBig','MessageRateExceeded','MismatchSenderId','InvalidCredentials']);
@@ -15,8 +15,8 @@ export async function processPushDelivery(item:Delivery,service:Rpc,fetcher:type
  try{
   response=await fetcher(receipt?'https://exp.host/--/api/v2/push/getReceipts':'https://exp.host/--/api/v2/push/send',{
    method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',...(accessToken?{Authorization:`Bearer ${accessToken}`}:{})},
-   body:JSON.stringify(receipt?{ids:[item.ticket_id]}:{to:item.token,title:item.title,body:item.body,channelId:'goodies',
-    data:{feature:'Goodies',notification_id:item.notification_id,user_id:item.user_id},
+   body:JSON.stringify(receipt?{ids:[item.ticket_id]}:{to:item.token,title:item.title,body:item.body,channelId:item.feature==='Konsoliss'?'konsoliss':'goodies',...(item.feature==='Konsoliss'?{sound:'default',priority:'high'}:{}),
+    data:{feature:item.feature==='Konsoliss'?'Konsoliss':'Goodies',notification_id:item.notification_id,user_id:item.user_id},
     collapseId:item.notification_id,tag:item.notification_id,ttl:3600}),signal:AbortSignal.timeout(10000),
   });
  }catch{return finish(receipt?'retry':'uncertain',receipt?'provider_unavailable':'send_outcome_unknown');}

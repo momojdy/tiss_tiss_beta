@@ -6,6 +6,7 @@ import {Platform} from 'react-native';
 import {supabase} from '../lib/supabase';
 
 export const GOODIES_PUSH_RELEASED=process.env.EXPO_PUBLIC_GOODIES_PUSH_RELEASED==='true';
+export const KONSOLISS_PUSH_RELEASED=process.env.EXPO_PUBLIC_KONSOLISS_PUSH_RELEASED==='true';
 const TOKEN_KEY='wantiss.goodies.push.token';
 function withPushTimeout<T>(request:PromiseLike<T>):Promise<T>{
  return new Promise((resolve,reject)=>{
@@ -15,8 +16,8 @@ function withPushTimeout<T>(request:PromiseLike<T>):Promise<T>{
 }
 export type GoodiesPushRegistration='registered'|'disabled'|'unsupported'|'permission-denied'|'unavailable';
 export function isGoodiesPushSupported(){return Platform.OS!=='web'&&Constants.executionEnvironment!=='storeClient';}
-export async function registerGoodiesPushDevice(current:()=>boolean):Promise<GoodiesPushRegistration>{
- if(!GOODIES_PUSH_RELEASED)return 'disabled';
+export async function registerGoodiesPushDevice(current:()=>boolean,feature:'Goodies'|'Konsoliss'='Goodies'):Promise<GoodiesPushRegistration>{
+ if(feature==='Konsoliss'?!KONSOLISS_PUSH_RELEASED:!GOODIES_PUSH_RELEASED)return 'disabled';
  if(!isGoodiesPushSupported())return 'unsupported';
  const projectId=Constants.expoConfig?.extra?.eas?.projectId??Constants.easConfig?.projectId;
  if(typeof projectId!=='string')return 'unavailable';
@@ -26,9 +27,12 @@ export async function registerGoodiesPushDevice(current:()=>boolean):Promise<Goo
   if(sessionError||!account||!access||!current())return 'unavailable';
   const config=await withPushTimeout(supabase.rpc('goodies_push_registration_status'));
   if(config.error)return 'unavailable';
-  if(config.data?.enabled!==true)return 'disabled';
+  if((feature==='Konsoliss'?config.data?.konsoliss_enabled:config.data?.enabled)!==true)return 'disabled';
   if(config.data.project_id!==projectId||!current())return 'unavailable';
-  if(Platform.OS==='android')await Notifications.setNotificationChannelAsync('goodies',{name:'Goodies',importance:AndroidImportance.HIGH});
+  if(Platform.OS==='android'){
+   if(feature==='Goodies'||GOODIES_PUSH_RELEASED)await Notifications.setNotificationChannelAsync('goodies',{name:'Goodies',importance:AndroidImportance.HIGH});
+   if(feature==='Konsoliss'||KONSOLISS_PUSH_RELEASED)await Notifications.setNotificationChannelAsync('konsoliss',{name:'Konsoliss',importance:AndroidImportance.HIGH});
+  }
   let permission=await Notifications.getPermissionsAsync();
   if(permission.status!=='granted')permission=await Notifications.requestPermissionsAsync();
   if(permission.status!=='granted')return 'permission-denied';
@@ -44,7 +48,7 @@ export async function registerGoodiesPushDevice(current:()=>boolean):Promise<Goo
  }catch{return 'unavailable';}
 }
 export async function unregisterGoodiesPushDevice():Promise<void>{
- if(!GOODIES_PUSH_RELEASED)return;
+ if(!GOODIES_PUSH_RELEASED&&!KONSOLISS_PUSH_RELEASED)return;
  const token=await AsyncStorage.getItem(TOKEN_KEY);
  if(!token)return;
  const result=await withPushTimeout(supabase.rpc('goodies_unregister_push_device',{p_token:token}));

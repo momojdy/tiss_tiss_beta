@@ -457,12 +457,13 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   useEffect(()=>{if(!authenticated||!pendingGroupInviteCode)return;setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('groupinvite:'+pendingGroupInviteCode);setPendingGroupInviteCode(null);setAppMode('buyer');setBuyerScreen('goodies');},[authenticated,pendingGroupInviteCode]);
   useEffect(() => { if (!authenticated || !pendingQrToken) return; let active = true; const token = pendingQrToken; void (async () => { try { const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token }); if (error) throw error; if (!data?.valid) throw new Error('This Wantiss QR is invalid, expired, or revoked.'); if (!active) return; setPendingQrToken(null); if (data.is_self === true) { setQrLaunchToken(token); setWalletQrDisplayToken(null); setWalletQrReturnScreen('wallet'); setQrAutoScan(false); setQrKind(data.qr_type === 'wallet_receive' ? 'wallet_receive' : 'buyer_identity'); setBuyerScreen('qrIdentity'); setAppMode('buyer'); return; } if (data.destination === 'vendor-shop') { setPublicShop({ vendorId: data.vendor_id, shopName: data.shop_name }); setBuyerScreen('vendorShop'); } else if (data.destination === 'buyer-profile') { setPublicProfileReturn('home'); setPublicBuyerProfile(data); setBuyerScreen('publicBuyerProfile'); } else if (data.destination === 'wallet-receive' || data.qr_type === 'wallet_receive') { setWalletQrReturnScreen('wallet'); setWalletQrRecipient({ token, recipient: { ...data, destination: 'wallet-receive' } }); setQrLaunchToken(null); setWalletQrDisplayToken(null); setBuyerScreen('walletQrRecipient'); setAppMode('buyer'); } } catch (error) { Alert.alert('QR not recognized', error instanceof Error ? error.message : 'This QR could not be opened.'); } })(); return () => { active = false; }; }, [authenticated, pendingQrToken]);
   useGoodiesPush(authenticated,appMode==='courier'||(appMode==='vendor'&&goodiesVendorActive)||(appMode==='buyer'&&buyerScreen==='goodies'),destination=>{
+    if(destination.mode==='konsoliss'){setAppMode('buyer');setMessageHubInitialTab('notifications');setInboxReturnScreen('messageHub');setKonsolissNotice({id:destination.pieceId,origin:'messageHub'});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');return;}
     if(destination.mode==='courier'){setAppMode('courier');return;}
     if(destination.mode==='vendor'){setGoodiesPushNotice(destination.notice);setAppMode('vendor');return;}
     setAppMode('buyer');
     if(destination.route==='messages'){setNotificationConversationId(destination.conversationId);setBuyerScreen('messages');return;}
     setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute(destination.route==='orders'?'orders':'notifs');setBuyerScreen('goodies');
-  });
+  },appMode==='buyer');
   useEffect(() => {
     if (!INTERNAL_GOODIES_PREVIEW_MODE || !authenticated) return;
     const version = previewModeVersion;

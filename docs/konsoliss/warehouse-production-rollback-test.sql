@@ -1,7 +1,7 @@
 BEGIN;
 -- Execute in one transaction after the candidate; ROLLBACK always. No real money or durable test data.
 do $test$
-declare customer uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); staff uuid; q uuid; b uuid; entitlement uuid; p uuid; r uuid; tx uuid; same uuid; route record; snapshot jsonb; p2 uuid; p3 uuid; p4 uuid; s3 uuid; r3 uuid; container uuid; rejected uuid; cancelled uuid; old_return uuid; so uuid; re uuid; sp jsonb; ph uuid; pth text; sr uuid; initial_balance numeric; oldtx uuid; notif_count bigint; code text; previous_code text; ar uuid; blocking uuid;
+declare customer uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); staff uuid; q uuid; b uuid; entitlement uuid; p uuid; r uuid; tx uuid; same uuid; route record; snapshot jsonb; p2 uuid; p3 uuid; p4 uuid; s3 uuid; r3 uuid; container uuid; rejected uuid; cancelled uuid; old_return uuid; so uuid; re uuid; sp jsonb; ph uuid; pth text; sr uuid; initial_balance numeric; oldtx uuid; notif_count bigint; code text; previous_code text; ar uuid; blocking uuid; customer_session uuid:=gen_random_uuid(); outsider_session uuid:=gen_random_uuid(); project uuid; owner_device uuid; outsider_device uuid; claimed jsonb; accepted_notice uuid; receipt_notice uuid; push_delivery_result jsonb;
 begin
  if private.konsoliss_return_fee(1)<>500 or private.konsoliss_return_fee(30)<>500 or private.konsoliss_return_fee(31)<>515 or private.konsoliss_return_fee(50)<>800 or private.konsoliss_return_fee(30.01)<>501 then raise exception 'fee mismatch';end if;
  if has_function_privilege('anon','public.konsoliss_warehouse_pay_return(uuid,integer)','EXECUTE') or has_table_privilege('authenticated','private.konsoliss_supplier_returns','UPDATE') or has_function_privilege('authenticated','public.konsoliss_admin_receive_piece(uuid,text,numeric,numeric,timestamptz)','EXECUTE') then raise exception 'unexpected privileges';end if;
@@ -10,6 +10,16 @@ begin
  if staff is null or route.code is null then raise exception 'test principals/config unavailable';end if;
  insert into auth.users(id,email,raw_user_meta_data) values(customer,customer::text||'@rollback.invalid','{}'),(outsider,outsider::text||'@rollback.invalid','{}');
  insert into public.profiles(id) values(customer),(outsider) on conflict(id) do nothing;
+ -- Only rollback fixtures; never send synthetic device tokens to Expo.
+ update private.goodies_push_config set konsoliss_enabled=true where id returning eas_project_id into project;
+ insert into auth.sessions(id,user_id,created_at,updated_at) values(customer_session,customer,now(),now()),(outsider_session,outsider,now(),now());
+ perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated','session_id',customer_session)::text,true);
+ owner_device:=(public.goodies_register_push_device('ExpoPushToken['||replace(customer::text,'-','')||']','ios',project)->>'device_id')::uuid;
+ perform set_config('request.jwt.claim.sub',outsider::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated','session_id',outsider_session)::text,true);
+ outsider_device:=(public.goodies_register_push_device('ExpoPushToken['||replace(outsider::text,'-','')||']','android',project)->>'device_id')::uuid;
+ if owner_device is null or outsider_device is null then raise exception 'shared push registration failed';end if;
+ if (public.goodies_push_registration_status()->>'konsoliss_enabled')::boolean is distinct from true then raise exception 'Konsoliss switch unavailable';end if;
+
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
  begin perform public.konsoliss_warehouse_register(gen_random_uuid(),'sf','ROLLBACK001',null,null,'general',null);raise exception 'unpaid registration accepted';exception when object_not_in_prerequisite_state then null;end;
  begin perform public.konsoliss_warehouse_list(true);raise exception 'unauthorized admin list';exception when insufficient_privilege then null;end;
@@ -51,6 +61,25 @@ begin
  if (select count(*) from public.notifications where user_id=customer and notification_type='konsoliss_warehouse_status' and destination='konsoliss' and metadata->>'piece_id'=p::text and metadata->>'event'='carrier_accepted' and read=false)<>1 then raise exception 'carrier confirmation notice missing or duplicated';end if;
  if (select count(*) from public.notifications where user_id=customer and notification_type='konsoliss_warehouse_status' and destination='konsoliss' and metadata->>'piece_id'=p::text and metadata->>'event'='received' and read=false)<>1 then raise exception 'receipt notice missing or duplicated';end if;
  if exists(select 1 from public.notifications where user_id=outsider and metadata->>'piece_id'=p::text) then raise exception 'confirmation or receipt leaked to outsider';end if;
+ select id into accepted_notice from public.notifications where user_id=customer and metadata->>'piece_id'=p::text and metadata->>'event'='carrier_accepted';
+ select id into receipt_notice from public.notifications where user_id=customer and metadata->>'piece_id'=p::text and metadata->>'event'='received';
+ if (select count(*) from private.goodies_push_deliveries where notification_id in (accepted_notice,receipt_notice) and device_id=owner_device and status='pending')<>2 then raise exception 'confirmation and receipt were not queued exactly once';end if;
+ if exists(select 1 from private.goodies_push_deliveries where notification_id in (accepted_notice,receipt_notice) and device_id<>owner_device) then raise exception 'notification targeted another device';end if;
+ -- Actual service-only queue claim; the uncommitted rows are invisible to the scheduled worker.
+ claimed:=public.goodies_claim_push_deliveries(100);
+ if (select count(*) from jsonb_array_elements(claimed) e where e->>'notification_id' in (accepted_notice::text,receipt_notice::text) and e->>'feature'='Konsoliss' and e->>'user_id'=customer::text and e->>'operation'='send')<>2 then raise exception 'queue claim omitted canonical routing';end if;
+ for push_delivery_result in select e from jsonb_array_elements(claimed) e where e->>'notification_id' in (accepted_notice::text,receipt_notice::text) loop
+  if not public.goodies_finish_push_delivery((push_delivery_result->>'id')::uuid,(push_delivery_result->>'lease_token')::uuid,'ticket',gen_random_uuid(),null) then raise exception 'provider ticket failure';end if;
+ end loop;
+ update private.goodies_push_deliveries set next_attempt_at=now() where notification_id in (accepted_notice,receipt_notice);
+ claimed:=public.goodies_claim_push_deliveries(100);
+ if (select count(*) from jsonb_array_elements(claimed) e where e->>'notification_id' in (accepted_notice::text,receipt_notice::text) and e->>'operation'='receipt')<>2 then raise exception 'provider receipt claim missing';end if;
+ for push_delivery_result in select e from jsonb_array_elements(claimed) e where e->>'notification_id' in (accepted_notice::text,receipt_notice::text) loop
+  if not public.goodies_finish_push_delivery((push_delivery_result->>'id')::uuid,(push_delivery_result->>'lease_token')::uuid,'delivered',null,null) then raise exception 'provider receipt finish failure';end if;
+ end loop;
+ if (select count(*) from private.goodies_push_deliveries where notification_id in (accepted_notice,receipt_notice) and status='delivered')<>2 then raise exception 'push receipt state mismatch';end if;
+ if has_function_privilege('authenticated','public.goodies_claim_push_deliveries(integer)','EXECUTE') or has_table_privilege('authenticated','private.wantiss_push_devices','SELECT') then raise exception 'push secrets exposed';end if;
+
 
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
  if (public.konsoliss_warehouse_list(false)->'bookings'->0->>'remaining_cbm')::numeric<>.9 or (public.konsoliss_warehouse_package(p,false)->>'measured_cbm')::numeric<>.1 then raise exception 'actual receipt volume did not replace reservation';end if;
