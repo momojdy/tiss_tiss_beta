@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {ActivityIndicator,Modal,Pressable,ScrollView,View} from 'react-native';
 import {Image} from 'expo-image';
+import Svg,{Path} from 'react-native-svg';
 import {supabase} from '../../lib/supabase';
 import {Tx} from './KonsolissContent';
 const BUCKET='konsoliss-warehouse-evidence';
@@ -64,6 +65,43 @@ export function WarehousePhotoGallery({pieceId,photoCount,accountId,locale,color
    <View style={{flex:1,backgroundColor:'#17100F',justifyContent:'center',padding:16}}>
     <Pressable onPress={()=>setView(null)} accessibilityRole="button" style={{padding:12,alignSelf:'flex-end'}}><Tx style={{color:'#FFFBD4',fontSize:15}}>{l[8]}</Tx></Pressable>
     {view&&urls[view]?<Image source={{uri:urls[view]}} cachePolicy="none" contentFit="contain" style={{width:'100%',height:'70%'}}/>:null}
+   </View>
+  </Modal>
+ </View>;
+}
+
+// Deliberately illustrated sample evidence, never presented as a real warehouse photo.
+export function WarehouseSamplePhoto({variant=0}:{variant?:number}){
+ const colors=['#D49A60','#BA8050','#D4B28B','#B78459'];
+ return <View style={{flex:1,width:'100%',backgroundColor:'#E9DFC8',alignItems:'center',justifyContent:'center'}}>
+  <Svg width="90%" height="90%" viewBox="0 0 120 100">
+   <Path d="M12 80 66 94 109 77 58 66Z" fill="#5B422D" opacity={.13}/>
+   <Path d="M18 29 63 14 104 29 61 47Z" fill="#E9C495"/>
+   <Path d="M18 29 61 47 61 87 18 69Z" fill={colors[variant%colors.length]}/>
+   <Path d="M61 47 104 29 104 69 61 87Z" fill="#AD7444"/>
+   <Path d="M43 21 83 37 77 40 37 24Z" fill="#F2DBAD"/>
+   <Path d="M61 47 61 87M18 29 61 47 104 29" stroke="#89613B" strokeWidth={.7} fill="none"/>
+   <Path d="M27 46 43 53 43 65 27 58Z" fill="#F8F2E5"/>
+   <Path d="M29 50 40 55M29 53 40 58M29 56 39 61" stroke="#9C8E77" strokeWidth={.8}/>
+  </Svg>
+ </View>;
+}
+export function WarehouseSampleGallery({photoCount,locale,colors,verified,repacked,returned}:{photoCount:number;locale:string;colors:{tx:string;mu:string;bd:string};verified:boolean;repacked:boolean;returned:boolean}){
+ const l=copy[locale as keyof typeof copy]||copy.en;
+ const [view,setView]=useState<number|null>(null);
+ const stages=[0,...(verified?[1]:[]),...(repacked?[2,3]:[]),...(returned?[4]:[])].slice(0,photoCount);
+ return <View style={{gap:8,paddingVertical:10,borderTopWidth:.5,borderColor:colors.bd}}>
+  <Tx style={{fontSize:13,color:colors.tx}}>{l[0]} · Preview</Tx>
+  {!stages.length?<Tx style={{fontSize:11,color:colors.mu}}>{l[6]}</Tx>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9}}>
+   {stages.map(i=><Pressable key={i} accessibilityRole="button" accessibilityLabel={l[i+1]} onPress={()=>setView(i)} style={{width:126,gap:5}}>
+    <View style={{width:126,height:108,borderRadius:7,overflow:'hidden'}}><WarehouseSamplePhoto variant={i}/></View><Tx style={{fontSize:10,color:colors.mu}}>{l[i+1]}</Tx>
+   </Pressable>)}
+  </ScrollView>}
+  <Modal visible={view!==null} transparent animationType="fade" onRequestClose={()=>setView(null)}>
+   <View style={{flex:1,backgroundColor:'#17100F',justifyContent:'center',padding:16}}>
+    <Pressable accessibilityRole="button" onPress={()=>setView(null)} style={{padding:12,alignSelf:'flex-end'}}><Tx style={{color:'#FFFBD4',fontSize:15}}>{l[8]}</Tx></Pressable>
+    <View style={{width:'100%',height:'65%',borderRadius:8,overflow:'hidden'}}><WarehouseSamplePhoto variant={view||0}/></View>
+    <Tx style={{fontSize:12,color:'#FFFBD4',paddingVertical:10,textAlign:'center'}}>Preview · {view===null?'':l[view+1]}</Tx>
    </View>
   </Modal>
  </View>;

@@ -8,12 +8,18 @@ import {KONSOLISS_COPY_DEFAULTS,konsolissLocaleDefaults,type KonsolissCopy} from
 import {resolveHomepage} from './cms/model';
 export {KONSOLISS_CONTENT_KEY,KONSOLISS_COPY_DEFAULTS,type KonsolissCopy} from './cms/catalog';
 
+// RealtimeClient reuses an existing channel by topic. Each effect owns its own
+// unique topic, including rapid remounts before asynchronous unsubscribe completes.
+const copyChannelNamespace=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+let copyChannelSequence=0;
+
 export function useKonsolissHomepageContent(){
  const [state,setState]=useState({copy:{...KONSOLISS_COPY_DEFAULTS},images:{} as Record<string,string>,accountId:null as string|null,locale:'en',status:'loading' as 'loading'|'ready'|'unavailable'});
  const generation=useRef(0);
  useEffect(()=>{
   let hydratedLocale:string|null=null;let active=true;let owner:string|null|undefined;let scheduled:ReturnType<typeof setTimeout>|undefined;
   const load=async()=>{
+   if(!active)return;
    const request=++generation.current;
    try{
     const auth=await supabase.auth.getUser();if(auth.error)throw auth.error;
@@ -45,7 +51,7 @@ export function useKonsolissHomepageContent(){
    clearTimeout(scheduled);scheduled=setTimeout(()=>{if(active)void load();},0);
   });
   const app=AppState.addEventListener('change',next=>{if(next==='active')void load();});
-  const channel=supabase.channel('konsoliss-home-copy').on('postgres_changes',{event:'*',schema:'public',table:'user_settings'},()=>{void load();}).on('postgres_changes',{event:'*',schema:'public',table:'wantiss_cms_content'},()=>{void load();}).subscribe();
+  const channel=supabase.channel('konsoliss-home-copy-'+copyChannelNamespace+'-'+(++copyChannelSequence)).on('postgres_changes',{event:'*',schema:'public',table:'user_settings'},()=>{void load();}).on('postgres_changes',{event:'*',schema:'public',table:'wantiss_cms_content'},()=>{void load();}).subscribe();
   const interval=setInterval(()=>{if(AppState.currentState==='active')void load();},30000);
   void load();
   return()=>{active=false;clearTimeout(scheduled);clearInterval(interval);auth.data.subscription.unsubscribe();app.remove();void supabase.removeChannel(channel);};

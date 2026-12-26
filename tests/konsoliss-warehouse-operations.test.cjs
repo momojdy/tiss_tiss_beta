@@ -47,3 +47,50 @@ test('warehouse screens compile as TSX and original thin seals remain',()=>{
  assert.match(screen,/WarehouseSeal.*kind:'verified'\|'repacked'/);
  assert.match(screen,/strokeWidth=\{1\.35\}/);
 });
+
+test('preview data is opt-in by the existing demo gate, isolated from real package RPCs and signed photos',()=>{
+ assert.match(screen,/const previewEnabled=konsolissDemoEnabled\(\)/);
+ assert.match(screen,/key=\{preview\?'sample':'live'\}/);
+ assert.match(screen,/if\(previewMode\)\{setLoading\(false\);return;\}/);
+ assert.match(screen,/if\(previewMode\)\{setData\(applyWarehousePreview\(data,name,args\)\);next\?\.\(\);return;\}.*supabase\.rpc/);
+ assert.match(screen,/useWarehousePhotoUrls\(previewMode\?\[\]/);
+ assert.match(screen,/previewMode\?<WarehouseSampleGallery/);
+ assert.match(screen,/Preview objects cannot be used in live requests/);
+ const fixture=read('src/screens/Konsoliss/warehousePreview.ts');
+ assert.doesNotMatch(fixture,/supabase\.|fetch\(|AsyncStorage|\.rpc\(/);
+});
+test('local warehouse preview walks registration, staff confirmation, receipt, quoted service, repack, storage, return and staging',()=>{
+ const exports={};
+ const source=read('src/screens/Konsoliss/warehousePreview.ts');
+ Function('exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exports);
+ const {makeWarehousePreview,applyWarehousePreview,previewNextAction,previewReturnFee}=exports;
+ let data=makeWarehousePreview();
+ const step=(name,args)=>{data=applyWarehousePreview(data,name,args);};
+ const get=id=>data.packages.find(p=>p.id===id);
+ assert.ok(data.packages.length>=9);assert.ok(data.packages.every(p=>p.id.startsWith('preview-')));
+ assert.equal(previewReturnFee(30),500);assert.equal(previewReturnFee(50),800);
+ step('konsoliss_warehouse_register',{p_order:'preview-booking',p_courier:'sf',p_tracking:'SAMPLE123',p_cbm:.05,p_description:'Sample carton',p_category:'general'});
+ const p=data.packages[0].id;assert.equal(data.bookings[0].remaining_cbm,.85);
+ assert.equal(previewNextAction(get(p)),'confirm');step('preview_staff_step',{p_piece:p});
+ assert.equal(previewNextAction(get(p)),'receive');step('preview_staff_step',{p_piece:p});
+ assert.ok(get(p).received_at);
+ for(const kind of ['verify','repack']){
+  step('konsoliss_warehouse_request_service',{p_piece:p,p_kind:kind});
+  assert.equal(previewNextAction(get(p)),'quote_service');step('preview_staff_step',{p_piece:p});
+  const order=get(p).services.find(s=>s.kind===kind);assert.equal(order.status,'quoted');
+  assert.throws(()=>applyWarehousePreview(data,'konsoliss_warehouse_pay_service',{p_service:order.id,p_expected_cents:1,p_expected_version:1}));
+  step('konsoliss_warehouse_pay_service',{p_service:order.id,p_expected_cents:order.quoted_cents,p_expected_version:1});
+  assert.equal(previewNextAction(get(p)),'complete_service');step('preview_staff_step',{p_piece:p});
+ }
+ assert.ok(get(p).verified_at);assert.ok(get(p).repacked_at);
+ step('konsoliss_warehouse_request_return',{p_piece:p,p_mode:'customer_courier',p_destination:'Sample return address'});
+ step('preview_staff_step',{p_piece:p});assert.equal(get(p).shipping_cents,0);
+ step('konsoliss_warehouse_pay_return',{p_return:get(p).return_id,p_expected_cents:500});
+ step('preview_staff_step',{p_piece:p});assert.ok(get(p).warehouse_returned_at);
+ const overdue='preview-005';assert.equal(previewNextAction(get(overdue)),null);
+ step('konsoliss_warehouse_pay_storage',{p_piece:overdue,p_expected_cents:60,p_expected_paid_cents:0});
+ assert.equal(get(overdue).storage.due_cents,0);step('preview_staff_step',{p_piece:overdue});
+ assert.equal(get(overdue).allocation_status,'staged');step('preview_staff_step',{p_piece:overdue});assert.equal(get(overdue).allocation_status,'loaded');
+ assert.throws(()=>applyWarehousePreview(data,'konsoliss_warehouse_request_return',{p_piece:overdue,p_mode:'customer_courier',p_destination:'Sample address'}));
+ assert.equal(makeWarehousePreview().packages.length,10,'reset does not retain simulated mutations');
+});

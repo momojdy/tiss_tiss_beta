@@ -3,17 +3,19 @@ import {ActivityIndicator,Alert,AppState,FlatList,Pressable,ScrollView,TextInput
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg,{Path} from 'react-native-svg';
 import {Image} from 'expo-image';
-import {WarehousePhotoGallery,useWarehousePhotoUrls,isWarehousePieceId} from './KonsolissWarehousePhotos';
+import {WarehousePhotoGallery,WarehouseSampleGallery,WarehouseSamplePhoto,useWarehousePhotoUrls,isWarehousePieceId} from './KonsolissWarehousePhotos';
 import {supabase} from '../../lib/supabase';
 import {useFeatureTheme} from '../../shared/quickMenu/useFeatureTheme';
 import {useKonsolissHomepageContent} from './useKonsolissCopy';
 import {Tx} from './KonsolissContent';
+import {konsolissDemoEnabled} from './konsolissPreviewScenarios';
+import {makeWarehousePreview,applyWarehousePreview,previewNextAction} from './warehousePreview';
 
-type ServiceOrder={id:string;kind:"verify"|"repack";status:string;quote_version:number;quoted_cents:number|null;quote_scope:string|null};
+export type ServiceOrder={id:string;kind:"verify"|"repack";status:string;quote_version:number;quoted_cents:number|null;quote_scope:string|null};
 type StorageBalance={accrued_cents:number;paid_cents:number;waived_cents:number;due_cents:number;chargeable:boolean;daily_cents:number|null};
 type StoragePolicy={enabled:boolean;rate_cents_cbm_day:number;minimum_cents_day:number;free_days:number};
-type PackageRow={photo_path?:string|null;photo_count?:number;services?:ServiceOrder[];storage?:StorageBalance;allocation_status:string|null;container_id:string|null;id:string;order_id:string;piece_reference:string;description:string|null;declared_category:string|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null;warehouse_returned_at:string|null;tracking_number:string|null;courier:string|null;carrier_status:string|null;first_carrier_scan_at:string|null;days_in_storage:number|null;length_cm:number|null;width_cm:number|null;height_cm:number|null;verification_status:string|null;repack_status:string|null;verified_at:string|null;repacked_at:string|null;return_id:string|null;return_status:string|null;return_mode:string|null;return_destination:string|null;service_cents:number|null;shipping_cents:number|null;unallocated:boolean};
-type Data={storage_policy?:StoragePolicy;packages:PackageRow[];bookings:{id:string;active_cbm:number;remaining_cbm:number}[];couriers:{code:string;label:string}[];warehouses:{id:string;label:string;address:string}[]};
+export type PackageRow={photo_path?:string|null;photo_count?:number;services?:ServiceOrder[];storage?:StorageBalance;allocation_status:string|null;container_id:string|null;id:string;order_id:string;piece_reference:string;description:string|null;declared_category:string|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null;warehouse_returned_at:string|null;tracking_number:string|null;courier:string|null;carrier_status:string|null;first_carrier_scan_at:string|null;days_in_storage:number|null;length_cm:number|null;width_cm:number|null;height_cm:number|null;verification_status:string|null;repack_status:string|null;verified_at:string|null;repacked_at:string|null;return_id:string|null;return_status:string|null;return_mode:string|null;return_destination:string|null;service_cents:number|null;shipping_cents:number|null;unallocated:boolean};
+export type Data={storage_policy?:StoragePolicy;packages:PackageRow[];bookings:{id:string;active_cbm:number;remaining_cbm:number}[];couriers:{code:string;label:string}[];warehouses:{id:string;label:string;address:string}[]};
 const EMPTY:Data={packages:[],bookings:[],couriers:[],warehouses:[]};
 const light={bg:'#FFFBD4',tx:'#2B1210',mu:'#7a5a52',ac:'#A90E02',tint:'rgba(169,14,2,0.1)',bd:'rgba(169,14,2,0.12)',gr:'#1E8E3E',inp:'#fff9c2'};
 const night={bg:'#17100F',tx:'#FFFBD4',mu:'#BDB08C',ac:'#FF5B4A',tint:'rgba(255,251,212,0.09)',bd:'rgba(255,251,212,0.1)',gr:'#5FD38A',inp:'#241a18'};
@@ -32,35 +34,52 @@ export function WarehouseSeal({kind,color}:{kind:'verified'|'repacked';color:str
  {kind==='verified'?<><Path d="M12 2.2 14.7 4.2 18 4.2 19 7.3 21.8 9.3 20.8 12.5 21 15.8 17.9 17 15.8 19.8 12.6 18.8 9.4 19.8 7.1 17.2 4 16 4.2 12.7 3.1 9.5 5.9 7.4 6.9 4.2 10 4.2Z"/><Path d="M8.1 11.6 10.8 14.1 16.4 8.8"/></>:<><Path d="M12 2.5v5m-3-3 3 3 3-3M4.5 9.8h15M6.5 13.4h11M12 21.5v-5m-3 3 3-3 3 3"/></>}
  </Svg>}
 const dollars=(c:number|null)=>c==null?'—':'USD '+(c/100).toFixed(2);
-export default function KonsolissWarehouse({onBack,onBook,initialPieceId}:{onBack:()=>void;onBook:()=>void;initialPieceId?:string}){
+type WarehouseProps={onBack:()=>void;onBook:()=>void;initialPieceId?:string};
+const previewCopy={
+ en:['Preview sample packages','Sample preview · no real payments or shipments','View live packages','Reset preview','Simulate staff: ','Confirm carrier','Receive package','Publish service quote','Complete paid service','Quote return','Release return','Stage for consolidation','Record loading','Sample data reset.','No paid CBM'],
+ fr:['Voir les colis de démonstration','Aperçu fictif · aucun paiement ni envoi réel','Voir les vrais colis','Réinitialiser','Simuler le personnel : ','Confirmer le transporteur','Réceptionner le colis','Publier le devis','Terminer le service payé','Devis de retour','Remettre le colis','Préparer la consolidation','Enregistrer le chargement','Aperçu réinitialisé.','Sans CBM payé'],
+ ht:['Gade pake demonstrasyon','Aperçu egzanp · pa gen peman ni chajman reyèl','Gade pake reyèl','Rekòmanse egzanp','Simile anplwaye: ','Konfime transpòtè','Resevwa pake','Pibliye devis sèvis','Fini sèvis peye','Devis retou','Remèt pake','Prepare konsolidasyon','Anrejistre chajman','Egzanp rekòmanse.','San CBM peye'],
+ es:['Ver paquetes de ejemplo','Vista de ejemplo · sin pagos ni envíos reales','Ver paquetes reales','Restablecer ejemplo','Simular personal: ','Confirmar transportista','Recibir paquete','Publicar cotización','Completar servicio pagado','Cotizar devolución','Entregar devolución','Preparar consolidación','Registrar carga','Ejemplo restablecido.','Sin CBM pagado'],
+ 'zh-Hans':['查看示例包裹','示例预览 · 不产生实际支付或发货','查看真实包裹','重置预览','模拟工作人员：','确认快递','收货入库','发布服务报价','完成已付款服务','退货报价','退货交接','准备集运','记录装载','预览已重置。','无已付费空间']
+} as const;
+const previewStepKeys=['confirm','receive','quote_service','complete_service','quote_return','release_return','stage','load'];
+export default function KonsolissWarehouse(props:WarehouseProps){
+ const previewEnabled=konsolissDemoEnabled();
+ const [previewMode,setPreviewMode]=useState(()=>previewEnabled&&!props.initialPieceId);
+ const preview=previewEnabled&&previewMode;
+ return <WarehouseScreen key={preview?'sample':'live'} {...props} initialPieceId={preview?undefined:props.initialPieceId} previewMode={preview} previewEnabled={previewEnabled} onSwitchPreview={()=>setPreviewMode(v=>!v)}/>;
+}
+function WarehouseScreen({onBack,onBook,initialPieceId,previewMode,previewEnabled,onSwitchPreview}:WarehouseProps&{previewMode:boolean;previewEnabled:boolean;onSwitchPreview:()=>void}){
  const insets=useSafeAreaInsets(),{dark}=useFeatureTheme('konsoliss.theme'),t=dark?night:light,content=useKonsolissHomepageContent();
  const language=(content.locale in labels?content.locale:'en') as keyof typeof labels;
- const l=(i:number)=>labels[language][i];
- const [data,setData]=useState<Data>(EMPTY),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const l=(i:number)=>labels[language][i],demo=previewCopy[language];
+ const [data,setData]=useState<Data>(()=>previewMode?makeWarehousePreview():EMPTY),[loading,setLoading]=useState(!previewMode),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [page,setPage]=useState<'list'|'form'|'details'|'return'>(isWarehousePieceId(initialPieceId)?'details':'list'),[tab,setTab]=useState<'stored'|'incoming'>('stored'),[filter,setFilter]=useState<Filter>('received'),[query,setQuery]=useState(''),[sort,setSort]=useState(false),[offset,setOffset]=useState(0),[menu,setMenu]=useState(false);
  const [focused,setFocused]=useState<PackageRow|null>(null),[focusLoading,setFocusLoading]=useState(false);
  const [selected,setSelected]=useState<string|null>(isWarehousePieceId(initialPieceId)?initialPieceId:null),[booking,setBooking]=useState(''),[courier,setCourier]=useState(''),[track,setTrack]=useState(''),[cbm,setCbm]=useState(''),[desc,setDesc]=useState(''),[value,setValue]=useState(''),[cat,setCat]=useState<typeof categories[number]>('general'),[destination,setDestination]=useState(''),[mode,setMode]=useState<'arranged'|'customer_courier'>('arranged');
  const seq=useRef(0),lock=useRef(false),mounted=useRef(true),identity=useRef(content.accountId||null);
  const refresh=useCallback(async()=>{
+  if(previewMode){setLoading(false);return;}
   const i=++seq.current;setLoading(true);setError('');
   try{const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_list',{p_admin:false,p_limit:100,p_offset:offset});
   if(i!==seq.current||!mounted.current)return;
   if(e||!d){setData(EMPTY);setError('unavailable');}else setData(d as Data);
   }catch{if(i===seq.current&&mounted.current){setData(EMPTY);setError('unavailable')}}finally{if(i===seq.current&&mounted.current)setLoading(false)}
- },[offset]);
- useEffect(()=>{mounted.current=true;void refresh();const timer=setInterval(()=>{if(AppState.currentState==='active')void refresh()},30000);const app=AppState.addEventListener('change',s=>{if(s==='active')void refresh()});const sub=supabase.auth.onAuthStateChange((ev,session)=>{const next=session?.user.id||null;if(ev==='SIGNED_OUT'||(ev==='SIGNED_IN'&&next!==identity.current)){identity.current=next;seq.current++;setData(EMPTY);setFocused(null);setSelected(null);setPage('list');setBooking('');setTrack('');setDestination('');setTimeout(()=>{if(mounted.current)void refresh()},0)}});return()=>{mounted.current=false;seq.current++;clearInterval(timer);app.remove();sub.data.subscription.unsubscribe()};},[refresh,content.accountId]);
+ },[offset,previewMode]);
+ useEffect(()=>{mounted.current=true;if(previewMode)return()=>{mounted.current=false;};void refresh();const timer=setInterval(()=>{if(AppState.currentState==='active')void refresh()},30000);const app=AppState.addEventListener('change',s=>{if(s==='active')void refresh()});const sub=supabase.auth.onAuthStateChange((ev,session)=>{const next=session?.user.id||null;if(ev==='SIGNED_OUT'||(ev==='SIGNED_IN'&&next!==identity.current)){identity.current=next;seq.current++;setData(EMPTY);setFocused(null);setSelected(null);setPage('list');setBooking('');setTrack('');setDestination('');setTimeout(()=>{if(mounted.current)void refresh()},0)}});return()=>{mounted.current=false;seq.current++;clearInterval(timer);app.remove();sub.data.subscription.unsubscribe()};},[refresh,content.accountId,previewMode]);
  const run=async(name:string,args:Record<string,unknown>,next?:()=>void)=>{
   if(lock.current)return;lock.current=true;setBusy(true);setError('');
-  try{const {error:e}=await supabase.rpc(name,args);if(e)throw e;if(mounted.current){next?.();await refresh()}}catch(e){if(mounted.current)setError(String((e as {message?:string})?.message||'unavailable'))}finally{lock.current=false;if(mounted.current)setBusy(false)}
+  try{if(previewMode){setData(applyWarehousePreview(data,name,args));next?.();return;}if(['p_piece','p_return','p_order','p_service'].some(key=>typeof args[key]==='string'&&String(args[key]).startsWith('preview-')))throw Error('Preview objects cannot be used in live requests');const {error:e}=await supabase.rpc(name,args);if(e)throw e;if(mounted.current){next?.();await refresh()}}catch(e){if(mounted.current)setError(String((e as {message?:string})?.message||'unavailable'))}finally{lock.current=false;if(mounted.current)setBusy(false)}
  };
  const fail=error.includes('STORAGE_PAYMENT_REQUIRED')?l(99):error.includes('SERVICE_QUOTE_CHANGED')||error.includes('STORAGE_AMOUNT_CHANGED')?l(98):error.includes('PAID_CBM_REQUIRED')?l(26):error.includes('PAID_CBM_INSUFFICIENT')?l(47):error.includes('WAREHOUSE_OR_COURIER_UNAVAILABLE')?l(49):l(46);
- useEffect(()=>{let active=true;setFocused(null);if(!selected||data.packages.some(p=>p.id===selected)){setFocusLoading(false);return}setFocusLoading(true);
-  void (async()=>{try{const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_package',{p_piece:selected,p_admin:false});if(active&&mounted.current){setFocused(e||!d?null:d as PackageRow);if(e)setError('unavailable')}}catch{if(active)setError('unavailable')}finally{if(active)setFocusLoading(false)}})();return()=>{active=false};},[selected,data.packages,content.accountId]);
- const thumbs=useWarehousePhotoUrls(data.packages.map(p=>p.photo_path||''),content.accountId);
+ useEffect(()=>{let active=true;setFocused(null);if(previewMode||!selected||data.packages.some(p=>p.id===selected)){setFocusLoading(false);return}setFocusLoading(true);
+  void (async()=>{try{const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_package',{p_piece:selected,p_admin:false});if(active&&mounted.current){setFocused(e||!d?null:d as PackageRow);if(e)setError('unavailable')}}catch{if(active)setError('unavailable')}finally{if(active)setFocusLoading(false)}})();return()=>{active=false};},[selected,data.packages,content.accountId,previewMode]);
+ const thumbs=useWarehousePhotoUrls(previewMode?[]:data.packages.map(p=>p.photo_path||''),previewMode?null:content.accountId);
  const policy=data.storage_policy;
  const storageInfo=policy?(policy.enabled?l(93)+' '+dollars(policy.rate_cents_cbm_day)+' '+l(94)+' · '+l(95)+' '+dollars(policy.minimum_cents_day):l(96)):l(72);
  const selectedPiece=data.packages.find(p=>p.id===selected)||(focused?.id===selected?focused:undefined),b=data.bookings.find(x=>x.id===booking),eligible=data.bookings.some(x=>x.remaining_cbm>0);
- const openForm=()=>{if(!eligible){Alert.alert(l(14),l(26),[{text:l(42),style:'cancel'},{text:l(50),onPress:onBook}]);return}if(!data.warehouses.length){Alert.alert(l(49));return}setBooking(data.bookings.find(x=>x.remaining_cbm>0)?.id||'');setTrack('');setCourier('');setDesc('');setCbm('');setValue('');setCat('general');setPage('form')};
+ const book=()=>{if(previewMode){Alert.alert(demo[1],demo[3],[{text:l(42),style:'cancel'},{text:demo[3],onPress:()=>{setData(makeWarehousePreview());setPage('list');}}]);return;}onBook();};
+ const openForm=()=>{if(!eligible){Alert.alert(l(14),l(26),[{text:l(42),style:'cancel'},{text:l(50),onPress:book}]);return}if(!data.warehouses.length){Alert.alert(l(49));return}setBooking(data.bookings.find(x=>x.remaining_cbm>0)?.id||'');setTrack('');setCourier('');setDesc('');setCbm('');setValue('');setCat('general');setPage('form')};
  const back=()=>{if(page==='return')setPage('details');else if(page!=='list')setPage('list');else onBack()};
  const button=(label:string,press:()=>void,disabled=false,primary=false)=><Pressable accessibilityRole="button" disabled={disabled||busy} onPress={press} style={{paddingHorizontal:12,paddingVertical:10,borderWidth:.5,borderColor:primary?t.ac:t.bd,backgroundColor:primary?t.ac:t.tint,borderRadius:7,opacity:(disabled||busy)?0.5:1}}><Tx style={{fontSize:12,color:primary?(dark?'#17100F':'#FFFBD4'):t.tx,textAlign:'center'}}>{label}</Tx></Pressable>;
  const text=(s:string,small=false,color=t.tx)=><Tx style={{fontSize:small?11:13,color,lineHeight:small?16:19}}>{s}</Tx>;
@@ -70,19 +89,23 @@ export default function KonsolissWarehouse({onBack,onBook,initialPieceId}:{onBac
  const returnStatus=(p:PackageRow)=>p.return_status==='requested'?l(63):p.return_status==='quoted'?l(64):p.return_status==='paid'?l(65):p.return_status==='released'?l(66):p.return_status==='rejected'?l(77):p.return_status||'—';
  const rows=data.packages.filter(p=>tab==='incoming'?!p.received_at:!!p.received_at&&(filter==='returned'?!!p.warehouse_returned_at:!p.warehouse_returned_at)&& (filter==='returned'?true:filter==='verified'?!!p.verified_at:filter==='repack'?!!p.repacked_at:filter==='out'? !!p.allocation_status:!p.allocation_status)).filter(p=>!query.trim()||[p.tracking_number,p.courier,p.description,p.piece_reference].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort?String(a.received_at||a.id).localeCompare(String(b.received_at||b.id)):0);
  const row=(p:PackageRow)=><Pressable accessibilityRole="button" onPress={()=>{setSelected(p.id);setPage('details')}} style={{flexDirection:'row',alignItems:'center',gap:11,paddingVertical:10,borderBottomWidth:.5,borderColor:t.bd}}>
-  <View style={{height:55,width:55,borderRadius:8,backgroundColor:t.tint,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{p.photo_path&&thumbs[p.photo_path]?<Image source={{uri:thumbs[p.photo_path]}} style={{width:55,height:55}} cachePolicy="none" contentFit="cover"/>:<Icon name="box" color={t.mu} size={34}/>}</View>
+  <View style={{height:55,width:55,borderRadius:8,backgroundColor:t.tint,alignItems:'center',justifyContent:'center',overflow:'hidden'}} >{previewMode&&p.received_at?<WarehouseSamplePhoto variant={p.repacked_at?3:p.verified_at?1:0}/>:p.photo_path&&thumbs[p.photo_path]?<Image source={{uri:thumbs[p.photo_path]}} style={{width:55,height:55}} cachePolicy="none" contentFit="cover"/>:<Icon name="box" color={t.mu} size={34}/>}</View>
   <View style={{flex:1,minWidth:0,gap:3}}>{text(status(p),false,p.received_at?t.tx:p.carrier_status==='carrier_accepted'?t.gr:t.ac)}
   <Tx numberOfLines={1} style={{fontSize:11,color:t.mu}}>{[p.courier,p.tracking_number].filter(Boolean).join(' ')}</Tx>
   <View style={{flexDirection:'row',gap:6,alignItems:'center'}}><Tx numberOfLines={1} style={{fontSize:11,color:t.mu,flex:1}}>{p.description||l(11)}</Tx>{p.verified_at?<WarehouseSeal kind="verified" color={t.gr}/>:null}{p.repacked_at?<WarehouseSeal kind="repacked" color={t.ac}/>:null}</View>
   </View><Icon name="chevron" color={t.mu} size={16}/>
  </Pressable>;
- const pay=(p:PackageRow)=>{if(p.service_cents==null||p.shipping_cents==null||!p.return_id)return;const total=p.service_cents+p.shipping_cents;Alert.alert(l(41),dollars(total),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_return',{p_return:p.return_id,p_expected_cents:total})}])};
+ const pay=(p:PackageRow)=>{if(p.service_cents==null||p.shipping_cents==null||!p.return_id)return;const total=p.service_cents+p.shipping_cents;Alert.alert(previewMode?demo[1]:l(41),dollars(total),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_return',{p_return:p.return_id,p_expected_cents:total})}])};
  return <View style={{flex:1,backgroundColor:t.bg,paddingTop:insets.top,paddingBottom:insets.bottom}}>
   <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:10,gap:11}}>
    <Pressable accessibilityRole="button" accessibilityLabel={l(70)} onPress={back} hitSlop={10}><Icon name="back" color={t.tx}/></Pressable>
    <Tx style={{flex:1,fontSize:17,color:t.tx}}>{page==='form'?l(15):page==='details'?l(30):page==='return'?l(33):l(0)}</Tx>
    {page==='list'?<><Pressable accessibilityRole="button" accessibilityLabel={l(14)} hitSlop={10} onPress={openForm}><Icon name="plus" color={t.ac} size={22}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel={l(61)} hitSlop={10} onPress={()=>setMenu(!menu)}><Icon name="more" color={t.tx} size={22}/></Pressable></>:null}
   </View>
+  {previewEnabled?<View style={{paddingHorizontal:15,paddingVertical:7,borderBottomWidth:.5,borderColor:t.bd,gap:5}}>
+    {previewMode?text(demo[1],true,t.ac):null}
+    <View style={{flexDirection:'row',gap:10,alignItems:'center',flexWrap:'wrap'}}><Pressable accessibilityRole="button" disabled={busy} onPress={onSwitchPreview}>{text(previewMode?demo[2]:demo[0],true,t.ac)}</Pressable>{previewMode?<Pressable accessibilityRole="button" onPress={()=>{setData(makeWarehousePreview());setSelected(null);setPage('list');setTab('stored');setFilter('received');setQuery('');setError('');setOffset(0);setMenu(false);}} >{text(demo[3],true,t.mu)}</Pressable>:null}{previewMode?<Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setData({...makeWarehousePreview(),packages:[],bookings:[],warehouses:[]});setSelected(null);setPage('list');setTab('stored');setFilter('received');setQuery('');setError('');setOffset(0);setMenu(false);}}>{text(demo[14],true,t.mu)}</Pressable>:null}</View>
+  </View>:null}
   {menu&&page==='list'?<View style={{paddingHorizontal:16,gap:6}}>{button(l(28),()=>{setMenu(false);Alert.alert(l(28),data.warehouses.map(w=>w.label+'\n'+w.address).join('\n\n')||l(26))})}{button(l(29),()=>{setMenu(false);void refresh()})}{button(l(45),()=>{setMenu(false);setTab('stored');setFilter('returned')})}{button(l(71),()=>{setMenu(false);Alert.alert(l(71),l(25)+'\n'+storageInfo)})}</View>:null}
   {error?<View style={{paddingHorizontal:16,paddingVertical:6}}>{text(fail,true,t.ac)}{button(l(29),()=>void refresh())}</View>:null}
   {page==='list'?<>
@@ -92,7 +115,7 @@ export default function KonsolissWarehouse({onBack,onBook,initialPieceId}:{onBac
    {tab==='stored'?<><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={{gap:6,padding:12}}>{(['received','verified','repack','out'] as const).map((f,i)=><React.Fragment key={f}>{strip(l(i+3),()=>setFilter(f),filter===f)}</React.Fragment>)}</ScrollView>
    <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingHorizontal:15,paddingVertical:8}}><View style={{flex:1}}>{text(l(25),true,t.mu)}</View><Pressable accessibilityRole="button" accessibilityLabel={l(71)} onPress={()=>Alert.alert(l(71),l(25)+'\n'+storageInfo)}><Icon name="info" color={t.mu}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel={sort?l(59):l(60)} onPress={()=>setSort(!sort)}><Icon name="sort" color={t.mu}/></Pressable></View></>:null}
    <View style={{paddingHorizontal:16,paddingVertical:5,flexDirection:'row',alignItems:'center',gap:6}}><Icon name="search" color={t.mu}/><TextInput accessibilityLabel={l(13)} placeholder={l(13)} placeholderTextColor={t.mu} value={query} onChangeText={setQuery} style={{fontSize:12,color:t.tx,flex:1,padding:8}}/></View>
-   {!eligible&&!loading&&data.packages.length===0?<View style={{padding:16,gap:8}}>{text(l(26),true,t.ac)}{button(l(50),onBook,false,true)}</View>:null}
+   {!eligible&&!loading&&data.packages.length===0?<View style={{padding:16,gap:8}}>{text(l(26),true,t.ac)}{button(l(50),book,false,true)}</View>:null}
    {loading&&data.packages.length===0?<ActivityIndicator color={t.ac}/>:<FlatList data={tab==='incoming'?rows.sort((a,b)=>Number(a.carrier_status==='carrier_accepted')-Number(b.carrier_status==='carrier_accepted')):rows} keyExtractor={p=>p.id} renderItem={({item,index})=><>{tab==='incoming'&&(index===0||(rows[index-1]?.carrier_status==='carrier_accepted')!==(item.carrier_status==='carrier_accepted'))?<View style={{paddingTop:10}}>{text(item.carrier_status==='carrier_accepted'?l(8):l(7),false,t.mu)}</View>:null}{row(item)}</>} contentContainerStyle={{paddingHorizontal:16,paddingBottom:15}} refreshing={loading} onRefresh={refresh} ListEmptyComponent={<View style={{padding:20,alignItems:'center'}}>{text(l(27),true,t.mu)}</View>}/>}
    <View style={{flexDirection:'row',justifyContent:'space-between',paddingHorizontal:16,paddingBottom:5}}>{button(l(74),()=>setOffset(Math.max(0,offset-100)),offset===0)}{button(l(73),()=>setOffset(offset+100),data.packages.length<100)}</View>
   </>:page==='form'?<ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:13}}>
@@ -108,13 +131,13 @@ export default function KonsolissWarehouse({onBack,onBook,initialPieceId}:{onBac
     {text(l(69)+': '+status(selectedPiece),true,t.mu)}
     {text(l(68)+': '+(selectedPiece.measured_cbm??selectedPiece.declared_cbm)+' CBM')}{text(l(67)+': '+(selectedPiece.measured_kg??'—')+' kg')}
     {selectedPiece.length_cm?text([selectedPiece.length_cm,selectedPiece.width_cm,selectedPiece.height_cm].join(' × ')+' cm'):null}
-    {selectedPiece.received_at?<WarehousePhotoGallery key={selectedPiece.id+':'+(content.accountId||'')} pieceId={selectedPiece.id} photoCount={selectedPiece.photo_count||0} accountId={content.accountId} locale={content.locale} colors={t}/>:null}
+    {selectedPiece.received_at?(previewMode?<WarehouseSampleGallery key={selectedPiece.id} photoCount={selectedPiece.photo_count||0} locale={content.locale} colors={t} verified={!!selectedPiece.verified_at} repacked={!!selectedPiece.repacked_at} returned={!!selectedPiece.warehouse_returned_at}/>:<WarehousePhotoGallery key={selectedPiece.id+':'+(content.accountId||'')} pieceId={selectedPiece.id} photoCount={selectedPiece.photo_count||0} accountId={content.accountId} locale={content.locale} colors={t}/>):null}
     {selectedPiece.received_at&&selectedPiece.storage?<View style={{gap:6,paddingTop:8,borderTopWidth:.5,borderColor:t.bd}}>
      {text(l(85))}{text(storageInfo,true,t.mu)}{text(selectedPiece.storage.chargeable?l(91):l(92),true,t.mu)}
      {text(l(86)+': '+dollars(selectedPiece.storage.accrued_cents)+' · '+l(87)+': '+dollars(selectedPiece.storage.paid_cents),true,t.mu)}
      {selectedPiece.storage.waived_cents>0?text(l(88)+': '+dollars(selectedPiece.storage.waived_cents),true,t.mu):null}
      {text(l(89)+': '+dollars(selectedPiece.storage.due_cents),false,selectedPiece.storage.due_cents>0?t.ac:t.tx)}
-     {selectedPiece.storage.due_cents>0?button(l(90)+' · '+dollars(selectedPiece.storage.due_cents),()=>{const fee=selectedPiece.storage!;Alert.alert(l(41),dollars(fee.due_cents),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_storage',{p_piece:selectedPiece.id,p_expected_cents:fee.due_cents,p_expected_paid_cents:fee.paid_cents})}])},false,true):null}
+     {selectedPiece.storage.due_cents>0?button(l(90)+' · '+dollars(selectedPiece.storage.due_cents),()=>{const fee=selectedPiece.storage!;Alert.alert(previewMode?demo[1]:l(41),dollars(fee.due_cents),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_storage',{p_piece:selectedPiece.id,p_expected_cents:fee.due_cents,p_expected_paid_cents:fee.paid_cents})}])},false,true):null}
     </View>:null}
     {!selectedPiece.received_at&&selectedPiece.carrier_status==='submitted'?button(l(75),()=>Alert.alert(l(75),'',[{text:l(70),style:'cancel'},{text:l(42),style:'destructive',onPress:()=>void run('konsoliss_warehouse_cancel_incoming',{p_piece:selectedPiece.id})}])):null}
     {selectedPiece.received_at&&!selectedPiece.warehouse_returned_at&&selectedPiece.unallocated&&(!selectedPiece.return_id||selectedPiece.return_status==='rejected')?<>
@@ -123,12 +146,13 @@ export default function KonsolissWarehouse({onBack,onBook,initialPieceId}:{onBac
        {done?text(l(i===0?4:5)+' · '+l(58),true,t.gr):!order||['cancelled','refunded'].includes(order.status)?button(l(i===0?31:32),()=>void run('konsoliss_warehouse_request_service',{p_piece:selectedPiece.id,p_kind:kind})):<>
         {text(l(i===0?31:32)+' · '+(order.status==='requested'?l(79):order.status==='quoted'?l(78):order.status==='paid'?l(81):l(58)),true,t.mu)}
         {order.quote_scope&&order.quoted_cents!=null?text(l(97)+': '+order.quote_scope+' · '+dollars(order.quoted_cents)):null}
-        {order.status==='quoted'?button(l(80)+' · '+dollars(order.quoted_cents),()=>Alert.alert(l(41),dollars(order.quoted_cents),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_service',{p_service:order.id,p_expected_cents:order.quoted_cents,p_expected_version:order.quote_version})}]),false,true):null}
+        {order.status==='quoted'?button(l(80)+' · '+dollars(order.quoted_cents),()=>Alert.alert(previewMode?demo[1]:l(41),dollars(order.quoted_cents),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_service',{p_service:order.id,p_expected_cents:order.quoted_cents,p_expected_version:order.quote_version})}]),false,true):null}
         {['requested','quoted'].includes(order.status)?button(l(84),()=>Alert.alert(l(84),'',[{text:l(70),style:'cancel'},{text:l(42),style:'destructive',onPress:()=>void run('konsoliss_warehouse_cancel_service',{p_service:order.id})}])):null}
        </>}
       </View>})}
      {button(l(33),()=>{setDestination('');setPage('return')},selectedPiece.verification_status==='requested'||selectedPiece.repack_status==='requested')}
     </>:null}
+    {previewMode&&previewNextAction(selectedPiece)?button(demo[4]+demo[5+previewStepKeys.indexOf(previewNextAction(selectedPiece)!)],()=>void run('preview_staff_step',{p_piece:selectedPiece.id})):null}
     {selectedPiece.return_id?<View style={{gap:8,paddingVertical:10,borderTopWidth:.5,borderColor:t.bd}}>
      {text(l(62)+': '+returnStatus(selectedPiece))}
      {selectedPiece.return_status!=='rejected'?<>{text(l(38)+': '+dollars(selectedPiece.service_cents))}{text(l(39)+': '+dollars(selectedPiece.shipping_cents))}{text(l(43),true,t.ac)}</>:null}
