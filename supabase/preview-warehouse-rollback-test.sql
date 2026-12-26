@@ -1,7 +1,7 @@
 begin;
 do $$
 declare
- customer uuid; staff uuid; another uuid; seed jsonb:='{"packages":[{"id":"preview-p","order_id":"preview-booking","carrier_status":"submitted","photo_count":0,"services":[]}],"bookings":[{"id":"preview-booking"}],"warehouses":[{"id":"preview-warehouse"}],"couriers":[],"storage_policy":{}}';
+ customer uuid; staff uuid; another uuid; seed jsonb:='{"packages":[{"id":"preview-p","order_id":"preview-booking","carrier_status":"submitted","photo_count":0,"services":[]}],"bookings":[{"id":"preview-booking","active_cbm":1,"remaining_cbm":0.9}],"warehouses":[{"id":"preview-warehouse"}],"couriers":[],"storage_policy":{}}';
  snap jsonb; changed jsonb; version bigint; denied boolean; before_count bigint; after_count bigint;
 begin
  select user_id into staff from public.wantiss_admin_staff where status='active' and role='super_admin' limit 1;
@@ -67,6 +67,24 @@ begin
  perform set_config('request.jwt.claim.sub',customer::text,true);
  snap:=public.konsoliss_warehouse_preview_snapshot(null,null);
  if snap->'data'->'packages'->0->>'return_status'<>'released' then raise exception 'test handover not synced';end if;
+ -- Customer adds a three-field parcel without description, value or known dimensions.
+ version:=(snap->>'revision')::bigint;
+ changed:=jsonb_set(snap->'data','{packages}',(snap->'data'->'packages')||'{"id":"preview-minimal","order_id":"preview-booking","carrier_status":"submitted","courier":"SF Express","tracking_number":"MINIMAL12345","declared_category":"general","description":null,"declared_value_usd":null,"declared_cbm":0.02,"cbm_reserved_only":true,"services":[]}'::jsonb);
+ changed:=jsonb_set(changed,'{bookings,0,remaining_cbm}','0.88');
+ snap:=public.konsoliss_warehouse_preview_save(null,version,'konsoliss_warehouse_register',changed);
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ snap:=public.konsoliss_warehouse_preview_snapshot(customer,null);
+ if not (snap->'data'->'packages'->1->>'cbm_reserved_only')::boolean or snap->'data'->'packages'->1->>'tracking_number'<>'MINIMAL12345' then raise exception 'minimal registration not visible in Admin';end if;
+ version:=(snap->>'revision')::bigint;
+ changed:=jsonb_set(snap->'data','{packages,1,carrier_status}','"carrier_accepted"');
+ snap:=public.konsoliss_warehouse_preview_save(customer,version,'konsoliss_warehouse_verify_carrier',changed);
+ version:=(snap->>'revision')::bigint;
+ changed:=jsonb_set(snap->'data','{packages,1}',(snap->'data'->'packages'->1)||'{"received_at":"2026-12-26T02:00:00Z","measured_kg":8,"measured_cbm":0.1}'::jsonb);
+ changed:=jsonb_set(changed,'{bookings,0,remaining_cbm}','0.80');
+ snap:=public.konsoliss_warehouse_preview_save(customer,version,'konsoliss_warehouse_receive',changed);
+ perform set_config('request.jwt.claim.sub',customer::text,true);
+ snap:=public.konsoliss_warehouse_preview_snapshot(null,null);
+ if (snap->'data'->'packages'->1->>'measured_cbm')::numeric<>.1 or (snap->'data'->'bookings'->0->>'remaining_cbm')::numeric<>.8 then raise exception 'minimal parcel measured receipt not visible to customer';end if;
  select count(*) into after_count from private.konsoliss_warehouse_preview_sessions;
  if after_count<>before_count+1 then raise exception 'unexpected extra preview rows';end if;
 end $$;

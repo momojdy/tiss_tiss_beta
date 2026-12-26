@@ -1,7 +1,7 @@
 BEGIN;
 -- Execute in one transaction after the candidate; ROLLBACK always. No real money or durable test data.
 do $test$
-declare customer uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); staff uuid; q uuid; b uuid; entitlement uuid; p uuid; r uuid; tx uuid; same uuid; route record; snapshot jsonb; p2 uuid; p3 uuid; p4 uuid; s3 uuid; r3 uuid; container uuid; rejected uuid; cancelled uuid; old_return uuid; so uuid; re uuid; sp jsonb; ph uuid; pth text; sr uuid; initial_balance numeric; oldtx uuid; notif_count bigint; code text; previous_code text; ar uuid;
+declare customer uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); staff uuid; q uuid; b uuid; entitlement uuid; p uuid; r uuid; tx uuid; same uuid; route record; snapshot jsonb; p2 uuid; p3 uuid; p4 uuid; s3 uuid; r3 uuid; container uuid; rejected uuid; cancelled uuid; old_return uuid; so uuid; re uuid; sp jsonb; ph uuid; pth text; sr uuid; initial_balance numeric; oldtx uuid; notif_count bigint; code text; previous_code text; ar uuid; blocking uuid;
 begin
  if private.konsoliss_return_fee(1)<>500 or private.konsoliss_return_fee(30)<>500 or private.konsoliss_return_fee(31)<>515 or private.konsoliss_return_fee(50)<>800 or private.konsoliss_return_fee(30.01)<>501 then raise exception 'fee mismatch';end if;
  if has_function_privilege('anon','public.konsoliss_warehouse_pay_return(uuid,integer)','EXECUTE') or has_table_privilege('authenticated','private.konsoliss_supplier_returns','UPDATE') or has_function_privilege('authenticated','public.konsoliss_admin_receive_piece(uuid,text,numeric,numeric,timestamptz)','EXECUTE') then raise exception 'unexpected privileges';end if;
@@ -11,7 +11,7 @@ begin
  insert into auth.users(id,email,raw_user_meta_data) values(customer,customer::text||'@rollback.invalid','{}'),(outsider,outsider::text||'@rollback.invalid','{}');
  insert into public.profiles(id) values(customer),(outsider) on conflict(id) do nothing;
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
- begin perform public.konsoliss_warehouse_register(gen_random_uuid(),'sf','ROLLBACK001',.1,'Package','general',1);raise exception 'unpaid registration accepted';exception when object_not_in_prerequisite_state then null;end;
+ begin perform public.konsoliss_warehouse_register(gen_random_uuid(),'sf','ROLLBACK001',null,null,'general',null);raise exception 'unpaid registration accepted';exception when object_not_in_prerequisite_state then null;end;
  begin perform public.konsoliss_warehouse_list(true);raise exception 'unauthorized admin list';exception when insufficient_privilege then null;end;
  if jsonb_array_length(public.konsoliss_warehouse_list(false)->'warehouses')<>0 then raise exception 'unpaid address exposure';end if;
  insert into public.konsoliss_booking_quotes(customer_id,request_key,route_code,shipping_mode,country,region,delivery,physical_cbm,goods_category,packages) values(customer,gen_random_uuid(),route.code,route.shipping_mode,route.country,route.region,route.delivery,1,'general','[]') returning id into q;
@@ -22,26 +22,34 @@ begin
  perform public.konsoliss_warehouse_configure('ROLLBACK TEST','Rollback only, no deliverable address','Rollback-only test no persistent configuration');
  perform public.konsoliss_warehouse_configure_returns(false,'09:00–17:00 China time','Rollback test contact',72,'Rollback-only return policy');
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
- p:=public.konsoliss_warehouse_register(b,'sf','ROLLBACK'||replace(customer::text,'-',''),.1,'Test parcel','general',10);
- same:=public.konsoliss_warehouse_register(b,'sf','ROLLBACK'||replace(customer::text,'-',''),.1,'Test parcel','general',10);
+ p:=public.konsoliss_warehouse_register(b,'sf','ROLLBACK'||replace(customer::text,'-',''),null,null,'general',null);
+ same:=public.konsoliss_warehouse_register(b,'sf','ROLLBACK'||replace(customer::text,'-',''),null,null,'general',null);
  if p<>same then raise exception 'registration replay mismatch';end if;
- cancelled:=public.konsoliss_warehouse_register(b,'sf','CANCEL'||replace(customer::text,'-',''),.9,'Pending parcel','general',1);
+ if not exists(select 1 from public.konsoliss_consignment_pieces where id=p and cbm_reserved_only and declared_cbm=.02 and declared_value_usd is null and description is null) then raise exception 'missing optional declarations were fabricated or not reserved';end if;
+ if not (public.konsoliss_warehouse_package(p,false)->>'cbm_reserved_only')::boolean then raise exception 'missing reservation indicator';end if;
+ begin perform public.konsoliss_warehouse_register(b,'sf','MISSING-CATEGORY',null,null,null,null);raise exception 'missing category accepted';exception when invalid_parameter_value then null;end;
+ cancelled:=public.konsoliss_warehouse_register(b,'sf','CANCEL'||replace(customer::text,'-',''),.98,'Pending parcel','general',1);
  perform public.konsoliss_warehouse_cancel_incoming(cancelled);
- rejected:=public.konsoliss_warehouse_register(b,'sf','REJECT'||replace(customer::text,'-',''),.9,'Wrong address','general',1);
+ rejected:=public.konsoliss_warehouse_register(b,'sf','REJECT'||replace(customer::text,'-',''),.98,'Wrong address','general',1);
+ begin perform public.konsoliss_warehouse_register(b,'sf','NO-SPACE',null,null,'general',null);raise exception 'unbacked minimal package accepted';exception when object_not_in_prerequisite_state then null;end;
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
  perform public.konsoliss_warehouse_verify_carrier(rejected,false,null,'rollback mismatched delivery destination');
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
- if (public.konsoliss_warehouse_list(false)->'bookings'->0->>'remaining_cbm')::numeric<>.9 then raise exception 'cancelled or rejected package still consumes paid capacity';end if;
+ if (public.konsoliss_warehouse_list(false)->'bookings'->0->>'remaining_cbm')::numeric<>.98 then raise exception 'cancelled or rejected package still consumes paid capacity';end if;
 
  begin perform public.konsoliss_warehouse_register(b,'sf','TOO-LARGE'||replace(customer::text,'-',''),1,'Oversize','general',1);raise exception 'overcapacity accepted';exception when object_not_in_prerequisite_state then null;end;
+ blocking:=public.konsoliss_warehouse_register(b,'sf','BLOCKING'||replace(customer::text,'-',''),.98,'Reserved parcel','general',1);
  perform set_config('request.jwt.claim.sub',outsider::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
  if jsonb_array_length(public.konsoliss_warehouse_list(false)->'packages')<>0 then raise exception 'cross-account access';end if;
  begin perform public.konsoliss_warehouse_verify_carrier(p,true,now(),'fixture evidence');raise exception 'customer verification allowed';exception when insufficient_privilege then null;end;
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
  begin perform public.konsoliss_warehouse_receive(p,'rollback-receipt',50,50,40,50);raise exception 'unverified receipt allowed';exception when object_not_in_prerequisite_state then null;end;
  perform public.konsoliss_warehouse_verify_carrier(p,true,now(),'rollback carrier, address and recipient proof');
+ begin perform public.konsoliss_warehouse_receive(p,'rollback-receipt-blocked',50,50,40,50);raise exception 'receipt exceeded paid capacity';exception when object_not_in_prerequisite_state then null;end;
+ perform public.konsoliss_warehouse_verify_carrier(blocking,false,null,'rollback release pending capacity');
  perform public.konsoliss_warehouse_receive(p,'rollback-receipt-'||p,50,50,40,50);
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
+ if (public.konsoliss_warehouse_list(false)->'bookings'->0->>'remaining_cbm')::numeric<>.9 or (public.konsoliss_warehouse_package(p,false)->>'measured_cbm')::numeric<>.1 then raise exception 'actual receipt volume did not replace reservation';end if;
  perform public.konsoliss_warehouse_request_service(p,'verify');
  select id into so from private.konsoliss_warehouse_service_orders where piece_id=p and kind='verify';
  if so is null then raise exception 'service request missing';end if;

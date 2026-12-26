@@ -148,10 +148,46 @@ test('actual rendered warehouse list opens searchable courier picker and registe
  app.click(app.find('Shipping courier')[0]);assert.match(app.text(),/JD Logistics/);
  app.type('Search couriers','顺丰');assert.match(app.text(),/SF Express/);assert.doesNotMatch(app.text(),/JD Logistics/);
  app.click(app.buttons('SF Express')[0]);
- app.type('Tracking number','EXAMPLE12345');app.type('Description','Test camera bag');app.type('Declared CBM','0.05');app.type('Declared value (USD)','25');
+ app.type('Tracking number','EXAMPLE12345');app.click(app.buttons('General')[0]);app.type('Description','Test camera bag');app.type('Declared CBM','0.05');app.type('Declared value (USD)','25');
  const add=app.buttons('Add')[0];assert.equal(add.props.disabled,false);app.click(add);
  await new Promise(setImmediate);app.update();assert.match(app.text(),/EXAMPLE12345/);assert.match(app.text(),/Pending carrier check/);
  app.dispose();
+});
+
+test('Add enables with only courier, tracking number and category and creates an incoming parcel',async()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ app.click(app.find('Add package')[0]);
+ assert.equal(app.buttons('Add')[0].props.disabled,true);
+ app.click(app.find('Shipping courier')[0]);app.click(app.buttons('SF Express')[0]);
+ assert.equal(app.buttons('Add')[0].props.disabled,true);
+ app.type('Tracking number','MINIMAL12345');
+ assert.equal(app.buttons('Add')[0].props.disabled,true);
+ app.click(app.buttons('General')[0]);
+ assert.equal(app.buttons('Add')[0].props.disabled,false);
+ app.click(app.buttons('Add')[0]);await new Promise(setImmediate);app.update();
+ assert.match(app.text(),/Pending carrier check/);assert.match(app.text(),/MINIMAL12345/);
+ const row=app.buttons('Awaiting reviewSF Express MINIMAL12345External purchases')[0];assert.ok(row);app.click(row);
+ assert.match(app.text(),/0.02 CBM reserved · Awaiting measurement/);
+ app.dispose();
+});
+
+test('unknown declarations reserve only paid capacity, reconcile measured receipt and release rejected reservations',()=>{
+ const exp={};Function('exports',ts.transpileModule(read('src/screens/Konsoliss/warehousePreview.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exp);
+ let data=exp.makeWarehousePreview();const run=(action,args)=>data=exp.applyWarehousePreview(data,action,args);
+ const register={p_order:'preview-booking',p_courier:'sf',p_tracking:'MINIMAL123',p_category:'general',p_cbm:null,p_value:null,p_description:null};
+ assert.throws(()=>run('konsoliss_warehouse_register',{...register,p_category:null}),/INVALID_PACKAGE_DECLARATION/);
+ assert.throws(()=>run('konsoliss_warehouse_register',{...register,p_order:'unpaid'}),/PAID_CBM_REQUIRED/);
+ run('konsoliss_warehouse_register',register);const pkg=data.packages[0];
+ assert.equal(pkg.cbm_reserved_only,true);assert.equal(pkg.declared_cbm,.02);assert.equal(pkg.declared_value_usd,null);assert.equal(pkg.description,null);assert.equal(data.bookings[0].remaining_cbm,.88);
+ run('konsoliss_warehouse_register',register);assert.equal(data.packages[0].id,pkg.id);assert.equal(data.bookings[0].remaining_cbm,.88);
+ run('konsoliss_warehouse_register',{...register,p_tracking:'FULLCAPACITY',p_cbm:.88});const blocking=data.packages[0];
+ assert.throws(()=>run('konsoliss_warehouse_register',{...register,p_tracking:'EXCEEDING'}),/PAID_CBM_INSUFFICIENT/);
+ run('konsoliss_warehouse_verify_carrier',{p_piece:pkg.id,p_match:true,p_first_scan:new Date().toISOString(),p_evidence:'Carrier address and ownership checked'});
+ const receive={p_piece:pkg.id,p_length:50,p_width:50,p_height:40,p_kg:8};
+ assert.throws(()=>run('konsoliss_warehouse_receive',receive),/PAID_CBM_INSUFFICIENT/);
+ run('konsoliss_warehouse_cancel_incoming',{p_piece:blocking.id});
+ run('konsoliss_warehouse_receive',receive);
+ assert.equal(data.packages.find(p=>p.id===pkg.id).measured_cbm,.1);assert.equal(data.bookings[0].remaining_cbm,.8);
 });
 
 test('Wantiss signature button opens and dismisses the shared popup without an inline expansion',()=>{
