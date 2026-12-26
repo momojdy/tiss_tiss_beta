@@ -1,0 +1,9 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const harness=require('./helpers/konsoliss-runtime.cjs');
+const fixture={mode:'preview',route:'HT-PAP-LCL-PICKUP',country:'HT',region:'PAP',delivery:'pickup',rate_version:1,physical_cbm:.5,weight_kg:250,included_kg:206,chargeable_cbm:.606796,base_cents:37900,weight_cents:6322,total_cents:44222,currency:'USD',wallet:{exists:true,balance_cents:0,active:true},checkout_ready:false,terms_ready:false,capacity_reserved:false,payment_taken:false,booking_created:false};
+const card={id:'fixture-card',type:'card',brand:'Visa',last4:'1234',expiry_month:12,expiry_year:2030,is_default:true};
+test('wallet shortfall links to payment account',()=>{const h=harness({checkout:fixture});assert.match(h.text(),/Insufficient wallet balance/);assert.ok(h.text().includes('Add at least $442.22'));h.click(h.buttons('Open Wallet')[0]);assert.deepEqual(h.events,['wallet']);h.dispose();});
+test('saved card selection and review remain nonpayable',()=>{const h=harness({checkout:fixture,cards:[card]});h.click(h.buttons('Credit / debit cardChoose a saved card')[0]);assert.match(h.text(),/Visa •••• 1234/);h.click(h.buttons('Continue')[0]);assert.equal(h.buttons('Pay · $442.22')[0].props.disabled,true);h.dispose();});
+test('empty cards link to secure add card',()=>{const h=harness({checkout:fixture});h.click(h.buttons('Credit / debit cardAdd a card')[0]);assert.equal(h.buttons('Continue')[0].props.disabled,true);h.click(h.buttons('+ Add a card')[0]);assert.deepEqual(h.events,['addcard']);h.dispose();});
+test('masked card parser rejects duplicate and malformed cards',()=>{const h=harness({checkout:fixture});assert.equal(h.parseCheckoutCards([card]).length,1);assert.equal(h.parseCheckoutCards([card,card]),null);assert.equal(h.parseCheckoutCards([{...card,last4:'4111111111111111'}]),null);assert.equal(h.parseCheckoutCards(null),null);h.dispose();});
