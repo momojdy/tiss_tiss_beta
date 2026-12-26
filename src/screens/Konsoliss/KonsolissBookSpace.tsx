@@ -7,7 +7,7 @@ type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
 type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void};
 type Method='cbm'|'dims'|'future';
 type Pack={id:number;kind:'dims'|'cbm';l:string;w:string;h:string;v:string;q:string;weight:string};
-type RouteConfig={code:string;country:string;region:string;mode:'LCL'|'FCL';delivery:'pickup'|'door';requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean};
+type RouteConfig={code:string;country:string;region:string;mode:'LCL'|'FCL';delivery:'pickup'|'door';requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;density:number};
 type RightBalance={right_id:string;order_id:string;source_kind:string;purchased_cbm:number;active_cbm:number;total_released_cbm:number;acquired_at:string;tracking_due_at:string;cancel_until:string};
 type CargoPiece={id:string;order_id:string;piece_reference:string;description:string|null;declared_category:string|null;declared_value_usd:number|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null};
 type PieceTracking={piece_id:string;tracking_number:string;status:string;first_carrier_scan_at:string|null};
@@ -40,7 +40,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
  const [step,setStep]=useState<'edit'|'review'|'sent'|'quotes'|'quoteReview'|'acknowledged'|'serviceRequests'|'serviceRequestForm'|'pieceDeclaration'|'pieceTracking'>('edit'),[quote,setQuote]=useState<Quote|null>(null),[scopeAgreed,setScopeAgreed]=useState(false);
  const [quotes,setQuotes]=useState<Quote[]>([]),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[backend,setBackend]=useState<Record<string,any>|null>(null);
  const [content,setContent]=useState<Record<string,string>>({});
- const [routes,setRoutes]=useState<RouteConfig[]|null>(null);
+ const [routes,setRoutes]=useState<RouteConfig[]|null>(null),[configError,setConfigError]=useState(false),[configRevision,setConfigRevision]=useState(0);
  const [paidBookings,setPaidBookings]=useState<PaidBooking[]>([]),[serviceRequests,setServiceRequests]=useState<ServiceRequest[]>([]);
  const [pieces,setPieces]=useState<CargoPiece[]>([]),[pieceTracking,setPieceTracking]=useState<PieceTracking[]>([]),[rightBalances,setRightBalances]=useState<RightBalance[]>([]);
  const [pieceRef,setPieceRef]=useState(''),[pieceDescription,setPieceDescription]=useState(''),[pieceCategory,setPieceCategory]=useState('general');
@@ -51,14 +51,14 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
  const requestIdentity=useRef<{signature:string;key:string}>({signature:'',key:''});
  const tx=useCallback((key:string,fallback:string)=>content['bookspace.'+key]||copy['bookspace.'+key]||fallback,[content,copy]);
  const dark=t.bg!=='#FFFBD4',paper=dark?'#241a18':'#FFF9DF',line=dark?'rgba(255,251,212,.18)':'rgba(169,14,2,.16)',ink=t.tx,muted=t.mu,accent=R;
- const bump=useCallback(()=>{setTerms(false);setTruth(false);setNotice('');setBackend(null)},[]);
+ const bump=useCallback(()=>{setTerms(false);setTruth(false);setNotice('')},[]);
  useEffect(()=>{let active=true;void (async()=>{
   try{
    const res=await supabase.rpc('konsoliss_public_booking_copy',{p_locale:locale});
    if(active&&!res.error&&res.data&&typeof res.data==='object')setContent(res.data as Record<string,string>);
   }catch{/* English defaults remain usable. */}
  })();return()=>{active=false}},[locale]);
- useEffect(()=>{let active=true;void (async()=>{try{const {data,error}=await supabase.rpc('konsoliss_booking_config');if(active)setRoutes(error?[]:Array.isArray(data)?data as RouteConfig[]:[])}catch{if(active)setRoutes([])}})();return()=>{active=false}},[]);
+ useEffect(()=>{let active=true;let generation=0;const load=async()=>{const g=++generation;try{const {data,error}=await supabase.rpc('konsoliss_booking_config');if(error||!Array.isArray(data))throw Error('Configuration unavailable');if(active&&g===generation){setRoutes((data as RouteConfig[]).filter(r=>r.requests_enabled===true));setConfigError(false);}}catch{if(active&&g===generation){setRoutes([]);setConfigError(true);}}};void load();const timer=setInterval(()=>{void load()},30000);return()=>{active=false;clearInterval(timer)}},[configRevision]);
  const updatePack=(id:number,key:keyof Pack,v:string)=>{setPacks(xs=>xs.map(p=>p.id===id?{...p,[key]:v}:p));bump()};
  const calc=useMemo(()=>{
   const lines=packs.map(p=>{const q=num(p.q),volume=p.kind==='dims'?num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3:num(p.v);
@@ -71,29 +71,34 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
   return{physical,kg,valid,validKg,lines};
  },[packs,dimUnit,method,space,weightUnknown,weightUnit,weight]);
 
- const countryOptions:string[][]=routes&&routes.length?[...new Set(routes.map(r=>r.country))].map(code=>{
+ const countryOptions:string[][]=routes===null?countries:[...new Set(routes.filter(r=>r.mode===mode).map(r=>r.country))].sort((a,b)=>a==='HT'?-1:b==='HT'?1:a.localeCompare(b)).map(code=>{
   const known=countries.find(x=>x[0]===code);return [code,known?known[1]:code];
- }):countries;
- const regionOptions:string[][]=routes&&routes.length?[...new Set(routes.filter(r=>r.country===country&&r.mode===mode&&r.delivery==='pickup').map(r=>r.region))].map(code=>{
+ });
+ const regionOptions:string[][]=routes===null?regions:[...new Set(routes.filter(r=>r.country===country&&r.mode===mode).map(r=>r.region))].sort((a,b)=>a==='PAP'?-1:b==='PAP'?1:a.localeCompare(b)).map(code=>{
   const known=regions.find(x=>x[0]===code);return [code,known?known[1]:code];
- }):regions;
- const routeRecord=routes?.find(r=>r.country===country&&r.mode===mode&&r.delivery===(door?'door':'pickup')&&r.region===(country==='HT'?region:'OTHER'));
+ });
+ const pickupAvailable=!!routes?.some(r=>r.country===country&&r.mode===mode&&r.region===region&&r.delivery==='pickup');
+ const doorAvailable=!!routes?.some(r=>r.country===country&&r.mode===mode&&r.region===region&&r.delivery==='door');
+ const routeRecord=routes?.find(r=>r.country===country&&r.mode===mode&&r.delivery===(door?'door':'pickup')&&r.region===region);
  const route=routeRecord?.code||'';
+ useEffect(()=>{if(!routes)return;if(countryOptions.length&&!countryOptions.some(x=>x[0]===country)){setCountry(countryOptions[0][0]);bump();return;}if(regionOptions.length&&!regionOptions.some(x=>x[0]===region)){setRegion(regionOptions[0][0]);bump();return;}if(door&&!doorAvailable&&pickupAvailable){setDoor(false);bump();}else if(!door&&!pickupAvailable&&doorAvailable){setDoor(true);bump();}},[routes,country,region,mode,door,pickupAvailable,doorAvailable,bump]);
+ useEffect(()=>{setTerms(false);setTruth(false)},[route]);
 
  const unsupported=category==='battery'&&battery==='damaged';
  const countValid=Number.isInteger(num(fclCount))&&num(fclCount)>0&&num(fclCount)<=100;
  const valid=mode==='FCL'?countValid:calc.valid&&calc.validKg;
- const quoteOnly=mode==='FCL'||country!=='HT'||region!=='PAP'||door||category==='battery'||category==='special'||(calc.kg!=null&&calc.kg/calc.physical>1000)||calc.physical>20;
- useEffect(()=>{let active=true;if(mode!=='LCL'||!calc.valid||!calc.validKg){setBackend(null);return()=>{active=false}};
+ const quoteOnly=!routeRecord?.checkout_enabled||!routeRecord?.service_verified||!routeRecord?.price_published||category==='battery'||category==='special';
+ const estimateKey=JSON.stringify([route,calc.physical,calc.kg,mode,configRevision,routeRecord?.price_published,routeRecord?.density]);
+ useEffect(()=>{let active=true;if(!route||mode!=='LCL'||!calc.valid||!calc.validKg){setBackend(null);return()=>{active=false}};
  const timer=setTimeout(async()=>{try{
   const {data,error}=await supabase.rpc('konsoliss_booking_estimate',{p_route_code:route,p_cbm:calc.physical,p_weight_kg:calc.kg});
-  if(active)setBackend(error?null:data);
+  if(active)setBackend(error||!data?null:{...data,estimateKey});
  }catch{if(active)setBackend(null)}},220);
  return()=>{active=false;clearTimeout(timer)};
- },[route,calc.physical,calc.kg,calc.valid,calc.validKg,mode]);
- const amount=backend?.status==='estimate_only'?Number(backend.total_cents):null;
- const base=backend?.status==='estimate_only'?Number(backend.base_cents):null;
- const surcharge=backend?.status==='estimate_only'?Number(backend.weight_cents):null;
+ },[route,calc.physical,calc.kg,calc.valid,calc.validKg,mode,estimateKey]);
+ const amount=backend?.estimateKey===estimateKey&&backend?.status==='estimate_only'?Number(backend.total_cents):null;
+ const base=backend?.estimateKey===estimateKey&&backend?.status==='estimate_only'?Number(backend.base_cents):null;
+ const surcharge=backend?.estimateKey===estimateKey&&backend?.status==='estimate_only'?Number(backend.weight_cents):null;
  const box=(children:React.ReactNode,extra:object={})=><View style={[{borderWidth:.5,borderColor:line,borderRadius:8,padding:11,marginBottom:12,backgroundColor:paper},extra]}>{children}</View>;
  const text=(s:string,size=12,color=ink,bold=false,extra:object={})=><Text style={[{fontSize:size,color,fontWeight:bold?'500':'400',lineHeight:size*1.46},extra]}>{s}</Text>;
  const heading=(s:string)=>text(s,13,ink,true,{marginBottom:9});
@@ -107,17 +112,17 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
    {text(choices.find(x=>x[0]===value)?.[1]||value,13)}<BookingIcon name="down" color={accent} size={16}/>
   </Pressable>
   {drop===name?<View style={{backgroundColor:paper,borderColor:line,borderWidth:.5,borderRadius:6,marginTop:3}}>
-   {choices.map(([k,label])=><Pressable key={k} onPress={()=>{if(name==='country'){setCountry(k);setRegion('PAP');setDoor(false)}else setRegion(k);setDrop('');bump()}} style={{paddingVertical:12,paddingHorizontal:11,borderBottomWidth:.5,borderColor:line}}>{text(label,12,k===value?accent:ink,k===value)}</Pressable>)}
+   {choices.map(([k,label])=><Pressable key={k} onPress={()=>{if(name==='country'){setCountry(k);setRegion('');setDoor(false)}else setRegion(k);setDrop('');bump()}} style={{paddingVertical:12,paddingHorizontal:11,borderBottomWidth:.5,borderColor:line}}>{text(label,12,k===value?accent:ink,k===value)}</Pressable>)}
   </View>:null}
  </View>;
  const pill=(...children:React.ReactNode[])=><View style={{flexDirection:'row',gap:6,marginBottom:8}}>{children}</View>;
  const check=(checked:boolean,label:string,action:()=>void,extra:object={})=><Pressable accessibilityRole="checkbox" accessibilityState={{checked}} onPress={action} style={[{flexDirection:'row',alignItems:'flex-start',gap:8,paddingVertical:5},extra]}><Svg width={17} height={17} viewBox="0 0 24 24" fill="none"><Rect x={3} y={3} width={18} height={18} rx={3} stroke={checked?accent:muted} strokeWidth={1.4}/>{checked?<Path d={iconPaths.check} stroke={accent} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>:null}</Svg><View style={{flex:1}}>{text(label,12)}</View></Pressable>;
  const footer=(label:string,onPress:()=>void,disabled=false)=><Pressable disabled={disabled||busy} onPress={onPress} accessibilityRole="button" style={{paddingVertical:13,paddingHorizontal:18,backgroundColor:disabled||busy?'#B5A891':R,borderRadius:9,alignItems:'center',marginTop:12}}>
   {busy?<ActivityIndicator color={C}/>:text(label,12,C,true)}</Pressable>;
- const review=()=>{if(!route||routes===null||!valid||unsupported||(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))){setNotice('Check the shipment details and merchandise value before continuing.');return}setNotice('');setStep('review')};
+ const review=()=>{if(!route||routes===null||!valid||unsupported||!terms||!truth||(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))){setNotice('Check the shipment details and merchandise value before continuing.');return}setNotice('');setStep('review')};
  const submit=async()=>{if(submitLock.current||busy)return;submitLock.current=true;setBusy(true);setNotice('');
   try{
-   if(!route)throw new Error('This destination and delivery option is not accepting quote requests.');
+   if(!route||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8))throw new Error('Review the current shipment details before submitting.');
    const user=await supabase.auth.getUser();if(!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
    if(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))throw new Error('Enter a valid merchandise value or choose unknown value.');
    const signature=JSON.stringify({route,mode,cbm:calc.physical,kg:calc.kg,count:fclCount,category,battery,description,value:valueUnknown?null:value,address:door?address:null,packs:method==='dims'?packs:[]});
@@ -206,8 +211,9 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
     {pill(btn('LCL · Shared space',true,mode==='LCL',()=>{setMode('LCL');bump()}),btn('FCL · Full container',true,mode==='FCL',()=>{setMode('FCL');bump()}))}
     <View style={{marginTop:10}}>{heading(tx('destination','Destination'))}
      {select('country',tx('destination','Destination'),country,countryOptions)}
-     {country==='HT'?select('region',tx('region','Pickup region'),region,regionOptions):text(tx('unpublished','Pricing for this destination is confirmed by quotation.'),11,muted)}
-     {pill(btn(tx('pickup','Warehouse pickup'),true,!door,()=>{setDoor(false);bump()},false,'warehouse'),btn(tx('door','Door delivery'),country!=='HT',door,()=>{setDoor(true);bump()},false,'truck',country==='HT'))}
+     {regionOptions.length?select('region',tx('region','Pickup region'),region,regionOptions):null}
+     {configError?<>{text('Shipping availability could not be loaded.',11,muted)}{footer('Retry availability',()=>setConfigRevision(x=>x+1))}</>:routes!==null&&!countryOptions.length?text('No services currently available for this shipping mode.',11,muted):null}
+     {pill(btn(tx('pickup','Warehouse pickup'),pickupAvailable,!door,()=>{setDoor(false);bump()},false,'warehouse',!pickupAvailable),btn(tx('door','Door delivery'),doorAvailable,door,()=>{setDoor(true);bump()},false,'truck',!doorAvailable))}
     </View>
     <View style={{height:.5,backgroundColor:line,marginVertical:13}}/>
     {mode==='LCL'?<>
@@ -234,7 +240,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
        <View style={{width:94}}>{pill(btn('kg',true,weightUnit==='kg',()=>{if(weightUnit==='kg')return;setWeight(v=>fmt(num(v)*.45359237));setPacks(xs=>xs.map(p=>({...p,weight:fmt(num(p.weight)*.45359237)})));setWeightUnit('kg');bump()},true),btn('lb',true,weightUnit==='lb',()=>{if(weightUnit==='lb')return;setWeight(v=>fmt(num(v)/.45359237));setPacks(xs=>xs.map(p=>({...p,weight:fmt(num(p.weight)/.45359237)})));setWeightUnit('lb');bump()},true))}</View></View>
       {check(weightUnknown,tx('unknownWeight',"I don't know my estimated weight yet"),()=>{setWeightUnknown(x=>!x);bump()})}
       {!weightUnknown&&method!=='dims'?input(weight,setWeight,'Weight in '+weightUnit):null}
-      {calc.valid?text('Includes up to '+fmt(calc.physical*412)+' kg',11,muted):text('Minimum 0.020 CBM',11,muted)}
+      {calc.valid?text('Includes up to '+fmt(calc.physical*(routeRecord?.density??412))+' kg',11,muted):text('Minimum 0.020 CBM',11,muted)}
       {calc.kg!=null&&calc.valid&&calc.kg>calc.physical*412?text('Additional weight · '+fmt(calc.kg-calc.physical*412)+' kg',11,COPPER,true):null}
      </>:<>{heading('FCL · 40HQ full container')}{text('One or more full containers, individually quoted. 68 CBM is nominal planning capacity only.',11,muted)}{text('Number of containers',11,ink,true,{marginTop:10})}{input(fclCount,setFclCount,'1')}</>}
      <View style={{height:.5,backgroundColor:line,marginVertical:13}}/>
@@ -268,7 +274,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
      {inspectionOpen?text('We measure and weigh your goods when they reach our China warehouse. If they differ from your booking, we explain any permitted change and ask for approval before collecting more.',11,muted,false,{marginBottom:12}):null}
      <View style={{backgroundColor:dark?'#33281A':'#F2E5B4',padding:12,borderRadius:8,marginBottom:14}}>
       <Pressable onPress={()=>setGuaranteeOpen(x=>!x)}>{text(tx('delivery','Delivery commitment'),13,ink,true)}
-       {text(mode==='LCL'&&country==='HT'&&region==='PAP'?'45–80 calendar days · Day 80 latest':'Confirmed with your destination quote',12,ink,true)}</Pressable>
+       {text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?'45–80 calendar days · Day 80 latest':'Confirmed with your destination quote',12,ink,true)}</Pressable>
       {guaranteeOpen?text(mode==='LCL'&&country==='HT'&&region==='PAP'?'The clock starts after eligible goods are verified at our China warehouse and ends at Haiti warehouse pickup readiness. It does not start when you pay.':'Route-specific timing is agreed before a final quotation is accepted.',11,muted,false,{marginTop:8}):null}
      </View>
      {text('Day 12 cancellation terms · Day 25 carrier-accepted tracking · Optional paid extension to Day 32 when eligible.',11,muted,false,{marginBottom:13})}
@@ -281,9 +287,9 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
    {step==='review'?<>
     {box(<>{heading(category==='unknown'?'Your provisional space request':'Shipping quote request')}
      {text('Shipping: '+mode+' · '+(countryOptions.find(x=>x[0]===country)?.[1]||country),12)}
-     {text('Destination: '+(country==='HT'?regions.find(x=>x[0]===region)?.[1]:door?'Door delivery':'Warehouse pickup'),12)}
+     {text('Destination: '+(regionOptions.find(x=>x[0]===region)?.[1]||region)+' · '+(door?'Door delivery':'Warehouse pickup'),12)}
      {mode==='LCL'?text('Physical space: '+fmt(calc.physical)+' CBM',12):text('Full containers: '+fclCount+' × 40HQ',12)}
-     {text('Gross weight: '+(calc.kg==null?'Not known yet':fmt(calc.kg)+' kg'),12)}
+     {mode==='LCL'?text('Gross weight: '+(calc.kg==null?'Not known yet':fmt(calc.kg)+' kg'),12):null}
      {text('Goods: '+(category==='unknown'?'Not chosen yet':category),12)}
      {text('Estimated freight: '+(amount==null?'Pending review':cash(amount)),14,ink,true,{marginTop:8})}
      {text('Amount charged today: $0.00 · Payments are not enabled for this route yet.',11,accent,true,{marginTop:8})}
