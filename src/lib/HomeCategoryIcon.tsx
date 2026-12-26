@@ -35,7 +35,7 @@ function IconAttempt({item,sources,dark,darkOverride}:{item:CategoryBrand;source
  const gradientId='categoryGradient'+useId().replace(/[^a-zA-Z0-9]/g,'');
  return <View style={styles.circle}>
   {(!loaded||!uri)&&<ThinFeatureIcon name={item.icon} size={28} color={dark?MAIN_DARK.ink:"rgba(0,0,0,0.87)"}/>}
-  {!!uri&&<Image key={uri} source={bundled?bundledFeatureLogos[item.file]:{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode="cover" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}
+  {!!uri&&<Image key={uri} source={bundled?bundledFeatureLogos[item.file]:{uri}} style={[styles.artwork,{opacity:loaded?1:0}]} resizeMode="contain" fadeDuration={0} onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}
   {mask?.path?<Svg pointerEvents="none" width={52} height={52} viewBox={'0 0 '+masks.viewBox+' '+masks.viewBox} style={StyleSheet.absoluteFill}>
    <Defs><LinearGradient id={gradientId} x1={69} y1={0} x2={489} y2={0} gradientUnits="userSpaceOnUse">
     {darkStops.map((color,i)=><Stop key={i} offset={i/2} stopColor={color}/>)}
@@ -45,4 +45,4 @@ function IconAttempt({item,sources,dark,darkOverride}:{item:CategoryBrand;source
   </Svg>:null}
  </View>;
 }
-const styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});
+const styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'},artwork:{position:'absolute',top:0,left:0,width:52,height:52,borderRadius:26}});
