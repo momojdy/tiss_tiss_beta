@@ -119,13 +119,13 @@ function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,s
   </View>{detail?null:<Icon name="chevron" color={t.mu} size={16}/>}</>;return detail?<View style={layout}>{summary}</View>:<Pressable accessibilityRole="button" onPress={()=>{setSelected(p.id);setPage('details')}} style={layout}>{summary}</Pressable>};
  const pay=(p:PackageRow)=>{if(p.service_cents==null||p.shipping_cents==null||!p.return_id)return;const total=p.service_cents+p.shipping_cents;Alert.alert(l(41),dollars(total),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_return',{p_return:p.return_id,p_expected_cents:total})}])};
  return <View style={{flex:1,backgroundColor:t.bg,paddingTop:insets.top,paddingBottom:insets.bottom}}>
-  <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,minHeight:52,gap:10}}>
+  <View testID="konsoliss-warehouse-standard-header" style={{flexDirection:'row',alignItems:'flex-end',paddingHorizontal:16,height:100,paddingBottom:12,gap:10}}>
    <Pressable accessibilityRole="button" accessibilityLabel={l(70)} onPress={back} hitSlop={10}><Icon name="back" color={t.ac} size={22}/></Pressable>
    <View style={{flex:1}}><Tx style={{fontSize:17,color:t.tx}} onLongPress={previewEnabled&&!fixtureOnly&&page==='list'?()=>Alert.alert(l(0),undefined,[{text:l(42),style:'cancel'},{text:previewMode?demo[1]:demo[0],onPress:onSwitchPreview}]):undefined}>{page==='form'?l(15):page==='details'?l(30):page==='return'?l(33):page==='rates'?extra[0]:page==='tracking'?extra[6]:l(0)}</Tx></View>
    {page==='list'?<Pressable accessibilityRole="button" accessibilityLabel={l(14)} hitSlop={10} onPress={openForm}><Icon name="plus" color={t.ac} size={22}/></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel={l(61)} onPress={()=>setMenu(true)} accessibilityState={{expanded:menu}} style={{width:49,height:42,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:3,backgroundColor:dark?'#6B1D16':'#A90E02',borderRadius:22,elevation:8,shadowColor:'#000',shadowOpacity:0.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}><View style={{width:5,height:5,borderRadius:3,backgroundColor:'#FFFBD4'}}/><View style={{width:7,height:7,borderRadius:4,backgroundColor:'#FFFBD4'}}/><View style={{width:10,height:10,borderRadius:5,backgroundColor:'#FFFBD4'}}/></Pressable>
   </View>
-  <View style={{height:14,backgroundColor:stripeColor}}/>
+  <View testID="konsoliss-warehouse-standard-header-stripe" style={{height:20,backgroundColor:stripeColor}}/>
   <KonsolissContentContext.Provider value={{copy:content.copy,images:content.images}}>
    <KonsolissQuickMenu visible={menu} close={()=>setMenu(false)} dark={dark} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} onAction={action=>{if(action==='dark'){toggleTheme();return;}if(fixtureOnly)return;if(onUniversalAction)onUniversalAction(action);else if(action==='home')onBack();}}/>
   </KonsolissContentContext.Provider>
