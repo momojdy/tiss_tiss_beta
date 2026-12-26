@@ -724,3 +724,7 @@ Consumer commits 3b42bd2 and f0b6716 remove the standalone My shipment requests/
 
 Konsoliss **Home** explicitly keeps its originally approved compact 60px top row, original top safe-area spacing and **no colored stripe**. Keep the earlier lighter-weight homepage typography. Do **not** impose the standard feature-subpage header on Home. Full-screen Konsoliss **Warehouse and its internal subpages** use the Wantiss 100px header followed by a 20px theme/CMS-palette-controlled Konsoliss stripe. Book Space and Checkout remain nested sheets/flows and must not add a duplicate screen-wide header or stripe. Consumer and Tiss Admin preview sources were both corrected. Device-level screenshot parity remains pending.
 
+
+### 2026-12-26 — Header vertical position correction
+
+Removed duplicate top safe-area padding from Konsoliss Home and Warehouse. Home retains its previously approved compact header without a stripe; Warehouse and its internal full-screen pages retain the 100px header and 20px feature-palette stripe. Bottom safe-area padding remains. The same change was made in the Tiss Admin preview. Native device screenshot verification is still pending.
