@@ -294,3 +294,17 @@ test('notification inbox, unread summary and stand-alone routing compile',()=>{
   assert.deepEqual(result.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error),[],file);
  }
 });
+
+test('warehouse quoted verification opens shared checkout and returns to the exact package',async()=>{
+ const h=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ const row=h.buttons('4 days in storageYuan Tong DEMO-003001Round-neck sweatshirt')[0];assert.ok(row);h.click(row);
+ h.click(h.buttons('Review and pay · USD 2.50')[0]);assert.match(h.text(),/Wantiss Wallet/);
+ h.click(h.buttons('Continue')[0]);h.click(h.buttons('Pay · USD 2.50')[0]);await new Promise(setImmediate);h.update();
+ assert.match(h.text(),/Payment steps completed/);h.click(h.buttons('Back to package')[0]);assert.match(h.text(),/Service paid/);h.dispose();
+});
+test('new warehouse charge screens compile and enforce existing RPC and owner checks',()=>{
+ const file=read('src/screens/Konsoliss/WarehouseChargeCheckout.tsx');const out=ts.transpileModule(file,{fileName:'WarehouseChargeCheckout.tsx',reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
+ assert.deepEqual(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error),[]);
+ assert.match(file,/get_my_wallet_access_status/);assert.match(file,/walletAccess==='active'/);assert.match(screen,/isWarehousePieceId\(receipt\)/);
+ assert.match(file,/CheckoutWalletRecovery/);assert.match(file,/await settle\(\)/);
+});
