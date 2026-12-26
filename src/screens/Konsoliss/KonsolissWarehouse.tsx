@@ -61,8 +61,8 @@ const previewCopy={en:['Open test warehouse','View live packages'],fr:['Ouvrir e
 export default function KonsolissWarehouse(props:WarehouseProps){
  const previewEnabled=props.fixtureOnly===true||konsolissDemoEnabled();
  const previewTarget=previewEnabled&&isWarehousePreviewPieceId(props.initialPieceId);
- const [previewMode,setPreviewMode]=useState(()=>previewEnabled&&(!props.initialPieceId||previewTarget));
- const preview=previewEnabled&&previewMode;
+ const [previewMode,setPreviewMode]=useState(()=>previewEnabled&&!isWarehousePieceId(props.initialOrderId)&&(!props.initialPieceId||previewTarget));
+ const preview=previewEnabled&&previewMode&&!isWarehousePieceId(props.initialOrderId)&&!isWarehousePieceId(props.initialPieceId);
  return <WarehouseScreen key={preview?'sample':'live'} {...props} initialPieceId={preview?(previewTarget?props.initialPieceId:undefined):(isWarehousePieceId(props.initialPieceId)?props.initialPieceId:undefined)} previewMode={preview} previewEnabled={previewEnabled} onSwitchPreview={()=>setPreviewMode(v=>!v)}/>;
 }
 function WarehouseScreen({onBack,onBook,initialPieceId,initialOrderId,fixtureOnly,initialPage,stripeOverride,onUniversalAction,unreadNotifications=0,unreadMessages=0,previewMode,previewEnabled,onSwitchPreview}:WarehouseProps&{previewMode:boolean;previewEnabled:boolean;onSwitchPreview:()=>void}){
@@ -139,7 +139,7 @@ function WarehouseScreen({onBack,onBook,initialPieceId,initialOrderId,fixtureOnl
  const storageInfo=policy?(policy.enabled?l(93)+' '+dollars(policy.rate_cents_cbm_day)+' '+l(94)+' · '+l(95)+' '+dollars(policy.minimum_cents_day):l(96)):l(72);
  const book=()=>{if(previewMode){setPage('rates');return;}onBook();};
  const openForm=()=>{if(!eligible){Alert.alert(l(14),l(26),[{text:l(42),style:'cancel'},{text:l(50),onPress:book}]);return}if(!data.warehouses.length){Alert.alert(l(49));return}setBooking(data.bookings.find(x=>x.remaining_cbm>0)?.id||'');setTrack('');setCourier('');setDesc('');setCbm('');setValue('');setCat('');setPage('form')};
- const back=()=>{if(charge){setCharge(null);return;}if(page==='return')setPage('details');else if(page==='details'&&targetPieceId)onBack();else if(page==='details')setPage(detailsFrom);else if(page!=='list')setPage('list');else onBack()};
+ const back=()=>{if(charge){setCharge(null);void refresh(true);return;}if(page==='return')setPage('details');else if(page==='details'&&targetPieceId)onBack();else if(page==='details')setPage(detailsFrom);else if(page!=='list')setPage('list');else onBack()};
  const button=(label:string,press:()=>void,disabled=false,primary=false)=><Pressable accessibilityRole="button" disabled={disabled||busy} onPress={press} style={{paddingHorizontal:12,paddingVertical:10,borderWidth:.5,borderColor:primary?t.ac:t.bd,backgroundColor:primary?t.ac:t.tint,borderRadius:7,opacity:(disabled||busy)?0.5:1}}><Tx style={{fontSize:12,color:primary?(dark?'#17100F':'#FFFBD4'):t.tx,textAlign:'center'}}>{label}</Tx></Pressable>;
  const text=(s:string,small=false,color=t.tx)=><Tx style={{fontSize:small?11:13,color,lineHeight:small?16:19}}>{s}</Tx>;
  const input=(label:string,v:string,change:(s:string)=>void,numeric=false,optional=false)=><View style={{gap:2,flexShrink:1}}>{text(optional?label+' · '+ic.optional:label,true,t.mu)}<TextInput accessibilityLabel={label} value={v} onChangeText={change} keyboardType={numeric?'decimal-pad':'default'} autoCapitalize="none" placeholderTextColor={t.mu} style={{fontSize:13,color:t.tx,borderColor:t.bd,borderBottomWidth:.7,paddingVertical:9,paddingHorizontal:0,minHeight:36}}/></View>;
