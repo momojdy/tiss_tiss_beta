@@ -1,5 +1,5 @@
 /** Keep customer inboxes separate from vendor/admin events on shared accounts. */
-export const CUSTOMER_NOTIFICATION_FILTER = 'and(or(notification_type.is.null,and(notification_type.not.like.goodies_ingredient_%,notification_type.not.like.goodies_vendor_%,notification_type.not.like.goodies_admin_%,notification_type.not.like.goodies_courier_%)),or(destination.is.null,and(destination.not.like.business_%,destination.neq.goodies_courier,destination.neq.goodiesProducts,destination.neq.goodiesIngredientRequests)))';
+export const CUSTOMER_NOTIFICATION_FILTER = 'and(or(notification_type.is.null,and(notification_type.not.like.goodies_ingredient_%,notification_type.not.like.goodies_vendor_%,notification_type.not.like.goodies_admin_%,notification_type.not.like.goodies_courier_%,notification_type.not.like.konsoliss_admin_%)),or(destination.is.null,and(destination.not.like.business_%,destination.neq.goodies_courier,destination.neq.goodiesProducts,destination.neq.goodiesIngredientRequests)))';
 export type BusinessNotificationTarget = {page: string; arg?: Record<string,string>};
 const productUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function goodiesBusinessNotificationTarget(notice: any, businessId: string): BusinessNotificationTarget | null {

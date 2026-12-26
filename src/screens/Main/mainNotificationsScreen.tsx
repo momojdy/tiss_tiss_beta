@@ -107,6 +107,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     }
     if ((n.notification_type === 'friend_accepted' || n.notification_type === 'friend_request') && typeof n.metadata?.sender_id === 'string') { onNavigate('messages/profile', n.metadata.sender_id); return; }
     if(['general_price_drop','general_restock','general_promotion'].includes(n.notification_type??'')&&typeof n.metadata?.product_id==='string'){onNavigate('general/product',n.metadata.product_id);return;}
+    if(n.notification_type==='konsoliss_warehouse_status'&&typeof n.metadata?.piece_id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(n.metadata.piece_id)){onNavigate('konsoliss/package',n.metadata.piece_id);return;}
     const target = destinationFor(n);
     if (target) onNavigate(target, target === 'messages' && typeof n.metadata?.conversation_id === 'string' ? n.metadata.conversation_id : undefined);
   };

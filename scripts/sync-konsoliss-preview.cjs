@@ -22,7 +22,7 @@ hashes['shared/ui/bottomNavigation.ts']=crypto.createHash('sha256').update(botto
 put('bottomNavigation.ts',bottomNavigation);
 const quickMenuLogo=fs.readFileSync(path.join(root,'src/assets/wantiss-home-logo.png'));
 const quickMenuLogoHash=crypto.createHash('sha256').update(quickMenuLogo).digest('hex');
-hashes['shared/assets/wantiss-home-logo.png']=quickMenuLogoHash;generated['wantiss-home-logo.png']=quickMenuLogoHash;
+hashes['root-assets/wantiss-home-logo.png']=quickMenuLogoHash;generated['wantiss-home-logo.png']=quickMenuLogoHash;
 const quickMenuLogoDest=path.join(target,'wantiss-home-logo.png');
 if(check){if(!fs.existsSync(quickMenuLogoDest)||!fs.readFileSync(quickMenuLogoDest).equals(quickMenuLogo)){console.error('Preview out of sync: wantiss-home-logo.png');failed=true;}}else{fs.mkdirSync(target,{recursive:true});fs.writeFileSync(quickMenuLogoDest,quickMenuLogo);}
 put('KonsolissQuickMenuView.tsx',source('KonsolissQuickMenuView.tsx').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'").replace("'../../shared/featurePalette/UnreadDot'","'../../../featurePalette/featurePalette/UnreadDot'").replace("'../../shared/quickMenu/ThinMenuIcon'","'./ThinMenuIcon'").replace("require('../../assets/wantiss-home-logo.png')","require('./wantiss-home-logo.png')").replace('{Modal,','{').replace(',Modal,',',').replace("import React,", "import {Modal} from './PreviewModal';\nimport React,"));

@@ -401,6 +401,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   };
   // Each feature entry starts a fresh lifecycle notice for the currently assigned stage.
   const [konsolissVisitId, setKonsolissVisitId] = useState(0);
+  const [konsolissNotice,setKonsolissNotice]=useState<{id:string;origin:'messageHub'|'notifications'}>();
+  useEffect(()=>{if(buyerScreen!=='konsoliss')setKonsolissNotice(undefined)},[buyerScreen]);
   const [notificationConversationId, setNotificationConversationId] = useState<string | undefined>(undefined);
   const [notificationFriendId, setNotificationFriendId] = useState<string | undefined>(undefined);
   const [savedReturnScreen,setSavedReturnScreen]=useState<BuyerScreen>('goodies');
@@ -546,6 +548,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
           setMessageHubInitialTab('notifications');
         }
         if(target==='general/product'&&conversationId&&isGeneralId(conversationId)){setPendingGeneralLink({kind:'product',id:conversationId});setBuyerScreen('home');return;}
+        if(target==='konsoliss/package'&&conversationId&&isGeneralId(conversationId)){setKonsolissNotice({id:conversationId,origin});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');return;}
         if (target === 'goodies/orders') {
           setGoodiesReturnScreen(origin);
           setGoodiesDiscoveryIntent(undefined);
@@ -632,7 +635,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         else if(action==='help'||action==='feedback')setBuyerScreen(action==='help'?'artsLitsHelp':'artsLitsFeedback');
       }}/>;
       if (buyerScreen === 'artsLitsHelp'||buyerScreen==='artsLitsFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='artsLitsFeedback'?'Arts & Lits feedback':'Arts & Lits — '} onBack={()=>setBuyerScreen('artsLits')}/>;
-      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} onBack={() => returnFromFootprintsFeature('konsoliss')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{
+      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} initialPieceId={konsolissNotice?.id} onNotificationBack={konsolissNotice?()=>{setBuyerScreen(konsolissNotice.origin);setKonsolissNotice(undefined)}:undefined} onBack={() => returnFromFootprintsFeature('konsoliss')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){setInboxReturnScreen('konsoliss');setBuyerScreen(action);}
         else if(action==='wallet'){setQuickMenuReturnScreen('konsoliss');setBuyerScreen('wallet');}

@@ -34,6 +34,8 @@ jobs:
           cache-dependency-path: tiss_tiss_beta/package-lock.json
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Verify Konsoliss warehouse operations
+        run: node --test tests/konsoliss-warehouse-operations.test.cjs
       - name: Verify Expo SDK runtime and Worklets transform
         env:
           EXPO_OFFLINE: '1'

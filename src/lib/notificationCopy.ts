@@ -1,5 +1,257 @@
 // Only app-authored templates are translated. Interpolated names and order IDs stay verbatim.
 const templates: Record<string, Record<string, string>> = {
+  "Konsoliss package confirmed": {
+    "fr": "Colis Konsoliss confirmé",
+    "ht": "Pake Konsoliss konfime",
+    "es": "Paquete Konsoliss confirmado",
+    "zh-Hans": "Konsoliss 包裹已确认"
+  },
+  "Your carrier and warehouse delivery details have been verified.": {
+    "fr": "Votre transporteur et les détails de livraison à l’entrepôt ont été vérifiés.",
+    "ht": "Yo verifye transpòtè ak detay livrezon depo ou.",
+    "es": "Se verificaron el transportista y los datos de entrega al almacén.",
+    "zh-Hans": "快递及仓库配送信息已核验。"
+  },
+  "Konsoliss package not confirmed": {
+    "fr": "Colis Konsoliss non confirmé",
+    "ht": "Pake Konsoliss pa konfime",
+    "es": "Paquete Konsoliss no confirmado",
+    "zh-Hans": "Konsoliss 包裹未确认"
+  },
+  "The delivery details could not be verified. Declared space has been released.": {
+    "fr": "La livraison n’a pas pu être vérifiée. L’espace déclaré a été libéré.",
+    "ht": "Yo pa t ka verifye livrezon an. Espas deklare a disponib ankò.",
+    "es": "No se pudieron verificar los datos de entrega. Se liberó el espacio declarado.",
+    "zh-Hans": "无法核验配送信息，申报占用空间已释放。"
+  },
+  "Konsoliss registration cancelled": {
+    "fr": "Enregistrement Konsoliss annulé",
+    "ht": "Enskripsyon Konsoliss anile",
+    "es": "Registro Konsoliss cancelado",
+    "zh-Hans": "Konsoliss 登记已取消"
+  },
+  "Your pending declaration was cancelled; its declared space is available again.": {
+    "fr": "Votre déclaration en attente a été annulée ; l’espace est de nouveau disponible.",
+    "ht": "Deklarasyon ki t ap tann lan anile; espas la disponib ankò.",
+    "es": "Tu declaración pendiente fue cancelada; el espacio vuelve a estar disponible.",
+    "zh-Hans": "待处理申报已取消，申报空间重新可用。"
+  },
+  "Package received at warehouse": {
+    "fr": "Colis reçu à l’entrepôt",
+    "ht": "Depo a resevwa pake a",
+    "es": "Paquete recibido en almacén",
+    "zh-Hans": "包裹已入库"
+  },
+  "Your package has been physically received and measured.": {
+    "fr": "Votre colis a été réceptionné et mesuré physiquement.",
+    "ht": "Yo resevwa epi mezire pake ou fizikman.",
+    "es": "Tu paquete fue recibido y medido físicamente.",
+    "zh-Hans": "包裹已实际签收并测量。"
+  },
+  "New package photos": {
+    "fr": "Nouvelles photos du colis",
+    "ht": "Nouvo foto pake a",
+    "es": "Nuevas fotos del paquete",
+    "zh-Hans": "新包裹照片"
+  },
+  "Warehouse evidence is available in your package details.": {
+    "fr": "Les preuves de l’entrepôt sont disponibles dans les détails du colis.",
+    "ht": "Prèv depo a disponib nan detay pake ou.",
+    "es": "La evidencia del almacén está disponible en los detalles de tu paquete.",
+    "zh-Hans": "仓库凭证可在包裹详情中查看。"
+  },
+  "Warehouse service quote ready": {
+    "fr": "Devis du service prêt",
+    "ht": "Devis sèvis depo a pare",
+    "es": "Cotización del servicio lista",
+    "zh-Hans": "仓库服务报价已就绪"
+  },
+  "Review the service scope and price before approving Wallet payment.": {
+    "fr": "Vérifiez le service et le prix avant d’approuver le paiement Wallet.",
+    "ht": "Verifye detay ak pri sèvis la anvan ou apwouve peman Wallet la.",
+    "es": "Revisa el alcance y el precio antes de aprobar el pago con Wallet.",
+    "zh-Hans": "批准钱包付款前请核对服务范围及价格。"
+  },
+  "Warehouse service payment confirmed": {
+    "fr": "Paiement du service confirmé",
+    "ht": "Peman sèvis depo konfime",
+    "es": "Pago del servicio confirmado",
+    "zh-Hans": "仓库服务付款已确认"
+  },
+  "Your Wallet payment was recorded. The warehouse may now perform the requested work.": {
+    "fr": "Votre paiement Wallet a été enregistré. L’entrepôt peut maintenant effectuer le service.",
+    "ht": "Peman Wallet ou anrejistre. Depo a kapab fè travay ou mande a kounye a.",
+    "es": "Se registró tu pago con Wallet. El almacén ya puede realizar el servicio solicitado.",
+    "zh-Hans": "钱包付款已记录，仓库现在可以执行所申请的服务。"
+  },
+  "Package verification completed": {
+    "fr": "Vérification du colis terminée",
+    "ht": "Verifikasyon pake fini",
+    "es": "Verificación del paquete completada",
+    "zh-Hans": "包裹验货已完成"
+  },
+  "Your warehouse inspection is complete. View your package details.": {
+    "fr": "L’inspection de votre colis est terminée. Consultez ses détails.",
+    "ht": "Enspeksyon pake ou fini. Gade detay pake a.",
+    "es": "La inspección de tu paquete terminó. Consulta sus detalles.",
+    "zh-Hans": "仓库验货已完成，请查看包裹详情。"
+  },
+  "Package repacking completed": {
+    "fr": "Reconditionnement du colis terminé",
+    "ht": "Re-anbalaj pake fini",
+    "es": "Reembalaje del paquete completado",
+    "zh-Hans": "包裹重新打包已完成"
+  },
+  "Your package has been repacked. View its updated measurements and evidence.": {
+    "fr": "Votre colis a été reconditionné. Consultez les nouvelles mesures et les preuves.",
+    "ht": "Yo re-anbale pake ou. Gade nouvo mezi ak prèv yo.",
+    "es": "Tu paquete fue reembalado. Consulta las nuevas medidas y evidencias.",
+    "zh-Hans": "包裹已重新打包，请查看更新后的测量及凭证。"
+  },
+  "Warehouse service cancelled": {
+    "fr": "Service d’entrepôt annulé",
+    "ht": "Sèvis depo anile",
+    "es": "Servicio de almacén cancelado",
+    "zh-Hans": "仓库服务已取消"
+  },
+  "The unpaid service request has been cancelled.": {
+    "fr": "La demande de service non payée a été annulée.",
+    "ht": "Demann sèvis ki poko peye a anile.",
+    "es": "La solicitud de servicio impaga fue cancelada.",
+    "zh-Hans": "未付款服务申请已取消。"
+  },
+  "Warehouse service refunded": {
+    "fr": "Service d’entrepôt remboursé",
+    "ht": "Sèvis depo ranbouse",
+    "es": "Servicio de almacén reembolsado",
+    "zh-Hans": "仓库服务已退款"
+  },
+  "The cancelled service fee has been returned to your Wantiss Wallet.": {
+    "fr": "Les frais du service annulé ont été recrédités sur votre Wantiss Wallet.",
+    "ht": "Frè sèvis anile a retounen nan Wantiss Wallet ou.",
+    "es": "Los cargos del servicio cancelado se devolvieron a tu Wantiss Wallet.",
+    "zh-Hans": "取消服务的费用已退回您的 Wantiss 钱包。"
+  },
+  "Supplier return quote ready": {
+    "fr": "Devis de retour au fournisseur prêt",
+    "ht": "Devis retou bay founisè pare",
+    "es": "Cotización de devolución lista",
+    "zh-Hans": "供应商退货报价已就绪"
+  },
+  "Review the service and shipping fees. Payment is required before handover.": {
+    "fr": "Vérifiez les frais de service et de transport. Le paiement est requis avant la remise.",
+    "ht": "Verifye frè sèvis ak transpò. Peman obligatwa anvan remiz.",
+    "es": "Revisa los cargos de servicio y envío. El pago es obligatorio antes de la entrega.",
+    "zh-Hans": "请核对服务费和运费，交接前必须付款。"
+  },
+  "Supplier return payment confirmed": {
+    "fr": "Paiement du retour au fournisseur confirmé",
+    "ht": "Peman retou bay founisè konfime",
+    "es": "Pago de devolución confirmado",
+    "zh-Hans": "供应商退货付款已确认"
+  },
+  "The return service and quoted shipping are paid. Outstanding storage charges must also be settled.": {
+    "fr": "Le retour et le transport sont payés. Tout solde de stockage doit aussi être réglé.",
+    "ht": "Sèvis retou ak transpò peye. Fòk ou peye frè depo ki rete yo tou.",
+    "es": "El servicio de devolución y el envío están pagados. También deben liquidarse los cargos de almacenaje pendientes.",
+    "zh-Hans": "退货服务费及报价运费已支付，尚欠仓储费也须结清。"
+  },
+  "Package handed to return courier": {
+    "fr": "Colis remis au transporteur de retour",
+    "ht": "Pake remèt transpòtè retou",
+    "es": "Paquete entregado al transportista de devolución",
+    "zh-Hans": "包裹已交给退货快递"
+  },
+  "The warehouse recorded the actual return handover.": {
+    "fr": "L’entrepôt a enregistré la remise effective du retour.",
+    "ht": "Depo a anrejistre remiz retou reyèl la.",
+    "es": "El almacén registró la entrega real de devolución.",
+    "zh-Hans": "仓库已记录实际退货交接。"
+  },
+  "Supplier return cancelled": {
+    "fr": "Retour fournisseur annulé",
+    "ht": "Retou bay founisè anile",
+    "es": "Devolución al proveedor cancelada",
+    "zh-Hans": "供应商退货已取消"
+  },
+  "Your unpaid return request was cancelled.": {
+    "fr": "Votre demande de retour non payée a été annulée.",
+    "ht": "Demann retou ou ki poko peye a anile.",
+    "es": "Tu solicitud de devolución impaga fue cancelada.",
+    "zh-Hans": "您的未付款退货申请已取消。"
+  },
+  "Package moved for consolidation": {
+    "fr": "Colis transféré pour consolidation",
+    "ht": "Pake deplase pou konsolidasyon",
+    "es": "Paquete trasladado para consolidación",
+    "zh-Hans": "包裹已移至集运"
+  },
+  "Your package has moved out of warehouse storage for consolidation.": {
+    "fr": "Votre colis a quitté le stockage pour la consolidation.",
+    "ht": "Pake ou soti nan depo pou konsolidasyon.",
+    "es": "Tu paquete salió del almacén para consolidación.",
+    "zh-Hans": "包裹已移出仓库存储进行集运。"
+  },
+  "Package loaded into container": {
+    "fr": "Colis chargé dans le conteneur",
+    "ht": "Pake chaje nan kontenè",
+    "es": "Paquete cargado en el contenedor",
+    "zh-Hans": "包裹已装入集装箱"
+  },
+  "The warehouse recorded physical loading into the assigned container.": {
+    "fr": "L’entrepôt a enregistré le chargement physique dans le conteneur attribué.",
+    "ht": "Depo a anrejistre chajman fizik nan kontenè ki asiyen an.",
+    "es": "El almacén registró la carga física en el contenedor asignado.",
+    "zh-Hans": "仓库已记录实际装入指定集装箱。"
+  },
+  "Free storage ends soon": {
+    "fr": "Le stockage gratuit se termine bientôt",
+    "ht": "Depo gratis ap fini byento",
+    "es": "El almacenaje gratuito termina pronto",
+    "zh-Hans": "免费仓储即将结束"
+  },
+  "After 45 days, customer-caused storage delays may incur fees. View your package.": {
+    "fr": "Après 45 jours, les retards imputables au client peuvent être facturés. Consultez votre colis.",
+    "ht": "Apre 45 jou, reta kliyan lakòz ka gen frè. Gade pake ou.",
+    "es": "Después de 45 días, las demoras atribuibles al cliente pueden generar cargos. Consulta tu paquete.",
+    "zh-Hans": "45天后，客户原因造成的仓储延迟可能产生费用，请查看包裹。"
+  },
+  "Warehouse storage fee due": {
+    "fr": "Frais de stockage à payer",
+    "ht": "Frè depo pou peye",
+    "es": "Tarifa de almacenaje pendiente",
+    "zh-Hans": "仓储费待支付"
+  },
+  "Review your accrued storage fees. Payment is required before dispatch or return.": {
+    "fr": "Consultez les frais accumulés. Le paiement est requis avant l’expédition ou le retour.",
+    "ht": "Verifye frè depo akimile yo. Peman obligatwa anvan ekspedisyon oswa retou.",
+    "es": "Revisa los cargos acumulados de almacenaje. El pago es obligatorio antes del envío o devolución.",
+    "zh-Hans": "请查看累计仓储费，发运或退货前须支付。"
+  },
+  "Warehouse storage payment confirmed": {
+    "fr": "Paiement des frais de stockage confirmé",
+    "ht": "Peman frè depo konfime",
+    "es": "Pago de almacenaje confirmado",
+    "zh-Hans": "仓储费付款已确认"
+  },
+  "Your Wallet payment was recorded. View the current storage balance.": {
+    "fr": "Votre paiement Wallet a été enregistré. Consultez le solde de stockage.",
+    "ht": "Peman Wallet ou anrejistre. Gade balans depo aktyèl la.",
+    "es": "Se registró tu pago con Wallet. Consulta el saldo de almacenaje actual.",
+    "zh-Hans": "钱包付款已记录，请查看当前仓储费余额。"
+  },
+  "Warehouse storage fee waived": {
+    "fr": "Frais de stockage exonérés",
+    "ht": "Frè depo egzante",
+    "es": "Tarifa de almacenaje exonerada",
+    "zh-Hans": "仓储费已减免"
+  },
+  "An authorized staff member waived the outstanding fee.": {
+    "fr": "Un membre autorisé du personnel a exonéré le solde dû.",
+    "ht": "Yon anplwaye otorize egzante frè ki te rete a.",
+    "es": "Un miembro autorizado del personal exoneró el cargo pendiente.",
+    "zh-Hans": "授权员工已减免尚欠费用。"
+  },
   "Goodies order accepted": {
     "fr": "Commande Goodies acceptée",
     "ht": "Kòmand Goodies aksepte",
