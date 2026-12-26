@@ -65,7 +65,7 @@ import {helpPayIdFromLink} from './src/features/Goodies/helpPayApi';
 import {groupInviteCodeFromLink} from './src/features/Goodies/groupInviteLinks';
 import VendorShopScreen from './src/screens/Main/mainVendorShopScreen';
 import FrenziesHomeScreen from './src/screens/Frenzies/FrenziesHomeScreen';
-import KonsolissHomeScreen from './src/screens/Konsoliss/konsolissHomeScreen';
+import KonsolissHomeScreen from './src/features/konsoliss/KonsolissStandaloneEntry';
 import ArtsLitsHomeScreen from './src/screens/ArtsLits/ArtsLitsHomeScreen';
 import GoodiesHomeScreen from './src/screens/Goodies/goodiesHomeScreen';
 import type {GoodiesDiscoveryIntent} from './src/lib/homeGoodiesDiscovery';

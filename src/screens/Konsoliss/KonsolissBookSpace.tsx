@@ -4,7 +4,7 @@ import Svg,{Path,Rect} from 'react-native-svg';
 import {supabase} from '../../lib/supabase';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
-type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void};
+type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void;onWarehouse?:()=>void};
 type Method='cbm'|'dims'|'future';
 type Pack={id:number;kind:'dims'|'cbm';l:string;w:string;h:string;v:string;q:string;weight:string};
 type RouteConfig={code:string;country:string;region:string;mode:'LCL'|'FCL';delivery:'pickup'|'door';requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;density:number;rate_version?:number;max_cbm?:number};
@@ -26,7 +26,7 @@ const regions=[['PAP','Port-au-Prince'],['CAP','Cap-Haïtien'],['CAY','Les Cayes
 type BookingIconName='warehouse'|'truck'|'lock'|'box'|'measure'|'bag'|'check'|'close'|'down'|'up';
 const iconPaths:Record<BookingIconName,string>={warehouse:'M3 10 12 4l9 6v11H3z M8 21v-8h8v8 M8 16h8 M8 19h8',truck:'M2 6h13v11H2z M15 10h4l3 4v3h-7 M6 17v2m12-2v2 M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M16 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',lock:'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3',box:'M12 3 21 8v9l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v9 M7.5 5.5l9 5',measure:'M5 8h12v12H5z M5 8l5-5h12v12l-5 5 M17 8l5-5 M2 8v12 M1 8h2 M1 20h2 M5 23h12 M5 22v2 M17 22v2',bag:'M5 8h14l2 13H3z M8 9V6a4 4 0 0 1 8 0v3 M12 12v6 M9 15h6',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M18 6 6 18',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6'};
 function BookingIcon({name,color,size=20}:{name:BookingIconName;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no"><Path d={iconPaths[name]} stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg>}
-export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
+export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehouse}:Props){
  const {height}=useWindowDimensions();
  const [country,setCountry]=useState('HT'),[region,setRegion]=useState('PAP'),[mode,setMode]=useState<'LCL'|'FCL'>('LCL'),[door,setDoor]=useState(false);
  const [drop,setDrop]=useState<''|'country'|'region'>('');
@@ -339,11 +339,11 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
         {text(r.source_kind+' · purchased '+r.purchased_cbm+' CBM · active '+r.active_cbm+' CBM',11)}
         {text('Tracking due '+new Date(r.tracking_due_at).toLocaleDateString()+' · cancellation '+new Date(r.cancel_until).toLocaleDateString(),10,muted)}
        </View>)}
-       {footer(tx('declarePiece','Declare goods'),()=>{setRequestOrder(b.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')})}
+       {footer(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse();return;}setRequestOrder(b.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')})}
        {pieces.filter(p=>p.order_id===b.id).map(p=><View key={p.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:7}}>
          {text(p.piece_reference+' · '+(p.description||'Goods not described'),11,ink,true)}
          {text('Declared '+p.declared_cbm+' CBM · '+(p.declared_category||'unknown')+' · '+(p.received_at?'Warehouse received':'Not warehouse-received'),11,muted)}
-         {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):footer(tx('addTracking','Add carrier tracking'),()=>{setRequestOrder(b.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')})}
+         {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):footer(tx('addTracking','Add carrier tracking'),()=>{if(onWarehouse){onWarehouse();return;}setRequestOrder(b.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')})}
        </View>)}
        {footer(tx('createRequest','Create service request'),()=>{setRequestOrder(b.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
      </>)}</View>):box(text(tx('noPaidBookings','No eligible paid shipping bookings yet. Quotation requests are not reservations.'),12,muted))}
@@ -392,7 +392,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
        {text('Booking '+(requestOrder?.slice(0,8)||'—'),12,muted)}
        {text(tx('requestType','Request type'),11,ink,true,{marginTop:9})}
        <View style={{flexDirection:'row',gap:5,flexWrap:'wrap',marginTop:7}}>
-        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
+        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse();return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
        </View>
        {text(tx('requestDetails','Explain your request'),11,ink,true,{marginTop:10})}
        <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder="Describe the issue and expected resolution" placeholderTextColor={muted} style={{minHeight:88,borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}}/>
