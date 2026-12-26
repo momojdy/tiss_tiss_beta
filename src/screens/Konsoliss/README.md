@@ -790,3 +790,7 @@ After device inspector evidence showed the 14px `Consolidated` heading visually 
 ### 2026-12-26 — Consolidated chevron alignment to peer card standard
 
 Adjusted only the Consolidated homepage heading layout so its right chevron uses the same 16px icon size as other card arrows and is placed at the card's right edge. The title remains 14px / weight 600 and single-line, without negative letter spacing or automatic font shrinking. The row uses flexible title width, a 2px compact gap, 8px trailing chevron inset, and 6px card horizontal padding to recover space. The consumer and Tiss Admin preview sources were both updated. Native device narrow-width visual fit still requires screenshot confirmation.
+
+### 2026-12-27 — Homepage duplicate action icon correction [IMPLEMENTED]
+
+Audited the Konsoliss homepage action icons: Book Space and Load Items both used the identical `P.box` cube glyph, despite representing different tasks. Book Space retains its original thin-stroke cube; Load Items now uses a distinct 1.8-stroke incoming-goods-on-pallet glyph (`P.load`), at the same 22px size and existing theme color. Other action icons (calculator, warehouse, consolidated, sourcing) and standard navigation chevrons are unchanged. No layout, labels, typography, routes, 3D geometry or business state changed. Updated the consumer homepage and Tiss Admin preview. Device visual verification remains pending.
