@@ -1,0 +1,20 @@
+{
+  "scope": "Owner-authorized feature PNG display bounds correction. Explicit 52 x 52 image box prevents static image intrinsic dimensions from overflowing the tile. Preserve original artwork, CMS override order, mask and navigation.",
+  "files": [
+    {
+      "path": "src/lib/HomeCategoryIcon.tsx",
+      "before": "a6c5426a37c819becbbace703d7f45a4fd975a29",
+      "after": "ac1e0a4ac3f32fea569d0ed5ff0d57d8219bd23a",
+      "patches": [
+        {
+          "before": "style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\"",
+          "after": "style={[styles.artwork,{opacity:loaded?1:0}]} resizeMode=\"contain\" fadeDuration={0}"
+        },
+        {
+          "before": "const styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});",
+          "after": "const styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'},artwork:{position:'absolute',top:0,left:0,width:52,height:52,borderRadius:26}});"
+        }
+      ]
+    }
+  ]
+}
