@@ -246,7 +246,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
    if(o.error||q.error||requests.error)throw Error(o.error?.message||q.error?.message||requests.error?.message||'Could not load booking history.');
    const {paid,quoted,next}=mergeBookingHistory((o.data||[]) as PaidBooking[],(q.data||[]) as Quote[],pos);
    const shipments=paid.length?await supabase.rpc('konsoliss_my_booking_containers',{p_order_ids:paid.map(b=>b.id)}):{data:[],error:null};
-   if(!current())return;if(shipments.error||!Array.isArray(shipments.data))throw Error(shipments.error?.message||'Could not load container information.');
+   const shipmentOwner=await supabase.auth.getUser();if(!current()||shipmentOwner.error||shipmentOwner.data.user?.id!==owner)return;if(shipments.error||!Array.isArray(shipments.data))throw Error(shipments.error?.message||'Could not load container information.');
    setBookingContainers(old=>append?[...old.filter(c=>!paid.some(b=>b.id===c.order_id)),...(shipments.data as BookingContainer[])]:shipments.data as BookingContainer[]);
    const combine=<T extends {id:string},>(old:T[],rows:T[])=>append?[...new Map([...old,...rows].map(r=>[r.id,r])).values()]:rows;
    setPaidBookings(old=>combine(old,paid));setQuotes(old=>combine(old,quoted));if(!append)setServiceRequests((requests.data||[]) as ServiceRequest[]);
@@ -444,7 +444,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose,onWarehou
     {text('Our team will review the service, price and availability. No payment was taken and no space has been reserved.',12,muted,false,{marginTop:6})}</>)}
     {footer('My bookings',()=>{void loadServiceRequests()})}{footer('Back to Book Space',reset)}{footer('Close',onClose)}</>:null}
    {step==='quoteReview'&&quote?<>
-     {section(<>{heading(tx('bookingDetails','Booking details'))}{text(statusLabel(quote.status),12,muted)}
+     {section(<>{heading(tx('bookingDetails','Booking details'))}{text(statusLabel(quote.status),12,statusColor(quote.status),true)}
        {text(quote.shipping_mode+' · '+quote.country+' · '+quote.region+' · '+quote.delivery,13)}
        {text('Reference '+quote.id.slice(0,8),11,muted)}{text(new Date(quote.created_at).toLocaleString(locale),11,muted)}{quote.physical_cbm!=null?text(quote.physical_cbm+' CBM',12):null}{text(cash(quote.approved_total_cents??quote.requested_total_cents),16,ink)}{quote.approved_scope?<>
        {text('Approved route '+quoteScope('route_code')+' · '+quoteScope('country')+' · '+quoteScope('region'),11,ink,true,{marginTop:7})}
