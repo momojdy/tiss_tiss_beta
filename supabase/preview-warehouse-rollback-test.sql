@@ -1,0 +1,46 @@
+begin;
+do $$
+declare
+ customer uuid; staff uuid; another uuid; seed jsonb:='{"packages":[{"id":"preview-p","order_id":"preview-booking","carrier_status":"submitted","photo_count":0,"services":[]}],"bookings":[{"id":"preview-booking"}],"warehouses":[{"id":"preview-warehouse"}],"couriers":[],"storage_policy":{}}';
+ snap jsonb; changed jsonb; version bigint; denied boolean; before_count bigint; after_count bigint;
+begin
+ select user_id into staff from public.wantiss_admin_staff where status='active' and role='super_admin' limit 1;
+ select id into customer from auth.users where id<>staff and not exists(select 1 from private.konsoliss_warehouse_preview_sessions where owner_id=id) limit 1;
+ select id into another from auth.users where id<>staff and id<>customer limit 1;
+ if customer is null or staff is null or another is null then raise exception 'Test requires existing staff and two customers';end if;
+ select count(*) into before_count from private.konsoliss_warehouse_preview_sessions;
+ perform set_config('request.jwt.claim.sub',customer::text,true);
+ snap:=public.konsoliss_warehouse_preview_snapshot(null,seed);
+ if snap->'data'<>seed then raise exception 'seed mismatch';end if;
+ version:=(snap->>'revision')::bigint;
+ denied:=false;
+ begin perform public.konsoliss_warehouse_preview_list(); exception when insufficient_privilege then denied:=true;end;
+ if not denied then raise exception 'non-staff list allowed';end if;
+ denied:=false;
+ begin perform public.konsoliss_warehouse_preview_save(customer,version,'konsoliss_warehouse_verify_carrier',seed);exception when insufficient_privilege then denied:=true;end;
+ if not denied then raise exception 'non-staff staff write allowed';end if;
+ changed:=jsonb_set(seed,'{packages,0,carrier_status}','"carrier_accepted"');
+ denied:=false;
+ begin perform public.konsoliss_warehouse_preview_save(null,version,'konsoliss_warehouse_cancel_incoming',changed);exception when others then if sqlerrm='PREVIEW_ACTION_DENIED' then denied:=true;else raise;end if;end;
+ if not denied then raise exception 'customer could confirm carrier';end if;
+ perform set_config('request.jwt.claim.sub',another::text,true);
+ denied:=false;
+ begin perform public.konsoliss_warehouse_preview_snapshot(customer,null); exception when insufficient_privilege then denied:=true;end;
+ if not denied then raise exception 'cross-account read allowed';end if;
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ if not exists(select 1 from jsonb_array_elements(public.konsoliss_warehouse_preview_list()) x where x->>'owner_id'=customer::text) then raise exception 'Admin cannot see session';end if;
+ snap:=public.konsoliss_warehouse_preview_save(customer,version,'konsoliss_warehouse_verify_carrier',changed);
+ if snap->'data'->'packages'->0->>'carrier_status'<>'carrier_accepted' then raise exception 'staff change not saved';end if;
+ perform set_config('request.jwt.claim.sub',customer::text,true);
+ snap:=public.konsoliss_warehouse_preview_snapshot(null,null);
+ if snap->'data'->'packages'->0->>'carrier_status'<>'carrier_accepted' then raise exception 'customer does not see staff action';end if;
+ denied:=false;
+ begin perform public.konsoliss_warehouse_preview_save(null,version,'konsoliss_warehouse_cancel_incoming',seed);exception when others then if sqlerrm='PREVIEW_CHANGED_REFRESH' then denied:=true;else raise;end if;end;
+ if not denied then raise exception 'stale update accepted';end if;
+ denied:=false;begin perform public.konsoliss_warehouse_preview_save(null,null,null,seed);exception when others then if sqlerrm='PREVIEW_INVALID' then denied:=true;else raise;end if;end;
+ if not denied then raise exception 'null revision/action accepted';end if;
+ select count(*) into after_count from private.konsoliss_warehouse_preview_sessions;
+ if after_count<>before_count+1 then raise exception 'unexpected extra preview rows';end if;
+end $$;
+select 'PASS: preview owner isolation, admin access, staff changes observed, staff-only transition, stale-write rejection' as result;
+rollback;

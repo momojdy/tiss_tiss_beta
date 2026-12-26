@@ -89,19 +89,19 @@ export function WarehouseSamplePhoto({variant=0}:{variant?:number}){
 export function WarehouseSampleGallery({photoCount,locale,colors,verified,repacked,returned}:{photoCount:number;locale:string;colors:{tx:string;mu:string;bd:string};verified:boolean;repacked:boolean;returned:boolean}){
  const l=copy[locale as keyof typeof copy]||copy.en;
  const [view,setView]=useState<number|null>(null);
- const stages=[0,...(verified?[1]:[]),...(repacked?[2,3]:[]),...(returned?[4]:[])].slice(0,photoCount);
+ const stages=[0,...(verified?[1]:[]),...(repacked?[2,3]:[]),...(returned?[4]:[])].slice(0,photoCount);while(stages.length<photoCount)stages.push(stages.length+5);
  return <View style={{gap:8,paddingVertical:10,borderTopWidth:.5,borderColor:colors.bd}}>
-  <Tx style={{fontSize:13,color:colors.tx}}>{l[0]} · Preview</Tx>
+  <Tx style={{fontSize:13,color:colors.tx}}>{l[0]}</Tx>
   {!stages.length?<Tx style={{fontSize:11,color:colors.mu}}>{l[6]}</Tx>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9}}>
-   {stages.map(i=><Pressable key={i} accessibilityRole="button" accessibilityLabel={l[i+1]} onPress={()=>setView(i)} style={{width:126,gap:5}}>
-    <View style={{width:126,height:108,borderRadius:7,overflow:'hidden'}}><WarehouseSamplePhoto variant={i}/></View><Tx style={{fontSize:10,color:colors.mu}}>{l[i+1]}</Tx>
+   {stages.map(i=><Pressable key={i} accessibilityRole="button" accessibilityLabel={l[(i%5)+1]} onPress={()=>setView(i)} style={{width:126,gap:5}}>
+    <View style={{width:126,height:108,borderRadius:7,overflow:'hidden'}}><WarehouseSamplePhoto variant={i}/></View><Tx style={{fontSize:10,color:colors.mu}}>{l[(i%5)+1]}</Tx>
    </Pressable>)}
   </ScrollView>}
   <Modal visible={view!==null} transparent animationType="fade" onRequestClose={()=>setView(null)}>
    <View style={{flex:1,backgroundColor:'#17100F',justifyContent:'center',padding:16}}>
     <Pressable accessibilityRole="button" onPress={()=>setView(null)} style={{padding:12,alignSelf:'flex-end'}}><Tx style={{color:'#FFFBD4',fontSize:15}}>{l[8]}</Tx></Pressable>
     <View style={{width:'100%',height:'65%',borderRadius:8,overflow:'hidden'}}><WarehouseSamplePhoto variant={view||0}/></View>
-    <Tx style={{fontSize:12,color:'#FFFBD4',paddingVertical:10,textAlign:'center'}}>Preview · {view===null?'':l[view+1]}</Tx>
+    <Tx style={{fontSize:12,color:'#FFFBD4',paddingVertical:10,textAlign:'center'}}>{view===null?'':l[(view%5)+1]}</Tx>
    </View>
   </Modal>
  </View>;

@@ -49,17 +49,19 @@ test('warehouse screens compile as TSX and original thin seals remain',()=>{
 });
 
 test('preview data is opt-in by the existing demo gate, isolated from real package RPCs and signed photos',()=>{
- assert.match(screen,/const previewEnabled=konsolissDemoEnabled\(\)/);
+ assert.match(screen,/const previewEnabled=props.fixtureOnly===true\|\|konsolissDemoEnabled\(\)/);
  assert.match(screen,/key=\{preview\?'sample':'live'\}/);
- assert.match(screen,/if\(previewMode\)\{setLoading\(false\);return;\}/);
- assert.match(screen,/if\(previewMode\)\{setData\(applyWarehousePreview\(data,name,args\)\);next\?\.\(\);return;\}.*supabase\.rpc/);
+ assert.match(screen,/konsoliss_warehouse_preview_snapshot/);
+ assert.match(screen,/konsoliss_warehouse_preview_save.*p_revision:revision.current/);
+ assert.match(screen,/if\(fixtureOnly\)\{setData\(updated\);\}/);
+ assert.doesNotMatch(screen,/preview_staff_step/);
  assert.match(screen,/useWarehousePhotoUrls\(previewMode\?\[\]/);
  assert.match(screen,/previewMode\?<WarehouseSampleGallery/);
  assert.match(screen,/Preview objects cannot be used in live requests/);
  const fixture=read('src/screens/Konsoliss/warehousePreview.ts');
  assert.doesNotMatch(fixture,/supabase\.|fetch\(|AsyncStorage|\.rpc\(/);
 });
-test('local warehouse preview walks registration, staff confirmation, receipt, quoted service, repack, storage, return and staging',()=>{
+test('fixture warehouse preview walks registration, staff confirmation, receipt, quoted service, repack, storage, return and staging',()=>{
  const exports={};
  const source=read('src/screens/Konsoliss/warehousePreview.ts');
  Function('exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exports);
@@ -93,4 +95,38 @@ test('local warehouse preview walks registration, staff confirmation, receipt, q
  assert.equal(get(overdue).allocation_status,'staged');step('preview_staff_step',{p_piece:overdue});assert.equal(get(overdue).allocation_status,'loaded');
  assert.throws(()=>applyWarehousePreview(data,'konsoliss_warehouse_request_return',{p_piece:overdue,p_mode:'customer_courier',p_destination:'Sample address'}));
  assert.equal(makeWarehousePreview().packages.length,10,'reset does not retain simulated mutations');
+});
+
+test('shared preview follows real explicit staff decisions and paid service/return gates',()=>{
+ const exp={};Function('exports',ts.transpileModule(read('src/screens/Konsoliss/warehousePreview.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exp);
+ let data=exp.makeWarehousePreview();const run=(action,args)=>data=exp.applyWarehousePreview(data,action,args);
+ const get=id=>data.packages.find(p=>p.id===id),evidence='Test warehouse evidence documented';
+ run('konsoliss_warehouse_register',{p_order:'preview-booking',p_courier:'ems',p_tracking:'TESTTRACK123',p_cbm:.1,p_description:'Test item',p_category:'general'});
+ const id=data.packages[0].id;
+ assert.throws(()=>run('konsoliss_warehouse_receive',{p_piece:id,p_length:50,p_width:50,p_height:40,p_kg:8}),/CARRIER_VERIFICATION_REQUIRED/);
+ run('konsoliss_warehouse_verify_carrier',{p_piece:id,p_match:true,p_first_scan:new Date().toISOString(),p_evidence:evidence});
+ run('konsoliss_warehouse_receive',{p_piece:id,p_length:50,p_width:50,p_height:40,p_kg:8});
+ run('konsoliss_warehouse_request_service',{p_piece:id,p_kind:'verify'});
+ const service=get(id).services[0];
+ run('konsoliss_warehouse_quote_service',{p_service:service.id,p_cents:725,p_scope:'Inspection and photographs',p_expected_version:0});
+ assert.throws(()=>run('konsoliss_warehouse_complete_service',{p_piece:id,p_kind:'verify',p_evidence:evidence}),/SERVICE_PAYMENT_REQUIRED/);
+ assert.throws(()=>run('konsoliss_warehouse_pay_service',{p_service:service.id,p_expected_cents:250,p_expected_version:1}),/SERVICE_QUOTE_CHANGED/);
+ run('konsoliss_warehouse_pay_service',{p_service:service.id,p_expected_cents:725,p_expected_version:1});
+ run('konsoliss_warehouse_complete_service',{p_piece:id,p_kind:'verify',p_evidence:evidence});
+ assert.ok(get(id).verified_at);assert.equal(get(id).photo_count,2);
+ run('konsoliss_warehouse_request_return',{p_piece:id,p_mode:'customer_courier',p_destination:'Supplier test destination'});
+ const ret=get(id).return_id;
+ run('konsoliss_warehouse_quote_return',{p_return:ret,p_shipping_cents:0,p_evidence:evidence});
+ assert.throws(()=>run('konsoliss_warehouse_release_return',{p_return:ret,p_evidence:evidence}));
+ run('konsoliss_warehouse_pay_return',{p_return:ret,p_expected_cents:500});
+ run('konsoliss_warehouse_release_return',{p_return:ret,p_evidence:evidence});
+ assert.equal(get(id).return_status,'released');
+});
+test('restored package navigation, compact picker, stripe and infinite scrolling',()=>{
+ assert.match(screen,/originIndicator\(palette,'konsoliss',dark\?'dark':'light','notificationIndicator'/);
+ assert.match(screen,/M15 6l-6 6 6 6/);
+ assert.match(screen,/onEndReached=\{\(\)=>void loadMore\(\)\}/);
+ assert.match(screen,/CourierMark/);assert.match(screen,/courierMatches/);
+ assert.match(screen,/'Check rates','Track'/);assert.doesNotMatch(screen,/button\(l\(74\)/);
+ assert.doesNotMatch(screen,/Sample preview|Simulate staff/);
 });

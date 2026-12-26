@@ -26,5 +26,16 @@ hashes['root-assets/wantiss-home-logo.png']=quickMenuLogoHash;generated['wantiss
 const quickMenuLogoDest=path.join(target,'wantiss-home-logo.png');
 if(check){if(!fs.existsSync(quickMenuLogoDest)||!fs.readFileSync(quickMenuLogoDest).equals(quickMenuLogo)){console.error('Preview out of sync: wantiss-home-logo.png');failed=true;}}else{fs.mkdirSync(target,{recursive:true});fs.writeFileSync(quickMenuLogoDest,quickMenuLogo);}
 put('KonsolissQuickMenuView.tsx',source('KonsolissQuickMenuView.tsx').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'").replace("'../../shared/featurePalette/UnreadDot'","'../../../featurePalette/featurePalette/UnreadDot'").replace("'../../shared/quickMenu/ThinMenuIcon'","'./ThinMenuIcon'").replace("require('../../assets/wantiss-home-logo.png')","require('./wantiss-home-logo.png')").replace('{Modal,','{').replace(',Modal,',',').replace("import React,", "import {Modal} from './PreviewModal';\nimport React,"));
+// Warehouse screens share the consumer UI; replace only live data and media adapters.
+let warehouse=source('KonsolissWarehouse.tsx').replace("import {supabase} from '../../lib/supabase';","import {disabledWarehouseApi as warehouseApi,usePaletteDocument} from './warehouseFixtureAdapter';").replaceAll('supabase.','warehouseApi.').replace('FlatList,Modal,Pressable','FlatList,Pressable').replace("import {Image} from 'expo-image';","import {Image} from 'react-native';").replace('cachePolicy="none" contentFit="cover"','resizeMode="cover"').replace('import React,',"import {Modal} from './PreviewModal';\nimport React,").replaceAll("'../../shared/quickMenu/useFeatureTheme'","'./previewData'").replaceAll("'./useKonsolissCopy'","'./previewData'").replace("import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';\n",'').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'");
+put('KonsolissWarehouse.tsx',warehouse);
+for(const name of ['warehousePreview.ts','WarehouseCourierMark.tsx'])put(name,source(name));
+let warehousePhotos=source('KonsolissWarehousePhotos.tsx');
+warehousePhotos=warehousePhotos.slice(0,warehousePhotos.indexOf('export function useWarehousePhotoUrls'))+`
+export function useWarehousePhotoUrls(_paths:readonly string[],_accountId?:string|null):Record<string,string>{return {};}
+export function WarehousePhotoGallery(_props:any){return null;}
+`+warehousePhotos.slice(warehousePhotos.indexOf('export function WarehouseSamplePhoto'));
+warehousePhotos=warehousePhotos.replace("import {supabase} from '../../lib/supabase';\n",'').replace("import {Image} from 'expo-image';\n",'');
+put('KonsolissWarehousePhotos.tsx',warehousePhotos);
 put('source-manifest.json',JSON.stringify({generator:'sync-konsoliss-preview.cjs',sources:hashes,generated},null,2)+'\n');
 if(failed)process.exitCode=1;else console.log(check?'PASS: Konsoliss preview matches consumer sources and assets':'Synchronized Konsoliss homepage preview');
