@@ -9,8 +9,11 @@ const scheduling={exports:{}};vm.runInNewContext(compile(fs.readFileSync('src/fe
 function harness({step=1,open=false,scheduled=0,admitted=true}={}){
  const S={cs:step,sch:scheduled,pay:'wallet',paymentOptionsStatus:'ready',hasWallet:true,wallet:0,cards:[],cart:{sid:'store'},tip:0},store={id:'store',live:true,open,acceptScheduledOrders:true,eta:20},messages=[],routes=[];
  const tags=new Set();function visit(n){if(ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n))tags.add(n.tagName.getText(ast));ts.forEachChild(n,visit);}visit(ast);
+ const shared={exports:{}};const React={Fragment:({children})=>children,createElement:(type,props,...children)=>({type,props:{...props,children}})};
+ vm.runInNewContext(compile(fs.readFileSync('src/shared/checkout/CheckoutFlow.tsx','utf8')),{module:shared,exports:shared.exports,require:name=>name==='react'?{__esModule:true,default:React}:name==='react-native'?{View:'View',Text:'Text'}:(()=>{throw Error(name)})()});
  const module={exports:{}},context={module,exports:module.exports,S,STB:{store},React:{createElement:(type,props,...children)=>({type,props:{...props,children}})},Date,
   ...Object.fromEntries([...tags].filter(t=>!t.includes('.')).map(t=>[t,t])),
+  ...shared.exports,setPay:v=>{S.pay=v},setCard:id=>{S.selectedCardId=id},
   useTheme:()=>({br:'orange',line:'#ddd',mut:'#666'}),useState:value=>[value,()=>{}],useEffect:()=>{},
   totals:()=>({st:store,stops:['store'],total:7.5}),isPk:()=>true,addr:()=>null,ctOf:()=>({ph:'2025550100'}),
   cartStoreIds:()=>['store'],canScheduleGoodiesStore:()=>admitted,deliveryQuoteReady:()=>true,deliveryAddressKey:()=>'',
@@ -18,8 +21,9 @@ function harness({step=1,open=false,scheduled=0,admitted=true}={}){
   label:(_id,text)=>text,GOODIES_SHARED_PAYMENTS_RELEASED:false,fmtStoreDay:()=> 'Tomorrow',fmtStoreTime:()=> '10:00',hasAlcohol:()=>false,
   back:()=>{},go:route=>routes.push(route),setSch:value=>{S.sch=value;},phoneOK:()=>true,toast:message=>messages.push(message),emit:()=>{},...scheduling.exports};
  vm.runInNewContext(compile(checkout+'\n'+next+'\nmodule.exports={render:Checkout,footer:'+footer+',next:checkoutNext};'),context);
- return {S,store,messages,routes,...module.exports};
+ return {S,store,messages,routes,...module.exports,render:()=>unwrap(module.exports.render())};
 }
+function unwrap(node){if(Array.isArray(node))return node.map(unwrap);if(!node||typeof node!=='object')return node;if(typeof node.type==='function')return unwrap(node.type({...node.props,children:node.props?.children}));return {...node,props:{...node.props,children:unwrap(node.props?.children)}};}
 function nodes(node){if(Array.isArray(node))return node.flatMap(nodes);if(!node||typeof node!=='object')return[];return[node,...nodes(node.props?.children)];}
 function text(node){if(Array.isArray(node))return node.map(text).join(' ');if(typeof node==='string')return node;return node?.props?text(node.props.children):'';}
 test('closed-store checkout opens the automatic picker without an extra Schedule selector or card',()=>{
