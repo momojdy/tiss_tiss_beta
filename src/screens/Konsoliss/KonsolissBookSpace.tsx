@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import Svg,{Path,Rect} from 'react-native-svg';
 import {supabase} from '../../lib/supabase';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
@@ -12,16 +13,19 @@ type CargoPiece={id:string;order_id:string;piece_reference:string;description:st
 type PieceTracking={piece_id:string;tracking_number:string;status:string;first_carrier_scan_at:string|null};
 type PaidBooking={id:string;status:string;physical_entitlement_cbm:number|null;paid_cents:number;accepted_scope:Record<string,unknown>};
 type ServiceRequest={id:string;order_id:string;request_kind:string;description:string;status:string;decision_note:string|null};
-type Quote={id:string;status:string;shipping_mode:string;country:string;region:string;delivery:string;physical_cbm:number|null;base_freight_cents:number|null;weight_surcharge_cents:number|null;requested_total_cents:number|null;approved_total_cents:number|null;approved_scope:Record<string,unknown>|null;quote_version:number;expires_at:string|null;review_note:string|null;created_at:string};
+type Quote={id:string;status:string;shipping_mode:string;country:string;region:string;delivery:string;physical_cbm:number|null;base_freight_cents:number|null;weight_surcharge_cents:number|null;requested_total_cents:number|null;approved_total_cents:number|null;approved_scope:Record<string,unknown>|null;quote_version:number;expires_at:string|null;created_at:string};
 const R='#A90E02',C='#FFFBD4',GOLD='#F2D179',COPPER='#E8935A',GREEN='#5FD38A';
 const presets=[.02,.10,.30,.50,1],factors={cm:.01,mm:.001,m:1,in:.0254,ft:.3048},units=['cm','mm','m','in','ft'] as const;
 const cash=(c:number|null|undefined)=>c==null?'—':('$'+(c/100).toFixed(2));
 const num=(v:string)=>v.trim()===''?NaN:Number(v);
 const fmt=(n:number)=>Number.isFinite(n)?String(Number(n.toPrecision(10))):'';
 const idempotency=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return (c==='x'?r:(r&3|8)).toString(16)});
-const newPack=(id:number):Pack=>({id,kind:'dims',l:'100',w:'100',h:'50',v:'0.5',q:'1',weight:'25'});
-const countries=[['HT','🇭🇹 Haiti'],['US','🇺🇸 United States'],['DO','🇩🇴 Dominican Republic']];
+const newPack=(id:number):Pack=>({id,kind:'dims',l:'',w:'',h:'',v:'',q:'1',weight:''});
+const countries=[['HT','Haiti'],['US','United States'],['DO','Dominican Republic']];
 const regions=[['PAP','Port-au-Prince'],['CAP','Cap-Haïtien'],['CAY','Les Cayes'],['OTHER','Other region']];
+type BookingIconName='warehouse'|'truck'|'lock'|'box'|'measure'|'bag'|'check'|'close'|'down'|'up';
+const iconPaths:Record<BookingIconName,string>={warehouse:'M3 10 12 4l9 6v11H3z M8 21v-8h8v8 M8 16h8 M8 19h8',truck:'M2 6h13v11H2z M15 10h4l3 4v3h-7 M6 17v2m12-2v2 M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M16 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',lock:'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3',box:'M12 3 21 8v9l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v9 M7.5 5.5l9 5',measure:'M5 8h12v12H5z M5 8l5-5h12v12l-5 5 M17 8l5-5 M2 8v12 M1 8h2 M1 20h2 M5 23h12 M5 22v2 M17 22v2',bag:'M5 8h14l2 13H3z M8 9V6a4 4 0 0 1 8 0v3 M12 12v6 M9 15h6',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M18 6 6 18',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6'};
+function BookingIcon({name,color,size=20}:{name:BookingIconName;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no"><Path d={iconPaths[name]} stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg>}
 export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
  const {height}=useWindowDimensions();
  const [country,setCountry]=useState('HT'),[region,setRegion]=useState('PAP'),[mode,setMode]=useState<'LCL'|'FCL'>('LCL'),[door,setDoor]=useState(false);
@@ -59,7 +63,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
  const calc=useMemo(()=>{
   const lines=packs.map(p=>{const q=num(p.q),volume=p.kind==='dims'?num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3:num(p.v);
    const gross=num(p.weight)*(weightUnit==='lb'?.45359237:1);
-   return{volume:volume*q,weight:gross*q,valid:q>0&&Number.isInteger(q)&&Number.isFinite(volume)&&volume>0,weightValid:Number.isFinite(gross)&&gross>0}});
+   return{volume:volume*q,weight:gross*q,valid:q>0&&Number.isInteger(q)&&Number.isFinite(volume)&&volume>0&&(p.kind!=='dims'||[p.l,p.w,p.h].every(v=>Number.isFinite(num(v))&&num(v)>0)),weightValid:Number.isFinite(gross)&&gross>0}});
   const physical=method==='dims'?lines.reduce((a,x)=>a+x.volume,0):num(space);
   const kg=weightUnknown?null:method==='dims'?lines.reduce((a,x)=>a+x.weight,0):num(weight)*(weightUnit==='lb'?.45359237:1);
   const valid=Number.isFinite(physical)&&physical>=.02&&physical<=68&&(method!=='dims'||lines.every(p=>p.valid&&(weightUnknown||p.weightValid)));
@@ -91,22 +95,23 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
  const base=backend?.status==='estimate_only'?Number(backend.base_cents):null;
  const surcharge=backend?.status==='estimate_only'?Number(backend.weight_cents):null;
  const box=(children:React.ReactNode,extra:object={})=><View style={[{borderWidth:.5,borderColor:line,borderRadius:8,padding:11,marginBottom:12,backgroundColor:paper},extra]}>{children}</View>;
- const text=(s:string,size=12,color=ink,bold=false,extra:object={})=><Text style={[{fontSize:size,color,fontWeight:bold?'700':'400',lineHeight:size*1.46},extra]}>{s}</Text>;
+ const text=(s:string,size=12,color=ink,bold=false,extra:object={})=><Text style={[{fontSize:size,color,fontWeight:bold?'500':'400',lineHeight:size*1.46},extra]}>{s}</Text>;
  const heading=(s:string)=>text(s,13,ink,true,{marginBottom:9});
  const input=(v:string,onChange:(x:string)=>void,placeholder:string,keyboard:'decimal-pad'|'default'='decimal-pad')=><TextInput value={v} onChangeText={x=>{onChange(x);bump()}} placeholder={placeholder} placeholderTextColor={muted} keyboardType={keyboard} style={{height:39,backgroundColor:t.inp,color:ink,borderColor:line,borderWidth:.5,borderRadius:6,paddingHorizontal:10,fontSize:13,marginTop:5}}/>;
- const btn=(label:string,enabled:boolean,selected:boolean,action:()=>void,small=false)=><Pressable disabled={!enabled} accessibilityRole="button" accessibilityState={{selected,disabled:!enabled}} onPress={action}
-  style={{minHeight:small?32:38,paddingVertical:small?5:8,paddingHorizontal:small?5:8,backgroundColor:!enabled?(dark?'#241a18':'#EEE9DD'):selected?R:paper,borderWidth:selected?0:.5,borderColor:line,borderRadius:6,alignItems:'center',justifyContent:'center',flex:1}}>
-  {text(label,small?11:12,!enabled?muted:selected?C:ink,true,{textAlign:'center'})}</Pressable>;
+ const btn=(label:string,enabled:boolean,selected:boolean,action:()=>void,small=false,icon?:BookingIconName,locked=false)=><Pressable disabled={!enabled} accessibilityRole="button" accessibilityState={{selected,disabled:!enabled}} onPress={action}
+  style={{minHeight:small?32:38,paddingVertical:small?5:8,paddingHorizontal:small?5:8,backgroundColor:!enabled?(dark?'#241a18':'#EEE9DD'):selected?R:paper,borderWidth:selected?0:.5,borderColor:line,borderRadius:6,alignItems:'center',justifyContent:'center',flex:1,flexDirection:icon&&['warehouse','truck'].includes(icon)?'row':'column',gap:4}}>
+  {icon?<BookingIcon name={icon} color={!enabled?muted:selected?C:ink} size={icon==='warehouse'||icon==='truck'?17:23}/>:null}{text(label,small?11:12,!enabled?muted:selected?C:ink,true,{textAlign:'center',flexShrink:1})}{locked?<BookingIcon name="lock" color={muted} size={13}/>:null}</Pressable>;
  const select=(name:'country'|'region',label:string,value:string,choices:string[][])=><View style={{marginBottom:8}}>
   {text(label,11,ink,true)}
   <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={()=>setDrop(drop===name?'':name)} style={{backgroundColor:t.inp,borderWidth:.5,borderColor:line,borderRadius:6,padding:10,marginTop:5,flexDirection:'row',justifyContent:'space-between'}}>
-   {text(choices.find(x=>x[0]===value)?.[1]||value,13)}{text('⌄',14,accent,true)}
+   {text(choices.find(x=>x[0]===value)?.[1]||value,13)}<BookingIcon name="down" color={accent} size={16}/>
   </Pressable>
   {drop===name?<View style={{backgroundColor:paper,borderColor:line,borderWidth:.5,borderRadius:6,marginTop:3}}>
    {choices.map(([k,label])=><Pressable key={k} onPress={()=>{if(name==='country'){setCountry(k);setRegion('PAP');setDoor(false)}else setRegion(k);setDrop('');bump()}} style={{paddingVertical:12,paddingHorizontal:11,borderBottomWidth:.5,borderColor:line}}>{text(label,12,k===value?accent:ink,k===value)}</Pressable>)}
   </View>:null}
  </View>;
  const pill=(...children:React.ReactNode[])=><View style={{flexDirection:'row',gap:6,marginBottom:8}}>{children}</View>;
+ const check=(checked:boolean,label:string,action:()=>void,extra:object={})=><Pressable accessibilityRole="checkbox" accessibilityState={{checked}} onPress={action} style={[{flexDirection:'row',alignItems:'flex-start',gap:8,paddingVertical:5},extra]}><Svg width={17} height={17} viewBox="0 0 24 24" fill="none"><Rect x={3} y={3} width={18} height={18} rx={3} stroke={checked?accent:muted} strokeWidth={1.4}/>{checked?<Path d={iconPaths.check} stroke={accent} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"/>:null}</Svg><View style={{flex:1}}>{text(label,12)}</View></Pressable>;
  const footer=(label:string,onPress:()=>void,disabled=false)=><Pressable disabled={disabled||busy} onPress={onPress} accessibilityRole="button" style={{paddingVertical:13,paddingHorizontal:18,backgroundColor:disabled||busy?'#B5A891':R,borderRadius:9,alignItems:'center',marginTop:12}}>
   {busy?<ActivityIndicator color={C}/>:text(label,12,C,true)}</Pressable>;
  const review=()=>{if(!route||routes===null||!valid||unsupported||(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))){setNotice('Check the shipment details and merchandise value before continuing.');return}setNotice('');setStep('review')};
@@ -117,17 +122,17 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
    if(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))throw new Error('Enter a valid merchandise value or choose unknown value.');
    const signature=JSON.stringify({route,mode,cbm:calc.physical,kg:calc.kg,count:fclCount,category,battery,description,value:valueUnknown?null:value,address:door?address:null,packs:method==='dims'?packs:[]});
    if(requestIdentity.current.signature!==signature)requestIdentity.current={signature,key:idempotency()};
-   const payload={p_key:requestIdentity.current.key,p_route:route,p_cbm:mode==='LCL'?calc.physical:null,p_weight:calc.kg,p_containers:mode==='FCL'?num(fclCount):null,
+   const payload={p_key:requestIdentity.current.key,p_route:route,p_cbm:mode==='LCL'?calc.physical:null,p_weight:mode==='LCL'?calc.kg:null,p_containers:mode==='FCL'?num(fclCount):null,
     p_category:category==='battery'?'battery':category,p_description:description,p_value:valueUnknown?null:(value.trim()?num(value):null),
-    p_address:door?address:null,p_packages:method==='dims'?packs:[]};
+    p_address:door?address:null,p_packages:mode==='LCL'&&method==='dims'?packs:[]};
    const {data,error}=await supabase.rpc('konsoliss_booking_request',payload);
    if(error)throw new Error(error.message);
-   const {data:record,error:readErr}=await supabase.from('konsoliss_booking_quotes').select('*').eq('id',data.id).single();
+   const {data:record,error:readErr}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('id',data.id).single();
    if(readErr)throw readErr;
    setQuote(record);setStep('sent');
   }catch(e){setNotice(e instanceof Error?e.message:'Could not submit your request. Please retry.')}finally{submitLock.current=false;setBusy(false)}
  };
- const loadQuotes=async()=>{setBusy(true);const {data,error}=await supabase.from('konsoliss_booking_quotes').select('*').order('created_at',{ascending:false}).limit(30);
+ const loadQuotes=async()=>{setBusy(true);const {data,error}=await supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').order('created_at',{ascending:false}).limit(30);
   if(error)setNotice(error.message);else{setQuotes(data||[]);setStep('quotes')}setBusy(false)};
  const loadServiceRequests=async(force=false)=>{
   if(busy&&!force)return;setBusy(true);setNotice('');try{
@@ -185,7 +190,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
    {text('Request '+q.id.slice(0,8),10,muted)}
    {q.approved_total_cents!=null?text('Approved quote: '+cash(q.approved_total_cents),15,ink,true):q.requested_total_cents!=null?text('Indicative freight: '+cash(q.requested_total_cents),13):null}
    {q.approved_scope?text('Service scope reviewed by Konsoliss',11,muted):null}
-   {q.review_note?text(q.review_note,11,muted):null}
+   
    {q.status==='approved'?footer('Review approved quotation',()=>{setQuote(q);setScopeAgreed(false);setNotice('');setStep('quoteReview')}):null}
    {q.status==='accepted_awaiting_checkout'?text('Scope acknowledged · checkout preparation pending. No payment taken.',11,accent,true):null}
   </>)}</View>;
@@ -194,7 +199,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
    <View>{text(step==='quotes'?'My quotes':step==='sent'?'Request received':step==='review'?'Review shipping request':step==='quoteReview'?'Review approved quote':step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
    {text(tx('subtitle','China warehouse → Your destination'),11,muted)}</View>
-   <Pressable accessibilityRole="button" accessibilityLabel="Close Book Space" onPress={onClose}>{text('×',26,ink)}</Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel="Close Book Space" onPress={onClose}><BookingIcon name="close" color={ink} size={24}/></Pressable>
   </View>
   <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:18}}>
    {step==='edit'?<>
@@ -202,12 +207,12 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
     <View style={{marginTop:10}}>{heading(tx('destination','Destination'))}
      {select('country',tx('destination','Destination'),country,countryOptions)}
      {country==='HT'?select('region',tx('region','Pickup region'),region,regionOptions):text(tx('unpublished','Pricing for this destination is confirmed by quotation.'),11,muted)}
-     {pill(btn('⌂  Warehouse pickup',true,!door,()=>{setDoor(false);bump()}),btn(country==='HT'?'♧  Door delivery 🔒':'♧  Door delivery',country!=='HT',door,()=>{setDoor(true);bump()}))}
+     {pill(btn(tx('pickup','Warehouse pickup'),true,!door,()=>{setDoor(false);bump()},false,'warehouse'),btn(tx('door','Door delivery'),country!=='HT',door,()=>{setDoor(true);bump()},false,'truck',country==='HT'))}
     </View>
     <View style={{height:.5,backgroundColor:line,marginVertical:13}}/>
     {mode==='LCL'?<>
      {heading(tx('method','How would you like to reserve your space?'))}
-     {pill(btn('▣\nChoose CBM',true,method==='cbm',()=>{setMethod('cbm');bump()}),btn('⌗\nL × W × H',true,method==='dims',()=>{setMethod('dims');bump()}),btn('▤\nNo goods yet',true,method==='future',()=>{setMethod('future');bump()}))}
+     {pill(btn(tx('chooseCbm','Choose CBM'),true,method==='cbm',()=>{setMethod('cbm');bump()},false,'box'),btn(tx('dimensions','L × W × H'),true,method==='dims',()=>{setMethod('dims');bump()},false,'measure'),btn(tx('noGoods','No goods yet'),true,method==='future',()=>{setMethod('future');bump()},false,'bag'))}
      <View style={{height:2,backgroundColor:line,flexDirection:'row',marginBottom:12}}><View style={{backgroundColor:R,height:2,width:'33.333%',marginLeft:method==='dims'?'33.333%':method==='future'?'66.666%':'0%'}}/></View>
      {method==='dims'?<>
        <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:9}}>{heading(tx('packages','Packages'))}<Pressable onPress={()=>{setPacks(xs=>[...xs,newPack(nextPack)]);setNextPack(x=>x+1);bump()}}>{text('+ Add Package',11,accent,true)}</Pressable></View>
@@ -215,7 +220,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
        {packs.map((p,i)=><View key={p.id}>{box(<>
         <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{heading('Package '+(i+1))}
         {packs.length>1?<Pressable onPress={()=>{setPacks(xs=>xs.filter(x=>x.id!==p.id));bump()}}>{text('×',20,muted)}</Pressable>:null}</View>
-        {pill(btn('L × W × H',true,p.kind==='dims',()=>{if(p.kind==='dims')return;const side=Math.cbrt(num(p.v))/factors[dimUnit];setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'dims',l:fmt(side),w:fmt(side),h:fmt(side)}:x));bump()}),btn('CBM / box',true,p.kind==='cbm',()=>{if(p.kind==='cbm')return;const v=num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3;setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'cbm',v:fmt(v)}:x));bump()}))}
+        {pill(btn('L × W × H',true,p.kind==='dims',()=>{if(p.kind==='dims')return;setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'dims',l:'',w:'',h:''}:x));bump()}),btn('CBM / box',true,p.kind==='cbm',()=>{if(p.kind==='cbm')return;const v=num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3;setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'cbm',v:fmt(v)}:x));bump()}))}
         {p.kind==='dims'?<View style={{flexDirection:'row',gap:7}}>{(['l','w','h'] as const).map((k,j)=><View key={k} style={{flex:1}}>{text(['Length','Width','Height'][j],11)}{input(p[k],v=>updatePack(p.id,k,v),'0')}</View>)}</View>:<View>{text('CBM per box',11)}{input(p.v,v=>updatePack(p.id,'v',v),'0.500')}</View>}
         <View style={{flexDirection:'row',gap:7,marginTop:9}}><View style={{flex:1}}>{text('Number of boxes',11)}{input(p.q,v=>updatePack(p.id,'q',v),'1')}</View><View style={{flex:1}}>{text('Weight per box ('+weightUnit+')',11)}{input(p.weight,v=>updatePack(p.id,'weight',v),'0')}</View></View>
         {text('Package volume: '+(Number.isFinite(calc.lines[i]?.volume)?fmt(calc.lines[i].volume):'—')+' CBM',11,muted,false,{marginTop:8})}
@@ -227,7 +232,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
       {text(tx('shopLater','Reserve now, shop later. Submit carrier-accepted tracking by Day 25.'),11,muted,false,{marginTop:10,marginBottom:14})}
       <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{heading(method==='future'?tx('estimatedWeight','Estimated shipment weight'):tx('grossWeight','Gross shipment weight'))}
        <View style={{width:94}}>{pill(btn('kg',true,weightUnit==='kg',()=>{if(weightUnit==='kg')return;setWeight(v=>fmt(num(v)*.45359237));setPacks(xs=>xs.map(p=>({...p,weight:fmt(num(p.weight)*.45359237)})));setWeightUnit('kg');bump()},true),btn('lb',true,weightUnit==='lb',()=>{if(weightUnit==='lb')return;setWeight(v=>fmt(num(v)/.45359237));setPacks(xs=>xs.map(p=>({...p,weight:fmt(num(p.weight)/.45359237)})));setWeightUnit('lb');bump()},true))}</View></View>
-      <Pressable onPress={()=>{setWeightUnknown(x=>!x);bump()}} style={{paddingVertical:8}}>{text((weightUnknown?'☑':'□')+'  '+tx('unknownWeight',"I don't know my estimated weight yet"),12)}</Pressable>
+      {check(weightUnknown,tx('unknownWeight',"I don't know my estimated weight yet"),()=>{setWeightUnknown(x=>!x);bump()})}
       {!weightUnknown&&method!=='dims'?input(weight,setWeight,'Weight in '+weightUnit):null}
       {calc.valid?text('Includes up to '+fmt(calc.physical*412)+' kg',11,muted):text('Minimum 0.020 CBM',11,muted)}
       {calc.kg!=null&&calc.valid&&calc.kg>calc.physical*412?text('Additional weight · '+fmt(calc.kg-calc.physical*412)+' kg',11,COPPER,true):null}
@@ -241,7 +246,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
       {text('Goods description (optional if not purchased)',11,ink,true)}
       {input(description,setDescription,'Describe the products','default')}
       {text('Estimated merchandise value (USD)',11,ink,true,{marginTop:7})}
-      <Pressable onPress={()=>{setValueUnknown(x=>!x);bump()}} style={{paddingVertical:6}}>{text((valueUnknown?'☑':'□')+"  I don't know the value yet",11)}</Pressable>
+      {check(valueUnknown,"I don't know the value yet",()=>{setValueUnknown(x=>!x);bump()})}
       {!valueUnknown?input(value,setValue,'Invoice or expected value'):null}
      </View>:null}
      {door?<View>{heading('Destination delivery address')}{input(address,setAddress,'Street, city and postal code','default')}</View>:null}
@@ -267,8 +272,8 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
       {guaranteeOpen?text(mode==='LCL'&&country==='HT'&&region==='PAP'?'The clock starts after eligible goods are verified at our China warehouse and ends at Haiti warehouse pickup readiness. It does not start when you pay.':'Route-specific timing is agreed before a final quotation is accepted.',11,muted,false,{marginTop:8}):null}
      </View>
      {text('Day 12 cancellation terms · Day 25 carrier-accepted tracking · Optional paid extension to Day 32 when eligible.',11,muted,false,{marginBottom:13})}
-     <Pressable onPress={()=>setTerms(x=>!x)}>{text((terms?'☑':'□')+'  '+tx('terms','I accept the booking terms and delivery conditions.'),12)}</Pressable>
-     <Pressable onPress={()=>setTruth(x=>!x)} style={{marginTop:10}}>{text((truth?'☑':'□')+'  '+(category==='unknown'?tx('consentReserve',"I understand this reserves space, not a final customs-inclusive shipment price. I'll declare goods before sending."):'My declaration is accurate. I understand goods are subject to inspection and eligible loading.'),12)}</Pressable>
+     {check(terms,tx('terms','I accept the booking terms and delivery conditions.'),()=>setTerms(x=>!x))}
+     {check(truth,category==='unknown'?tx('consentReserve',"I understand this request does not reserve space or establish a final customs-inclusive shipment price. I'll declare goods before sending."):'My declaration is accurate. I understand goods are subject to inspection and eligible loading.',()=>setTruth(x=>!x),{marginTop:8})}
      {notice?text(notice,11,accent,true,{marginTop:10}):null}
      <Pressable onPress={()=>{void loadServiceRequests()}} style={{paddingVertical:7,alignItems:'center'}}>{text(tx('myRequests','My shipment requests'),11,accent,true)}</Pressable>
      <Pressable onPress={()=>{void loadQuotes()}} style={{paddingVertical:13,alignItems:'center'}}>{text('My quotes',11,accent,true)}</Pressable>
@@ -309,7 +314,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
        {text('Delivery commitment',11,ink,true,{marginTop:9})}{text(quoteScope('delivery_commitment'),11)}
        {text('Quote expires '+(quote.expires_at||'at a time set by Konsoliss'),11,muted,false,{marginTop:7})}
      </>)}
-     <Pressable accessibilityRole="checkbox" accessibilityState={{checked:scopeAgreed}} onPress={()=>setScopeAgreed(x=>!x)}>{text((scopeAgreed?'☑':'□')+'  I have read the included services, exclusions and delivery terms. I understand no payment or space reservation is made at this step.',12)}</Pressable>
+     {check(scopeAgreed,'I have read the included services, exclusions and delivery terms. I understand no payment or space reservation is made at this step.',()=>setScopeAgreed(x=>!x))}
      {notice?text(notice,11,accent,true,{marginTop:8}):null}
      {footer('Acknowledge quotation scope',()=>{void acceptQuote()},!scopeAgreed)}
      {footer('‹ Back to quotes',()=>{void loadQuotes()})}
