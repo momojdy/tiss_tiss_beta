@@ -1,0 +1,16 @@
+# Shared Wantiss checkout standard
+
+Owner instruction (2026-12-26): reuse this checkout flow for every feature; customer-facing wallet funding is **Cash in**, never Top up. Do not build feature-specific clones of common payment controls or card storage. Keep existing feature palettes, light/dark themes, medium-weight labels and thin icons; no emojis in new payment controls.
+
+## Components and integration
+- `src/shared/checkout/CheckoutFlow.tsx`: controlled step shell, step indicator, payment option orchestration, saved-card selection, insufficient-wallet recovery and integer-cent shortfall helper. Render adapters preserve each feature's established visual components and CMS labels.
+- `src/shared/checkout/CheckoutPaymentAccount.tsx`: reusable full-screen Wallet and payments, using the existing WalletBalance, WalletFundingScreen, WalletLifecycleScreen and WalletAddNewCardScreen. Supply authenticated owner, palette, localized copy, initial page and return callback. It does not charge an order.
+- Goodies Shop checkout and Konsoliss Checkout both consume CheckoutFlow and shared payment-selection/recovery components. Goodies retains its existing wallet management route, cash eligibility, delivery/time steps, group checkout, order review and settlement. Konsoliss uses shared CheckoutPaymentAccount via its compatibility adapter.
+- The feature adapter owns the checkout draft, current step, server price snapshot, chosen method/card, and feature-specific review, receipt and settlement callbacks. Pass only allowed payment methods; do not expose cash on delivery for prepaid freight. On wallet/card return revalidate authenticated ownership, reload server balance/cards and reprice if necessary. Preserve draft and valid selection; discard stale card or changed-account data.
+- Saved cards come from authenticated get_my_payment_methods. Use only masked metadata and opaque IDs. The existing secure Stripe setup screen handles card entry; no PAN/CVV in feature state, logs or storage. Wallet cash-in credit requires existing server/provider verification, not UI success.
+- Shared components are presentational; no generic debit, fabricated order confirmation, common freight/food pricing, or bypass of feature-specific permissions. Only verified settlement can produce a paid receipt. Use feature-specific idempotency, immutable quote/terms, concurrency and reconciliation checks.
+- CMS: use feature copy adapters; Goodies uses lbl.paymentCashIn, not legacy lbl.paymentTopup. Keep preview catalog and isolated preview mirror synchronized; do not publish unrelated draft content.
+- Before accepting a new feature: test insufficient/missing/blocked wallet, loading/error/empty/saved cards, add-card return, account switching, stale price, method eligibility, payment failures/replays, light/dark native layouts, and actual server settlement. Keep both repository documentation current.
+
+## Current acceptance
+The shared flow and integrations are committed on main. Existing Goodies payment backend is unchanged. Konsoliss is still preview-only until terms, capacity and verified freight settlement are accepted. Full native/CI acceptance is pending; do not claim this extraction constitutes payment production readiness.
