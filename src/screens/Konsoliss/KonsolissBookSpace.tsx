@@ -7,7 +7,7 @@ type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
 type Props={t:Palette;copy:Record<string,string>;locale?:string;onClose:()=>void};
 type Method='cbm'|'dims'|'future';
 type Pack={id:number;kind:'dims'|'cbm';l:string;w:string;h:string;v:string;q:string;weight:string};
-type RouteConfig={code:string;country:string;region:string;mode:'LCL'|'FCL';delivery:'pickup'|'door';requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;density:number};
+type RouteConfig={code:string;country:string;region:string;mode:'LCL'|'FCL';delivery:'pickup'|'door';requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;density:number;rate_version?:number;max_cbm?:number};
 type RightBalance={right_id:string;order_id:string;source_kind:string;purchased_cbm:number;active_cbm:number;total_released_cbm:number;acquired_at:string;tracking_due_at:string;cancel_until:string};
 type CargoPiece={id:string;order_id:string;piece_reference:string;description:string|null;declared_category:string|null;declared_value_usd:number|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null};
 type PieceTracking={piece_id:string;tracking_number:string;status:string;first_carrier_scan_at:string|null};
@@ -86,13 +86,13 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
 
  const unsupported=category==='battery'&&battery==='damaged';
  const countValid=Number.isInteger(num(fclCount))&&num(fclCount)>0&&num(fclCount)<=100;
- const valid=mode==='FCL'?countValid:calc.valid&&calc.validKg;
+ const valid=mode==='FCL'?countValid:calc.valid&&calc.validKg&&calc.physical<=(routeRecord?.max_cbm??68);
  const quoteOnly=!routeRecord?.checkout_enabled||!routeRecord?.service_verified||!routeRecord?.price_published||category==='battery'||category==='special';
- const estimateKey=JSON.stringify([route,calc.physical,calc.kg,mode,configRevision,routeRecord?.price_published,routeRecord?.density]);
+ const estimateKey=JSON.stringify([route,calc.physical,calc.kg,mode,configRevision,routeRecord?.price_published,routeRecord?.density,routeRecord?.rate_version]);
  useEffect(()=>{let active=true;if(!route||mode!=='LCL'||!calc.valid||!calc.validKg){setBackend(null);return()=>{active=false}};
  const timer=setTimeout(async()=>{try{
   const {data,error}=await supabase.rpc('konsoliss_booking_estimate',{p_route_code:route,p_cbm:calc.physical,p_weight_kg:calc.kg});
-  if(active)setBackend(error||!data?null:{...data,estimateKey});
+  if(active)setBackend(error||!data||data.route!==route||data.version!==routeRecord?.rate_version?null:{...data,estimateKey});
  }catch{if(active)setBackend(null)}},220);
  return()=>{active=false;clearTimeout(timer)};
  },[route,calc.physical,calc.kg,calc.valid,calc.validKg,mode,estimateKey]);
@@ -275,7 +275,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',onClose}:Props){
      <View style={{backgroundColor:dark?'#33281A':'#F2E5B4',padding:12,borderRadius:8,marginBottom:14}}>
       <Pressable onPress={()=>setGuaranteeOpen(x=>!x)}>{text(tx('delivery','Delivery commitment'),13,ink,true)}
        {text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?'45–80 calendar days · Day 80 latest':'Confirmed with your destination quote',12,ink,true)}</Pressable>
-      {guaranteeOpen?text(mode==='LCL'&&country==='HT'&&region==='PAP'?'The clock starts after eligible goods are verified at our China warehouse and ends at Haiti warehouse pickup readiness. It does not start when you pay.':'Route-specific timing is agreed before a final quotation is accepted.',11,muted,false,{marginTop:8}):null}
+      {guaranteeOpen?text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?'The clock starts after eligible goods are verified at our China warehouse and ends at Haiti warehouse pickup readiness. It does not start when you pay.':'Route-specific timing is agreed before a final quotation is accepted.',11,muted,false,{marginTop:8}):null}
      </View>
      {text('Day 12 cancellation terms · Day 25 carrier-accepted tracking · Optional paid extension to Day 32 when eligible.',11,muted,false,{marginBottom:13})}
      {check(terms,tx('terms','I accept the booking terms and delivery conditions.'),()=>setTerms(x=>!x))}
