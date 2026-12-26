@@ -31,7 +31,8 @@ test('evidence is private and signed only for the current authenticated account'
  assert.match(migration,/konsoliss-warehouse-evidence/);
 });
 test('inbox events navigate to the exact owned package and admin notices stay out of customer inbox',()=>{
- assert.match(read('src/screens/Main/mainNotificationsScreen.tsx'),/konsoliss_warehouse_status.*konsoliss\/package/);
+ assert.match(read('src/screens/Main/mainNotificationsScreen.tsx'),/if\(warehouseRoute\)\{onNavigate\(warehouseRoute.screen,warehouseRoute.piece\)/);
+ assert.match(read('src/shared/inbox/konsolissWarehouseNotices.ts'),/WAREHOUSE_NOTICE&&uuid\(piece\).*konsoliss\/package/);
  assert.match(read('App.tsx'),/target==='konsoliss\/package'.*setKonsolissNotice/);
  assert.match(read('src/features/Goodies/notifications.ts'),/notification_type\.not\.like\.konsoliss_admin_%/);
  const customerSection=migration.split("when 'carrier_accepted'")[1].split("else return;")[0];
@@ -250,4 +251,46 @@ test('ready fixture exposes collection code on explicit tap and displays return 
  assert.match(app.text(),/AABBCCDDEEFF00112233/);
  assert.match(app.text(),/Copy code/);
  app.dispose();
+});
+
+test('live and preview warehouse notifications resolve distinct, validated routes and preserve read state isolation',async()=>{
+ const exports={};const previewExports={};
+ Function('exports',ts.transpileModule(read('src/screens/Konsoliss/warehousePreview.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(previewExports);
+ let demo=true;const calls=[];
+ const id='aabbccdd-eeff-1122-3344-556677889900';
+ const api={rpc:async(name,args)=>{calls.push({name,args});return {data:[{id,piece_id:'preview-009',event:'carrier_accepted',created_at:'2026-12-26T01:00:00Z',read:false}],error:null}}};
+ Function('require','exports',ts.transpileModule(read('src/shared/inbox/konsolissWarehouseNotices.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>{
+  if(name==='../../lib/supabase')return {supabase:api};
+  if(name.includes('konsolissPreviewScenarios'))return {konsolissDemoEnabled:()=>demo};
+  if(name.includes('warehousePreview'))return previewExports;
+  throw Error(name);
+ },exports);
+ const live={notification_type:exports.WAREHOUSE_NOTICE,metadata:{piece_id:id}},sample={notification_type:exports.PREVIEW_WAREHOUSE_NOTICE,metadata:{piece_id:'preview-009'}};
+ assert.deepEqual(exports.warehouseNoticeTarget(live),{screen:'konsoliss/package',piece:id});
+ assert.deepEqual(exports.warehouseNoticeTarget(sample),{screen:'konsoliss/preview-package',piece:'preview-009'});
+ assert.equal(exports.warehouseNoticeTarget({...live,metadata:sample.metadata}),null);
+ assert.equal(exports.warehouseNoticeTarget({...sample,metadata:live.metadata}),null);
+ assert.equal(exports.warehouseNoticeTarget(sample,false),null);
+ const notices=await exports.loadKonsolissPreviewNotices(id);assert.equal(notices[0].title,'Konsoliss package confirmed');assert.equal(notices[0].read,false);
+ await exports.markKonsolissPreviewNoticeRead(id,notices[0].id);assert.equal(calls[1].name,'konsoliss_warehouse_preview_notice_read');assert.deepEqual(calls[1].args,{p_expected_owner:id,p_notice:id});
+ demo=false;assert.deepEqual(await exports.loadKonsolissPreviewNotices(id),[]);assert.equal(calls.length,2);await assert.rejects(()=>exports.markKonsolissPreviewNoticeRead(id,null));
+ assert.match(read('App.tsx'),/target==='konsoliss\/preview-package'.*konsolissDemoEnabled\(\).*isWarehousePreviewPieceId/);
+ assert.match(read('src/shared/inbox/useUnreadSummary.ts'),/allUnread=\[\.\.\.notices,\.\.\.previewNotices.filter/);
+ assert.match(read('src/screens/Main/mainNotificationsScreen.tsx'),/markKonsolissPreviewNoticeRead\(auth.user.id,n.id\)/);
+});
+
+test('an exact preview notification opens the confirmed incoming package directly and back returns to inbox',()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true,initialPieceId:'preview-009'});
+ assert.match(app.text(),/Package details/);
+ assert.match(app.text(),/DEMO-009001/);
+ assert.doesNotMatch(app.text(),/DEMO-008001|Stored items/);
+ app.click(app.find('Close')[0]);assert.ok(app.events.includes('back'));
+ app.dispose();
+});
+
+test('notification inbox, unread summary and stand-alone routing compile',()=>{
+ for(const file of ['App.tsx','src/screens/Main/mainNotificationsScreen.tsx','src/shared/inbox/useUnreadSummary.ts','src/shared/inbox/konsolissWarehouseNotices.ts','src/features/konsoliss/KonsolissStandaloneEntry.tsx']){
+  const result=ts.transpileModule(read(file),{fileName:file,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
+  assert.deepEqual(result.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error),[],file);
+ }
 });

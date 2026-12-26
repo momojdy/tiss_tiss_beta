@@ -7,6 +7,7 @@ import {collectPages,createRequestGate,EMPTY_UNREAD,type UnreadSummary} from './
 import {featureOrigin,type Feature} from '../featurePalette/contract';
 import {useInboxPalette} from './useInboxPalette';
 import {MAIN_NOTIFICATION_FILTER} from './notificationFilter';
+import {loadKonsolissPreviewNotices} from './konsolissWarehouseNotices';
 
 type Snapshot = UnreadSummary & {status:'loading'|'ready'|'unavailable';userId:string|null};
 let snapshot:Snapshot={...EMPTY_UNREAD,status:'loading',userId:null};
@@ -17,7 +18,7 @@ let retryUnread=()=>{};
 const emit=(value:Snapshot)=>{snapshot=value;listeners.forEach(listener=>listener());};
 
 async function readSummary(userId:string):Promise<UnreadSummary> {
-  const [notices,conversations]=await Promise.all([
+  const [notices,conversations,previewNotices]=await Promise.all([
     collectPages<{id:string;feature_name:string|null}>(async after=>{
       let query=supabase.from('notifications').select('id,feature_name').eq('user_id',userId).eq('read',false)
         .or(MAIN_NOTIFICATION_FILTER)
@@ -31,6 +32,7 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
       if(after)query=query.gt('id',after);
       return await query;
     }),
+    loadKonsolissPreviewNotices(userId).catch(()=>[]),
   ]);
   const personal = conversations.length>0
     ? await loadMessageUnreadCounts(userId)
@@ -46,8 +48,9 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
     messages+=count;
     if(count>0)messageOrigins.push(featureOrigin(conversation.feature));
   }
-  return {notifications:notices.length,messages,
-    notificationOrigins:[...new Set(notices.map(row=>featureOrigin(row.feature_name)))],
+  const allUnread=[...notices,...previewNotices.filter(row=>!row.read)];
+  return {notifications:allUnread.length,messages,
+    notificationOrigins:[...new Set(allUnread.map(row=>featureOrigin(row.feature_name)))],
     messageOrigins:[...new Set(messageOrigins)]};
 }
 

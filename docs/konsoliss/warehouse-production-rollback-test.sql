@@ -48,6 +48,10 @@ begin
  begin perform public.konsoliss_warehouse_receive(p,'rollback-receipt-blocked',50,50,40,50);raise exception 'receipt exceeded paid capacity';exception when object_not_in_prerequisite_state then null;end;
  perform public.konsoliss_warehouse_verify_carrier(blocking,false,null,'rollback release pending capacity');
  perform public.konsoliss_warehouse_receive(p,'rollback-receipt-'||p,50,50,40,50);
+ if (select count(*) from public.notifications where user_id=customer and notification_type='konsoliss_warehouse_status' and destination='konsoliss' and metadata->>'piece_id'=p::text and metadata->>'event'='carrier_accepted' and read=false)<>1 then raise exception 'carrier confirmation notice missing or duplicated';end if;
+ if (select count(*) from public.notifications where user_id=customer and notification_type='konsoliss_warehouse_status' and destination='konsoliss' and metadata->>'piece_id'=p::text and metadata->>'event'='received' and read=false)<>1 then raise exception 'receipt notice missing or duplicated';end if;
+ if exists(select 1 from public.notifications where user_id=outsider and metadata->>'piece_id'=p::text) then raise exception 'confirmation or receipt leaked to outsider';end if;
+
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
  if (public.konsoliss_warehouse_list(false)->'bookings'->0->>'remaining_cbm')::numeric<>.9 or (public.konsoliss_warehouse_package(p,false)->>'measured_cbm')::numeric<>.1 then raise exception 'actual receipt volume did not replace reservation';end if;
  perform public.konsoliss_warehouse_request_service(p,'verify');

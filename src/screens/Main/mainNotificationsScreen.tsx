@@ -2,9 +2,11 @@ import {noticeText,noticeDisplay} from '../../lib/notificationCopy';
 import {useCommerceTheme} from '../../shared/appearance/commerceStyles';
 import {MessageHeaderIcon} from '../../shared/messaging/MessageHeaderIcon';
 import {MAIN_NOTIFICATION_FILTER} from '../../shared/inbox/notificationFilter';
+import {loadKonsolissPreviewNotices,markKonsolissPreviewNoticeRead,warehouseNoticeTarget,WAREHOUSE_NOTICE,PREVIEW_WAREHOUSE_NOTICE} from '../../shared/inbox/konsolissWarehouseNotices';
+import {konsolissDemoEnabled} from '../Konsoliss/konsolissPreviewScenarios';
 import {notifyInboxReadChanged,subscribeInboxCursorRefresh} from '../../services/inboxReadState';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
@@ -20,6 +22,7 @@ type NotificationRow = {
   feature_name: string | null; notification_type?: string | null; destination?: string | null;
   metadata?: Record<string, unknown> | null; created_at: string;
 };
+let nextCustomerNotificationChannel=0;
 const PINK = '#FBE8EF', MAGENTA = '#BF008E', INK = '#302631', MUTED = '#827783';
 const featureKey = (value?: string | null) => (value || 'general').trim().toLowerCase();
 const destinationFor = (n: NotificationRow): string | null => {
@@ -52,50 +55,83 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const requestSeq=useRef(0);
   const load = useCallback(async () => {
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) { setItems([]); setLoading(false); setError('Sign in to view your notifications.'); return; }
-    const { data, error: queryError } = await supabase.from('notifications')
-      .select('id,title,body,read,feature_name,notification_type,destination,metadata,created_at')
-      .eq('user_id', auth.user.id).or(MAIN_NOTIFICATION_FILTER).order('created_at', { ascending: false }).limit(100);
-    if (queryError) setError('Could not load notifications.');
-    else {
-      const rows = (data || []) as NotificationRow[];
-      const accepted = rows.filter(n=>n.notification_type==='friend_accepted'&&typeof n.metadata?.sender_id==='string');
+    const request=++requestSeq.current;
+    try {
+      const {data:auth,error:authError}=await supabase.auth.getUser();
+      if(request!==requestSeq.current)return;
+      if(!auth.user||authError){setItems([]);setLoading(false);setError('Sign in to view your notifications.');return;}
+      const owner=auth.user.id;
+      const [{data,error:queryError},preview]=await Promise.all([
+        supabase.from('notifications').select('id,title,body,read,feature_name,notification_type,destination,metadata,created_at')
+          .eq('user_id',owner).or(MAIN_NOTIFICATION_FILTER).order('created_at',{ascending:false}).limit(100),
+        loadKonsolissPreviewNotices(owner).catch(()=>[]),
+      ]);
+      if(request!==requestSeq.current)return;
+      if(queryError){setError('Could not load notifications.');setLoading(false);return;}
+      let rows=[...((data||[]) as NotificationRow[]),...preview].sort((a,b)=>b.created_at.localeCompare(a.created_at));
+      const accepted=rows.filter(n=>n.notification_type==='friend_accepted'&&typeof n.metadata?.sender_id==='string');
       if(accepted.length){
         const {data:profiles}=await supabase.rpc('wantiss_message_contact_profiles');
-        const byId = new Map<string,string>((Array.isArray(profiles)?profiles:[]).map((p:any)=>[p.id,typeof p.full_name==='string'&&p.full_name.trim()?p.full_name.trim():'Wantiss member']));
-        setItems(rows.map(n=>n.notification_type==='friend_accepted'&&typeof n.metadata?.sender_id==='string'
-          ? {...n,body:(byId.get(n.metadata.sender_id)||'Wantiss member')+' accepted your friend request.'}
-          : n));
-      }else setItems(rows);
-      setError('');
-    }
-    setLoading(false);
+        const byId=new Map<string,string>((Array.isArray(profiles)?profiles:[]).map((p:any)=>[p.id,typeof p.full_name==='string'&&p.full_name.trim()?p.full_name.trim():'Wantiss member']));
+        rows=rows.map(n=>n.notification_type==='friend_accepted'&&typeof n.metadata?.sender_id==='string'
+          ? {...n,body:(byId.get(n.metadata.sender_id)||'Wantiss member')+' accepted your friend request.'}:n);
+      }
+      const session=await supabase.auth.getSession();
+      if(request!==requestSeq.current||session.data.session?.user.id!==owner)return;
+      setItems(rows);setError('');setLoading(false);
+    }catch{if(request===requestSeq.current){setError('Could not load notifications.');setLoading(false);}}
   }, []);
   useEffect(() => {
-    let channel: ReturnType<typeof supabase.channel> | undefined;
-    let alive = true;
+    let channel:ReturnType<typeof supabase.channel>|undefined;
+    let alive=true,bindSeq=0,owner:string|null=null;
     let unsubscribeInbox:(()=>void)|undefined;
-    (async () => {
-      await load();
-      const { data } = await supabase.auth.getUser();
-      if (!alive || !data.user) return;
-      unsubscribeInbox=subscribeInboxCursorRefresh(data.user.id,()=>void load());
-      channel = supabase.channel('customer-notifications-' + data.user.id)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + data.user.id }, () => { void load(); })
-        .subscribe();
-    })();
+    let pending:ReturnType<typeof setTimeout>|undefined;
+    const disconnect=()=>{unsubscribeInbox?.();unsubscribeInbox=undefined;if(channel){void supabase.removeChannel(channel);channel=undefined;}};
+    const bind=async()=>{
+      const request=++bindSeq;
+      const {data}=await supabase.auth.getUser();
+      if(!alive||request!==bindSeq)return;
+      const next=data.user?.id??null;
+      if(next!==owner){disconnect();owner=next;requestSeq.current++;setItems([]);setLoading(true);}
+      if(next&&!channel){
+        unsubscribeInbox=subscribeInboxCursorRefresh(next,()=>{if(alive)void load();});
+        // A fresh topic avoids binding again after subscribe() on a channel still being removed.
+        channel=supabase.channel('customer-notifications-'+next+'-'+(++nextCustomerNotificationChannel))
+          .on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+next},()=>{if(alive)void load();})
+          .subscribe();
+      }
+      void load();
+    };
+    void bind();
+    const auth=supabase.auth.onAuthStateChange((_event,session)=>{
+      if((session?.user.id??null)===owner)return;
+      requestSeq.current++;bindSeq++;setItems([]);setLoading(true);clearTimeout(pending);
+      pending=setTimeout(()=>{if(alive)void bind();},0);
+    });
     const stopReadSync=watchWorkNoticeRead(()=>void load());
-    return () => { alive = false; stopReadSync(); unsubscribeInbox?.(); if (channel) void supabase.removeChannel(channel); };
+    const foreground=AppState.addEventListener('change',state=>{if(state==='active')void load();});
+    // Private broadcast normally updates immediately; test mode also has a bounded foreground fallback.
+    const poll=konsolissDemoEnabled()?setInterval(()=>{if(AppState.currentState==='active')void load();},5000):undefined;
+    return()=>{alive=false;requestSeq.current++;bindSeq++;clearTimeout(pending);if(poll)clearInterval(poll);foreground.remove();auth.data.subscription.unsubscribe();stopReadSync();disconnect();};
   }, [load]);
   const unread = useMemo(() => items.filter(n => !n.read).length, [items]);
   const markRead = async (n: NotificationRow) => {
+    const warehouseRoute=warehouseNoticeTarget(n);
+    if((n.notification_type===WAREHOUSE_NOTICE||n.notification_type===PREVIEW_WAREHOUSE_NOTICE)&&!warehouseRoute)return;
     if (!n.read) {
       const {data:auth}=await supabase.auth.getUser();
       if(!auth.user)return;
-      const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('id', n.id).eq('user_id',auth.user.id).or(MAIN_NOTIFICATION_FILTER);
-      if (updateError) { setError('Could not mark notifications as read.'); return; }
+      if(n.notification_type===PREVIEW_WAREHOUSE_NOTICE){
+        try{await markKonsolissPreviewNoticeRead(auth.user.id,n.id);}
+        catch{setError('Could not mark notifications as read.');return;}
+      }else{
+        const {error:updateError}=await supabase.from('notifications').update({read:true,updated_at:new Date().toISOString()}).eq('id',n.id).eq('user_id',auth.user.id).or(MAIN_NOTIFICATION_FILTER);
+        if(updateError){setError('Could not mark notifications as read.');return;}
+      }
+      const session=await supabase.auth.getSession();
+      if(session.data.session?.user.id!==auth.user.id)return;
       setItems(prev => prev.map(item => item.id === n.id ? { ...item, read: true } : item));
       notifyInboxReadChanged(auth.user.id);
     }
@@ -107,20 +143,21 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     }
     if ((n.notification_type === 'friend_accepted' || n.notification_type === 'friend_request') && typeof n.metadata?.sender_id === 'string') { onNavigate('messages/profile', n.metadata.sender_id); return; }
     if(['general_price_drop','general_restock','general_promotion'].includes(n.notification_type??'')&&typeof n.metadata?.product_id==='string'){onNavigate('general/product',n.metadata.product_id);return;}
-    if(n.notification_type==='konsoliss_warehouse_status'&&typeof n.metadata?.piece_id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(n.metadata.piece_id)){onNavigate('konsoliss/package',n.metadata.piece_id);return;}
+    if(warehouseRoute){onNavigate(warehouseRoute.screen,warehouseRoute.piece);return;}
     const target = destinationFor(n);
     if (target) onNavigate(target, target === 'messages' && typeof n.metadata?.conversation_id === 'string' ? n.metadata.conversation_id : undefined);
   };
   const markAll = async () => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user || unread === 0) return;
-    const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('user_id', auth.user.id).eq('read', false).or(MAIN_NOTIFICATION_FILTER);
-    if (updateError) setError('Could not mark notifications as read.');
-    else {
-      setItems(prev => prev.map(n => ({ ...n, read: true })));
-      notifyInboxReadChanged(auth.user.id);
-      notifyWorkNoticeRead();
-    }
+    const owner=auth.user.id;
+    const [{error:updateError},previewError]=await Promise.all([
+      supabase.from('notifications').update({read:true,updated_at:new Date().toISOString()}).eq('user_id',owner).eq('read',false).or(MAIN_NOTIFICATION_FILTER),
+      konsolissDemoEnabled()?markKonsolissPreviewNoticeRead(owner,null).then(()=>null,e=>e):Promise.resolve(null),
+    ]);
+    const session=await supabase.auth.getSession();if(session.data.session?.user.id!==owner)return;
+    if(updateError||previewError){setError('Could not mark notifications as read.');void load();}
+    else{setItems(prev=>prev.map(n=>({...n,read:true})));notifyInboxReadChanged(auth.user.id);notifyWorkNoticeRead();}
   };
   return <View style={s.root}>
     {!embedded && <View style={s.header}>

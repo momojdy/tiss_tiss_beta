@@ -12,6 +12,8 @@ import { MAIN_DARK } from './src/shared/appearance/mainStyles';
 import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
 import {featureFootprintId,isFootprintFeature,shouldReturnToFootprints,type FootprintFeature,type FootprintReturn} from './src/lib/footprintChannelModel';
 import {parseGeneralShareLink,isGeneralId,type GeneralLink} from './src/lib/generalShare';
+import {konsolissDemoEnabled} from './src/screens/Konsoliss/konsolissPreviewScenarios';
+import {isWarehousePreviewPieceId} from './src/screens/Konsoliss/warehousePreview';
 import {setMediaHistoryScope} from './src/lib/searchFootprint';
 import {rememberChannelFootprint} from './src/lib/searchFootprint';
 import type {MeDockProps} from './src/screens/Main/mainHomeScreen';
@@ -549,6 +551,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         }
         if(target==='general/product'&&conversationId&&isGeneralId(conversationId)){setPendingGeneralLink({kind:'product',id:conversationId});setBuyerScreen('home');return;}
         if(target==='konsoliss/package'&&conversationId&&isGeneralId(conversationId)){setKonsolissNotice({id:conversationId,origin});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');return;}
+        if(target==='konsoliss/preview-package'){if(konsolissDemoEnabled()&&isWarehousePreviewPieceId(conversationId)){setKonsolissNotice({id:conversationId,origin});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');}return;}
         if (target === 'goodies/orders') {
           setGoodiesReturnScreen(origin);
           setGoodiesDiscoveryIntent(undefined);

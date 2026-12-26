@@ -2,7 +2,7 @@ begin;
 do $$
 declare
  customer uuid; staff uuid; another uuid; seed jsonb:='{"packages":[{"id":"preview-p","order_id":"preview-booking","carrier_status":"submitted","photo_count":0,"services":[]}],"bookings":[{"id":"preview-booking","active_cbm":1,"remaining_cbm":0.9}],"warehouses":[{"id":"preview-warehouse"}],"couriers":[],"storage_policy":{}}';
- snap jsonb; changed jsonb; version bigint; denied boolean; before_count bigint; after_count bigint;
+ snap jsonb; changed jsonb; version bigint; notice_id uuid; notice_list jsonb; denied boolean; before_count bigint; after_count bigint;
 begin
  select user_id into staff from public.wantiss_admin_staff where status='active' and role='super_admin' limit 1;
  select id into customer from auth.users where id<>staff and not exists(select 1 from private.konsoliss_warehouse_preview_sessions where owner_id=id) limit 1;
@@ -34,6 +34,18 @@ begin
  perform set_config('request.jwt.claim.sub',customer::text,true);
  snap:=public.konsoliss_warehouse_preview_snapshot(null,null);
  if snap->'data'->'packages'->0->>'carrier_status'<>'carrier_accepted' then raise exception 'customer does not see staff action';end if;
+ notice_list:=public.konsoliss_warehouse_preview_notices(customer);
+ if jsonb_array_length(notice_list)<>1 or notice_list->0->>'event'<>'carrier_accepted' or notice_list->0->>'piece_id'<>'preview-p' or (notice_list->0->>'read')::boolean then raise exception 'missing unread preview confirmation';end if;
+ notice_id:=(notice_list->0->>'id')::uuid;
+ perform public.konsoliss_warehouse_preview_notice_read(customer,notice_id);
+ if not (public.konsoliss_warehouse_preview_notices(customer)->0->>'read')::boolean then raise exception 'preview notification was not marked read';end if;
+ perform set_config('request.jwt.claim.sub',another::text,true);
+ denied:=false;begin perform public.konsoliss_warehouse_preview_notices(customer);exception when insufficient_privilege then denied:=true;end;
+ if not denied then raise exception 'cross-account preview inbox read';end if;
+ denied:=false;begin perform public.konsoliss_warehouse_preview_notice_read(another,notice_id);exception when insufficient_privilege then denied:=true;end;
+ if not denied then raise exception 'cross-account preview mark read';end if;
+ perform set_config('request.jwt.claim.sub',customer::text,true);
+
  denied:=false;
  begin perform public.konsoliss_warehouse_preview_save(null,version,'konsoliss_warehouse_cancel_incoming',seed);exception when others then if sqlerrm='PREVIEW_CHANGED_REFRESH' then denied:=true;else raise;end if;end;
  if not denied then raise exception 'stale update accepted';end if;
@@ -85,6 +97,21 @@ begin
  perform set_config('request.jwt.claim.sub',customer::text,true);
  snap:=public.konsoliss_warehouse_preview_snapshot(null,null);
  if (snap->'data'->'packages'->1->>'measured_cbm')::numeric<>.1 or (snap->'data'->'bookings'->0->>'remaining_cbm')::numeric<>.8 then raise exception 'minimal parcel measured receipt not visible to customer';end if;
+ notice_list:=public.konsoliss_warehouse_preview_notices(customer);
+ if jsonb_array_length(notice_list)<>4 or not exists(select 1 from jsonb_array_elements(notice_list) n where n->>'piece_id'='preview-minimal' and n->>'event'='carrier_accepted' and not (n->>'read')::boolean) or not exists(select 1 from jsonb_array_elements(notice_list) n where n->>'piece_id'='preview-minimal' and n->>'event'='received' and not (n->>'read')::boolean) then raise exception 'missing exact preview receipt/confirmation notices';end if;
+ if exists(select 1 from public.notifications where user_id=customer and metadata->>'piece_id' in ('preview-p','preview-minimal')) then raise exception 'preview leaked into live inbox';end if;
+ perform public.konsoliss_warehouse_preview_notice_read(customer,null);
+ if exists(select 1 from jsonb_array_elements(public.konsoliss_warehouse_preview_notices(customer)) n where not (n->>'read')::boolean) then raise exception 'preview mark all did not clear badge';end if;
+ -- A staff retry with an unchanged state must not duplicate notifications.
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ snap:=public.konsoliss_warehouse_preview_save(customer,(snap->>'revision')::bigint,'konsoliss_warehouse_receive',snap->'data');
+ perform set_config('request.jwt.claim.sub',customer::text,true);
+ if jsonb_array_length(public.konsoliss_warehouse_preview_notices(customer))<>4 then raise exception 'preview notice duplicated';end if;
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ snap:=public.konsoliss_warehouse_preview_save(customer,(snap->>'revision')::bigint,'preview_reset',seed);
+ perform set_config('request.jwt.claim.sub',customer::text,true);
+ if jsonb_array_length(public.konsoliss_warehouse_preview_notices(customer))<>0 then raise exception 'reset retained stale preview links';end if;
+
  select count(*) into after_count from private.konsoliss_warehouse_preview_sessions;
  if after_count<>before_count+1 then raise exception 'unexpected extra preview rows';end if;
 end $$;
