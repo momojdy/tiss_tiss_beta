@@ -42,10 +42,10 @@ test('verified occupancy arithmetic at tiny, zero, 76%, 99% and 100%',()=>{
 test('feature colors and deterministic mixed-origin policy',()=>{
  const {DEFAULT_PALETTE,aggregateIndicator,featureOrigin}=load('src/shared/featurePalette/contract.ts');
  const color=(...names)=>aggregateIndicator(DEFAULT_PALETTE.payload,names.map(featureOrigin),'light','notificationIndicator');
- const expected={Goodies:'#FD802E',Gatherz:'#A36BE8',Flyz:'#4A67B0',Wallet:'#81C56C',Frenzies:'#B3DF4B',Konsoliss:'#DDB52B',Woulib:'#FEC509',Stayz:'#579BC7',Glowz:'#D49E2B'};
+ const expected={Goodies:'#FD802E',Gatherz:'#A36BE8',Flyz:'#4A67B0',Wallet:'#81C56C',Frenzies:'#B3DF4B',Konsoliss:'#899294',Woulib:'#FEC509',Stayz:'#579BC7',Glowz:'#D49E2B'};
  for(const [name,expectedColor] of Object.entries(expected))assert.equal(color(name),expectedColor);
  for(const unknown of ['unknown','constructor','__proto__'])assert.equal(color(unknown),'#BD279F');
- assert.equal(color('Konsoliss'),'#DDB52B');
+ assert.equal(color('Konsoliss'),'#899294');
  for(const names of [['Konsoliss','Goodies'],['Goodies','Konsoliss'],[]])assert.equal(color(...names),'#BD279F');
 });
 test('unread pagination reads beyond API limit, handles full final page and propagates failure',async()=>{

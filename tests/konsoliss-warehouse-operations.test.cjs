@@ -144,3 +144,16 @@ test('actual rendered warehouse list opens searchable courier picker and registe
  await new Promise(setImmediate);app.update();assert.match(app.text(),/EXAMPLE12345/);assert.match(app.text(),/Pending carrier check/);
  app.dispose();
 });
+
+test('Wantiss signature button opens and dismisses the shared popup without an inline expansion',()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ assert.equal(app.find('Notifications').length,0);
+ app.click(app.find('More')[0]);
+ assert.ok(app.find('Notifications').length);assert.ok(app.find('Wallet').length);assert.ok(app.buttons('Warehouse address').length);
+ app.click(app.buttons('Returned')[0]);
+ assert.equal(app.find('Notifications').length,0);assert.match(app.text(),/Returned package/);
+ app.click(app.find('More')[0]);app.click(app.buttons('Cancel').at(-1));
+ assert.equal(app.find('Notifications').length,0);
+ app.dispose();
+ assert.match(screen,/<KonsolissQuickMenu visible=\{menu\}/);
+});
