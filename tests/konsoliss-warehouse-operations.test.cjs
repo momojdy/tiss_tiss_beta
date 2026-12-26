@@ -86,15 +86,15 @@ test('fixture warehouse preview walks registration, staff confirmation, receipt,
  }
  assert.ok(get(p).verified_at);assert.ok(get(p).repacked_at);
  step('konsoliss_warehouse_request_return',{p_piece:p,p_mode:'customer_courier',p_destination:'Sample return address'});
- step('preview_staff_step',{p_piece:p});assert.equal(get(p).shipping_cents,0);
+ assert.equal(get(p).shipping_cents,0);assert.equal(get(p).return_status,'quoted');
  step('konsoliss_warehouse_pay_return',{p_return:get(p).return_id,p_expected_cents:500});
- step('preview_staff_step',{p_piece:p});assert.ok(get(p).warehouse_returned_at);
+ assert.equal(previewNextAction(get(p)),'prepare_pickup');step('preview_staff_step',{p_piece:p});assert.ok(get(p).return_pickup);step('preview_staff_step',{p_piece:p});assert.ok(get(p).warehouse_returned_at);
  const overdue='preview-005';assert.equal(previewNextAction(get(overdue)),null);
  step('konsoliss_warehouse_pay_storage',{p_piece:overdue,p_expected_cents:60,p_expected_paid_cents:0});
  assert.equal(get(overdue).storage.due_cents,0);step('preview_staff_step',{p_piece:overdue});
  assert.equal(get(overdue).allocation_status,'staged');step('preview_staff_step',{p_piece:overdue});assert.equal(get(overdue).allocation_status,'loaded');
  assert.throws(()=>applyWarehousePreview(data,'konsoliss_warehouse_request_return',{p_piece:overdue,p_mode:'customer_courier',p_destination:'Sample address'}));
- assert.equal(makeWarehousePreview().packages.length,10,'reset does not retain simulated mutations');
+ assert.equal(makeWarehousePreview().packages.length,11,'reset does not retain simulated mutations');
 });
 
 test('shared preview follows real explicit staff decisions and paid service/return gates',()=>{
@@ -120,8 +120,16 @@ test('shared preview follows real explicit staff decisions and paid service/retu
  run('konsoliss_warehouse_quote_return',{p_return:ret,p_shipping_cents:0,p_evidence:evidence});
  assert.throws(()=>run('konsoliss_warehouse_release_return',{p_return:ret,p_evidence:evidence}));
  run('konsoliss_warehouse_pay_return',{p_return:ret,p_expected_cents:500});
- run('konsoliss_warehouse_release_return',{p_return:ret,p_evidence:evidence});
- assert.equal(get(id).return_status,'released');
+ assert.throws(()=>run('konsoliss_warehouse_release_return',{p_return:ret,p_evidence:evidence}),/SECURE_COLLECTION_REQUIRED/);
+ assert.throws(()=>run('konsoliss_warehouse_collect_return',{p_return:ret,p_code:'AAAAAAAAAAAAAAAAAAAA',p_scan:get(id).piece_reference,p_courier:'Test',p_waybill:'TEST123'}));
+ run('konsoliss_warehouse_prepare_pickup',{p_return:ret});
+ const code=get(id).return_pickup.preview_code;
+ assert.throws(()=>run('konsoliss_warehouse_collect_return',{p_return:ret,p_code:'00000000000000000000',p_scan:get(id).piece_reference,p_courier:'Test',p_waybill:'TEST123'}));
+ assert.throws(()=>run('konsoliss_warehouse_collect_return',{p_return:ret,p_code:code,p_scan:'WRONG',p_courier:'Test',p_waybill:'TEST123'}));
+ run('konsoliss_warehouse_collect_return',{p_return:ret,p_code:code,p_scan:get(id).piece_reference,p_courier:'Test',p_waybill:'TEST123'});
+ assert.equal(get(id).return_status,'released');assert.equal(get(id).return_pickup.preview_code,undefined);
+ assert.throws(()=>run('konsoliss_warehouse_collect_return',{p_return:ret,p_code:code,p_scan:get(id).piece_reference,p_courier:'Test',p_waybill:'TEST123'}));
+
 });
 test('restored package navigation, compact picker, stripe and infinite scrolling',()=>{
  assert.match(screen,/originIndicator\(palette,'konsoliss',dark\?'dark':'light','notificationIndicator'/);
@@ -183,4 +191,28 @@ test('ordinary parcels have no empty photos section',()=>{
 test('return page uses approved payment-before-release sentence',()=>{
  assert.match(screen,/Payment required before release, even if you use your own courier\./);
  assert.doesNotMatch(screen,/even if you send your own courier/);
+});
+
+test('own courier form does not ask for supplier address and arranged shipping is disabled',async()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ app.click(app.buttons('7 days in storageYun Da DEMO-002001Hand-woven tote bag')[0]);
+ app.click(app.buttons('Return to supplier')[0]);
+ assert.match(app.text(),/Currently unavailable/);
+ assert.equal(app.buttons('Courier arranged by Wantiss · Currently unavailable')[0].props.disabled,true);
+ assert.doesNotMatch(app.text(),/Supplier return address and contact/);
+ assert.equal(app.buttons('Request return')[0].props.disabled,false);
+ app.click(app.buttons('Request return')[0]);await new Promise(setImmediate);app.update();
+ assert.match(app.text(),/Awaiting payment/);assert.match(app.text(),/Paid directly to your courier/);
+ app.dispose();
+});
+
+test('ready fixture exposes collection code on explicit tap and displays return pickup details',async()=>{
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true});
+ app.click(app.buttons('3 days in storageYuan Tong DEMO-011001Supplier return ready')[0]);
+ assert.match(app.text(),/Ready for collection/);assert.match(app.text(),/Pickup address/);
+ assert.doesNotMatch(app.text(),/AABBCCDDEEFF00112233/);
+ app.click(app.buttons('Show collection code')[0]);await new Promise(setImmediate);app.update();
+ assert.match(app.text(),/AABBCCDDEEFF00112233/);
+ assert.match(app.text(),/Copy code/);
+ app.dispose();
 });

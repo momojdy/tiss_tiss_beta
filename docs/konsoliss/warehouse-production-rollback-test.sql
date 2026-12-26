@@ -1,7 +1,7 @@
 BEGIN;
 -- Execute in one transaction after the candidate; ROLLBACK always. No real money or durable test data.
 do $test$
-declare customer uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); staff uuid; q uuid; b uuid; entitlement uuid; p uuid; r uuid; tx uuid; same uuid; route record; snapshot jsonb; p2 uuid; p3 uuid; p4 uuid; s3 uuid; r3 uuid; container uuid; rejected uuid; cancelled uuid; old_return uuid; so uuid; re uuid; sp jsonb; ph uuid; pth text; sr uuid; initial_balance numeric; oldtx uuid; notif_count bigint;
+declare customer uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); staff uuid; q uuid; b uuid; entitlement uuid; p uuid; r uuid; tx uuid; same uuid; route record; snapshot jsonb; p2 uuid; p3 uuid; p4 uuid; s3 uuid; r3 uuid; container uuid; rejected uuid; cancelled uuid; old_return uuid; so uuid; re uuid; sp jsonb; ph uuid; pth text; sr uuid; initial_balance numeric; oldtx uuid; notif_count bigint; code text; previous_code text; ar uuid;
 begin
  if private.konsoliss_return_fee(1)<>500 or private.konsoliss_return_fee(30)<>500 or private.konsoliss_return_fee(31)<>515 or private.konsoliss_return_fee(50)<>800 or private.konsoliss_return_fee(30.01)<>501 then raise exception 'fee mismatch';end if;
  if has_function_privilege('anon','public.konsoliss_warehouse_pay_return(uuid,integer)','EXECUTE') or has_table_privilege('authenticated','private.konsoliss_supplier_returns','UPDATE') or has_function_privilege('authenticated','public.konsoliss_admin_receive_piece(uuid,text,numeric,numeric,timestamptz)','EXECUTE') then raise exception 'unexpected privileges';end if;
@@ -20,6 +20,7 @@ begin
  insert into public.konsoliss_entitlement_movements(right_id,order_id,delta_cbm,delta_kg,reason,idempotency_key) values(entitlement,b,1,412,'purchase','rollback:'||entitlement);
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
  perform public.konsoliss_warehouse_configure('ROLLBACK TEST','Rollback only, no deliverable address','Rollback-only test no persistent configuration');
+ perform public.konsoliss_warehouse_configure_returns(false,'09:00–17:00 China time','Rollback test contact',72,'Rollback-only return policy');
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
  p:=public.konsoliss_warehouse_register(b,'sf','ROLLBACK'||replace(customer::text,'-',''),.1,'Test parcel','general',10);
  same:=public.konsoliss_warehouse_register(b,'sf','ROLLBACK'||replace(customer::text,'-',''),.1,'Test parcel','general',10);
@@ -98,15 +99,30 @@ begin
  if (private.konsoliss_warehouse_storage_totals(p)->>'due_cents')::bigint<>0 then raise exception 'waiver failed';end if;
 
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
- r:=public.konsoliss_warehouse_request_return(p,'customer_courier','Rollback supplier address and contact');
+ begin perform public.konsoliss_warehouse_request_return(p,'arranged','Rollback supplier address');raise exception 'disabled arranged shipping accepted';exception when object_not_in_prerequisite_state then if sqlerrm<>'WANTISS_RETURN_SHIPPING_UNAVAILABLE' then raise;end if;end;
+ begin perform public.konsoliss_warehouse_configure_returns(true,'Test hours','test contact',72,'Unauthorized configuration attempt');raise exception 'customer changed return policy';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
+ perform public.konsoliss_warehouse_configure_returns(true,'09:00–17:00 China time','Rollback test contact',72,'Rollback-only enable arranged');
+ perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
+ ar:=public.konsoliss_warehouse_request_return(p,'arranged','Rollback supplier address');
+ if (select status from private.konsoliss_supplier_returns where id=ar)<>'requested' then raise exception 'arranged must await shipping quote';end if;
+ perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
+ perform public.konsoliss_warehouse_quote_return(ar,300,'Rollback carrier quote fixture');
+ perform public.konsoliss_warehouse_configure_returns(false,'09:00–17:00 China time','Rollback test contact',72,'Rollback-only disable arranged');
+ begin perform public.konsoliss_warehouse_quote_return(ar,301,'Rollback carrier quote fixture');raise exception 'paused arrangement quoted';exception when object_not_in_prerequisite_state then if sqlerrm<>'WANTISS_RETURN_SHIPPING_UNAVAILABLE' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
+ begin perform public.konsoliss_warehouse_pay_return(ar,1100);raise exception 'paused arrangement paid';exception when object_not_in_prerequisite_state then if sqlerrm<>'WANTISS_RETURN_SHIPPING_UNAVAILABLE' then raise;end if;end;
+ perform public.konsoliss_warehouse_cancel_return(ar);
+ r:=public.konsoliss_warehouse_request_return(p,'customer_courier',null);
+ if not exists(select 1 from private.konsoliss_supplier_returns where id=r and status='quoted' and shipping_cents=0 and service_cents=800 and destination='Customer-arranged pickup') then raise exception 'automatic quote missing';end if;
  old_return:=r;
  perform public.konsoliss_warehouse_cancel_return(r);
- r:=public.konsoliss_warehouse_request_return(p,'customer_courier','Rollback different supplier address and contact');
+ r:=public.konsoliss_warehouse_request_return(p,'customer_courier',null);
  if old_return=r then raise exception 'cancelled return identity reused';end if;
  begin perform public.konsoliss_warehouse_pay_return(old_return,800);raise exception 'cancelled return allowed payment';exception when object_not_in_prerequisite_state or serialization_failure then null;end;
 
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
- perform public.konsoliss_warehouse_quote_return(r,0,'rollback prepaid customer courier arrangement');
+ begin perform public.konsoliss_warehouse_prepare_pickup(r);raise exception 'unpaid pickup allowed';exception when object_not_in_prerequisite_state then null;end;
  begin perform public.konsoliss_warehouse_release_return(r,'rollback attempted unpaid handover');raise exception 'unpaid release allowed';exception when object_not_in_prerequisite_state then null;end;
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
  insert into public.wallets(user_id,balance) values(customer,0) on conflict(user_id) do update set balance=0;
@@ -116,11 +132,39 @@ begin
  tx:=public.konsoliss_warehouse_pay_return(r,800);same:=public.konsoliss_warehouse_pay_return(r,800);
  if tx<>same or (select balance from public.wallets where user_id=customer)<>12 then raise exception 'wallet debit replay mismatch';end if;
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
+ begin perform public.konsoliss_warehouse_release_return(r,'rollback legacy bypass attempt');raise exception 'legacy own-courier release allowed';exception when object_not_in_prerequisite_state then if sqlerrm<>'SECURE_COLLECTION_REQUIRED' then raise;end if;end;
+ perform public.konsoliss_warehouse_prepare_pickup(r);
+ perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
+ code:=public.konsoliss_warehouse_collection_code(r);
+ if code !~ '^[A-F0-9]{20}$' then raise exception 'invalid collection code';end if;
+ if position(code in public.konsoliss_warehouse_package(p,false)::text)>0 or position(code in public.konsoliss_warehouse_list(false)::text)>0 then raise exception 'code leaked in projection';end if;
+ begin perform public.konsoliss_warehouse_collect_return(r,code,'rollback-receipt-'||p,'Test courier','TEST123');raise exception 'customer released package';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',outsider::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
+ begin perform public.konsoliss_warehouse_collection_code(r);raise exception 'outsider saw code';exception when object_not_in_prerequisite_state then null;end;
+ perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
+ begin perform public.konsoliss_warehouse_collection_code(r);raise exception 'staff saw code';exception when object_not_in_prerequisite_state then null;end;
+ if position(code in public.konsoliss_warehouse_package(p,true)::text)>0 then raise exception 'admin projection leaked code';end if;
+ if exists(select 1 from public.notifications where user_id=customer and (body like '%'||code||'%' or metadata::text like '%'||code||'%')) then raise exception 'notification leaked code';end if;
+ perform public.konsoliss_warehouse_prepare_pickup(r);
+ if (select collection_code from private.konsoliss_return_pickups where return_id=r)<>code then raise exception 'retry rotated live code';end if;
+ begin perform public.konsoliss_warehouse_collect_return(r,'00000000000000000000','rollback-receipt-'||p,'Test courier','TEST123');raise exception 'wrong code accepted';exception when object_not_in_prerequisite_state then null;end;
+ begin perform public.konsoliss_warehouse_collect_return(r,code,'WRONG-PACKAGE','Test courier','TEST123');raise exception 'wrong scan accepted';exception when invalid_parameter_value then null;end;
+ previous_code:=code;
+ update private.konsoliss_return_pickups set ready_at=now()-interval '2 hours',expires_at=now()-interval '1 hour' where return_id=r;
+ begin perform public.konsoliss_warehouse_collect_return(r,code,'rollback-receipt-'||p,'Test courier','TEST123');raise exception 'expired code accepted';exception when object_not_in_prerequisite_state then null;end;
+ perform public.konsoliss_warehouse_prepare_pickup(r);
+ perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
+ code:=public.konsoliss_warehouse_collection_code(r);
+ if code=previous_code then raise exception 'expired code reused';end if;
+ perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
  perform public.konsoliss_warehouse_set_storage_hold(p,true,'Rollback customer courier delayed pickup');
  update private.konsoliss_warehouse_storage_periods set started_at=now()-interval '24 hours' where piece_id=p and ended_at is null;
- begin perform public.konsoliss_warehouse_release_return(r,'rollback verified handover courier receipt');raise exception 'storage balance failed to block handover';exception when object_not_in_prerequisite_state then null;end;
+ begin perform public.konsoliss_warehouse_collect_return(r,code,'rollback-receipt-'||p,'Test courier','TEST123');raise exception 'storage balance failed to block handover';exception when object_not_in_prerequisite_state then if sqlerrm<>'STORAGE_PAYMENT_REQUIRED' then raise;end if;end;
  perform public.konsoliss_warehouse_waive_storage(p,10,'Rollback confirmed Wantiss delay waived');
- perform public.konsoliss_warehouse_release_return(r,'rollback verified handover courier receipt');
+ perform public.konsoliss_warehouse_collect_return(r,code,'rollback-receipt-'||p,'Test courier','TEST123');
+ if not exists(select 1 from private.konsoliss_return_pickups where return_id=r and consumed_at is not null and collection_code is null and waybill='TEST123') then raise exception 'code not consumed';end if;
+ begin perform public.konsoliss_warehouse_collect_return(r,code,'rollback-receipt-'||p,'Test courier','TEST123');raise exception 'replayed pickup accepted';exception when object_not_in_prerequisite_state then null;end;
+ if not exists(select 1 from public.notifications where user_id=customer and metadata->>'event'='return_ready' and metadata->>'piece_id'=p::text) then raise exception 'ready notice missing';end if;
  if not exists(select 1 from public.konsoliss_consignment_pieces where id=p and warehouse_returned_at is not null) then raise exception 'return custody unchanged';end if;
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
  snapshot:=public.konsoliss_homepage_snapshot();
@@ -131,7 +175,7 @@ begin
  perform public.konsoliss_warehouse_verify_carrier(p2,true,now(),'rollback carrier address and recipient proof');
  perform public.konsoliss_warehouse_receive(p2,'rollback-receipt-'||p2,50,50,40,20);
  perform public.konsoliss_warehouse_customs_review(p2,'approved','rollback genuine-document fixture');
- update public.konsoliss_booking_routes set service_verified=true where code=route.code;
+ update public.konsoliss_booking_routes set service_verified=true where public.konsoliss_booking_routes.code=route.code;
  insert into public.konsoliss_containers(container_number,status) values('RB-'||left(p2::text,12),'filling') returning id into container;
  insert into public.konsoliss_container_assignments(container_id,user_id,is_current,loaded_cbm,allocated_cbm) values(container,customer,true,0,0);
  perform public.konsoliss_warehouse_container_route(container,route.code,'rollback route proof only');
@@ -167,18 +211,23 @@ begin
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
  perform public.konsoliss_warehouse_complete_service(p3,'verify','Rollback separate package inspected');
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
- r3:=public.konsoliss_warehouse_request_return(p3,'customer_courier','Rollback supplier address');
+ r3:=public.konsoliss_warehouse_request_return(p3,'customer_courier',null);
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
- perform public.konsoliss_warehouse_quote_return(r3,0,'Rollback separate prepaid courier');
+ 
  perform public.konsoliss_warehouse_allocate(p4,container,'stage','rollback fourth package staging');
  perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
  perform public.konsoliss_warehouse_pay_return(r3,500);
  perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
- perform public.konsoliss_warehouse_release_return(r3,'Rollback independent actual handover');
+ perform public.konsoliss_warehouse_prepare_pickup(r3);
+ perform set_config('request.jwt.claim.sub',customer::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated')::text,true);
+ code:=public.konsoliss_warehouse_collection_code(r3);
+ perform set_config('request.jwt.claim.sub',staff::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',staff,'role','authenticated')::text,true);
+ perform public.konsoliss_warehouse_collect_return(r3,code,'rollback-receipt-'||p3,'Test courier','TEST456');
  if not exists(select 1 from public.konsoliss_consignment_pieces where id=p3 and warehouse_returned_at is not null) then raise exception 'independent return not released';end if;
  if (select count(*) from public.notifications where user_id=customer and metadata->>'piece_id'=p::text and metadata->>'event'='service_paid' and notification_type='konsoliss_warehouse_status')<>2 then raise exception 'service notice dedupe mismatch';end if;
  if not exists(select 1 from public.notifications where user_id=customer and metadata->>'piece_id'=p::text and metadata->>'event'='return_released') then raise exception 'handover notice missing';end if;
  if has_function_privilege('anon','public.konsoliss_warehouse_pay_storage(uuid,bigint,bigint)','EXECUTE') or has_function_privilege('anon','public.konsoliss_warehouse_photos(uuid,boolean)','EXECUTE') or has_table_privilege('authenticated','private.konsoliss_warehouse_service_orders','UPDATE') then raise exception 'unsafe privileges';end if;
+ if has_table_privilege('authenticated','private.konsoliss_return_pickups','SELECT') or has_table_privilege('authenticated','private.konsoliss_return_policy','UPDATE') or has_function_privilege('anon','public.konsoliss_warehouse_collection_code(uuid)','EXECUTE') or has_function_privilege('authenticated','private.konsoliss_warehouse_release_return_internal(uuid,text)','EXECUTE') then raise exception 'pickup permissions unsafe';end if;
  if (select public from storage.buckets where id='konsoliss-warehouse-evidence') is distinct from false then raise exception 'photo bucket not private';end if;
 end $test$;
 

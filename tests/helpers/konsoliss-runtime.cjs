@@ -19,6 +19,8 @@ module.exports=function homepageHarness(options={}){
   if(name==='react-native-webview')return {WebView:'WebView'};
   if(name==='react-native-svg')return {__esModule:true,default:'Svg',...Object.fromEntries(['Path','G','Circle','Rect','Defs','LinearGradient','Stop','Line','Polyline'].map(x=>[x,x]))};
   if(name.endsWith('/useFeaturePalette'))return {useFeaturePalette:()=>({}),usePaletteDocument:()=>({schema:1,baseVersion:0,features:{}})};
+  if(options.warehouse&&name==='react-native-qrcode-svg')return {__esModule:true,default:'QRCode'};
+  if(options.warehouse&&name==='expo-clipboard')return {setStringAsync:async()=>true};
   if(options.warehouse&&name==='expo-image')return {Image:'Image'};
   if(options.warehouse&&name==='../../lib/supabase')return {supabase:new Proxy({},{get:()=>{throw Error('Fixture tried live network')}})};
   if(name.endsWith('/useFeatureTheme'))return {useFeatureTheme:()=>({dark:mode==='dark',toggle:()=>{mode=mode==='dark'?'light':'dark';events.push('theme');},error:null})};
