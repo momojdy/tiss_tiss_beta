@@ -23,7 +23,7 @@ test('homepage bottom navigation and formerly inactive cards execute real handle
  app.click(app.buttons('Warehouse').at(-1));assert.match(app.text(),/Warehouse cargo/);assert.match(app.text(),/0.2 CBM sent/);
  app.click(app.buttons('Back').at(-1));app.click(app.buttons('Sourcing+').at(-1));assert.match(app.text(),/Sourcing request/);
  app.click(app.buttons('Back').at(-1));app.click(app.buttons('Hub').at(-1));assert.ok(app.buttons('Messages').length);app.click(app.buttons('Messages')[0]);assert.ok(app.events.includes('messages'));
- app.click(app.buttons('Load ItemsMove warehouse goods')[0]);assert.match(app.text(),/Cargo handling/);
+ app.click(app.buttons('Load ItemsMove warehouse goods')[0]);assert.match(app.text(),/Load Items/);
 });
 test('Konsoliss help submits one confirmed ticket; errors preserve drafts',async()=>{
  for(const failure of [false,true]){const app=harness({supportFails:failure});app.click(app.buttons('Hub').at(-1));app.click(app.buttons('Help Center')[0]);app.type('Subject','Cargo question');app.type('Message','Please check container KS-TEST.');app.click(app.buttons('Send request')[0]);await new Promise(setImmediate);app.update();assert.equal(app.events.filter(e=>e?.subject==='Cargo question').length,1);if(failure){assert.match(app.text(),/could not be confirmed/);assert.equal(app.find('Subject')[0].props.value,'Cargo question');assert.equal(app.find('Message')[0].props.value,'Please check container KS-TEST.');}else assert.match(app.text(),/Request received: TEST-TICKET/);}
@@ -195,8 +195,10 @@ test('Load Items preview is dock-free and samples are removable without backend 
  const sample=files.readFileSync('src/screens/Konsoliss/KonsolissShipmentSamples.tsx','utf8');
  assert.match(home,/\{sh!=='load'\?<View pointerEvents=/);
  assert.match(home,/zIndex:110,backgroundColor:t.bg/);
- assert.match(load,/useState\(true\)/);
- assert.match(load,/Back to live/);
+ assert.match(load,/\[demo,setDemo\]=useState\(false\)/);
+ assert.match(load,/if\(!demoChosen.current\)\{setDemo\(result.length===0\)/);
+ assert.match(load,/setDemo\(v=>!v\)/);
+ assert.match(load,/if\(demo\)\{setDemoItems\(/);
  assert.match(load,/konsoliss_my_load_items/);
  assert.match(fake,/length:20|Array\.from\(\{length:20\}/);
  assert.doesNotMatch(fake,/supabase\.|\.rpc\(/);
@@ -207,3 +209,4 @@ test('Load Items preview is dock-free and samples are removable without backend 
  assert.match(bookings,/onEndReachedThreshold=\{\.5\}/);
  assert.match(home,/paddingHorizontal: 9, paddingTop: 10, paddingBottom: 9/);
 });
+

@@ -7,9 +7,9 @@ module.exports=function homepageHarness(options={}){
  const clear=id=>timers.delete(id);
  const effect=(fn,deps)=>{if(!options.timers)return;const key=frame+':'+index++;seen.add(key);const prior=effects.get(key);if(!prior||!deps||!prior.deps||deps.length!==prior.deps.length||deps.some((v,i)=>!Object.is(v,prior.deps[i])))pending.push(()=>{prior?.cleanup?.();effects.set(key,{deps,cleanup:fn()});});};
  const React={Fragment:({children})=>children,createElement:(type,props,...children)=>({type,props:props||{},children:children.length===1?children[0]:children.length?children:props?.children??[]}),createContext:value=>{const ctx={value};ctx.Provider={context:ctx};return ctx;},useContext:ctx=>ctx.value,useState:initial=>{const owner=frame,key=index++;if(!slots.has(owner))slots.set(owner,[]);const list=slots.get(owner);if(!(key in list))list[key]=typeof initial==='function'?initial():initial;return [list[key],value=>{const next=typeof value==='function'?value(list[key]):value;if(!Object.is(next,list[key])){list[key]=next;dirty=true;}}];},useRef:initial=>React.useState(()=>({current:initial}))[0],useEffect:effect,useMemo:fn=>fn(),useCallback:fn=>fn};
- const rn={};for(const name of ['View','Text','Pressable','Image','TextInput','ScrollView','Modal','StatusBar','KeyboardAvoidingView'])rn[name]=name;
+ const rn={};for(const name of ['View','Text','Pressable','Image','TextInput','ScrollView','Modal','StatusBar','KeyboardAvoidingView','RefreshControl','Switch'])rn[name]=name;
  rn.ActivityIndicator='ActivityIndicator';rn.FlatList=({data,renderItem,...props})=>React.createElement('FlatListHost',props,...data.map((item,index)=>renderItem({item,index})));
- rn.Alert={alert:(...args)=>events.push({alert:args})};rn.AppState={currentState:'active',addEventListener:()=>({remove(){}})};
+ rn.BackHandler={addEventListener:()=>({remove(){}})};rn.Alert={alert:(...args)=>events.push({alert:args})};rn.AppState={currentState:'active',addEventListener:()=>({remove(){}})};
  rn.AccessibilityInfo={isReduceMotionEnabled:async()=>true,addEventListener:()=>({remove(){}})};
  rn.StyleSheet={create:x=>x,absoluteFill:{}};rn.Platform={OS:'ios'};rn.useWindowDimensions=()=>({width:390,height:844});rn.Animated={Value:class{interpolate(){return 0;}},View:'AnimatedView',timing:()=>({start:done=>done?.({finished:true})})};rn.Easing={in:x=>x,out:x=>x,cubic:()=>0};
  function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2020}}).outputText;
@@ -23,7 +23,7 @@ module.exports=function homepageHarness(options={}){
   if(options.warehouse&&name==='expo-clipboard')return {setStringAsync:async()=>true};
   if(options.warehouse&&name==='expo-image')return {Image:'Image'};
   if(options.warehouse&&name==='../../shared/checkout/CheckoutPaymentAccount')return {__esModule:true,default:()=>React.createElement('View',{accessibilityLabel:'Shared payment account boundary'})};
-  if(options.warehouse&&name==='../../lib/supabase')return {supabase:new Proxy({},{get:()=>{throw Error('Fixture tried live network')}})};
+  if(name==='../../lib/supabase')return {supabase:new Proxy({},{get:()=>{throw Error('Fixture tried live network')}})};
   if(name.endsWith('/useFeatureTheme'))return {useFeatureTheme:()=>({dark:mode==='dark',toggle:()=>{mode=mode==='dark'?'light':'dark';events.push('theme');},error:null})};
   if(name.endsWith('/useUnreadSummary'))return {useUnreadSummary:()=>({notifications:0,messages:0,notificationColor:'#BD279F',messageColor:'#BD279F',status:'ready',retry:()=>events.push('retry')})};
   if(name==='./useKonsolissCopy')return {useKonsolissHomepageContent:()=>({copy:options.copy??catalog.konsolissLocaleDefaults(options.locale??'en'),images:{},locale:options.locale??'en',status:'ready',accountId:'fixture'})};
