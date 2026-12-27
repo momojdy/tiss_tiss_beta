@@ -25,7 +25,10 @@ test('empty starter state, multiple capacities and angles, three-second empty pe
  assert.equal(new Set(a.SHOWCASE.map(v=>v.cbm)).size,a.SHOWCASE.length);
  assert.equal(new Set(a.SHOWCASE.map(v=>v.angle.join(','))).size,a.SHOWCASE.length);
  assert.match(runtime,/go\(\);\},3000\)/);
- for(const v of a.SHOWCASE){for(const id of Object.keys(v.items))assert(a.P[id],id);const r=a.packingChoice(v.items,v.cbm,false);assert(r.result.placed.length>0);safe(r);assert(Math.abs(a.volumeS(r.S)-v.cbm*1e9)<1);}
+ let utilization=0,wellFilled=0;
+ for(const v of a.SHOWCASE){for(const id of Object.keys(v.items))assert(a.P[id],id);assert(Object.keys(v.items).length>=5,'mixed products');const r=a.packingChoice(v.items,v.cbm,false);assert.equal(r.result.placed.length,Object.values(v.items).reduce((n,q)=>n+q,0),'all showcase products must fit');safe(r);assert(Math.abs(a.volumeS(r.S)-v.cbm*1e9)<1);const fill=r.result.vol/(v.cbm*1e9);assert(fill>=.75&&fill<=1,v.cbm+' CBM: '+fill);utilization+=fill;if(fill>=.8)wellFilled++;if(v.cbm===.02)assert.deepEqual([r.S.x,r.S.z,r.S.y],[400,250,200]);}
+ assert(utilization/a.SHOWCASE.length>=.82);assert(wellFilled>=a.SHOWCASE.length-2);
+ assert.match(runtime,/const SHOWCASE_LOADED_MS=8000/);
 });
 test('handbag rotates or adapts to 0.02 CBM without losing volume',()=>{
  const r=a.packingChoice({handbag:1},.02,false);assert.equal(r.result.placed.length,1);safe(r);assert(Math.abs(a.volumeS(r.S)-20e6)<1);
@@ -68,7 +71,7 @@ test('selected underlined mix, compact thumbnails, fixed stage, and inline quant
  assert.doesNotMatch(html,/<h[1-6]>Shipment mix<\/h[1-6]>|Swipe to browse|sample preview/i);
  assert.match(html,/id="presets" aria-label="Shipment mix"/);
  assert.doesNotMatch(html,/(?:border(?:-(?:top|bottom|left|right))?|outline):(?:[1-9]\d*(?:\.\d+)?)px/);
- assert.match(runtime,/const choice=packingChoice\(next.items,showCbm,false\);S=choice.S;result=pack\(\{\},S,false\)/);
+ assert.match(runtime,/choice=packingChoice\(next.items,showCbm,false\);showcaseCache.set\(i,choice\);\}S=choice.S;result=pack\(\{\},S,false\)/);
  assert.match(runtime,/S=choice.S;result=choice.result;showcaseMetrics\(\);replay\(\)/);
 });
 test('remove-all and max menu stays visible at the top and bottom of the scroll viewport',()=>{

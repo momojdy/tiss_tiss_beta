@@ -32,7 +32,7 @@ test('complete calculator interaction: changing showcase, true selection, fit re
  const {nodes:n,advance,messages,errors}=harness();
  assert.deepEqual(messages,['ready'],errors.join('\n'));assert.equal(n.shipmentCount.textContent,'0 items');assert.equal(n.placed.textContent,'0');assert.equal(n.pl.textContent,'items shown');assert.equal(n.presets.children[0].textContent,'Mixed products');assert(!n.presets.children.some(x=>/Starter mix|Everyday mix|Everyday essentials/i.test(x.textContent)));assert(n.presets.children.some(x=>x.textContent==='Clothing'));
  await advance(2999);assert.equal(n.placed.textContent,'0');await advance(1);assert.notEqual(n.placed.textContent,'0');assert.equal(n.shipmentCount.textContent,'0 items');
- await advance(6500);assert.equal(n.placed.textContent,'0');assert.notEqual(n.capLabel.textContent,'0.02 CBM');await advance(3000);assert.notEqual(n.placed.textContent,'0');
+ await advance(8000);assert.equal(n.placed.textContent,'0');assert.notEqual(n.capLabel.textContent,'0.02 CBM');await advance(3000);assert.notEqual(n.placed.textContent,'0');
  n.addToggle.onclick();await advance(12);assert.equal(n.capLabel.textContent,'0.02 CBM');assert.equal(n.placed.textContent,'0 of 0');assert.equal(n.pl.textContent,'items placed');assert.equal(n.adder.hidden,false);
  n.q.oninput({target:{value:'leather handbag'}});const row=n.catalog.children.find(x=>x.dataset.pid==='handbag');assert(row);row.onclick();await advance(12);assert.equal(n.placed.textContent,'1 of 1');assert.equal(n.list.children.length,1);
  let step=n.list.children[0].children[2];step.children[2].onclick();await advance(12);assert.equal(n.shipmentCount.textContent,'2 items');assert.notEqual(n.placed.textContent,'2 of 2');await advance(500);
