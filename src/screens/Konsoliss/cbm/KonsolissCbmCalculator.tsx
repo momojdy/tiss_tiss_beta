@@ -1,18 +1,18 @@
 import {useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,AppState,Linking,Pressable,Text,View,useWindowDimensions} from 'react-native';
+import {ActivityIndicator,AppState,Linking,Platform,Pressable,Text,View,useWindowDimensions} from 'react-native';
 import {File,Paths} from 'expo-file-system';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {WebView,type WebViewMessageEvent} from 'react-native-webview';
 import {calculatorDocument,calculatorCacheKey,minimumDocumentBytes,type CalculatorProps} from './document';
 
-export default function KonsolissCbmCalculator({t,copy,locale,onClose,fallback}:CalculatorProps){
+export default function KonsolissCbmCalculator({t,copy,locale,onClose,fallback,previewHeight}:CalculatorProps){
   const view=useRef<WebView>(null);
   const [session]=useState(()=>({t,copy,locale}));
   const [uri,setUri]=useState<string|null>(null);
   const [failed,setFailed]=useState(false);
   const [ready,setReady]=useState(false);
   const {height}=useWindowDimensions(),insets=useSafeAreaInsets();
-  const h=Math.max(170,Math.min(820,height-insets.top-insets.bottom-24));
+  const h=previewHeight??Math.max(170,Math.min(820,height-insets.top-insets.bottom-24));
   useEffect(()=>{
     let mounted=true;
     setReady(false);setFailed(false);setUri(null);
@@ -49,7 +49,9 @@ export default function KonsolissCbmCalculator({t,copy,locale,onClose,fallback}:
   };
   if(failed)return <View style={{paddingHorizontal:24,paddingTop:16}}>{fallback()}<Pressable accessibilityRole="button" onPress={onClose} style={{paddingVertical:12}}><Text style={{color:t.ac}}>{copy['common.back']}</Text></Pressable></View>;
   return <View style={{height:h,backgroundColor:t.bg}}>
-    {uri?<WebView ref={view} source={{uri}} originWhitelist={['file://*','about:blank']} allowingReadAccessToURL={uri} allowFileAccess allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false} javaScriptEnabled domStorageEnabled={false} setSupportMultipleWindows={false} scrollEnabled bounces={false} overScrollMode="never" onMessage={message} onError={()=>setFailed(true)} onContentProcessDidTerminate={()=>setFailed(true)} onRenderProcessGone={()=>setFailed(true)} onShouldStartLoadWithRequest={request=>request.url===uri||request.url==='about:blank'} style={{backgroundColor:t.bg}} containerStyle={{backgroundColor:t.bg}}/>:null}
+    {uri?(Platform.OS==='ios'?
+      <WebView ref={view} source={{uri}} originWhitelist={['file://*','about:blank']} javaScriptEnabled domStorageEnabled={false} scrollEnabled onMessage={message} onError={()=>setFailed(true)} onShouldStartLoadWithRequest={(request:{url:string})=>request.url===uri||request.url==='about:blank'} style={{backgroundColor:t.bg}} containerStyle={{backgroundColor:t.bg}} allowingReadAccessToURL={uri} bounces={false} onContentProcessDidTerminate={()=>setFailed(true)}/>:
+      <WebView ref={view} source={{uri}} originWhitelist={['file://*','about:blank']} javaScriptEnabled domStorageEnabled={false} scrollEnabled onMessage={message} onError={()=>setFailed(true)} onShouldStartLoadWithRequest={(request:{url:string})=>request.url===uri||request.url==='about:blank'} style={{backgroundColor:t.bg}} containerStyle={{backgroundColor:t.bg}} allowFileAccess allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false} setSupportMultipleWindows={false} overScrollMode="never" onRenderProcessGone={()=>setFailed(true)}/>):null}
     {!ready&&<View pointerEvents="none" style={{position:'absolute',top:0,bottom:0,left:0,right:0,justifyContent:'center',alignItems:'center',backgroundColor:t.bg}}><ActivityIndicator color={t.ac}/></View>}
   </View>;
 }

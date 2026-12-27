@@ -72,7 +72,7 @@ test('selected underlined mix, compact thumbnails, fixed stage, and inline quant
  assert.match(html,/id="presets" aria-label="Shipment mix"/);
  assert.doesNotMatch(html,/(?:border(?:-(?:top|bottom|left|right))?|outline):(?:[1-9]\d*(?:\.\d+)?)px/);
  assert.match(runtime,/choice=packingChoice\(next.items,showCbm,false\);showcaseCache.set\(i,choice\);\}S=choice.S;result=pack\(\{\},S,false\)/);
- assert.match(runtime,/S=choice.S;result=choice.result;showcaseMetrics\(\);replay\(\)/);
+ assert.match(runtime,/S=choice.S;result=choice.result;renderCargoWarnings/);assert.match(runtime,/if\(showcase\)showcaseMetrics\(now\)/);
 });
 test('remove-all and max menu stays visible at the top and bottom of the scroll viewport',()=>{
  const bounds={left:0,right:343,top:370,bottom:680},box={width:132,height:78};
