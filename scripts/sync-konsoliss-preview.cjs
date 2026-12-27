@@ -9,6 +9,16 @@ let home=source('konsolissHomeScreen.tsx');
 // The consumer opens the real booking sheet; the preview retains its safe placeholder.
 home=home.replace("import KonsolissBookSpace from './KonsolissBookSpace';\n",'').replace(/<KonsolissBookSpace t=\{t\}[^\n]*?\/>/,"<Book t={t} copy={copy} onClose={done} onRequest={volume=>{setSupportDraft({subject:copy['book.heading'],message:volume.toFixed(3)+' CBM'});setSh('support');}}/>");
 if(home.includes('<KonsolissBookSpace'))throw Error('Live booking component must not enter the isolated preview');
+
+// Preserve the isolated fixture-only sheets and the real calculator UI.
+home=home.replace("import KonsolissLoadItems,{type LoadDestination} from './KonsolissLoadItems';","import KonsolissShipmentSamples from './KonsolissShipmentSamples';\nimport KonsolissLoadItemsPreview from './KonsolissLoadItemsPreview';\ntype LoadDestination={pieceId?:string;orderId?:string;page?:'form'|'details'|'list';loadBucket?:'ready'|'processing'|'payment'|'allocated'|'incoming'|'returning'|'paused'};");
+home=home.replace(/<KonsolissLoadItems t=\{t\}[^\n]*?\/>/,"<KonsolissLoadItemsPreview t={{bg:t.bg,tx:t.tx,mu:t.mu,ac:t.ac,card:t.inp,bd:t.bd}} onClose={()=>setSh(null)} onWarehouse={()=>setSh('warehouse')}/>");
+if(home.includes('<KonsolissLoadItems ')||home.includes("from './KonsolissLoadItems'"))throw Error('Live Load Items component must not enter the isolated preview');
+home=home.replace("sh==='book'||sh==='shipments'?<Book","sh==='shipments'?<KonsolissShipmentSamples dark={dark}/>:sh==='book'?<Book");
+home=home.replace("compact = false, calculator = false","compact = false, shipmentPreview = false, calculator = false").replace("compact?: boolean; calculator?:boolean","compact?: boolean; shipmentPreview?:boolean; calculator?:boolean").replace("calculator && {paddingHorizontal:0","shipmentPreview && {height:height*.82,maxHeight:height*.86}, calculator && {paddingHorizontal:0").replace("calculator={sh==='calc'}","shipmentPreview={sh==='shipments'} calculator={sh==='calc'}");
+home=home.replace("locale={locale} onClose={onClose} fallback","locale={locale} previewHeight={745} onClose={onClose} fallback");
+home=home.replace("import MaskedView from '@react-native-masked-view/masked-view';","import NativeMaskedView from '@react-native-masked-view/masked-view';\nconst MaskedView=NativeMaskedView as unknown as React.ComponentType<{style?:import('react-native').ViewStyle;androidRenderingMode?:'software'|'hardware';maskElement:React.ReactElement;children?:React.ReactNode}>;");
+
 home=home.replace('const KONSOLISS_DEMO_TOUR_ENABLED = konsolissDemoEnabled();','const KONSOLISS_DEMO_TOUR_ENABLED = true;'); // isolated CMS preview is always illustrative
 for(const name of ['useKonsolissCopy','useCurrentKonsolissContainer','useKonsolissLoadProgress','useKonsolissContainerOccupancy','useKonsolissAssignedContainers','konsolissDemoContainers','supportApi'])home=home.replaceAll("'./"+name+"'","'./previewData'");
 home=home.replaceAll("'../../shared/quickMenu/useFeatureTheme'","'./previewData'").replaceAll("'./KonsolissQuickMenu'","'./PreviewQuickMenu'").replace(', Modal,',',');
@@ -29,8 +39,9 @@ if(check){if(!fs.existsSync(quickMenuLogoDest)||!fs.readFileSync(quickMenuLogoDe
 put('KonsolissQuickMenuView.tsx',source('KonsolissQuickMenuView.tsx').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'").replace("'../../shared/featurePalette/UnreadDot'","'../../../featurePalette/featurePalette/UnreadDot'").replace("'../../shared/quickMenu/ThinMenuIcon'","'./ThinMenuIcon'").replace("require('../../assets/wantiss-home-logo.png')","require('./wantiss-home-logo.png')").replace('{Modal,','{').replace(',Modal,',',').replace("import React,", "import {Modal} from './PreviewModal';\nimport React,"));
 // Warehouse screens share the consumer UI; replace only live data and media adapters.
 let warehouse=source('KonsolissWarehouse.tsx').replace("import {supabase} from '../../lib/supabase';","import {disabledWarehouseApi as warehouseApi,usePaletteDocument} from './warehouseFixtureAdapter';").replaceAll('supabase.','warehouseApi.').replace('FlatList,Modal,Pressable','FlatList,Pressable').replace("import {Image} from 'expo-image';","import {Image} from 'react-native';").replace('cachePolicy="none" contentFit="cover"','resizeMode="cover"').replace('import React,',"import {Modal} from './PreviewModal';\nimport React,").replaceAll("'../../shared/quickMenu/useFeatureTheme'","'./previewData'").replaceAll("'./useKonsolissCopy'","'./previewData'").replaceAll("'./KonsolissQuickMenu'","'./PreviewQuickMenu'").replace("import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';\n",'').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'");
+warehouse=warehouse.replace("import type {LoadBucket} from './KonsolissLoadItems';","type LoadBucket='ready'|'processing'|'payment'|'allocated'|'incoming'|'returning'|'paused';");
 put('KonsolissWarehouse.tsx',warehouse);
-let warehouseCharge=source('WarehouseChargeCheckout.tsx').replace("import {supabase} from '../../lib/supabase';","import {disabledWarehouseApi as supabase} from './warehouseFixtureAdapter';").replace("import CheckoutPaymentAccount from '../../shared/checkout/CheckoutPaymentAccount';","const CheckoutPaymentAccount=(_props:any)=>null;").replace("'../../shared/checkout/CheckoutFlow'","'./CheckoutFlow'");
+let warehouseCharge=source('WarehouseChargeCheckout.tsx').replace("import {supabase} from '../../lib/supabase';","import {disabledWarehouseApi as warehouseApi} from './warehouseFixtureAdapter';").replaceAll('supabase.','warehouseApi.').replace("import CheckoutPaymentAccount from '../../shared/checkout/CheckoutPaymentAccount';","const CheckoutPaymentAccount=(_props:any)=>null;").replace("'../../shared/checkout/CheckoutFlow'","'./CheckoutFlow'");
 put('WarehouseChargeCheckout.tsx',warehouseCharge);
 const checkoutFlow=fs.readFileSync(path.join(root,'src/shared/checkout/CheckoutFlow.tsx'));hashes['shared/checkout/CheckoutFlow.tsx']=crypto.createHash('sha256').update(checkoutFlow).digest('hex');put('CheckoutFlow.tsx',checkoutFlow);
 for(const name of ['warehousePreview.ts','WarehouseCourierMark.tsx'])put(name,source(name));
@@ -41,5 +52,7 @@ export function WarehousePhotoGallery(_props:any){return null;}
 `+warehousePhotos.slice(warehousePhotos.indexOf('export function WarehouseSamplePhoto'));
 warehousePhotos=warehousePhotos.replace("import {supabase} from '../../lib/supabase';\n",'').replace("import {Image} from 'expo-image';\n",'');
 put('KonsolissWarehousePhotos.tsx',warehousePhotos);
+// Mirror the complete lazy, offline CBM bundle byte-for-byte into the Admin preview.
+for(const name of fs.readdirSync(path.join(root,'src/screens/Konsoliss/cbm')).filter(name=>/\.tsx?$/.test(name)).sort())put('cbm/'+name,source('cbm/'+name));
 put('source-manifest.json',JSON.stringify({generator:'sync-konsoliss-preview.cjs',sources:hashes,generated},null,2)+'\n');
 if(failed)process.exitCode=1;else console.log(check?'PASS: Konsoliss preview matches consumer sources and assets':'Synchronized Konsoliss homepage preview');
