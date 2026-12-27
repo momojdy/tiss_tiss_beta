@@ -168,3 +168,20 @@ test('actual React homepage effects rotate every seven seconds, manual switch re
   app.dispose();assert.equal(app.timerCount(),0);app.advance(14000);assert.equal(activeBar(app),'container');
  }
 });
+
+test('homepage contextual cards route to existing authenticated packages and shipments flows without touching Sourcing+',()=>{
+ const fs=require('node:fs');
+ const home=fs.readFileSync('src/screens/Konsoliss/konsolissHomeScreen.tsx','utf8');
+ const booking=fs.readFileSync('src/screens/Konsoliss/KonsolissBookSpace.tsx','utf8');
+ assert.match(home,/title=\{copy\['home\.packages\.title'\]\}/);
+ assert.match(home,/title=\{copy\['home\.shipments\.title'\]\}/);
+ assert.match(home,/onWarehouse\(\{page:'list'\}\)/);
+ assert.match(home,/onPress=\{\(\) => setSh\('shipments'\)\}/);
+ assert.match(home,/initialView=\{sh==='shipments'\?'shipments':'book'\}/);
+ assert.match(booking,/initialView==='shipments'\?'serviceRequests':'edit'/);
+ assert.match(booking,/initialView==='shipments'\?\{\.\.\.historyStart\(\),quote:\{cursor:null,done:true\}\}/);
+ assert.match(booking,/\.eq\('customer_id',owner\)/);
+ assert.match(booking,/konsoliss_my_booking_containers/);
+ assert.match(home,/title=\{copy\['home\.sourcing\.title'\]\}/);
+ for(const locale of locales){const copy=konsolissLocaleDefaults(locale);for(const key of ['home.packages.title','home.packages.subtitle','home.shipments.title','home.shipments.subtitle','a11y.myPackages','a11y.myShipments'])assert.ok(copy[key]);}
+});
