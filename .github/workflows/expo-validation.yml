@@ -11,6 +11,28 @@ defaults:
     working-directory: tiss_tiss_beta
 
 jobs:
+  konsoliss-cbm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tiss_tiss_beta
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify CBM geometry, animation, actions and localized document
+        run: node --experimental-strip-types --test tests/konsoliss-cbm.test.cjs tests/konsoliss-cbm-ui.test.cjs tests/konsoliss-cbm-document.test.cjs
+      - name: Render the actual offline CBM document at mobile dimensions
+        run: node --experimental-strip-types scripts/check-konsoliss-cbm-browser.cjs --report cbm-browser-report.json
+      - name: Retain CBM browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: konsoliss-cbm-browser-${{ github.sha }}
+          path: tiss_tiss_beta/cbm-browser-report.json
+          if-no-files-found: warn
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -204,3 +226,4 @@ jobs:
             tiss_tiss_beta/goodies-local-api.json
             tiss_tiss_beta/goodies-local-api.log
           if-no-files-found: warn
+

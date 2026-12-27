@@ -16,7 +16,9 @@ home=home.replace(/<KonsolissLoadItems t=\{t\}[^\n]*?\/>/,"<KonsolissLoadItemsPr
 if(home.includes('<KonsolissLoadItems ')||home.includes("from './KonsolissLoadItems'"))throw Error('Live Load Items component must not enter the isolated preview');
 home=home.replace("sh==='book'||sh==='shipments'?<Book","sh==='shipments'?<KonsolissShipmentSamples dark={dark}/>:sh==='book'?<Book");
 home=home.replace("compact = false, calculator = false","compact = false, shipmentPreview = false, calculator = false").replace("compact?: boolean; calculator?:boolean","compact?: boolean; shipmentPreview?:boolean; calculator?:boolean").replace("calculator && {paddingHorizontal:0","shipmentPreview && {height:height*.82,maxHeight:height*.86}, calculator && {paddingHorizontal:0").replace("calculator={sh==='calc'}","shipmentPreview={sh==='shipments'} calculator={sh==='calc'}");
-home=home.replace("locale={locale} onClose={onClose} fallback","locale={locale} previewHeight={745} onClose={onClose} fallback");
+// A CMS draft edit refreshes only the isolated Admin calculator, not any customer shipment.
+home=home.replace("return <Calculator t={t} copy={copy} locale={locale} onClose={onClose} fallback","return <Calculator key={JSON.stringify(Object.entries(copy).filter(([name])=>name.startsWith('calc.')).sort(([a],[b])=>a.localeCompare(b)))} t={t} copy={copy} locale={locale} previewHeight={745} onClose={onClose} fallback");
+if(!home.includes('return <Calculator key='))throw Error('Admin calculator draft refresh adapter missing');
 home=home.replace("import MaskedView from '@react-native-masked-view/masked-view';","import NativeMaskedView from '@react-native-masked-view/masked-view';\nconst MaskedView=NativeMaskedView as unknown as React.ComponentType<{style?:import('react-native').ViewStyle;androidRenderingMode?:'software'|'hardware';maskElement:React.ReactElement;children?:React.ReactNode}>;");
 
 home=home.replace('const KONSOLISS_DEMO_TOUR_ENABLED = konsolissDemoEnabled();','const KONSOLISS_DEMO_TOUR_ENABLED = true;'); // isolated CMS preview is always illustrative
