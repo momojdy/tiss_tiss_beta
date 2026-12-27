@@ -819,3 +819,7 @@ Tiss Admin Content Studio has matching localized CMS keys and a fixture-only My 
 ### 2026-12-27 — Light-mode secondary card finish: soft ivory-white and 0.5px border [SOURCE IMPLEMENTED]
 
 Founder selected preview Option 2: homepage secondary cards now render **`#FFFDF8`** (near-white, minimally warm) with a consistently visible **0.5px** outline in subtle warm red-brown `rgba(169,14,2,0.20)`. Applies to Load Items, CBM Calculator, My Packages, My Shipments and Sourcing+ cards. Solid red Book Space remains unchanged. Only the homepage card surface/border is targeted by `homeCardFill`/`homeCardBorder`; dark mode retains its prior `t.card`/`t.bd`, and My Packages copy, layout, icon, and routes are unchanged. Mirrored consumer and Tiss Admin preview, refreshed preview manifest. Changes source-verified; device appearance still requires visual QA.
+
+### 2026-12-27 — Reverted experimental light-mode card finish [RESTORED]
+
+Founder rejected the experimental `#FFFDF8` card fill and enhanced border. Restored the exact pre-experiment homepage card styling: light theme `t.card = rgba(255,255,255,0.55)` and `t.bd = rgba(169,14,2,0.12)`, with the existing 0.5px secondary-card outlines and original red Book Space styling. Removed the experimental homepage card color helpers. No changes to titles, icons, dimensions, routes, dark mode, navigation, shipment samples or other features. Consumer and Admin preview restored and synchronization manifest refreshed. This supersedes the preceding ivory-white card finish entry.
