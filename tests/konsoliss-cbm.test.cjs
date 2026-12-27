@@ -7,7 +7,7 @@ const dir=path.join(__dirname,'../src/screens/Konsoliss/cbm');
 const runtime=fs.readdirSync(dir).filter(name=>/^payload\d+\.ts$/.test(name)).sort().map(name=>JSON.parse(fs.readFileSync(path.join(dir,name),'utf8').replace(/^export default /,'').trim().replace(/;$/,''))).join('');
 const ctx={console,setTimeout,clearTimeout,performance,atob,window:{},document:{getElementById:()=>({}),addEventListener:()=>{}},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},matchMedia:()=>({matches:false})};
 vm.createContext(ctx);
-vm.runInContext(runtime.replace(/\bstart\(\);\s*\}\)\(\);\s*$/,'globalThis.api={P,THUMBS,HYBRID_DATA,ASSET_CREDITS,packingChoice,recommend,incremental,volumeS,SHOWCASE,fmtCbm,pack,state,tryPlace,orientations,cargoBytes,cartonEstimate,PRESETS,rowMenuPosition};})();'),ctx);
+vm.runInContext(runtime.replace(/\bstart\(\);\s*\}\)\(\);\s*$/,'globalThis.api={P,THUMBS,HYBRID_DATA,ASSET_CREDITS,packingChoice,recommend,incremental,volumeS,SHOWCASE,fmtCbm,pack,state,tryPlace,orientations,cargoBytes,cartonEstimate,PRESETS,rowMenuPosition,compute,stopShowcase,snapshot:()=>({result,carton,S})};})();'),ctx);
 const a=ctx.api;
 assert(a);
 function safe(r){
@@ -87,4 +87,17 @@ test('every catalog product can be placed in a tested feasible capacity',async()
   assert(r&&r.result.placed.length===1,id+': '+p.name);
   safe(r);
  }
+});
+
+test('demonstration does not overwrite the customer-selected capacity',()=>{
+ a.state.cbm=.02;
+ a.stopShowcase();
+ assert.equal(a.state.cbm,.02);
+ assert.doesNotMatch(runtime,/state\.cbm=showCbm/);
+});
+test('master cartons never show occupied empty boxes or report the one-carton deficit as the whole shipment deficit',()=>{
+ Object.assign(a.state,{items:{motorcycle:1},cbm:3,shape:'auto',fill:true,master:true,protect:false});
+ a.compute();let snap=a.snapshot();assert.equal(snap.carton,null);assert(snap.result.placed.length>=1);assert(snap.result.placed.every(c=>c.p.id==='motorcycle'));safe(snap);
+ Object.assign(a.state,{items:{tshirt:100},cbm:1,shape:'auto',fill:true,master:true,protect:false});
+ a.compute();snap=a.snapshot();assert(snap.carton);assert(snap.result.placed.length>0);assert.equal(snap.result.unplaced.length,Math.max(0,100-snap.result.totals.tshirt));assert(snap.result.totals.tshirt>0);safe(snap);
 });
