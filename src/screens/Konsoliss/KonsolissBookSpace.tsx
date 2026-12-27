@@ -4,7 +4,7 @@ import Svg,{Path,Rect} from 'react-native-svg';
 import {supabase} from '../../lib/supabase';
 import KonsolissCheckout,{parseCheckoutSnapshot,parseCheckoutCards,type CheckoutSnapshot,type SavedCheckoutCard,type CheckoutChoice} from './KonsolissCheckout';
 import KonsolissPaymentAccount from './KonsolissPaymentAccount';
-import KonsolissShipmentSamples from './KonsolissShipmentSamples';
+import KonsolissShipmentSamples,{SAMPLE_SHIPMENT_COUNT} from './KonsolissShipmentSamples';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
 type Props={t:Palette;copy:Record<string,string>;locale?:string;initialView?:'book'|'shipments';initialOrderId?:string;onClose:()=>void;onWarehouse?:(destination?:{pieceId?:string;orderId?:string;page?:'form'|'details'|'list'})=>void};
@@ -344,7 +344,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  {historyLoading&&!historyRefreshing?<ActivityIndicator color={ink} style={{padding:12}}/>:historyError?<>{text(historyError,11,muted)}{inline(tx('history.retry','Try again'),()=>void loadHistory(retryAppend))}</>:null}
  {!historyMore&&serviceRequests.length?<>{text(tx('bookingSupport','Booking support'),13,ink,false,{marginTop:20})}{serviceRequests.map(r=><View key={r.id}>{section(<>{text(r.request_kind.replace(/_/g,' ')+' · '+statusLabel(r.status),12)}{text(r.description,11,muted)}{r.decision_note?text(r.decision_note,11,muted):null}</>)}</View>)}</>:null}{notice?text(notice,11,accent):null}</View>;
 
- return <View style={{maxHeight:height*.86,minHeight:220,backgroundColor:t.bg}}>
+ return <View style={{maxHeight:height*.86,minHeight:220,height:initialView==='shipments'?Math.min(height*.82,Math.max(300,(showSampleShipments?SAMPLE_SHIPMENT_COUNT:historyEntries.length)*112+140)):undefined,backgroundColor:t.bg}}>
   <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
    {historyView?<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?(initialView==='shipments'?tx('myShipments','My shipments'):'My bookings'):step==='quotes'?'Booking history':step==='sent'?'Review requested':step==='checkout'?tx('checkout.title','Checkout'):step==='review'?'Review booking':step==='quoteReview'?tx('bookingDetails','Booking details'):step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
