@@ -185,3 +185,25 @@ test('homepage contextual cards route to existing authenticated packages and shi
  assert.match(home,/title=\{copy\['home\.sourcing\.title'\]\}/);
  for(const locale of locales){const copy=konsolissLocaleDefaults(locale);for(const key of ['home.packages.title','home.packages.subtitle','home.shipments.title','home.shipments.subtitle','a11y.myPackages','a11y.myShipments'])assert.ok(copy[key]);}
 });
+
+test('Load Items preview is dock-free and samples are removable without backend writes',()=>{
+ const files=require('node:fs');
+ const home=files.readFileSync('src/screens/Konsoliss/konsolissHomeScreen.tsx','utf8');
+ const load=files.readFileSync('src/screens/Konsoliss/KonsolissLoadItems.tsx','utf8');
+ const fake=files.readFileSync('src/screens/Konsoliss/KonsolissLoadItemsPreview.tsx','utf8');
+ const bookings=files.readFileSync('src/screens/Konsoliss/KonsolissBookSpace.tsx','utf8');
+ const sample=files.readFileSync('src/screens/Konsoliss/KonsolissShipmentSamples.tsx','utf8');
+ assert.match(home,/\{sh!=='load'\?<View pointerEvents=/);
+ assert.match(home,/zIndex:110,backgroundColor:t.bg/);
+ assert.match(load,/useState\(true\)/);
+ assert.match(load,/Back to live/);
+ assert.match(load,/konsoliss_my_load_items/);
+ assert.match(fake,/length:20|Array\.from\(\{length:20\}/);
+ assert.doesNotMatch(fake,/supabase\.|\.rpc\(/);
+ assert.match(sample,/SAMPLE_SHIPMENT_COUNT=20/);
+ assert.match(sample,/<FlatList/);
+ assert.match(sample,/onEndReached=/);
+ assert.match(bookings,/height:initialView==='shipments'\?Math\.min/);
+ assert.match(bookings,/onEndReachedThreshold=\{\.5\}/);
+ assert.match(home,/paddingHorizontal: 9, paddingTop: 10, paddingBottom: 9/);
+});
