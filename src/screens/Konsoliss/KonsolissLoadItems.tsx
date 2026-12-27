@@ -24,7 +24,7 @@ const fmt=(n:number)=>Number(n).toFixed(3);
 export default function KonsolissLoadItems({t,dark,locale,copy,account,onBack,onBook,onWarehouse,onShipment,onMenu}:{t:Palette;dark:boolean;locale:string;copy:Record<string,string>;account:string|null|undefined;onBack:()=>void;onBook:()=>void;onWarehouse:(d:LoadDestination)=>void;onShipment:(id:string)=>void;onMenu:()=>void}){
  const insets=useSafeAreaInsets(),palette=usePaletteDocument(),stripe=originIndicator(palette,'konsoliss',dark?'dark':'light','notificationIndicator',originColors.konsoliss!);
  const language=locale in words?locale as keyof typeof words:'en',l=(i:number)=>copy['loadItems.'+keys[i]]||words[language][i];
- const [showSamples,setShowSamples]=useState(false);
+ const [showSamples,setShowSamples]=useState(true);
  const [rows,setRows]=useState<Booking[]>([]),[selected,setSelected]=useState<string|null>(null),[expanded,setExpanded]=useState(false),[busy,setBusy]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(false);
  const seq=useRef(0),alive=useRef(true),lock=useRef(false);
  const refresh=useCallback(async(silent=false)=>{if(lock.current)return;const n=++seq.current;if(!silent)setBusy(true);setError(false);try{
