@@ -300,7 +300,7 @@ test('warehouse quoted verification opens shared checkout and returns to the exa
  const row=h.buttons('4 days in storageYuan Tong DEMO-003001Round-neck sweatshirt')[0];assert.ok(row);h.click(row);
  h.click(h.buttons('Review and pay · USD 2.50')[0]);assert.match(h.text(),/Wantiss Wallet/);
  h.click(h.buttons('Continue')[0]);h.click(h.buttons('Pay · USD 2.50')[0]);await new Promise(setImmediate);h.update();
- assert.match(h.text(),/Payment steps completed/);h.click(h.buttons('Back to package')[0]);assert.match(h.text(),/Service paid/);h.dispose();
+ assert.match(h.text(),/Payment steps completed/);h.click(h.buttons('Back to package')[0]);assert.match(h.text(),/Warehouse service in progress/);h.dispose();
 });
 test('new warehouse charge screens compile and enforce existing RPC and owner checks',()=>{
  const file=read('src/screens/Konsoliss/WarehouseChargeCheckout.tsx');const out=ts.transpileModule(file,{fileName:'WarehouseChargeCheckout.tsx',reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
@@ -314,4 +314,18 @@ test('ordinary customer parcel offers neither verification nor repackaging initi
  app.click(app.buttons('7 days in storageYun Da DEMO-002001Hand-woven tote bag')[0]);
  assert.doesNotMatch(app.text(),/Request verification|Request repackaging/);
  assert.match(app.text(),/Return to supplier/);app.dispose();
+});
+
+test('warehouse-required services expose payment but never customer initiation or cancellation',()=>{
+ assert.doesNotMatch(screen,/run\('konsoliss_warehouse_(request|cancel)_service'/);
+ const app=require('./helpers/konsoliss-runtime.cjs')({warehouse:true,initialPieceId:'preview-003'});
+ assert.match(app.text(),/Verification · Required by warehouse/);
+ assert.doesNotMatch(app.text(),/Cancel service request|Request verification|Request repackaging/);
+ assert.ok(app.buttons('Review and pay · USD 2.50')[0]);
+ assert.equal(app.buttons('Return to supplier')[0].props.disabled,true);app.dispose();
+});
+test('quick menu contains no raw JSX text children under native views',()=>{
+ const file='src/screens/Konsoliss/KonsolissQuickMenuView.tsx';
+ const src=ts.createSourceFile(file,read(file),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ const invalid=[];function visit(n){if(ts.isJsxText(n)&&ts.isJsxElement(n.parent)&&['View','Pressable','ScrollView','Modal'].includes(n.parent.openingElement.tagName.getText(src))){const raw=n.getText(src);if(raw.split(/\\r?\\n/).length===1?raw.length>0:raw.trim().length>0)invalid.push(raw)}ts.forEachChild(n,visit)}visit(src);assert.deepEqual(invalid,[]);
 });
