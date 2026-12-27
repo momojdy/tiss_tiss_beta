@@ -4,6 +4,7 @@ import Svg,{Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {supabase} from '../../lib/supabase';
 import {Tx} from './KonsolissContent';
+import KonsolissLoadItemsPreview from './KonsolissLoadItemsPreview';
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import {originIndicator,originColors} from '../../shared/featurePalette/contract';
 export type LoadBucket='ready'|'processing'|'payment'|'allocated'|'incoming'|'returning'|'paused';
@@ -23,6 +24,7 @@ const fmt=(n:number)=>Number(n).toFixed(3);
 export default function KonsolissLoadItems({t,dark,locale,copy,account,onBack,onBook,onWarehouse,onShipment,onMenu}:{t:Palette;dark:boolean;locale:string;copy:Record<string,string>;account:string|null|undefined;onBack:()=>void;onBook:()=>void;onWarehouse:(d:LoadDestination)=>void;onShipment:(id:string)=>void;onMenu:()=>void}){
  const insets=useSafeAreaInsets(),palette=usePaletteDocument(),stripe=originIndicator(palette,'konsoliss',dark?'dark':'light','notificationIndicator',originColors.konsoliss!);
  const language=locale in words?locale as keyof typeof words:'en',l=(i:number)=>copy['loadItems.'+keys[i]]||words[language][i];
+ const [showSamples,setShowSamples]=useState(false);
  const [rows,setRows]=useState<Booking[]>([]),[selected,setSelected]=useState<string|null>(null),[expanded,setExpanded]=useState(false),[busy,setBusy]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(false);
  const seq=useRef(0),alive=useRef(true),lock=useRef(false);
  const refresh=useCallback(async(silent=false)=>{if(lock.current)return;const n=++seq.current;if(!silent)setBusy(true);setError(false);try{
@@ -44,7 +46,8 @@ export default function KonsolissLoadItems({t,dark,locale,copy,account,onBack,on
  <Pressable accessibilityRole="button" accessibilityLabel={l(22)} onPress={onBack} hitSlop={10}>{arrow(true)}</Pressable><View style={{flex:1}}>{txt(l(0),17,t.tx,'500')}</View>
  <Pressable accessibilityRole="button" accessibilityLabel={l(23)} onPress={onMenu} style={{width:49,height:42,borderRadius:22,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3}}>{[5,7,10].map(n=><View key={n} style={{width:n,height:n,borderRadius:n/2,backgroundColor:'#FFFBD4'}}/>)}</Pressable></View>
  <View style={{height:20,backgroundColor:stripe}}/>
- <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={()=>void refresh()} tintColor={t.ac}/>} contentContainerStyle={{paddingHorizontal:18,paddingVertical:16,gap:14}}>
+ <View style={{paddingHorizontal:18,paddingVertical:9,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:0.5,borderBottomColor:t.bd}}><Tx style={{fontSize:11,color:t.mu}}>{showSamples?'20 temporary UI samples — no backend writes':'Customer warehouse data'}</Tx><Pressable accessibilityRole="button" accessibilityLabel={showSamples?'Show live Load Items':'Preview 20 sample items'} onPress={()=>setShowSamples(v=>!v)} style={{paddingVertical:6,paddingHorizontal:10,borderRadius:9,backgroundColor:t.tint}}><Tx style={{fontSize:12,color:t.ac,fontWeight:'600'}}>{showSamples?'Back to live':'Preview 20 items'}</Tx></Pressable></View>
+ {showSamples?<KonsolissLoadItemsPreview t={{bg:t.bg,tx:t.tx,mu:t.mu,ac:t.ac,card:t.inp,bd:t.bd}} onClose={()=>setShowSamples(false)} onWarehouse={()=>onWarehouse({page:'list'})}/>:<ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={()=>void refresh()} tintColor={t.ac}/>} contentContainerStyle={{paddingHorizontal:18,paddingVertical:16,gap:14}}>
  {error?<>{txt(l(20),12,t.ac)}{action(l(19),()=>void refresh())}</>:null}
  {!b?busy?<ActivityIndicator color={t.ac}/>:!error?<>{txt(l(13),15)}{action(l(14),onBook)}</>:null:<>
  <Pressable accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(x=>!x)} style={{flexDirection:'row',alignItems:'center',gap:10,...rule,paddingBottom:12}}><View style={{flex:1}}>{txt(title(b),15,t.tx,'500')}{txt(b.id.slice(0,8),11,t.mu)}</View>{arrow()}</Pressable>
@@ -56,5 +59,5 @@ export default function KonsolissLoadItems({t,dark,locale,copy,account,onBack,on
  {buckets.map((k,i)=>{const n=b.buckets[k]||{count:0,cbm:0};return <Pressable key={k} accessibilityRole="button" onPress={()=>k==='allocated'?onShipment(b.id):onWarehouse({orderId:b.id,page:'list',loadBucket:k})} style={{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:12,...rule}}><View style={{flex:1}}>{txt(l(3+i),14,k==='ready'?t.gr:k==='payment'?t.ac:t.tx)}{txt(n.count+' '+l(18),11,t.mu)}</View>{txt(fmt(n.cbm)+' CBM',12)}{arrow()}</Pressable>})}
  <View style={{flexDirection:'row',alignItems:'center',gap:10}}><View style={{flex:1}}>{txt(l(10),14,t.tx,'500')}{txt(b.automatic?l(11):l(12),11,t.mu)}</View><Switch accessibilityLabel={l(10)} value={b.automatic} disabled={saving||busy} onValueChange={v=>void toggle(v)} trackColor={{false:t.tint,true:t.gr}}/></View>
  </>}
- </ScrollView></View>;
+ </ScrollView>}</View>;
 }
