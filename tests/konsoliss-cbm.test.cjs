@@ -7,7 +7,7 @@ const dir=path.join(__dirname,'../src/screens/Konsoliss/cbm');
 const runtime=fs.readdirSync(dir).filter(name=>/^payload\d+\.ts$/.test(name)).sort().map(name=>JSON.parse(fs.readFileSync(path.join(dir,name),'utf8').replace(/^export default /,'').trim().replace(/;$/,''))).join('');
 const ctx={console,setTimeout,clearTimeout,performance,atob,window:{},document:{getElementById:()=>({}),addEventListener:()=>{}},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},matchMedia:()=>({matches:false})};
 vm.createContext(ctx);
-vm.runInContext(runtime.replace(/\bstart\(\);\s*\}\)\(\);\s*$/,'globalThis.api={P,THUMBS,HYBRID_DATA,ASSET_CREDITS,packingChoice,recommend,incremental,volumeS,SHOWCASE,fmtCbm,pack,state,tryPlace,orientations,cargoBytes,cartonEstimate};})();'),ctx);
+vm.runInContext(runtime.replace(/\bstart\(\);\s*\}\)\(\);\s*$/,'globalThis.api={P,THUMBS,HYBRID_DATA,ASSET_CREDITS,packingChoice,recommend,incremental,volumeS,SHOWCASE,fmtCbm,pack,state,tryPlace,orientations,cargoBytes,cartonEstimate,PRESETS,rowMenuPosition};})();'),ctx);
 const a=ctx.api;
 assert(a);
 function safe(r){
@@ -21,7 +21,7 @@ test('173 catalog products and matching thumbnails; 50 original licensed indexed
  for(const [id,model] of Object.entries(a.HYBRID_DATA)){assert(a.ASSET_CREDITS[id]);const bytes=a.cargoBytes(model.g);assert(bytes.length>0);for(const q of model.m){assert(q[0]>=0&&q[1]>q[0]&&q[1]+q[2]*2<=bytes.length);}}
 });
 test('empty starter state, multiple capacities and angles, three-second empty period',()=>{
- assert.equal(Object.keys(a.state.items).length,0);assert(a.SHOWCASE.length>=6);
+ assert.equal(Object.keys(a.state.items).length,0);assert.equal(Object.keys(a.PRESETS.mini.items).length,0);assert(a.SHOWCASE.length>=6);
  assert.equal(new Set(a.SHOWCASE.map(v=>v.cbm)).size,a.SHOWCASE.length);
  assert.equal(new Set(a.SHOWCASE.map(v=>v.angle.join(','))).size,a.SHOWCASE.length);
  assert.match(runtime,/go\(\);\},3000\)/);
@@ -56,4 +56,35 @@ test('carton estimate rejects fractional quantities and invalid dimensions',()=>
  assert.equal(a.cartonEstimate(['40','25','20','9007199254740992']),null);
  assert.equal(a.cartonEstimate(['40,5','25','20','2']).cbm,.0405);
  const large=a.cartonEstimate(['40','25','20','4000']);assert.equal(large.cbm,80);assert.equal(large.visualizable,false);
+});
+
+test('selected underlined mix, compact thumbnails, fixed stage, and inline quantity controls remain scoped',()=>{
+ const html=JSON.parse(fs.readFileSync(path.join(dir,'layout.ts'),'utf8').replace(/^export const layout = /,'').trim().replace(/;$/,''));
+ assert.match(html,/\.fixed\{flex:none/);
+ assert.match(html,/\.mixrail \.chip\[aria-pressed=true\]::after\{left:0;right:0;height:1\.5px/);
+ assert.match(html,/#list \.thumb\{width:40px;height:40px;object-fit:contain/);
+ assert.match(html,/#list \.thumb\{width:38px;height:38px/);
+ assert.match(html,/class="sectionhead shipmenthead"><div class="shipment-heading"><h2>In this shipment<\/h2><div id="shipmentCount"/);
+ assert.doesNotMatch(html,/Swipe to browse|sample preview/i);
+ assert.doesNotMatch(html,/(?:border(?:-(?:top|bottom|left|right))?|outline):(?:[1-9]\d*(?:\.\d+)?)px/);
+ assert.match(runtime,/const choice=packingChoice\(next.items,showCbm,false\);S=choice.S;result=pack\(\{\},S,false\)/);
+ assert.match(runtime,/S=choice.S;result=choice.result;showcaseMetrics\(\);replay\(\)/);
+});
+test('remove-all and max menu stays visible at the top and bottom of the scroll viewport',()=>{
+ const bounds={left:0,right:343,top:370,bottom:680},box={width:132,height:78};
+ for(const anchor of [{right:332,top:380,bottom:416},{right:332,top:640,bottom:676}]){
+  const pos=a.rowMenuPosition(anchor,bounds,box);
+  assert(pos.top>=bounds.top&&pos.top+box.height<=bounds.bottom);
+  assert(pos.left>=bounds.left&&pos.left+box.width<=bounds.right);
+ }
+ assert(a.rowMenuPosition({right:332,top:640,bottom:676},bounds,box).top<640);
+});
+test('every catalog product can be placed in a tested feasible capacity',async()=>{
+ for(const [id,p] of Object.entries(a.P)){
+  const cbm=Math.max(.02,Math.ceil(p.w*p.h*p.d/1e6)/1000);
+  let r=a.packingChoice({[id]:1},cbm,false);
+  if(r.result.placed.length!==1)r=await a.recommend({[id]:1},false,cbm);
+  assert(r&&r.result.placed.length===1,id+': '+p.name);
+  safe(r);
+ }
 });
