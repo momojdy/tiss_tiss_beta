@@ -237,11 +237,11 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
   const current=()=>alive.current&&epoch===accountEpoch.current;
   try{
    const auth=await supabase.auth.getUser(),owner=auth.data.user?.id;if(auth.error||!owner)throw Error('Sign in to see your bookings.');if(!current())return;accountId.current=owner;
-   const pos=append?historyPosition.current:historyStart();
+   const pos=append?historyPosition.current:initialView==='shipments'?{...historyStart(),quote:{cursor:null,done:true}}:historyStart();
    let orders=supabase.from('konsoliss_booking_orders').select('id,created_at,status,physical_entitlement_cbm,paid_cents,accepted_scope,paid_at,terms_version,received_cbm,loaded_cbm').eq('customer_id',owner).in('status',['reserved','held','fulfilling','ready','completed','cancelled']).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(31);
    let exceptions=supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,delivery,physical_cbm,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,expires_at,created_at').eq('customer_id',owner).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(31);
    if(pos.order.cursor)orders=orders.or(cursorFilter(pos.order.cursor));if(pos.quote.cursor)exceptions=exceptions.or(cursorFilter(pos.quote.cursor));
-   const [o,q,requests]=await Promise.all([pos.order.done?Promise.resolve({data:[],error:null}):orders,pos.quote.done?Promise.resolve({data:[],error:null}):exceptions,append?Promise.resolve({data:null,error:null}):supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,decision_note').eq('customer_id',owner).order('created_at',{ascending:false}).limit(50)]);
+   const [o,q,requests]=await Promise.all([pos.order.done?Promise.resolve({data:[],error:null}):orders,pos.quote.done?Promise.resolve({data:[],error:null}):exceptions,append||initialView==='shipments'?Promise.resolve({data:null,error:null}):supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,decision_note').eq('customer_id',owner).order('created_at',{ascending:false}).limit(50)]);
    const latest=await supabase.auth.getUser();if(!current()||latest.error||latest.data.user?.id!==owner)return;
    if(o.error||q.error||requests.error)throw Error(o.error?.message||q.error?.message||requests.error?.message||'Could not load booking history.');
    const {paid,quoted,next}=mergeBookingHistory((o.data||[]) as PaidBooking[],(q.data||[]) as Quote[],pos);
