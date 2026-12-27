@@ -21,7 +21,7 @@ test('173 catalog products and matching thumbnails; 50 original licensed indexed
  for(const [id,model] of Object.entries(a.HYBRID_DATA)){assert(a.ASSET_CREDITS[id]);const bytes=a.cargoBytes(model.g);assert(bytes.length>0);for(const q of model.m){assert(q[0]>=0&&q[1]>q[0]&&q[1]+q[2]*2<=bytes.length);}}
 });
 test('empty starter state, multiple capacities and angles, three-second empty period',()=>{
- assert.equal(Object.keys(a.state.items).length,0);assert.equal(Object.keys(a.PRESETS.mini.items).length,0);assert(a.SHOWCASE.length>=6);
+ assert.equal(Object.keys(a.state.items).length,0);assert.equal(Object.keys(a.PRESETS.mini.items).length,0);assert.equal(a.PRESETS.mini.name,'Mixed products');assert(a.SHOWCASE.length>=6);
  assert.equal(new Set(a.SHOWCASE.map(v=>v.cbm)).size,a.SHOWCASE.length);
  assert.equal(new Set(a.SHOWCASE.map(v=>v.angle.join(','))).size,a.SHOWCASE.length);
  assert.match(runtime,/go\(\);\},3000\)/);
@@ -65,7 +65,8 @@ test('selected underlined mix, compact thumbnails, fixed stage, and inline quant
  assert.match(html,/#list \.thumb\{width:40px;height:40px;object-fit:contain/);
  assert.match(html,/#list \.thumb\{width:38px;height:38px/);
  assert.match(html,/class="sectionhead shipmenthead"><div class="shipment-heading"><h2>In this shipment<\/h2><div id="shipmentCount"/);
- assert.doesNotMatch(html,/Swipe to browse|sample preview/i);
+ assert.doesNotMatch(html,/<h[1-6]>Shipment mix<\/h[1-6]>|Swipe to browse|sample preview/i);
+ assert.match(html,/id="presets" aria-label="Shipment mix"/);
  assert.doesNotMatch(html,/(?:border(?:-(?:top|bottom|left|right))?|outline):(?:[1-9]\d*(?:\.\d+)?)px/);
  assert.match(runtime,/const choice=packingChoice\(next.items,showCbm,false\);S=choice.S;result=pack\(\{\},S,false\)/);
  assert.match(runtime,/S=choice.S;result=choice.result;showcaseMetrics\(\);replay\(\)/);
