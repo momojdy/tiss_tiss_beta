@@ -32,7 +32,7 @@ test('unverified occupancy stays unavailable and unassigned state never invents 
  assert.match(harness({unverified:true}).text(),/Verified container measurements are not available yet/);
  const failed=harness({failed:true});assert.match(failed.text(),/Container unavailable/);assert.doesNotMatch(failed.text(),/No container assigned to your account/);
  assert.equal(harness({empty:true,assignmentUnavailable:true}).webviews().length,0);
- const empty=harness({empty:true});assert.equal(empty.webviews().length,1);assert.match(empty.text(),/Warehouse volume not yet recorded/);assert.doesNotMatch(empty.text(),/No goods sent yet/);
+ const empty=harness({empty:true});assert.equal(empty.webviews().length,1);assert.match(empty.text(),/— \/ — CBM/);assert.match(empty.text(),/Loaded — · Inbound — CBM/);assert.match(empty.text(),/— CBM available/);assert.doesNotMatch(empty.text(),/No goods sent yet/);
 });
 
 test('support service requires authentication and confirms ambiguous inserts against the same owned UUID',async()=>{
