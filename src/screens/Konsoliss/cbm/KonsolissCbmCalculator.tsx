@@ -3,10 +3,11 @@ import {ActivityIndicator,AppState,Linking,Pressable,Text,View,useWindowDimensio
 import {File,Paths} from 'expo-file-system';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {WebView,type WebViewMessageEvent} from 'react-native-webview';
-import {calculatorDocument,type CalculatorProps} from './document';
+import {calculatorDocument,calculatorCacheKey,minimumDocumentBytes,type CalculatorProps} from './document';
 
 export default function KonsolissCbmCalculator({t,copy,locale,onClose,fallback}:CalculatorProps){
   const view=useRef<WebView>(null);
+  const [session]=useState(()=>({t,copy,locale}));
   const [uri,setUri]=useState<string|null>(null);
   const [failed,setFailed]=useState(false);
   const [ready,setReady]=useState(false);
@@ -18,16 +19,18 @@ export default function KonsolissCbmCalculator({t,copy,locale,onClose,fallback}:
     const timer=setTimeout(()=>{
       try {
         // Local file avoids transferring the full asset bundle over the native bridge.
-        const html=calculatorDocument(t,copy,locale);
-        const file=new File(Paths.cache,'konsoliss-cbm-v20261227-'+(t.bg==='#FFFBD4'?'light':'dark')+'-'+locale.replace(/[^a-z0-9-]/gi,'')+'.html');
-        // Copy may be edited in CMS; regenerate the document on each new mount.
-        if(!file.exists)file.create({intermediates:true});
-        file.write(html);
+        const {t,copy,locale}=session;
+        const file=new File(Paths.cache,calculatorCacheKey(t,copy,locale));
+        // Reuse the immutable, content-keyed file. A truncated cache entry is rebuilt.
+        if(!file.exists || (file.size??0)<minimumDocumentBytes){
+          if(!file.exists)file.create({intermediates:true});
+          file.write(calculatorDocument(t,copy,locale));
+        }
         if(mounted)setUri(file.uri);
       } catch {if(mounted)setFailed(true);}
     },0);
     return()=>{mounted=false;clearTimeout(timer)};
-  },[t,copy,locale]);
+  },[session]);
   useEffect(()=>{
     if(!uri||ready||failed)return;
     const timer=setTimeout(()=>setFailed(true),20000);
@@ -40,7 +43,7 @@ export default function KonsolissCbmCalculator({t,copy,locale,onClose,fallback}:
   const message=(event:WebViewMessageEvent)=>{
     const data=event.nativeEvent.data;
     if(data==='close'){onClose();return;}
-    if(data==='ready'){setReady(true);view.current?.injectJavaScript('window.__cargoPause?.('+String(AppState.currentState!=='active')+');true;');return;}
+    if(data==='ready'){setReady(true);view.current?.injectJavaScript('window.__cargoPause?.('+String(AppState.currentState!=null&&AppState.currentState!=='active')+');true;');return;}
     if(data==='error'){setFailed(true);return;}
     try{const value=JSON.parse(data);if(typeof value.link==='string'&&/^https:\/\//i.test(value.link))void Linking.openURL(value.link).catch(()=>{});}catch{}
   };

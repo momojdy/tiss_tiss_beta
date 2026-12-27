@@ -7,7 +7,7 @@ const dir=path.join(__dirname,'../src/screens/Konsoliss/cbm');
 const runtime=fs.readdirSync(dir).filter(name=>/^payload\d+\.ts$/.test(name)).sort().map(name=>JSON.parse(fs.readFileSync(path.join(dir,name),'utf8').replace(/^export default /,'').trim().replace(/;$/,''))).join('');
 const ctx={console,setTimeout,clearTimeout,performance,atob,window:{},document:{getElementById:()=>({}),addEventListener:()=>{}},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},matchMedia:()=>({matches:false})};
 vm.createContext(ctx);
-vm.runInContext(runtime.replace(/\bstart\(\);\s*\}\)\(\);\s*$/,'globalThis.api={P,THUMBS,HYBRID_DATA,ASSET_CREDITS,packingChoice,recommend,incremental,volumeS,SHOWCASE,fmtCbm,pack,state,tryPlace,orientations,cargoBytes};})();'),ctx);
+vm.runInContext(runtime.replace(/\bstart\(\);\s*\}\)\(\);\s*$/,'globalThis.api={P,THUMBS,HYBRID_DATA,ASSET_CREDITS,packingChoice,recommend,incremental,volumeS,SHOWCASE,fmtCbm,pack,state,tryPlace,orientations,cargoBytes,cartonEstimate};})();'),ctx);
 const a=ctx.api;
 assert(a);
 function safe(r){
@@ -44,4 +44,16 @@ test('recommendation is a tested volume and does not lose the original shipment'
 });
 test('fill does not sacrifice requested products in a fitting shipment',()=>{
  const r=a.packingChoice({tshirt:2,car:1,charger:1},.02,false,'auto',true),counts={};for(const c of r.result.placed)counts[c.p.id]=(counts[c.p.id]||0)+1;assert(counts.tshirt>=2&&counts.car>=1&&counts.charger>=1);safe(r);
+});
+
+test('carton estimate rejects fractional quantities and invalid dimensions',()=>{
+ const e=a.cartonEstimate(['40','25','20','1']);assert(e);assert.equal(e.cbm,.02);assert(e.visualizable);
+ assert.equal(a.cartonEstimate(['40','25','20','1.5']),null);
+ assert.equal(a.cartonEstimate(['40junk','25','20','1']),null);
+ assert.equal(a.cartonEstimate(['0','25','20','1']),null);
+ assert.equal(a.cartonEstimate(['-1','25','20','1']),null);
+ assert.equal(a.cartonEstimate(['40','25','20','0']),null);
+ assert.equal(a.cartonEstimate(['40','25','20','9007199254740992']),null);
+ assert.equal(a.cartonEstimate(['40,5','25','20','2']).cbm,.0405);
+ const large=a.cartonEstimate(['40','25','20','4000']);assert.equal(large.cbm,80);assert.equal(large.visualizable,false);
 });

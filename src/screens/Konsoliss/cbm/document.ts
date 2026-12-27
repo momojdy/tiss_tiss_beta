@@ -8,6 +8,16 @@ export type CalculatorProps = { t:CalculatorTheme; copy:KonsolissCopy; locale:st
 const esc = (s:unknown) => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const color = (s:string, fallback:string) => /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s]+\))$/i.test(s) ? s : fallback;
 
+// A session keeps its initial document inputs. Unrelated CMS updates must not
+// reset a customer's shipment; current content is picked up on the next open.
+export function calculatorCacheKey(t:CalculatorTheme,copy:KonsolissCopy,locale:string) {
+  const signature=JSON.stringify([payload.length,layout.length,locale,t.bg,t.ac,t.tx,t.mu,t.bd,t.inp,t.tint,t.gr,copy['calc.heading'],copy['calc.length'],copy['calc.width'],copy['calc.height'],copy['calc.quantity']]);
+  let hash=2166136261;
+  for(let i=0;i<signature.length;i++)hash=Math.imul(hash^signature.charCodeAt(i),16777619);
+  return 'konsoliss-cbm-v20261228-'+(hash>>>0).toString(16)+'.html';
+}
+export const minimumDocumentBytes=payload.length+layout.length;
+
 export function calculatorDocument(t:CalculatorTheme,copy:KonsolissCopy,locale:string) {
   const dark=t.bg.toLowerCase()!=='#fffbd4';
   const style=`<style>
