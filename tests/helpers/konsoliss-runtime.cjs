@@ -17,6 +17,7 @@ module.exports=function homepageHarness(options={}){
   if(name==='react')return {...React,__esModule:true,default:React};if(name==='react-native')return rn;
   if(name==='react-native-safe-area-context')return {SafeAreaProvider:({children})=>children,useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})};
   if(name==='react-native-webview')return {WebView:'WebView'};
+  if(name==='@react-native-masked-view/masked-view')return {__esModule:true,default:'MaskedView'};
   if(name==='react-native-svg')return {__esModule:true,default:'Svg',...Object.fromEntries(['Path','G','Circle','Rect','Defs','LinearGradient','Stop','Line','Polyline'].map(x=>[x,x]))};
   if(name.endsWith('/useFeaturePalette'))return {useFeaturePalette:()=>({}),usePaletteDocument:()=>({schema:1,baseVersion:0,features:{}})};
   if(options.warehouse&&name==='react-native-qrcode-svg')return {__esModule:true,default:'QRCode'};
