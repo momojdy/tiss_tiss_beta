@@ -58,6 +58,7 @@ put('KonsolissWarehousePhotos.tsx',warehousePhotos);
 for(const name of fs.readdirSync(path.join(root,'src/screens/Konsoliss/cbm')).filter(name=>/\.tsx?$/.test(name)).sort())put('cbm/'+name,source('cbm/'+name));
 // Mirror Sourcing+ landing presentation and the owner-provided original artwork offline.
 put('sourcing/KonsolissSourcingLanding.tsx',source('sourcing/KonsolissSourcingLanding.tsx'));
+put('sourcing/layout.ts',source('sourcing/layout.ts'));
 for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png']){
  const bytes=fs.readFileSync(path.join(root,'src/screens/Konsoliss',name));
  const hash=crypto.createHash('sha256').update(bytes).digest('hex');hashes[name]=hash;generated[name]=hash;
