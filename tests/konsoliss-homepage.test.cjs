@@ -193,7 +193,7 @@ test('Load Items preview is dock-free and samples are removable without backend 
  const fake=files.readFileSync('src/screens/Konsoliss/KonsolissLoadItemsPreview.tsx','utf8');
  const bookings=files.readFileSync('src/screens/Konsoliss/KonsolissBookSpace.tsx','utf8');
  const sample=files.readFileSync('src/screens/Konsoliss/KonsolissShipmentSamples.tsx','utf8');
- assert.match(home,/\{sh!=='load'&&sh!=='sourcing'\?<View pointerEvents=/);
+ assert.match(home,/\{sh!=='load'&&sh!=='sourcing'&&!?\(sh==='konso'&&konsoDetail\)\?<View pointerEvents=/);
  assert.match(home,/zIndex:110,backgroundColor:t.bg/);
  assert.match(load,/\[demo,setDemo\]=useState\(false\)/);
  assert.match(load,/if\(!demoChosen.current\)\{setDemo\(result.length===0\)/);
