@@ -2320,3 +2320,5 @@ Verification: focused Sourcing+ regressions (8 tests across both repositories), 
 CI follow-up: the existing isolated homepage harness now substitutes the Sourcing+ API boundary and traverses the actual landing and Shopping Assistant. The dock assertion includes Sourcing+ as a dock-free screen. The unrelated General purchase-design guard has failures outside this change.
 
 Homepage test harness follow-up: dispatch the real landing's onLayout before tapping an artwork card, as native layout does.
+
+Navigation regression selects the Sourcing+ icon-only Back control by its canonical accessibility label, rather than looking for visible button text.
