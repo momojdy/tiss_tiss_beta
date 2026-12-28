@@ -1,7 +1,7 @@
 import {supabase} from '../../../lib/supabase';
 import * as ImagePicker from 'expo-image-picker';
 import {decode} from 'base64-arraybuffer';
-import {freshKey,type SourcingApi,type Item,type Request,type Offer,type Message} from './model';
+import {freshKey,type SourcingApi,type Item,type Request,type Offer,type Message,type Payment,type Pricing} from './model';
 
 const bucket='konsoliss-sourcing-references';
 async function user(account?:string|null){const {data,error}=await supabase.auth.getUser();if(error||!data.user||!account||data.user.id!==account)throw Error('Authentication required');return data.user.id;}
@@ -19,12 +19,14 @@ async function storePhoto(uid:string,item:Item){
 export const sourcingApi:SourcingApi={
  async list(account){const uid=await user(account);return await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('customer_id',uid).order('created_at',{ascending:false}).limit(100)) as Request[];},
  async detail(id,account){const uid=await user(account);const request=await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('id',id).eq('customer_id',uid).single()) as Request;
-  const [offers,messages]=await Promise.all([supabase.from('konsoliss_sourcing_offers').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_messages').select('id,sender_kind,body,created_at').eq('request_id',id).order('created_at',{ascending:true}).limit(500)]);
+  const [offers,messages,payment,pricing]=await Promise.all([supabase.from('konsoliss_sourcing_offers').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_messages').select('id,sender_kind,body,created_at').eq('request_id',id).order('created_at',{ascending:true}).limit(500),supabase.from('konsoliss_sourcing_payments').select('*').eq('request_id',id).maybeSingle(),supabase.from('konsoliss_sourcing_pricing').select('*').eq('id',true).single()]);
   const photos:Record<string,string>={};await Promise.all(request.items.map(async i=>{if(i.photo_path){const r=await supabase.storage.from(bucket).createSignedUrl(i.photo_path,300);if(r.data?.signedUrl)photos[i.photo_path]=r.data.signedUrl;}}));
-  return {request,offers:await checked(offers) as Offer[],messages:await checked(messages) as Message[],photos};
+  if(payment.error||pricing.error)throw Error('Payment status unavailable');
+  return {request,payment:payment.data as Payment|null,pricing:pricing.data as Pricing,offers:await checked(offers) as Offer[],messages:await checked(messages) as Message[],photos};
  },
  async submit(key,kind,items,destination,notes,account){const uid=await user(account);const normalized=await Promise.all(items.map(item=>storePhoto(uid,item)));if(await user(account)!==uid)throw Error('Session changed');return await checked(await supabase.rpc('konsoliss_sourcing_submit',{p_key:key,p_kind:kind,p_items:normalized,p_destination:destination,p_notes:notes})) as Request;},
  async message(id,key,body,account){await user(account);await checked(await supabase.rpc('konsoliss_sourcing_message',{p_request:id,p_key:key,p_body:body}));},
  async transition(id,revision,action,offer,account){await user(account);await checked(await supabase.rpc('konsoliss_sourcing_transition',{p_request:id,p_revision:revision,p_action:action,p_offer:offer,p_note:null}));},
+ async payWallet(id,offerId,amount,account){await user(account);return await checked(await supabase.rpc('konsoliss_sourcing_pay_wallet',{p_request:id,p_offer:offerId,p_amount:amount})) as string;},
  async pickPhoto(){const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],base64:true,quality:.55,allowsMultipleSelection:false});if(result.canceled)return null;const asset=result.assets[0];if(!asset?.base64||asset.base64.length>4*1024*1024)throw Error('Select a smaller photo');return {uri:asset.uri,base64:asset.base64,key:freshKey()};}
 };

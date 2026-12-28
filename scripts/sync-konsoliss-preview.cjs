@@ -61,7 +61,7 @@ put('KonsolissWarehousePhotos.tsx',warehousePhotos);
 // Mirror the complete lazy, offline CBM bundle byte-for-byte into the Admin preview.
 for(const name of fs.readdirSync(path.join(root,'src/screens/Konsoliss/cbm')).filter(name=>/\.tsx?$/.test(name)).sort())put('cbm/'+name,source('cbm/'+name));
 // Mirror Sourcing+ landing presentation and the owner-provided original artwork offline.
-put('sourcing/KonsolissSourcingLanding.tsx',source('sourcing/KonsolissSourcingLanding.tsx'));
+put('sourcing/KonsolissSourcingLanding.tsx',source('sourcing/KonsolissSourcingLanding.tsx').replace("'../../../shared/featurePalette/useFeaturePalette'","'../warehouseFixtureAdapter'").replace("'../../../shared/featurePalette/contract'","'../../../../featurePalette/featurePalette/contract'"));
 put('sourcing/layout.ts',source('sourcing/layout.ts'));
 put('sourcing/model.ts',source('sourcing/model.ts'));
 put('sourcing/KonsolissSourcingFlow.tsx',source('sourcing/KonsolissSourcingFlow.tsx'));
