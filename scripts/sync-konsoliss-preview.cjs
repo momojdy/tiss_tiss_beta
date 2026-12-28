@@ -14,6 +14,10 @@ if(home.includes('<KonsolissBookSpace'))throw Error('Live booking component must
 home=home.replace("import {sourcingApi} from './sourcing/api';","import {previewSourcingApi as sourcingApi} from './sourcing/model';").replace('api={sourcingApi} initialPage','api={sourcingApi} preview initialPage');
 if(home.includes("from './sourcing/api'"))throw Error('Live Sourcing API must not enter Content Studio');
 
+// Konso uses fixture-only data in Content Studio, never the consumer RPC adapter.
+home=home.replace("import {konsoApi} from './konso/api';\n",'').replace('api={konsoApi} previewAllowed={KONSOLISS_DEMO_TOUR_ENABLED}','fixtureOnly previewAllowed');
+if(home.includes('./konso/api')||home.includes('api={konsoApi}'))throw Error('Live Konso API must not enter Content Studio');
+
 // Preserve the isolated fixture-only sheets and the real calculator UI.
 home=home.replace("import KonsolissLoadItems,{type LoadDestination} from './KonsolissLoadItems';","import KonsolissShipmentSamples from './KonsolissShipmentSamples';\nimport KonsolissLoadItemsPreview from './KonsolissLoadItemsPreview';\ntype LoadDestination={pieceId?:string;orderId?:string;page?:'form'|'details'|'list';loadBucket?:'ready'|'processing'|'payment'|'allocated'|'incoming'|'returning'|'paused'};");
 home=home.replace(/<KonsolissLoadItems t=\{t\}[^\n]*?\/>/,"<KonsolissLoadItemsPreview t={{bg:t.bg,tx:t.tx,mu:t.mu,ac:t.ac,card:t.inp,bd:t.bd}} onClose={()=>setSh(null)} onWarehouse={()=>setSh('warehouse')}/>");
@@ -72,5 +76,7 @@ for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png']){
  if(check){if(!fs.existsSync(destination)||!fs.readFileSync(destination).equals(bytes)){console.error('Preview out of sync: '+name);failed=true;}}
  else{fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,bytes);}
 }
+put('konso/model.ts',source('konso/model.ts'));
+put('konso/KonsoScreen.tsx',source('konso/KonsoScreen.tsx').replace("'../../../shared/featurePalette/useFeaturePalette'","'../warehouseFixtureAdapter'").replace("'../../../shared/featurePalette/contract'","'../../../../featurePalette/featurePalette/contract'"));
 put('source-manifest.json',JSON.stringify({generator:'sync-konsoliss-preview.cjs',sources:hashes,generated},null,2)+'\n');
 if(failed)process.exitCode=1;else console.log(check?'PASS: Konsoliss preview matches consumer sources and assets':'Synchronized Konsoliss homepage preview');

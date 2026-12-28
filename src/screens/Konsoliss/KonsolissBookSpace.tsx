@@ -7,7 +7,7 @@ import KonsolissPaymentAccount from './KonsolissPaymentAccount';
 import KonsolissShipmentSamples,{SAMPLE_SHIPMENT_COUNT} from './KonsolissShipmentSamples';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
-type Props={t:Palette;copy:Record<string,string>;locale?:string;initialView?:'book'|'shipments';initialOrderId?:string;onClose:()=>void;onWarehouse?:(destination?:{pieceId?:string;orderId?:string;page?:'form'|'details'|'list'})=>void};
+type Props={t:Palette;copy:Record<string,string>;locale?:string;initialView?:'book'|'shipments';initialOrderId?:string;initialRoute?:import('./konso/model').KonsoRoute;showShipmentSamples?:boolean;onClose:()=>void;onWarehouse?:(destination?:{pieceId?:string;orderId?:string;page?:'form'|'details'|'list'})=>void};
 type Method='cbm'|'dims'|'future';
 type Preflight={decision:'standard_priced'|'specialist_review'|'needs_information'|'unavailable';reasons:string[];estimate?:{status:string;total_cents?:number;version?:number};checkout_ready:false};
 type Pack={id:number;kind:'dims'|'cbm';l:string;w:string;h:string;v:string;q:string;weight:string};
@@ -54,10 +54,10 @@ const regions=[['PAP','Port-au-Prince'],['CAP','Cap-Haïtien'],['CAY','Les Cayes
 type BookingIconName='warehouse'|'truck'|'lock'|'box'|'measure'|'emptyBox'|'check'|'close'|'down'|'up';
 const iconPaths:Record<BookingIconName,string>={warehouse:'M3 10 12 4l9 6v11H3z M8 21v-8h8v8 M8 16h8 M8 19h8',truck:'M2 6h13v11H2z M15 10h4l3 4v3h-7 M6 17v2m12-2v2 M4 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M16 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',lock:'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3',box:'M12 3 21 8v9l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v9 M7.5 5.5l9 5',measure:'M5 8h12v12H5z M5 8l5-5h12v12l-5 5 M17 8l5-5 M2 8v12 M1 8h2 M1 20h2 M5 23h12 M5 22v2 M17 22v2',emptyBox:'M4 10 12 14 20 10v9l-8 4-8-4z M4 10 1 6l8-4 3 4 3-4 8 4-3 4 M12 14v9 M4 10l8-4 8 4',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M18 6 6 18',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6'};
 function BookingIcon({name,color,size=20}:{name:BookingIconName;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no"><Path d={iconPaths[name]} stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg>}
-export default function KonsolissBookSpace({t,copy,locale='en',initialView='book',initialOrderId,onClose,onWarehouse}:Props){
+export default function KonsolissBookSpace({t,copy,locale='en',initialView='book',initialOrderId,initialRoute,showShipmentSamples=true,onClose,onWarehouse}:Props){
  const {height}=useWindowDimensions();
- const [showSampleShipments,setShowSampleShipments]=useState(initialView==='shipments');
- const [country,setCountry]=useState('HT'),[region,setRegion]=useState('PAP'),[mode,setMode]=useState<'LCL'|'FCL'>('LCL'),[door,setDoor]=useState(false);
+ const [showSampleShipments,setShowSampleShipments]=useState(initialView==='shipments'&&showShipmentSamples);
+ const [country,setCountry]=useState(initialRoute?.country||'HT'),[region,setRegion]=useState(initialRoute?.region||'PAP'),[mode,setMode]=useState<'LCL'|'FCL'>(initialRoute?.shipping_mode==='FCL'?'FCL':'LCL'),[door,setDoor]=useState(initialRoute?.delivery==='door');
  const [drop,setDrop]=useState<''|'country'|'region'>('');
  const [method,setMethod]=useState<Method>('cbm'),[space,setSpace]=useState('0.50'),[weight,setWeight]=useState('250'),[weightUnknown,setWeightUnknown]=useState(false);
  const [dimUnit,setDimUnit]=useState<keyof typeof factors>('cm'),[weightUnit,setWeightUnit]=useState<'kg'|'lb'>('kg');
