@@ -1,0 +1,30 @@
+import {supabase} from '../../../lib/supabase';
+import * as ImagePicker from 'expo-image-picker';
+import {decode} from 'base64-arraybuffer';
+import {freshKey,type SourcingApi,type Item,type Request,type Offer,type Message} from './model';
+
+const bucket='konsoliss-sourcing-references';
+async function user(account?:string|null){const {data,error}=await supabase.auth.getUser();if(error||!data.user||!account||data.user.id!==account)throw Error('Authentication required');return data.user.id;}
+async function checked<T>(result:{data:T|null;error:unknown}):Promise<T>{if(result.error||result.data==null)throw Error('Sourcing request unavailable');return result.data;}
+async function storePhoto(uid:string,item:Item){
+ const {photo,...rest}=item;
+ if(!photo)return rest;
+ const path=uid+'/'+photo.key+'.jpg';
+ const bytes=decode(photo.base64);
+ if(bytes.byteLength>3145728)throw Error('Reference photo exceeds 3 MB');
+ const uploaded=await supabase.storage.from(bucket).upload(path,bytes,{contentType:'image/jpeg',upsert:false});
+ if(uploaded.error){const existing=await supabase.storage.from(bucket).createSignedUrl(path,30);if(existing.error||!existing.data?.signedUrl)throw Error('Reference photo upload could not be confirmed');}
+ return {...rest,photo_path:path};
+}
+export const sourcingApi:SourcingApi={
+ async list(account){const uid=await user(account);return await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('customer_id',uid).order('created_at',{ascending:false}).limit(100)) as Request[];},
+ async detail(id,account){const uid=await user(account);const request=await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('id',id).eq('customer_id',uid).single()) as Request;
+  const [offers,messages]=await Promise.all([supabase.from('konsoliss_sourcing_offers').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_messages').select('id,sender_kind,body,created_at').eq('request_id',id).order('created_at',{ascending:true}).limit(500)]);
+  const photos:Record<string,string>={};await Promise.all(request.items.map(async i=>{if(i.photo_path){const r=await supabase.storage.from(bucket).createSignedUrl(i.photo_path,300);if(r.data?.signedUrl)photos[i.photo_path]=r.data.signedUrl;}}));
+  return {request,offers:await checked(offers) as Offer[],messages:await checked(messages) as Message[],photos};
+ },
+ async submit(key,kind,items,destination,notes,account){const uid=await user(account);const normalized=await Promise.all(items.map(item=>storePhoto(uid,item)));if(await user(account)!==uid)throw Error('Session changed');return await checked(await supabase.rpc('konsoliss_sourcing_submit',{p_key:key,p_kind:kind,p_items:normalized,p_destination:destination,p_notes:notes})) as Request;},
+ async message(id,key,body,account){await user(account);await checked(await supabase.rpc('konsoliss_sourcing_message',{p_request:id,p_key:key,p_body:body}));},
+ async transition(id,revision,action,offer,account){await user(account);await checked(await supabase.rpc('konsoliss_sourcing_transition',{p_request:id,p_revision:revision,p_action:action,p_offer:offer,p_note:null}));},
+ async pickPhoto(){const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],base64:true,quality:.55,allowsMultipleSelection:false});if(result.canceled)return null;const asset=result.assets[0];if(!asset?.base64||asset.base64.length>4*1024*1024)throw Error('Select a smaller photo');return {uri:asset.uri,base64:asset.base64,key:freshKey()};}
+};

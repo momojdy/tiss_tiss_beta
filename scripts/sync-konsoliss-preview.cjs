@@ -10,6 +10,10 @@ let home=source('konsolissHomeScreen.tsx');
 home=home.replace("import KonsolissBookSpace from './KonsolissBookSpace';\n",'').replace(/<KonsolissBookSpace t=\{t\}[^\n]*?\/>/,"<Book t={t} copy={copy} onClose={done} onRequest={volume=>{setSupportDraft({subject:copy['book.heading'],message:volume.toFixed(3)+' CBM'});setSh('support');}}/>");
 if(home.includes('<KonsolissBookSpace'))throw Error('Live booking component must not enter the isolated preview');
 
+// Sourcing page uses the same UI with the isolated read-only preview adapter, not live RPCs/storage.
+home=home.replace("import {sourcingApi} from './sourcing/api';","import {previewSourcingApi as sourcingApi} from './sourcing/model';").replace('api={sourcingApi} initialPage','api={sourcingApi} preview initialPage');
+if(home.includes("from './sourcing/api'"))throw Error('Live Sourcing API must not enter Content Studio');
+
 // Preserve the isolated fixture-only sheets and the real calculator UI.
 home=home.replace("import KonsolissLoadItems,{type LoadDestination} from './KonsolissLoadItems';","import KonsolissShipmentSamples from './KonsolissShipmentSamples';\nimport KonsolissLoadItemsPreview from './KonsolissLoadItemsPreview';\ntype LoadDestination={pieceId?:string;orderId?:string;page?:'form'|'details'|'list';loadBucket?:'ready'|'processing'|'payment'|'allocated'|'incoming'|'returning'|'paused'};");
 home=home.replace(/<KonsolissLoadItems t=\{t\}[^\n]*?\/>/,"<KonsolissLoadItemsPreview t={{bg:t.bg,tx:t.tx,mu:t.mu,ac:t.ac,card:t.inp,bd:t.bd}} onClose={()=>setSh(null)} onWarehouse={()=>setSh('warehouse')}/>");
@@ -59,6 +63,8 @@ for(const name of fs.readdirSync(path.join(root,'src/screens/Konsoliss/cbm')).fi
 // Mirror Sourcing+ landing presentation and the owner-provided original artwork offline.
 put('sourcing/KonsolissSourcingLanding.tsx',source('sourcing/KonsolissSourcingLanding.tsx'));
 put('sourcing/layout.ts',source('sourcing/layout.ts'));
+put('sourcing/model.ts',source('sourcing/model.ts'));
+put('sourcing/KonsolissSourcingFlow.tsx',source('sourcing/KonsolissSourcingFlow.tsx'));
 for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png']){
  const bytes=fs.readFileSync(path.join(root,'src/screens/Konsoliss',name));
  const hash=crypto.createHash('sha256').update(bytes).digest('hex');hashes[name]=hash;generated[name]=hash;
