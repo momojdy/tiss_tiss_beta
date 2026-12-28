@@ -34,6 +34,8 @@ module.exports=function homepageHarness(options={}){
   if(name==='./useKonsolissContainerOccupancy')return {useKonsolissContainerOccupancy:()=>options.empty||options.failed||options.unverified||options.reservedOnly?null:options.assignedZero?{containerType:'40HQ',capacityCbm:68,loadedCbm:25,otherCargoCbm:25,yourSpaceCbm:0,yourAllocatedCbm:0,freeCbm:43}:{containerType:'40HQ',capacityCbm:68,loadedCbm:51.7,otherCargoCbm:51.2,yourSpaceCbm:0.5,yourAllocatedCbm:0.8,freeCbm:16.3}};
   // This suite exercises the homepage boundary, not the separate booking screen or payment API.
   if(name==='./KonsolissBookSpace')return {__esModule:true,default:()=>React.createElement('View',{accessibilityLabel:'Konsoliss booking screen test boundary'})};
+  // Sourcing+ real screens use a fixture-only boundary here, never Supabase or storage.
+  if(name==='./sourcing/api')return {sourcingApi:{list:async()=>[],detail:async()=>{throw Error('Fixture only')},submit:async()=>{throw Error('Fixture only')},message:async()=>{throw Error('Fixture only')},transition:async()=>{throw Error('Fixture only')},pickPhoto:async()=>null}};
   if(name==='./supportApi')return {supportRequestId:()=> 'test-request',sendKonsolissSupport:async(id,subject,message)=>{events.push({id,subject,message});if(options.supportFails)throw Error('offline');return 'TEST-TICKET';}};
   if(name.endsWith('.png'))return name;
   if(name.startsWith('.')){const full=path.resolve(path.dirname(file),name);return load(fs.existsSync(full+'.tsx')?full+'.tsx':full+'.ts');}

@@ -21,7 +21,7 @@ const harness=require('./helpers/konsoliss-runtime.cjs');
 test('homepage bottom navigation and formerly inactive cards execute real handlers',()=>{
  const app=harness();app.click(app.buttons('Home').at(-1));assert.ok(app.events.some(e=>e.scroll?.y===0));
  app.click(app.buttons('Warehouse').at(-1));assert.match(app.text(),/Warehouse cargo/);assert.match(app.text(),/0.2 CBM sent/);
- app.click(app.buttons('Back').at(-1));app.click(app.buttons('Sourcing+').at(-1));assert.match(app.text(),/Sourcing request/);
+ app.click(app.buttons('Back').at(-1));app.click(app.buttons('Sourcing+').at(-1));assert.ok(app.byId('konsoliss-sourcing-landing').length);app.click(app.byId('konsoliss-sourcing-buy')[0]);assert.ok(app.byId('konsoliss-sourcing-assistant').length);app.click(app.buttons('Back').at(-1));assert.ok(app.byId('konsoliss-sourcing-landing').length);
  app.click(app.buttons('Back').at(-1));app.click(app.buttons('Hub').at(-1));assert.ok(app.buttons('Messages').length);app.click(app.buttons('Messages')[0]);assert.ok(app.events.includes('messages'));
  app.click(app.buttons('Load ItemsMove warehouse goods')[0]);assert.equal(app.byId('konsoliss-load-items-header').length,1,'actual Load Items screen mounted');
 });
@@ -193,7 +193,7 @@ test('Load Items preview is dock-free and samples are removable without backend 
  const fake=files.readFileSync('src/screens/Konsoliss/KonsolissLoadItemsPreview.tsx','utf8');
  const bookings=files.readFileSync('src/screens/Konsoliss/KonsolissBookSpace.tsx','utf8');
  const sample=files.readFileSync('src/screens/Konsoliss/KonsolissShipmentSamples.tsx','utf8');
- assert.match(home,/\{sh!=='load'\?<View pointerEvents=/);
+ assert.match(home,/\{sh!=='load'&&sh!=='sourcing'\?<View pointerEvents=/);
  assert.match(home,/zIndex:110,backgroundColor:t.bg/);
  assert.match(load,/\[demo,setDemo\]=useState\(false\)/);
  assert.match(load,/if\(!demoChosen.current\)\{setDemo\(result.length===0\)/);
