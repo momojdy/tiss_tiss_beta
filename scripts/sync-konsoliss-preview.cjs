@@ -56,5 +56,14 @@ warehousePhotos=warehousePhotos.replace("import {supabase} from '../../lib/supab
 put('KonsolissWarehousePhotos.tsx',warehousePhotos);
 // Mirror the complete lazy, offline CBM bundle byte-for-byte into the Admin preview.
 for(const name of fs.readdirSync(path.join(root,'src/screens/Konsoliss/cbm')).filter(name=>/\.tsx?$/.test(name)).sort())put('cbm/'+name,source('cbm/'+name));
+// Mirror Sourcing+ landing presentation and the owner-provided original artwork offline.
+put('sourcing/KonsolissSourcingLanding.tsx',source('sourcing/KonsolissSourcingLanding.tsx'));
+for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png']){
+ const bytes=fs.readFileSync(path.join(root,'src/screens/Konsoliss',name));
+ const hash=crypto.createHash('sha256').update(bytes).digest('hex');hashes[name]=hash;generated[name]=hash;
+ const destination=path.join(target,name);
+ if(check){if(!fs.existsSync(destination)||!fs.readFileSync(destination).equals(bytes)){console.error('Preview out of sync: '+name);failed=true;}}
+ else{fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,bytes);}
+}
 put('source-manifest.json',JSON.stringify({generator:'sync-konsoliss-preview.cjs',sources:hashes,generated},null,2)+'\n');
 if(failed)process.exitCode=1;else console.log(check?'PASS: Konsoliss preview matches consumer sources and assets':'Synchronized Konsoliss homepage preview');
