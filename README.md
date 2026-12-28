@@ -2318,3 +2318,5 @@ Corrected the oversized native artwork and dark card colors against the owner's 
 Verification: focused Sourcing+ regressions (8 tests across both repositories), isolated actual-component React Native Web render checks at 320/375/430 px in light and dark mode, and production database rollback-only authorization, idempotency, quotation and transition checks. No persistent test rows. Full repository lint/typecheck, native Expo device testing and payment/Apify execution are not verified by this change.
 
 CI follow-up: the existing isolated homepage harness now substitutes the Sourcing+ API boundary and traverses the actual landing and Shopping Assistant. The dock assertion includes Sourcing+ as a dock-free screen. The unrelated General purchase-design guard has failures outside this change.
+
+Homepage test harness follow-up: dispatch the real landing's onLayout before tapping an artwork card, as native layout does.
