@@ -1,3 +1,4 @@
+import GeneralSpace from "../../../features/konsoliss/GeneralSpace";
 import React,{useEffect,useRef,useState} from 'react';
 import {Pressable,ScrollView,View,type LayoutChangeEvent,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -66,6 +67,7 @@ export function GeneralCheckoutWorkspace(p:Props){
      {address?<SavedAddressRow address={address} colors={colors} defaultAddress={address.id===p.delivery.defaultId} onOpen={()=>openAddress()}/>:<Pressable accessibilityRole="button" disabled={disabled} onPress={()=>openAddress()} style={[u.row,s.address]}><CartIcon name="pin" color={colors.accent} size={22}/><CartText style={u.flex}>Choose delivery address</CartText><CartIcon name="next" size={15} color={colors.muted}/></Pressable>}
     </View>
     <View style={s.merchants} onLayout={event=>remember('Delivery',event)}>
+     {p.delivery.account?.ownerId? <GeneralSpace key={p.delivery.account?.ownerId} owner={p.delivery.account?.ownerId} disabled={disabled} accent={colors.accent}/>:null}
      {merchants.map(id=>{
       const rows=p.items.filter(row=>row.business_id===id),method=p.methods[id]??'delivery';
       const rowAddress=p.delivery.addresses.find(row=>row.id===selectedAddress(id));
