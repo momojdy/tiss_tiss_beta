@@ -80,7 +80,7 @@ put('sourcing/SourcingCheckout.tsx',source('sourcing/SourcingCheckout.tsx').repl
 // The Content Studio has no live lookup, storage access or video player.
 source('sourcing/SourcingVideo.tsx');source('sourcing/SourcingVideo.web.tsx');
 put('sourcing/SourcingVideo.tsx','export default function SourcingVideo(_props:{url:string}){return null;}\n');
-for(const name of ['sourcing/guide-open.png','sourcing/smart-sourcing.png','sourcing/buy-for-me.png']){
+for(const name of ['sourcing/guide-marketplace.png','sourcing/guide-open.png','sourcing/smart-sourcing.png','sourcing/buy-for-me.png']){
  const bytes=fs.readFileSync(path.join(root,'src/screens/Konsoliss',name));
  const hash=crypto.createHash('sha256').update(bytes).digest('hex');hashes[name]=hash;generated[name]=hash;
  const destination=path.join(target,name);
