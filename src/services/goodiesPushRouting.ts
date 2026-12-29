@@ -41,7 +41,9 @@ export function parseKonsolissPushReference(value:unknown):KonsolissPushReferenc
 export function konsolissPushDestination(notice:Record<string,any>,userId:string):KonsolissPushDestination|null{
  if(notice.user_id!==userId||String(notice.feature_name||'').toLowerCase()!=='konsoliss'||notice.destination!=='konsoliss')return null;
  if(notice.notification_type!=='konsoliss_warehouse_status'){
-  const field:Record<string,string>={konsoliss_hub_support_reply:'konsoliss_ticket_id',konsoliss_hub_document:'konsoliss_document_id',konsoliss_booking_status:'order_id',konsoliss_quote_status:'quote_id',konsoliss_sourcing_message:'request_id',konsoliss_sourcing_updated:'request_id'};
+  const field:Record<string,string>={konsoliss_hub_support_reply:'konsoliss_ticket_id',konsoliss_hub_document:'konsoliss_document_id',konsoliss_booking_status:'order_id',konsoliss_quote_status:'quote_id',konsoliss_sourcing_message:'request_id',konsoliss_sourcing_updated:'request_id',konsoliss_shipment_status:'container_id'};
+  if(notice.notification_type==='konsoliss_sourcing_updated'&&Object.hasOwn(notice.metadata??{},'offer_id')&&
+    (typeof notice.metadata.offer_id!=='string'||!UUID.test(notice.metadata.offer_id)))return null;
   const key=field[notice.notification_type];
   return typeof key==='string'&&typeof notice.id==='string'&&UUID.test(notice.id)&&typeof notice.metadata?.[key]==='string'&&UUID.test(notice.metadata[key])?{mode:'konsoliss',noticeId:notice.id}:null;
  }

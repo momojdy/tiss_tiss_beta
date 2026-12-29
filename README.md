@@ -2436,3 +2436,7 @@ Book Space, the Hub, Konso, Load Items, Warehouse and sourcing now format additi
 ## Frenzies 32-player connected preview - December 29, 2026
 
 Founder-authorized, labelled, memory-only flow review: 26 connected route states, three game lobbies, 32 players/five rounds/31 matches, 32/32 voting, lightweight Inter text, thin surrounding icons and preserved Battle. Real payments and outcome/reward writes remain disabled. See [flow map, removable fixtures and decision boundaries](docs/frenzies/FLOW_PREVIEW.md). Source tests, full typecheck, scoped lint, web export and browser verification are required by the integration workflow. Native-device and production Admin/CMS/multiplayer/payment acceptance are not certified.
+
+## Konsoliss measurements and notifications · 29 December 2026
+
+The shared project now retains warehouse volume to six decimal places across assignments and load progress. The customer experience and staff measurements use the same precision. Shipment events and new quotations open the exact authorized container or offer revision. Existing request-only notifications still open the parent request. The two shared migrations 20261229143958 and 20261229144013 are already deployed once. Do not reapply them. See the consumer repository's docs/konsoliss/master-readiness.md for the test scope, recovery procedures and outstanding native, operational and financial checks. Final checkout and live collection remain disabled.

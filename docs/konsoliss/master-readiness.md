@@ -1,5 +1,25 @@
 # Konsoliss master specification and verification record
 
+## 29 December 2026 · Measurement and notification reconciliation
+
+**Release remains on hold.** This entry supersedes earlier three-place assumptions for physical volume. It does not change charge rounding, booking increments, checkout switches or approved layouts. Base commits were consumer f732972b and Admin d165df7d.
+
+| Requirement | Source | Approved decision | Consumer | Admin | Backend | Verification | Remaining issue | Required action |
+|---|---|---|---|---|---|---|---|---|
+| Reject overfill and reconcile Warehouse with Konso | Owner §§10–11, 25 and the measured piece contract | Never exceed entitlement or 68 CBM | Six-place summaries, localized measurements, percentage endpoints | Localized numeric entry, summed measurements | 20261229143958 preserves six places and checks staged plus loaded volume under the order lock | Rollback tested 68.000001 rejection and an exact split summing to 68 | No positive paid fixture or simultaneous client sessions | Verify paid entitlement, concurrent staging and release with authorized access |
+| Open the right shipment | Owner §24 | Use actual operational records and customer scope | Hub and push route to one authorized container with retry if absent | Container transitions remain the source, preview mirrors consumer | 20261229144013 targets positive loaded assignments on filled, departed and arrived changes | Verified lifecycle, recipient isolation, preference filtering, deduplication on repeats and read-only target protection | Physical push delivery unverified | Verify cold launch, sign-out and account switching on devices |
+| Open the right quotation | Owner §§14–15 and 24 | A revision requires its own customer decision | Resolve request and offer together, check ownership, expiry and withdrawal. Older request-only notices retain their destination. Warehouse links open the associated piece when supported | Existing offer creation and mirrored flow | Offer inserts supply request_id and offer_id | Two revisions tested under rollback. Runtime selected a non-default revision and handled a missing target | Signed-in device acceptance pending | Test concurrent withdrawal, revision, network interruption and retry |
+| Language and presentation | Owner §§21–22 and 26 | Preserve compact UI, dates and amounts | Short dates in Haitian Creole avoid English month fallback. Local dates stay local and shipment dates use UTC | Synchronized preview | Five localized status templates for in-app and queued notices | English, French and Haitian Creole component captures plus template checks | Full language and device coverage pending | Review all five languages at device text sizes |
+| Keep real collection disabled | Owner §18 | No activation | No new payment entry point | No new switch | No change to ledger, payment flags or pricing policy | Unpaid progression denied. Quotation calculations tested without payment | Full financial, refund and provider verification outstanding | Retain all existing release gates below |
+
+### Operations and recovery
+
+Both repositories carry the same two deployed migrations. Apply each version only once to the shared project. The precision migration intentionally stops on populated target tables or definition drift. Do not replay it or truncate data to satisfy its prerequisites. Reconcile source definitions, dependencies and actual measurements before proposing a corrective migration. Do not downcast measurements to roll back. Keep the customer breakdown view security-invoker and preserve its grants.
+
+For missing shipment notices, verify the recorded container transition, the recipient's loaded assignment, the in-app target and existing queue preference and ownership checks before investigating delivery. For a missing offer verify the exact request and revision, not just the most recent offer. Never resend by reversing a physical shipment transition or by editing a notification target. No Edge Function deployment or dispatch configuration change is part of this update.
+
+Rollback suites in the consumer repository cover measurement precision, shipment notices, quotation pricing, warehouse access, conversation review and localization. Never run sourcing lifecycle scenarios that simulate settled obligations on the shared project. The native, business and payment release gates below still apply.
+
 ## 29 December 2026 · Booking localization, Warehouse and communication
 
 **Release remains on hold.** This entry updates the evidence below. The source baselines are consumer 77e991f4 and Admin 1551286a. Approved layouts, the booking sample and calculator assets are preserved. Customer content uses the existing five account languages. Translation coverage here concerns the specified keys and paths. Editorial review and wider workflow acceptance remain open.

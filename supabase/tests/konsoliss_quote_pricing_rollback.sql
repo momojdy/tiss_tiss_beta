@@ -31,12 +31,19 @@ begin
    raise exception 'Changed quantity accepted';
   exception when sqlstate '22023' then null;end;
   q:=public.konsoliss_sourcing_offer(test_request,1,'Rollback quotation',line,1000,0,'Test price','Rollback verified quotation',now()+interval '1 day');
+  if (select count(*) from public.notifications where user_id=c and metadata->>'request_id'=test_request::text
+   and metadata->>'offer_id'=q->>'id' and notification_type='konsoliss_sourcing_updated')<>1 then raise exception 'Quotation notice missing or duplicated';end if;
   if not exists(select 1 from public.konsoliss_sourcing_offers o where o.request_id=test_request and o.id=(q->>'id')::uuid and o.items_usd_cents=subtotal and o.domestic_usd_cents=1000 and o.service_usd_cents=expected and o.total_usd_cents=subtotal+1000+expected)
   then raise exception 'Unexpected pricing for % cents',subtotal;end if;
   begin
    perform public.konsoliss_sourcing_offer(test_request,1,'Rollback quotation',line,1000,0,'Test price','Rollback verified quotation',now()+interval '1 day');
    raise exception 'Stale revision accepted';
   exception when sqlstate '40001' then null;end;
+  if subtotal=10000 then
+   perform public.konsoliss_sourcing_offer(test_request,2,'Revised quotation',line,900,0,'Test price','Rollback verified quotation',now()+interval '1 day');
+   if (select count(distinct metadata->>'offer_id') from public.notifications where user_id=c and metadata->>'request_id'=test_request::text
+    and notification_type='konsoliss_sourcing_updated')<>2 then raise exception 'Quotation revisions must have separate notice targets';end if;
+  end if;
  end loop;
 end $audit$;
 rollback;

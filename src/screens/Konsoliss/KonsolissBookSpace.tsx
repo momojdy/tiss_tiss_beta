@@ -1,4 +1,4 @@
-import {bookingCopy,bookingNumber,bookingTerm,validBookingText} from './bookingCopy';
+import {konsolissShortDate,bookingCopy,bookingNumber,bookingTerm,validBookingText} from './bookingCopy';
 import {pendingAmount,pendingLabels,pendingDeadline,pendingRows,pendingTime,uuid,type HubRecord} from './hub/model';
 import {requestMessageLayout} from './formLayout';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -395,7 +395,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  const fact=(name:string,value:string,color=ink)=><View style={{flexDirection:'row',alignItems:'baseline',justifyContent:'space-between',gap:12}}>
   {text(name,11,muted,false,{flexShrink:1})}{text(value,11,color,false,{maxWidth:'60%',textAlign:'right',fontWeight:'600'})}
  </View>;
- const historyDate=(date:string)=>new Date(date).toLocaleDateString(locale,{month:'short',day:'numeric',year:'numeric'});
+ const historyDate=(date:string)=>konsolissShortDate(date,locale);
  const progress=(order:PaidBooking,containers:BookingContainer[])=><>
   {text(tx('history.containerDetails','Containers & shipment progress'),11,ink,false,{fontWeight:'700',marginTop:5})}
   {[[tx('history.bookingDate','Booking date'),order.created_at],[tx('paidDate','Payment date'),order.paid_at]].map(([name,date])=>date&&name?<View key={name} style={{flexDirection:'row',alignItems:'center',gap:8}}>
