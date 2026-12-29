@@ -37,6 +37,7 @@ module.exports=function homepageHarness(options={}){
   if(name==='./KonsolissBookSpace')return {__esModule:true,default:()=>React.createElement('View',{accessibilityLabel:'Konsoliss booking screen test boundary'})};
   // Sourcing+ real screens use a fixture-only boundary here, never Supabase or storage.
   if(name==='./sourcing/api')return {sourcingApi:{list:async()=>[],detail:async()=>{throw Error('Fixture only')},submit:async()=>{throw Error('Fixture only')},message:async()=>{throw Error('Fixture only')},transition:async()=>{throw Error('Fixture only')},pickPhoto:async()=>null}};
+  if(name==='./konso/api')return {konsoApi:{snapshot:async()=>({summary:null,containers:[],unassigned:[],offers:[],allocation_reconciled:true}),packages:async()=>{throw Error('Fixture tried live packages');}}};
   if(name==='./supportApi')return {supportRequestId:()=> 'test-request',sendKonsolissSupport:async(id,subject,message)=>{events.push({id,subject,message});if(options.supportFails)throw Error('offline');return 'TEST-TICKET';}};
   if(name.endsWith('.png'))return name;
   if(name.startsWith('.')){const full=path.resolve(path.dirname(file),name);return load(fs.existsSync(full+'.tsx')?full+'.tsx':full+'.ts');}
