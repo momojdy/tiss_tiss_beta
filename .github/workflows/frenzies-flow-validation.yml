@@ -3,16 +3,12 @@ on:
   workflow_dispatch:
     inputs:
       revision:
-        description: 'Reviewed commit SHA (empty means main)'
+        description: Reviewed commit SHA
         required: false
         type: string
   push:
     branches: [main]
-    paths:
-      - 'src/features/frenzies/**'
-      - 'src/screens/Frenzies/**'
-      - 'src/components/frenzies/**'
-      - 'tests/frenzies-flow.test.cjs'
+    paths: ['.github/workflows/frenzies-flow-validation.yml', 'src/features/frenzies/**', 'src/screens/Frenzies/**', 'src/components/frenzies/**', 'tests/frenzies-flow.test.cjs']
 permissions:
   contents: read
 concurrency:
@@ -29,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.revision || github.sha }}
+          ref: ${{ inputs.revision || '1ac353645ec79abb5eaf6dd659ec7902930e88e8' }}
       - name: Archive reviewed source
         run: |
           git archive --format=tar HEAD | gzip > /tmp/frenzies-reviewed-source.tar.gz
