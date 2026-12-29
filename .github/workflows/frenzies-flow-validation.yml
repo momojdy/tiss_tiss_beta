@@ -1,0 +1,76 @@
+name: Frenzies flow validation
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: 'Reviewed commit SHA (empty means main)'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'src/features/frenzies/**'
+      - 'src/screens/Frenzies/**'
+      - 'src/components/frenzies/**'
+      - 'tests/frenzies-flow.test.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: frenzies-flow-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_preview_not_a_real_key
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+      - name: Archive reviewed source
+        run: |
+          git archive --format=tar HEAD | gzip > /tmp/frenzies-reviewed-source.tar.gz
+          git rev-parse HEAD > /tmp/frenzies-reviewed-sha.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frenzies-reviewed-source
+          path: |
+            /tmp/frenzies-reviewed-source.tar.gz
+            /tmp/frenzies-reviewed-sha.txt
+          retention-days: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Flow contracts
+        run: node --test tests/frenzies-flow.test.cjs | tee /tmp/frenzies-tests.log
+      - name: Full application typecheck
+        if: ${{ !cancelled() }}
+        run: npx tsc --noEmit 2>&1 | tee /tmp/frenzies-types.log
+      - name: Focused lint
+        if: ${{ !cancelled() }}
+        run: npx eslint src/features/frenzies src/components/frenzies src/screens/Frenzies 2>&1 | tee /tmp/frenzies-lint.log
+      - name: Export isolated interactive preview
+        if: ${{ !cancelled() }}
+        run: |
+          node -e "const fs=require('fs');const p=require('./package.json');p.main='src/features/frenzies/FrenziesPreviewEntry.tsx';fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+          npx expo export --platform web --output-dir /tmp/frenzies-web
+          mkdir -p /tmp/frenzies-web/review-art
+          for asset in RPS_thumbnail.jpg LLS_thumbnail.jpg Korido.PNG Trophy.png; do
+            curl --fail --silent --show-error --location "https://raw.githubusercontent.com/momojdy/tiss_icons_assets/main/$asset" -o "/tmp/frenzies-web/review-art/$asset"
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: frenzies-flow-preview
+          path: |
+            /tmp/frenzies-web
+            /tmp/frenzies-tests.log
+            /tmp/frenzies-types.log
+            /tmp/frenzies-lint.log
+            /tmp/frenzies-reviewed-sha.txt
+          retention-days: 7
