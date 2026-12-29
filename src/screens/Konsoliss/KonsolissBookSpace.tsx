@@ -1,3 +1,4 @@
+import {requestMessageLayout} from './formLayout';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,Modal,Pressable,RefreshControl,ScrollView,SectionList,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import Svg,{Path,Rect} from 'react-native-svg';
@@ -346,7 +347,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  {historyLoading&&!historyRefreshing?<ActivityIndicator color={ink} style={{padding:12}}/>:historyError?<>{text(historyError,11,muted)}{inline(tx('history.retry','Try again'),()=>void loadHistory(retryAppend))}</>:null}
  {!historyMore&&serviceRequests.length?<>{text(tx('bookingSupport','Booking support'),13,ink,false,{marginTop:20})}{serviceRequests.map(r=><View key={r.id}>{section(<>{text(r.request_kind.replace(/_/g,' ')+' · '+statusLabel(r.status),12)}{text(r.description,11,muted)}{r.decision_note?text(r.decision_note,11,muted):null}</>)}</View>)}</>:null}{notice?text(notice,11,accent):null}</View>;
 
- return <View style={{maxHeight:height*.86,minHeight:220,height:initialView!=='book'?Math.min(height*.82,Math.max(370,(showSampleShipments?SAMPLE_SHIPMENT_COUNT:historyEntries.length)*112+140)):undefined,backgroundColor:t.bg}}>
+ return <View style={{maxHeight:height*.86,minHeight:0,flexShrink:1,height:initialView!=='book'?Math.min(height*.82,Math.max(370,(showSampleShipments?SAMPLE_SHIPMENT_COUNT:historyEntries.length)*112+140)):undefined,backgroundColor:t.bg}}>
   <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
    {historyView?<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?(initialView==='shipments'?tx('myShipments','My shipments'):(copy['hub.bookings']||'My bookings')):step==='quotes'?'Booking history':step==='sent'?'Review requested':step==='checkout'?tx('checkout.title','Checkout'):step==='review'?'Review booking':step==='quoteReview'?tx('bookingDetails','Booking details'):step==='acknowledged'?'Quote acknowledged':tx('heading','Book Space'),21,ink,true)}
@@ -542,7 +543,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
         {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse({orderId:requestOrder||undefined,page:'list'});return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
        </View>
        {text(tx('requestDetails','Explain your request'),11,ink,true,{marginTop:10})}
-       <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder="Describe the issue and expected resolution" placeholderTextColor={muted} style={{minHeight:88,borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}}/>
+       <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder="Describe the issue and expected resolution" placeholderTextColor={muted} style={[requestMessageLayout,{borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}]}/>
        {text(tx('requestNotSettlement','Admin review does not automatically issue a refund or return shipment.'),11,muted,false,{marginTop:8})}
      </>)}
      {notice?text(notice,11,accent):null}

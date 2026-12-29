@@ -28,6 +28,40 @@ test('homepage bottom navigation and formerly inactive cards execute real handle
 test('Konsoliss help submits one confirmed ticket; errors preserve drafts',async()=>{
  for(const failure of [false,true]){const app=harness({supportFails:failure});app.click(app.buttons('Hub').at(-1));app.click(app.find('Support')[0]);app.click(app.buttons('Contact Konsoliss')[0]);app.type('Subject','Cargo question');app.type('Your message','Please check container KS-TEST.');app.click(app.buttons('Send')[0]);await new Promise(setImmediate);app.update();const submissions=app.events.filter(e=>e?.subject==='Cargo question');assert.equal(submissions.length,1);assert.equal(submissions[0].owner,'fixture');if(failure){assert.match(app.text(),/Unable to load or complete/);assert.equal(app.find('Subject')[0].props.value,'Cargo question');assert.equal(app.find('Your message')[0].props.value,'Please check container KS-TEST.');}else{assert.equal(app.find('Subject').length,0);assert.ok(app.buttons('Contact Konsoliss').length);}}
 });
+// Exercise the actual shared sheet from the actions that previously produced giant inputs.
+test('Konso availability and document requests are compact, dismissible, scrollable, and preview-only',()=>{
+ const flat=s=>Object.assign({},...(Array.isArray(s)?s.flat(Infinity):[s]).filter(Boolean));
+ function assertForm(app,subject,ref){
+  const single=app.byId('konsoliss-request-subject')[0],message=app.byId('konsoliss-request-message')[0];
+  assert.equal(single.props.value,subject);assert.match(message.props.value,new RegExp(ref));
+  assert.deepEqual([flat(single.props.style).flexBasis,flat(single.props.style).flexGrow,flat(single.props.style).minHeight,flat(single.props.style).maxHeight],['auto',0,44,64]);
+  assert.deepEqual([flat(message.props.style).flexBasis,flat(message.props.style).flexGrow,flat(message.props.style).height,flat(message.props.style).maxHeight],['auto',0,112,112]);
+  assert.equal(message.props.scrollEnabled,true);assert.equal(flat(message.props.style).textAlignVertical,'top');
+  assert.equal(app.byId('konsoliss-request-scroll')[0].props.keyboardShouldPersistTaps,'handled');
+  assert.equal(flat(app.byId('konsoliss-sheet-surface')[0].props.style).maxHeight,'100%');
+  assert.equal(flat(app.byId('konsoliss-sheet-viewport')[0].props.style).flex,1);
+  app.click(app.byId('konsoliss-request-submit')[0]);assert.match(app.text(),/Preview only/);
+  assert.equal(app.events.filter(e=>e?.subject===subject).length,0);
+  app.click(app.byId('konsoliss-request-close')[0]);assert.equal(app.byId('konsoliss-request-form').length,0);
+ }
+ const a=harness();a.click(a.byId('konsoliss-bottom-tab-2')[0]);a.click(a.byId('konso-available-link')[0]);a.click(a.byId('konso-link-enquiry')[0]);assertForm(a,'Check availability','KNS-40HQ-0058');assert.ok(a.byId('konso-link-enquiry').length);a.dispose();
+ const b=harness();b.click(b.byId('konsoliss-bottom-tab-2')[0]);b.click(b.byId('konso-container-sample-kon-so-28')[0]);b.click(b.byId('konso-action-documents')[0]);assertForm(b,'Request records','KNS-40HQ-0028');assert.ok(b.byId('konso-action-documents').length);b.dispose();
+});
+test('shared Help Center and Feedback preserve editable messages and confirmed/error submissions',async()=>{
+ for(const name of ['Help Center','Feedback'])for(const failure of [false,true]){
+  const app=harness({supportFails:failure});app.click(app.find(defaults['a11y.quickMenu'])[0]);app.click(app.buttons(name)[0]);
+  assert.ok(app.byId('konsoliss-request-form').length);app.type(defaults['support.subject'],'Shipment question');app.type(defaults['support.message'],'Please check my package.');
+  app.click(app.byId('konsoliss-request-submit')[0]);await new Promise(setImmediate);app.update();
+  assert.equal(app.events.filter(e=>e?.subject==='Shipment question').length,1);
+  if(failure){assert.equal(app.byId('konsoliss-request-subject')[0].props.value,'Shipment question');assert.equal(app.byId('konsoliss-request-message')[0].props.value,'Please check my package.');assert.ok(app.text().includes(defaults['support.error']));}else assert.match(app.text(),/TEST-TICKET/);
+  app.click(app.byId('konsoliss-request-close')[0]);assert.equal(app.byId('konsoliss-request-form').length,0);app.dispose();
+ }
+});
+test('independent request composers use the same bounded field geometry',()=>{
+ const {requestFieldLayout,requestMessageLayout,shortNoteLayout,chatMessageLayout}=load('src/screens/Konsoliss/formLayout.ts');
+ assert.equal(requestFieldLayout.flexBasis,'auto');assert.equal(requestMessageLayout.height,112);assert.ok(shortNoteLayout.maxHeight<=112);assert.ok(chatMessageLayout.maxHeight<=112);
+ for(const name of ['hub/KonsolissHub.tsx','sourcing/KonsolissSourcingFlow.tsx','KonsolissBookSpace.tsx'])assert.match(fs.readFileSync(path.resolve(__dirname,'../src/screens/Konsoliss',name),'utf8'),/from ['"].*formLayout['"]/);
+});
 test('unverified occupancy stays unavailable and unassigned state never invents warehouse quantities',()=>{
  assert.match(harness({unverified:true}).text(),/Verified container measurements are not available yet/);
  const failed=harness({failed:true});assert.match(failed.text(),/Container unavailable/);assert.doesNotMatch(failed.text(),/No container assigned to your account/);
