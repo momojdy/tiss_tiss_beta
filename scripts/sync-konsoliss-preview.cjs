@@ -18,7 +18,7 @@ if(home.includes("from './sourcing/api'"))throw Error('Live Sourcing API must no
 home=home.replace("import {hubApi} from './hub/api';","import {previewHubApi as hubApi} from './hub/model';").replace("import KonsolissHub from './hub/KonsolissHub';","import KonsolissHub,{HubBookingPreview} from './hub/KonsolissHub';").replace('api={hubApi} initialPage','api={hubApi} preview initialPage');
 if(home.includes("from './hub/api'")||!home.includes('api={hubApi} preview'))throw Error('Live Hub API must not enter Content Studio');
 put('hub/model.ts',source('hub/model.ts'));
-put('hub/KonsolissHub.tsx',source('hub/KonsolissHub.tsx'));
+put('hub/KonsolissHub.tsx',source('hub/KonsolissHub.tsx').replace("'../../../shared/featurePalette/useFeaturePalette'","'../warehouseFixtureAdapter'").replace("'../../../shared/featurePalette/contract'","'../../../../featurePalette/featurePalette/contract'"));
 
 // Konso uses fixture-only data in Content Studio, never the consumer RPC adapter.
 home=home.replace("import {konsoApi} from './konso/api';\n",'').replace('api={konsoApi} previewAllowed={KONSOLISS_DEMO_TOUR_ENABLED}','fixtureOnly previewAllowed');
