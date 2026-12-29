@@ -26,6 +26,12 @@ The Book Space declaration now distinguishes electronics with no battery from in
 
 The transactional SQL test also covers a free Smart Sourcing submission, staff-only quote creation, a second offer, unpaid research refusal, rejection of third-party acceptance, customer selection, stale duplicate rejection and cancellation of the sole unpaid obligation. Return service fees matched expected cents for six weights including just above 30 kg, and zero was rejected. These checks leave payment disabled and do not certify any paid transition. No fixture accounts remained after rollback. Native, full build and release limitations above still apply.
 
+### My Bookings visual comparison
+
+The newer customer list now uses the pre-Hub shipment row structure and header size from the original shipment sample component. The expanded row shows container numbers, volume, destination and seven milestones. Pay Later stays above the history with requested physical CBM and price. Draft actions describe reviewing and discarding an estimate. The displayed countdown cannot start at 30:01 due to a render delay. The detailed view keeps its financial history, individual container events, warehouse and support actions. Rows remain grouped by date.
+
+The existing owner-scoped booking query embeds a count through the consignment piece foreign key. Registration uses the recorded count. Assignment, departure and arrival need all counted pieces assigned and downstream transport status requires all pieces loaded with the relevant events. A missing or returned piece can leave the summary incomplete. Review the per-container detail for exceptions. The independent SQL role check verified the relation with an empty test owner. An authenticated nonempty PostgREST response and native layout remain unverified. The historical 20 samples stayed isolated. Web checks used synthetic current orders in five locales plus a separate loaded shipment in light and dark themes.
+
 ### Release verification and operations
 
 - Migration 20261229080552_konsoliss_review_quantity_and_conversation_actions was applied to the existing shared project. Both migration trees carry the same SQL. The reversible test file is supabase/tests/konsoliss_conversation_review_rollback.sql. Run it in its entirety with authorized database tooling. It creates only random transaction-local fixtures and never activates payments. The tested transactions rolled back and the fixture account count returned to zero.

@@ -154,6 +154,7 @@ test('pending reviews count down from server time and expire',()=>{
  const [r]=pendingRows({now,rows:[row]});
  assert.equal(r.target.bookingKind,'draft');
  assert.equal(pendingTime(r.deadline,r.deadline-1800000),'30:00');
+ assert.equal(pendingTime(r.deadline,r.deadline-1800001),'30:00');
  assert.equal(pendingTime(r.deadline,r.deadline+10),'00:00');
  assert.deepEqual(pendingRows({now:row.expires,rows:[row]}),[]);
  assert.equal(new Set(['en','fr','ht','es','zh-Hans'].map(l=>pendingLabels(l)[0])).size,5);
