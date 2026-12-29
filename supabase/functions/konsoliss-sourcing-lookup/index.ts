@@ -1,4 +1,5 @@
-import {REGISTRY,actorInput,parseSupplierLink,extractSnapshot,object,refOk,usdMicros,type Snapshot} from './contract.ts';
+import {resolveShare} from './share.ts';
+import {REGISTRY,actorInput,extractSnapshot,object,refOk,usdMicros,type Snapshot} from './contract.ts';
 // Fixed registered actors only. Never fetch a user-supplied URL; never retry a paid POST.
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'private, no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json'}});
@@ -25,7 +26,7 @@ Deno.serve(async req=>{
   const user=await bounded(await fetch(base+'/auth/v1/user',{headers:{apikey:anon,Authorization:auth},signal:AbortSignal.timeout(8000)}),65536);
   if(!object(user)||!uuid(user.id))return reply({error:'Authentication required'},401);
   const raw=await req.text();if(raw.length>8192)return manual('invalid_link');
-  let source;try{source=parseSupplierLink(JSON.parse(raw).link);}catch{return manual('unsupported_link');}
+  let source;try{source=await resolveShare(JSON.parse(raw).link);}catch{return manual('unsupported_link');}
   const adapter=source.platform==='1688'?'1688_primary_v1':'taobao_v1',spec=REGISTRY[adapter],token=Deno.env.get('APIFY_TOKEN'),build=Deno.env.get(spec.buildEnv);
   // A missing or unpinned configuration must not reserve spend.
   if(!token||!build||!/^\d+\.\d+\.\d+$/.test(build))return manual('not_configured');
