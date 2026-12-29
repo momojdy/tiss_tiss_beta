@@ -17,6 +17,8 @@ if(home.includes("from './sourcing/api'"))throw Error('Live Sourcing API must no
 // Hub preview never imports live Supabase or launches device sharing.
 home=home.replace("import {hubApi} from './hub/api';","import {previewHubApi as hubApi} from './hub/model';").replace("import KonsolissHub from './hub/KonsolissHub';","import KonsolissHub,{HubBookingPreview} from './hub/KonsolissHub';").replace('api={hubApi} initialPage','api={hubApi} preview initialPage');
 if(home.includes("from './hub/api'")||!home.includes('api={hubApi} preview'))throw Error('Live Hub API must not enter Content Studio');
+// The editor renders conversations offline. Never mount the customer action menu.
+put('ChatTools.tsx',source('ChatTools.tsx').replace("import {MessageActionMenu} from '../../shared/messaging/ConversationMessageActions';","const MessageActionMenu=(_props:any)=>null;").replace('translate={label=>','translate={(label:string)=>'));
 put('hub/model.ts',source('hub/model.ts'));
 put('hub/KonsolissHub.tsx',source('hub/KonsolissHub.tsx').replace("'../../../shared/featurePalette/useFeaturePalette'","'../warehouseFixtureAdapter'").replace("'../../../shared/featurePalette/contract'","'../../../../featurePalette/featurePalette/contract'"));
 

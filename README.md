@@ -2412,3 +2412,10 @@ Expo Web verified the guide, a test conversation, single Konso spinner and booki
 Opening a standard checkout saves its validated request for 30 minutes using migration `20261229064033`. My Bookings and Hub Activity resume the same review after a fresh price and account check. Expiry and cancellation end access. Submitted specialist requests can be withdrawn before review if no order exists. Final payment remains disabled and a review reserves no space.
 
 In a support conversation, use + to choose an account record. The customer can remove it before sending. Staff receive its type and ID in the ticket. A shared message opens the matching record when it is available in the customer’s Hub.
+
+
+## 29 December 2026 · Konsoliss conversations and Pay Later
+
+The paired customer and Admin update uses migration 20261229080552. Pending checkout reviews carry physical CBM. Support and Sourcing+ messages support opposite-side read receipts, copy, quoted replies and sender-only recall. The customer conversation omits the stripe. Availability distinguishes unallocated and bookable space, and failed allocation loads no longer show a false empty state. Booking translations retain published overrides. No global messaging or Wallet changes.
+
+Verification covered 139 customer tests, 47 Admin tests, transaction-local Supabase role and review checks and React Native Web screen runs. Full build, Expo lint, native verification, actual CMS publication, provider and ledger certification remain outstanding. The preview check reused the unchanged step 5 asset digest. See the consumer docs/konsoliss/master-readiness.md for release blockers. Keep checkout disabled.

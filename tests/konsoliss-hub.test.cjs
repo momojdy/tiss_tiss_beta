@@ -158,3 +158,32 @@ test('pending reviews count down from server time and expire',()=>{
  assert.deepEqual(pendingRows({now:row.expires,rows:[row]}),[]);
  assert.equal(new Set(['en','fr','ht','es','zh-Hans'].map(l=>pendingLabels(l)[0])).size,5);
 });
+test('Pay Later keeps requested volume distinct from price, weight and entitlement',()=>{
+ const {pendingRows,pendingAmount}=require(path.join(root,'hub/model.ts'));
+ const row={id,expires:'2026-01-01T00:30:00Z',route:'HT',cents:37900,chargeable_cbm:1.2};
+ const make=physical_cbm=>pendingRows({now:'2026-01-01T00:00:00Z',rows:[{...row,physical_cbm}]})[0];
+ assert.equal(pendingAmount(make(.5),'en'),'0.5 CBM · USD 379.00');
+ assert.equal(pendingAmount(make(.021231),'fr'),'0,021231 CBM · USD 379.00');
+ for(const input of [null,0,NaN,-1,69,undefined])assert.equal(pendingAmount(make(input),'en'),'USD 379.00');
+});
+test('thread actions reuse General, hide stripes only in chat and refresh server-backed state',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ assert.match(read('ChatTools.tsx'),/shared\/messaging\/ConversationMessageActions/);
+ assert.match(read('ChatTools.tsx'),/selected.mine&&!selected.original/);
+ assert.match(read('hub/KonsolissHub.tsx'),/hideStripe=\{!!ticketId\}/);
+ assert.match(read('sourcing/KonsolissSourcingFlow.tsx'),/hideStripe=\{page==='messages'\}/);
+ for(const file of ['hub/api.ts','sourcing/api.ts']){
+  assert.match(read(file),/konsoliss_chat_action/);
+  assert.match(read(file),/read_at,recalled_at,reply_to_id/);
+ }
+});
+test('booking and checkout labels retain locale fallback and the date placeholder',()=>{
+ const {bookingCopy}=require(path.join(root,'bookingCopy.ts'));
+ assert.equal(bookingCopy('fr','Purchased space'),'Espace acheté');
+ for(const locale of ['fr','es','ht','zh-Hans']){
+  assert.notEqual(bookingCopy(locale,'Booking details'),'Booking details');
+  assert.match(bookingCopy(locale,'{count} weeks ago'),/\{count\}/);
+  assert.notEqual(bookingCopy(locale,'Price summary'),'Price summary');
+ }
+ assert.equal(bookingCopy('en','Reserved'),'Reserved');
+});

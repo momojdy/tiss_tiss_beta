@@ -113,7 +113,7 @@ async function load(owner:string|null):Promise<HubData>{
  const reviews=await supabase.rpc('konsoliss_pending_checkout',{p_action:'list'});
  await ownerMatches(owner);
  const drafts=pendingRows(reviews.data);
- if(reviews.error)d.errors.push('activity');
+ if(reviews.error||!Array.isArray(reviews.data?.rows)){d.errors.push('activity','actions');d.counts=null;}
  d.actions.unshift(...drafts);
  if(d.counts)d.counts.pending+=drafts.length;
  d.activity=[...drafts,...ordered([...d.notifications,...d.requests,...d.payments,...d.bookings])].slice(0,take);d.errors=[...new Set(d.errors)];return d;
@@ -133,7 +133,13 @@ export const hubApi:HubApi={
  async loadPayments(owner,scope,cursors){const uid=await ownerMatches(owner);const result=await paymentPage(uid,scope,cursors);await ownerMatches(owner);return result;},
  async documentUrl(owner,id){const uid=await ownerMatches(owner);if(!uuid(id))throw Error("Invalid document");const r=await supabase.from("konsoliss_hub_documents").select("storage_path").eq("id",id).eq("customer_id",uid).eq("published",true).single();if(r.error||!r.data)throw Error("Document unavailable");const signed=await supabase.storage.from("konsoliss-hub-documents").createSignedUrl(r.data.storage_path,60);await ownerMatches(owner);if(signed.error||!signed.data?.signedUrl)throw Error("Document unavailable");return signed.data.signedUrl;},
  async readNotice(owner,id){const uid=await ownerMatches(owner);if(!uuid(id))throw Error('Invalid notice');const r=await supabase.from('notifications').update({read:true}).eq('id',id).eq('user_id',uid).ilike('feature_name','konsoliss').select('id').single();if(r.error||!r.data)throw Error('Notice unavailable');await ownerMatches(owner);},
- async thread(owner,id){const uid=await ownTicket(owner,id);const [base,replies]=await Promise.all([supabase.from('settings_support_requests').select('id,message,created_at').eq('id',id).eq('user_id',uid).single(),supabase.from('konsoliss_hub_support_messages').select('id,body,sender_id,created_at').eq('ticket_id',id).order('created_at',{ascending:false}).limit(300)]);await ownerMatches(owner);if(base.error||replies.error||!base.data||!replies.data)throw Error('Conversation unavailable');return [{id:base.data.id,body:base.data.message,mine:true,date:base.data.created_at},...replies.data.reverse().map((m:Row)=>({id:m.id,body:m.body,mine:m.sender_id===uid,date:m.created_at}))];},
- async reply(owner,id,body,key){const uid=await ownTicket(owner,id);if(!uuid(key)||!body.trim()||body.length>4000)throw Error('Invalid message');const r=await supabase.from('konsoliss_hub_support_messages').insert({id:key,ticket_id:id,sender_id:uid,body:body.trim()});if(r.error){const existing=await supabase.from('konsoliss_hub_support_messages').select('id').eq('id',key).eq('ticket_id',id).eq('sender_id',uid).maybeSingle();if(existing.error||!existing.data)throw r.error;}await ownerMatches(owner);},
+ async thread(owner,id){const uid=await ownTicket(owner,id);const [base,replies]=await Promise.all([supabase.from('settings_support_requests').select('id,message,created_at').eq('id',id).eq('user_id',uid).single(),supabase.from('konsoliss_hub_support_messages').select('id,body,sender_id,created_at,read_at,recalled_at,reply_to_id').eq('ticket_id',id).order('created_at',{ascending:false}).limit(300)]);await ownerMatches(owner);if(base.error||replies.error||!base.data||!replies.data)throw Error('Conversation unavailable');return [{id:base.data.id,body:base.data.message,original:true,mine:true,date:base.data.created_at},...replies.data.reverse().map((m:Row)=>({id:m.id,body:m.body,read_at:m.read_at,recalled_at:m.recalled_at,reply_to_id:m.reply_to_id,mine:m.sender_id===uid,date:m.created_at}))];},
+ async chatAction(owner,id,action,ids){
+  await ownTicket(owner,id);
+  const {error}=await supabase.rpc('konsoliss_chat_action',{p_kind:'support',p_thread:id,p_action:action,p_ids:ids});
+  if(error)throw error;
+  await ownerMatches(owner);
+ },
+ async reply(owner,id,body,key,replyTo){const uid=await ownTicket(owner,id);if(!uuid(key)||!body.trim()||body.length>4000)throw Error('Invalid message');const r=await supabase.from('konsoliss_hub_support_messages').insert({id:key,ticket_id:id,sender_id:uid,body:body.trim(),reply_to_id:replyTo||null});if(r.error){const existing=await supabase.from('konsoliss_hub_support_messages').select('id').eq('id',key).eq('ticket_id',id).eq('sender_id',uid).maybeSingle();if(existing.error||!existing.data)throw r.error;}await ownerMatches(owner);},
  async createTicket(owner,subject,body,key){const uid=await ownerMatches(owner);if(!subject.trim()||!body.trim()||subject.length>160||body.length>4000||!uuid(key))throw Error('Invalid ticket');await sendKonsolissSupport(key,subject,body,uid);await ownerMatches(owner);}
 };
