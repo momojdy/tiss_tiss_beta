@@ -2358,3 +2358,9 @@ Migration `20261228101720_konsoliss_sourcing_lifecycle_and_checkout.sql` and the
 ### Konsoliss Hub — approved full-screen presentation
 - Retains the burgundy booking summary, prioritizes four primary actions, arranges the secondary services into compact rows, and presents recent activity with compact date/status metadata. Existing account-scoped Hub APIs, routing and CMS copy remain intact.
 - Uses the existing Konsoliss themed header stripe, signature menu and back arrow; hides the bottom navigation while Hub or a Hub-opened overlay is active. Back returns to Hub home or the Konsoliss home screen as appropriate. Admin uses the same generated presentation with the fixture-only data adapter and stripe preview override. Mobile-browser fixture renders are not physical-device Expo Go testing.
+
+### Konsoliss Hub — restore original My bookings screen (2026-12-29)
+
+The Hub booking card opens the original expandable 20-shipment sample component from pre-Hub commit `b054bce1293c09165714135cbd828ad4c26a8f2f`. Its source is byte-for-byte unchanged (original Git blob `0fd484d0f2176a54c11f0b019d6284250a779d47`). The original sheet, labels, colors, progress details and lazy list are retained. Samples remain explicitly fictional, device-local and excluded from all totals and Supabase records. “View my real shipments” switches to the existing authenticated, paginated booking/quotation history; targeted order/quote links skip the samples. No backend, permissions, Hub landing design, Book Space entry, or unrelated screens changed. The Content Editor uses the same sample component with isolated fixture history, now covered by the synchronization manifest.
+
+Verified 37 targeted consumer tests and five Admin tests. Full app lint/typecheck and the complete generator check require repository CI (partial local checkout); physical-device verification was not performed.

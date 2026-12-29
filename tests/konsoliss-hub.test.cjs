@@ -105,3 +105,15 @@ test('approved Hub full-screen presentation retains the booking card and all act
  assert.match(home,/sh!=='hub'&&!hubReturn&&sh!=='load'&&sh!=='sourcing'/);
  assert.match(home,/stripeOverride=\{konsoStripe\}/);
 });
+
+test('Hub opens the original 20 expandable samples for general bookings but not a targeted record',()=>{
+ const home=fs.readFileSync(path.join(root,'konsolissHomeScreen.tsx'),'utf8');
+ const book=fs.readFileSync(path.join(root,'KonsolissBookSpace.tsx'),'utf8');
+ const sample=fs.readFileSync(path.join(root,'KonsolissShipmentSamples.tsx'));
+ assert.match(home,/showShipmentSamples=\{sh==='orders'\?!hubBooking\?\.id:!hubReturn&&!konsoReturn\}/);
+ assert.match(book,/initialView==='bookings'&&!initialOrderId&&!initialQuoteId\)\)&&showShipmentSamples/);
+ assert.match(book,/listHistory&&showSampleShipments\?<KonsolissShipmentSamples dark=\{dark\} onShowLive=\{\(\)=>setShowSampleShipments\(false\)\}/);
+ assert.equal(require('node:crypto').createHash('sha256').update(sample).digest('hex'),'6252a1e19bf1191429322e7a5f67b3e5a858ea3bf8d168f2edf10a8ad9601069','original pre-Hub sample UI must not be redesigned');
+ assert.match(book,/\.eq\('customer_id',owner\)/);
+ assert.match(book,/initialQuoteId\)exceptions=exceptions\.eq\('id',initialQuoteId\)/);
+});
