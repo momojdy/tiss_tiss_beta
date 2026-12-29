@@ -41,3 +41,10 @@ test('live adapter has explicit feature and owner scoping; Hub dock does not ope
  assert.match(home,/else enterHub\(\)/);
  assert.match(home,/initialView=\{sh==='orders'\?'bookings'/);
 });
+test('publication guard uses the existing generated file path in BEFORE UPDATE',()=>{
+ const sql=fs.readFileSync(path.join(__dirname,'../supabase/migrations/20261229015246_konsoliss_hub_guard_existing_document_path.sql'),'utf8');
+ assert.match(sql,/o\.name=old\.storage_path/);
+ assert.doesNotMatch(sql,/o\.name=new\.storage_path/);
+ assert.match(sql,/Upload a private PDF before publication/);
+ assert.match(sql,/konsoliss_hub_document/);
+});
