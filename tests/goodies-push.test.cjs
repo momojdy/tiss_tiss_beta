@@ -115,3 +115,11 @@ test('Konsoliss provider payload is a visible OS push with only the canonical re
  const outcome=await worker.processPushDelivery(item,service,async(_url,options)=>{payload=JSON.parse(options.body);return Response.json({data:{status:'ok',id:id(10)}});});
  assert.equal(outcome,'ticket');assert.equal(payload.channelId,'konsoliss');assert.equal(payload.priority,'high');assert.equal(payload.sound,'default');assert.deepEqual(payload.data,{feature:'Konsoliss',notification_id:notification,user_id:user});assert.equal(finished.p_ticket_id,id(10));
 });
+test('Konsoliss notifications reopen canonical owner records only',()=>{
+ for(const [type,key] of Object.entries({hub_support_reply:'konsoliss_ticket_id',hub_document:'konsoliss_document_id',sourcing_updated:'request_id',sourcing_message:'request_id',booking_status:'order_id',quote_status:'quote_id'})){
+  const n={feature_name:'Konsoliss',id:notification,user_id:user,destination:'konsoliss',notification_type:'konsoliss_'+type,metadata:{[key]:business}};
+  assert.equal(routing.konsolissPushDestination(n,user).noticeId,notification);
+  assert.equal(routing.konsolissPushDestination(n,id(8)),null);
+  assert.equal(routing.konsolissPushDestination({...n,metadata:{}},user),null);
+ }
+});

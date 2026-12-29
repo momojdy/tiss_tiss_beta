@@ -55,12 +55,14 @@ export function useGoodiesPush(authenticated:boolean,active:boolean,onOpen:(dest
     const destination=row.data?(pending.feature==='Konsoliss'?konsolissPushDestination(row.data,pending.user_id):goodiesPushDestination(row.data,pending.user_id)):null;
     if(!destination)throw Error('Notification unavailable');
     if(destination.mode==='konsoliss'){
+     if(destination.pieceId){
      // The existing warehouse RPC independently checks the package belongs to the signed-in buyer.
      const piece=await supabase.rpc('konsoliss_warehouse_package',{p_piece:destination.pieceId,p_admin:false});
      if(piece.error||!piece.data)throw Error('Package unavailable');
      if(!current)return;
      const read=await supabase.from('notifications').update({read:true,updated_at:new Date().toISOString()}).eq('id',pending.notification_id).eq('user_id',pending.user_id).eq('notification_type','konsoliss_warehouse_status');
      if(read.error)throw read.error;
+     }
      const session=await supabase.auth.getSession();
      if(!current||session.error||session.data.session?.user.id!==pending.user_id)return;
     }

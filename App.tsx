@@ -403,7 +403,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   };
   // Each feature entry starts a fresh lifecycle notice for the currently assigned stage.
   const [konsolissVisitId, setKonsolissVisitId] = useState(0);
-  const [konsolissNotice,setKonsolissNotice]=useState<{id:string;origin:'messageHub'|'notifications'}>();
+  const [konsolissNotice,setKonsolissNotice]=useState<{id?:string;noticeId?:string;origin:'messageHub'|'notifications'}>();
   useEffect(()=>{if(buyerScreen!=='konsoliss')setKonsolissNotice(undefined)},[buyerScreen]);
   const [notificationConversationId, setNotificationConversationId] = useState<string | undefined>(undefined);
   const [notificationFriendId, setNotificationFriendId] = useState<string | undefined>(undefined);
@@ -457,7 +457,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   useEffect(()=>{if(!authenticated||!pendingGroupInviteCode)return;setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('groupinvite:'+pendingGroupInviteCode);setPendingGroupInviteCode(null);setAppMode('buyer');setBuyerScreen('goodies');},[authenticated,pendingGroupInviteCode]);
   useEffect(() => { if (!authenticated || !pendingQrToken) return; let active = true; const token = pendingQrToken; void (async () => { try { const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token }); if (error) throw error; if (!data?.valid) throw new Error('This Wantiss QR is invalid, expired, or revoked.'); if (!active) return; setPendingQrToken(null); if (data.is_self === true) { setQrLaunchToken(token); setWalletQrDisplayToken(null); setWalletQrReturnScreen('wallet'); setQrAutoScan(false); setQrKind(data.qr_type === 'wallet_receive' ? 'wallet_receive' : 'buyer_identity'); setBuyerScreen('qrIdentity'); setAppMode('buyer'); return; } if (data.destination === 'vendor-shop') { setPublicShop({ vendorId: data.vendor_id, shopName: data.shop_name }); setBuyerScreen('vendorShop'); } else if (data.destination === 'buyer-profile') { setPublicProfileReturn('home'); setPublicBuyerProfile(data); setBuyerScreen('publicBuyerProfile'); } else if (data.destination === 'wallet-receive' || data.qr_type === 'wallet_receive') { setWalletQrReturnScreen('wallet'); setWalletQrRecipient({ token, recipient: { ...data, destination: 'wallet-receive' } }); setQrLaunchToken(null); setWalletQrDisplayToken(null); setBuyerScreen('walletQrRecipient'); setAppMode('buyer'); } } catch (error) { Alert.alert('QR not recognized', error instanceof Error ? error.message : 'This QR could not be opened.'); } })(); return () => { active = false; }; }, [authenticated, pendingQrToken]);
   useGoodiesPush(authenticated,appMode==='courier'||(appMode==='vendor'&&goodiesVendorActive)||(appMode==='buyer'&&buyerScreen==='goodies'),destination=>{
-    if(destination.mode==='konsoliss'){setAppMode('buyer');setMessageHubInitialTab('notifications');setInboxReturnScreen('messageHub');setKonsolissNotice({id:destination.pieceId,origin:'messageHub'});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');return;}
+    if(destination.mode==='konsoliss'){setAppMode('buyer');setMessageHubInitialTab('notifications');setInboxReturnScreen('messageHub');setKonsolissNotice({id:destination.pieceId,noticeId:destination.noticeId,origin:'messageHub'});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');return;}
     if(destination.mode==='courier'){setAppMode('courier');return;}
     if(destination.mode==='vendor'){setGoodiesPushNotice(destination.notice);setAppMode('vendor');return;}
     setAppMode('buyer');
@@ -551,6 +551,9 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
           setMessageHubInitialTab('notifications');
         }
         if(target==='general/product'&&conversationId&&isGeneralId(conversationId)){setPendingGeneralLink({kind:'product',id:conversationId});setBuyerScreen('home');return;}
+        if(target==='konsoliss/notice'&&conversationId&&isGeneralId(conversationId)){
+          setKonsolissNotice({noticeId:conversationId,origin});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');return;
+        }
         if(target==='konsoliss/package'&&conversationId&&isGeneralId(conversationId)){setKonsolissNotice({id:conversationId,origin});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');return;}
         if(target==='konsoliss/preview-package'){if(konsolissDemoEnabled()&&isWarehousePreviewPieceId(conversationId)){setKonsolissNotice({id:conversationId,origin});setKonsolissVisitId(n=>n+1);setBuyerScreen('konsoliss');}return;}
         if (target === 'goodies/orders') {
@@ -639,7 +642,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         else if(action==='help'||action==='feedback')setBuyerScreen(action==='help'?'artsLitsHelp':'artsLitsFeedback');
       }}/>;
       if (buyerScreen === 'artsLitsHelp'||buyerScreen==='artsLitsFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='artsLitsFeedback'?'Arts & Lits feedback':'Arts & Lits — '} onBack={()=>setBuyerScreen('artsLits')}/>;
-      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} initialPieceId={konsolissNotice?.id} onNotificationBack={konsolissNotice?()=>{setBuyerScreen(konsolissNotice.origin);setKonsolissNotice(undefined)}:undefined} onBack={() => returnFromFootprintsFeature('konsoliss')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{
+      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} initialPieceId={konsolissNotice?.id} initialNoticeId={konsolissNotice?.noticeId} initialPage={konsolissNotice?.noticeId?'hub':undefined} initialHubPage={konsolissNotice?.noticeId?'notifications':undefined} onNotificationBack={konsolissNotice?()=>{setBuyerScreen(konsolissNotice.origin);setKonsolissNotice(undefined)}:undefined} onBack={() => returnFromFootprintsFeature('konsoliss')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){setInboxReturnScreen('konsoliss');setBuyerScreen(action);}
         else if(action==='wallet'){setQuickMenuReturnScreen('konsoliss');setBuyerScreen('wallet');}

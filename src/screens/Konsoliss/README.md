@@ -138,7 +138,7 @@ The previous HOLD remains a **commercial/live release gate**, not a reason to st
 
 **How to use:** consumer home screen -> **Demo / Preview** (top right under the header) -> tap the state name to pick any scenario, or use Prev / Next / Replay / Play all. For C7/B4/C1 open the container pill to switch between each real container and the *Not assigned yet* view. **Live / Original** returns to Supabase data. The same controls appear in Tiss Admin's generated homepage preview.
 
-**Production restriction:** the selector is enabled unless `EXPO_PUBLIC_KONSOLISS_DEMO=0`. **Every public/production build MUST set `EXPO_PUBLIC_KONSOLISS_DEMO=0`** so customers can never see simulated records. Do not remove the demo until the founder approves.
+**Preview isolation** — Development builds require EXPO_PUBLIC_KONSOLISS_DEMO=1 for the scenario selector. Leave it unset for customer sessions. Production React Native builds disable it. The dedicated Content Editor preview uses isolated fixtures.
 
 **Consumer/Admin synchronization:** `scripts/sync-konsoliss-preview.cjs` now also copies `konsolissPreviewScenarios.ts` and `useKonsolissPreviewController.ts`. Run `npm run sync:konsoliss-preview` then `npm run check:konsoliss-preview` after any homepage change.
 

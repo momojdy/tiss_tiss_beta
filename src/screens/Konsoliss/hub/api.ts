@@ -114,6 +114,15 @@ async function load(owner:string|null):Promise<HubData>{
 }
 async function ownTicket(owner:string|null,id:string){const uid=await ownerMatches(owner);if(!uuid(id))throw Error('Invalid ticket');const r=await supabase.from('settings_support_requests').select('id').eq('id',id).eq('user_id',uid).like('subject','[Konsoliss] %').single();if(r.error||!r.data)throw Error('Ticket unavailable');return uid;}
 export const hubApi:HubApi={
+ async notice(owner,id){
+  const uid=await ownerMatches(owner);
+  if(!uuid(id))throw Error('Invalid notification');
+  const {data,error}=await supabase.from('notifications').select('id,title,body,read,notification_type,metadata,created_at')
+   .eq('user_id',uid).eq('id',id).eq('destination','konsoliss').ilike('feature_name','konsoliss').single();
+  await ownerMatches(owner);
+  if(error||!data)throw Error('Notification unavailable');
+  return {...record(data,data.title,noticeTarget(data),data.body),noticeId:id,unread:!data.read};
+ },
  load,
  async loadPayments(owner,scope,cursors){const uid=await ownerMatches(owner);const result=await paymentPage(uid,scope,cursors);await ownerMatches(owner);return result;},
  async documentUrl(owner,id){const uid=await ownerMatches(owner);if(!uuid(id))throw Error("Invalid document");const r=await supabase.from("konsoliss_hub_documents").select("storage_path").eq("id",id).eq("customer_id",uid).eq("published",true).single();if(r.error||!r.data)throw Error("Document unavailable");const signed=await supabase.storage.from("konsoliss-hub-documents").createSignedUrl(r.data.storage_path,60);await ownerMatches(owner);if(signed.error||!signed.data?.signedUrl)throw Error("Document unavailable");return signed.data.signedUrl;},
