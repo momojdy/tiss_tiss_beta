@@ -2348,3 +2348,8 @@ Migration `20261228101720_konsoliss_sourcing_lifecycle_and_checkout.sql` and the
 - Sourcing and support conversations, Konsoliss notifications, requests/claims, wallet activity, recent monthly statement sharing, private published PDFs, warehouse and delivery addresses, action reminders and indexed recent-record search use existing Supabase records. The Hub shows up to 100 recent records per source; exact booking and unread totals are independent of this limit.
 - The two Hub migrations create owner-scoped support messages and private document metadata/storage policies, trigger scoped notices, and combine the new five-locale CMS keys with the current Sourcing/Konso contract. Content Editor previews are isolated fixtures; no live booking, payment, share or message writes.
 - Focused regression: `node --experimental-strip-types --test tests/konsoliss-hub.test.cjs`.
+
+
+### Konsoliss Hub payment history and refresh
+- Hub Payments separates account-scoped Konsoliss wallet ledger activity from verified booking and Sourcing+ payment records, including recorded refunds. These views can overlap; do not total them together. No payment or refund execution changes. Stable date/ID cursor pagination loads older entries without a fixed history ceiling; date filters and wallet statement sharing operate on loaded records only.
+- Background Hub refresh is quiet and pauses in payment history; notice read updates are idempotent. Five-locale payment copy is available to the Content Editor, with a fixture-only Admin preview and a matching CMS validation migration.

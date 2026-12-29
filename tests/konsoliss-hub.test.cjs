@@ -30,7 +30,7 @@ test('illustrative content never mutates preview data',async()=>{
 test('all five locales include the Hub CMS keys',()=>{
  for(const locale of ['en','fr','ht','es','zh-Hans']){
   const copy=konsolissLocaleDefaults(locale);
-  for(const key of ['bookings','messages','notifications','requests','payments','documents','addresses','claims','support','activity','search','actionTracking','actionBookingQuote','actionSourcing','actionFee','actionWarehouse','due','record','recentLimit'])assert.ok(copy['hub.'+key],locale+': '+key);
+  for(const key of ['bookings','messages','notifications','requests','payments','documents','addresses','claims','support','activity','search','actionTracking','actionBookingQuote','actionSourcing','actionFee','actionWarehouse','due','record','recentLimit','walletActivity','verifiedPayments','walletPaymentInfo','verifiedPaymentInfo','bookingPayment','sourcingPayment','originalPaid','refundedAmount','debit','credit','loadOlder','allLoadedDates','shareLoadedStatement','loadedRecordsOnly'])assert.ok(copy['hub.'+key],locale+': '+key);
  }
 });
 test('live adapter has explicit feature and owner scoping; Hub dock does not open a quick menu',()=>{
@@ -47,4 +47,45 @@ test('publication guard uses the existing generated file path in BEFORE UPDATE',
  assert.doesNotMatch(sql,/o\.name=new\.storage_path/);
  assert.match(sql,/Upload a private PDF before publication/);
  assert.match(sql,/konsoliss_hub_document/);
+});
+test('payment cursors preserve time precision and reject injected filter values',()=>{
+ const {cursorFilter,mergePaymentRows}=require(path.join(root,'hub/model.ts'));
+ const date='2026-12-29T01:02:03.123456+00:00';
+ assert.equal(cursorFilter({date,id},'paid_at','request_id'),'paid_at.lt.'+date+',and(paid_at.eq.'+date+',request_id.lt.'+id+')');
+ assert.throws(()=>cursorFilter({date:'2026-12-29,or.true',id},'paid_at','request_id'));
+ assert.throws(()=>cursorFilter({date,id:'x'},'created_at','id'));
+ const a={id:'wallet:'+id,title:'x',date,target:{kind:'none'}};
+ assert.equal(mergePaymentRows([a],[{...a,title:'updated'}]).length,1);
+ assert.equal(mergePaymentRows([a],[{...a,title:'updated'}])[0].title,'updated');
+});
+test('marking the same notice read twice never decrements the badge twice',()=>{
+ const {readNoticeInData}=require(path.join(root,'hub/model.ts'));
+ const d=emptyHub(),r={id,noticeId:id,unread:true,title:'Notice',target:{kind:'none'}};
+ d.unread=5;d.notifications=[r];d.activity=[r];
+ const updated=readNoticeInData(readNoticeInData(d,id),id);
+ assert.equal(updated.unread,4);assert.equal(updated.notifications[0].unread,false);assert.equal(updated.activity[0].unread,false);
+});
+test('payment adapter pages by stable source cursor and keeps ledger and verified records separate',async()=>{
+ const ts=require('typescript'),model=require(path.join(root,'hub/model.ts')),code=ts.transpileModule(fs.readFileSync(path.join(root,'hub/api.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const calls=[],date='2026-12-29T00:00:00.123456+00:00',uid='a1234567-1234-4567-8123-123456789013';
+ const key=i=>'b1234567-1234-4567-8123-'+String(i).padStart(12,'0');
+ const records=Array.from({length:101},(_,i)=>({id:key(101-i),created_at:date,direction:'debit',wallet_amount:2,wallet_currency:'USD',status:'completed'}));
+ const datasets={wallet_transactions:records,konsoliss_booking_orders:[{id:key(201),paid_at:date,paid_cents:13000,verified_payment_reference:'private-reference',status:'reserved'},{id:key(202),paid_at:date,paid_cents:2000,verified_payment_reference:'   ',status:'reserved'}],konsoliss_sourcing_payments:[{request_id:key(301),paid_at:date,status:'partially_refunded',amount_cents:1000,effective_amount_cents:1500,refunded_cents:500}]};
+ const mock={auth:{getUser:async()=>({data:{user:{id:uid}},error:null})},from(table){const log={table,ops:[]};calls.push(log);const q={then(resolve){const rows=table==='wallet_transactions'&&log.ops.some(op=>op[0]==='or')?records.slice(100):datasets[table];resolve({data:rows,error:null});}};for(const name of ['select','eq','ilike','not','neq','gt','in','or','order','limit'])q[name]=(...args)=>{log.ops.push([name,...args]);return q;};return q;}};
+ const m={exports:{}};new Function('require','module','exports',code)(name=>name==='../../../lib/supabase'?{supabase:mock}:name==='./model'?model:name==='../supportApi'?{sendKonsolissSupport(){throw Error('must not write')}}:require(name),m,m.exports);
+ const api=m.exports.hubApi;
+ const first=await api.loadPayments(uid,'wallet',model.firstPaymentPage('wallet'));
+ assert.equal(first.rows.length,100);assert.equal(first.next.wallet.id,key(2));
+ const older=await api.loadPayments(uid,'wallet',first.next);
+ assert.equal(older.rows.length,1);assert.deepEqual(older.next,{});
+ assert.equal(model.mergePaymentRows(first.rows,older.rows).length,101);
+ const verified=await api.loadPayments(uid,'records',model.firstPaymentPage('records'));
+ assert.equal(verified.rows.length,2);assert.ok(verified.rows.every(r=>!r.id.startsWith('wallet:')));
+ assert.equal(verified.rows.find(r=>r.titleKey==='bookingPayment').amount,'USD 130.00');
+ const sourcing=verified.rows.find(r=>r.titleKey==='sourcingPayment');
+ assert.equal(sourcing.amount,'USD 15.00');assert.equal(sourcing.originalAmount,'USD 10.00');assert.equal(sourcing.refundedAmount,'USD 5.00');
+ assert.ok(!JSON.stringify(verified).includes('private-reference'));
+ assert.ok(calls.filter(c=>c.table==='wallet_transactions').every(c=>c.ops.some(o=>o[0]==='eq'&&o[1]==='user_id'&&o[2]===uid)&&c.ops.some(o=>o[0]==='ilike'&&o[1]==='feature_name'&&o[2]==='konsoliss')));
+ assert.ok(calls.filter(c=>c.table!=='wallet_transactions').every(c=>c.ops.some(o=>o[0]==='eq'&&o[1]==='customer_id'&&o[2]===uid)));
+ await assert.rejects(api.loadPayments(id,'wallet',model.firstPaymentPage('wallet')),/Account changed/);
 });

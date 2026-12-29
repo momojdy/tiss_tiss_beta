@@ -1,6 +1,6 @@
 import {supabase} from '../../../lib/supabase';
 import {sendKonsolissSupport} from '../supportApi';
-import {amount,emptyHub,noticeTarget,ordered,orderActive,quotePending,short,uuid,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
+import {amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
 async function ownerMatches(owner:string|null):Promise<string>{const {data,error}=await supabase.auth.getUser();if(error||!owner||data.user?.id!==owner)throw Error('Account changed');return owner;}
 type Row=Record<string,any>;
 type Result={data:any;error:any;count?:number|null};
@@ -10,16 +10,47 @@ const sourcing=(id:string):HubTarget=>({kind:'sourcing',id});
 const warehouse=(id:string):HubTarget=>({kind:'warehouse',id});
 const ticket=(id:string):HubTarget=>({kind:'ticket',id});
 function record(r:Row,title:string,target:HubTarget,detail?:string):HubRecord{return {id:String(r.id??r.request_id),title,detail,status:r.status,date:r.created_at??r.updated_at,target,reference:String(r.id??r.request_id)};}
+function cents(value:unknown):number|undefined{const n=typeof value==='number'?value:typeof value==='string'&&/^\d+$/.test(value)?Number(value):NaN;return Number.isSafeInteger(n)&&n>=0?n:undefined;}
+function ledgerAmount(r:Row):string|undefined{
+ const hasWallet=r.wallet_amount!=null&&r.wallet_currency;const val=hasWallet?r.wallet_amount:r.original_amount,cur=hasWallet?r.wallet_currency:r.original_currency;
+ if(val==null||!cur||!Number.isFinite(Number(val)))return undefined;
+ return String(cur)+' '+String(val);
+}
+async function paymentPage(uid:string,scope:PaymentScope,cursors:PaymentCursors):Promise<HubPaymentPage>{
+ const sources:PaymentSource[]=scope==='wallet'?['wallet']:['bookings','sourcing'];
+ const next:PaymentCursors={},rows:HubRecord[]=[];let partial=false;
+ await Promise.all(sources.filter(source=>Object.prototype.hasOwnProperty.call(cursors,source)).map(async source=>{
+  const dateColumn=source==='wallet'?'created_at':'paid_at',idColumn=source==='sourcing'?'request_id':'id',cursor=cursors[source];
+  let query=source==='wallet'?supabase.from('wallet_transactions').select('id,status,description,wallet_amount,wallet_currency,original_amount,original_currency,created_at,direction,reference_id').eq('user_id',uid).ilike('feature_name','konsoliss'):source==='bookings'?supabase.from('konsoliss_booking_orders').select('id,status,paid_cents,paid_at,verified_payment_reference,physical_entitlement_cbm').eq('customer_id',uid).not('paid_at','is',null).not('verified_payment_reference','is',null).neq('verified_payment_reference','').gt('paid_cents',0):supabase.from('konsoliss_sourcing_payments').select('request_id,status,amount_cents,effective_amount_cents,refunded_cents,paid_at').eq('customer_id',uid).not('paid_at','is',null).in('status',['paid','refunded','partially_refunded']);
+  if(cursor)query=query.or(cursorFilter(cursor,dateColumn,idColumn));
+  const result=await query.order(dateColumn,{ascending:false}).order(idColumn,{ascending:false}).limit(paymentPageSize+1);
+  if(result.error||!Array.isArray(result.data)){partial=true;next[source]=cursor??null;return;}
+  const page=result.data.slice(0,paymentPageSize) as Row[];
+  if(result.data.length>paymentPageSize&&page.length){const last=page[page.length-1];next[source]={date:String(last[dateColumn]),id:String(last[idColumn])};}
+  for(const r of page){
+   if(source==='wallet'){rows.push({...record(r,r.description||'Wallet transaction',{kind:'none'},r.reference_id??undefined),id:'wallet:'+r.id,reference:r.reference_id??r.id,direction:r.direction,amount:ledgerAmount(r)});continue;}
+   if(source==='bookings'){
+    // Paid date, positive cents and a nonblank verified provider reference are required. Never expose that reference.
+    if(!r.paid_at||typeof r.verified_payment_reference!=='string'||!r.verified_payment_reference.trim()||!cents(r.paid_cents))continue;
+    rows.push({...record({...r,created_at:r.paid_at},'Booking payment',bookingTarget(r.id),short(r.id)),id:'booking-payment:'+r.id,titleKey:'bookingPayment',amount:amount(cents(r.paid_cents))});continue;
+   }
+   const original=cents(r.amount_cents),effective=cents(r.effective_amount_cents)??original,refund=cents(r.refunded_cents);
+   if(!r.paid_at||!original||!effective)continue;
+   rows.push({...record({...r,created_at:r.paid_at},'Sourcing payment',sourcing(r.request_id),short(r.request_id)),id:'sourcing-payment:'+r.request_id,titleKey:'sourcingPayment',amount:amount(effective),originalAmount:effective!==original?amount(original):undefined,refundedAmount:refund&&refund>0?amount(refund):undefined});
+  }
+ }));
+ return {rows:ordered(rows),next,partial};
+}
 async function load(owner:string|null):Promise<HubData>{
  const uid=await ownerMatches(owner);const d=emptyHub();const take=100;
  // All client-accessible records explicitly scope the owner in addition to database RLS.
- const [orders,quotes,service,sourcingRows,notifications,payments,support,addresses,warehouseRows,active,pending,complete,unread,docs,rights,awaiting]=await Promise.all([
- supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,accepted_scope,created_at,paid_at,received_cbm').eq('customer_id',uid).order('created_at',{ascending:false}).limit(take),
+ const [orders,quotes,service,sourcingRows,notifications,payments,support,addresses,warehouseRows,active,pending,complete,unread,docs,rights,awaiting,verifiedPayments]=await Promise.all([
+ supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,verified_payment_reference,accepted_scope,created_at,paid_at,received_cbm').eq('customer_id',uid).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,physical_cbm,approved_total_cents,created_at,expires_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,created_at,decision_note').eq('customer_id',uid).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_sourcing_requests').select('id,kind,items,status,work_state,created_at,updated_at').eq('customer_id',uid).order('updated_at',{ascending:false}).limit(take),
  supabase.from('notifications').select('id,title,body,read,notification_type,metadata,created_at').eq('user_id',uid).ilike('feature_name','konsoliss').order('created_at',{ascending:false}).limit(take),
- supabase.from('wallet_transactions').select('id,status,description,wallet_amount,wallet_currency,original_amount,original_currency,created_at,direction,reference_id').eq('user_id',uid).ilike('feature_name','konsoliss').order('created_at',{ascending:false}).limit(take),
+ paymentPage(uid,'wallet',firstPaymentPage('wallet')),
  supabase.from('settings_support_requests').select('id,subject,message,status,ticket_code,created_at').eq('user_id',uid).like('subject','[Konsoliss] %').order('created_at',{ascending:false}).limit(take),
  supabase.from('user_addresses').select('id,recipient_name,country,department,city,street_address,apartment,postal_code,is_default').eq('user_id',uid).order('is_default',{ascending:false}).limit(take),
  supabase.rpc('konsoliss_warehouse_list',{p_admin:false,p_limit:100,p_offset:0}),
@@ -29,12 +60,13 @@ async function load(owner:string|null):Promise<HubData>{
  supabase.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',uid).ilike('feature_name','konsoliss').eq('read',false),
  supabase.from('konsoliss_hub_documents').select('id,title,description,created_at').eq('customer_id',uid).eq('published',true).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_rights_balance').select('right_id,order_id,active_cbm,tracking_due_at').eq('customer_id',uid).gt('active_cbm',0).order('tracking_due_at').limit(take),
- supabase.from('konsoliss_booking_orders').select('id',{count:'exact',head:true}).eq('customer_id',uid).eq('status','awaiting_verified_payment')
+ supabase.from('konsoliss_booking_orders').select('id',{count:'exact',head:true}).eq('customer_id',uid).eq('status','awaiting_verified_payment'),
+ paymentPage(uid,'records',firstPaymentPage('records'))
  ]);await ownerMatches(owner);
  const get=(result:Result,section:string):Row[]=>{if(result.error||!Array.isArray(result.data)){d.errors.push(section);return [];}return result.data;};
  if(!active.error&&!pending.error&&!complete.error&&!awaiting.error&&[active.count,pending.count,complete.count,awaiting.count].every(n=>typeof n==='number'))d.counts={active:active.count!,pending:pending.count!+awaiting.count!,completed:complete.count!};else d.errors.push('bookings');
  if(!unread.error&&typeof unread.count==='number')d.unread=unread.count;else d.errors.push('notifications');
- const orderList=get(orders,'bookings'),quoteList=get(quotes,'bookings'),serviceList=get(service,'requests'),sourceList=get(sourcingRows,'requests'),noticeList=get(notifications,'notifications'),payList=get(payments,'payments'),tickets=get(support,'support'),addressList=get(addresses,'addresses'),documentList=get(docs,'documents');
+ const orderList=get(orders,'bookings'),quoteList=get(quotes,'bookings'),serviceList=get(service,'requests'),sourceList=get(sourcingRows,'requests'),noticeList=get(notifications,'notifications'),tickets=get(support,'support'),addressList=get(addresses,'addresses'),documentList=get(docs,'documents');
  d.bookings=ordered([...orderList.map(r=>record(r,'Booking '+short(r.id),bookingTarget(r.id),[r.accepted_scope?.country,r.physical_entitlement_cbm!=null?r.physical_entitlement_cbm+' CBM':null].filter(Boolean).join(' · '))),...quoteList.map(r=>record(r,'Quotation '+short(r.id),bookingTarget(r.id,'quote'),[r.shipping_mode,r.country,r.region].filter(Boolean).join(' · ')))]);
  const requestRecords=sourceList.map(r=>record(r,r.kind==='smart'?'Smart sourcing':'Buy for me',sourcing(r.id),Array.isArray(r.items)?r.items.map((i:Row)=>i.title).filter(Boolean).join(' · '):undefined));
  const ticketRecords=tickets.map(r=>record(r,String(r.subject).replace(/^\[Konsoliss\] /,''),ticket(r.id),r.ticket_code));
@@ -42,9 +74,10 @@ async function load(owner:string|null):Promise<HubData>{
  d.requests=ordered([...requestRecords,...serviceRecords]);d.claims=serviceRecords.filter((_,i)=>['claim','refund','return'].includes(serviceList[i].request_kind));
  d.support=ticketRecords;d.messages=ordered([...requestRecords.map(r=>({...r,target:{kind:'sourcingMessage' as const,id:r.id}})),...ticketRecords]);
  d.notifications=noticeList.map(r=>({...record(r,r.title,noticeTarget(r),r.body),unread:!r.read,noticeId:r.id}));
- d.payments=payList.map(r=>({...record(r,r.description||r.direction||'Wallet transaction',{kind:'none'},r.reference_id??undefined),amount:r.wallet_amount!=null&&r.wallet_currency?String(r.wallet_currency)+' '+String(r.wallet_amount):r.original_amount!=null&&r.original_currency?String(r.original_currency)+' '+String(r.original_amount):undefined}));
+ d.payments=payments.rows;d.paymentRecords=verifiedPayments.rows;d.paymentNext={wallet:payments.next,records:verifiedPayments.next};
+ if(payments.partial||verifiedPayments.partial)d.errors.push('payments');
  // Booking receipts are links to existing verified records, not fabricated invoices.
- d.documents=[...documentList.map(r=>record(r,r.title,{kind:'document',id:r.id},r.description)),...orderList.filter(r=>r.paid_at).map(r=>({...record(r,'Booking record '+short(r.id),bookingTarget(r.id),r.physical_entitlement_cbm!=null?r.physical_entitlement_cbm+' CBM':undefined),amount:amount(r.paid_cents)}))];
+ d.documents=[...documentList.map(r=>record(r,r.title,{kind:'document',id:r.id},r.description)),...orderList.filter(r=>r.paid_at&&typeof r.verified_payment_reference==='string'&&r.verified_payment_reference.trim()&&cents(r.paid_cents)).map(r=>({...record(r,'Booking record '+short(r.id),bookingTarget(r.id),r.physical_entitlement_cbm!=null?r.physical_entitlement_cbm+' CBM':undefined),amount:amount(r.paid_cents)}))];
  d.addresses=addressList.map(r=>record(r,r.recipient_name,{kind:'none'},[r.street_address,r.apartment,r.city,r.department,r.postal_code,r.country].filter(Boolean).join(', ')));
  d.actions=[...quoteList.filter(r=>r.status==='approved'&&(!r.expires_at||new Date(r.expires_at)>new Date())).map(r=>({...record(r,'Review booking quotation',bookingTarget(r.id,'quote'),short(r.id)),titleKey:'actionBookingQuote'})),...sourceList.filter(r=>['quoted','needs_information','quote_selected'].includes(r.status)&&!['closed','external_delivered','warehouse_received','supplier_ordered','inbound','purchasing','refund_review','researching'].includes(r.work_state)||r.work_state==='supplier_change').map(r=>({...record(r,'Review sourcing request',sourcing(r.id),short(r.id)),titleKey:'actionSourcing'}))];
  if(warehouseRows.error||!warehouseRows.data||!Array.isArray(warehouseRows.data.packages)||!Array.isArray(warehouseRows.data.warehouses)){d.errors.push('addresses','requests','actions');}else{
@@ -82,6 +115,7 @@ async function load(owner:string|null):Promise<HubData>{
 async function ownTicket(owner:string|null,id:string){const uid=await ownerMatches(owner);if(!uuid(id))throw Error('Invalid ticket');const r=await supabase.from('settings_support_requests').select('id').eq('id',id).eq('user_id',uid).like('subject','[Konsoliss] %').single();if(r.error||!r.data)throw Error('Ticket unavailable');return uid;}
 export const hubApi:HubApi={
  load,
+ async loadPayments(owner,scope,cursors){const uid=await ownerMatches(owner);const result=await paymentPage(uid,scope,cursors);await ownerMatches(owner);return result;},
  async documentUrl(owner,id){const uid=await ownerMatches(owner);if(!uuid(id))throw Error("Invalid document");const r=await supabase.from("konsoliss_hub_documents").select("storage_path").eq("id",id).eq("customer_id",uid).eq("published",true).single();if(r.error||!r.data)throw Error("Document unavailable");const signed=await supabase.storage.from("konsoliss-hub-documents").createSignedUrl(r.data.storage_path,60);await ownerMatches(owner);if(signed.error||!signed.data?.signedUrl)throw Error("Document unavailable");return signed.data.signedUrl;},
  async readNotice(owner,id){const uid=await ownerMatches(owner);if(!uuid(id))throw Error('Invalid notice');const r=await supabase.from('notifications').update({read:true}).eq('id',id).eq('user_id',uid).ilike('feature_name','konsoliss').select('id').single();if(r.error||!r.data)throw Error('Notice unavailable');await ownerMatches(owner);},
  async thread(owner,id){const uid=await ownTicket(owner,id);const [base,replies]=await Promise.all([supabase.from('settings_support_requests').select('id,message,created_at').eq('id',id).eq('user_id',uid).single(),supabase.from('konsoliss_hub_support_messages').select('id,body,sender_id,created_at').eq('ticket_id',id).order('created_at',{ascending:false}).limit(300)]);await ownerMatches(owner);if(base.error||replies.error||!base.data||!replies.data)throw Error('Conversation unavailable');return [{id:base.data.id,body:base.data.message,mine:true,date:base.data.created_at},...replies.data.reverse().map((m:Row)=>({id:m.id,body:m.body,mine:m.sender_id===uid,date:m.created_at}))];},
