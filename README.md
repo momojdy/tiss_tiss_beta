@@ -2427,3 +2427,7 @@ Book Space now offers a battery-free electronics declaration, uses route density
 ## Konsoliss · 29 December 2026 · My Bookings
 
 Restored the historical shipment summary, header size and seven expanded milestones using order, package and container records. Pay Later shows volume and price, describes a review action and caps the countdown at 30 minutes. The 20 examples remain isolated. React Native Web covered five locales and dark mode. Authenticated nonempty embedded counts and native parity remain open. See [the verification record](docs/konsoliss/master-readiness.md).
+
+## Konsoliss · 29 December 2026 · Localized booking and notice contracts
+
+Book Space, the Hub, Konso, Load Items, Warehouse and sourcing now format additional quantities, dates, charges and statuses in the selected language. Warehouse separates incomplete reads from a verified empty inventory. The preview synchronizer extracts 136 wording keys for the existing Admin editor. Migration 20261229110402 localizes the scoped notice paths and adds version checks for booking wording. See [the master specification](docs/konsoliss/master-readiness.md) for rollback checks and remaining release gates. Collection remains disabled.

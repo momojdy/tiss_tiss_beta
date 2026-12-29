@@ -1,8 +1,8 @@
-import {bookingCopy} from './bookingCopy';
+import {bookingCopy,bookingNumber,bookingTerm,validBookingText} from './bookingCopy';
 import {pendingAmount,pendingLabels,pendingDeadline,pendingRows,pendingTime,uuid,type HubRecord} from './hub/model';
 import {requestMessageLayout} from './formLayout';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ActivityIndicator,Modal,Pressable,RefreshControl,ScrollView,SectionList,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {ActivityIndicator,AppState,Modal,Pressable,RefreshControl,ScrollView,SectionList,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import Svg,{Path,Rect} from 'react-native-svg';
 import {supabase} from '../../lib/supabase';
 import KonsolissCheckout,{parseCheckoutSnapshot,parseCheckoutCards,type CheckoutSnapshot,type SavedCheckoutCard,type CheckoutChoice} from './KonsolissCheckout';
@@ -46,8 +46,8 @@ export function bookingHistoryGroup(value:string,now:Date,locale:string,tx:(key:
 }
 const R='#A90E02',C='#FFFBD4',GOLD='#F2D179',COPPER='#E8935A',GREEN='#5FD38A';
 const presets=[.02,.10,.30,.50,1],factors={cm:.01,mm:.001,m:1,in:.0254,ft:.3048},units=['cm','mm','m','in','ft'] as const;
-const cash=(c:number|null|undefined)=>c==null?'—':('$'+(c/100).toFixed(2));
-const num=(v:string)=>v.trim()===''?NaN:Number(v);
+
+const num=bookingNumber;
 const fmt=(n:number)=>Number.isFinite(n)?String(Number(n.toPrecision(10))):'';
 const idempotency=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return (c==='x'?r:(r&3|8)).toString(16)});
 const newPack=(id:number):Pack=>({id,kind:'dims',l:'',w:'',h:'',v:'',q:'1',weight:''});
@@ -58,6 +58,9 @@ const iconPaths:Record<BookingIconName,string>={warehouse:'M3 10 12 4l9 6v11H3z 
 function BookingIcon({name,color,size=20}:{name:BookingIconName;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no"><Path d={iconPaths[name]} stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg>}
 export default function KonsolissBookSpace({t,copy,locale='en',initialView='book',initialOrderId,initialQuoteId,initialDraftId,initialRoute,onClose,onWarehouse,onHub}:Props){
  const {height}=useWindowDimensions();
+ const local=useCallback((fallback:string)=>bookingCopy(locale,fallback),[locale]);
+ const term=(code?:string|null)=>bookingTerm(locale,code);
+ const cash=(c:number|null|undefined)=>c==null?'—':'$'+(c/100).toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
  const [country,setCountry]=useState(initialRoute?.country||'HT'),[region,setRegion]=useState(initialRoute?.region||'PAP'),[mode,setMode]=useState<'LCL'|'FCL'>(initialRoute?.shipping_mode==='FCL'?'FCL':'LCL'),[door,setDoor]=useState(initialRoute?.delivery==='door');
  const [drop,setDrop]=useState<''|'country'|'region'>('');
  const [method,setMethod]=useState<Method>('cbm'),[space,setSpace]=useState('0.50'),[weight,setWeight]=useState('250'),[weightUnknown,setWeightUnknown]=useState(false);
@@ -77,14 +80,15 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  const [cards,setCards]=useState<SavedCheckoutCard[]|null>(null);
  const [choice,setChoice]=useState<CheckoutChoice>({method:'wallet',cardId:null});
  const [paymentPage,setPaymentPage]=useState<'wallet'|'addcard'|null>(null);
+ const localeRef=useRef(locale);localeRef.current=locale;
  const checkoutOwner=useRef<string|null>(null),checkoutGeneration=useRef(0),alive=useRef(true),accountEpoch=useRef(0),accountId=useRef<string|null>(null);
  useEffect(()=>{alive.current=true;const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
   const next=session?.user.id||null,previous=accountId.current;accountId.current=next;
   if((previous&&previous!==next)||event==='SIGNED_OUT'||(checkoutOwner.current&&next!==checkoutOwner.current)){
-   setExpandedKey(undefined);accountEpoch.current++;checkoutGeneration.current++;historyPosition.current=historyStart();historyLock.current=false;setHistoryLoading(false);setHistoryMore(false);setHistoryError('');checkoutOwner.current=null;setCheckout(null);setCards(null);setChoice({method:'wallet',cardId:null});setPaymentPage(null);setPreflight(null);setQuote(null);setDrafts([]);setConfirmId('');setQuotes([]);setPaidBookings([]);setBookingContainers([]);setDetailOrder(null);setFinancialEvents([]);setServiceRequests([]);setPieces([]);setPieceTracking([]);setRightBalances([]);setRequestOrder(null);setActivePiece(null);setRequestReason('');setPieceRef('');setPieceDescription('');setPieceTrack('');requestId.current=null;requestIdentity.current={signature:'',key:''};setStep(initialView==='book'?'edit':'serviceRequests');setTerms(false);setTruth(false);setNotice('Sign in again to continue booking.');
+   setAddress('');setDescription('');setValue('');setValueUnknown(true);setPieceValue('');setPieceVolume('');setScopeAgreed(false);setExpandedKey(undefined);accountEpoch.current++;checkoutGeneration.current++;historyPosition.current=historyStart();historyLock.current=false;setHistoryLoading(false);setHistoryMore(false);setHistoryError('');checkoutOwner.current=null;setCheckout(null);setCards(null);setChoice({method:'wallet',cardId:null});setPaymentPage(null);setPreflight(null);setQuote(null);setDrafts([]);setConfirmId('');setQuotes([]);setPaidBookings([]);setBookingContainers([]);setDetailOrder(null);setFinancialEvents([]);setServiceRequests([]);setPieces([]);setPieceTracking([]);setRightBalances([]);setRequestOrder(null);setActivePiece(null);setRequestReason('');setPieceRef('');setPieceDescription('');setPieceTrack('');requestId.current=null;requestIdentity.current={signature:'',key:''};setStep(initialView==='book'?'edit':'serviceRequests');setTerms(false);setTruth(false);setNotice(bookingCopy(localeRef.current,'Sign in again to continue booking.'));
   }
  });return()=>{alive.current=false;accountEpoch.current++;checkoutGeneration.current++;subscription.unsubscribe()}},[]);
- const [content,setContent]=useState<Record<string,string>>({});
+ const [content,setContent]=useState<{locale:string;values:Record<string,string>}|null>(null);
  const [routes,setRoutes]=useState<RouteConfig[]|null>(null),[configError,setConfigError]=useState(false),[configRevision,setConfigRevision]=useState(0);
  const [paidBookings,setPaidBookings]=useState<PaidBooking[]>([]),[serviceRequests,setServiceRequests]=useState<ServiceRequest[]>([]);
  const [historyLoading,setHistoryLoading]=useState(false),[historyMore,setHistoryMore]=useState(false),[historyError,setHistoryError]=useState(''),[retryAppend,setRetryAppend]=useState(false);
@@ -98,17 +102,44 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  const requestId=useRef<string|null>(null);
  const submitLock=useRef(false);
  const requestIdentity=useRef<{signature:string;key:string}>({signature:'',key:''});
- const local=useCallback((fallback:string)=>bookingCopy(locale,fallback),[locale]);
- const tx=useCallback((key:string,fallback:string)=>content['bookspace.'+key]||copy['bookspace.'+key]||local(fallback),[content,copy,local]);
+ const tx=useCallback((key:string,fallback:string)=>{
+  const published=(content?.locale===locale?content.values['bookspace.'+key]:undefined)||copy['bookspace.'+key];
+  return validBookingText(fallback,published)?published:local(fallback);
+ },[content,copy,locale,local]);
  const dark=t.bg!=='#FFFBD4',paper=dark?'#241a18':'#FFF9DF',line=dark?'rgba(255,251,212,.18)':'rgba(169,14,2,.16)',ink=t.tx,muted=t.mu,accent=R;
  const bump=useCallback(()=>{setTerms(false);setTruth(false);setNotice('')},[]);
- useEffect(()=>{let active=true;setContent({});void (async()=>{
-  try{
-   const res=await supabase.rpc('konsoliss_public_booking_copy',{p_locale:locale});
-   if(active&&!res.error&&res.data&&typeof res.data==='object')setContent(res.data as Record<string,string>);
-  }catch{/* Localized defaults remain usable. */}
- })();return()=>{active=false}},[locale]);
- useEffect(()=>{let active=true;let generation=0;const load=async()=>{const g=++generation;try{const {data,error}=await supabase.rpc('konsoliss_booking_config');if(error||!Array.isArray(data))throw Error('Configuration unavailable');if(active&&g===generation){setRoutes((data as RouteConfig[]).filter(r=>r.requests_enabled===true));setConfigError(false);}}catch{if(active&&g===generation){setRoutes([]);setConfigError(true);}}};void load();const timer=setInterval(()=>{void load()},30000);return()=>{active=false;clearInterval(timer)}},[configRevision]);
+ useEffect(()=>{
+  let active=true,request=0;
+  setContent(null);
+  const load=async()=>{
+   const id=++request;
+   try{
+    const res=await supabase.rpc('konsoliss_public_booking_copy',{p_locale:locale});
+    if(active&&id===request&&!res.error&&res.data&&typeof res.data==='object'&&!Array.isArray(res.data))setContent({locale,values:res.data});
+   }catch{/* Preserve the last known wording for this language. */}
+  };
+  void load();
+  const sub=AppState.addEventListener('change',state=>{if(state==='active')void load()});
+  return()=>{active=false;sub.remove()};
+ },[locale]);
+ useEffect(()=>{
+  if(step!=='edit')return;
+  let active=true,inflight=false;
+  const load=async()=>{
+   if(!active||inflight)return;
+   inflight=true;
+   try{
+    const {data,error}=await supabase.rpc('konsoliss_booking_config');
+    if(error||!Array.isArray(data))throw Error();
+    if(active){setRoutes((data as RouteConfig[]).filter(r=>r.requests_enabled===true));setConfigError(false);}
+   }catch{if(active){setRoutes([]);setConfigError(true);}}
+   finally{inflight=false}
+  };
+  void load();
+  const sub=AppState.addEventListener('change',state=>{if(state==='active')void load()});
+  const timer=setInterval(()=>{if(AppState.currentState==='active')void load()},30000);
+  return()=>{active=false;sub.remove();clearInterval(timer)};
+ },[configRevision,step]);
  const updatePack=(id:number,key:keyof Pack,v:string)=>{setPacks(xs=>xs.map(p=>p.id===id?{...p,[key]:v}:p));bump()};
  const calc=useMemo(()=>{
   const lines=packs.map(p=>{const q=num(p.q),volume=p.kind==='dims'?num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3:num(p.v);
@@ -124,10 +155,10 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  },[packs,dimUnit,method,space,weightUnknown,weightUnit,weight]);
 
  const countryOptions:string[][]=routes===null?countries:[...new Set(routes.filter(r=>r.mode===mode).map(r=>r.country))].sort((a,b)=>a==='HT'?-1:b==='HT'?1:a.localeCompare(b)).map(code=>{
-  const known=countries.find(x=>x[0]===code);return [code,known?known[1]:code];
+  const known=countries.find(x=>x[0]===code);return [code,known?local(known[1]):code];
  });
  const regionOptions:string[][]=routes===null?regions:[...new Set(routes.filter(r=>r.country===country&&r.mode===mode).map(r=>r.region))].sort((a,b)=>a==='PAP'?-1:b==='PAP'?1:a.localeCompare(b)).map(code=>{
-  const known=regions.find(x=>x[0]===code);return [code,known?known[1]:code];
+  const known=regions.find(x=>x[0]===code);return [code,known?local(known[1]):code];
  });
  const pickupAvailable=!!routes?.some(r=>r.country===country&&r.mode===mode&&r.region===region&&r.delivery==='pickup');
  const doorAvailable=!!routes?.some(r=>r.country===country&&r.mode===mode&&r.region===region&&r.delivery==='door');
@@ -193,23 +224,25 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  const checked=preflight?.key===reviewKey?preflight.data:null;
  const reviewAmount=checked?.estimate?.status==='estimate_only'&&typeof checked.estimate.total_cents==='number'?checked.estimate.total_cents:null;
  const review=async()=>{
+  const epoch=accountEpoch.current;
   if(submitLock.current||busy)return;
-  if(!route||routes===null||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8)||(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))){setNotice('Check the shipment details and merchandise value before continuing.');return}
+  if(!route||routes===null||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8)||(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))){setNotice(local('Check the shipment details and merchandise value before continuing.'));return}
   submitLock.current=true;setBusy(true);setNotice('');setPreflight(null);
   try{
    const {data,error}=await supabase.rpc('konsoliss_booking_preflight',requestDetails);
-   if(reviewKeyRef.current!==reviewKey)return;
+   if(!alive.current||epoch!==accountEpoch.current||reviewKeyRef.current!==reviewKey)return;
    if(error||!data)throw new Error(error?.message||'Could not verify shipping details. Please retry.');
    const result=data as Preflight;
-   if(result.decision==='needs_information'){setNotice('Please check the shipment measurements, delivery details and goods declaration.');return}
-   if(result.decision==='unavailable'){setNotice('This shipment is not currently available. Please check your route and goods.');return}
+   if(result.decision==='needs_information'){setNotice(local('Please check the shipment measurements, delivery details and goods declaration.'));return}
+   if(result.decision==='unavailable'){setNotice(local('This shipment is not currently available. Please check your route and goods.'));return}
    if(result.checkout_ready!==false||!['standard_priced','specialist_review'].includes(result.decision))throw new Error('Could not verify the current booking status.');
    setPreflight({key:reviewKey,data:result});setStep('review');
-  }catch{if(reviewKeyRef.current===reviewKey)setNotice(copy['hub.error'])}
+  }catch{if(alive.current&&epoch===accountEpoch.current&&reviewKeyRef.current===reviewKey)setNotice(copy['hub.error'])}
   finally{submitLock.current=false;setBusy(false)}
  };
- const ticking=!!drafts.length||!!checkout;
- useEffect(()=>{if(!ticking)return;const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer)},[ticking]);
+ const ticking=!!drafts.length||!!(checkout&&checkout.deadline>clock);
+ useEffect(()=>{if(!ticking)return;const tick=()=>{const now=Date.now();setClock(now);setDrafts(rows=>rows.some(r=>(r.deadline??0)<=now)?rows.filter(r=>(r.deadline??0)>now):rows)};
+ const timer=setInterval(tick,1000);const sub=AppState.addEventListener('change',state=>{if(state==='active')tick()});return()=>{clearInterval(timer);sub.remove()}},[ticking]);
  const openCheckout=async(id?:string)=>{
   const resumed=!!id&&(step!=='checkout'||!!checkout?.resumed);
   if(submitLock.current||busy||(!id&&(checked?.decision!=='standard_priced'||reviewAmount===null||!Number.isSafeInteger(checked.estimate?.version))))return;
@@ -241,7 +274,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  const submit=async()=>{if(submitLock.current||busy)return;submitLock.current=true;setBusy(true);setNotice('');
   try{
    if(!route||!valid||unsupported||!terms||!truth||(door&&address.trim().length<8))throw new Error('Review the current shipment details before submitting.');
-   const epoch=accountEpoch.current;const user=await supabase.auth.getUser();if(!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
+   const epoch=accountEpoch.current;const user=await supabase.auth.getUser();if(!alive.current||epoch!==accountEpoch.current)return;if(user.error||!user.data.user)throw new Error('Sign in to submit a reservation or quotation request.');
    if(!valueUnknown&&(!Number.isFinite(num(value))||num(value)<0))throw new Error('Enter a valid merchandise value or choose unknown value.');
    if(!checked||reviewKeyRef.current!==reviewKey)throw new Error('The booking details changed. Return to edit and review again.');
    if(checked.decision!=='specialist_review'||!exceptionCandidate)throw new Error('Standard shared-space bookings do not require a manual request.');
@@ -308,45 +341,53 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  };
  const detailBooking=paidBookings.find(b=>b.id===detailOrder);
  const sendServiceRequest=async()=>{
-  if(busy||!requestOrder||requestReason.trim().length<10){setNotice('Enter at least ten characters describing your request.');return}
-  setBusy(true);setNotice('');try{
+  if(busy||!requestOrder||requestReason.trim().length<10){setNotice(local('Enter at least ten characters describing your request.'));return}
+  if(submitLock.current)return;
+  const epoch=accountEpoch.current;
+  submitLock.current=true;setBusy(true);setNotice('');try{
    if(!requestId.current)requestId.current=idempotency();
    const {error:e}=await supabase.rpc('konsoliss_customer_request_service',{
     p_order_id:requestOrder,p_kind:requestKind,p_reason:requestReason.trim(),p_key:requestId.current
    });
-   if(e)throw new Error(e.message);
+   if(!alive.current||accountEpoch.current!==epoch)return;if(e)throw Error();
    requestId.current=null;setRequestReason('');await loadServiceRequests(true);
-  }catch{setNotice(copy['hub.error'])}finally{setBusy(false)}
+  }catch{if(alive.current&&accountEpoch.current===epoch)setNotice(copy['hub.error'])}finally{submitLock.current=false;if(alive.current)setBusy(false)}
  };
  const declarePiece=async()=>{
   if(busy||!requestOrder||pieceRef.trim().length<4||pieceDescription.trim().length<3||
-    !Number.isFinite(Number(pieceValue))||Number(pieceValue)<0||!Number.isFinite(Number(pieceVolume))||Number(pieceVolume)<=0){
-   setNotice('Enter a piece reference, description, declared value and physical CBM.');return;
+    !Number.isFinite(num(pieceValue))||num(pieceValue)<0||!Number.isFinite(num(pieceVolume))||num(pieceVolume)<=0){
+   setNotice(local('Enter a piece reference, description, declared value and physical CBM.'));return;
   }
-  setBusy(true);setNotice('');try{
+  if(submitLock.current)return;
+  const epoch=accountEpoch.current;
+  submitLock.current=true;setBusy(true);setNotice('');try{
    const {error:e}=await supabase.rpc('konsoliss_customer_declare_piece',{
     p_order_id:requestOrder,p_piece_reference:pieceRef.trim(),p_description:pieceDescription.trim(),
-    p_category:pieceCategory,p_value_usd:Number(pieceValue),p_cbm:Number(pieceVolume)
-   });if(e)throw new Error(e.message);
+    p_category:pieceCategory,p_value_usd:num(pieceValue),p_cbm:num(pieceVolume)
+   });if(!alive.current||accountEpoch.current!==epoch)return;if(e)throw Error();
    setPieceRef('');setPieceDescription('');setPieceValue('');setPieceVolume('');await loadServiceRequests(true);
-  }catch{setNotice(copy['hub.error'])}finally{setBusy(false)}
+  }catch{if(alive.current&&accountEpoch.current===epoch)setNotice(copy['hub.error'])}finally{submitLock.current=false;if(alive.current)setBusy(false)}
  };
  const submitTracking=async()=>{
-  if(busy||!activePiece||pieceTrack.trim().length<6){setNotice('Enter your complete carrier tracking number.');return}
-  setBusy(true);setNotice('');try{
+  if(busy||!activePiece||pieceTrack.trim().length<6){setNotice(local('Enter your complete carrier tracking number.'));return}
+  if(submitLock.current)return;
+  const epoch=accountEpoch.current;
+  submitLock.current=true;setBusy(true);setNotice('');try{
    const {error:e}=await supabase.rpc('konsoliss_customer_submit_piece_tracking',{
     p_piece_id:activePiece,p_tracking_number:pieceTrack.trim()
-   });if(e)throw new Error(e.message);
+   });if(!alive.current||accountEpoch.current!==epoch)return;if(e)throw Error();
    setPieceTrack('');await loadServiceRequests(true);
-  }catch{setNotice(copy['hub.error'])}finally{setBusy(false)}
+  }catch{if(alive.current&&accountEpoch.current===epoch)setNotice(copy['hub.error'])}finally{submitLock.current=false;if(alive.current)setBusy(false)}
  };
  const reset=()=>{checkoutGeneration.current++;checkoutOwner.current=null;setPaymentPage(null);setCards(null);setChoice({method:'wallet',cardId:null});setCheckout(null);setStep('edit');setNotice('');setScopeAgreed(false);bump()};
- const quoteScope=(key:string):string=>{const v=quote?.approved_scope?.[key];return Array.isArray(v)?v.join(' · '):typeof v==='string'?v:v==null?'Not specified':String(v)};
- const acceptQuote=async()=>{if(!scopeAgreed||busy||!quote||quote.status!=='approved')return;setBusy(true);setNotice('');try{const {data,error:e}=await supabase.rpc('konsoliss_customer_acknowledge_quote',{p_quote_id:quote.id,p_quote_version:quote.quote_version});if(e)throw new Error(e.message);if(data?.payment_taken||data?.space_reserved)throw new Error('Unexpected checkout state; contact support.');setQuote({...quote,status:'accepted_awaiting_checkout'});setStep('acknowledged')}catch{setNotice(copy['hub.error'])}finally{setBusy(false)}};
+ const quoteScope=(key:string):string=>{const v=quote?.approved_scope?.[key];return Array.isArray(v)?v.join(' · '):typeof v==='string'?v:v==null?local('Not specified'):String(v)};
+ const acceptQuote=async()=>{if(!scopeAgreed||busy||!quote||quote.status!=='approved')return;if(submitLock.current)return;
+  const epoch=accountEpoch.current;
+  submitLock.current=true;setBusy(true);setNotice('');try{const {data,error:e}=await supabase.rpc('konsoliss_customer_acknowledge_quote',{p_quote_id:quote.id,p_quote_version:quote.quote_version});if(!alive.current||accountEpoch.current!==epoch)return;if(e)throw Error();if(!data||data.payment_taken!==false||data.space_reserved!==false)throw new Error('Unexpected checkout state; contact support.');setQuote({...quote,status:'accepted_awaiting_checkout'});setStep('acknowledged')}catch{if(alive.current&&accountEpoch.current===epoch)setNotice(copy['hub.error'])}finally{submitLock.current=false;if(alive.current)setBusy(false)}};
  const inline=(label:string,action:()=>void)=><Pressable accessibilityRole="button" disabled={busy} onPress={action} style={{paddingVertical:9,alignSelf:'flex-start'}}>{text(label,12,t.ac)}</Pressable>;
  const section=(children:React.ReactNode)=><View style={{paddingVertical:13,borderBottomWidth:.5,borderBottomColor:line,gap:4}}>{children}</View>;
  const statusColor=(status:string)=>['completed','ready','arrived'].includes(status)?(dark?'#79C99B':'#246944'):['departed','fulfilling'].includes(status)?(dark?'#91BCE8':'#245C91'):['cancelled','rejected','expired'].includes(status)?(dark?'#ED9489':'#A90E02'):['submitted','held','accepted_awaiting_checkout','filling'].includes(status)?(dark?'#E4BF79':'#8B550F'):(dark?'#C9B6E4':'#73539A');
- const statusLabel=(status:string)=>tx('bookingStatus.'+status,({awaiting_verified_payment:'Awaiting payment verification',submitted:'Submitted',approved:'Ready to review',accepted_awaiting_checkout:'Awaiting checkout',reserved:'Reserved',held:'On hold',fulfilling:'In progress',ready:'Ready',completed:'Completed',cancelled:'Cancelled',rejected:'Declined',expired:'Expired',filling:'Consolidating',filled:'Container filled',departed:'Departed',arrived:'Arrived'} as Record<string,string>)[status]||status.replace(/_/g,' '));
+ const statusLabel=(status:string)=>tx('bookingStatus.'+status,({awaiting_verified_payment:'Awaiting payment verification',submitted:'Submitted',approved:'Ready to review',accepted_awaiting_checkout:'Awaiting checkout',reserved:'Reserved',held:'On hold',fulfilling:'In progress',ready:'Ready',completed:'Completed',cancelled:'Cancelled',rejected:'Declined',expired:'Expired',filling:'Consolidating',filled:'Container filled',departed:'Departed',arrived:'Arrived'} as Record<string,string>)[status]||term(status));
  const containerState=(c:BookingContainer)=>c.loaded_count<c.package_count&&['departed','arrived'].includes(c.container_status)?'assignment_pending':c.container_status;
  const containerLabel=(c:BookingContainer)=>containerState(c)==='assignment_pending'?tx('history.assignmentPending','Loading confirmation pending'):statusLabel(c.container_status);
  const containerColor=(c:BookingContainer)=>statusColor(containerState(c)==='assignment_pending'?'held':c.container_status);
@@ -363,8 +404,8 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
   {!containers.length?text(tx('history.noContainer','No container assigned yet.'),11,muted):null}
   {containers.map(c=><View key={c.container_id} style={{gap:8}}>
    {fact(c.container_number,containerLabel(c),containerColor(c))}
-   {fact(tx('history.allocatedSpace','Allocated space'),Number(c.allocated_cbm).toFixed(3)+' CBM')}
-   {fact(tx('history.loadedSpace','Loaded space'),Number(c.loaded_cbm).toFixed(3)+' CBM')}
+   {fact(tx('history.allocatedSpace','Allocated space'),(c.allocated_cbm==null?'—':Number(c.allocated_cbm).toLocaleString(locale,{minimumFractionDigits:3,maximumFractionDigits:6}))+' CBM')}
+   {fact(tx('history.loadedSpace','Loaded space'),(c.loaded_cbm==null?'—':Number(c.loaded_cbm).toLocaleString(locale,{minimumFractionDigits:3,maximumFractionDigits:6}))+' CBM')}
    {fact(tx('history.packagesLoaded','Packages loaded'),c.loaded_count+' / '+c.package_count)}
    {[[c.loaded_at,tx('history.loadedRecorded','Latest loading recorded')],[c.departed_at,tx('history.departureRecorded','Container departure recorded')],[c.arrived_at,tx('history.arrivalRecorded','Container arrival recorded')]].map(([at,name])=><View key={name} style={{flexDirection:'row',alignItems:'center',gap:8}}>
     <View style={{width:8,height:8,borderRadius:4,borderWidth:1,borderColor:at?accent:muted,backgroundColor:at?accent:'transparent'}}/><View style={{flex:1}}>{text(name||'',10.5,at?ink:muted)}</View>{text(at?historyDate(at):'—',10,muted)}
@@ -448,7 +489,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
   finally{submitLock.current=false;if(alive.current){setBusy(false);setConfirmId('')}}
  };
  const cancelControl=(id:string,action:'cancel'|'withdraw')=>confirmId===id?<View style={{flexDirection:'row',flexWrap:'wrap',gap:16}}>{inline(action==='cancel'?local('Keep estimate'):keepLabel,()=>setConfirmId(''))}{inline(confirmLabel,()=>void cancelPending(id,action))}</View>:inline(action==='cancel'?local('Discard estimate'):cancelLabel,()=>setConfirmId(id));
- const renderQuote=(q:Quote)=><View key={q.id}>{rowTitle(q.id,q.created_at,(q.shipping_mode==='FCL'?tx('fullContainer','Full container'):tx('sharedSpace','Shared space'))+' · '+(countries.find(c=>c[0]===q.country)?.[1]||q.country),(q.physical_cbm!=null?Number(q.physical_cbm).toFixed(3)+' CBM · ':'')+(regions.find(r=>r[0]===q.region)?.[1]||q.region),q.approved_total_cents!=null?cash(q.approved_total_cents):q.requested_total_cents!=null?cash(q.requested_total_cents):'—',q.status,()=>{setQuote(q);setScopeAgreed(false);setNotice('');setStep('quoteReview')})}</View>;
+ const renderQuote=(q:Quote)=><View key={q.id}>{rowTitle(q.id,q.created_at,(q.shipping_mode==='FCL'?tx('fullContainer','Full container'):tx('sharedSpace','Shared space'))+' · '+local(countries.find(c=>c[0]===q.country)?.[1]||q.country),(q.physical_cbm!=null?(q.physical_cbm==null?'—':Number(q.physical_cbm).toLocaleString(locale,{minimumFractionDigits:3,maximumFractionDigits:6}))+' CBM · ':'')+(regions.find(r=>r[0]===q.region)?.[1]||q.region),q.approved_total_cents!=null?cash(q.approved_total_cents):q.requested_total_cents!=null?cash(q.requested_total_cents):'—',q.status,()=>{setQuote(q);setScopeAgreed(false);setNotice('');setStep('quoteReview')})}</View>;
  const historyView=['serviceRequests','quotes','bookingDetails','quoteReview'].includes(step);
  const goHistoryBack=()=>{setConfirmId('');if(step==='quoteReview'||step==='bookingDetails'||step==='quotes'){setStep('serviceRequests');setNotice('')}else if(initialView!=='book')onClose();else reset()};
  const listHistory=step==='serviceRequests'||step==='quotes';
@@ -460,12 +501,12 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  const liveDrafts=drafts.filter(r=>r.deadline!>clock);
  const historyFooter=<View style={{paddingBottom:18}}>
  {historyLoading&&historyEntries.length>0?<ActivityIndicator size="small" color={ink} style={{padding:12}}/>:historyError?<>{text(historyError,11,muted)}{inline(tx('history.retry','Try again'),()=>void loadHistory(retryAppend))}</>:null}
- {!historyMore&&serviceRequests.length?<>{text(tx('bookingSupport','Booking support'),13,ink,false,{marginTop:20})}{serviceRequests.map(r=><View key={r.id}>{section(<>{text(r.request_kind.replace(/_/g,' ')+' · '+statusLabel(r.status),12)}{text(r.description,11,muted)}{r.decision_note?text(r.decision_note,11,muted):null}</>)}</View>)}</>:null}{notice?text(notice,11,accent):null}</View>;
+ {!historyMore&&serviceRequests.length?<>{text(tx('bookingSupport','Booking support'),13,ink,false,{marginTop:20})}{serviceRequests.map(r=><View key={r.id}>{section(<>{text(term(r.request_kind)+' · '+statusLabel(r.status),12)}{text(r.description,11,muted)}{r.decision_note?text(r.decision_note,11,muted):null}</>)}</View>)}</>:null}{notice?text(notice,11,accent):null}</View>;
 
  return <View style={{maxHeight:height*.86,minHeight:0,flexShrink:1,height:initialView!=='book'?Math.min(height*.82,Math.max(370,(step==='checkout'?height:(historyEntries.length+liveDrafts.length)*125+140))):undefined,backgroundColor:t.bg}}>
   <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
-   {historyView?<Pressable accessibilityRole="button" accessibilityLabel={local('Back')} onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?(initialView==='shipments'?tx('myShipments','My shipments'):(copy['hub.bookings']||'My bookings')):step==='quotes'?local('Booking history'):step==='sent'?local('Review requested'):step==='checkout'?tx('checkout.title','Checkout'):step==='review'?local('Review booking'):step==='quoteReview'?tx('bookingDetails','Booking details'):step==='acknowledged'?local('Quote acknowledged'):tx('heading','Book Space'),21,ink,true)}
+   {historyView?<Pressable accessibilityRole="button" accessibilityLabel={local('Back')} onPress={goHistoryBack} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>:null}<View style={{flex:1}}>{text(step==='bookingDetails'?tx('bookingDetails','Booking details'):step==='serviceRequests'?(initialView==='shipments'?tx('myShipments','My shipments'):(copy['hub.bookings']||local('My bookings'))):step==='quotes'?local('Booking history'):step==='sent'?local('Review requested'):step==='checkout'?tx('checkout.title','Checkout'):step==='review'?local('Review booking'):step==='quoteReview'?tx('bookingDetails','Booking details'):step==='acknowledged'?local('Quote acknowledged'):tx('heading','Book Space'),21,ink,true)}
    {!historyView?text(tx('subtitle','China warehouse → Your destination'),11,muted):null}</View>
    <Pressable accessibilityRole="button" accessibilityLabel={initialView==='book'?local('Close Book Space'):copy['common.close']||local('Close')} onPress={onClose}><BookingIcon name="close" color={ink} size={24}/></Pressable>
   </View>
@@ -487,17 +528,17 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
      {pill(btn(tx('chooseCbm','Choose CBM'),true,method==='cbm',()=>{setMethod('cbm');bump()},false,'box'),btn(tx('dimensions','L × W × H'),true,method==='dims',()=>{setMethod('dims');bump()},false,'measure'),btn(tx('noGoods','No goods yet'),true,method==='future',()=>{setMethod('future');bump()},false,'emptyBox'))}
      <View style={{height:2,backgroundColor:line,flexDirection:'row',marginBottom:12}}><View style={{backgroundColor:R,height:2,width:'33.333%',marginLeft:method==='dims'?'33.333%':method==='future'?'66.666%':'0%'}}/></View>
      {method==='dims'?<>
-       <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:9}}>{heading(tx('packages','Packages'))}<Pressable onPress={()=>{setPacks(xs=>[...xs,newPack(nextPack)]);setNextPack(x=>x+1);bump()}}>{text('+ Add Package',11,accent,true)}</Pressable></View>
+       <View style={{flexDirection:'row',justifyContent:'space-between',marginBottom:9}}>{heading(tx('packages','Packages'))}<Pressable onPress={()=>{setPacks(xs=>[...xs,newPack(nextPack)]);setNextPack(x=>x+1);bump()}}>{text(local('+ Add Package'),11,accent,true)}</Pressable></View>
        {pill(...units.map(u=>btn(u,true,dimUnit===u,()=>{if(u===dimUnit)return;setPacks(xs=>xs.map(p=>{const v={...p};for(const k of ['l','w','h'] as const){const x=num(p[k]);if(Number.isFinite(x))v[k]=fmt(x*factors[dimUnit]/factors[u])}return v}));setDimUnit(u);bump()},true)))}
        {packs.map((p,i)=><View key={p.id}>{box(<>
-        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{heading('Package '+(i+1))}
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>{heading(local('Package')+' '+(i+1))}
         {packs.length>1?<Pressable onPress={()=>{setPacks(xs=>xs.filter(x=>x.id!==p.id));bump()}}>{text('×',20,muted)}</Pressable>:null}</View>
-        {pill(btn(local('L × W × H'),true,p.kind==='dims',()=>{if(p.kind==='dims')return;setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'dims',l:'',w:'',h:''}:x));bump()}),btn('CBM / box',true,p.kind==='cbm',()=>{if(p.kind==='cbm')return;const v=num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3;setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'cbm',v:fmt(v)}:x));bump()}))}
+        {pill(btn(local('L × W × H'),true,p.kind==='dims',()=>{if(p.kind==='dims')return;setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'dims',l:'',w:'',h:''}:x));bump()}),btn(local('CBM / box'),true,p.kind==='cbm',()=>{if(p.kind==='cbm')return;const v=num(p.l)*num(p.w)*num(p.h)*factors[dimUnit]**3;setPacks(xs=>xs.map(x=>x.id===p.id?{...x,kind:'cbm',v:fmt(v)}:x));bump()}))}
         {p.kind==='dims'?<View style={{flexDirection:'row',gap:7}}>{(['l','w','h'] as const).map((k,j)=><View key={k} style={{flex:1}}>{text([local('Length'),local('Width'),local('Height')][j],11)}{input(p[k],v=>updatePack(p.id,k,v),'0')}</View>)}</View>:<View>{text(local('CBM per box'),11)}{input(p.v,v=>updatePack(p.id,'v',v),'0.500')}</View>}
-        <View style={{flexDirection:'row',gap:7,marginTop:9}}><View style={{flex:1}}>{text(local('Number of boxes'),11)}{input(p.q,v=>updatePack(p.id,'q',v),'1')}</View><View style={{flex:1}}>{text('Weight per box ('+weightUnit+')',11)}{input(p.weight,v=>updatePack(p.id,'weight',v),'0')}</View></View>
-        {text('Package volume: '+(Number.isFinite(calc.lines[i]?.volume)?fmt(calc.lines[i].volume):'—')+' CBM',11,muted,false,{marginTop:8})}
+        <View style={{flexDirection:'row',gap:7,marginTop:9}}><View style={{flex:1}}>{text(local('Number of boxes'),11)}{input(p.q,v=>updatePack(p.id,'q',v),'1')}</View><View style={{flex:1}}>{text(local('Weight per box')+' ('+weightUnit+')',11)}{input(p.weight,v=>updatePack(p.id,'weight',v),'0')}</View></View>
+        {text(local('Package volume')+': '+(Number.isFinite(calc.lines[i]?.volume)?fmt(calc.lines[i].volume):'—')+' CBM',11,muted,false,{marginTop:8})}
        </>)}</View>)}
-      </>:<View>{pill(...presets.map(n=>btn(n.toFixed(2),true,num(space)===n,()=>{setSpace(String(n));bump()},true)))}
+      </>:<View>{pill(...presets.map(n=>btn(n.toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2}),true,num(space)===n,()=>{setSpace(String(n));bump()},true)))}
        {text(tx('custom','Custom CBM'),11,ink,true)}
        {input(space,setSpace,'0.500')}
       </View>}
@@ -508,7 +549,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
       {!weightUnknown&&method!=='dims'?input(weight,setWeight,local('Weight in {unit}').replace('{unit}',weightUnit)):null}
       {includedKg!=null?text(local('Includes up to {kg} kg').replace('{kg}',fmt(includedKg)),11,muted):!calc.valid?text(local('Check the volume and dimensions.'),11,muted):null}
       {calc.kg!=null&&calc.validKg&&includedKg!=null&&calc.kg>includedKg?text(local('Additional weight · {kg} kg').replace('{kg}',fmt(calc.kg-includedKg)),11,COPPER,true):null}
-     </>:<>{heading('FCL · 40HQ full container')}{text('One or more full containers, individually quoted. 68 CBM is nominal planning capacity only.',11,muted)}{text(local('Number of containers'),11,ink,true,{marginTop:10})}{input(fclCount,setFclCount,'1')}</>}
+     </>:<>{heading(local('FCL · 40HQ full container'))}{text(local('One or more full containers, individually quoted. 68 CBM is nominal planning capacity only.'),11,muted)}{text(local('Number of containers'),11,ink,true,{marginTop:10})}{input(fclCount,setFclCount,'1')}</>}
      <View style={{height:.5,backgroundColor:line,marginVertical:13}}/>
      <Pressable onPress={()=>setCargoOpen(v=>!v)}>{heading(tx('goods','What are you shipping?')+'   '+(cargoOpen?'⌃':'⌄'))}</Pressable>
      {cargoOpen?<View>{pill(btn(local('Not chosen yet'),true,category==='unknown',()=>{setCategory('unknown');bump()},true),btn(local('General'),true,category==='general',()=>{setCategory('general');bump()},true))}
@@ -550,54 +591,54 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
      </View>
      {text(local('Day 12 cancellation terms · Day 25 carrier-accepted tracking · Optional paid extension to Day 32 when eligible.'),11,muted,false,{marginBottom:13})}
      {check(terms,tx('terms','I accept the booking terms and delivery conditions.'),()=>setTerms(x=>!x))}
-     {check(truth,category==='unknown'?tx('bookingDeclarationFuture',"I understand that I must declare my goods before sending them and that space is reserved only after booking confirmation."):'My declaration is accurate. I understand goods are subject to inspection and eligible loading.',()=>setTruth(x=>!x),{marginTop:8})}
+     {check(truth,category==='unknown'?tx('bookingDeclarationFuture',"I understand that I must declare my goods before sending them and that space is reserved only after booking confirmation."):tx('declaration','My declaration is accurate. I understand goods are subject to inspection and eligible loading.'),()=>setTruth(x=>!x),{marginTop:8})}
      {notice?text(notice,11,accent,true,{marginTop:10}):null}
    </>:null}
    {step==='review'?<>
     {box(<>{heading(mode==='FCL'?local('Container booking'):local('Shared-space booking'))}
-     {text('Shipping: '+mode+' · '+(countryOptions.find(x=>x[0]===country)?.[1]||country),12)}
-     {text('Destination: '+(regionOptions.find(x=>x[0]===region)?.[1]||region)+' · '+(door?local('Door delivery'):local('Warehouse pickup')),12)}
-     {mode==='LCL'?text('Physical space: '+fmt(calc.physical)+' CBM',12):text('Full containers: '+fclCount+' × 40HQ',12)}
-     {mode==='LCL'?text('Gross weight: '+(calc.kg==null?local('Not known yet'):fmt(calc.kg)+' kg'),12):null}
-     {text('Goods: '+(category==='unknown'?local('Not chosen yet'):category),12)}
+     {text(local('Shipping')+': '+mode+' · '+(countryOptions.find(x=>x[0]===country)?.[1]||country),12)}
+     {text(local('Destination')+' · '+(regionOptions.find(x=>x[0]===region)?.[1]||region)+' · '+(door?local('Door delivery'):local('Warehouse pickup')),12)}
+     {mode==='LCL'?text(local('Physical space')+': '+fmt(calc.physical)+' CBM',12):text(local('Full containers')+': '+fclCount+' × 40HQ',12)}
+     {mode==='LCL'?text(local('Gross weight')+': '+(calc.kg==null?local('Not known yet'):fmt(calc.kg)+' kg'),12):null}
+     {text(local('Goods')+' · '+(category==='unknown'?local('Not chosen yet'):term(category)),12)}
      {text(local('Estimated freight')+' · '+(reviewAmount==null?local('Pending review'):cash(reviewAmount)),14,ink,true,{marginTop:8})}
      {text(checked?.decision==='specialist_review'&&exceptionCandidate?local('No payment is taken for specialist review.'):local('Review your price and payment details before booking.'),11,muted,false,{marginTop:8})}
     </>)}
-    {!checked?text('Booking details changed. Return to edit and review again.',11,muted):checked.decision==='specialist_review'&&exceptionCandidate?text('This shipment requires a specialist review before booking.',11,muted):null}
+    {!checked?text(local('Booking details changed. Return to edit and review again.'),11,muted):checked.decision==='specialist_review'&&exceptionCandidate?text(local('This shipment requires a specialist review before booking.'),11,muted):null}
     {notice?text(notice,11,accent):null}
     {checked?.decision==='specialist_review'&&exceptionCandidate?footer(local('Request specialist review'),()=>{void submit()}):footer(tx('checkout.continueToCheckout','Continue to checkout'),()=>{void openCheckout()},!checked||reviewAmount===null||checked.decision!=='standard_priced')}
-    {footer('‹ Edit booking',reset)}
+    {footer(local('‹ Edit booking'),reset)}
    </>:null}
-   {step==='checkout'?checkout&&(checkout.resumed||checkout.key===reviewKey)?checkout.deadline<=clock?<>{text(expiredLabel,14,accent)}{inline(copy['hub.bookings'],()=>void loadHistory())}</>:<>{text(pendingTime(checkout.deadline,clock)+' · '+disabledLabel,12,accent)}<KonsolissCheckout locale={locale} snapshot={checkout.data} t={t} tx={tx} destination={checkout.resumed?checkout.data.country+' · '+checkout.data.region:(countryOptions.find(x=>x[0]===country)?.[1]||country)+' · '+(regionOptions.find(x=>x[0]===region)?.[1]||region)} goods={checkout.goods==='unknown'?tx('checkout.goodsUnknown','Not chosen yet'):checkout.goods} onBack={()=>{if(checkout.resumed){void loadHistory();return}setStep('review');setNotice('')}} onFinish={checkout.resumed?()=>void loadHistory():reset} onRefresh={()=>{void openCheckout(checkout.id)}} cards={cards} choice={choice} onChoice={setChoice} onOpenWallet={()=>setPaymentPage('wallet')} onAddCard={()=>setPaymentPage('addcard')} busy={busy} notice={notice}/></>:<>{text('Booking details changed. Review again.',12,muted)}{footer(local('Review booking'),()=>{setStep('edit');setCheckout(null);bump()})}</>:null}
-   {step==='sent'?<>{box(<>{heading(local('Request received'))}{text('Your reference: '+(quote?.id||'—'),12)}
-    {text('Our team will review the service, price and availability. No payment was taken and no space has been reserved.',12,muted,false,{marginTop:6})}</>)}
+   {step==='checkout'?checkout&&(checkout.resumed||checkout.key===reviewKey)?checkout.deadline<=clock?<>{text(expiredLabel,14,accent)}{inline(copy['hub.bookings'],()=>void loadHistory())}</>:<>{text(pendingTime(checkout.deadline,clock)+' · '+disabledLabel,12,accent)}<KonsolissCheckout locale={locale} snapshot={checkout.data} t={t} tx={tx} destination={checkout.resumed?[local(countries.find(c=>c[0]===checkout.data.country)?.[1]||checkout.data.country),local(regions.find(r=>r[0]===checkout.data.region)?.[1]||checkout.data.region)].join(' · '):(countryOptions.find(x=>x[0]===country)?.[1]||country)+' · '+(regionOptions.find(x=>x[0]===region)?.[1]||region)} goods={checkout.goods==='unknown'?tx('checkout.goodsUnknown','Not chosen yet'):term(checkout.goods)} onBack={()=>{if(checkout.resumed){void loadHistory();return}setStep('review');setNotice('')}} onFinish={checkout.resumed?()=>void loadHistory():reset} onRefresh={()=>{void openCheckout(checkout.id)}} cards={cards} choice={choice} onChoice={setChoice} onOpenWallet={()=>setPaymentPage('wallet')} onAddCard={()=>setPaymentPage('addcard')} busy={busy} notice={notice}/></>:<>{text(local('Booking details changed. Review again.'),12,muted)}{footer(local('Review booking'),()=>{setStep('edit');setCheckout(null);bump()})}</>:null}
+   {step==='sent'?<>{box(<>{heading(local('Request received'))}{text(local('Your reference')+' · '+(quote?.id||'—'),12)}
+    {text(local('Our team will review the service, price and availability. No payment was taken and no space has been reserved.'),12,muted,false,{marginTop:6})}</>)}
     {onHub?footer(copy['hub.viewBookings']||local('View bookings in Hub'),onHub):null}{footer(local('Back to Book Space'),reset)}{footer(local('Close'),onClose)}</>:null}
    {step==='quoteReview'&&quote?<>
      {section(<>{text(statusLabel(quote.status),12,statusColor(quote.status),true)}
-       {text([quote.shipping_mode,countries.find(c=>c[0]===quote.country)?.[1]||quote.country,regions.find(r=>r[0]===quote.region)?.[1]||quote.region,quote.delivery].filter(Boolean).join(' · '),13)}
-       {text('Reference '+quote.id.slice(0,8),11,muted)}{text(new Date(quote.created_at).toLocaleString(locale),11,muted)}{quote.physical_cbm!=null?text(quote.physical_cbm+' CBM',12):null}{text(cash(quote.approved_total_cents??quote.requested_total_cents),16,ink)}{quote.approved_scope?<>
-       {text('Approved route '+quoteScope('route_code')+' · '+quoteScope('country')+' · '+quoteScope('region'),11,ink,true,{marginTop:7})}
-       {text('Equipment '+quoteScope('equipment')+' · '+quoteScope('shipping_mode'),11)}
-       {text('Delivery method '+quoteScope('delivery_method'),11)}
-       {quote.approved_scope?.destination_address?text('Destination '+quoteScope('destination_address'),11):text('Pickup area '+quoteScope('pickup_region'),11)}
-       {text('Quote validity '+quoteScope('validity_days')+' days from approval',11,muted)}
+       {text([quote.shipping_mode,local(countries.find(c=>c[0]===quote.country)?.[1]||quote.country),local(regions.find(r=>r[0]===quote.region)?.[1]||quote.region),term(quote.delivery)].filter(Boolean).join(' · '),13)}
+       {text(local('Reference')+' '+quote.id.slice(0,8),11,muted)}{text(new Date(quote.created_at).toLocaleString(locale),11,muted)}{quote.physical_cbm!=null?text(Number(quote.physical_cbm).toLocaleString(locale,{maximumFractionDigits:6})+' CBM',12):null}{text(cash(quote.approved_total_cents??quote.requested_total_cents),16,ink)}{quote.approved_scope?<>
+       {text(local('Approved route')+' '+quoteScope('route_code')+' · '+quoteScope('country')+' · '+quoteScope('region'),11,ink,true,{marginTop:7})}
+       {text(local('Equipment')+' '+quoteScope('equipment')+' · '+quoteScope('shipping_mode'),11)}
+       {text(local('Delivery method')+' '+quoteScope('delivery_method'),11)}
+       {quote.approved_scope?.destination_address?text(local('Destination')+' '+quoteScope('destination_address'),11):text(local('Pickup area')+' '+quoteScope('pickup_region'),11)}
+       {text(local('Quote valid for {days} days from approval').replace('{days}',quoteScope('validity_days')),11,muted)}
 
-       {text('Reviewed price '+cash(quote.approved_total_cents),20,ink,true,{marginVertical:7})}
+       {text(local('Reviewed price')+' '+cash(quote.approved_total_cents),20,ink,true,{marginVertical:7})}
        {text(local('Included services'),11,ink,true)}{text(quoteScope('services_included'),11)}
        {text(local('Excluded services'),11,ink,true,{marginTop:9})}{text(quoteScope('services_excluded'),11)}
        {text(local('Customs and import costs'),11,ink,true,{marginTop:9})}{text(quoteScope('customs_treatment'),11)}
        {text(local('Cargo eligibility'),11,ink,true,{marginTop:9})}{text(quoteScope('cargo_review'),11)}
        {text(local('Delivery commitment'),11,ink,true,{marginTop:9})}{text(quoteScope('delivery_commitment'),11)}
-       {text('Quote expires '+(quote.expires_at||'—'),11,muted,false,{marginTop:7})}</>:null}
+       {text(local('Quote expires')+' · '+(quote.expires_at?new Date(quote.expires_at).toLocaleString(locale):'—'),11,muted,false,{marginTop:7})}</>:null}
      </>)}
      {quote.status==='submitted'?cancelControl(quote.id,'withdraw'):null}
-     {quote.status==='approved'?check(scopeAgreed,'I have read the included services, exclusions and delivery terms. I understand no payment or space reservation is made at this step.',()=>setScopeAgreed(x=>!x)):null}
+     {quote.status==='approved'?check(scopeAgreed,local('I have read the included services, exclusions and delivery terms. I understand no payment or space reservation is made at this step.'),()=>setScopeAgreed(x=>!x)):null}
      {notice?text(notice,11,accent,true,{marginTop:8}):null}
      {quote.status==='approved'?footer(local('Acknowledge quotation scope'),()=>{void acceptQuote()},!scopeAgreed):null}
      
     </>:null}
    {step==='acknowledged'?<>
-     {box(<>{heading(local('Quote scope acknowledged'))}{text('Konsoliss has recorded your reviewed quote. Secure checkout will become available only after route capacity, payment provider and contract terms are verified.',12,muted)}
+     {box(<>{heading(local('Quote scope acknowledged'))}{text(local('Your quotation has been acknowledged. Payment is unavailable.'),12,muted)}
        {text(local('No payment taken · No space reserved'),12,accent,true,{marginTop:8})}</>)}
      {onHub?footer(copy['hub.viewBookings']||local('View bookings in Hub'),onHub):null}{footer(local('Close'),onClose)}
    </>:null}
@@ -614,64 +655,64 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
       {fact(tx('termsVersion','Terms version'),String(detailBooking.terms_version))}
       <View style={{borderTopWidth:.5,borderTopColor:line,gap:9,paddingTop:6}}>{progress(detailBooking,bookingContainers.filter(c=>c.order_id===detailBooking.id))}</View>
      </View>
-     {financialEvents.length>0&&section(<>{heading(tx('paymentHistory','Payment history'))}{financialEvents.length?financialEvents.map(e=><View key={e.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:8}}>{text(e.category.replace(/_/g,' ')+' · '+cash(e.amount_cents),12)}{text(new Date(e.created_at).toLocaleString(locale),11,muted)}</View>):text(tx('noPaymentEntries','No itemized financial entries are available.'),11,muted)}</>)}
-     {rightBalances.some(r=>r.order_id===detailBooking.id)&&section(<>{heading(tx('purchasedRights','Purchased space'))}{rightBalances.filter(r=>r.order_id===detailBooking.id).map(r=><View key={r.right_id} style={{paddingVertical:6,borderTopWidth:.5,borderColor:line}}>{text(r.source_kind+' · '+r.active_cbm+' / '+r.purchased_cbm+' CBM',12)}{text(tx('trackingDue','Tracking due')+' · '+new Date(r.tracking_due_at).toLocaleDateString(locale),11,muted)}{text(tx('cancelUntil','Cancellation until')+' · '+new Date(r.cancel_until).toLocaleDateString(locale),11,muted)}</View>)}</>)}
+     {financialEvents.length>0&&section(<>{heading(tx('paymentHistory','Payment history'))}{financialEvents.length?financialEvents.map(e=><View key={e.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:8}}>{text(term(e.category)+' · '+cash(e.amount_cents),12)}{text(new Date(e.created_at).toLocaleString(locale),11,muted)}</View>):text(tx('noPaymentEntries','No itemized financial entries are available.'),11,muted)}</>)}
+     {rightBalances.some(r=>r.order_id===detailBooking.id)&&section(<>{heading(tx('purchasedRights','Purchased space'))}{rightBalances.filter(r=>r.order_id===detailBooking.id).map(r=><View key={r.right_id} style={{paddingVertical:6,borderTopWidth:.5,borderColor:line}}>{text(term(r.source_kind)+' · '+r.active_cbm+' / '+r.purchased_cbm+' CBM',12)}{text(tx('trackingDue','Tracking due')+' · '+new Date(r.tracking_due_at).toLocaleDateString(locale),11,muted)}{text(tx('cancelUntil','Cancellation until')+' · '+new Date(r.cancel_until).toLocaleDateString(locale),11,muted)}</View>)}</>)}
      {onWarehouse?inline(tx('viewPackages','View packages'),()=>onWarehouse({orderId:detailBooking.id,page:'list'})):null}
             {['reserved','held','fulfilling'].includes(detailBooking.status)?inline(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse({orderId:detailBooking.id,page:'form'});return;}setRequestOrder(detailBooking.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')}):null}
        {pieces.filter(p=>p.order_id===detailBooking.id).map(p=><View key={p.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:7}}>
-         {onWarehouse?<Pressable accessibilityRole="button" onPress={()=>onWarehouse({pieceId:p.id,orderId:detailBooking.id,page:'details'})}>{text(p.piece_reference+' · '+(p.description||'Goods not described')+' ›',11,ink,true)}</Pressable>:text(p.piece_reference+' · '+(p.description||'Goods not described'),11,ink,true)}
-         {text('Declared '+p.declared_cbm+' CBM · '+(p.declared_category||'unknown')+' · '+(p.received_at?local('Warehouse received'):'Not warehouse-received'),11,muted)}
-         {pieceTracking.find(x=>x.piece_id===p.id)?text('Tracking: '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+pieceTracking.find(x=>x.piece_id===p.id)?.status,11,muted):!p.received_at&&['reserved','held','fulfilling'].includes(detailBooking.status)?inline(tx('addTracking','Add carrier tracking'),()=>{setRequestOrder(detailBooking.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')}):null}
+         {onWarehouse?<Pressable accessibilityRole="button" onPress={()=>onWarehouse({pieceId:p.id,orderId:detailBooking.id,page:'details'})}>{text(p.piece_reference+' · '+(p.description||local('Goods not described'))+' ›',11,ink,true)}</Pressable>:text(p.piece_reference+' · '+(p.description||local('Goods not described')),11,ink,true)}
+         {text(local('Declared')+' '+p.declared_cbm+' CBM · '+term(p.declared_category)+' · '+(p.received_at?local('Warehouse received'):local('Not warehouse-received')),11,muted)}
+         {pieceTracking.find(x=>x.piece_id===p.id)?text(local('Tracking')+': '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+term(pieceTracking.find(x=>x.piece_id===p.id)?.status),11,muted):!p.received_at&&['reserved','held','fulfilling'].includes(detailBooking.status)?inline(tx('addTracking','Add carrier tracking'),()=>{setRequestOrder(detailBooking.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')}):null}
        </View>)}
        {inline(tx('bookingSupport','Booking support'),()=>{setRequestOrder(detailBooking.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
 
      {notice?text(notice,11,accent):null}
-   </>:footer('‹ My bookings',()=>void loadServiceRequests()):null}
+   </>:footer(local('‹ My bookings'),()=>void loadServiceRequests()):null}
    {step==='pieceDeclaration'?<>
      {box(<>{heading(tx('declarePiece','Declare goods'))}
-       {text('Booking '+(requestOrder?.slice(0,8)||'—'),11,muted)}
+       {text(local('Booking')+' '+(requestOrder?.slice(0,8)||'—'),11,muted)}
        {text(tx('pieceReference','Parcel / piece reference'),11,ink,true,{marginTop:9})}
-       <TextInput value={pieceRef} onChangeText={setPieceRef} autoCapitalize="characters" placeholder="e.g. CARTON-01" placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
+       <TextInput value={pieceRef} onChangeText={setPieceRef} autoCapitalize="characters" placeholder={local('e.g. CARTON-01')} placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
        {text(tx('pieceDescription','Goods description'),11,ink,true,{marginTop:9})}
-       <TextInput value={pieceDescription} onChangeText={setPieceDescription} placeholder="What is inside this parcel?" placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
+       <TextInput value={pieceDescription} onChangeText={setPieceDescription} placeholder={local('What is inside this parcel?')} placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
        <View style={{flexDirection:'row',gap:6,flexWrap:'wrap',marginVertical:9}}>
-         {(['general','electronics','battery','special','unknown'] as const).map(k=><Pressable key={k} onPress={()=>setPieceCategory(k)} style={{borderWidth:.5,borderColor:line,backgroundColor:pieceCategory===k?R:paper,padding:8,borderRadius:6}}>{text(k,11,pieceCategory===k?C:ink)}</Pressable>)}
+         {(['general','electronics','battery','special','unknown'] as const).map(k=><Pressable key={k} onPress={()=>setPieceCategory(k)} style={{borderWidth:.5,borderColor:line,backgroundColor:pieceCategory===k?R:paper,padding:8,borderRadius:6}}>{text(term(k),11,pieceCategory===k?C:ink)}</Pressable>)}
        </View>
        {text(tx('pieceValue','Declared item value (USD)'),11,ink,true)}
-       <TextInput value={pieceValue} keyboardType="decimal-pad" onChangeText={setPieceValue} placeholder="e.g. 80.00" placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
+       <TextInput value={pieceValue} keyboardType="decimal-pad" onChangeText={setPieceValue} placeholder={local('e.g. 80.00')} placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
        {text(tx('pieceCBM','Physical volume (CBM)'),11,ink,true,{marginTop:8})}
-       <TextInput value={pieceVolume} keyboardType="decimal-pad" onChangeText={setPieceVolume} placeholder="e.g. 0.020" placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
+       <TextInput value={pieceVolume} keyboardType="decimal-pad" onChangeText={setPieceVolume} placeholder={local('e.g. 0.020')} placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
        {text(tx('pieceDocuments','Some goods require documents or specialist review. No file is uploaded from this screen; do not send restricted cargo until approved.'),11,muted,false,{marginTop:9})}
      </>)}
      {notice?text(notice,11,accent):null}
      {footer(tx('saveDeclaration','Save declaration'),()=>{void declarePiece()},busy||pieceRef.trim().length<4||pieceDescription.trim().length<3)}
-     {footer('‹ My bookings',()=>{void loadServiceRequests()})}
+     {footer(local('‹ My bookings'),()=>{void loadServiceRequests()})}
    </>:null}
    {step==='pieceTracking'?<>
      {box(<>{heading(tx('addTracking','Add carrier tracking'))}
-       {text('Piece '+(pieces.find(p=>p.id===activePiece)?.piece_reference||'—'),12,muted)}
+       {text(local('Piece')+' '+(pieces.find(p=>p.id===activePiece)?.piece_reference||'—'),12,muted)}
        {text(tx('carrierTracking','Carrier tracking number'),11,ink,true,{marginTop:9})}
-       <TextInput value={pieceTrack} onChangeText={setPieceTrack} autoCapitalize="characters" placeholder="Full China-domestic tracking number" placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
+       <TextInput value={pieceTrack} onChangeText={setPieceTrack} autoCapitalize="characters" placeholder={local('Full China-domestic tracking number')} placeholderTextColor={muted} style={{borderWidth:.5,borderColor:line,color:ink,backgroundColor:paper,borderRadius:6,padding:10}}/>
        {text(tx('trackingNeedsScan','A submitted tracking number is not carrier acceptance. Staff verifies the first carrier scan separately.'),11,muted,false,{marginTop:9})}
      </>)}
      {notice?text(notice,11,accent):null}
      {footer(tx('submitTracking','Submit tracking'),()=>{void submitTracking()},busy||pieceTrack.trim().length<6)}
-     {footer('‹ My bookings',()=>{void loadServiceRequests()})}
+     {footer(local('‹ My bookings'),()=>{void loadServiceRequests()})}
    </>:null}
    {step==='serviceRequestForm'?<>
      {box(<>{heading(tx('bookingSupport','Booking support'))}
-       {text('Booking '+(requestOrder?.slice(0,8)||'—'),12,muted)}
+       {text(local('Booking')+' '+(requestOrder?.slice(0,8)||'—'),12,muted)}
        {text(tx('requestType','Request type'),11,ink,true,{marginTop:9})}
        <View style={{flexDirection:'row',gap:5,flexWrap:'wrap',marginTop:7}}>
-        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse({orderId:requestOrder||undefined,page:'list'});return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(k.replace(/_/g,' '),11,k===requestKind?C:ink,true)}</Pressable>)}
+        {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse({orderId:requestOrder||undefined,page:'list'});return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(term(k),11,k===requestKind?C:ink,true)}</Pressable>)}
        </View>
        {text(tx('requestDetails','Explain your request'),11,ink,true,{marginTop:10})}
-       <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder="Describe the issue and expected resolution" placeholderTextColor={muted} style={[requestMessageLayout,{borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}]}/>
+       <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder={local('Describe the issue and expected resolution')} placeholderTextColor={muted} style={[requestMessageLayout,{borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}]}/>
        {text(tx('requestNotSettlement','Admin review does not automatically issue a refund or return shipment.'),11,muted,false,{marginTop:8})}
      </>)}
      {notice?text(notice,11,accent):null}
      {footer(tx('submitRequest','Submit request'),()=>{void sendServiceRequest()},busy||requestReason.trim().length<10)}
-     {footer('‹ My bookings',()=>{void loadServiceRequests()})}
+     {footer(local('‹ My bookings'),()=>{void loadServiceRequests()})}
    </>:null}
   </ScrollView>}
   {paymentPage&&checkout&&(checkout.resumed||checkout.key===reviewKey)?<Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>{setPaymentPage(null);void openCheckout(checkout.id)}}><KonsolissPaymentAccount initialPage={paymentPage} owner={checkout.owner} t={t} tx={tx} onBack={()=>{setPaymentPage(null);void openCheckout(checkout.id)}}/></Modal>:null}

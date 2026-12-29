@@ -15,8 +15,9 @@ export function parseCheckoutSnapshot(v:unknown,route:string,version:number,tota
 }
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
 type Props={locale?:string;snapshot:CheckoutSnapshot;t:Palette;tx:(key:string,fallback:string)=>string;destination:string;goods:string;onBack:()=>void;onFinish:()=>void;onRefresh:()=>void;busy:boolean;notice:string;cards?:SavedCheckoutCard[]|null;choice?:CheckoutChoice;onChoice?:(v:CheckoutChoice)=>void;onOpenWallet?:()=>void;onAddCard?:()=>void};
-const cash=(n:number)=>'$'+(n/100).toFixed(2);
+
 export default function KonsolissCheckout({locale='en',snapshot:d,t,tx,destination,goods,onBack,onFinish,onRefresh,busy,notice,cards=null,choice,onChoice,onOpenWallet,onAddCard}:Props){
+ const cash=(n:number)=>'$'+(n/100).toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
  const [stage,setStage]=useState(0);
  const [localChoice,setLocalChoice]=useState<CheckoutChoice>({method:'wallet',cardId:null});
  const selected=choice??localChoice,choose=onChoice??setLocalChoice;

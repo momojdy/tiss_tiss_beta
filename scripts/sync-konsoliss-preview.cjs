@@ -4,6 +4,26 @@ const target=path.join(admin,'src/features/admin/screens/content/konsolissPrevie
 const check=process.argv.includes('--check');const hashes={},generated={};let failed=false;
 function put(name,content){content=String(content).replace(/[ \t]+$/gm,'').replace(/\n+$/,'')+'\n';if(name!=='source-manifest.json')generated[name]=crypto.createHash('sha256').update(content).digest('hex');const dest=path.join(target,name);if(check){if(!fs.existsSync(dest)||!fs.readFileSync(dest).equals(Buffer.from(content))){console.error('Preview out of sync: '+name);failed=true;}}else{fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,content);}}
 function source(name){const value=fs.readFileSync(path.join(root,'src/screens/Konsoliss',name));hashes[name]=crypto.createHash('sha256').update(value).digest('hex');return value.toString();}
+// Mirror the live RPC keys, including checkout and embedded payment account labels.
+const ts=require('typescript');
+const bookingFields={};
+for(const [name,method,prefix] of [['KonsolissBookSpace.tsx','tx','bookspace.'],['KonsolissCheckout.tsx','label','bookspace.checkout.'],['../../shared/checkout/CheckoutPaymentAccount.tsx','label','bookspace.checkout.']]){
+ const file=ts.createSourceFile(name,fs.readFileSync(path.join(root,'src/screens/Konsoliss',name),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ function visit(node){
+  if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&node.expression.text===method){
+   const [key,wording]=node.arguments;
+   if(key&&wording&&ts.isStringLiteralLike(key)&&ts.isStringLiteralLike(wording)){
+    const id=prefix+key.text;
+    if(bookingFields[id]&&bookingFields[id]!==wording.text)throw Error('Conflicting booking wording '+id);
+    bookingFields[id]=wording.text;
+   }
+  }
+  ts.forEachChild(node,visit);
+ }
+ visit(file);
+}
+put('bookingCopy.ts',source('bookingCopy.ts'));
+put('bookingFields.ts','// Generated from the customer booking and checkout screens.\nexport const BOOKING_COPY:Record<string,string>='+JSON.stringify(bookingFields,null,2)+';');
 let home=source('konsolissHomeScreen.tsx');
 // Keep the Admin visual-only preview isolated from live booking and payment actions.
 // The consumer opens the real booking sheet; the preview retains its safe placeholder.

@@ -27,13 +27,15 @@ export function useKonsolissHomepageContent(){
     owner=auth.data.user?.id??null;
     let locale='en';
     if(owner){const settings=await supabase.from('user_settings').select('language').eq('user_id',owner).maybeSingle();if(settings.error)throw settings.error;locale=wantissLocale(settings.data?.language);}
+    if(!active||request!==generation.current)return;
     if(hydratedLocale!==locale){
      hydratedLocale=locale;
      if(active&&request===generation.current)setState({copy:konsolissLocaleDefaults(locale),images:{},accountId:owner,locale,status:'loading'});
      try{const stored=await AsyncStorage.getItem('konsoliss.copy.'+locale);if(stored&&active&&request===generation.current){const cached=JSON.parse(stored);const resolved=resolveHomepage([{content_key:'konsoliss.content',locale,version:0,payload:{v:1,labels:cached.copy}}],locale);const images=Object.fromEntries(Object.entries(cached.images??{}).filter(([,url])=>typeof url==='string'&&/^https:\/\//.test(url)));setState({copy:resolved.copy,images:images as Record<string,string>,accountId:owner,locale,status:'loading'});}}catch{/* Invalid public cache is ignored. */}
     }
-    const result=await fetchPublishedWantissContent(locale);
-    const english=locale==='en'?result:await fetchPublishedWantissContent('en');
+    if(!active||request!==generation.current)return;
+    const localized=fetchPublishedWantissContent(locale);
+    const [result,english]=await Promise.all([localized,locale==='en'?localized:fetchPublishedWantissContent('en')]);
     if(!active||request!==generation.current)return;
     const resolved=resolveHomepage(locale==='en'?result.content:[...english.content,...result.content],locale);
     const assets=new Map([...english.assets,...result.assets].map(asset=>[asset.asset_key,asset.url]));

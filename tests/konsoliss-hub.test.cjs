@@ -72,7 +72,7 @@ test('payment adapter pages by stable source cursor and keeps ledger and verifie
  const records=Array.from({length:101},(_,i)=>({id:key(101-i),created_at:date,direction:'debit',wallet_amount:2,wallet_currency:'USD',status:'completed'}));
  const datasets={wallet_transactions:records,konsoliss_booking_orders:[{id:key(201),paid_at:date,paid_cents:13000,verified_payment_reference:'private-reference',status:'reserved'},{id:key(202),paid_at:date,paid_cents:2000,verified_payment_reference:'   ',status:'reserved'}],konsoliss_sourcing_payments:[{request_id:key(301),paid_at:date,status:'partially_refunded',amount_cents:1000,effective_amount_cents:1500,refunded_cents:500}]};
  const mock={auth:{getUser:async()=>({data:{user:{id:uid}},error:null})},from(table){const log={table,ops:[]};calls.push(log);const q={then(resolve){const rows=table==='wallet_transactions'&&log.ops.some(op=>op[0]==='or')?records.slice(100):datasets[table];resolve({data:rows,error:null});}};for(const name of ['select','eq','ilike','not','neq','gt','in','or','order','limit'])q[name]=(...args)=>{log.ops.push([name,...args]);return q;};return q;}};
- const m={exports:{}};new Function('require','module','exports',code)(name=>name==='../../../lib/supabase'?{supabase:mock}:name==='./model'?model:name==='../supportApi'?{sendKonsolissSupport(){throw Error('must not write')}}:require(name),m,m.exports);
+ const m={exports:{}};new Function('require','module','exports',code)(name=>name==='../../../lib/supabase'?{supabase:mock}:name==='./model'?model:name==='../supportApi'?{sendKonsolissSupport(){throw Error('must not write')}}:name.startsWith('.')?require(path.resolve(root,'hub',name+'.ts')):require(name),m,m.exports);
  const api=m.exports.hubApi;
  const first=await api.loadPayments(uid,'wallet',model.firstPaymentPage('wallet'));
  assert.equal(first.rows.length,100);assert.equal(first.next.wallet.id,key(2));
@@ -164,7 +164,7 @@ test('Pay Later keeps requested volume distinct from price, weight and entitleme
  const row={id,expires:'2026-01-01T00:30:00Z',route:'HT',cents:37900,chargeable_cbm:1.2};
  const make=physical_cbm=>pendingRows({now:'2026-01-01T00:00:00Z',rows:[{...row,physical_cbm}]})[0];
  assert.equal(pendingAmount(make(.5),'en'),'0.5 CBM · USD 379.00');
- assert.equal(pendingAmount(make(.021231),'fr'),'0,021231 CBM · USD 379.00');
+ assert.equal(pendingAmount(make(.021231),'fr'),'0,021231 CBM · USD 379,00');
  for(const input of [null,0,NaN,-1,69,undefined])assert.equal(pendingAmount(make(input),'en'),'USD 379.00');
 });
 test('thread actions reuse General, hide stripes only in chat and refresh server-backed state',()=>{
