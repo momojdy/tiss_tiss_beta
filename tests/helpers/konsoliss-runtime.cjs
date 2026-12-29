@@ -24,7 +24,7 @@ module.exports=function homepageHarness(options={}){
   if(options.warehouse&&name==='react-native-qrcode-svg')return {__esModule:true,default:'QRCode'};
   if(options.warehouse&&name==='expo-clipboard')return {setStringAsync:async()=>true};
   if(options.warehouse&&name==='expo-image')return {Image:'Image'};
-  if(options.warehouse&&name==='../../shared/checkout/CheckoutPaymentAccount')return {__esModule:true,default:()=>React.createElement('View',{accessibilityLabel:'Shared payment account boundary'})};
+  if(options.warehouse&&name==='./KonsolissPaymentAccount')return {__esModule:true,default:()=>React.createElement('View',{accessibilityLabel:'Shared payment account boundary'})};
   if(name==='../../lib/supabase')return {supabase:new Proxy({},{get:()=>{throw Error('Fixture tried live network')}})};
   if(name.endsWith('/useFeatureTheme'))return {useFeatureTheme:()=>({dark:mode==='dark',toggle:()=>{mode=mode==='dark'?'light':'dark';events.push('theme');},error:null})};
   if(name.endsWith('/useUnreadSummary'))return {useUnreadSummary:()=>({notifications:0,messages:0,notificationColor:'#BD279F',messageColor:'#BD279F',status:'ready',retry:()=>events.push('retry')})};

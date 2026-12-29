@@ -305,7 +305,7 @@ test('warehouse quoted verification opens shared checkout and returns to the exa
 test('new warehouse charge screens compile and enforce existing RPC and owner checks',()=>{
  const file=read('src/screens/Konsoliss/WarehouseChargeCheckout.tsx');const out=ts.transpileModule(file,{fileName:'WarehouseChargeCheckout.tsx',reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
  assert.deepEqual(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error),[]);
- assert.match(file,/get_my_wallet_access_status/);assert.match(file,/walletAccess==='active'/);assert.match(screen,/isWarehousePieceId\(receipt\)/);
+ assert.match(file,/get_my_wallet_access_status/);assert.match(file,/walletAccess==='active'/);assert.doesNotMatch(screen,/supabase\.rpc\(charge\.rpc/);assert.match(file,/if\(!illustrative\|\|lock.current/);assert.match(file,/konso.collectionClosed/);
  assert.match(file,/CheckoutWalletRecovery/);assert.match(file,/await settle\(\)/);
 });
 

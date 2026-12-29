@@ -29,7 +29,7 @@ test('Konsoliss help submits one confirmed ticket; errors preserve drafts',async
  for(const failure of [false,true]){const app=harness({supportFails:failure});app.click(app.buttons('Hub').at(-1));app.click(app.find('Support')[0]);app.click(app.buttons('Contact Konsoliss')[0]);app.type('Subject','Cargo question');app.type('Your message','Please check container KS-TEST.');app.click(app.buttons('Send')[0]);await new Promise(setImmediate);app.update();const submissions=app.events.filter(e=>e?.subject==='Cargo question');assert.equal(submissions.length,1);assert.equal(submissions[0].owner,'fixture');if(failure){assert.match(app.text(),/Unable to load or complete/);assert.equal(app.find('Subject')[0].props.value,'Cargo question');assert.equal(app.find('Your message')[0].props.value,'Please check container KS-TEST.');}else{assert.equal(app.find('Subject').length,0);assert.ok(app.buttons('Contact Konsoliss').length);}}
 });
 // Exercise the actual shared sheet from the actions that previously produced giant inputs.
-test('Konso availability and document requests are compact, dismissible, scrollable, and preview-only',()=>{
+test('Konso availability is read-only and document requests remain interactive',()=>{
  const flat=s=>Object.assign({},...(Array.isArray(s)?s.flat(Infinity):[s]).filter(Boolean));
  function assertForm(app,subject,ref){
   const single=app.byId('konsoliss-request-subject')[0],message=app.byId('konsoliss-request-message')[0];
@@ -44,7 +44,7 @@ test('Konso availability and document requests are compact, dismissible, scrolla
   assert.equal(app.events.filter(e=>e?.subject===subject).length,0);
   app.click(app.byId('konsoliss-request-close')[0]);assert.equal(app.byId('konsoliss-request-form').length,0);
  }
- const a=harness();a.click(a.byId('konsoliss-bottom-tab-2')[0]);a.click(a.byId('konso-available-link')[0]);a.click(a.byId('konso-link-enquiry')[0]);assertForm(a,'Check availability','KNS-40HQ-0058');assert.ok(a.byId('konso-link-enquiry').length);a.dispose();
+ const a=harness();a.click(a.byId('konsoliss-bottom-tab-2')[0]);a.click(a.byId('konso-available-link')[0]);a.click(a.byId('konso-link-enquiry')[0]);assert.equal(a.byId('konsoliss-request-form').length,0);assert.match(a.text(),/New bookings are closed/);assert.equal(a.events.filter(e=>e?.subject).length,0);assert.ok(a.byId('konso-link-enquiry').length);a.dispose();
  const b=harness();b.click(b.byId('konsoliss-bottom-tab-2')[0]);b.click(b.byId('konso-container-sample-kon-so-28')[0]);b.click(b.byId('konso-action-documents')[0]);assertForm(b,'Request records','KNS-40HQ-0028');assert.ok(b.byId('konso-action-documents').length);b.dispose();
 });
 test('shared Help Center and Feedback preserve editable messages and confirmed/error submissions',async()=>{
@@ -230,8 +230,7 @@ test('Load Items preview is dock-free and samples are removable without backend 
  assert.match(home,/\{sh!=='hub'&&!hubReturn&&sh!=='load'&&sh!=='sourcing'&&!\(sh==='konso'&&konsoDetail\)\?<View pointerEvents=/);
  assert.match(home,/zIndex:110,backgroundColor:t.bg/);
  assert.match(load,/\[demo,setDemo\]=useState\(fixtureOnly\)/);
- assert.match(load,/if\(!demoChosen.current\)\{setDemo\(!initialOrderId&&result.length===0\)/);
- assert.match(load,/setDemo\(v=>!v\)/);
+ assert.doesNotMatch(load,/demoChosen|changeMode|setDemo\(v=>!v/);
  assert.match(load,/if\(demo\)\{setDemoItems\(/);
  assert.match(load,/konsoliss_my_load_items/);
  assert.match(fake,/length:20|Array\.from\(\{length:20\}/);

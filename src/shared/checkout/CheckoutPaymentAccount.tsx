@@ -10,8 +10,8 @@ import WalletLifecycleScreen from '../../screens/Wallet/WalletLifecycleScreen';
 import {parseCheckoutCards,type SavedCheckoutCard} from './CheckoutFlow';
 
 type Palette={bg:string;tx:string;mu:string;ac:string;inp:string;bd:string};
-type Props={initialPage:'wallet'|'addcard';owner:string;t:Palette;tx:(key:string,fallback:string)=>string;onBack:()=>void};
-export default function CheckoutPaymentAccount({initialPage,owner,t,tx,onBack}:Props){
+type Props={renderAccountHeader?:(title:string,refresh:()=>void)=>React.ReactNode;initialPage:'wallet'|'addcard';owner:string;t:Palette;tx:(key:string,fallback:string)=>string;onBack:()=>void};
+export default function CheckoutPaymentAccount({renderAccountHeader,initialPage,owner,t,tx,onBack}:Props){
  const [page,setPage]=useState<'wallet'|'addcard'|'funding'|'create'>(initialPage);
  const [ready,setReady]=useState(false),[error,setError]=useState(false),[cards,setCards]=useState<SavedCheckoutCard[]|null>(null),[hasWallet,setHasWallet]=useState(false),[loading,setLoading]=useState(true);
  const epoch=useRef(0),alive=useRef(true);
@@ -37,9 +37,10 @@ export default function CheckoutPaymentAccount({initialPage,owner,t,tx,onBack}:P
  const txt=(v:string,size=14,color=t.tx,medium=false)=><Text style={{fontSize:size,color,fontWeight:medium?'500':'400',lineHeight:size*1.45}}>{v}</Text>;
  const button=(v:string,onPress:()=>void)=><Pressable accessibilityRole="button" onPress={onPress} style={{backgroundColor:t.inp,borderRadius:12,padding:14,alignItems:'center',marginTop:12}}>{txt(v,14,t.ac,true)}</Pressable>;
  const glyph=(d:string,color=t.tx,size=19)=><Svg width={size} height={size} viewBox="0 0 24 24" fill="none"><Path d={d} stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg>;
- return <SafeAreaProvider>{ready&&page==='addcard'?<WalletAddNewCardScreen onBack={backFromCard}/>:ready&&page==='funding'?<WalletFundingScreen kind="topup" onBack={backToWallet}/>:ready&&page==='create'?<WalletLifecycleScreen opening onBack={backToWallet} onComplete={backToWallet}/>:<SafeAreaView style={{flex:1,backgroundColor:t.bg}} edges={['top','bottom']}>
+ return <SafeAreaProvider>{ready&&page==='addcard'?<WalletAddNewCardScreen onBack={backFromCard}/>:ready&&page==='funding'?<WalletFundingScreen kind="topup" onBack={backToWallet}/>:ready&&page==='create'?<WalletLifecycleScreen opening onBack={backToWallet} onComplete={backToWallet}/>:<SafeAreaView style={{flex:1,backgroundColor:t.bg}} edges={renderAccountHeader?['bottom']:['top','bottom']}>
+  {renderAccountHeader?renderAccountHeader(label('walletPayments','Wallet and payments'),()=>void load()):<>
   <View style={{height:70,flexDirection:'row',alignItems:'center',paddingHorizontal:17,gap:14}}><Pressable accessibilityRole="button" accessibilityLabel={label('back','Back')} onPress={onBack} style={{width:42,height:42,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:t.inp}}>{glyph('M15 5 8 12l7 7')}</Pressable>{txt(label('walletPayments','Wallet and payments'),20,t.tx,true)}</View>
-  <View style={{height:20,backgroundColor:t.ac}}/>
+  <View style={{height:20,backgroundColor:t.ac}}/></>}
   <ScrollView contentContainerStyle={{padding:16,paddingBottom:28}}>{loading?<ActivityIndicator color={t.ac}/>:error||!ready?<>{txt(label('paymentLoadError','Could not verify your payment account.'),13,t.mu)}{button(label('retry','Try again'),()=>void load())}</>:<>
    {hasWallet?<><View style={{marginHorizontal:-16}}><WalletBalance/></View><Pressable accessibilityRole="button" onPress={()=>setPage('funding')} style={{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:12}}>{glyph('M12 5v14 M5 12h14',t.ac,18)}{txt(label('cashIn','Cash in'),14,t.ac,true)}</Pressable></>:<>{txt(label('walletUnavailable','Wallet unavailable'),13,t.mu)}{button(label('createWallet','Create wallet'),()=>setPage('create'))}</>}
    <View style={{marginTop:20,marginBottom:10}}>{txt(label('savedCards','Saved cards'),16,t.tx,true)}</View>
