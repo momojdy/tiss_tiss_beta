@@ -2,7 +2,7 @@
 begin;
 do $test$
 declare
- c uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); other_id uuid:=gen_random_uuid(); t uuid:=gen_random_uuid(); m uuid:=gen_random_uuid(); r uuid; a uuid; q uuid:=gen_random_uuid(); draft jsonb; denied boolean;
+ c uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); other_id uuid:=gen_random_uuid(); t uuid:=gen_random_uuid(); m uuid:=gen_random_uuid(); r uuid; a uuid; q uuid:=gen_random_uuid(); offer jsonb; draft jsonb; denied boolean;
 begin
  insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
  select id,'authenticated','authenticated','ks-rollback-'||id||'@example.invalid',now(),'{}','{}' from unnest(array[c,staff,other_id]) id;
@@ -32,7 +32,41 @@ begin
  perform public.konsoliss_chat_action('support',t,'recall',array[m]);
  perform public.konsoliss_chat_action('sourcing',r,'recall',array[a]);
  if not exists(select from public.konsoliss_hub_support_messages where id=m and body='Message recalled' and recalled_at is not null) or not exists(select from public.konsoliss_sourcing_messages where id=a and body='Message recalled' and recalled_at is not null) then raise exception 'recall';end if;
+ -- Exercise quotation changes before the separate, disabled payment step.
+ denied:=false;
+ begin
+  perform public.konsoliss_sourcing_service_offer(r,1,'Research',1500,'Isolated service quote',now()+interval '1 day');
+ exception when insufficient_privilege then denied:=true; end;
+ if not denied then raise exception 'customer issued a quote';end if;
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ perform public.konsoliss_sourcing_service_offer(r,1,'Research',1500,'Isolated first service quote',now()+interval '1 day');
+ offer:=public.konsoliss_sourcing_service_offer(r,2,'Research',1700,'Isolated revised service quote',now()+interval '1 day');
+ if (offer->>'total_usd_cents')::int is distinct from 1700 then raise exception 'revised fee';end if;
+ denied:=false;
+ begin
+  perform public.konsoliss_sourcing_work(r,3,'start_research','Unpaid research must be denied',null,null);
+ exception when sqlstate '40001' or sqlstate '55000' then denied:=true;end;
+ if not denied then raise exception 'unpaid work';end if;
+ perform set_config('request.jwt.claim.sub',other_id::text,true);
+ denied:=false;
+ begin
+  perform public.konsoliss_sourcing_transition(r,3,'select_offer',(offer->>'id')::uuid,null);
+ exception when insufficient_privilege then denied:=true; end;
+ if not denied then raise exception 'cross-customer acceptance';end if;
+ perform set_config('request.jwt.claim.sub',c::text,true);
+ draft:=public.konsoliss_sourcing_transition(r,3,'select_offer',(offer->>'id')::uuid,null);
+ if draft->>'status' is distinct from 'quote_selected' then raise exception 'selection';end if;
+ denied:=false;
+ begin
+  perform public.konsoliss_sourcing_transition(r,3,'select_offer',(offer->>'id')::uuid,null);
+ exception when sqlstate '40001' then denied:=true;end;
+ if not denied then raise exception 'stale selection';end if;
+ draft:=public.konsoliss_sourcing_transition(r,4,'cancel',null,null);
+ if draft->>'status' is distinct from 'cancelled' then raise exception 'cancellation';end if;
  reset role;
+ if (select count(*) from public.konsoliss_sourcing_payments where request_id=r)<>1 or
+ not exists(select from public.konsoliss_sourcing_payments where request_id=r and status='cancelled' and amount_cents=1700)
+ then raise exception 'obligation mismatch';end if;
 end $test$;
 do $review$
 declare
@@ -54,6 +88,17 @@ begin
  if public.konsoliss_pending_checkout('list')->'rows' is distinct from '[]'::jsonb then raise exception 'cancel';end if;
  if (public.konsoliss_booking_preflight('HT-PAP-LCL-PICKUP',0.5,null,null,'battery','damaged',null,null,null,'[]')->>'decision') is distinct from 'unavailable' then raise exception 'battery';end if;
  if (public.konsoliss_booking_preflight('HT-PAP-LCL-PICKUP',0.001,null,null,'general',null,null,null,null,'[]')->>'decision') is distinct from 'needs_information' then raise exception 'volume minimum';end if;
+ if exists(
+  select from (values ('electronics',null,'standard_priced'),('electronics','installed','needs_information'),
+    ('battery','installed','specialist_review'),('battery','loose','specialist_review'),('battery','recalled','unavailable')) as cases(category,kind,expected)
+  where public.konsoliss_booking_preflight('HT-PAP-LCL-PICKUP',0.5,null,null,category,kind,null,'Adapter',null,'[]')->>'decision' is distinct from expected
+ ) then raise exception 'electronics declarations';end if;
  reset role;
+ if exists(select from (values (0.01,500),(30,500),(30.01,501),(30.5,508),(31,515),(100,1550)) as fees(kg,cents)
+   where private.konsoliss_return_fee(kg) is distinct from cents) then raise exception 'return calculation';end if;
+ begin
+  perform private.konsoliss_return_fee(0);
+  raise exception 'invalid weight accepted';
+ exception when invalid_parameter_value then null;end;
 end $review$;
 rollback;
