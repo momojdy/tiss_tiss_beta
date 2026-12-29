@@ -2431,3 +2431,8 @@ Restored the historical shipment summary, header size and seven expanded milesto
 ## Konsoliss · 29 December 2026 · Localized booking and notice contracts
 
 Book Space, the Hub, Konso, Load Items, Warehouse and sourcing now format additional quantities, dates, charges and statuses in the selected language. Warehouse separates incomplete reads from a verified empty inventory. The preview synchronizer extracts 136 wording keys for the existing Admin editor. Migration 20261229110402 localizes the scoped notice paths and adds version checks for booking wording. See [the master specification](docs/konsoliss/master-readiness.md) for rollback checks and remaining release gates. Collection remains disabled.
+
+
+## Frenzies 32-player connected preview - December 29, 2026
+
+Founder-authorized, labelled, memory-only flow review: 26 connected route states, three game lobbies, 32 players/five rounds/31 matches, 32/32 voting, lightweight Inter text, thin surrounding icons and preserved Battle. Real payments and outcome/reward writes remain disabled. See [flow map, removable fixtures and decision boundaries](docs/frenzies/FLOW_PREVIEW.md). Source tests, full typecheck, scoped lint, web export and browser verification are required by the integration workflow. Native-device and production Admin/CMS/multiplayer/payment acceptance are not certified.

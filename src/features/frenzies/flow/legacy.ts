@@ -1,0 +1,2 @@
+import type {TournamentTierKey} from '../../../theme/frenziesTheme';
+export type LegacyFrenziesProps={onBack?:()=>void;onPlayGame?:(gameId:string)=>void;onOpenTier?:(tier:TournamentTierKey)=>void;onGetPass?:()=>void;onOpenRankings?:()=>void;onOpenStreakShield?:()=>void;onDemoPress?:()=>void;onViewOnlinePlayers?:()=>void;onPlayRps?:()=>void;onChallengesPress?:()=>void;onGetShield?:()=>void;onCheckout?:(quantity:number,total:number)=>void;quantity?:number;total?:number};

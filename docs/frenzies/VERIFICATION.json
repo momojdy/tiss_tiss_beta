@@ -1,0 +1,51 @@
+{
+  "reviewedHead": "1a5bb22cf3ad78a9a79b55e41a4ca099388aa4f5",
+  "run": "https://github.com/momojdy/tiss_tiss_beta/actions/runs/52533172562",
+  "sourceTests": true,
+  "fullTypecheck": true,
+  "scopedLint": true,
+  "webExport": true,
+  "browser": {
+    "passed": true,
+    "viewport": [
+      390,
+      844
+    ],
+    "narrowViewport": [
+      320,
+      740
+    ],
+    "visited": [
+      "home",
+      "games",
+      "lobby",
+      "practice",
+      "confirm",
+      "match",
+      "history",
+      "matchDetail",
+      "tournaments",
+      "players",
+      "create",
+      "wallet",
+      "profile",
+      "battle",
+      "inbox",
+      "challenge",
+      "live",
+      "tournament",
+      "vote",
+      "bracket",
+      "pass",
+      "checkout",
+      "receipt",
+      "shield",
+      "rankings",
+      "decisions"
+    ],
+    "errors": [],
+    "backendRequests": []
+  },
+  "nativeDeviceVerified": false,
+  "productionPaymentsEnabled": false
+}

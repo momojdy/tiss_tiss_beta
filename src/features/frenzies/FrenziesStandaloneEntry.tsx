@@ -1,6 +1,6 @@
 import React from 'react';
-import FrenziesHomeScreen from '../../screens/Frenzies/FrenziesHomeScreen';
+import FrenziesEntry from '../../screens/Frenzies/FrenziesHomeScreen';
 
-export default function FrenziesStandaloneEntry(props: React.ComponentProps<typeof FrenziesHomeScreen>) {
-  return <FrenziesHomeScreen {...props} />;
+export default function FrenziesStandaloneEntry(props: React.ComponentProps<typeof FrenziesEntry>) {
+  return <FrenziesEntry {...props} />;
 }

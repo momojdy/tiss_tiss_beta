@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     right: 112,
   },
   title: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.medium,
     fontSize: 19,
     lineHeight: 23,
     color: colors.textPrimary,

@@ -78,3 +78,19 @@ export const sizes = {
   tournamentCard: { width: 200, height: 200, gap: 15, radius: 20 },
   navHeight: 90,
 };
+/** Frenzies-owned manual appearance; never inherits the phone's system theme. */
+export function frenziesPalette(dark: boolean) {
+  return {
+    ...colors,
+    pageBg: dark ? '#111912' : colors.pageBg,
+    textPrimary: dark ? '#EFF4EC' : colors.textPrimary,
+    textSecondary: dark ? '#ACB9AE' : colors.textSecondary,
+    header: {...colors.header, pillBg: dark ? '#28352A' : colors.header.pillBg},
+    rankings: {...colors.rankings, cardBg: dark ? '#19231B' : colors.rankings.cardBg, cardBorder: dark ? '#354338' : colors.rankings.cardBorder, rowBorder: dark ? '#2B382E' : colors.rankings.rowBorder, text: dark ? '#EFF4EC' : colors.rankings.text, avatarBg: dark ? '#2B382E' : colors.rankings.avatarBg},
+    pass: {...colors.pass, bg: dark ? '#19231B' : colors.pass.bg, border: dark ? '#354338' : colors.pass.border},
+    nav: {...colors.nav, bg: dark ? '#19231B' : colors.nav.bg, inactive: dark ? '#ACB9AE' : colors.nav.inactive},
+    flow: {surface: dark ? '#19231B' : '#F7F8FA', border: dark ? '#354338' : '#EEF0F3', selected: dark ? '#253B25' : '#F3F9EA', action: dark ? '#B3DF4B' : '#173A12', onAction: dark ? '#173A12' : '#FFFFFF', danger: dark ? '#FFB8A9' : '#A32D26'},
+  };
+}
+export type FrenziesPalette = ReturnType<typeof frenziesPalette>;
+export const flowSizes = {page:18, gap:12, radius:18, control:44, body:13, caption:11, title:18, heading:16, stroke:1.5} as const;
