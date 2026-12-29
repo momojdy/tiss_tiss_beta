@@ -1,6 +1,6 @@
 import {supabase} from '../../../lib/supabase';
 import {sendKonsolissSupport} from '../supportApi';
-import {amount,cursorFilter,emptyHub,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
+import {amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
 async function ownerMatches(owner:string|null):Promise<string>{const {data,error}=await supabase.auth.getUser();if(error||!owner||data.user?.id!==owner)throw Error('Account changed');return owner;}
 type Row=Record<string,any>;
 type Result={data:any;error:any;count?:number|null};
@@ -44,12 +44,13 @@ async function paymentPage(uid:string,scope:PaymentScope,cursors:PaymentCursors)
 async function load(owner:string|null):Promise<HubData>{
  const uid=await ownerMatches(owner);const d=emptyHub();const take=100;
  // All client-accessible records explicitly scope the owner in addition to database RLS.
- const [orders,quotes,service,sourcingRows,notifications,support,addresses,warehouseRows,active,pending,complete,unread,docs,rights,awaiting]=await Promise.all([
+ const [orders,quotes,service,sourcingRows,notifications,payments,support,addresses,warehouseRows,active,pending,complete,unread,docs,rights,awaiting,verifiedPayments]=await Promise.all([
  supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,verified_payment_reference,accepted_scope,created_at,paid_at,received_cbm').eq('customer_id',uid).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,physical_cbm,approved_total_cents,created_at,expires_at').eq('customer_id',uid).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,created_at,decision_note').eq('customer_id',uid).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_sourcing_requests').select('id,kind,items,status,work_state,created_at,updated_at').eq('customer_id',uid).order('updated_at',{ascending:false}).limit(take),
  supabase.from('notifications').select('id,title,body,read,notification_type,metadata,created_at').eq('user_id',uid).ilike('feature_name','konsoliss').order('created_at',{ascending:false}).limit(take),
+ paymentPage(uid,'wallet',firstPaymentPage('wallet')),
  supabase.from('settings_support_requests').select('id,subject,message,status,ticket_code,created_at').eq('user_id',uid).like('subject','[Konsoliss] %').order('created_at',{ascending:false}).limit(take),
  supabase.from('user_addresses').select('id,recipient_name,country,department,city,street_address,apartment,postal_code,is_default').eq('user_id',uid).order('is_default',{ascending:false}).limit(take),
  supabase.rpc('konsoliss_warehouse_list',{p_admin:false,p_limit:100,p_offset:0}),
@@ -60,6 +61,7 @@ async function load(owner:string|null):Promise<HubData>{
  supabase.from('konsoliss_hub_documents').select('id,title,description,created_at').eq('customer_id',uid).eq('published',true).order('created_at',{ascending:false}).limit(take),
  supabase.from('konsoliss_rights_balance').select('right_id,order_id,active_cbm,tracking_due_at').eq('customer_id',uid).gt('active_cbm',0).order('tracking_due_at').limit(take),
  supabase.from('konsoliss_booking_orders').select('id',{count:'exact',head:true}).eq('customer_id',uid).eq('status','awaiting_verified_payment'),
+ paymentPage(uid,'records',firstPaymentPage('records'))
  ]);await ownerMatches(owner);
  const get=(result:Result,section:string):Row[]=>{if(result.error||!Array.isArray(result.data)){d.errors.push(section);return [];}return result.data;};
  if(!active.error&&!pending.error&&!complete.error&&!awaiting.error&&[active.count,pending.count,complete.count,awaiting.count].every(n=>typeof n==='number'))d.counts={active:active.count!,pending:pending.count!+awaiting.count!,completed:complete.count!};else d.errors.push('bookings');
@@ -72,6 +74,8 @@ async function load(owner:string|null):Promise<HubData>{
  d.requests=ordered([...requestRecords,...serviceRecords]);d.claims=serviceRecords.filter((_,i)=>['claim','refund','return'].includes(serviceList[i].request_kind));
  d.support=ticketRecords;d.messages=ordered([...requestRecords.map(r=>({...r,target:{kind:'sourcingMessage' as const,id:r.id}})),...ticketRecords]);
  d.notifications=noticeList.map(r=>({...record(r,r.title,noticeTarget(r),r.body),unread:!r.read,noticeId:r.id}));
+ d.payments=payments.rows;d.paymentRecords=verifiedPayments.rows;d.paymentNext={wallet:payments.next,records:verifiedPayments.next};
+ if(payments.partial||verifiedPayments.partial)d.errors.push('payments');
  // Booking receipts are links to existing verified records, not fabricated invoices.
  d.documents=[...documentList.map(r=>record(r,r.title,{kind:'document',id:r.id},r.description)),...orderList.filter(r=>r.paid_at&&typeof r.verified_payment_reference==='string'&&r.verified_payment_reference.trim()&&cents(r.paid_cents)).map(r=>({...record(r,'Booking record '+short(r.id),bookingTarget(r.id),r.physical_entitlement_cbm!=null?r.physical_entitlement_cbm+' CBM':undefined),amount:amount(r.paid_cents)}))];
  d.addresses=addressList.map(r=>record(r,r.recipient_name,{kind:'none'},[r.street_address,r.apartment,r.city,r.department,r.postal_code,r.country].filter(Boolean).join(', ')));

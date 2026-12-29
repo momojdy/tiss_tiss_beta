@@ -81,3 +81,15 @@ test('A changing account prevents both delayed results and a legacy fallback fro
     assert.deepEqual(h.calls.map(call => call.name), [cursorRpc]);
   }
 });
+
+test('Konsoliss ledger titles identify the feature exactly once without relabeling other services', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '../../src/lib/walletActivityTitle.ts'), 'utf8');
+  const exported = {};
+  new Function('exports', ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText)(exported);
+  const label = exported.walletActivityTitle;
+  assert.equal(label('Konsoliss','Storage'),'Konsoliss · Storage');
+  assert.equal(label('konsoliss','Konsoliss warehouse service refund'),'Konsoliss warehouse service refund');
+  assert.equal(label('other','Storage'),'Storage');
+});

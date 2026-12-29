@@ -1,3 +1,4 @@
+import {walletActivityTitle} from '../../lib/walletActivityTitle';
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -121,12 +122,12 @@ function ActivityList({ owner, filter, recent, onOpen }: {
       keyExtractor={entry => entry.activity_category + entry.id}
       contentContainerStyle={styles.list}
       renderItem={({ item }) => (
-        <Pressable accessibilityRole="button" accessibilityLabel={item.title + ', ' + amount(item)}
+        <Pressable accessibilityRole="button" accessibilityLabel={walletActivityTitle(item.source_feature,item.title) + ', ' + amount(item)}
           onPress={() => onOpen({ activityId: item.id, activityCategory: item.activity_category })} style={styles.row}>
           <Feather name={item.activity_category === 'points' ? 'star' : 'credit-card'}
             size={21} color={walletForeground('#3F6B37', dark)} />
           <View style={styles.rowCopy}>
-            <Text style={styles.title}>{item.title}</Text>
+            <Text style={styles.title}>{walletActivityTitle(item.source_feature,item.title)}</Text>
             <Text style={styles.muted}>{date(item.created_at)}</Text>
           </View>
           <View style={styles.right}>
@@ -235,7 +236,7 @@ function OwnedActivityDetail({ owner, entry, onBack }: ActivityDetailProps & { o
           <Action label={accountCopy("copy_d8b8392e2c54", "Try again")} onPress={() => setAttempt(value => value + 1)} />
         </View> : item ? <ScrollView contentContainerStyle={styles.details}>
           <Text style={styles.amount}>{amount(item)}</Text>
-          <Text style={styles.title}>{item.title}</Text>
+          <Text style={styles.title}>{walletActivityTitle(item.source_feature,item.title)}</Text>
           {item.subtitle ? <Text style={styles.muted}>{item.subtitle}</Text> : null}
           <Text style={styles.muted}>{status(item.status, accountCopy)} · {date(item.created_at)}</Text>
           <Text style={styles.muted}>{item.source_feature}</Text>

@@ -1,3 +1,4 @@
+import {walletActivityTitle} from '../../lib/walletActivityTitle';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -73,7 +74,7 @@ function fromRpcRow(row: Record<string, unknown>): ActivityItem {
     moneyCurrency: str(row.money_currency),
     pointsAmount: parseInt0(row.points_amount),
     status: str(row.status) ?? 'completed',
-    title: str(row.title) ?? 'Wallet transaction',
+    title: walletActivityTitle(str(row.source_feature) ?? undefined,str(row.title) ?? 'Wallet transaction'),
     subtitle: str(row.subtitle),
     referenceId: str(row.reference_id),
     metadata:
