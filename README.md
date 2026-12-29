@@ -2406,3 +2406,9 @@ Both TypeScript checks and Admin preview parity passed. Consumer 148 and Admin 5
 Full secondary screens retain the stripe. The homepage and popup sheets omit it. The support conversation keeps the composer at the bottom with grouped messages, timestamps and a ticket header. Loading uses a small indicator without a simultaneous automatic refresh spinner. The first two Shop with Wantiss steps use generated marketplace illustrations with magnified controls. The third retains the existing Wantiss runtime capture. CMS overrides remain available and the Admin preview shares these default assets.
 
 Expo Web verified the guide, a test conversation, single Konso spinner and booking popup. Test messages were in memory only. Native keyboard and pull-to-refresh behavior remain unverified. No payments were enabled.
+
+### Konsoliss checkout reviews and support references
+
+Opening a standard checkout saves its validated request for 30 minutes using migration `20261229064033`. My Bookings and Hub Activity resume the same review after a fresh price and account check. Expiry and cancellation end access. Submitted specialist requests can be withdrawn before review if no order exists. Final payment remains disabled and a review reserves no space.
+
+In a support conversation, use + to choose an account record. The customer can remove it before sending. Staff receive its type and ID in the ticket. A shared message opens the matching record when it is available in the customer’s Hub.

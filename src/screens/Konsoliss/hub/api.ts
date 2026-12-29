@@ -1,6 +1,6 @@
 import {supabase} from '../../../lib/supabase';
 import {sendKonsolissSupport} from '../supportApi';
-import {amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
+import {pendingRows,amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
 async function ownerMatches(owner:string|null):Promise<string>{const {data,error}=await supabase.auth.getUser();if(error||!owner||data.user?.id!==owner)throw Error('Account changed');return owner;}
 type Row=Record<string,any>;
 type Result={data:any;error:any;count?:number|null};
@@ -110,7 +110,13 @@ async function load(owner:string|null):Promise<HubData>{
   d.claims.push(...get(refunds,'claims').map(r=>record(r,'Sourcing refund',sourcing(r.request_id),r.reason)));
   d.documents.push(...get(findings,'documents').filter(r=>r.kind==='report').map(r=>record({...r,created_at:r.published_at},'Inspection report',sourcing(r.request_id),r.remarks)));
  }
- d.activity=ordered([...d.notifications,...d.requests,...d.payments,...d.bookings]).slice(0,take);d.errors=[...new Set(d.errors)];return d;
+ const reviews=await supabase.rpc('konsoliss_pending_checkout',{p_action:'list'});
+ await ownerMatches(owner);
+ const drafts=pendingRows(reviews.data);
+ if(reviews.error)d.errors.push('activity');
+ d.actions.unshift(...drafts);
+ if(d.counts)d.counts.pending+=drafts.length;
+ d.activity=[...drafts,...ordered([...d.notifications,...d.requests,...d.payments,...d.bookings])].slice(0,take);d.errors=[...new Set(d.errors)];return d;
 }
 async function ownTicket(owner:string|null,id:string){const uid=await ownerMatches(owner);if(!uuid(id))throw Error('Invalid ticket');const r=await supabase.from('settings_support_requests').select('id').eq('id',id).eq('user_id',uid).like('subject','[Konsoliss] %').single();if(r.error||!r.data)throw Error('Ticket unavailable');return uid;}
 export const hubApi:HubApi={

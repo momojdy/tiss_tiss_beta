@@ -138,3 +138,23 @@ test('the conversation composer stays outside the scrolling messages and sheet s
  assert.doesNotMatch(source('konso/KonsoScreen.tsx'),/refreshing=\{busy\}/);
  assert.match(source('konso/KonsoScreen.tsx'),/busy&&!illustrative\?<ActivityIndicator size="small"/);
 });
+
+test('support references use the selected owner record, with no freeform data',()=>{
+ const {chatReferences,supportReference}=require(path.join(root,'hub/model.ts'));
+ const data=emptyHub(),target={id,kind:'warehouse'};
+ data.bookings.push({id,target,title:'Box',detail:'personal information'});
+ data.actions.push({id:'fee',target},{id:'external',target:{kind:'document',id}});
+ assert.equal(chatReferences(data).length,1);
+ assert.equal(supportReference(chatReferences(data)[0]),'Package · '+id);
+});
+test('pending reviews count down from server time and expire',()=>{
+ const {pendingTime,pendingRows,pendingLabels}=require(path.join(root,'hub/model.ts'));
+ const now='2026-01-01T00:00:00Z';
+ const row={id,expires:'2026-01-01T00:30:00Z',route:'HT',cents:123};
+ const [r]=pendingRows({now,rows:[row]});
+ assert.equal(r.target.bookingKind,'draft');
+ assert.equal(pendingTime(r.deadline,r.deadline-1800000),'30:00');
+ assert.equal(pendingTime(r.deadline,r.deadline+10),'00:00');
+ assert.deepEqual(pendingRows({now:row.expires,rows:[row]}),[]);
+ assert.equal(new Set(['en','fr','ht','es','zh-Hans'].map(l=>pendingLabels(l)[0])).size,5);
+});
