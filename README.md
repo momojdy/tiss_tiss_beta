@@ -2444,3 +2444,7 @@ The shared project now retains warehouse volume to six decimal places across ass
 ## Konsoliss Warehouse fee review · 30 December 2026
 
 Warehouse reviews verify both return amounts, keep unknown wallet balances unavailable, and stop at the disabled payment step. Tiss Admin now sends policy revisions and validates precise staff entries. Shared migration 20261229164756 is already deployed once. See docs/konsoliss/master-readiness.md for rollback checks, five-language component tests, legacy writer compatibility and the outstanding native and financial verification.
+
+## Konsoliss sourcing review · 30 December 2026
+
+Sourcing now checks item quantities, totals, supplier changes and expiry before review. Customer history and the staff queue support older requests and page retry. Migration 20261229192049 binds new Admin Buy for Me offers to reviewed pricing. Final collection remains disabled. See docs/konsoliss/master-readiness.md for the traceability matrix and operational limits. Supabase rollback checks and component tests used isolated records. Native acceptance, concurrent sessions, live content publication and full Expo lint and type checks remain open.

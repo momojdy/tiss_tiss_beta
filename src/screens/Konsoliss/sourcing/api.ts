@@ -2,7 +2,7 @@ import {supabase} from '../../../lib/supabase';
 import {getGeneralCoverBatch,type GeneralProduct} from '../../../lib/generalCommerce';
 import * as ImagePicker from 'expo-image-picker';
 import {decode} from 'base64-arraybuffer';
-import {freshKey,publishedRecommendation,referenceAvailable,type SourcingApi,type Item,type Request,type Offer,type Message,type Payment,type Pricing,type Finding,type SupplierChange,type RefundReview,type ParcelLink,type LookupResult,type Recommendation,type RecommendationMarket} from './model';
+import {REQUEST_PAGE_SIZE,freshKey,publishedRecommendation,referenceAvailable,type SourcingApi,type Item,type Request,type Offer,type Message,type Payment,type Pricing,type Finding,type SupplierChange,type RefundReview,type ParcelLink,type LookupResult,type Recommendation,type RecommendationMarket} from './model';
 
 const bucket='konsoliss-sourcing-references';
 async function user(account?:string|null){const {data,error}=await supabase.auth.getUser();if(error||!data.user||!account||data.user.id!==account)throw Error('Authentication required');return data.user.id;}
@@ -30,7 +30,15 @@ export const sourcingApi:SourcingApi={
   if(await user(account)!==uid)throw Error('Session changed');
   return products.flatMap((p):Recommendation[]=>{const cover=covers[p.id];const url=cover?.url;if(typeof url!=='string'||!url.startsWith('https://'))return [];return [publishedRecommendation(p,url)];});
  },
- async list(account){const uid=await user(account);return await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('customer_id',uid).order('created_at',{ascending:false}).limit(100)) as Request[];},
+ async list(account,offset=0,kind='all'){
+  const uid=await user(account);
+  if(!Number.isSafeInteger(offset)||offset<0)throw Error('Invalid request offset');
+  let query=supabase.from('konsoliss_sourcing_requests').select('*').eq('customer_id',uid);
+  if(kind!=='all')query=query.eq('kind',kind);
+  const rows=await checked(await query.order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+REQUEST_PAGE_SIZE)) as Request[];
+  if(await user(account)!==uid||rows.some(row=>row.customer_id!==uid))throw Error('Session changed');
+  return rows;
+ },
  async detail(id,account){const uid=await user(account);const request=await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('id',id).eq('customer_id',uid).single()) as Request;
   const [offers,messages,payment,pricing,findings,changes,refunds,parcels]=await Promise.all([supabase.from('konsoliss_sourcing_offers').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_messages').select('id,sender_kind,body,created_at,read_at,recalled_at,reply_to_id').eq('request_id',id).order('created_at',{ascending:false}).limit(300),supabase.from('konsoliss_sourcing_payments').select('*').eq('request_id',id).maybeSingle(),supabase.from('konsoliss_sourcing_pricing').select('*').eq('id',true).single(),supabase.from('konsoliss_sourcing_findings').select('*').eq('request_id',id).eq('status','published').order('created_at'),supabase.from('konsoliss_sourcing_changes').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_refund_reviews').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_parcel_links').select('piece_id,request_id,created_at').eq('request_id',id)]);
   const photos:Record<string,string>={};await Promise.all(request.items.map(async i=>{if(i.photo_path){const r=await supabase.storage.from(bucket).createSignedUrl(i.photo_path,300);if(r.data?.signedUrl)photos[i.photo_path]=r.data.signedUrl;}}));

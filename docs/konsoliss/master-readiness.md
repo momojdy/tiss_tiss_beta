@@ -1,4 +1,15 @@
 # Konsoliss master specification and verification record
+## 30 December 2026 · Sourcing quotation review and request history
+
+**Release remains on hold.** The shared project recorded migration 20261229192049. No rate, provider, checkout or wallet switch changed.
+
+| Requirement | Source | Approved decision | Consumer | Admin | Backend | Verification | Remaining issue | Required action |
+|---|---|---|---|---|---|---|---|---|
+| Reviewed Buy for Me fee | Owner §§15, 18, 20 and deployed offer function | 5% and USD 2 minimum. Merchandise subtotal excludes domestic shipping and rounds once to nearest cent under the deployed contract | Show server amounts after reconciling item quantities, line totals and fees | Exact USD inputs, reviewed fee and pricing revision, fresh review after conflict | Staff-only ten-argument offer overload locks request then pricing, invokes existing writer and checks stored snapshot | Rollback test covered USD 40.10 merchandise with USD 2.01 fee, stale pricing, wrong fee, no orphan notice. Web staff control recomputed after simulated conflict | Legacy nine-argument calls still use server pricing without client review binding | Verify all staff clients use the reviewed path and test simultaneous sessions before sign-off |
+| Price and stock changes | Owner §§14–15, 22, 25 | Require explicit customer approval before resuming | Validate request, prior selected offer, payment, revised quote, delta, withdrawal and expiry. Recheck on foreground and expire in place | Existing supplier hold and revised offer workflow | Reuse change decision RPC and existing obligation | Unpaid approval updated one obligation, rejection cancelled it, repeat and other owner denied. Expiry and invalid change tested in web runtime | Paid adjustments, Smart Sourcing conditional refunds and native delivery unverified | Keep collection disabled. Resolve policy before paid release |
+| Access older records | Owner §§20, 22, 26–28 | Customer history stays private, staff queue remains role restricted | Filter by kind on server, paginate and retry failed page in five languages | Paginate by status and kind and retain loaded rows on failure | Existing tables, stable secondary ID ordering and RLS | 102-row adapter journeys with failed page and retry on both apps | Concurrent reordering can move records between offset pages | Refresh for a current queue and verify with multi-user workload |
+
+Run the consumer test supabase/tests/konsoliss_sourcing_revision_rollback.sql as a single transaction with the reviewed policy active. Never run a script that enables payment or calls settlement. The web checks used repository components with isolated in-memory adapters. They do not establish signed-in native acceptance, PostgREST behavior or Content Editor publication. Targeted strict model checks passed. The partial workspace lacks the full Expo and React dependency tree for project-wide type checks and lint. Preview verification used the existing manifest hash for the unchanged how-it-works/step5.png.
 
 ## 30 December 2026 · Warehouse fee review and staff updates
 
