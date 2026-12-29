@@ -24,7 +24,7 @@ export const sourcingApi:SourcingApi={
   const rows=await checked(await supabase.rpc('wantiss_general_discover',{p_market_id:marketId,p_query:query.trim().slice(0,200)||null,p_recent:false,p_offset:0,p_limit:24})) as GeneralProduct[];
   // Parent listings only. The existing buyer-visible market RPC and signed cover API enforce the same access as General.
   // No private supplier URL, imported cost, guessed SKU or draft is returned to Sourcing+.
-  const products=rows.filter(r=>Number.isSafeInteger(r.price_minor)&&r.price_minor>0&&r.skus?.some(s=>s.available&&s.stock>0)).slice(0,24);
+  const products=rows.filter(r=>Number.isSafeInteger(r.price_minor)&&r.price_minor>0&&r.skus?.some(s=>s.available&&(s.stock==null||s.stock>0))).slice(0,24);
   if(!products.length)return [];
   const covers=await getGeneralCoverBatch(marketId,products.map(p=>p.id));
   if(await user(account)!==uid)throw Error('Session changed');
