@@ -2,7 +2,7 @@ import {supabase} from '../../../lib/supabase';
 import {getGeneralCoverBatch,type GeneralProduct} from '../../../lib/generalCommerce';
 import * as ImagePicker from 'expo-image-picker';
 import {decode} from 'base64-arraybuffer';
-import {freshKey,type SourcingApi,type Item,type Request,type Offer,type Message,type Payment,type Pricing,type Finding,type SupplierChange,type RefundReview,type ParcelLink,type LookupResult,type Recommendation,type RecommendationMarket} from './model';
+import {freshKey,publishedRecommendation,referenceAvailable,type SourcingApi,type Item,type Request,type Offer,type Message,type Payment,type Pricing,type Finding,type SupplierChange,type RefundReview,type ParcelLink,type LookupResult,type Recommendation,type RecommendationMarket} from './model';
 
 const bucket='konsoliss-sourcing-references';
 async function user(account?:string|null){const {data,error}=await supabase.auth.getUser();if(error||!data.user||!account||data.user.id!==account)throw Error('Authentication required');return data.user.id;}
@@ -24,11 +24,11 @@ export const sourcingApi:SourcingApi={
   const rows=await checked(await supabase.rpc('wantiss_general_discover',{p_market_id:marketId,p_query:query.trim().slice(0,200)||null,p_recent:false,p_offset:0,p_limit:24})) as GeneralProduct[];
   // Parent listings only. The existing buyer-visible market RPC and signed cover API enforce the same access as General.
   // No private supplier URL, imported cost, guessed SKU or draft is returned to Sourcing+.
-  const products=rows.filter(r=>Number.isSafeInteger(r.price_minor)&&r.price_minor>0&&r.skus?.some(s=>s.available&&(s.stock==null||s.stock>0))).slice(0,24);
+  const products=rows.filter(r=>Number.isSafeInteger(r.price_minor)&&r.price_minor>0&&r.skus?.some(referenceAvailable)).slice(0,24);
   if(!products.length)return [];
   const covers=await getGeneralCoverBatch(marketId,products.map(p=>p.id));
   if(await user(account)!==uid)throw Error('Session changed');
-  return products.flatMap((p):Recommendation[]=>{const cover=covers[p.id];const url=cover?.url;if(typeof url!=='string'||!url.startsWith('https://'))return [];return [{id:p.id,title:p.title,merchant:p.merchant_name,currency:p.currency,priceMinor:p.price_minor,minimumOrder:p.quantity_minimum_order??1,imageUrl:url}];});
+  return products.flatMap((p):Recommendation[]=>{const cover=covers[p.id];const url=cover?.url;if(typeof url!=='string'||!url.startsWith('https://'))return [];return [publishedRecommendation(p,url)];});
  },
  async list(account){const uid=await user(account);return await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('customer_id',uid).order('created_at',{ascending:false}).limit(100)) as Request[];},
  async detail(id,account){const uid=await user(account);const request=await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('id',id).eq('customer_id',uid).single()) as Request;
