@@ -1,8 +1,8 @@
 import {supabase} from '../../lib/supabase';
 /** A retry reuses the same ticket UUID and never creates a second request. */
-export async function sendKonsolissSupport(id:string,subject:string,message:string){
+export async function sendKonsolissSupport(id:string,subject:string,message:string,expectedOwner?:string){
  const auth=await supabase.auth.getUser();if(auth.error||!auth.data.user)throw new Error('Authentication required');
- const user=auth.data.user;
+ const user=auth.data.user;if(expectedOwner&&user.id!==expectedOwner)throw new Error('Account changed');
  const inserted=await supabase.from('settings_support_requests').insert({id,user_id:user.id,email:user.email??'',subject:'[Konsoliss] '+subject.trim(),message:message.trim()}).select('id,ticket_code').single();
  if(!inserted.error&&inserted.data?.ticket_code)return String(inserted.data.ticket_code);
  // Read-back also handles an ambiguous transport failure after the insert committed.

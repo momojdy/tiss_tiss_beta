@@ -177,9 +177,9 @@ test('homepage contextual cards route to existing authenticated packages and shi
  assert.match(home,/title=\{copy\['home\.shipments\.title'\]\}/);
  assert.match(home,/onWarehouse\(\{page:'list'\}\)/);
  assert.match(home,/onPress=\{\(\) => setSh\('shipments'\)\}/);
- assert.match(home,/initialView=\{sh==='shipments'\?'shipments':'book'\}/);
- assert.match(booking,/initialView==='shipments'\?'serviceRequests':'edit'/);
- assert.match(booking,/initialView==='shipments'\?\{\.\.\.historyStart\(\),quote:\{cursor:null,done:true\}\}/);
+ assert.match(home,/initialView=\{sh==='orders'\?'bookings':sh==='shipments'\?'shipments':'book'\}/);
+ assert.match(booking,/initialView!=='book'\?'serviceRequests':'edit'/);
+ assert.match(booking,/initialView==='shipments'\|\|initialOrderId\?\{\.\.\.historyStart\(\),quote:\{cursor:null,done:true\}\}/);
  assert.match(booking,/\.eq\('customer_id',owner\)/);
  assert.match(booking,/konsoliss_my_booking_containers/);
  assert.match(home,/title=\{copy\['home\.sourcing\.title'\]\}/);
@@ -205,7 +205,7 @@ test('Load Items preview is dock-free and samples are removable without backend 
  assert.match(sample,/SAMPLE_SHIPMENT_COUNT=20/);
  assert.match(sample,/<FlatList/);
  assert.match(sample,/onEndReached=/);
- assert.match(bookings,/height:initialView==='shipments'\?Math\.min/);
+ assert.match(bookings,/height:initialView!=='book'\?Math\.min/);
  assert.match(bookings,/onEndReachedThreshold=\{\.5\}/);
  assert.match(home,/paddingHorizontal: 9, paddingTop: 10, paddingBottom: 9/);
 });

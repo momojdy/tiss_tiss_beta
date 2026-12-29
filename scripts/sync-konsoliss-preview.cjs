@@ -7,12 +7,18 @@ function source(name){const value=fs.readFileSync(path.join(root,'src/screens/Ko
 let home=source('konsolissHomeScreen.tsx');
 // Keep the Admin visual-only preview isolated from live booking and payment actions.
 // The consumer opens the real booking sheet; the preview retains its safe placeholder.
-home=home.replace("import KonsolissBookSpace from './KonsolissBookSpace';\n",'').replace(/<KonsolissBookSpace t=\{t\}[^\n]*?\/>/,"<Book t={t} copy={copy} onClose={done} onRequest={volume=>{setSupportDraft({subject:copy['book.heading'],message:volume.toFixed(3)+' CBM'});setSh('support');}}/>");
+home=home.replace("import KonsolissBookSpace from './KonsolissBookSpace';\n",'').replace(/<KonsolissBookSpace [^\n]*?\/>/,"<Book t={t} copy={copy} onClose={done} onRequest={volume=>{setSupportDraft({subject:copy['book.heading'],message:volume.toFixed(3)+' CBM'});setSh('support');}}/>");
 if(home.includes('<KonsolissBookSpace'))throw Error('Live booking component must not enter the isolated preview');
 
 // Sourcing page uses the same UI with the isolated read-only preview adapter, not live RPCs/storage.
 home=home.replace("import {sourcingApi} from './sourcing/api';","import {previewSourcingApi as sourcingApi} from './sourcing/model';").replace('api={sourcingApi} initialPage','api={sourcingApi} preview initialPage');
 if(home.includes("from './sourcing/api'"))throw Error('Live Sourcing API must not enter Content Studio');
+
+// Hub preview never imports live Supabase or launches device sharing.
+home=home.replace("import {hubApi} from './hub/api';","import {previewHubApi as hubApi} from './hub/model';").replace("import KonsolissHub from './hub/KonsolissHub';","import KonsolissHub,{HubBookingPreview} from './hub/KonsolissHub';").replace('api={hubApi} initialPage','api={hubApi} preview initialPage');
+if(home.includes("from './hub/api'")||!home.includes('api={hubApi} preview'))throw Error('Live Hub API must not enter Content Studio');
+put('hub/model.ts',source('hub/model.ts'));
+put('hub/KonsolissHub.tsx',source('hub/KonsolissHub.tsx'));
 
 // Konso uses fixture-only data in Content Studio, never the consumer RPC adapter.
 home=home.replace("import {konsoApi} from './konso/api';\n",'').replace('api={konsoApi} previewAllowed={KONSOLISS_DEMO_TOUR_ENABLED}','fixtureOnly previewAllowed');
@@ -22,7 +28,7 @@ if(home.includes('./konso/api')||home.includes('api={konsoApi}'))throw Error('Li
 home=home.replace("import KonsolissLoadItems,{type LoadDestination} from './KonsolissLoadItems';","import KonsolissShipmentSamples from './KonsolissShipmentSamples';\nimport KonsolissLoadItemsPreview from './KonsolissLoadItemsPreview';\nimport KonsoLoadItemsFixture from './konso/KonsoLoadItemsFixture';\ntype LoadDestination={pieceId?:string;orderId?:string;page?:'form'|'details'|'list';loadBucket?:'ready'|'processing'|'payment'|'allocated'|'incoming'|'returning'|'paused'};");
 home=home.replace(/<KonsolissLoadItems t=\{t\}[^\n]*?\/>/,"{konsoLoadPreview?<KonsoLoadItemsFixture t={t} dark={dark} locale={content.locale} copy={copy} account={null} fixtureOnly previewContainer={konsoPreviewContainer} onBack={closeKonsoAction} onBook={closeKonsoAction} onWarehouse={()=>{closeKonsoAction();onWarehouse?.()}} onShipment={closeKonsoAction} onMenu={()=>setQuickMenuOpen(true)}/>:<KonsolissLoadItemsPreview t={{bg:t.bg,tx:t.tx,mu:t.mu,ac:t.ac,card:t.inp,bd:t.bd}} onClose={()=>setSh(null)} onWarehouse={()=>setSh('warehouse')}/>} ");
 if(home.includes('<KonsolissLoadItems ')||home.includes("from './KonsolissLoadItems'"))throw Error('Live Load Items component must not enter the isolated preview');
-home=home.replace("sh==='book'||sh==='shipments'?<Book","sh==='shipments'?<KonsolissShipmentSamples dark={dark}/>:sh==='book'?<Book");
+home=home.replace("sh==='book'||sh==='shipments'||sh==='orders'?<Book","sh==='shipments'?<KonsolissShipmentSamples dark={dark}/>:sh==='orders'?<HubBookingPreview t={t} copy={copy} onClose={done}/>:sh==='book'?<Book");
 home=home.replace("compact = false, calculator = false","compact = false, shipmentPreview = false, calculator = false").replace("compact?: boolean; calculator?:boolean","compact?: boolean; shipmentPreview?:boolean; calculator?:boolean").replace("calculator && {paddingHorizontal:0","shipmentPreview && {height:height*.82,maxHeight:height*.86}, calculator && {paddingHorizontal:0").replace("calculator={sh==='calc'}","shipmentPreview={sh==='shipments'} calculator={sh==='calc'}");
 // A CMS draft edit refreshes only the isolated Admin calculator, not any customer shipment.
 home=home.replace("return <Calculator t={t} copy={copy} locale={locale} onClose={onClose} fallback","return <Calculator key={JSON.stringify([locale,t,Object.entries(copy).filter(([name])=>name.startsWith('calc.')).sort(([a],[b])=>a.localeCompare(b))])} t={t} copy={copy} locale={locale} previewHeight={745} onClose={onClose} fallback");
