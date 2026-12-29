@@ -1,7 +1,8 @@
 import {supabase} from '../../../lib/supabase';
+import {getGeneralCoverBatch,type GeneralProduct} from '../../../lib/generalCommerce';
 import * as ImagePicker from 'expo-image-picker';
 import {decode} from 'base64-arraybuffer';
-import {freshKey,type SourcingApi,type Item,type Request,type Offer,type Message,type Payment,type Pricing,type Finding,type SupplierChange,type RefundReview,type ParcelLink,type LookupResult} from './model';
+import {freshKey,type SourcingApi,type Item,type Request,type Offer,type Message,type Payment,type Pricing,type Finding,type SupplierChange,type RefundReview,type ParcelLink,type LookupResult,type Recommendation,type RecommendationMarket} from './model';
 
 const bucket='konsoliss-sourcing-references';
 async function user(account?:string|null){const {data,error}=await supabase.auth.getUser();if(error||!data.user||!account||data.user.id!==account)throw Error('Authentication required');return data.user.id;}
@@ -17,12 +18,24 @@ async function storePhoto(uid:string,item:Item){
  return {...rest,photo_path:path};
 }
 export const sourcingApi:SourcingApi={
+ async markets(account){await user(account);const rows=await checked(await supabase.rpc('wantiss_general_markets')) as RecommendationMarket[];return rows.filter(x=>typeof x.id==='string'&&typeof x.name==='string');},
+ async recommendations(marketId,query,account){
+  const uid=await user(account);
+  const rows=await checked(await supabase.rpc('wantiss_general_discover',{p_market_id:marketId,p_query:query.trim().slice(0,200)||null,p_recent:false,p_offset:0,p_limit:24})) as GeneralProduct[];
+  // Parent listings only. The existing buyer-visible market RPC and signed cover API enforce the same access as General.
+  // No private supplier URL, imported cost, guessed SKU or draft is returned to Sourcing+.
+  const products=rows.filter(r=>Number.isSafeInteger(r.price_minor)&&r.price_minor>0&&r.skus?.some(s=>s.available&&s.stock>0)).slice(0,24);
+  if(!products.length)return [];
+  const covers=await getGeneralCoverBatch(marketId,products.map(p=>p.id));
+  if(await user(account)!==uid)throw Error('Session changed');
+  return products.flatMap((p):Recommendation[]=>{const cover=covers[p.id];const url=cover?.url;if(typeof url!=='string'||!url.startsWith('https://'))return [];return [{id:p.id,title:p.title,merchant:p.merchant_name,currency:p.currency,priceMinor:p.price_minor,minimumOrder:p.quantity_minimum_order??1,imageUrl:url}];});
+ },
  async list(account){const uid=await user(account);return await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('customer_id',uid).order('created_at',{ascending:false}).limit(100)) as Request[];},
  async detail(id,account){const uid=await user(account);const request=await checked(await supabase.from('konsoliss_sourcing_requests').select('*').eq('id',id).eq('customer_id',uid).single()) as Request;
-  const [offers,messages,payment,pricing,findings,changes,refunds,parcels]=await Promise.all([supabase.from('konsoliss_sourcing_offers').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_messages').select('id,sender_kind,body,created_at').eq('request_id',id).order('created_at',{ascending:true}).limit(500),supabase.from('konsoliss_sourcing_payments').select('*').eq('request_id',id).maybeSingle(),supabase.from('konsoliss_sourcing_pricing').select('*').eq('id',true).single(),supabase.from('konsoliss_sourcing_findings').select('*').eq('request_id',id).eq('status','published').order('created_at'),supabase.from('konsoliss_sourcing_changes').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_refund_reviews').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_parcel_links').select('piece_id,request_id,created_at').eq('request_id',id)]);
+  const [offers,messages,payment,pricing,findings,changes,refunds,parcels]=await Promise.all([supabase.from('konsoliss_sourcing_offers').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_messages').select('id,sender_kind,body,created_at').eq('request_id',id).order('created_at',{ascending:false}).limit(300),supabase.from('konsoliss_sourcing_payments').select('*').eq('request_id',id).maybeSingle(),supabase.from('konsoliss_sourcing_pricing').select('*').eq('id',true).single(),supabase.from('konsoliss_sourcing_findings').select('*').eq('request_id',id).eq('status','published').order('created_at'),supabase.from('konsoliss_sourcing_changes').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_refund_reviews').select('*').eq('request_id',id).order('created_at',{ascending:false}),supabase.from('konsoliss_sourcing_parcel_links').select('piece_id,request_id,created_at').eq('request_id',id)]);
   const photos:Record<string,string>={};await Promise.all(request.items.map(async i=>{if(i.photo_path){const r=await supabase.storage.from(bucket).createSignedUrl(i.photo_path,300);if(r.data?.signedUrl)photos[i.photo_path]=r.data.signedUrl;}}));
   if(payment.error||pricing.error)throw Error('Payment status unavailable');
-  return {request,payment:payment.data as Payment|null,pricing:pricing.data as Pricing,offers:await checked(offers) as Offer[],messages:await checked(messages) as Message[],findings:await checked(findings) as Finding[],changes:await checked(changes) as SupplierChange[],refunds:await checked(refunds) as RefundReview[],parcels:await checked(parcels) as ParcelLink[],photos};
+  return {request,payment:payment.data as Payment|null,pricing:pricing.data as Pricing,offers:await checked(offers) as Offer[],messages:(await checked(messages) as Message[]).reverse(),findings:await checked(findings) as Finding[],changes:await checked(changes) as SupplierChange[],refunds:await checked(refunds) as RefundReview[],parcels:await checked(parcels) as ParcelLink[],photos};
  },
  async submit(key,kind,items,destination,notes,account,delivery){const uid=await user(account);const normalized=await Promise.all(items.map(item=>storePhoto(uid,item)));if(await user(account)!==uid)throw Error('Session changed');return await checked(await supabase.rpc('konsoliss_sourcing_submit_v2',{p_key:key,p_kind:kind,p_items:normalized,p_destination:destination,p_notes:notes,p_delivery_mode:delivery?.mode??'konsoliss',p_external:delivery?.address??null})) as Request;},
  async message(id,key,body,account){await user(account);await checked(await supabase.rpc('konsoliss_sourcing_message',{p_request:id,p_key:key,p_body:body}));},
@@ -33,3 +46,4 @@ export const sourcingApi:SourcingApi={
  async lookup(link,account){await user(account);try{return await checked(await supabase.functions.invoke('konsoliss-sourcing-lookup',{body:{link}})) as LookupResult;}catch{return {status:'manual'};}},
  async pickPhoto(){const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],base64:true,quality:.55,allowsMultipleSelection:false});if(result.canceled)return null;const asset=result.assets[0];if(!asset?.base64||asset.base64.length>4*1024*1024)throw Error('Select a smaller photo');return {uri:asset.uri,base64:asset.base64,key:freshKey()};}
 };
+
