@@ -2440,3 +2440,7 @@ Founder-authorized, labelled, memory-only flow review: 26 connected route states
 ## Konsoliss measurements and notifications · 29 December 2026
 
 The shared project now retains warehouse volume to six decimal places across assignments and load progress. The customer experience and staff measurements use the same precision. Shipment events and new quotations open the exact authorized container or offer revision. Existing request-only notifications still open the parent request. The two shared migrations 20261229143958 and 20261229144013 are already deployed once. Do not reapply them. See the consumer repository's docs/konsoliss/master-readiness.md for the test scope, recovery procedures and outstanding native, operational and financial checks. Final checkout and live collection remain disabled.
+
+## Konsoliss Warehouse fee review · 30 December 2026
+
+Warehouse reviews verify both return amounts, keep unknown wallet balances unavailable, and stop at the disabled payment step. Tiss Admin now sends policy revisions and validates precise staff entries. Shared migration 20261229164756 is already deployed once. See docs/konsoliss/master-readiness.md for rollback checks, five-language component tests, legacy writer compatibility and the outstanding native and financial verification.
