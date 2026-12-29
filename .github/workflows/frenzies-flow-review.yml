@@ -1,0 +1,33 @@
+name: Frenzies flow review
+on:
+  push:
+    branches: ['chatgpt/frenzies-32-flow-20261229']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive reviewed source
+        run: git archive --format=tar HEAD | gzip > /tmp/frenzies-source.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frenzies-source
+          path: /tmp/frenzies-source.tar.gz
+          retention-days: 1
+      - uses: actions/setup-node@v4
+        if: hashFiles('tests/frenzies-flow.test.cjs') != ''
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        if: hashFiles('tests/frenzies-flow.test.cjs') != ''
+        run: npm ci --ignore-scripts
+      - name: Verify flow contracts and types
+        if: hashFiles('tests/frenzies-flow.test.cjs') != ''
+        run: |
+          node --test tests/frenzies-flow.test.cjs
+          npx tsc --noEmit
