@@ -37,6 +37,11 @@ module.exports=function homepageHarness(options={}){
   if(name==='./KonsolissBookSpace')return {__esModule:true,default:()=>React.createElement('View',{accessibilityLabel:'Konsoliss booking screen test boundary'})};
   // Sourcing+ real screens use a fixture-only boundary here, never Supabase or storage.
   if(name==='./sourcing/api')return {sourcingApi:{list:async()=>[],detail:async()=>{throw Error('Fixture only')},submit:async()=>{throw Error('Fixture only')},message:async()=>{throw Error('Fixture only')},transition:async()=>{throw Error('Fixture only')},pickPhoto:async()=>null}};
+  // Keep Hub navigation and forms real, replace only its account/network boundary.
+  if(name==='./hub/api'){
+   const {previewHubApi,emptyHub}=load(path.join(base,'hub/model.ts'));
+   return {hubApi:{...previewHubApi,load:async()=>emptyHub(),createTicket:async(owner,subject,message,id)=>{events.push({owner,id,subject,message});if(options.supportFails)throw Error('offline');}}};
+  }
   if(name==='./konso/api')return {konsoApi:{snapshot:async()=>({summary:null,containers:[],unassigned:[],offers:[],allocation_reconciled:true}),packages:async()=>{throw Error('Fixture tried live packages');}}};
   if(name==='./supportApi')return {supportRequestId:()=> 'test-request',sendKonsolissSupport:async(id,subject,message)=>{events.push({id,subject,message});if(options.supportFails)throw Error('offline');return 'TEST-TICKET';}};
   if(name.endsWith('.png'))return name;
@@ -61,3 +66,4 @@ module.exports=function homepageHarness(options={}){
  const dispose=()=>{disposed=true;for(const v of effects.values())v.cleanup?.();effects.clear();};update();
  return {events,advance,dispose,parseCheckoutCards:(raw)=>load(path.join(base,'KonsolissCheckout.tsx')).parseCheckoutCards(raw),timerCount:()=>timers.size,byId:id=>all(root,n=>n.props.testID===id),webviews:()=>all(root,n=>n.type==='WebView'),text:()=>text(root),find:(label)=>all(root,n=>n.props.accessibilityLabel===label),buttons:label=>all(root,n=>n.type==='Pressable'&&text(n).trim()===label),click:node=>{if(!node)throw Error('Control not found');node.props.onPress({stopPropagation(){}});update();},type:(label,value)=>{const node=all(root,n=>n.type==='TextInput'&&n.props.accessibilityLabel===label)[0];if(!node)throw Error('Input not found '+label);node.props.onChangeText(value);update();},update};
 };
+
