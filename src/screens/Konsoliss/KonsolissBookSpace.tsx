@@ -98,10 +98,26 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
  const [pieces,setPieces]=useState<CargoPiece[]>([]),[pieceTracking,setPieceTracking]=useState<PieceTracking[]>([]),[rightBalances,setRightBalances]=useState<RightBalance[]>([]);
  const [pieceRef,setPieceRef]=useState(''),[pieceDescription,setPieceDescription]=useState(''),[pieceCategory,setPieceCategory]=useState('general');
  const [pieceValue,setPieceValue]=useState(''),[pieceVolume,setPieceVolume]=useState(''),[activePiece,setActivePiece]=useState<string|null>(null),[pieceTrack,setPieceTrack]=useState('');
+ const [eligibility,setEligibility]=useState<{order:string;rows:{container?:string;cbm:number;result:string}[]}|null>(null);
  const [requestOrder,setRequestOrder]=useState<string|null>(null),[requestKind,setRequestKind]=useState<'refund'|'return'|'alternative_service'|'claim'>('refund'),[requestReason,setRequestReason]=useState('');
  const requestId=useRef<string|null>(null);
  const submitLock=useRef(false);
  const requestIdentity=useRef<{signature:string;key:string}>({signature:'',key:''});
+ const rule=local('Ordinary refunds are available for 12 days after payment while paid space is at or below 57%. If the container is not full by its published fill deadline, you qualify for a wallet refund even after these limits.');
+ const outcomes:Record<string,string>={within_window:'Within the cancellation window',time_closed:'The 12-day window has ended',fill_closed:'Paid space exceeds 57%',missed_fill:'Fill deadline missed · Eligible for wallet refund'};
+ useEffect(()=>{
+  if(step!=='serviceRequestForm'||!requestOrder||requestKind!=='refund')return;
+  const epoch=accountEpoch.current;
+  let current=true;
+  const refresh=async()=>{
+   try{
+    const result=await supabase.rpc('konsoliss_booking_refund_window',{p_order:requestOrder});
+    if(current&&epoch===accountEpoch.current)setEligibility({order:requestOrder,rows:!result.error&&Array.isArray(result.data)?result.data:[]});
+   }catch{if(current&&epoch===accountEpoch.current)setEligibility({order:requestOrder,rows:[]})}
+  };
+  void refresh();const timer=setInterval(refresh,60000);
+  return()=>{current=false;clearInterval(timer)};
+ },[step,requestOrder,requestKind]);
  const tx=useCallback((key:string,fallback:string)=>{
   const published=(content?.locale===locale?content.values['bookspace.'+key]:undefined)||copy['bookspace.'+key];
   return validBookingText(fallback,published)?published:local(fallback);
@@ -590,6 +606,7 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
       {guaranteeOpen?text(mode==='LCL'&&country==='HT'&&region==='PAP'&&!door?local('The clock starts after eligible goods are verified at our China warehouse and ends at Haiti warehouse pickup readiness. It does not start when you pay.'):local('Route-specific timing is confirmed before booking.'),11,muted,false,{marginTop:8}):null}
      </View>
      {text(local('Day 12 cancellation terms · Day 25 carrier-accepted tracking · Optional paid extension to Day 32 when eligible.'),11,muted,false,{marginBottom:13})}
+     {mode==='LCL'?text(rule,11,muted,false,{marginBottom:10}):null}
      {check(terms,tx('terms','I accept the booking terms and delivery conditions.'),()=>setTerms(x=>!x))}
      {check(truth,category==='unknown'?tx('bookingDeclarationFuture',"I understand that I must declare my goods before sending them and that space is reserved only after booking confirmation."):tx('declaration','My declaration is accurate. I understand goods are subject to inspection and eligible loading.'),()=>setTruth(x=>!x),{marginTop:8})}
      {notice?text(notice,11,accent,true,{marginTop:10}):null}
@@ -658,13 +675,13 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
      {financialEvents.length>0&&section(<>{heading(tx('paymentHistory','Payment history'))}{financialEvents.length?financialEvents.map(e=><View key={e.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:8}}>{text(term(e.category)+' · '+cash(e.amount_cents),12)}{text(new Date(e.created_at).toLocaleString(locale),11,muted)}</View>):text(tx('noPaymentEntries','No itemized financial entries are available.'),11,muted)}</>)}
      {rightBalances.some(r=>r.order_id===detailBooking.id)&&section(<>{heading(tx('purchasedRights','Purchased space'))}{rightBalances.filter(r=>r.order_id===detailBooking.id).map(r=><View key={r.right_id} style={{paddingVertical:6,borderTopWidth:.5,borderColor:line}}>{text(term(r.source_kind)+' · '+r.active_cbm+' / '+r.purchased_cbm+' CBM',12)}{text(tx('trackingDue','Tracking due')+' · '+new Date(r.tracking_due_at).toLocaleDateString(locale),11,muted)}{text(tx('cancelUntil','Cancellation until')+' · '+new Date(r.cancel_until).toLocaleDateString(locale),11,muted)}</View>)}</>)}
      {onWarehouse?inline(tx('viewPackages','View packages'),()=>onWarehouse({orderId:detailBooking.id,page:'list'})):null}
-            {['reserved','held','fulfilling'].includes(detailBooking.status)?inline(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse({orderId:detailBooking.id,page:'form'});return;}setRequestOrder(detailBooking.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')}):null}
+            {['reserved','held','fulfilling'].includes(detailBooking.status)?inline(tx('declarePiece','Declare goods'),()=>{if(onWarehouse){onWarehouse({orderId:detailBooking.id,page:'form'});return;}setEligibility(null);setRequestOrder(detailBooking.id);setPieceRef('');setPieceDescription('');setPieceCategory('general');setPieceValue('');setPieceVolume('');setStep('pieceDeclaration')}):null}
        {pieces.filter(p=>p.order_id===detailBooking.id).map(p=><View key={p.id} style={{borderTopWidth:.5,borderColor:line,paddingVertical:7}}>
          {onWarehouse?<Pressable accessibilityRole="button" onPress={()=>onWarehouse({pieceId:p.id,orderId:detailBooking.id,page:'details'})}>{text(p.piece_reference+' · '+(p.description||local('Goods not described'))+' ›',11,ink,true)}</Pressable>:text(p.piece_reference+' · '+(p.description||local('Goods not described')),11,ink,true)}
          {text(local('Declared')+' '+p.declared_cbm+' CBM · '+term(p.declared_category)+' · '+(p.received_at?local('Warehouse received'):local('Not warehouse-received')),11,muted)}
-         {pieceTracking.find(x=>x.piece_id===p.id)?text(local('Tracking')+': '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+term(pieceTracking.find(x=>x.piece_id===p.id)?.status),11,muted):!p.received_at&&['reserved','held','fulfilling'].includes(detailBooking.status)?inline(tx('addTracking','Add carrier tracking'),()=>{setRequestOrder(detailBooking.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')}):null}
+         {pieceTracking.find(x=>x.piece_id===p.id)?text(local('Tracking')+': '+pieceTracking.find(x=>x.piece_id===p.id)?.tracking_number+' · '+term(pieceTracking.find(x=>x.piece_id===p.id)?.status),11,muted):!p.received_at&&['reserved','held','fulfilling'].includes(detailBooking.status)?inline(tx('addTracking','Add carrier tracking'),()=>{setEligibility(null);setRequestOrder(detailBooking.id);setActivePiece(p.id);setPieceTrack('');setStep('pieceTracking')}):null}
        </View>)}
-       {inline(tx('bookingSupport','Booking support'),()=>{setRequestOrder(detailBooking.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
+       {inline(tx('bookingSupport','Booking support'),()=>{setEligibility(null);setRequestOrder(detailBooking.id);setRequestKind('refund');setRequestReason('');requestId.current=null;setStep('serviceRequestForm')})}
 
      {notice?text(notice,11,accent):null}
    </>:footer(local('‹ My bookings'),()=>void loadServiceRequests()):null}
@@ -706,6 +723,10 @@ export default function KonsolissBookSpace({t,copy,locale='en',initialView='book
        <View style={{flexDirection:'row',gap:5,flexWrap:'wrap',marginTop:7}}>
         {(['refund','return','alternative_service','claim'] as const).map(k=><Pressable key={k} accessibilityRole="button" onPress={()=>{if(k==='return'&&onWarehouse){onWarehouse({orderId:requestOrder||undefined,page:'list'});return;}setRequestKind(k);requestId.current=null}} style={{borderWidth:.5,borderColor:line,padding:8,borderRadius:6,backgroundColor:k===requestKind?R:paper}}>{text(term(k),11,k===requestKind?C:ink,true)}</Pressable>)}
        </View>
+       {requestKind==='refund'?<>
+        {text(rule,11,muted)}
+        {eligibility&&eligibility.order===requestOrder?eligibility.rows.length?eligibility.rows.map((r,i)=><View key={i}>{text([r.container,Number(r.cbm).toLocaleString(locale,{maximumFractionDigits:6})+' CBM',local(outcomes[r.result]??'Eligibility needs review')].filter(Boolean).join(' · '),12,ink)}</View>):text(local('Eligibility needs review'),12,muted):<ActivityIndicator size="small" color={ink}/>}
+       </>:null}
        {text(tx('requestDetails','Explain your request'),11,ink,true,{marginTop:10})}
        <TextInput multiline value={requestReason} onChangeText={v=>{setRequestReason(v);requestId.current=null}} maxLength={2000} placeholder={local('Describe the issue and expected resolution')} placeholderTextColor={muted} style={[requestMessageLayout,{borderWidth:.5,borderColor:line,backgroundColor:paper,color:ink,borderRadius:7,padding:10,marginTop:7}]}/>
        {text(tx('requestNotSettlement','Admin review does not automatically issue a refund or return shipment.'),11,muted,false,{marginTop:8})}

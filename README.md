@@ -2448,3 +2448,11 @@ Warehouse reviews verify both return amounts, keep unknown wallet balances unava
 ## Konsoliss sourcing review · 30 December 2026
 
 Sourcing now checks item quantities, totals, supplier changes and expiry before review. Customer history and the staff queue support older requests and page retry. Migration 20261229192049 binds new Admin Buy for Me offers to reviewed pricing. Final collection remains disabled. See docs/konsoliss/master-readiness.md for the traceability matrix and operational limits. Supabase rollback checks and component tests used isolated records. Native acceptance, concurrent sessions, live content publication and full Expo lint and type checks remain open.
+
+## Konsoliss release review · 30 December 2026
+
+Final confirmation, collections and credits remain disabled. The refund review is an eligibility assessment only. Ordinary cancellation qualifies through 288 hours from verified payment while customers have paid for at most 57% of operational capacity. For a 68 CBM container this includes 38.76 CBM. Compare exact volumes before rounding. A container below capacity at its published fill deadline qualifies separately, even after either limit. Missing links require review. Day 25 tracking, the optional Day 32 extension and Day 80 delivery have separate clocks.
+
+Use the staff no-match action only after checking the original agreed requirements against the research findings. Record why no supplier qualifies. The full research fee becomes eligible for review. This grants no authority to issue funds. General requires purchased space and permits warehouse measurement when dimensions are unknown. Freight liability remains unassigned.
+
+Keep the two app migrations identical through 20261230055318. Refresh both clients before testing. Check the Content Editor preview with the consumer sync script and inspect all five locales. Conversation history uses a time and ID cursor. Realtime signals invalidate the visible window without broadcasting message text. Fetch unread counts with the signed-in account. On conflict reload the record and recheck its revision before retrying.

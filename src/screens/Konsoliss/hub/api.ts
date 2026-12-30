@@ -1,8 +1,9 @@
+import {chatHistory,watchChat} from '../chatHistory';
 import {noticeText} from '../../../lib/notificationCopy';
 import {bookingCopy,bookingTerm} from '../bookingCopy';
 import {supabase} from '../../../lib/supabase';
 import {sendKonsolissSupport} from '../supportApi';
-import {pendingRows,amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
+import {applyChatCounts,pendingRows,amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
 async function ownerMatches(owner:string|null):Promise<string>{const {data,error}=await supabase.auth.getUser();if(error||!owner||data.user?.id!==owner)throw Error('Account changed');return owner;}
 type Row=Record<string,any>;
 type Result={data:any;error:any;count?:number|null};
@@ -118,7 +119,9 @@ async function load(owner:string|null,locale='en'):Promise<HubData>{
   d.claims.push(...get(refunds,'claims').map(r=>record(r,label('Sourcing refund'),sourcing(r.request_id),r.reason)));
   d.documents.push(...get(findings,'documents').filter(r=>r.kind==='report').map(r=>record({...r,created_at:r.published_at},label('Inspection report'),sourcing(r.request_id),r.remarks)));
  }
- const reviews=await supabase.rpc('konsoliss_pending_checkout',{p_action:'list'});
+ const [reviews,counts]=await Promise.all([supabase.rpc('konsoliss_pending_checkout',{p_action:'list'}),supabase.rpc('konsoliss_chat_unread')]);
+ if(counts.error||!counts.data||typeof counts.data!=='object')d.errors.push('messages');
+ else applyChatCounts(d,counts.data);
  await ownerMatches(owner);
  const drafts=pendingRows(reviews.data);
  if(reviews.error||!Array.isArray(reviews.data?.rows)){d.errors.push('activity','actions');d.counts=null;}
@@ -128,6 +131,7 @@ async function load(owner:string|null,locale='en'):Promise<HubData>{
 }
 async function ownTicket(owner:string|null,id:string){const uid=await ownerMatches(owner);if(!uuid(id))throw Error('Invalid ticket');const r=await supabase.from('settings_support_requests').select('id').eq('id',id).eq('user_id',uid).like('subject','[Konsoliss] %').single();if(r.error||!r.data)throw Error('Ticket unavailable');return uid;}
 export const hubApi:HubApi={
+ watch:(id,refresh)=>watchChat(supabase,'support',id,refresh),
  async notice(owner,id,locale='en'){
   const uid=await ownerMatches(owner);
   if(!uuid(id))throw Error('Invalid notification');
@@ -141,7 +145,7 @@ export const hubApi:HubApi={
  async loadPayments(owner,scope,cursors){const uid=await ownerMatches(owner);const result=await paymentPage(uid,scope,cursors);await ownerMatches(owner);return result;},
  async documentUrl(owner,id){const uid=await ownerMatches(owner);if(!uuid(id))throw Error("Invalid document");const r=await supabase.from("konsoliss_hub_documents").select("storage_path").eq("id",id).eq("customer_id",uid).eq("published",true).single();if(r.error||!r.data)throw Error("Document unavailable");const signed=await supabase.storage.from("konsoliss-hub-documents").createSignedUrl(r.data.storage_path,60);await ownerMatches(owner);if(signed.error||!signed.data?.signedUrl)throw Error("Document unavailable");return signed.data.signedUrl;},
  async readNotice(owner,id){const uid=await ownerMatches(owner);if(!uuid(id))throw Error('Invalid notice');const r=await supabase.from('notifications').update({read:true}).eq('id',id).eq('user_id',uid).ilike('feature_name','konsoliss').select('id').single();if(r.error||!r.data)throw Error('Notice unavailable');await ownerMatches(owner);},
- async thread(owner,id){const uid=await ownTicket(owner,id);const [base,replies]=await Promise.all([supabase.from('settings_support_requests').select('id,message,created_at').eq('id',id).eq('user_id',uid).single(),supabase.from('konsoliss_hub_support_messages').select('id,body,sender_id,created_at,read_at,recalled_at,reply_to_id').eq('ticket_id',id).order('created_at',{ascending:false}).limit(300)]);await ownerMatches(owner);if(base.error||replies.error||!base.data||!replies.data)throw Error('Conversation unavailable');return [{id:base.data.id,body:base.data.message,original:true,mine:true,date:base.data.created_at},...replies.data.reverse().map((m:Row)=>({id:m.id,body:m.body,read_at:m.read_at,recalled_at:m.recalled_at,reply_to_id:m.reply_to_id,mine:m.sender_id===uid,date:m.created_at}))];},
+ async thread(owner,id,pages=1){const uid=await ownTicket(owner,id);const [base,replies]=await Promise.all([supabase.from('settings_support_requests').select('id,message,created_at').eq('id',id).eq('user_id',uid).single(),chatHistory(supabase,'support',id,'id,body,sender_id,created_at,read_at,recalled_at,reply_to_id',pages)]);await ownerMatches(owner);if(base.error||replies.error||!base.data||!replies.data)throw Error('Conversation unavailable');return [{older:replies.more,id:base.data.id,body:base.data.message,original:true,mine:true,date:base.data.created_at},...replies.data.reverse().map((m:Row)=>({id:m.id,body:m.body,read_at:m.read_at,recalled_at:m.recalled_at,reply_to_id:m.reply_to_id,mine:m.sender_id===uid,date:m.created_at}))];},
  async chatAction(owner,id,action,ids){
   await ownTicket(owner,id);
   const {error}=await supabase.rpc('konsoliss_chat_action',{p_kind:'support',p_thread:id,p_action:action,p_ids:ids});

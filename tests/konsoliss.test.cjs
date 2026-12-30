@@ -17,8 +17,8 @@ const {parseKonsolissOccupancy:occupancy}=load('src/screens/Konsoliss/konsolissO
 const {collectPages,createRequestGate}=load('src/shared/inbox/unread.ts');
 const row={reserved_cbm:'0.3',sent_cbm:'0.3',loaded_cbm:'0.1',inbound_to_container_cbm:'0.2',allocated_cbm:'0.3',at_warehouse_or_in_transit_cbm:'0',reserved_not_sent_cbm:'0',not_allocated_cbm:'0',allocated_percent:'100'};
 test('CBM rejects missing, coercions, negative, nonfinite and unsupported precision',()=>{
- for(const bad of [null,undefined,'',true,false,{},[],NaN,Infinity,-1,'NaN','Infinity',' 0','1e3',0.0001])assert.ok(Number.isNaN(parseCbm(bad)),String(bad));
- assert.equal(parseCbm('0.020'),0.02);assert.equal(parseCbm(0),0);
+ for(const bad of [null,undefined,'',true,false,{},[],NaN,Infinity,-1,'NaN','Infinity',' 0','1e3',0.0000001])assert.ok(Number.isNaN(parseCbm(bad)),String(bad));
+ assert.equal(parseCbm(0.0001),0.0001);assert.equal(parseCbm('0.020'),0.02);assert.equal(parseCbm(0),0);
 });
 test('customer totals preserve fractional CBM and distinguish missing from zero',()=>{
  assert.ok(progress(row));assert.equal(progress(null),null);
@@ -138,8 +138,8 @@ test('all 68,001 physical occupancy values at 0.001 CBM precision display strict
   previous=percent;
  }
  for(const [loaded,label] of [[0,'0%'],[.001,'0.001%'],[.02,'0.029%'],[34,'50%'],[51.7,'76.029%'],[67.32,'99%'],[67.9,'99.853%'],[67.999,'99.999%'],[68,'100%']])assert.equal(format(loaded,68),label);
- for(const value of [-.001,68.001,NaN,Infinity,.0001])assert.equal(format(value,68),'—');
- assert.equal(format(34,67),'—');
+ for(const value of [-.001,68.001,NaN,Infinity,.0000001])assert.equal(format(value,68),'—');
+ assert.equal(format(.0001,68),'0.000147%');assert.equal(format(34,67),'—');
 });
 
 test('exact progress bar partitions at all 68,001 container totals and diverse ownership splits',()=>{

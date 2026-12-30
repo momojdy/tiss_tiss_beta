@@ -158,4 +158,17 @@ The source for timing is consumer commit 5948a99d, src/screens/Konsoliss/README.
 - Days 0–12 are the normal change-of-mind window. Free reduction of uncommitted and unreceived space was proposed. No blanket full refund or forfeiture was agreed.
 - Day 25 requires accepted inbound tracking. A label alone is insufficient. A single paid seven-day extension requested before cutoff covers only the unsubmitted portion through Day 32. Protect actual in-transit goods.
 - The Haiti delivery clock runs separately per verified China receipt through pickup readiness. Day 80 is the agreed latest date subject to documented exceptions. This does not specify a container fill deadline.
-- The mandate adds a 57% restriction and wallet remedies for missed completion. No recovered contract defines booked versus physically loaded capacity, exact equality, cutoff priority or the applicable container completion deadline. Require a decision before automating settlement. Staff review remains distinct from money movement.
+
+## Konsoliss release review · 30 December 2026
+
+Final confirmation, collections and credits remain disabled. The refund review is an eligibility assessment only. Ordinary cancellation qualifies through 288 hours from verified payment while customers have paid for at most 57% of operational capacity. For a 68 CBM container this includes 38.76 CBM. Compare exact volumes before rounding. A container below capacity at its published fill deadline qualifies separately, even after either limit. Missing links require review. Day 25 tracking, the optional Day 32 extension and Day 80 delivery have separate clocks.
+
+Use the staff no-match action only after checking the original agreed requirements against the research findings. Record why no supplier qualifies. The full research fee becomes eligible for review. This grants no authority to issue funds. General requires purchased space and permits warehouse measurement when dimensions are unknown. Freight liability remains unassigned.
+
+Keep the two app migrations identical through 20261230055318. Refresh both clients before testing. Check the Content Editor preview with the consumer sync script and inspect all five locales. Conversation history uses a time and ID cursor. Realtime signals invalidate the visible window without broadcasting message text. Fetch unread counts with the signed-in account. On conflict reload the record and recheck its revision before retrying.
+
+### Backend and activation checks
+
+Use konsoliss_booking_refund_window only for an owned, verified paid order. Bind each new right to its container before the first entitlement movement. The guard serializes linked positive movements on the container. Reconcile any legacy unlinked rights before activation. The owner review reads movements through the deadline. Preserve the schedule once rights exist. Staff use the revision-checked konsoliss_confirm_no_match for Smart Sourcing. Never use editorial labels as authorization.
+
+Before any future activation require separate owner sign-off, payment provider and ledger reconciliation, tested atomic linkage at purchase, duplicate and interrupted charge/refund recovery, independent staff permission review and device acceptance. Inspect every legacy grant, provider callback and job. Exercise concurrency and refunds in an authorized non-collecting environment. Keep the database money gate closed until every control is reviewed. If discrepancies appear suspend intake, retain audit references and reconcile before retrying.

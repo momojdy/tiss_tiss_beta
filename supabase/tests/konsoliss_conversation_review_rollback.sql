@@ -28,6 +28,12 @@ begin
  perform public.konsoliss_quoted_message(r,gen_random_uuid(),'Two',a);
  if public.konsoliss_chat_action('sourcing',r,'read',array[a])<>1 then raise exception 'sourcing read';end if;
  perform set_config('request.jwt.claim.sub',c::text,true);
+ if public.konsoliss_chat_unread() is distinct from jsonb_build_object('support:'||t,1,'sourcing:'||r,1) then raise exception 'unread counts'; end if;
+ perform set_config('request.jwt.claim.sub',other_id::text,true);
+ if public.konsoliss_chat_unread()<>'{}'::jsonb then raise exception 'unread leaked';end if;
+ perform set_config('request.jwt.claim.sub',c::text,true);
+ perform public.konsoliss_chat_action('support',t,'read',array[q]);
+ if public.konsoliss_chat_unread() ? ('support:'||t) then raise exception 'stale support badge';end if;
  perform public.konsoliss_chat_action('support',t,'recall',array[m]);
  perform public.konsoliss_chat_action('support',t,'recall',array[m]);
  perform public.konsoliss_chat_action('sourcing',r,'recall',array[a]);
