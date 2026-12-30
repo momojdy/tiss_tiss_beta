@@ -1,18 +1,20 @@
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 
 const tx = (size: number, family: string, color: string = colors.textPrimary) => ({ fontFamily: family, fontSize: size, lineHeight: size * 1.21, color, includeFontPadding: false });
 
 export default function FrenziesStreakShieldScreen({ onBack, onGetShield }: { onBack?: () => void; onGetShield?: () => void }) {
   return (
     <View style={styles.safe}>
-      <FrenziesHeader title="Streak Shield" onBack={onBack} showPoints={false} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <FrenziesPage
+        header={<FrenziesHeader title="Streak Shield" onBack={onBack} showPoints={false} />}
+        contentStyle={styles.content}
+      >
         <View style={styles.hero}>
           <View style={styles.iconWrap}><MaterialCommunityIcons name="shield-check-outline" size={38} color={colors.textPrimary} /></View>
           <Text style={tx(24, fonts.bold)}>Protect your streak</Text>
@@ -39,7 +41,7 @@ export default function FrenziesStreakShieldScreen({ onBack, onGetShield }: { on
           <Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 7 }]}>Activate your shield before a match. If you lose, the shield protects your current streak instead of resetting it. A shield cannot be used on consecutive matches: after one saves your streak, the next match cannot use another shield.</Text>
         </View>
         <Pressable onPress={onGetShield} style={styles.cta}><Text style={tx(15, fonts.bold)}>Get Streak Shield</Text></Pressable>
-      </ScrollView>
+      </FrenziesPage>
     </View>
   );
 }

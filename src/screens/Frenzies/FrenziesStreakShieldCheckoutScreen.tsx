@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 
 const tx = (size: number, family: string, color: string = colors.textPrimary) => ({
   fontFamily: family, fontSize: size, lineHeight: size * 1.21, color, includeFontPadding: false,
@@ -50,8 +50,10 @@ export default function FrenziesStreakShieldCheckoutScreen({
 
   return (
     <View style={styles.safe}>
-      <FrenziesHeader title="Checkout" onBack={onBack} showPoints={false} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <FrenziesPage
+        header={<FrenziesHeader title="Checkout" onBack={onBack} showPoints={false} />}
+        contentStyle={styles.content}
+      >
         <Text style={tx(24, fonts.bold)}>Review your selection</Text>
         <Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 7 }]}>
           Payment methods are shown for reference only.
@@ -112,7 +114,7 @@ export default function FrenziesStreakShieldCheckoutScreen({
         <Pressable disabled accessibilityState={{ disabled: true }} style={[styles.pay, { opacity: 0.5 }]}>
           <Text style={tx(15, fonts.bold)}>Payment unavailable</Text>
         </Pressable>
-      </ScrollView>
+      </FrenziesPage>
     </View>
   );
 }

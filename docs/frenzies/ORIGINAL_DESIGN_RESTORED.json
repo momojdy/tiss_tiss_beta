@@ -1,6 +1,6 @@
 {
   "baseline": "77e991f4a7b386ca18e2de1a6dc293a0a0578309",
-  "revision": "Approved Wantiss header, home quick menu, title typography, detail stripe spacing and hairline outlines",
+  "revision": "Scrolling Wantiss header, floating home quick menu, title typography, detail stripe spacing and hairline outlines",
   "screens": [
     "FrenziesHomeScreen",
     "FrenziesRpsLobbyScreen",
@@ -15,18 +15,18 @@
     "FrenziesStreakShieldCheckoutScreen"
   ],
   "files": {
-    "src/screens/Frenzies/FrenziesHomeScreen.tsx": "5d7d22cbdbe07811fd7cbd88b0e5dd2b2bbd5fc078bb796071ab805c5132e875",
-    "src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx": "dc3c768e6faeb72aaa28efeba420d7458ccaf79a8eb28a2432175e6c25710f20",
-    "src/screens/Frenzies/FrenziesDemoScreen.tsx": "e3055a92de20ea97c21cc966f81dcf4b1e9b4565976464914a7e0950f7a0a7fe",
-    "src/screens/Frenzies/FrenziesRpsGameScreen.tsx": "fd174b153322283126837af2528526a2dc1ec8db328072a57e2b88725da571fd",
-    "src/screens/Frenzies/FrenziesOnlinePlayersScreen.tsx": "330725dec06f688203fd3f928223d44f7e9772ccefb131e4b5af709cb467ce38",
-    "src/screens/Frenzies/FrenziesChallengeInboxScreen.tsx": "2aaf1e88368d2d87cdc499aeb6a0293ed282f05ef6151191736ce70e84c31dd6",
-    "src/screens/Frenzies/FrenziesChallengeStatusScreen.tsx": "2a5d85eb75f78633547eca80c54d891a454a8b2982d57b415cce98dd988a79f0",
-    "src/screens/Frenzies/FrenziesRankingScreen.tsx": "dbaf44b8c7cbd8397cba675585af23f1af5b34aa5ed384372a0006a9b577a318",
-    "src/screens/Frenzies/FrenziesStreakShieldScreen.tsx": "3db4d17e6f3dab30a3d03c6e1357ff059990636caa0d305aec2fb91cdc7add6f",
-    "src/screens/Frenzies/FrenziesGetStreakShieldScreen.tsx": "55205fce98701d5768869d19717e9c5925de928d38623fd98fb676919c1ea23c",
-    "src/screens/Frenzies/FrenziesStreakShieldCheckoutScreen.tsx": "f06d8f48f990be6cd493fcf7b8917e76a40a996142edee6493fe00c91c62f9bd",
-    "src/components/frenzies/FrenziesHeader.tsx": "368b003ff1963b8fd82f20de6cefa762967ea763cbff3fcecfd3a247adf7e8b0",
+    "src/screens/Frenzies/FrenziesHomeScreen.tsx": "482300f8f39dcd613a286e451b18596fe06a97686d4bb652a1f83f5b3b6a60e8",
+    "src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx": "abf629e8ddb5575a29bf9de1ab3bfbde366e63c84261d8a216444c76361ca9b6",
+    "src/screens/Frenzies/FrenziesDemoScreen.tsx": "6361c4b98673152506e197f0ed6f18272c7ab574bfad05d992a1629ee7f1e927",
+    "src/screens/Frenzies/FrenziesRpsGameScreen.tsx": "31dc702ae5e862b33f57bf4d8496987d044435ea5ec22e99df41745165fceea7",
+    "src/screens/Frenzies/FrenziesOnlinePlayersScreen.tsx": "6fd51f860f0665cf3330ffcae72319b675a5f7c7932781e1570120d0738a9e5e",
+    "src/screens/Frenzies/FrenziesChallengeInboxScreen.tsx": "27c90e818588086bae499f0830ae392cbe37a1fb9de3a71ab3ed0f81be5994f2",
+    "src/screens/Frenzies/FrenziesChallengeStatusScreen.tsx": "5ef40616c7d61f906021dbc97d837b6064990ecd103548f4da4c516677715010",
+    "src/screens/Frenzies/FrenziesRankingScreen.tsx": "d7eccf05b079c20f25510c20cce2bf485ea94fc606e8a74499163ac3f3fbd6e8",
+    "src/screens/Frenzies/FrenziesStreakShieldScreen.tsx": "17760441d6199829606229fb4853e543a56256cc4f14395d635a936266f22cee",
+    "src/screens/Frenzies/FrenziesGetStreakShieldScreen.tsx": "20097372f5bd31fc7789edf1b7b7b7146e1783ada7e26b7333f560eae252ed6e",
+    "src/screens/Frenzies/FrenziesStreakShieldCheckoutScreen.tsx": "3ea1c8460dbed33cc42edfc0a43671cda71a06eb4ddac6368ea3a0cfe59df24c",
+    "src/components/frenzies/FrenziesHeader.tsx": "0cf6a7a71c9755bab785fde2691fa06f780d7194d5b06bd54d698aa53f7b6be1",
     "src/components/frenzies/HeroBanner.tsx": "6899a5c7ee872d92ba6dd50eea2c51886b16761dda09223ae11c9c94ff992303",
     "src/components/frenzies/GradientBox.tsx": "cdff9e999f0159a0ad1a855926d97cb1f0afe1680cdf2f0d7c927d21638029bb"
   },

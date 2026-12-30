@@ -30,12 +30,24 @@ for(const file of files.filter(f=>!f.endsWith('/FrenziesHeader.tsx'))) {
 test('shared header keeps the controls clear of points and reserves the stripe for details',()=>{
   const source=read('src/components/frenzies/FrenziesHeader.tsx');
   assert.match(source,/Math.max\(50, top \+ 4\)/);
-  assert.match(source,/menuSlot: \{ width: 49, height: 42, marginVertical: -2, marginLeft: 10/);
+  assert.match(source,/menuSpace: \{ paddingRight: 49 \+ 10/);
   assert.doesNotMatch(source,/borderWidth/);
   assert.match(source,/variant === 'detail' && <View testID="frenzies-stripe"/);
   assert.match(read('src/screens/Frenzies/FrenziesRpsGameScreen.tsx'),/FrenziesHeader variant="game"/);
   assert.match(read('src/screens/Frenzies/FrenziesHomeScreen.tsx'),/FrenziesHeader variant="home"/);
   assert.match(read('App.tsx'),/inbox=\{inbox\} onQuickMenuAction=\{action => openSettingsOrQrQuickMenu\(action, 'frenzies'\)/);
+});
+test('all Frenzies headers scroll with their page and only the home menu floats',()=>{
+  const shared=read('src/components/frenzies/FrenziesHeader.tsx');
+  assert.match(shared,/<ScrollView testID="frenzies-page"[^>]*>\s*\{header\}\s*<View style=\{contentStyle\}>/);
+  const home=read('src/screens/Frenzies/FrenziesHomeScreen.tsx');
+  assert.match(home,/<ScrollView testID="frenzies-page"[^>]*>\s*<FrenziesHeader variant="home"/);
+  assert.match(home,/<PassCard[^>]*>\s*<\/ScrollView>[\s\S]*<FrenziesMenuButton/);
+  for(const name of names.slice(1)) {
+    const page=read('src/screens/Frenzies/'+name+'.tsx');
+    assert.match(page,/<FrenziesPage\s+header=\{<FrenziesHeader/);
+    assert.doesNotMatch(page,/stickyHeaderIndices|FrenziesMenuButton/);
+  }
 });
 test('eleven original screens render their own layouts, not replacement workspace',()=>{for(const name of names){const source=read('src/screens/Frenzies/'+name+'.tsx');assert.doesNotMatch(source,/FrenziesWorkspace|FrenziesHomeContent|PreviewLabel/);assert.match(source,/FrenziesText as Text/);}});
 test('existing tiny and body text is not shrunk',()=>{for(let n=8;n<=14;n+=.5)assert.equal(exports_.compactFrenziesSize(n),n);});

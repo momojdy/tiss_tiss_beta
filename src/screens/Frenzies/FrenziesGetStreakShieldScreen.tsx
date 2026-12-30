@@ -1,10 +1,10 @@
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 
 const PACKAGES = [
   { quantity: 1, label: '1 Shield', sub: '$0.25 total', badge: '', price: 0.25 },
@@ -20,8 +20,10 @@ export default function FrenziesGetStreakShieldScreen({ onBack, onCheckout }: { 
   const selectedPackage = PACKAGES.find((pkg) => pkg.quantity === selectedQuantity) ?? PACKAGES[1];
   return (
     <View style={styles.safe}>
-      <FrenziesHeader title="Get Streak Shield" onBack={onBack} showPoints={false} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <FrenziesPage
+        header={<FrenziesHeader title="Get Streak Shield" onBack={onBack} showPoints={false} />}
+        contentStyle={styles.content}
+      >
         <View style={styles.hero}>
           <View style={styles.iconWrap}><MaterialCommunityIcons name="shield-check-outline" size={40} color={colors.textPrimary} /></View>
           <Text style={tx(24, fonts.bold)}>Keep your streak safe</Text>
@@ -69,7 +71,7 @@ export default function FrenziesGetStreakShieldScreen({ onBack, onCheckout }: { 
         <Pressable onPress={() => onCheckout?.(selectedPackage.quantity, selectedPackage.price)} style={styles.cta}>
           <Text style={tx(15, fonts.bold)}>Get {selectedPackage.label}</Text>
         </Pressable>
-      </ScrollView>
+      </FrenziesPage>
     </View>
   );
 }

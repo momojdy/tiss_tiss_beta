@@ -1,11 +1,11 @@
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 import { assets } from '../../theme/frenziesAssets';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 import { supabase } from '../../lib/supabase';
 
 const games = {
@@ -38,9 +38,10 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
 
   return (
     <View style={s.safe}>
-      <FrenziesHeader title={game.title} points={points} onBack={onBack} />
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+      <FrenziesPage
+        header={<FrenziesHeader title={game.title} points={points} onBack={onBack} />}
+        contentStyle={s.content}
+      >
         <View style={s.gameHero}>
           <Image source={assets[gameId]} style={s.heroImage} resizeMode="cover" />
           <View style={s.heroShade} />
@@ -152,7 +153,7 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
               ? 'Real-money play uses your Wantiss Wallet.'
               : 'Tournament entry is paid and the tournament starts when scheduled.'}
         </Text>
-      </ScrollView>
+      </FrenziesPage>
     </View>
   );
 }

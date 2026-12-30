@@ -1,10 +1,10 @@
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 
@@ -249,8 +249,10 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
 
   return (
     <View style={s.safe}>
-      <FrenziesHeader variant="game" title="Frenzies" onBack={onBack} showPoints={false} demo />
-      <ScrollView contentContainerStyle={[s.content, { flex: undefined, flexGrow: 1, paddingBottom: short ? 6 : 20 }, short && { paddingTop: 5 }]}>
+      <FrenziesPage
+        header={<FrenziesHeader variant="game" title="Frenzies" onBack={onBack} showPoints={false} demo />}
+        contentStyle={[s.content, { flex: undefined, flexGrow: 1, paddingBottom: short ? 6 : 20 }, short && { paddingTop: 5 }]}
+      >
         <View style={s.topRow}>
           <Text style={[s.demoLabel]}>PRACTICE MATCH</Text>
           <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={colors.textPrimary} /><Text style={s.virtualText}>Virtual only</Text></View>
@@ -283,7 +285,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
         </View>
 
         <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={colors.textSecondary} /><Text style={s.noteText}>You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.</Text></View>
-      </ScrollView>
+      </FrenziesPage>
 
       {showOutcome && (
         <View style={s.overlay}>

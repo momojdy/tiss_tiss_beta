@@ -1,8 +1,8 @@
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 
@@ -31,15 +31,17 @@ function ChallengeRow({ item, onAccept, onDecline }: { item: Challenge; onAccept
 
 export default function FrenziesChallengeInboxScreen({ onBack, onAccept, onDecline, challenges = [] }: { challenges?: Challenge[]; onBack?: () => void; onAccept?: (challenge: Challenge) => void; onDecline?: (challenge: Challenge) => void }) {
   return <View style={s.safe}>
-    <FrenziesHeader title="Challenges" onBack={onBack} showPoints={false} />
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+    <FrenziesPage
+      header={<FrenziesHeader title="Challenges" onBack={onBack} showPoints={false} />}
+      contentStyle={s.content}
+    >
       <View style={s.hero}>
         <Text style={tx(24, fonts.bold)}>{challenges.length ? 'Challenges waiting.' : 'No challenges to show.'}</Text>
         <Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 6, lineHeight: 19 }]}>You can accept or decline each challenge. Clearing a phone notification never removes a pending challenge.</Text>
       </View>
       <View style={s.card}>{challenges.map((item, i) => <React.Fragment key={item.id}><ChallengeRow item={item} onAccept={() => onAccept?.(item)} onDecline={() => onDecline?.(item)} />{i < challenges.length - 1 && <View style={s.divider} />}</React.Fragment>)}</View>
       <View style={s.note}><MaterialIcons name="schedule" size={17} color="#8A6A59" /><Text style={[tx(11, fonts.regular, '#765A4B'), { flex: 1, marginLeft: 8, lineHeight: 16 }]}>Online challenges are not available yet.</Text></View>
-    </ScrollView>
+    </FrenziesPage>
   </View>;
 }
 

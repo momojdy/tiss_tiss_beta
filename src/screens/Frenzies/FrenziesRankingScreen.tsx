@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 import { supabase } from '../../lib/supabase';
 
 type Entry = { rank: number; name: string; wins: number; photoUrl?: string; isYou?: boolean };
@@ -78,8 +78,10 @@ export default function FrenziesRankingScreen({ onBack }: { onBack?: () => void 
 
   return (
     <View style={styles.safe}>
-      <FrenziesHeader title="Rankings" onBack={onBack} showPoints={false} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <FrenziesPage
+        header={<FrenziesHeader title="Rankings" onBack={onBack} showPoints={false} />}
+        contentStyle={styles.content}
+      >
         <View style={styles.intro}>
           <Text style={tx(22, fonts.bold)}>Frenzies Rankings</Text>
           <Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 6 }]}>Track the players leading the Frenzies leaderboard.</Text>
@@ -118,7 +120,7 @@ export default function FrenziesRankingScreen({ onBack }: { onBack?: () => void 
             </View>
           )}
         </View>
-      </ScrollView>
+      </FrenziesPage>
     </View>
   );
 }

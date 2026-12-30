@@ -1,8 +1,8 @@
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 import { colors } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 
@@ -15,8 +15,10 @@ const tx = (size: number, family: string, color: string = colors.textPrimary) =>
 export default function FrenziesOnlinePlayersScreen({ onBack, onChallengesPress }: { onBack?: () => void; onChallengesPress?: () => void }) {
   return (
     <View style={s.safe}>
-      <FrenziesHeader title="Online Players" onBack={onBack} showPoints={false} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+      <FrenziesPage
+        header={<FrenziesHeader title="Online Players" onBack={onBack} showPoints={false} />}
+        contentStyle={s.content}
+      >
         <View style={s.challengeSummary}>
           <View style={s.challengeSummaryIcon}><MaterialIcons name="sports-esports" size={18} color="#EE6B2E" /></View>
           <View style={{ flex: 1, marginLeft: 10 }}>
@@ -48,7 +50,7 @@ export default function FrenziesOnlinePlayersScreen({ onBack, onChallengesPress 
             </React.Fragment>
           ))}
         </View>
-      </ScrollView>
+      </FrenziesPage>
     </View>
   );
 }

@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { colors } from '../../theme/frenziesTheme';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 import { fonts } from '../../theme/frenziesFonts';
 import { assets } from '../../theme/frenziesAssets';
 
@@ -81,8 +81,10 @@ export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlay
   const challengePlayer = (name: string) => setNotice('Practice challenge selected for ' + name + '.');
 
   return <View style={s.safe}>
-    <FrenziesHeader title="Frenzies" onBack={onBack} demo showPoints={false} />
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+    <FrenziesPage
+      header={<FrenziesHeader title="Frenzies" onBack={onBack} demo showPoints={false} />}
+      contentStyle={s.content}
+    >
       <View style={s.intro}><Text style={tx(25, fonts.bold)}>Practice your game.</Text><Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 6, lineHeight: 19 }]}>Pick a game and practice with virtual credits.</Text></View>
       <BalanceCard balance={balance} onAdd={addFunds} />
       <Text style={[tx(17, fonts.bold), { marginTop: 22 }]}>How do you want to play?</Text>
@@ -96,7 +98,7 @@ export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlay
       {DEMO_PLAYERS.length > 0 && <ScrollView style={s.playersCard} contentContainerStyle={{ flexGrow: 1 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>{DEMO_PLAYERS.map((player, i) => <React.Fragment key={player.id}><PlayerRow player={player} onChallenge={() => challengePlayer(player.name)} />{i < DEMO_PLAYERS.length - 1 && <View style={s.divider} />}</React.Fragment>)}</ScrollView>}
       {notice && <Pressable onPress={() => setNotice(null)} style={s.notice}><MaterialCommunityIcons name="information-outline" size={17} color={colors.textPrimary} /><Text style={[tx(11, fonts.medium), { flex: 1, marginLeft: 7 }]}>{notice}</Text><MaterialIcons name="close" size={16} color={colors.textSecondary} /></Pressable>}
       <View style={s.disclaimer}><MaterialCommunityIcons name="shield-check-outline" size={18} color={colors.textSecondary} /><Text style={[tx(10.5, fonts.regular, colors.textSecondary), { flex: 1, marginLeft: 8, lineHeight: 15 }]}>Practice credits have no cash value.</Text></View>
-    </ScrollView>
+    </FrenziesPage>
   </View>;
 }
 

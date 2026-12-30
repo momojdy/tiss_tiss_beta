@@ -23,7 +23,7 @@ import { colors, sizes, tournamentTiers, TournamentTierKey } from '../../theme/f
 import { fonts } from '../../theme/frenziesFonts';
 import { assets, gameImageFit } from '../../theme/frenziesAssets';
 import GradientBox from '../../components/frenzies/GradientBox';
-import FrenziesHeader from '../../components/frenzies/FrenziesHeader';
+import FrenziesHeader, { FrenziesMenuButton } from '../../components/frenzies/FrenziesHeader';
 import HeroBanner from '../../components/frenzies/HeroBanner';
 import { supabase } from '../../lib/supabase';
 
@@ -595,8 +595,8 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
   return (
     <View style={{ flex: 1, backgroundColor: theme.pageBg }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <FrenziesHeader variant="home" points={points} onBack={onBack} theme={theme} onOpenMenu={() => setMenuOpen(true)} />
-      <ScrollView ref={page} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
+      <ScrollView testID="frenzies-page" ref={page} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
+        <FrenziesHeader variant="home" points={points} onBack={onBack} theme={theme} />
         <HeroBanner />
         <View style={{ paddingTop: 18 }}><SectionHeader title="Play now " link="View all" onPress={() => games.current?.scrollToEnd()} /></View>
         <ScrollView ref={games} horizontal showsHorizontalScrollIndicator={false}>{GAMES.map((g) => <GameCard key={g.id} g={g} onPlay={onPlayGame} />)}</ScrollView>
@@ -615,6 +615,7 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
       }}>
         <BottomNav />
       </TabAction.Provider>
+      <FrenziesMenuButton onPress={() => setMenuOpen(true)} />
       <PaletteQuickMenu
         testPrefix="frenzies" visible={menuOpen} close={() => setMenuOpen(false)}
         onAction={action => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FloatingQuickMenuButton } from '../../shared/quickMenu/FloatingQuickMenuButton';
@@ -15,23 +15,49 @@ type Props = {
   demo?: boolean;
   showPoints?: boolean;
   variant?: 'home' | 'detail' | 'game';
-  onOpenMenu?: () => void;
   theme?: FrenziesPalette;
 };
 
+function headerTop(top: number) {
+  return Math.max(50, top + 4);
+}
+
+// Mount only the trigger outside the home scroll view. Its center aligns with the 38-unit row.
+export function FrenziesMenuButton({ onPress }: { onPress: () => void }) {
+  const { top } = useSafeAreaInsets();
+  return (
+    <FloatingQuickMenuButton top={headerTop(top) - 2} testID="frenzies-quick-menu"
+      background={colors.gameCard.playBg} color={colors.pass.cta} onPress={onPress} />
+  );
+}
+
+// Keep the header and stripe in the same scroll view as the body, outside its page padding.
+export function FrenziesPage({ header, contentStyle, children }: {
+  header: React.ReactElement;
+  contentStyle: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}) {
+  return (
+    <ScrollView testID="frenzies-page" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+      {header}
+      <View style={contentStyle}>{children}</View>
+    </ScrollView>
+  );
+}
+
 export default function FrenziesHeader({
   points, onBack, title = 'Frenzies', demo = false, showPoints = true,
-  variant = 'detail', onOpenMenu, theme,
+  variant = 'detail', theme,
 }: Props) {
   const { top } = useSafeAreaInsets();
   const palette = theme ?? colors;
   const home = variant === 'home';
   // 50 + 38 + 12 = 100. Allow extra space for the notch and wrapped titles.
-  const paddingTop = Math.max(50, top + 4);
+  const paddingTop = headerTop(top);
   return (
     <View style={{ backgroundColor: palette.pageBg }}>
       <View testID="frenzies-header" style={[styles.header, { paddingTop }]}>
-        <View style={styles.row}>
+        <View style={[styles.row, home && styles.menuSpace]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Go back"
             onPress={onBack} hitSlop={5} style={styles.back}>
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none"
@@ -49,12 +75,6 @@ export default function FrenziesHeader({
               <Text style={[styles.points, { color: palette.textPrimary }]}>{(points ?? 0).toLocaleString()}</Text>
             </View>
           )}
-          {home && onOpenMenu && (
-            <View style={styles.menuSlot}>
-              <FloatingQuickMenuButton top={0} right={0} testID="frenzies-quick-menu"
-                background={colors.gameCard.playBg} color={colors.pass.cta} onPress={onOpenMenu} />
-            </View>
-          )}
         </View>
         {home && <View style={[styles.divider, { backgroundColor: palette.rankings.cardBorder }]} />}
       </View>
@@ -69,7 +89,7 @@ const styles = StyleSheet.create({
   back: { width: 38, height: 38, marginRight: 8, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, marginRight: 6 },
   // Keep the floating 49 × 42 trigger out of the points pill's layout space.
-  menuSlot: { width: 49, height: 42, marginVertical: -2, marginLeft: 10 },
+  menuSpace: { paddingRight: 49 + 10 },
   divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth },
   stripe: { height: 20, backgroundColor: colors.streak.shieldPill },
   demoPill: {

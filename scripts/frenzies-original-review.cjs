@@ -44,6 +44,21 @@ default:throw new Error('Unknown review screen');}return <SafeAreaProvider><View
  await menu.click();await page.getByRole('button',{name:'Cancel'}).click();
  await menu.click();await page.getByTestId('frenzies-menu-wallet').click();
  assert.equal(await page.locator('body').getAttribute('data-menu-action'),'wallet');
+ const scrollPage=async y=>page.getByTestId('frenzies-page').evaluate((el,offset)=>{
+   el.scrollTop=offset;
+   return el.scrollTop;
+ },y);
+ const header=page.getByTestId('frenzies-header');
+ const startY=(await header.boundingBox()).y;
+ const pointsY=(await page.getByTestId('frenzies-points').boundingBox()).y;
+ assert.equal(await scrollPage(160),160);
+ assert.equal((await header.boundingBox()).y,startY-160);
+ assert.equal((await page.getByTestId('frenzies-points').boundingBox()).y,pointsY-160);
+ await page.screenshot({path:path.join(out,'home-scrolled.png')});
+ await menu.click();await page.getByRole('button',{name:'Cancel'}).click();
+ assert.equal((await header.boundingBox()).y,startY-160);
+ assert.equal(await scrollPage(0),0);
+ assert.equal((await header.boundingBox()).y,startY);
  await page.getByText('Tournaments',{exact:true}).scrollIntoViewIfNeeded();
  assert.deepEqual(await menu.boundingBox(),box);
  await page.setViewportSize({width:320,height:640});await open('home&points=1234567');
@@ -54,6 +69,12 @@ default:throw new Error('Unknown review screen');}return <SafeAreaProvider><View
  await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-lobby').waitFor();
  assert.equal((await page.getByTestId('frenzies-stripe').boundingBox()).height,20);
  assert.equal(await menu.count(),0);
+ const stripe=page.getByTestId('frenzies-stripe');
+ const stripeY=(await stripe.boundingBox()).y;
+ assert.equal(await scrollPage(160),160);
+ assert.equal((await header.boundingBox()).y,-160);
+ assert.equal((await stripe.boundingBox()).y,stripeY-160);
+ await page.screenshot({path:path.join(out,'lobby-scrolled.png')});
  await page.setViewportSize({width:390,height:844});await open('home');
  await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-lobby').waitFor();await page.getByText('Start practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();const intro=page.getByText('Practice your game.',{exact:true});assert.equal(await intro.evaluate(e=>getComputedStyle(e).fontSize),'19.5px');await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-game').waitFor();assert.ok(await page.getByText('1:30',{exact:true}).count());await page.getByText('Paper',{exact:true}).click();await page.getByText('YOU WIN',{exact:true}).waitFor();await page.screenshot({path:path.join(out,'original-rps-result.png')});await page.getByText('Back to practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();
  await open('shield');await page.getByText('Get Streak Shield',{exact:true}).click();await page.getByTestId('restored-packages').waitFor();await page.getByText('Get 5 Shields',{exact:true}).click();await page.getByTestId('restored-checkout').waitFor();
