@@ -1,0 +1,76 @@
+/** Navigation/data only. Existing screen components are the design authority. */
+import React,{useCallback,useEffect,useMemo,useReducer,useRef,useState} from 'react';
+import {ActivityIndicator,BackHandler,Modal,View} from 'react-native';
+import {useFonts} from 'expo-font';
+import {FrenziesHomeScreen,FrenziesBottomNav,FrenziesGameCards} from '../../screens/Frenzies/FrenziesHomeScreen';
+import OriginalLobby from '../../screens/Frenzies/FrenziesRpsLobbyScreen';
+import OriginalPractice from '../../screens/Frenzies/FrenziesDemoScreen';
+import OriginalPlayers from '../../screens/Frenzies/FrenziesOnlinePlayersScreen';
+import OriginalInbox from '../../screens/Frenzies/FrenziesChallengeInboxScreen';
+import OriginalStatus from '../../screens/Frenzies/FrenziesChallengeStatusScreen';
+import OriginalRankings from '../../screens/Frenzies/FrenziesRankingScreen';
+import OriginalShield from '../../screens/Frenzies/FrenziesStreakShieldScreen';
+import OriginalCheckout from '../../screens/Frenzies/FrenziesStreakShieldCheckoutScreen';
+import OriginalRps from '../../screens/Frenzies/FrenziesRpsGameScreen';
+import {colors} from '../../theme/frenziesTheme';
+import {FlowContext,type Route,type RouteName} from './flow/context';
+import {initialState,reduce,examplePlayers,games,tierFees,tierKeys,type GameId} from './flow/model';
+import type {LegacyFrenziesProps} from './flow/legacy';
+import {Page,Button,Copy,Panel} from './flow/Ui';
+// These routes did not have existing pages. Existing pages are never replaced by them.
+import {Live,CreateChallenge,Challenge as OpenChallenge} from './flow/Lobby';
+import {Confirmation,Match as UnfinishedGame,History,MatchDetail} from './flow/Matches';
+import {Tournaments,Tournament,EarlyVote,Bracket} from './flow/Tournaments';
+import {Pass,Receipt,Wallet} from './flow/Commerce';
+import {Battle,Profile,Decisions} from './flow/Social';
+
+const titles:Record<RouteName,string>={home:'Frenzies',games:'Games',lobby:'Game lobby',practice:'Practice',players:'Online Players',live:'Challenges',create:'Create challenge',inbox:'Challenges',challenge:'Challenge',confirm:'Match confirmation',match:'Match',history:'Match history',matchDetail:'Match details',tournaments:'Tournaments',tournament:'Tournament',bracket:'Tournament rounds',vote:'Start early',rankings:'Rankings',shield:'Streak Shield',pass:'Frenzies Pass',checkout:'Checkout',receipt:'Preview receipt',wallet:'Preview Wallet',profile:'Profile',decisions:'Rules to confirm',battle:'Battle'};
+const additions:Partial<Record<RouteName,React.ComponentType>>={live:Live,create:CreateChallenge,confirm:Confirmation,history:History,matchDetail:MatchDetail,tournaments:Tournaments,tournament:Tournament,bracket:Bracket,vote:EarlyVote,pass:Pass,receipt:Receipt,wallet:Wallet,profile:Profile,decisions:Decisions,battle:Battle};
+const tabs:Record<string,RouteName>={Home:'home',Contacts:'players',Battle:'battle',Wallet:'wallet',Profile:'profile'};
+const rankings=[...examplePlayers.map((p,i)=>({rank:i+1,name:p.name,wins:30-i,isYou:false,isTop:i<3})),{rank:21,name:'You',wins:4,isYou:true,isTop:false}];
+export type WorkspaceProps=LegacyFrenziesProps&{onExit?:()=>void;initialRoute?:Route;legacyReady?:boolean};
+export default function FrenziesWorkspace({onExit,onBack,initialRoute={name:'home'},legacyReady=false}:WorkspaceProps){
+ const [loaded,error]=useFonts({Inter_400Regular:require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'),Inter_500Medium:require('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf'),Inter_600SemiBold:require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'),Inter_700Bold:require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf')});
+ const [state,dispatch]=useReducer(reduce,undefined,()=>{const value=initialState();if(initialRoute.name==='challenge')value.challenges[0].status=legacyReady?'ready':'accepted';return value;});
+ const [stack,setStack]=useState<Route[]>(initialRoute.name==='home'?[initialRoute]:[{name:'home'},initialRoute]);const [leave,setLeave]=useState(false);const serial=useRef(0);const payLock=useRef(false);const route=stack[stack.length-1];
+ const exit=onExit??onBack;const gameId=route.game??'rps';
+ const nextId=useCallback((prefix:string)=>`preview-${prefix}-${Date.now()}-${++serial.current}`,[]);
+ const go=useCallback((r:Route,replace=false)=>setStack(old=>JSON.stringify(old[old.length-1])===JSON.stringify(r)?old:replace?[...old.slice(0,-1),r]:[...old,r]),[]);
+ const pop=useCallback(()=>{if(stack.length>1)setStack(old=>old.slice(0,-1));else exit?.();},[stack.length,exit]);
+ const back=useCallback(()=>{if(route.name==='match'&&state.matches.find(m=>m.id===route.id)?.status==='playing'){setLeave(true);return;}pop();},[route,state.matches,pop]);
+ useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{back();return true;});return()=>sub.remove();},[back]);
+ useEffect(()=>{payLock.current=false;},[route.name,route.item]);
+ const reset=useCallback(()=>{dispatch({type:'reset',now:Date.now()});setStack([{name:'home'}]);},[]);
+ const homeData=useMemo(()=>({points:state.lifetimePoints,streak:4,shieldOwned:state.shield==='owned',shieldActive:state.shield==='active',rankings,tournaments:tierFees.map((fee,i)=>({key:tierKeys[i],joined:state.tournaments.find(t=>t.game==='rps'&&t.fee===fee&&t.status==='filling')?.joined??0,active:state.matches.filter(m=>m.game==='rps'&&m.status==='playing'&&m.mode==='tournament'&&state.tournaments.find(t=>t.id===m.tournamentId)?.fee===fee).length}))}),[state.lifetimePoints,state.shield,state.tournaments,state.matches]);
+ const players=examplePlayers.filter(p=>!route.game||p.game===route.game).map(p=>({id:p.id,name:p.name,game:games.find(g=>g.id===p.game)!.name}));
+ const incoming=state.challenges.filter(c=>(!route.game||c.game===route.game)&&(!route.mode||c.mode===route.mode));
+ const challenge=state.challenges.find(c=>c.id===route.id);const match=state.matches.find(m=>m.id===route.id);
+ function openGame(id:string){go({name:'lobby',game:id==='lls'||id==='korido'?id:'rps'});}
+ function selectTab(tab:string){const name=tabs[tab];if(name)setStack(name==='home'?[{name:'home'}]:[{name:'home'},{name}]);}
+ function computer(game:GameId=gameId){const id=nextId('match');dispatch({type:'begin',match:{id,game,mode:'demo',opponent:'Computer',stake:0,status:'playing'}});go({name:'match',id,game,mode:'demo'});}
+ function shieldAction(){if(state.shield==='active')go({name:'decisions',id:'shield'});else if(state.shield==='owned')dispatch({type:'activateShield'});else if(state.pass&&!state.usedPassShield)dispatch({type:'redeemShield'});else go({name:'checkout',item:'shield'});}
+ function pay(){if(payLock.current)return;const item=route.item??'shield';const cost=item==='pass'?399:25;if(item==='pass'?state.pass:state.shield!=='none'){go({name:item==='pass'?'pass':'shield'},true);return;}if(state.available<cost){dispatch({type:'notice',text:'Not enough example funds. No payment was made.'});return;}payLock.current=true;const id=nextId('receipt');dispatch({type:'buy',item,id});go({name:'receipt',id,item},true);}
+ const active=Object.keys(tabs).find(t=>tabs[t]===route.name);const dock=active&&route.name!=='home'?<FrenziesBottomNav onTab={selectTab}/>:undefined;
+ let content:React.ReactNode;let original=true;
+ switch(route.name){
+  case 'home':content=<FrenziesHomeScreen previewData={homeData} onBack={back} onPlayGame={openGame} onViewAll={()=>go({name:'games'})} onCompete={()=>go({name:'tournaments',game:'rps',mode:'tournament'})} onOpenTier={key=>{const t=state.tournaments.find(t=>t.game==='rps'&&t.fee===tierFees[tierKeys.indexOf(key)]&&t.status==='filling');if(t)go({name:'tournament',id:t.id,game:'rps',mode:'tournament'});}} onOpenRankings={()=>go({name:'rankings'})} onOpenStreakShield={()=>go({name:'shield'})} onGetPass={()=>go({name:'pass'})} onTab={selectTab}/>;break;
+  case 'games':original=false;content=<FrenziesGameCards onPlay={openGame}/>;break;
+  case 'lobby':content=<OriginalLobby key={gameId} gameId={gameId} previewPoints={state.lifetimePoints} onBack={back} onDemoPress={()=>go({name:'practice',game:gameId,mode:'demo'})} onLivePress={()=>go({name:'live',game:gameId,mode:'live'})} onTournamentPress={()=>go({name:'tournaments',game:gameId,mode:'tournament'})}/>;break;
+  case 'practice':content=<OriginalPractice key={gameId} onBack={back} gameId={gameId} demoBalance={state.demo/100} onAddFunds={()=>dispatch({type:'refill'})} onPlayComputer={()=>computer()} onViewOnlinePlayers={()=>go({name:'players',game:gameId,mode:'demo'})} onChallenge={name=>go({name:'create',game:gameId,mode:'demo',opponent:name,source:'direct'})} players={players} onHistory={()=>go({name:'history',game:gameId,mode:'demo'})} onOpenChallenges={()=>go({name:'live',game:gameId,mode:'demo'})}/>;break;
+  case 'players':content=<OriginalPlayers onBack={back} players={players} pendingCount={incoming.filter(c=>['incoming','accepted','ready','open'].includes(c.status)).length} onChallengesPress={()=>go({name:'inbox',game:route.game,mode:route.mode})} onChallenge={p=>go({name:'create',game:route.game??examplePlayers.find(x=>x.id===p.id)?.game??'rps',mode:route.mode??'demo',opponent:p.name,source:'direct'})}/>;break;
+  case 'inbox':content=<OriginalInbox onBack={back} challenges={incoming.map(c=>({id:c.id,name:c.opponent,game:games.find(g=>g.id===c.game)!.name,createdAt:'Preview',status:c.status,outgoing:c.outgoing,expiresIn:c.mode==='demo'?'Virtual credits - example':'Live challenge - example'}))} onAccept={row=>{const c=incoming.find(x=>x.id===row.id);if(c){if(c.status==='incoming')dispatch({type:'challenge',id:c.id,status:'accepted'});go({name:'challenge',id:c.id,game:c.game,mode:c.mode});}}} onDecline={row=>dispatch({type:'challenge',id:row.id,status:'declined'})}/>;break;
+  case 'challenge':if(challenge&&['accepted','ready'].includes(challenge.status)){content=<OriginalStatus key={challenge.id+'-'+challenge.status} onBack={back} ready={challenge.status==='ready'} opponent={challenge.opponent} game={games.find(g=>g.id===challenge.game)!.name} onSimulateReady={()=>dispatch({type:'challenge',id:challenge.id,status:'ready'})} onOpenMatch={()=>go({name:'confirm',id:challenge.id,game:challenge.game,mode:challenge.mode,opponent:challenge.opponent,stake:challenge.stake})}/>;}else{original=false;content=<OpenChallenge/>;}break;
+  case 'rankings':content=<OriginalRankings previewEntries={rankings} onBack={back}/>;break;
+  case 'shield':content=<OriginalShield onBack={back} actionLabel={state.shield==='active'?'Protection rules':state.shield==='owned'?'Activate preview Shield':state.pass&&!state.usedPassShield?'Use monthly Pass Shield':'Get Streak Shield'} onGetShield={shieldAction}/>;break;
+  case 'checkout':content=<OriginalCheckout onBack={back} item={route.item??'shield'} quantity={1} total={route.item==='pass'?3.99:0.25} onPay={pay}/>;break;
+  case 'match':if(match?.game==='rps'&&(match.status==='playing'||!!match.outcome)){const returnToMode=()=>go({name:match.mode==='tournament'?'bracket':match.mode==='demo'?'practice':'live',game:match.game,mode:match.mode,id:match.tournamentId},true);content=<OriginalRps key={match.id} onBack={back} onResultBack={returnToMode} previousResult={match.outcome?{outcome:match.outcome,player:match.player,other:match.other}:undefined} opponentName={match.opponent} matchMode={match.mode} onResult={(outcome,player,other)=>dispatch({type:'finish',id:match.id,outcome,player,other})} settlementNote={match.status==='decision'?'Settlement waits for your approved rule. No real funds moved.':undefined} replayLabel={match.status==='decision'?'Review result rules':match.mode==='tournament'?'View tournament':'Play again'} backLabel={match.mode==='demo'?'Back to practice':'Back to lobby'} onReplay={()=>{if(match.status==='decision')go({name:'decisions',id:'rps-format'});else if(match.mode==='tournament')returnToMode();else if(match.mode==='demo'&&match.opponent==='Computer')computer(match.game);else go({name:'confirm',game:match.game,mode:match.mode,opponent:match.opponent,stake:match.stake},true);}}/>;}else{original=false;content=<UnfinishedGame/>;}break;
+  default:{original=false;const Missing=additions[route.name];content=Missing?<Missing/>:<Copy>This destination is unavailable.</Copy>;}
+ }
+ if(error)return <View style={{flex:1,padding:18,backgroundColor:colors.pageBg}}><Copy>Frenzies fonts could not load.</Copy><Button title="Go back" onPress={()=>exit?.()}/></View>;
+ if(!loaded)return <View style={{flex:1,justifyContent:'center',backgroundColor:colors.pageBg}}><ActivityIndicator color={colors.gameCard.playBg}/></View>;
+ return <FlowContext.Provider value={{state,route,dispatch,go,back,reset,nextId}}><View testID={'frenzies-original-'+route.name} style={{flex:1}}>
+  {original?content:<Page key={route.name+'-'+(route.id??'')+'-'+gameId} title={titles[route.name]} onBack={back} dock={dock}>{content}</Page>}
+  <Modal transparent animationType="none" visible={!!state.notice} onRequestClose={()=>dispatch({type:'notice',text:null})}><View style={{flex:1,justifyContent:'center',padding:22,backgroundColor:'rgba(0,0,0,0.4)'}}><Panel><Copy accessibilityRole="alert">{state.notice}</Copy><Button title="Continue" onPress={()=>dispatch({type:'notice',text:null})}/></Panel></View></Modal>
+  <Modal transparent animationType="none" visible={leave} onRequestClose={()=>setLeave(false)}><View style={{flex:1,justifyContent:'center',padding:22,backgroundColor:'rgba(0,0,0,0.4)'}}><Panel><Copy>Leave this preview match? No real funds are affected.</Copy><Button title="Keep playing" onPress={()=>setLeave(false)}/><Button title="Leave without settlement" secondary onPress={()=>{dispatch({type:'pause',id:route.id??''});setLeave(false);pop();}}/></Panel></View></Modal>
+ </View></FlowContext.Provider>;
+}
