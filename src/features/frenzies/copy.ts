@@ -263,6 +263,13 @@ const copy: Record<string, Row> = {
   "Request rematch": ["Demander une revanche", "Mande revanj", "Pedir revancha", "请求再战"],
   "Payout {amount}": ["Versement {amount}", "Peman {amount}", "Pago {amount}", "到账 {amount}"],
   "Lost {amount}": ["Perte de {amount}", "Ou pèdi {amount}", "Perdiste {amount}", "损失 {amount}"],
+  "Choose your stake": ["Choisissez votre mise", "Chwazi miz ou", "Elige tu apuesta", "选择投入金额"],
+  "Your stake": ["Votre mise", "Miz ou", "Tu apuesta", "你的投入"],
+  "Profit": ["Bénéfice", "Pwofi", "Ganancia", "净收益"],
+  "Simulate": ["Simuler", "Simile", "Simular", "模拟"],
+  "Enter a positive stake with up to two decimal places.": ["Saisissez une mise positive avec deux décimales maximum.", "Mete yon miz ki pi gran pase zewo ak de chif apre vigil la pou pi plis.", "Introduce una apuesta positiva con dos decimales como máximo.", "请输入大于零的金额，最多两位小数。"],
+  "Confirm and play": ["Confirmer et jouer", "Konfime epi jwe", "Confirmar y jugar", "确认并开始"],
+  "Practice opponent": ["Adversaire d’entraînement", "Advèsè antrènman", "Rival de práctica", "练习对手"],
 };
 
 type Values = Record<string, string | number>;

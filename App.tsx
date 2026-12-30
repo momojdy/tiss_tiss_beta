@@ -85,7 +85,7 @@ import FlyzPassengerDetailsScreen from './src/screens/Flyz/FlyzPassengerDetailsS
 import FlyzPaymentScreen from './src/screens/Flyz/FlyzPaymentScreen';
 import FrenziesDemoScreen from './src/screens/Frenzies/FrenziesDemoScreen';
 import FrenziesRpsLobbyScreen from './src/screens/Frenzies/FrenziesRpsLobbyScreen';
-import FrenziesRpsGameScreen from './src/screens/Frenzies/FrenziesRpsGameScreen';
+import RpsPractice from './src/features/frenzies/rps/RpsPractice';
 import FrenziesOnlinePlayersScreen from './src/screens/Frenzies/FrenziesOnlinePlayersScreen';
 import FrenziesChallengeInboxScreen, { DEMO_CHALLENGES } from './src/screens/Frenzies/FrenziesChallengeInboxScreen';
 import FrenziesChallengeStatusScreen from './src/screens/Frenzies/FrenziesChallengeStatusScreen';
@@ -434,6 +434,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [flyzDestination, setFlyzDestination] = useState({ city: 'Miami', code: 'MIA', price: '$245' });
   const [flyzSearch, setFlyzSearch] = useState<any>(null);
   const [flyzSelectedFlight, setFlyzSelectedFlight] = useState<any>(null);
+  const [simulatedPractice, setSimulatedPractice] = useState(false);
   const [practiceCredits, setPracticeCredits] = useState(10);
   const [frenziesGame, setFrenziesGame] = useState<'rps' | 'lls' | 'korido'>('rps');
   const [playersOrigin, setPlayersOrigin] = useState<'frenziesDemo' | 'frenzies'>('frenziesDemo');
@@ -688,8 +689,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         onLive={() => frenziesInfo('Live Challenge', 'Live challenges are not available yet. No funds have been locked.')}
         onTournament={() => frenziesInfo('Tournaments', '32 players · 5 rounds · 10% fee. Registration is not open yet.')}
         onBack={() => setBuyerScreen('frenzies')} onDemoPress={() => setBuyerScreen('frenziesDemo')} /></FrenziesChallengeLayer>;
-      if (buyerScreen === 'frenziesDemo') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesDemoScreen credits={practiceCredits} onCreditsChange={setPracticeCredits} gameId={frenziesGame} onBack={() => setBuyerScreen('frenziesRpsLobby')} onViewOnlinePlayers={() => { setPlayersOrigin('frenziesDemo'); setBuyerScreen('frenziesOnlinePlayers'); }} onPlayRps={() => setBuyerScreen('frenziesRpsGame')} /></FrenziesChallengeLayer>;
-      if (buyerScreen === 'frenziesRpsGame') return <FrenziesRpsGameScreen practiceCredits={practiceCredits} onBack={() => setBuyerScreen('frenziesDemo')} />;
+      if (buyerScreen === 'frenziesDemo') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesDemoScreen credits={practiceCredits} onCreditsChange={setPracticeCredits} gameId={frenziesGame} onBack={() => setBuyerScreen('frenziesRpsLobby')} onViewOnlinePlayers={() => { setPlayersOrigin('frenziesDemo'); setBuyerScreen('frenziesOnlinePlayers'); }} onPlayRps={simulated => { setSimulatedPractice(simulated); setBuyerScreen('frenziesRpsGame'); }} /></FrenziesChallengeLayer>;
+      if (buyerScreen === 'frenziesRpsGame') return <RpsPractice simulated={simulatedPractice} credits={practiceCredits} onCreditsChange={setPracticeCredits} onBack={() => setBuyerScreen('frenziesDemo')} />;
       if (buyerScreen === 'frenziesOnlinePlayers') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesOnlinePlayersScreen onBack={() => setBuyerScreen(playersOrigin)} onChallengesPress={() => setBuyerScreen('frenziesChallenges')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'frenziesChallenges') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesChallengeInboxScreen challenges={GLOBAL_DEMO_CHALLENGE_PREVIEW ? DEMO_CHALLENGES : []} onBack={() => setBuyerScreen('frenzies')} onAccept={() => setBuyerScreen('frenziesChallengeStatus')} onDecline={() => setShowChallenge(false)} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'frenziesChallengeStatus') return <FrenziesChallengeStatusScreen onBack={() => setBuyerScreen('frenzies')} />;

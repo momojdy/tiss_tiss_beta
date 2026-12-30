@@ -36,6 +36,7 @@ type Props = {
   onBack?: () => void;
   practiceCredits?: number;
   simulation?: {
+    computer?: boolean;
     name: string;
     summary: React.ReactNode;
     replay: React.ReactNode;
@@ -207,25 +208,25 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   };
 
   const timerLabel = useMemo(() => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, [seconds]);
-  const balance = practiceCredits === undefined ? tr('Virtual only') : tr('{n} virtual credits', { n: number(practiceCredits) });
+  const balance = practiceCredits === undefined ? tr('Virtual only') : tr('{n} virtual credits', { n: number(practiceCredits, 2) });
   const urgent = seconds < 15;
 
   return (
     <View style={s.safe}>
       <FrenziesPage
-        header={<FrenziesHeader variant="game" title="Frenzies" onBack={onBack} showPoints={false} demo={!simulation} />}
+        header={<FrenziesHeader variant="game" title="Frenzies" onBack={onBack} showPoints={false} demo={!simulation || practiceCredits !== undefined} />}
         contentStyle={[s.content, { flex: undefined, flexGrow: 1, paddingBottom: short ? 6 : 20 }, short && { paddingTop: 5 }]}
       >
         <View style={s.topRow}>
           <FrenziesTitle style={s.gameTitle}>{tr('Rock Paper Scissors')}</FrenziesTitle>
-          <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={theme.textPrimary} /><Text style={s.virtualText}>{simulation ? tr('Simulation') : balance}</Text></View>
+          <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={theme.textPrimary} /><Text style={s.virtualText}>{simulation && practiceCredits === undefined ? tr('Simulation') : balance}</Text></View>
         </View>
 
         {simulation?.summary}
         <View style={[s.arena, short && { marginTop: 5, paddingVertical: 6 }]}>
           <ArenaBackground dark={dark} />
           <View style={s.playerRow}>
-            <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{simulation?.name ?? tr('Computer')}</Text><Text style={s.sub}>{simulation ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
+            <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{simulation?.name ?? tr('Computer')}</Text><Text style={s.sub}>{simulation && !simulation.computer ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
             <View style={s.timer}><View style={[s.dot, urgent && s.dotUrgent]} /><Text style={[s.timerText, urgent && s.urgentText]}>{phase === 'finished' ? tr('DONE') : timerLabel}</Text></View>
           </View>
 
@@ -281,7 +282,7 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
             <Text style={s.outcomeSub}>{balance + ' · ' + tr('Free practice. No stake or payout.')}</Text>
             <Pressable onPress={reset} style={s.primary}><Text style={[s.primaryText, { color: colors.white }]}>{tr('Play again')}</Text></Pressable>
             </>}
-            <Pressable onPress={onBack} style={s.secondary}><Text style={s.secondaryText}>{simulation ? tr('Back') : tr('Back to practice')}</Text></Pressable>
+            <Pressable onPress={onBack} style={s.secondary}><Text style={s.secondaryText}>{simulation && practiceCredits === undefined ? tr('Back') : tr('Back to practice')}</Text></Pressable>
           </ScrollView>
         </View>
       )}

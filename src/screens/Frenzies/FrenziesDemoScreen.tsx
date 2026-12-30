@@ -78,7 +78,7 @@ function PlayerRow({ player, onChallenge }: { player: typeof DEMO_PLAYERS[number
   </View>;
 }
 
-export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlayRps, gameId = 'rps', credits, onCreditsChange }: { credits?: number; onCreditsChange?: (amount: number) => void; gameId?: string; onBack?: () => void; onViewOnlinePlayers?: () => void; onPlayRps?: () => void }) {
+export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlayRps, gameId = 'rps', credits, onCreditsChange }: { credits?: number; onCreditsChange?: (amount: number) => void; gameId?: string; onBack?: () => void; onViewOnlinePlayers?: () => void; onPlayRps?: (simulated: boolean) => void }) {
   const { tr } = useFrenziesCopy();
   const { colors: theme, dark } = useFrenziesTheme();
   const s = dark ? darkStyles : lightStyles;
@@ -88,10 +88,10 @@ export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlay
   const [notice, setNotice] = useState<{ text: string; name?: string; game?: string } | null>(null);
   const selected = useMemo(() => GAMES.find(g => g.id === selectedGame) ?? GAMES[0], [selectedGame]);
   const addFunds = () => {
-    (onCreditsChange ?? setLocalCredits)(Math.min(balance + 10, 1000));
+    (onCreditsChange ?? setLocalCredits)(Math.max(balance, Math.min(Math.round(balance * 100 + 1000) / 100, 1000)));
     setNotice({ text: balance >= 1000 ? 'Practice balance is capped at 1000.' : 'Practice credits added.' });
   };
-  const playComputer = () => { if (selectedGame === 'rps') onPlayRps?.(); else setNotice({ text: '{game} practice is not available yet.', game: selected.title }); };
+  const playPractice = (simulated: boolean) => { if (selectedGame === 'rps') onPlayRps?.(simulated); else setNotice({ text: '{game} practice is not available yet.', game: selected.title }); };
   const challengePlayer = (name: string) => setNotice({ text: 'Practice challenge selected for {name}.', name });
 
   return <View style={s.safe}>
@@ -103,8 +103,8 @@ export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlay
       <BalanceCard balance={balance} onAdd={addFunds} />
       <Text style={[tx(17, fonts.bold, theme.textPrimary), { marginTop: 22 }]}>{tr('How do you want to play?')}</Text>
       <View style={{ marginTop: 12, gap: 10 }}>
-        <ModeCard highlighted icon={<MaterialCommunityIcons name="robot-outline" size={24} color={colors.textPrimary} />} title={tr('Play Computer')} subtitle={tr('Practice solo against the AI. No other player needed.')} button={tr('Play')} onPress={playComputer} />
-        <ModeCard icon={<MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textPrimary} />} title={tr('Practice opponents')} subtitle={tr('Online matches are not available yet.')} button={tr('Find players')} onPress={() => onViewOnlinePlayers?.()} />
+        <ModeCard highlighted icon={<MaterialCommunityIcons name="robot-outline" size={24} color={colors.textPrimary} />} title={tr('Play Computer')} subtitle={tr('Practice solo against the AI. No other player needed.')} button={tr('Play')} onPress={() => playPractice(false)} />
+        <ModeCard icon={<MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textPrimary} />} title={tr('Practice opponents')} subtitle={tr('Online matches are not available yet.')} button={tr('Simulate')} onPress={() => playPractice(true)} />
       </View>
       <View style={s.sectionHeader}><Text style={tx(17, fonts.bold, theme.textPrimary)}>{tr('Choose a game')}</Text><Text style={[tx(11, fonts.regular, theme.textSecondary), { flexShrink: 1, textAlign: 'right', marginLeft: 8 }]}>{tr('Selected: {game}', { game: tr(selected.title) })}</Text></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 18 }}>{GAMES.map(game => <GameCard key={game.id} game={game} selected={game.id === selectedGame} onPress={() => setSelectedGame(game.id)} />)}</ScrollView>

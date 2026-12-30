@@ -17,8 +17,8 @@
   "files": {
     "src/screens/Frenzies/FrenziesHomeScreen.tsx": "019ec1a71ef241e7196048f08d3a64cf570255c80a278e0bb3c872acc3ba9633",
     "src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx": "f2263fd76dff0232718982eaa65ac9e6c1bd1a235b2a3b3efca1608957285aad",
-    "src/screens/Frenzies/FrenziesDemoScreen.tsx": "a96a7efe66143428bb7dcdb16f33b96fbd3775065e1cf7d22ab6bc9606f3a062",
-    "src/screens/Frenzies/FrenziesRpsGameScreen.tsx": "49c59268eb1e03708f21b8637d5f84e148361b587875b799017f661a13a95043",
+    "src/screens/Frenzies/FrenziesDemoScreen.tsx": "7d8320e2aac12fb1ebe9f9331f62787481abfb4f86e7d62ec7bfa5d6b1ad1bb4",
+    "src/screens/Frenzies/FrenziesRpsGameScreen.tsx": "9f5342a88f139a30b3f94f5224753fe7160794e15b797cd772a47af9ebbd425c",
     "src/screens/Frenzies/FrenziesOnlinePlayersScreen.tsx": "a76a73c0732707aaf784db86aa22580289f09ab147c9a7db9d2603c18644c458",
     "src/screens/Frenzies/FrenziesChallengeInboxScreen.tsx": "417694f6cce650992a2dfe9a55743652c8391ff7d230233ca7e68ec06deef285",
     "src/screens/Frenzies/FrenziesChallengeStatusScreen.tsx": "0e1934761cb3c6418191972f00555538f451a101b97a82f537ae121ee22a8a72",

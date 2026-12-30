@@ -31,7 +31,7 @@ export function Practice() {
   const {state,dispatch,route,go} = useFlow(); const game=route.game??'rps';
   return <>
     <Panel><Copy muted>Demo balance - example credits</Copy><Copy heading>{(state.demo/100).toFixed(2)}</Copy><Button title="Add Demo Funds" secondary onPress={() => dispatch({type:'refill'})}/><Copy muted>Free example refill. Starting funds and refill size are not finalized.</Copy></Panel>
-    <Row title="Play Computer" detail="Solo practice. Computer always chooses." icon="game" onPress={() => go({name:'confirm',game,mode:'demo',opponent:'Computer',stake:0})}/>
+    <Row title="Play Computer" detail="Solo practice. Computer always chooses." icon="game" onPress={() => go({name:'create',game,mode:'demo',opponent:'Computer',source:'direct'})}/>
     <Row title="Challenge a Demo player" detail="Browse example opponents for this game." icon="contacts" onPress={() => go({name:'players',game,mode:'demo'})}/>
     <Row title="Open Demo challenges" detail="Review or create a virtual challenge." icon="bell" onPress={() => go({name:'live',game,mode:'demo'})}/>
     <Row title="Practice history" detail="Example rounds and this preview session." icon="history" onPress={() => go({name:'history',game,mode:'demo'})}/>
@@ -56,7 +56,7 @@ export function Live() {
   </>;
 }
 export function CreateChallenge() {
-  const {route,go,dispatch,nextId,state}=useFlow(); const [amount,setAmount]=useState(route.mode==='demo'?'1.00':'5.00'); const [error,setError]=useState(''); const submitted=useRef(false);
+  const {route,go,dispatch,nextId,state}=useFlow(); const [amount,setAmount]=useState(route.mode==='demo'?'':'5.00'); const [error,setError]=useState(''); const submitted=useRef(false);
   const mode=route.mode==='demo'?'demo':'live'; const game=route.game??'rps';
   function proceed(){
     if(submitted.current)return;
