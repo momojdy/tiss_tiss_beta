@@ -5,6 +5,8 @@ import { MaterialIcons as BaseMaterialIcons, MaterialCommunityIcons as BaseCommu
 // Preserve utility symbol meanings, sizes, colors and positions. Battle and hand artwork are untouched.
 const circle='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z';
 const shield='M12 3 20 6v6c0 5-8 9-8 9s-8-4-8-9V6Z';
+// Start the check at an absolute point inside the closed shield.
+const shieldCheck = shield + 'M8.5 11.5l2.5 2.5 4.8-5';
 const fire='M12 3c1 5 6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 0 3 1 4 2 4 2-2 2-5 1-8Z';
 const game='M7 7h10c3 0 4 3 5 9 .5 4-2 5-5 1H7c-3 4-5.5 3-5-1C3 10 4 7 7 7ZM5 12h5m-2.5-2.5v5M16 11h.1m2 3h.1';
 const trophy='M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 2v5m-5 2h10m-8-2h6';
@@ -15,7 +17,7 @@ const paths: Record<string,string>={
  'wallet-outline':'M3 6h16v14H3V5l14-2v3m0 5h5v5h-5a2.5 2.5 0 0 1 0-5Zm1.5 2.5h.1',
  'tag-faces':circle+'M8 9h.1m7.8 0h.1M7.5 14a5 5 0 0 0 9 0',
  'lightning-bolt':'m13 2-9 12h7l-1 8 10-13h-7Z',fire,'local-fire-department':fire,
- 'shield-check':shield+'m8 11 3 3 5-5','shield-check-outline':shield+'m8 11 3 3 5-5','shield-alert-outline':shield+'M12 8v5m0 3h.01',
+ 'shield-check':shieldCheck,'shield-check-outline':shieldCheck,'shield-alert-outline':shield+'M12 8v5m0 3h.01',
  check:'m4 12 5 5L20 6',close:'m6 6 12 12M18 6 6 18',remove:'M5 12h14',
  'check-circle-outline':circle+'m7 12 3 3 7-7','alert-circle-outline':circle+'M12 7v6m0 4h.01','information-outline':circle+'M12 11v6m0-10h.01',
  'clock-outline':circle+'M12 6v6l4 2',schedule:circle+'M12 6v6l4 2',

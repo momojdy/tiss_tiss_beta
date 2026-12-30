@@ -2478,3 +2478,9 @@ The restoration snapshot now includes these refinements. The layout tests contin
 On home, the back arrow, title and lifetime points scroll away with the page. Only the three-dot menu and existing bottom navigation stay anchored. The header and lime stripe share the content scroll view on detail pages. Short screens can also scroll the game header with the arena. The result overlay remains outside the scroll view. No card designs, gameplay or business rules changed.
 
 The browser review checks actual header, points, menu and stripe positions during scroll, menu dismissal at the current offset and return to the top. This uses an isolated Expo web build with sample data. Native device scrolling and signed-in sessions remain unverified.
+
+### Frenzies Streak Shield icon
+
+The two shared shield-check names now use the same checkmark with an absolute SVG start point. This keeps the mark inside the shield after the outline closes. The original outline, stroke, sizing, tournament cards and gameplay are unchanged.
+
+Verification covers the shared asset and isolated Expo web rendering with sample data. Physical devices and a signed-in account were not tested. The dark-mode and language review is separate from this icon fix.
