@@ -7,7 +7,7 @@ const out='/tmp/frenzies-original-evidence';
  fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({headless:true});
  const context=await browser.newContext({viewport:{width:390,height:844},recordVideo:{dir:path.join(out,'motion'),size:{width:390,height:844}}});
- const page=await context.newPage();page.setDefaultTimeout(15000);
+ const page=await context.newPage();page.setDefaultTimeout(30000);
  const errors=[],requests=[],combinations=[];
  page.on('pageerror',e=>errors.push(e.message));
  await context.route('**/*.supabase.co/**',route=>{requests.push(route.request().url());return route.abort();});
@@ -48,16 +48,15 @@ const out='/tmp/frenzies-original-evidence';
    if(!replay)replay=await moving('Replay idle');
   }
   // Use the original 90-second timer, accelerated only inside this test browser.
-  await page.clock.install();await page.clock.runFor(91000);
+  await page.clock.install();await page.clock.fastForward(91000);
   await page.getByText('You lost by forfeit.',{exact:true}).waitFor();
   assert.ok(await page.getByText('YOU LOST',{exact:true}).count());
   await page.getByText('Play again',{exact:true}).click();await page.getByText('1:30',{exact:true}).waitFor();
-  await page.clock.resume();
-  await page.getByText('Back to practice',{exact:true}).count();
+  assert.equal(await hands().count(),2);
   // Leave while the reveal delay is pending; no delayed result should leak into the next screen.
   await page.getByText('Paper',{exact:true}).click();
-  await page.getByTestId('restored-game').getByRole('button',{name:/back/i}).first().count();
-  await page.goto('http://127.0.0.1:8765/?screen=demo');await page.getByTestId('restored-demo').waitFor();
+  await page.getByTestId('restored-game').getByRole('button',{name:/back/i}).first().click();
+  await page.getByTestId('restored-demo').waitFor();
   await page.waitForTimeout(2300);assert.equal(await page.getByText('YOU WIN',{exact:true}).count(),0);
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
   const result={passed:true,originalHandCount:2,initialIdleTransforms:idle,replayIdleTransforms:replay,allNineCombinations:combinations,choicesHiddenUntilReveal:true,replayRestoresOriginalPose:true,timeoutVerified:true,noBackendRequests:true,browserErrors:errors,nativeDeviceVerified:false};

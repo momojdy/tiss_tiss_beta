@@ -1,0 +1,42 @@
+{
+  "baseline": "77e991f4a7b386ca18e2de1a6dc293a0a0578309",
+  "screens": [
+    "FrenziesHomeScreen",
+    "FrenziesRpsLobbyScreen",
+    "FrenziesDemoScreen",
+    "FrenziesRpsGameScreen",
+    "FrenziesOnlinePlayersScreen",
+    "FrenziesChallengeInboxScreen",
+    "FrenziesChallengeStatusScreen",
+    "FrenziesRankingScreen",
+    "FrenziesStreakShieldScreen",
+    "FrenziesGetStreakShieldScreen",
+    "FrenziesStreakShieldCheckoutScreen"
+  ],
+  "files": {
+    "src/screens/Frenzies/FrenziesHomeScreen.tsx": "3d5f9ab36025980ad2af692c902383051f755639f39f38ad40dd299e94baa03d",
+    "src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx": "89f60d2ccf223d093dbf937d99250c26cdbafe877c03104ad10d12483b6a5b9e",
+    "src/screens/Frenzies/FrenziesDemoScreen.tsx": "f58f3f3808c6ea5a613dcc67c8840c48aa26ae5596c97d48480e9a06635cf162",
+    "src/screens/Frenzies/FrenziesRpsGameScreen.tsx": "470cf168abb7e8d4c55a0e1dc0043277968c81477af2cee7ee2cc3785013279d",
+    "src/screens/Frenzies/FrenziesOnlinePlayersScreen.tsx": "dd6a9d95d9f159e327a292ba693658fdee0512a086ba161660df7a0300800ad6",
+    "src/screens/Frenzies/FrenziesChallengeInboxScreen.tsx": "b5c2df08341206427ac9a933e6e7ed714b338d62173d7a8c48c4f1d3b06e8de0",
+    "src/screens/Frenzies/FrenziesChallengeStatusScreen.tsx": "3e4b609782edf4aafced3ef97fabe8951b40655f69e05ede61bbee394c173beb",
+    "src/screens/Frenzies/FrenziesRankingScreen.tsx": "bc80d03536cba204ea392391239aa42ed43d1c7c0a087dfec51e6ad2131f9854",
+    "src/screens/Frenzies/FrenziesStreakShieldScreen.tsx": "2e7f554c56a4fc9f9c0229be1b901289d148e5d2c81b47a6b11556718b7acc9a",
+    "src/screens/Frenzies/FrenziesGetStreakShieldScreen.tsx": "2fdba0ca20f4bad702edff9ee04e4d09811c625216c1464f48016302f9650b13",
+    "src/screens/Frenzies/FrenziesStreakShieldCheckoutScreen.tsx": "39a31463cfd3b856e06656963e2614085f0769ab486cf8851c9a5abf1ff2bb02",
+    "src/components/frenzies/FrenziesHeader.tsx": "e21917081a4388eac709e1999c9992c38dce52184fcf74b41c87213f6fd75d7d",
+    "src/components/frenzies/HeroBanner.tsx": "a04705a08656e67627cb6e67674abce8dc8d2ca94d6af92adb38f32a25f9a8cb",
+    "src/components/frenzies/GradientBox.tsx": "cdff9e999f0159a0ad1a855926d97cb1f0afe1680cdf2f0d7c927d21638029bb"
+  },
+  "tournamentCapacity": 32,
+  "backendSafetyReverted": false,
+  "replacementWorkspaceMountedByOriginalScreens": false,
+  "nativeDeviceVerified": false,
+  "rpsAnimation": {
+    "originalHandArtwork": true,
+    "originalRevealTimings": true,
+    "originalArenaLayout": true,
+    "idleLoopRestartsOnReplay": true
+  }
+}

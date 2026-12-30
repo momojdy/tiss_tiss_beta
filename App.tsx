@@ -154,7 +154,7 @@ function ChallengePlaceholder({ count, onPress, onDismiss }: { count: number; on
 
 function AppContent({ registerChallengePress, registerChallengeDismiss, registerAuthenticated, registerVendorMode, registerBuyerScreen }: { registerChallengePress: (fn: () => void) => void; registerChallengeDismiss: (fn: () => void) => void; registerAuthenticated: (value: boolean) => void; registerVendorMode: (value: boolean) => void; registerBuyerScreen: (value: BuyerScreen) => void }) {
   useWantissLanguageBootstrap();
-  const [fontsLoaded, fontError] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });
+  const [fontsLoaded, fontError] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_500Medium: require('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });
   const [screen, setScreen] = useState<Screen>('auth');
   const [authenticated, setAuthenticated] = useState(false);
   const authEpoch = useRef(0);
@@ -429,6 +429,9 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [flyzDestination, setFlyzDestination] = useState({ city: 'Miami', code: 'MIA', price: '$245' });
   const [flyzSearch, setFlyzSearch] = useState<any>(null);
   const [flyzSelectedFlight, setFlyzSelectedFlight] = useState<any>(null);
+  const [practiceCredits, setPracticeCredits] = useState(10);
+  const [frenziesGame, setFrenziesGame] = useState<'rps' | 'lls' | 'korido'>('rps');
+  const [playersOrigin, setPlayersOrigin] = useState<'frenziesDemo' | 'frenzies'>('frenziesDemo');
   const [shieldCheckout, setShieldCheckout] = useState({ quantity: 5, total: 1 });
   const [addressReturnScreen,setAddressReturnScreen]=useState<'me'|'settings'>('settings');
   const [settingsDetail, setSettingsDetail] = useState<SettingsDetailKey>('language');
@@ -671,18 +674,39 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'profilePrivacy') return <ProfilePrivacyScreen onBack={() => setBuyerScreen(privacyReturnScreen)} />;
       if (buyerScreen === 'flyzMoments') return <FlyzMomentsScreen onBack={() => setBuyerScreen('flyz')} onPrivacyPress={() => { setPrivacyReturnScreen('flyzMoments'); setBuyerScreen('profilePrivacy'); }} onHomePress={() => setBuyerScreen('flyz')} onDealsPress={() => setBuyerScreen('flyzDeals')} onWalletPress={() => setBuyerScreen('wallet')} onMorePress={() => setBuyerScreen('me')} />;
       if (buyerScreen === 'flyz') return <FlyzHomeScreen onMomentsPress={() => setBuyerScreen('flyzMoments')} onBack={() => returnFromFootprintsFeature('flyz')} onWalletPress={() => setBuyerScreen('wallet')} onNotificationsPress={() => setBuyerScreen('notifications')} onMyTripsPress={() => setBuyerScreen('flyzMyTrips')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} onDestinationPress={(city, code, price) => { setFlyzDestination({ city, code, price }); setBuyerScreen('flyzDestination'); }} onSearch={(data) => { setFlyzSearch({ ...data, departDate: data.departDate.toLocaleDateString(), returnDate: data.returnDate?.toLocaleDateString() }); setBuyerScreen('flyzResults'); }} />;
-      if (buyerScreen === 'frenziesRpsLobby') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesRpsLobbyScreen onBack={() => setBuyerScreen('frenzies')} onDemoPress={() => setBuyerScreen('frenziesDemo')} /></FrenziesChallengeLayer>;
-      if (buyerScreen === 'frenziesDemo') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesDemoScreen onBack={() => setBuyerScreen('frenziesRpsLobby')} onViewOnlinePlayers={() => setBuyerScreen('frenziesOnlinePlayers')} onPlayRps={() => setBuyerScreen('frenziesRpsGame')} /></FrenziesChallengeLayer>;
+      const frenziesInfo = (title: string, detail: string) => {
+        if (Platform.OS === 'web') window.alert(title + '\n' + detail);
+        else Alert.alert(title, detail);
+      };
+      if (buyerScreen === 'frenziesRpsLobby') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesRpsLobbyScreen gameId={frenziesGame}
+        onLive={() => frenziesInfo('Live Challenge', 'Live challenges are not available yet. No funds have been locked.')}
+        onTournament={() => frenziesInfo('Tournaments', '32 players · 5 rounds · 10% fee. Registration is not open yet.')}
+        onBack={() => setBuyerScreen('frenzies')} onDemoPress={() => setBuyerScreen('frenziesDemo')} /></FrenziesChallengeLayer>;
+      if (buyerScreen === 'frenziesDemo') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesDemoScreen credits={practiceCredits} onCreditsChange={setPracticeCredits} gameId={frenziesGame} onBack={() => setBuyerScreen('frenziesRpsLobby')} onViewOnlinePlayers={() => { setPlayersOrigin('frenziesDemo'); setBuyerScreen('frenziesOnlinePlayers'); }} onPlayRps={() => setBuyerScreen('frenziesRpsGame')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'frenziesRpsGame') return <FrenziesRpsGameScreen onBack={() => setBuyerScreen('frenziesDemo')} />;
-      if (buyerScreen === 'frenziesOnlinePlayers') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesOnlinePlayersScreen onBack={() => setBuyerScreen('frenziesDemo')} onChallengesPress={() => setBuyerScreen('frenziesChallenges')} /></FrenziesChallengeLayer>;
-      if (buyerScreen === 'frenziesChallenges') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesChallengeInboxScreen onBack={() => setBuyerScreen('frenzies')} onAccept={() => setBuyerScreen('frenziesChallengeStatus')} onDecline={() => setShowChallenge(false)} /></FrenziesChallengeLayer>;
+      if (buyerScreen === 'frenziesOnlinePlayers') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesOnlinePlayersScreen onBack={() => setBuyerScreen(playersOrigin)} onChallengesPress={() => setBuyerScreen('frenziesChallenges')} /></FrenziesChallengeLayer>;
+      if (buyerScreen === 'frenziesChallenges') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesChallengeInboxScreen challenges={GLOBAL_DEMO_CHALLENGE_PREVIEW ? DEMO_CHALLENGES : []} onBack={() => setBuyerScreen('frenzies')} onAccept={() => setBuyerScreen('frenziesChallengeStatus')} onDecline={() => setShowChallenge(false)} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'frenziesChallengeStatus') return <FrenziesChallengeStatusScreen onBack={() => setBuyerScreen('frenzies')} />;
       if (buyerScreen === 'frenziesChallengeReady') return <FrenziesChallengeStatusScreen ready onBack={() => setBuyerScreen('frenzies')} />;
       if (buyerScreen === 'frenziesRankings') return <FrenziesRankingScreen onBack={() => setBuyerScreen('frenzies')} />;
       if (buyerScreen === 'frenziesStreakShield') return <FrenziesStreakShieldScreen onBack={() => setBuyerScreen('frenzies')} onGetShield={() => setBuyerScreen('frenziesGetStreakShield')} />;
       if (buyerScreen === 'frenziesGetStreakShield') return <FrenziesGetStreakShieldScreen onBack={() => setBuyerScreen('frenziesStreakShield')} onCheckout={(quantity, total) => { setShieldCheckout({ quantity, total }); setBuyerScreen('frenziesShieldCheckout'); }} />;
       if (buyerScreen === 'frenziesShieldCheckout') return <FrenziesStreakShieldCheckoutScreen quantity={shieldCheckout.quantity} total={shieldCheckout.total} onBack={() => setBuyerScreen('frenziesGetStreakShield')} />;
-      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { returnFromFootprintsFeature('frenzies',frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
+      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { returnFromFootprintsFeature('frenzies',frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={gameId => {
+        setFrenziesGame(gameId === 'lls' || gameId === 'korido' ? gameId : 'rps');
+        setBuyerScreen('frenziesRpsLobby');
+      }}
+        onTab={tab => {
+          if (tab === 'Contacts') { setPlayersOrigin('frenzies'); setBuyerScreen('frenziesOnlinePlayers'); }
+          if (tab === 'Wallet') setBuyerScreen('wallet');
+          if (tab === 'Profile') setBuyerScreen('me');
+        }}
+        onGetPass={() => frenziesInfo('Frenzies Pass', 'Subscriptions are not available yet.')}
+        onOpenTier={tier => {
+          const fee = tier === 'ultimate' ? 500 : Number(tier.slice(1));
+          const gross = fee * 32;
+          frenziesInfo('32-player tournament', 'Entry $' + fee + ' · Prize pool $' + gross + '\nWinner receives $' + (gross * 0.9).toFixed(2) + ' after the 10% fee. Registration is not open yet.');
+        }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'vendorShop') return <VendorShopScreen shopName={publicShop.shopName} vendorId={publicShop.vendorId} onBack={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen(publicProfileReturn)} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;
       const openWalletActivity = (from: 'wallet' | 'walletInsights' | 'walletRewards') => {

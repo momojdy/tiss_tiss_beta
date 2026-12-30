@@ -1,3 +1,5 @@
+> SUPERSEDED: the founder rejected the replacement page designs. Original pages are restored. This is the historical rejected preview, not the current UI.
+
 # Frenzies - founder flow review
 
 Connected flow revision: 32-preview-v1

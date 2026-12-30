@@ -36,7 +36,35 @@ test('no-show retains the entry and eliminates the participant',()=>{const s=tou
 test('single 25-cent Shield purchase, no bulk accumulation',()=>{let s=m.reduce(initial(),{type:'buy',item:'shield',id:'receipt'});a.equal(s.available,99975);a.equal(m.reduce(s,{type:'buy',item:'shield',id:'again'}),s);s=m.reduce(s,{type:'activateShield'});a.equal(s.shield,'active');});
 test('Pass, ticket and monthly Shield claimed at most once',()=>{let s=m.reduce(initial(),{type:'buy',item:'pass',id:'receipt'});a.equal(s.available,99601);a.equal(s.points,1020);a.equal(s.lifetimePoints,1520);a.equal(m.reduce(s,{type:'buy',item:'pass',id:'again'}),s);s=m.reduce(s,{type:'join',id,useTicket:true});a.equal(s.available,99601);a.equal(s.usedTicket,true);s=m.reduce(s,{type:'redeemShield'});a.equal(s.shield,'owned');a.equal(m.reduce(s,{type:'redeemShield'}),s);});
 test('reset only replaces preview memory',()=>{let s=m.reduce(initial(),{type:'refill',wallet:true});s=m.reduce(s,{type:'reset',now});a.equal(s.available,100000);a.equal(s.receipts.length,0);});
-test('all 26 routes and legacy screen adapters are mapped',()=>{const names=read('src/features/frenzies/flow/context.tsx').match(/export type RouteName=([^;]+);/)[1].match(/'([^']+)'/g).map(x=>x.slice(1,-1)),w=read('src/features/frenzies/FrenziesWorkspace.tsx');a.equal(names.length,26);for(const name of names)a.match(w,new RegExp('(?:\\b|[,{])'+name+':'));for(const f of fs.readdirSync(path.join(root,'src/screens/Frenzies')).filter(f=>f.endsWith('Screen.tsx')))a.match(read('src/screens/Frenzies/'+f),/FrenziesWorkspace/);});
-test('preview modules cannot call backend writers or payment services',()=>{for(const dir of ['src/features/frenzies','src/screens/Frenzies'])for(const file of fs.readdirSync(path.join(root,dir),{recursive:true}).filter(f=>/\.tsx?$/.test(f)))a.doesNotMatch(read(dir+'/'+file),/from\s+['"][^'"]*(?:supabase|stripe|walletApi)['"]|\bsupabase\.(?:rpc|from)|fetch\s*\(/i);});
-test('light text, loaded Medium and thin strokes with Battle exception',()=>{for(const f of ['src/screens/Frenzies/FrenziesHomeContent.tsx','src/features/frenzies/flow/Ui.tsx','src/components/frenzies/FrenziesHeader.tsx'])a.doesNotMatch(read(f),/fonts\.bold|fonts\.semibold|fontWeight:\s*['"](?:700|800|900)/);a.match(read('src/theme/frenziesTheme.ts'),/stroke:1\.5/);a.match(read('src/components/frenzies/FrenziesDock.tsx'),/battle-net/);a.match(read('src/features/frenzies/FrenziesWorkspace.tsx'),/Inter_500Medium/);});
-test('rejected hands, bulk cards and fake-live leaderboard removed',()=>{for(const f of fs.readdirSync(path.join(root,'src/screens/Frenzies')).filter(f=>f.endsWith('.tsx')))a.doesNotMatch(read('src/screens/Frenzies/'+f),/HandArt|testRows|capacity:\s*24|savedCards/);});
+test('all 26 preview routes stay isolated from customer screens',()=>{
+  const names=read('src/features/frenzies/flow/context.tsx').match(/export type RouteName=([^;]+);/)[1].match(/'([^']+)'/g).map(x=>x.slice(1,-1));
+  const w=read('src/features/frenzies/FrenziesWorkspace.tsx');
+  a.equal(names.length,26);
+  for(const name of names)a.match(w,new RegExp('(?:\\b|[,{])'+name+':'));
+  a.doesNotMatch(read('App.tsx'),/FrenziesWorkspace|FrenziesPreviewEntry/);
+  for(const f of fs.readdirSync(path.join(root,'src/screens/Frenzies')).filter(f=>f.endsWith('Screen.tsx'))){
+    const source=read('src/screens/Frenzies/'+f);
+    a.doesNotMatch(source,/FrenziesWorkspace|testRows|capacity:\s*24|savedCards|PreviewLabel/);
+    a.doesNotMatch(source,/\.(?:insert|update|delete|upsert)\(|stripe|walletApi|fetch\s*\(/i);
+    for(const call of source.matchAll(/supabase\.(rpc|from)\(\s*([^)]*)\)/g)){
+      a.match(call[2],call[1]==='rpc'?/^'frenzies_get_(?:tournaments|leaderboard)'$/:/^'frenzies_player_stats'$/);
+    }
+  }
+});
+test('preview modules cannot call backend writers or payment services',()=>{
+  const dir='src/features/frenzies';
+  for(const file of fs.readdirSync(path.join(root,dir),{recursive:true}).filter(f=>/\.tsx?$/.test(f)))
+    a.doesNotMatch(read(dir+'/'+file),/from\s+['"][^'"]*(?:supabase|stripe|walletApi)['"]|\bsupabase\.(?:rpc|from)|fetch\s*\(/i);
+});
+test('practice uses original hands and resets its deadline and idle loop',()=>{
+  const game=read('src/screens/Frenzies/FrenziesRpsGameScreen.tsx');
+  a.match(game,/function HandArt/);
+  a.match(game,/deadline.current = Date.now\(\) \+ 90_000/);
+  a.match(game,/setAnimationRound\(round => round \+ 1\)/);
+  a.match(game,/\[clearTimers, pulse, animationRound\]/);
+  a.doesNotMatch(game,/thumbnail|fixtureMove|preview match/i);
+});
+test('no fake activity or payment submission in customer screens',()=>{
+  a.doesNotMatch(read('src/screens/Frenzies/FrenziesHomeScreen.tsx'),/active: [1-9]|joined: [1-9]/);
+  a.match(read('src/screens/Frenzies/FrenziesStreakShieldCheckoutScreen.tsx'),/Pressable disabled/);
+});

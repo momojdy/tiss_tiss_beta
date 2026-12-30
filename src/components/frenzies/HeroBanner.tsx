@@ -1,5 +1,6 @@
+import { FrenziesText as Text } from './FrenziesText';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import GradientBox from './GradientBox';
 import { assets } from '../../theme/frenziesAssets';
 import { colors, sizes } from '../../theme/frenziesTheme';
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
     right: 112,
   },
   title: {
-    fontFamily: fonts.medium,
+    fontFamily: fonts.bold,
     fontSize: 19,
     lineHeight: 23,
     color: colors.textPrimary,

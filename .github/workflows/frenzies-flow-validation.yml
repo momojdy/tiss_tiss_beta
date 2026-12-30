@@ -5,14 +5,15 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/frenzies-flow-validation.yml'
-      - 'scripts/frenzies-restore-original.py'
+      - 'scripts/frenzies-rps-motion-review.cjs'
+      - 'tests/frenzies-flow.test.cjs'
       - 'scripts/frenzies-original-review.cjs'
       - 'src/screens/Frenzies/**'
       - 'src/components/frenzies/**'
       - 'src/theme/frenziesTypography.ts'
       - 'tests/frenzies-original-design.test.cjs'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: frenzies-original-restoration
   cancel-in-progress: true
@@ -32,15 +33,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
-      - name: Restore original page sources with typography-only adaptation
-        run: python3 scripts/frenzies-restore-original.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Original layout and typography contracts
-        run: node --test tests/frenzies-original-design.test.cjs 2>&1 | tee /tmp/frenzies-original-tests.log
+        run: node --test tests/frenzies-original-design.test.cjs tests/frenzies-flow.test.cjs 2>&1 | tee /tmp/frenzies-original-tests.log
       - name: Full application typecheck
         run: npx tsc --noEmit 2>&1 | tee /tmp/frenzies-original-types.log
       - name: Lint restored pages
@@ -49,12 +48,7 @@ jobs:
         run: |
           node scripts/frenzies-original-review.cjs prepare
           trap 'node scripts/frenzies-original-review.cjs cleanup' EXIT
-          if npx --yes @expo/agent-cli@latest --help > /tmp/frenzies-agent-help.log 2>&1; then
-            npx --yes @expo/agent-cli@latest export --platform web --output-dir /tmp/frenzies-original-web
-          else
-            cat /tmp/frenzies-agent-help.log
-            npx expo export --platform web --output-dir /tmp/frenzies-original-web
-          fi
+          npx expo export --platform web --output-dir /tmp/frenzies-original-web
           mkdir -p /tmp/frenzies-original-web/review-art
           for asset in RPS_thumbnail.jpg LLS_thumbnail.jpg Korido.PNG Trophy.png; do
             curl --fail --silent --show-error --location "https://raw.githubusercontent.com/momojdy/tiss_icons_assets/main/$asset" -o "/tmp/frenzies-original-web/review-art/$asset"
@@ -73,28 +67,8 @@ jobs:
             sleep 1
           done
           node scripts/frenzies-original-review.cjs 2>&1 | tee /tmp/frenzies-original-browser.log
-      - name: Commit verified restoration only
-        env:
-          EXPECTED_HEAD: ${{ github.sha }}
-          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          node - <<'JS'
-          const fs=require('fs');
-          const result=JSON.parse(fs.readFileSync('/tmp/frenzies-original-evidence/result.json','utf8'));
-          if(!result.passed)throw new Error('Original screen review failed');
-          fs.writeFileSync('docs/frenzies/ORIGINAL_DESIGN_VERIFICATION.json',JSON.stringify({run:process.env.RUN_URL,reviewedHead:process.env.EXPECTED_HEAD,layoutTests:true,fullTypecheck:true,webExport:true,browser:result,connectedFlowVerified:false},null,2)+'\n');
-          JS
-          python3 scripts/frenzies-restore-original.py --check
-          git diff --check
-          git add src/screens/Frenzies src/components/frenzies/FrenziesHeader.tsx src/components/frenzies/HeroBanner.tsx src/components/frenzies/GradientBox.tsx src/components/frenzies/FrenziesText.tsx src/components/frenzies/FrenziesLineIcon.tsx src/theme/frenziesTypography.ts App.tsx scripts/frenzies-finalize-flow.py README.md docs/frenzies
-          if git diff --cached --quiet; then exit 0; fi
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "$EXPECTED_HEAD"
-          git config user.name 'Wantiss original design restoration'
-          git config user.email '59683856+momojdy@users.noreply.github.com'
-          git commit -m 'Restore original Frenzies pages with smaller typography and preserve 32 players'
-          git push origin HEAD:main
-          git rev-parse HEAD > /tmp/frenzies-restored-sha.txt
+          node scripts/frenzies-rps-motion-review.cjs
+          git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -105,5 +79,4 @@ jobs:
             /tmp/frenzies-original-types.log
             /tmp/frenzies-original-lint.log
             /tmp/frenzies-original-browser.log
-            /tmp/frenzies-restored-sha.txt
           retention-days: 7
