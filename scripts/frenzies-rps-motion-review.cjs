@@ -41,6 +41,30 @@ const out='/tmp/frenzies-original-evidence';
    await page.getByText(moves[player],{exact:true}).click();
    await page.waitForTimeout(100);
    assert.deepEqual(await art(),resting,'Selection must not reveal either gesture early');
+   if(player===1 && opponent===2){
+    // Sample in-page so a delayed Playwright round trip cannot miss a beat.
+    const beats=await hands().evaluateAll(async nodes=>{
+     const samples=new Map();
+     const start=performance.now();
+     do {
+      const count=document.body.innerText.split('\n').find(line=>/^[321]$/.test(line));
+      if(count){
+       if(!samples.has(count))samples.set(count,[]);
+       samples.get(count).push(nodes.map(el=>{
+        const image=el.querySelector('[data-expoimage]');
+        if(parseFloat(image.style.left)!==0 || parseFloat(image.style.top)!==-2)throw Error('Early reveal');
+        return new DOMMatrix(getComputedStyle(el).transform).m42;
+       }));
+      }else if(samples.size)break;
+      await new Promise(requestAnimationFrame);
+     }while(performance.now()-start<8000);
+     return Array.from(samples,([count,values])=>({count,travel:nodes.map((_,i)=>
+       Math.max(...values.map(v=>v[i]))-Math.min(...values.map(v=>v[i])))}));
+    });
+    assert.deepEqual(beats.map(b=>b.count),['3','2','1']);
+    for(const {count,travel} of beats)
+     assert.ok(travel.every(distance=>distance>15),'Both hands must move on beat '+count+' '+travel);
+   }
    await page.getByText(expected[player][opponent],{exact:true}).waitFor();
    assert.deepEqual(await art(),[12*opponent,12*player]);
    const resultChoices=await page.locator('[data-expoimage]').count();

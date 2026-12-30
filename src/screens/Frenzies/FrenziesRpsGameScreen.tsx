@@ -10,7 +10,7 @@ import { colors, frenziesPalette } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 
 import IllustratedHand from '../../features/frenzies/rps/IllustratedHand';
-import { sampleMotion, revealDuration, returnDuration, type Move } from '../../features/frenzies/rps/motion';
+import { beats, frameDelay, steps, type Move } from '../../features/frenzies/rps/motion';
 
 type Result = 'win' | 'loss' | 'tie';
 type Phase = 'choosing' | 'thinking' | 'revealing' | 'finished';
@@ -53,8 +53,10 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
   const [showOutcome, setShowOutcome] = useState(false);
   const [message, setMessage] = useState('Choose your move');
   const pulse = useRef(new Animated.Value(0)).current;
-  const [motion, setMotion] = useState(() => sampleMotion(0));
-  const frameRequest = useRef<number | null>(null);
+  const [count, setCount] = useState('');
+  const [step, setStep] = useState(0);
+  const activeMotion = useRef<Animated.CompositeAnimation | null>(null);
+  const resetting = useRef(false);
   const lockedRef = useRef(false);
   const mountedRef = useRef(true);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -67,14 +69,15 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
   useEffect(() => {
     mountedRef.current = true;
     const loop = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: .035, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 0, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
     ]));
+    activeMotion.current = loop;
     loop.start();
     return () => {
       mountedRef.current = false;
-      loop.stop();
-      if (frameRequest.current !== null) cancelAnimationFrame(frameRequest.current);
+      activeMotion.current?.stop();
+      activeMotion.current = null;
       clearTimers();
     };
   }, [clearTimers, pulse, animationRound]);
@@ -97,27 +100,44 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
   }, []);
 
   const animateHands = useCallback((returning: boolean, done: () => void) => {
-    const duration = returning ? returnDuration : revealDuration;
-    let start: number | undefined;
-    const tick = (now: number) => {
+    activeMotion.current?.stop();
+    pulse.setValue(0);
+    // Advance one cell at a time. A delayed JS tick cannot skip the entire gesture.
+    const advance = (index: number) => {
       if (!mountedRef.current) return;
-      start ??= now;
-      const elapsed = Math.min(now - start, duration);
-      setMotion(sampleMotion(elapsed, returning));
-      if (elapsed < duration) frameRequest.current = requestAnimationFrame(tick);
-      else {
-        frameRequest.current = null;
+      setStep(returning ? steps - index : index);
+      if (index === steps) {
         done();
+        return;
       }
+      timeoutsRef.current.push(setTimeout(() => advance(index + 1), frameDelay));
     };
-    frameRequest.current = requestAnimationFrame(tick);
-  }, []);
+    const stroke = (toValue: number, duration: number) =>
+      Animated.timing(pulse, { toValue, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
+
+    const shake = (index: number) => {
+      if (!mountedRef.current) return;
+      if (index === beats.length) {
+        setCount('');
+        advance(0);
+        return;
+      }
+      const { count, peak } = beats[index];
+      setCount(count);
+      const animation = Animated.sequence([stroke(-.05, 100), stroke(peak, 180), stroke(0, 180)]);
+      activeMotion.current = animation;
+      animation.start(({ finished }) => {
+        if (finished && mountedRef.current) shake(index + 1);
+      });
+    };
+    if (returning) advance(0);
+    else shake(0);
+  }, [pulse]);
 
   const startReveal = useCallback((player: Move | null, cpu: Move, forfeit = false) => {
     setPhase('revealing');
-    pulse.stopAnimation();
     animateHands(false, () => finish(player, cpu, forfeit));
-  }, [animateHands, finish, pulse]);
+  }, [animateHands, finish]);
 
   useEffect(() => {
     if (seconds !== 0 || phase !== 'choosing' || lockedRef.current) return;
@@ -149,7 +169,8 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
   };
 
   const newRound = () => {
-    setMotion(sampleMotion(0));
+    resetting.current = false;
+    setStep(0);
     clearTimers();
     pulse.stopAnimation();
     pulse.setValue(0);
@@ -167,12 +188,12 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
   };
 
   const reset = () => {
-    if (frameRequest.current !== null) return;
+    if (resetting.current) return;
+    resetting.current = true;
     setShowOutcome(false);
     animateHands(true, newRound);
   };
 
-  const idlePulse = phase === 'choosing' || phase === 'thinking' ? pulse : undefined;
   const timerLabel = useMemo(() => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, [seconds]);
   const urgent = seconds < 15;
 
@@ -194,11 +215,11 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
           </View>
 
           <View style={[s.handZone, { height: zone, zIndex: 1 }]}>
-            <IllustratedHand side="computer" height={illustratedHeight} move={opponent} motion={motion} pulse={idlePulse} />
+            <IllustratedHand side="computer" height={illustratedHeight} move={opponent} step={step} pulse={pulse} />
           </View>
-          <View style={s.vs}><View style={s.rule} /><View style={s.vsCircle}><Text style={s.vsText}>{phase === 'revealing' ? motion.count || 'VS' : 'VS'}</Text></View><View style={s.rule} /></View>
+          <View style={s.vs}><View style={s.rule} /><View style={s.vsCircle}><Text style={s.vsText}>{phase === 'revealing' ? count || 'VS' : 'VS'}</Text></View><View style={s.rule} /></View>
           <View style={[s.handZone, { height: zone, zIndex: 1 }]}>
-            <IllustratedHand side="player" height={illustratedHeight} move={selected} motion={motion} pulse={idlePulse} />
+            <IllustratedHand side="player" height={illustratedHeight} move={selected} step={step} pulse={pulse} />
           </View>
 
           <View style={s.playerRow}>
