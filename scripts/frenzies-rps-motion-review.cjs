@@ -45,16 +45,22 @@ const out='/tmp/frenzies-original-evidence';
     // Sample in-page so a delayed Playwright round trip cannot miss a beat.
     const beats=await hands().evaluateAll(async nodes=>{
      const samples=new Map();
+     const initial=nodes.map(el=>new DOMMatrix(getComputedStyle(el).transform));
      const start=performance.now();
      do {
       const count=document.body.innerText.split('\n').find(line=>/^[321]$/.test(line));
       if(count){
        if(!samples.has(count))samples.set(count,[]);
-       samples.get(count).push(nodes.map(el=>{
+       const heights=nodes.map((el,i)=>{
         const image=el.querySelector('[data-expoimage]');
         if(parseFloat(image.style.left)!==0 || parseFloat(image.style.top)!==-2)throw Error('Early reveal');
-        return new DOMMatrix(getComputedStyle(el).transform).m42;
-       }));
+        const matrix=new DOMMatrix(getComputedStyle(el).transform);
+        if(Math.abs(matrix.m41-initial[i].m41)>.01 || Math.abs(matrix.m11-initial[i].m11)>.001)
+         throw Error('Horizontal drift or wrist rotation during shake');
+        return matrix.m42;
+       });
+       if(Math.abs(heights[0]-heights[1])>1)throw Error('Fists must rise and fall together');
+       samples.get(count).push(heights);
       }else if(samples.size)break;
       await new Promise(requestAnimationFrame);
      }while(performance.now()-start<8000);

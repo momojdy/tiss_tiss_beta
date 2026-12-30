@@ -8,9 +8,9 @@ export function frameFor(move: Move | null, step: number) {
 
 // All three strokes use one native value, in units of hand height.
 export const beats = [
-  { count: '3', peak: .18 },
-  { count: '2', peak: .22 },
-  { count: '1', peak: .26 },
+  { count: '3', peak: .09 },
+  { count: '2', peak: .105 },
+  { count: '1', peak: .12 },
 ] as const;
 
 export const frameDelay = 30;

@@ -52,7 +52,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
   const [timedOut, setTimedOut] = useState(false);
   const [showOutcome, setShowOutcome] = useState(false);
   const [message, setMessage] = useState('Choose your move');
-  const pulse = useRef(new Animated.Value(0)).current;
+  const [pulse] = useState(() => new Animated.Value(0));
   const [count, setCount] = useState('');
   const [step, setStep] = useState(0);
   const activeMotion = useRef<Animated.CompositeAnimation | null>(null);
@@ -124,7 +124,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
       }
       const { count, peak } = beats[index];
       setCount(count);
-      const animation = Animated.sequence([stroke(-.05, 100), stroke(peak, 180), stroke(0, 180)]);
+      const animation = Animated.sequence([stroke(-peak, 150), stroke(peak, 190), stroke(0, 120)]);
       activeMotion.current = animation;
       animation.start(({ finished }) => {
         if (finished && mountedRef.current) shake(index + 1);

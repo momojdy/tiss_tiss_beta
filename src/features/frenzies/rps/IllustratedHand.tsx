@@ -19,22 +19,21 @@ export default function IllustratedHand({ side, height, move, step = steps, puls
   const width = height * .8;
   // A cell includes 80 extra units of forearm so the pose can enter from the edge.
   const cellHeight = height * 1.32;
-  const sign = top ? 1 : -1;
   // Keep the same native transform graph attached from idle through reveal.
   const pose = React.useMemo(() => {
     if (!pulse) return undefined;
-    const angle = top ? 119 : -61;
+    // Both fists follow the same screen-space Y axis. Never drive toward the opponent.
+    const angle: '111deg' | '-69deg' = top ? '111deg' : '-69deg';
     const inputRange = [-1, 1];
     return {
       position: 'absolute' as const,
       ...(top ? { left: -15 - width * .21 } : { right: -15 - width * .21 }),
       transform: [
-        { translateX: pulse.interpolate({ inputRange, outputRange: [-.36 * sign * height, .36 * sign * height] }) },
-        { translateY: pulse.interpolate({ inputRange, outputRange: [-1.068 * height * sign, .932 * height * sign] }) },
-        { rotate: pulse.interpolate({ inputRange, outputRange: [String(angle - 44) + 'deg', String(angle + 44) + 'deg'] }) },
+        { translateY: pulse.interpolate({ inputRange, outputRange: [-height, height] }) },
+        { rotate: angle },
       ],
     };
-  }, [height, pulse, sign, top, width]);
+  }, [height, pulse, top, width]);
   return (
     <Animated.View testID={pulse ? 'rps-' + side : undefined} style={pose}>
       {/* Mirror in local palm coordinates before the outer wrist rotation, including result poses. */}
