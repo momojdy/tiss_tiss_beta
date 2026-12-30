@@ -24,9 +24,18 @@ import { useMatch, type Start } from './useMatch';
 import Rivaj, { useReducedMotion } from './Rivaj';
 import Board from './Board';
 import { GestureDetector } from 'react-native-gesture-handler';
-import * as Haptics from 'expo-haptics';
+import { requireOptionalNativeModule } from 'expo';
 import { orient, rotate, legalWall } from './walls';
 import { useWallDrag } from './useWallDrag';
+
+// Expo Go and some custom builds already include this native module.
+// Metro must be able to bundle the game even when it is absent.
+async function wallFeedback() {
+  const haptics = requireOptionalNativeModule<{ impactAsync?: (style: 'light') => Promise<void> }>(
+    'ExpoHaptics',
+  );
+  await haptics?.impactAsync?.('light');
+}
 
 type Props = { onBack: () => void; onLive: () => void; onTournament: () => void };
 const reasons = {
@@ -239,7 +248,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
         next.game.walls.includes(v) &&
         !g.walls.includes(v)
       ) {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        void wallFeedback().catch(() => {});
       }
     }
     warn(next?.issue === 'illegal_wall');
