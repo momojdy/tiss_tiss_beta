@@ -12,9 +12,13 @@ const out='/tmp/frenzies-original-evidence';
  page.on('pageerror',e=>errors.push(e.message));
  await context.route('**/*.supabase.co/**',route=>{requests.push(route.request().url());return route.abort();});
  await context.addInitScript(()=>{window.__rpsRandom=0.1;Math.random=()=>window.__rpsRandom;});
- const hands=()=>page.locator('svg[viewBox="0 0 120 150"]');
- const art=()=>hands().evaluateAll(nodes=>nodes.slice(0,2).map(e=>e.innerHTML));
- const sample=()=>hands().evaluateAll(nodes=>nodes.slice(0,2).map(e=>getComputedStyle(e.parentElement).transform));
+ const hands=()=>page.locator('[data-testid="rps-computer"],[data-testid="rps-player"]');
+ const art=()=>hands().locator('[data-expoimage]').evaluateAll(nodes=>nodes.map(({style})=>{
+  const row=Math.round(-parseFloat(style.top)/parseFloat(style.height)*6);
+  const column=Math.round(-parseFloat(style.left)/parseFloat(style.width)*7);
+  return row*7+column;
+ }));
+ const sample=()=>hands().evaluateAll(nodes=>nodes.map(e=>getComputedStyle(e).transform));
  async function moving(label){
   const frames=[];
   for(let i=0;i<5;i++){frames.push(await sample());await page.waitForTimeout(140);}
@@ -24,7 +28,7 @@ const out='/tmp/frenzies-original-evidence';
  }
  try{
   await page.goto('http://127.0.0.1:8765/?screen=game');await page.getByTestId('restored-game').waitFor();
-  await hands().nth(1).waitFor();assert.equal(await hands().count(),2,'Two original arena hands must exist before selection');
+  await hands().nth(1).waitFor();assert.equal(await hands().count(),2,'Two illustrated arena hands must exist before selection');
   const idle=await moving('Initial idle');
   await page.screenshot({path:path.join(out,'restored-rps-idle.png')});
   const moves=['Rock','Paper','Scissors'];
@@ -33,11 +37,13 @@ const out='/tmp/frenzies-original-evidence';
   for(let player=0;player<3;player++)for(let opponent=0;opponent<3;opponent++){
    await page.evaluate(v=>{window.__rpsRandom=v;},[0.1,0.45,0.8][opponent]);
    const resting=await art();
+   assert.deepEqual(resting,[0,0]);
    await page.getByText(moves[player],{exact:true}).click();
    await page.waitForTimeout(100);
    assert.deepEqual(await art(),resting,'Selection must not reveal either gesture early');
    await page.getByText(expected[player][opponent],{exact:true}).waitFor();
-   const resultChoices=await page.locator('svg[viewBox="0 0 120 150"]').count();
+   assert.deepEqual(await art(),[12*(opponent+1),12*(player+1)]);
+   const resultChoices=await page.locator('[data-expoimage]').count();
    assert.equal(resultChoices,4,'Result must keep arena hands and display both choices');
    combinations.push({player:moves[player],opponent:moves[opponent],result:expected[player][opponent]});
    if(player===1&&opponent===0)await page.screenshot({path:path.join(out,'restored-rps-win.png')});

@@ -56,9 +56,10 @@ test('preview modules cannot call backend writers or payment services',()=>{
   for(const file of fs.readdirSync(path.join(root,dir),{recursive:true}).filter(f=>/\.tsx?$/.test(f)))
     a.doesNotMatch(read(dir+'/'+file),/from\s+['"][^'"]*(?:supabase|stripe|walletApi)['"]|\bsupabase\.(?:rpc|from)|fetch\s*\(/i);
 });
-test('practice uses original hands and resets its deadline and idle loop',()=>{
+test('practice uses illustrated hands and resets its deadline and idle loop',()=>{
   const game=read('src/screens/Frenzies/FrenziesRpsGameScreen.tsx');
-  a.match(game,/function HandArt/);
+  a.match(game,/animateHands\(false/);
+  a.match(game,/animateHands\(true, newRound/);
   a.match(game,/deadline.current = Date.now\(\) \+ 90_000/);
   a.match(game,/setAnimationRound\(round => round \+ 1\)/);
   a.match(game,/\[clearTimers, pulse, animationRound\]/);

@@ -56,7 +56,16 @@ test('heavy headings use loaded Inter Medium and preserve body regular',()=>{ass
 test('typography adapter changes no geometry, colors or imagery',()=>{const source=Object.freeze({fontFamily:fonts.bold,fontSize:24,lineHeight:30,marginTop:20,padding:18,width:200,height:150,color:'#173A12',backgroundColor:'#FFFFFF',borderRadius:20});const patch=plain(exports_.compactFrenziesTypography(source));assert.deepEqual(Object.keys(patch).sort(),['fontFamily','fontSize','lineHeight']);assert.equal(source.fontSize,24);assert.equal(patch.fontSize,19);});
 test('Text preserves accessibility and ref rather than adding a container',()=>{const text=read('src/components/frenzies/FrenziesText.tsx');assert.match(text,/forwardRef/);assert.match(text,/<NativeText ref=\{ref\} \{\.\.\.props\}/);assert.doesNotMatch(text,/allowFontScaling=\{false\}|<View/);});
 test('original Battle icon, size, color and complete animation function retained',()=>{const file='src/screens/Frenzies/FrenziesHomeScreen.tsx';const extract=s=>s.slice(s.indexOf('const battleMotion ='),s.indexOf('export function FrenziesHomeScreen'));assert.equal(extract(read(file)),extract(original(file)));assert.match(read(file),/FontAwesome6 name="battle-net" brand size=\{52\} color="#EE6B2E"/);});
-test('fine utility strokes leave hand artwork untouched',()=>{assert.match(read('src/components/frenzies/FrenziesLineIcon.tsx'),/strokeWidth=\{1\.25\}/);const file='src/screens/Frenzies/FrenziesRpsGameScreen.tsx';const extract=s=>s.slice(s.indexOf('function Finger('),s.indexOf('export default function FrenziesRpsGameScreen'));assert.equal(extract(read(file)),extract(original(file)));});
+test('fine utility strokes and independent practice hands',()=>{
+  assert.match(read('src/components/frenzies/FrenziesLineIcon.tsx'),/strokeWidth=\{1\.25\}/);
+  const game=read('src/screens/Frenzies/FrenziesRpsGameScreen.tsx');
+  const hand=read('src/features/frenzies/rps/IllustratedHand.tsx');
+  for (const side of ['computer','player']) {
+    assert.ok(game.includes('<IllustratedHand side="'+side+'" height={illustratedHeight}'));
+    assert.ok(hand.includes("./"+side+".webp"));
+  }
+});
+
 test('32-player pools and five rounds stay approved',()=>{const home=read('src/screens/Frenzies/FrenziesHomeScreen.tsx'),lobby=read('src/screens/Frenzies/FrenziesRpsLobbyScreen.tsx');assert.equal((home.match(/capacity: 32/g)||[]).length,6);assert.doesNotMatch(home,/capacity: (?:16|24)/);for(const fee of [1,5,20,50,100,500])assert.ok(home.includes(`fee: ${fee}, pool: ${fee * 32},`));assert.match(lobby,/32-player/);assert.doesNotMatch(lobby,/16 players|16-player/);assert.match(lobby,/\{tr\('Rounds'\)\}<\/Text><Text[^\n]*>5<\/Text>/);});
 test('timer fix and real leaderboard mapping are not reverted',()=>{assert.match(read('src/screens/Frenzies/FrenziesRpsGameScreen.tsx'),/Math\.floor\(seconds \/ 60\)/);const home=read('src/screens/Frenzies/FrenziesHomeScreen.tsx');assert.match(home,/const leaderboardRows = rows;/);assert.doesNotMatch(home,/const testRows|const legacyTestRows/);});
 test('restoration contains no backend operations or forced pushes',()=>{const source=read('scripts/frenzies-restore-original.py');assert.doesNotMatch(source,/apply_migration|execute_sql|REVOKE |GRANT |push.*--force/);});
