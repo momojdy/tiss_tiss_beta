@@ -1,0 +1,42 @@
+-- Isolated smoke test. Synthetic identities and matches are rolled back.
+begin;
+do $$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); g rivaj.games; x jsonb; i int;
+begin
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ x:=public.korido_demo('computer',0,null,null,250);
+ assert (x->>'balance')::int=750 and x#>>'{game,phase}'='playing';
+ select * into strict g from rivaj.games where p1=a;
+ assert not rivaj.wall_ok(76,4,array[103],104);
+ assert not rivaj.wall_ok(76,4,array[103],203);
+ assert not rivaj.wall_ok(72,8,array[264],163);
+ assert rivaj.moves(40,31,'{}') @> array[22];
+ assert rivaj.moves(40,31,array[121]) @> array[30,32];
+ x:=public.korido_demo('move',1,g.id,0,80);
+ assert x->>'issue'='illegal_move';
+ x:=public.korido_demo('move',1,g.id,0,67);
+ assert (x#>>'{game,ply}')::int=2;
+ assert (public.korido_demo('move',1,g.id,0,67)#>>'{game,ply}')::int=2;
+ update rivaj.games set deadline=now()-interval '1 second' where id=g.id;
+ x:=public.korido_demo('move',1,g.id,2,58);
+ assert x#>>'{game,reason}'='timeout' and x#>>'{game,winner}'='2';
+ x:=public.korido_demo('ack',1,g.id);
+ x:=public.korido_demo('pair',2,null,null,137);
+ assert x#>>'{game,phase}'='waiting';
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ x:=public.korido_demo('pair',0,null,null,137);
+ select * into strict g from rivaj.games where p2=b;
+ assert g.phase='playing';
+ x:=public.korido_demo('resign',1,g.id);
+ assert x#>>'{game,winner}'='1';
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert (public.korido_demo('sync')->>'balance')::int=887;
+ assert (public.korido_demo('sync')->>'balance')::int=887;
+ g.turn:=1; g.pos:=array[76,4]; g.seen:='{"76:4:1":1}';
+ foreach i in array array[75,3,76,4,75,3,76,4] loop g:=rivaj.advance(g,i); end loop;
+ assert g.winner=1 and g.reason='repeat';
+ g.phase:='playing'; g.winner:=null; g.pos:=array[9,4]; g.turn:=1;
+ g:=rivaj.advance(g,0);
+ assert g.winner=1 and g.reason='goal';
+end $$;
+rollback;

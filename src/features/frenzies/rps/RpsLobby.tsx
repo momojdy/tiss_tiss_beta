@@ -18,13 +18,14 @@ export type LobbyActions = {
 };
 
 type Props = LobbyActions & {
+  korido?: boolean;
   points: number | null;
   onBack?: () => void;
   onLive?: () => void;
   onTournament?: () => void;
 };
 
-export default function RpsLobby({ points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
+export default function RpsLobby({ korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const { top, bottom } = useSafeAreaInsets();
@@ -55,20 +56,20 @@ export default function RpsLobby({ points, credits, onBack, onPlay, onPlayers, o
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={title}>{computer ? tr('Play against computer') : tr('Find a player')}</Text>
-        <Text style={detail}>{computer ? tr('Choose your stake and play') : tr('Online matches are not available yet.')}</Text>
+        <Text style={detail}>{computer ? tr('Choose your stake and play') : korido ? tr('Match the same stake') : tr('Online matches are not available yet.')}</Text>
       </View>
       <MaterialIcons name="chevron-right" size={18} color={colors.textSecondary} />
     </Pressable>
   );
   return <View style={{ flex: 1, backgroundColor: colors.pageBg }}>
-    <FrenziesPage header={<FrenziesHeader variant="game" title={tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
+    <FrenziesPage header={<FrenziesHeader variant="game" title={korido ? 'Koridò' : tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
       contentStyle={{ flexGrow: 1, paddingBottom: Math.max(12, bottom) }}>
       <View style={{ height: hero }}>
-        <Image source={assets.rps} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={korido ? assets.korido : assets.rps} style={StyleSheet.absoluteFill} resizeMode={korido ? "contain" : "cover"} />
         <LinearGradient colors={[colors.pageBg + '00', colors.pageBg]} style={s.fade} />
         <View style={s.badges}>
           <View style={s.badge}><Text style={s.badgeText}>{tr('PvP')}</Text></View>
-          <View style={s.badge}><Icon name="timer-outline" color="#FFFFFF" size={13} /><Text style={s.badgeText}>{tr('2min')}</Text></View>
+          <View style={s.badge}><Icon name="timer-outline" color="#FFFFFF" size={13} /><Text style={s.badgeText}>{korido ? tr('7min') : tr('2min')}</Text></View>
         </View>
       </View>
       <View accessibilityLabel={tr('Choose a mode')} style={[s.tabs, { marginTop: compact ? -26 : -37 }]}>
@@ -94,9 +95,9 @@ export default function RpsLobby({ points, credits, onBack, onPlay, onPlayers, o
           </View>
           <View style={[s.row, { marginTop: compact ? 5 : 12, minHeight: 38 }]}>
             <Text style={[title, { flex: 1, fontSize: 16 }]}>{tr('Choose your opponent')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
+            {!korido && <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
               <Text style={[detail, { color: accent }]}>{tr('Simulate')}</Text>
-            </Pressable>
+            </Pressable>}
           </View>
           {row(true)}
           <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.flow.border }} />

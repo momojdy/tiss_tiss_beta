@@ -1,3 +1,11 @@
+## Koridò Rivaj — Frenzies practice
+
+Open Koridò from Frenzies and choose computer or same-stake matchmaking. Mint and amber by day and forest and lime by night share the same board. Motion respects the device setting. The highlighted top row is always your goal. Tap a marked square to move or preview, rotate and confirm a wall.
+
+Supabase migration `20261231093000_korido_rivaj_demo.sql` installs the authenticated `korido_demo` RPC and deadline sweep. The server gives each turn 30 seconds including time away from the app. Timeout, resignation, creating the third occurrence of a position with the same side to move, or being unable to move with no walls left loses the match. A waiting player gets the stake back on cancellation or after 60 seconds without a match. Koridò uses its own virtual credits, with 10 initially and 10 per refill up to 1,000. The winner receives both stakes. No paid play, wallet changes or ranking rewards. A new multiplayer search does not reserve the previous opponent.
+
+Verification included the rollback test in `supabase/tests/korido_demo.sql`, the Frenzies tests, and an isolated Expo web review using local PostgreSQL fixtures for computer and two-player play. Native device performance and two production accounts over a mobile network remain unverified.
+
 ## December 26 — Merchant connector supplier description-photo curation
 
 Production migration `20261225205018_wantiss_general_connector_description_photo_curation` adds a narrow service-only connector operation for explicitly visually verified non-product supplier description images. It reuses the existing OAuth session/resource/workspace gate, operation-key journal, draft revision checks, canonical soft-removal and complete gallery-order RPCs. It refuses cover, gallery and all supplier SKU-linked media (including inactive variants), unsupported source references, stale/review-locked drafts and unauthorized merchants. Original supplier facts and SKU IDs remain unchanged. The live Merchant Manager Edge Function v25 accepts a `remove_source_description_photo` item inside `create_product_drafts` with draft ID, current revision, operation key, exact media ID and `confirmed_non_product_description_photo: true`. Never guess or bulk-remove unreviewed images. An approved removal retains the source evidence, not the customer-facing ready media.

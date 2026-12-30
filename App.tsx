@@ -85,6 +85,7 @@ import FlyzPassengerDetailsScreen from './src/screens/Flyz/FlyzPassengerDetailsS
 import FlyzPaymentScreen from './src/screens/Flyz/FlyzPaymentScreen';
 import FrenziesDemoScreen from './src/screens/Frenzies/FrenziesDemoScreen';
 import FrenziesRpsLobbyScreen from './src/screens/Frenzies/FrenziesRpsLobbyScreen';
+import Korido from './src/features/frenzies/korido/Korido';
 import RpsPractice from './src/features/frenzies/rps/RpsPractice';
 import FrenziesOnlinePlayersScreen from './src/screens/Frenzies/FrenziesOnlinePlayersScreen';
 import FrenziesChallengeInboxScreen, { DEMO_CHALLENGES } from './src/screens/Frenzies/FrenziesChallengeInboxScreen';
@@ -686,6 +687,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         if (Platform.OS === 'web') window.alert(tr(title) + '\n' + tr(detail, values));
         else Alert.alert(tr(title), tr(detail, values));
       };
+      if (buyerScreen === 'frenziesRpsLobby' && frenziesGame === 'korido') return <Korido
+        onBack={() => setBuyerScreen('frenzies')}
+        onLive={() => frenziesInfo('Live Challenge', 'Live challenges are not available yet. No funds have been locked.')}
+        onTournament={() => frenziesInfo('Tournaments', '32 players · 5 rounds · 10% fee. Registration is not open yet.')} />;
       if (buyerScreen === 'frenziesRpsLobby') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesRpsLobbyScreen gameId={frenziesGame}
         practice={{
           credits: practiceCredits,
