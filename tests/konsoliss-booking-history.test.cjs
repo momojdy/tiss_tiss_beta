@@ -35,3 +35,18 @@ test('screen syntax and wiring',()=>{
  const out=ts.transpileModule(screen,{fileName:'KonsolissBookSpace.tsx',reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
  assert.deepEqual(out.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error),[]);
 });
+test('support history does not lose the 51st request at a timestamp tie',()=>{
+ const input=Array.from({length:101},(_,i)=>row(101-i,'2026-12-26T10:00:00.123456+00:00'));
+ const all=[];
+ let left=input;
+ while(left.length){
+  const result=mod.exports.supportPage(left.slice(0,51));
+  all.push(...result.items);
+  if(!result.next)break;
+  assert.ok(cursorFilter(result.next).includes(result.items.at(-1).id));
+  left=left.filter(r=>r.id<result.next.id);
+ }
+ assert.deepEqual(all,input);
+ assert.equal(mod.exports.supportPage(input.slice(0,50)).next,null);
+ assert.throws(()=>mod.exports.supportPage(null));
+});

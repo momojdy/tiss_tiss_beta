@@ -3,7 +3,7 @@ import {noticeText} from '../../../lib/notificationCopy';
 import {bookingCopy,bookingTerm} from '../bookingCopy';
 import {supabase} from '../../../lib/supabase';
 import {sendKonsolissSupport} from '../supportApi';
-import {applyChatCounts,pendingRows,amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
+import {rangeWindow,warehouseWindow,applyChatCounts,pendingRows,amount,cursorFilter,emptyHub,firstPaymentPage,noticeTarget,ordered,orderActive,paymentPageSize,quotePending,short,uuid,type HubPaymentPage,type PaymentScope,type PaymentCursors,type PaymentSource,type HubApi,type HubData,type HubRecord,type HubTarget} from './model';
 async function ownerMatches(owner:string|null):Promise<string>{const {data,error}=await supabase.auth.getUser();if(error||!owner||data.user?.id!==owner)throw Error('Account changed');return owner;}
 type Row=Record<string,any>;
 type Result={data:any;error:any;count?:number|null};
@@ -51,25 +51,25 @@ function localizedNotice(row:Row,locale:string){
 }
 async function load(owner:string|null,locale='en',windows:Record<string,number>={}):Promise<HubData>{
  const label=(english:string)=>bookingCopy(locale,english);
- const uid=await ownerMatches(owner);const d=emptyHub();const take=100;
+ const uid=await ownerMatches(owner);const d=emptyHub();
  const depth=(...sections:string[])=>1+(windows.search||0)+sections.reduce((total,key)=>total+(windows[key]||0),0);
  // All client-accessible records explicitly scope the owner in addition to database RLS.
  const [orders,quotes,service,sourcingRows,notifications,payments,support,addresses,warehouseRows,active,pending,complete,unread,docs,rights,awaiting,verifiedPayments]=await Promise.all([
- recordWindow(()=>supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,verified_payment_reference,accepted_scope,created_at,paid_at,received_cbm').eq('customer_id',uid),depth('documents','activity'),'created_at'),
- recordWindow(()=>supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,physical_cbm,approved_total_cents,created_at,expires_at').eq('customer_id',uid),depth('activity'),'created_at'),
- recordWindow(()=>supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,created_at,decision_note').eq('customer_id',uid),depth('requests','claims','activity'),'created_at'),
- recordWindow(()=>supabase.from('konsoliss_sourcing_requests').select('id,kind,items,status,work_state,created_at,updated_at').eq('customer_id',uid),depth('messages','requests','activity'),'updated_at'),
+ recordWindow(()=>supabase.from('konsoliss_booking_orders').select('id,status,physical_entitlement_cbm,paid_cents,verified_payment_reference,accepted_scope,created_at,paid_at,received_cbm').eq('customer_id',uid),depth('documents','activity','home'),'created_at'),
+ recordWindow(()=>supabase.from('konsoliss_booking_quotes').select('id,status,shipping_mode,country,region,physical_cbm,approved_total_cents,created_at,expires_at').eq('customer_id',uid),depth('activity','home'),'created_at'),
+ recordWindow(()=>supabase.from('konsoliss_customer_service_requests').select('id,order_id,request_kind,description,status,created_at,decision_note').eq('customer_id',uid),depth('requests','claims','activity','home'),'created_at'),
+ recordWindow(()=>supabase.from('konsoliss_sourcing_requests').select('id,kind,items,status,work_state,created_at,updated_at').eq('customer_id',uid),depth('messages','requests','activity','home'),'updated_at'),
  recordWindow(()=>supabase.from('notifications').select('id,title,body,read,notification_type,metadata,created_at').eq('user_id',uid).ilike('feature_name','konsoliss'),depth('notifications','activity'),'created_at'),
  paymentPage(uid,'wallet',firstPaymentPage('wallet')),
  recordWindow(()=>supabase.from('settings_support_requests').select('id,subject,message,status,ticket_code,created_at').eq('user_id',uid).like('subject','[Konsoliss] %'),depth('support','messages'),'created_at'),
- supabase.from('user_addresses').select('id,recipient_name,country,department,city,street_address,apartment,postal_code,is_default').eq('user_id',uid).order('is_default',{ascending:false}).limit(take),
- supabase.rpc('konsoliss_warehouse_list',{p_admin:false,p_limit:100,p_offset:0}),
+ rangeWindow((from,to)=>supabase.from('user_addresses').select('id,recipient_name,country,department,city,street_address,apartment,postal_code,is_default').eq('user_id',uid).order('is_default',{ascending:false}).order('id',{ascending:false}).range(from,to),depth('addresses'),'id'),
+ warehouseWindow((offset,limit)=>supabase.rpc('konsoliss_warehouse_list',{p_admin:false,p_limit:limit,p_offset:offset}),depth('requests','claims','activity','home')),
  supabase.from('konsoliss_booking_orders').select('id',{count:'exact',head:true}).eq('customer_id',uid).in('status',orderActive),
  supabase.from('konsoliss_booking_quotes').select('id',{count:'exact',head:true}).eq('customer_id',uid).in('status',quotePending),
  supabase.from('konsoliss_booking_orders').select('id',{count:'exact',head:true}).eq('customer_id',uid).eq('status','completed'),
  supabase.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',uid).ilike('feature_name','konsoliss').eq('read',false),
  recordWindow(()=>supabase.from('konsoliss_hub_documents').select('id,title,description,created_at').eq('customer_id',uid).eq('published',true),depth('documents'),'created_at'),
- supabase.from('konsoliss_rights_balance').select('right_id,order_id,active_cbm,tracking_due_at').eq('customer_id',uid).gt('active_cbm',0).order('tracking_due_at').limit(take),
+ rangeWindow((from,to)=>supabase.from('konsoliss_rights_balance').select('right_id,order_id,active_cbm,tracking_due_at').eq('customer_id',uid).gt('active_cbm',0).order('tracking_due_at').order('right_id').range(from,to),depth('home'),'right_id'),
  supabase.from('konsoliss_booking_orders').select('id',{count:'exact',head:true}).eq('customer_id',uid).eq('status','awaiting_verified_payment'),
  paymentPage(uid,'records',firstPaymentPage('records'))
  ]);await ownerMatches(owner);
@@ -77,6 +77,9 @@ async function load(owner:string|null,locale='en',windows:Record<string,number>=
  if(!active.error&&!pending.error&&!complete.error&&!awaiting.error&&[active.count,pending.count,complete.count,awaiting.count].every(n=>typeof n==='number'))d.counts={active:active.count!,pending:pending.count!+awaiting.count!,completed:complete.count!};else d.errors.push('bookings');
  if(!unread.error&&typeof unread.count==='number')d.unread=unread.count;else d.errors.push('notifications');
  d.olderSections=[];
+ if(warehouseRows.more)d.olderSections.push('requests','claims','activity');
+ if(addresses.more)d.olderSections.push('addresses');
+ if(orders.more||quotes.more||sourcingRows.more||warehouseRows.more||rights.more)d.olderSections.push('home');
  if(orders.more)d.olderSections.push('documents','activity');
  if(quotes.more)d.olderSections.push('activity');
  if(service.more)d.olderSections.push('requests','claims','activity');
@@ -99,7 +102,7 @@ async function load(owner:string|null,locale='en',windows:Record<string,number>=
  d.documents=[...documentList.map(r=>record(r,r.title,{kind:'document',id:r.id},r.description)),...orderList.filter(r=>r.paid_at&&typeof r.verified_payment_reference==='string'&&r.verified_payment_reference.trim()&&cents(r.paid_cents)).map(r=>({...record(r,label('Booking record')+' '+short(r.id),bookingTarget(r.id),r.physical_entitlement_cbm!=null?r.physical_entitlement_cbm+' CBM':undefined),amount:amount(r.paid_cents)}))];
  d.addresses=addressList.map(r=>record(r,r.recipient_name,{kind:'none'},[r.street_address,r.apartment,r.city,r.department,r.postal_code,r.country].filter(Boolean).join(', ')));
  d.actions=[...quoteList.filter(r=>r.status==='approved'&&(!r.expires_at||new Date(r.expires_at)>new Date())).map(r=>({...record(r,'Review booking quotation',bookingTarget(r.id,'quote'),short(r.id)),titleKey:'actionBookingQuote'})),...sourceList.filter(r=>['quoted','needs_information','quote_selected'].includes(r.status)&&!['closed','external_delivered','warehouse_received','supplier_ordered','inbound','purchasing','refund_review','researching'].includes(r.work_state)||r.work_state==='supplier_change').map(r=>({...record(r,'Review sourcing request',sourcing(r.id),short(r.id)),titleKey:'actionSourcing'}))];
- if(warehouseRows.error||!warehouseRows.data||!Array.isArray(warehouseRows.data.packages)||!Array.isArray(warehouseRows.data.warehouses)){d.errors.push('addresses','requests','actions');}else{
+ if(warehouseRows.error||!warehouseRows.data||!Array.isArray(warehouseRows.data.packages)||!Array.isArray(warehouseRows.data.warehouses)){d.errors.push('addresses','requests','actions','claims');}else{
   const w=warehouseRows.data;
   d.addresses=[...w.warehouses.map((a:Row)=>record(a,a.label,{kind:'none'},a.address)),...d.addresses];
   for(const p of w.packages as Row[]){
@@ -113,7 +116,7 @@ async function load(owner:string|null,locale='en',windows:Record<string,number>=
   const rightsRows=get(rights,'actions');
   const withoutTracking=new Map<string,Row>();
   // A deadline is shown only when all warehouse rows fit in the response; unknown tracking is never inferred.
-  if(w.packages.length<take)for(const r of rightsRows){
+  if(!warehouseRows.more)for(const r of rightsRows){
    if(!verifiedOrderIds.has(r.order_id)||!r.tracking_due_at||!Number.isFinite(Date.parse(r.tracking_due_at)))continue;
    const hasTracking=w.packages.some((p:Row)=>p.order_id===r.order_id&&!p.warehouse_returned_at&&(p.received_at||p.carrier_status==='carrier_accepted'));
    if(!hasTracking&&!withoutTracking.has(r.order_id))withoutTracking.set(r.order_id,r);

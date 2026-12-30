@@ -2548,3 +2548,9 @@ Verification uses Expo web and browser fixtures. Physical-device playback, conne
 The RPS lobby layers three angled mode cards over the original artwork fade. Only the card backgrounds tilt. Computer practice opens the virtual stake popup directly, and the separate simulation and player-list paths remain available. Cancel and return go back to the originating screen. The RPS lobby keeps lifetime points separate from refillable practice credits. Other games retain their existing lobby flow.
 
 Frenzies uses lighter small labels, a compact heading scale, quieter dark dividers and a borderless secondary result action. The shared Wantiss header, game art, hand animation and stake rules are unchanged. Verification uses Expo web with local review fixtures. Native iOS and Android rendering still need device verification. Online matches, paid challenges and tournament registration remain unavailable.
+
+### Booking support and warehouse history
+
+My Bookings now loads earlier support requests in groups of 50 using creation time and ID. A booking-specific link restricts support history to that booking. Hub can load earlier package actions, returns, address records and paid-space deadlines. It checks for more inventory before inferring missing tracking. Overlapping address and entitlement page boundaries must match. On a detected page conflict, reload the list. Warehouse pagination still follows the deployed offset contract, so refresh after concurrent changes.
+
+The live rollback test in supabase/tests/konsoliss_booking_history_rollback.sql checks customer and staff read contracts and rejects customer access to the staff warehouse list. It creates no orders or financial entries. The customer and staff browser checks used isolated examples. Native certification and full live tests with populated inventory remain open.

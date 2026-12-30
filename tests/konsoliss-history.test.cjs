@@ -48,3 +48,24 @@ test('older records append below the visible window when all timestamps match',(
  assert.deepEqual(ordered(rows).slice(0,100),ordered(rows.slice(0,100)));
  assert.deepEqual(ordered(rows),rows);
 });
+test('warehouse history checks full-page boundaries and rejects missing or shifting inventory',async()=>{
+ const {warehouseWindow}=require('../src/screens/Konsoliss/hub/model.ts');
+ const inventory=Array.from({length:201},(_,i)=>({id:String(i)}));
+ const fetch=async(offset,limit)=>({data:{packages:inventory.slice(offset,offset+limit),warehouses:[]},error:null});
+ assert.equal((await warehouseWindow(fetch,1)).more,true);
+ assert.deepEqual((await warehouseWindow(fetch,3)).data.packages,inventory);
+ inventory.pop();
+ assert.equal((await warehouseWindow(fetch,2)).more,false);
+ assert.equal((await warehouseWindow((offset,limit)=>fetch(0,limit),2)).data,null);
+ assert.equal((await warehouseWindow((offset,limit)=>offset?Promise.resolve({error:Error('offline')}):fetch(offset,limit),1)).data,null);
+});
+test('address and entitlement windows reach older records and reject shifted offsets',async()=>{
+ const {rangeWindow}=require('../src/screens/Konsoliss/hub/model.ts');
+ for(const key of ['id','right_id']){
+  const rows=Array.from({length:1101},(_,i)=>({[key]:String(i)}));
+  const read=async(a,b)=>({data:rows.slice(a,b+1),error:null});
+  assert.equal((await rangeWindow(read,11,key)).more,true);
+  assert.deepEqual((await rangeWindow(read,12,key)).data,rows);
+  assert.equal((await rangeWindow((a,b)=>read(a?101:0,b),2,key)).data,null);
+ }
+});
