@@ -25,6 +25,17 @@ function expectedStyles(file) {
   return sheetExpressions(baseline.replace(/(border(?:Top|Bottom)?Width: )(?:1\.75|1\.5|2|1)\b/g,'$1StyleSheet.hairlineWidth'));
 }
 for(const file of files.filter(f=>!f.endsWith('/FrenziesHeader.tsx'))) {
+  if (file.endsWith('/FrenziesRpsGameScreen.tsx')) {
+    test('RPS redesign keeps original outcome styles and uses illustrated controls',()=>{
+      const source=read(file);
+      const resultStyles=styles=>styles.map(sheet=>sheet.slice(sheet.indexOf('  overlay:')));
+      assert.deepEqual(resultStyles(sheetExpressions(source)),resultStyles(expectedStyles(file)));
+      assert.match(source,/<ArenaBackground dark=/);
+      assert.match(source,/<MoveIcon /);
+      assert.match(source,/practiceCredits/);
+    });
+    continue;
+  }
   test('preserved layout with Wantiss header refinements: '+path.basename(file),()=>assert.deepEqual(sheetExpressions(read(file)),expectedStyles(file)));
 }
 test('shared header keeps the controls clear of points and reserves the stripe for details',()=>{

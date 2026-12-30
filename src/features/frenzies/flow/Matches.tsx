@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Image,Modal,ScrollView,View} from 'react-native';
 import {assets} from '../../../theme/frenziesAssets';
+import {StakeSummary,Rematch} from './RpsRematch';
 import {useFlow} from './context';
 import {games,money,quote,resultFor,formatTime,TOURNAMENT_PLAYERS,TOURNAMENT_ROUNDS,type Move,type Outcome,type PreviewMatch} from './model';
 import {Button,Copy,Field,Panel,Row} from './Ui';
@@ -34,7 +35,10 @@ export function Confirmation(){
 export function Match(){const {route,state}=useFlow();const match=state.matches.find(m=>m.id===route.id);return match?<MatchSurface key={match.id} match={match}/>:<Copy>Match not found. Return to the lobby.</Copy>;}
 const moves:Move[]=['rock','paper','scissors'];
 function MatchSurface({match}:{match:PreviewMatch}){
-  const {dispatch,go}=useFlow();const {colors}=useFrenziesTheme();
+  const {dispatch,go,state}=useFlow();
+  const peer=match.game==='rps'&&match.mode!=='tournament'&&match.opponent!=='Computer';
+  const balance=match.mode==='demo'?state.demo:state.available;
+  const {colors}=useFrenziesTheme();
   const [seconds,setSeconds]=useState(90);const [selected,setSelected]=useState<Move|null>(match.player??null);const [other,setOther]=useState<Move|null>(match.other??null);
   const [phase,setPhase]=useState<'choosing'|'countdown'|'reveal'|'finished'|'rematch'|'blocked'>(match.status==='playing'?'choosing':match.outcome?'finished':'blocked');
   const [beat,setBeat]=useState(3);const [showResult,setShowResult]=useState(!!match.outcome);const [attempt,setAttempt]=useState(1);const [fixtureMove,setFixtureMove]=useState<Move|null>(null);
@@ -56,7 +60,7 @@ function MatchSurface({match}:{match:PreviewMatch}){
   function returnToMode(){go({name:match.mode==='tournament'?'bracket':match.mode==='demo'?'practice':'live',game:match.game,mode:match.mode,id:match.tournamentId},true);}
   function placeholderResult(outcome:Outcome){if(locked.current)return;locked.current=true;dispatch({type:'finish',id:match.id,outcome});setPhase('finished');setShowResult(true);}
   const title=match.outcome==='win'?'You win':match.outcome==='tie'?"It's a tie":match.outcome==='forfeit'?'Time ran out':'You lost';
-  return <><Panel><Row title={match.opponent} detail={match.opponent==='Computer'?'Computer opponent - always chooses':'Simulated opponent - not another connected customer'}/>
+  return <>{peer&&<StakeSummary match={match} balance={balance}/>}<Panel><Row title={match.opponent} detail={match.opponent==='Computer'?'Computer opponent - always chooses':'Simulated opponent - not another connected customer'}/>
     <View style={{alignItems:'center',gap:10}}>{match.game==='rps'&&<Copy heading>{phase==='countdown'?`${beat}`:formatTime(seconds)}</Copy>}<Image source={assets[match.game]} resizeMode="contain" style={{width:'100%',height:170}} accessibilityLabel="Approved game thumbnail; animation placeholder"/><Copy muted>{match.game==='rps'?'Static artwork placeholder - original hand animation assets pending.':'Approved artwork. Gameplay controls are a flow placeholder.'}</Copy></View>
     <Row title="You" detail={selected?(phase==='reveal'||phase==='finished'?`Selected ${selected}`:'Move locked - hidden until reveal'):'Make your choice'}/>
     {(phase==='reveal'||phase==='finished')&&<Copy>You: {selected??'No move'} / Opponent: {other??'No move'}</Copy>}
@@ -71,7 +75,9 @@ function MatchSurface({match}:{match:PreviewMatch}){
     <Modal transparent visible={showResult} animationType="none" onRequestClose={()=>setShowResult(false)}><View style={{flex:1,backgroundColor:'rgba(0,0,0,0.5)',justifyContent:'center',padding:22}}><ScrollView testID="frenzies-result-sheet" accessibilityViewIsModal style={{flexGrow:0,borderRadius:20,backgroundColor:colors.pageBg,maxHeight:'90%'}} contentContainerStyle={{padding:22,gap:14}}>
       <Copy heading accessibilityRole="header">{title}</Copy><Copy>You: {match.player??'No move'} / {match.opponent}: {match.other??(match.game==='rps'?'No move':'Example result')}</Copy>
       <Copy muted>{match.status==='decision'?'Settlement paused: this outcome needs an approved rule.':match.mode==='tournament'?match.outcome==='win'?(match.round===TOURNAMENT_ROUNDS?'Example champion. The preview prize is reflected in Preview Wallet.':'Example win. Continue to your next round.'):'Example elimination. No real stake was charged.':match.mode==='live'&&match.outcome==='win'?`${money(quote(match.stake).payout)} simulated payout. Not actual money.`:'Preview result only. No official points or streak were awarded.'}</Copy>
-      <Button title={match.mode==='tournament'?'View tournament':'Play again'} onPress={()=>{setShowResult(false);if(match.mode==='tournament'){go({name:'bracket',id:match.tournamentId,game:match.game,mode:'tournament'},true);}else{go({name:'confirm',game:match.game,mode:match.mode,opponent:match.opponent,stake:match.stake},true);}}}/>
+      {peer?<Rematch match={match} balance={balance} onAdd={()=>dispatch({type:'refill',wallet:match.mode==='live'})}
+        onConfirm={()=>go({name:'confirm',game:match.game,mode:match.mode,opponent:match.opponent,stake:match.stake},true)}/>:
+      <Button title={match.mode==='tournament'?'View tournament':'Play again'} onPress={()=>{setShowResult(false);if(match.mode==='tournament'){go({name:'bracket',id:match.tournamentId,game:match.game,mode:'tournament'},true);}else{go({name:'confirm',game:match.game,mode:match.mode,opponent:match.opponent,stake:match.stake},true);}}}/>}
       <Button title="Back to lobby" secondary onPress={()=>{setShowResult(false);returnToMode();}}/>
     </ScrollView></View></Modal>
   </>;

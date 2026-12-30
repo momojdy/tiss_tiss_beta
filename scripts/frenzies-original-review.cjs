@@ -11,11 +11,13 @@ if(process.argv[2]==='prepare'){
  export const supabase={auth:{getUser:async()=>({data:{user:{id:'review-user'}}})},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:stats,error:null})})})}),rpc:async(name:string)=>({error:null,data:name==='frenzies_get_leaderboard'?Array.from({length:20},(_,i)=>({rank:i+1,name:i===18?'You':'Review player '+(i+1),wins:20-i,lifetime_points:1000-i,avatar_url:null,is_you:i===18})):['t1','t5','t20','t50','t100','ultimate'].map((tier_key,i)=>({tier_key,capacity:32,entry_fee:[1,5,20,50,100,500][i],prize_pool:[1,5,20,50,100,500][i]*32,joined:12,active_matches:0}))})};`);
  let code=`import React,{useState} from 'react';\nimport {View} from 'react-native';\nimport {registerRootComponent} from 'expo';\nimport {useFonts} from 'expo-font';\nimport {SafeAreaProvider} from 'react-native-safe-area-context';\n`;
  for(const [key,name] of Object.entries(names))code+=`import ${key}Screen from './src/screens/Frenzies/${name}';\n`;
+ code+="import RpsReview from './src/features/frenzies/flow/RpsReview';\n";
  code+=`function Review(){const [screen,setScreen]=useState(()=>new URLSearchParams(window.location.search).get('screen')||'home');const [purchase,setPurchase]=useState({quantity:5,total:1});const [loaded,error]=useFonts({Inter_400Regular:require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'),Inter_500Medium:require('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf'),Inter_600SemiBold:require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'),Inter_700Bold:require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf')});if(error)throw error;if(!loaded)return null;const go=(s:string)=>()=>setScreen(s);let content;switch(screen){
 case 'home':content=React.createElement(homeScreen,{inbox:{messages:0,notifications:0,status:'ready',notificationColor:'#173A12',messageColor:'#173A12',retry:()=>{}},onQuickMenuAction:(action:string)=>document.body.dataset.menuAction=action,onBack:go('home'),onPlayGame:go('lobby'),onOpenRankings:go('rankings'),onOpenStreakShield:go('shield')});break;
 case 'lobby':content=React.createElement(lobbyScreen,{onBack:go('home'),onDemoPress:go('demo')});break;
 case 'demo':content=React.createElement(demoScreen,{onBack:go('lobby'),onPlayRps:go('game'),onViewOnlinePlayers:go('players')});break;
-case 'game':content=React.createElement(gameScreen,{onBack:go('demo')});break;
+case 'pair':content=React.createElement(RpsReview,{onBack:go('demo')});break;
+case 'game':content=React.createElement(gameScreen,{practiceCredits:10,onBack:go('demo')});break;
 case 'players':content=React.createElement(playersScreen,{onBack:go('demo'),onChallengesPress:go('inbox')});break;
 case 'inbox':content=React.createElement(inboxScreen,{onBack:go('home'),onAccept:go('status'),onDecline:()=>{}});break;
 case 'status':case 'ready':content=React.createElement(statusScreen,{onBack:go('home'),ready:screen==='ready'});break;
@@ -77,6 +79,26 @@ default:throw new Error('Unknown review screen');}return <SafeAreaProvider><View
  await page.screenshot({path:path.join(out,'lobby-scrolled.png')});
  await page.setViewportSize({width:390,height:844});await open('home');
  await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-lobby').waitFor();await page.getByText('Start practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();const intro=page.getByText('Practice your game.',{exact:true});assert.equal(await intro.evaluate(e=>getComputedStyle(e).fontSize),'19.5px');await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-game').waitFor();assert.ok(await page.getByText('1:30',{exact:true}).count());await page.getByText('Paper',{exact:true}).click();await page.getByText('YOU WIN',{exact:true}).waitFor();await page.screenshot({path:path.join(out,'original-rps-result.png')});await page.getByText('Back to practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();
+ await open('pair');
+ const click = text => page.getByText(text,{exact:true}).click();
+ const visible = text => page.getByText(text,{exact:true}).waitFor();
+ await click('Scissors'); // Opponent is fixed to Rock in this harness.
+ await visible('You need $5.00 more.');
+ assert.equal(await page.getByText('Request rematch').count(),0);
+ await click('Cash in (simulation) · $100.00');
+ await click('Request rematch');
+ await visible('Available $100.00');
+ await click('Cancel request');
+ await click('Request rematch');
+ await click('Simulate acceptance');
+ await visible('Available $100.00');
+ await click('Confirm rematch · $5.00');
+ await page.getByText(/Available \$95\.00/).waitFor();
+ await click('Paper');
+ await visible('Available $104.00');
+ await click('Request rematch');
+ await click('Simulate decline');
+ await visible('Maya declined');
  await open('shield');await page.getByText('Get Streak Shield',{exact:true}).click();await page.getByTestId('restored-packages').waitFor();await page.getByText('Get 5 Shields',{exact:true}).click();await page.getByTestId('restored-checkout').waitFor();
  assert.equal(errors.length,0,JSON.stringify(errors));assert.equal(requests.length,0,JSON.stringify(requests));const result={passed:true,renderedScreens:[...new Set(visited)],viewport:[390,844],originalLayoutsRestored:true,headingSize:style.size,headingFont:style.family,errors,backendRequests:requests,nativeDeviceVerified:false};fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
  }catch(e){await page.screenshot({path:path.join(out,'failure.png')});fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify({error:String(e),errors,visited,body:await page.locator('body').innerText()},null,2));throw e;}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

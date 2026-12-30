@@ -74,7 +74,7 @@ const out='/tmp/frenzies-original-evidence';
    await page.getByText(expected[player][opponent],{exact:true}).waitFor();
    assert.deepEqual(await art(),[12*opponent,12*player]);
    const resultChoices=await page.locator('[data-expoimage]').count();
-   assert.equal(resultChoices,4,'Result must keep arena hands and display both choices');
+   assert.equal(resultChoices,7,'Result must keep arena hands and display both choices');
    combinations.push({player:moves[player],opponent:moves[opponent],result:expected[player][opponent]});
    if(player===1&&opponent===0)await page.screenshot({path:path.join(out,'restored-rps-win.png')});
    await page.getByText('Play again',{exact:true}).click();

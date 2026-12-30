@@ -46,3 +46,18 @@ export default function IllustratedHand({ side, height, move, step = steps, puls
     </Animated.View>
   );
 }
+
+// Crop at the wristband and enlarge the shorter fist to balance the open gestures.
+export const MoveIcon = React.memo(function MoveIcon({ move }: { move: Move }) {
+  const frame = frameFor(move, steps);
+  const scale = move === 'rock' ? .345 : .26;
+  const width = 200 * scale;
+  const height = 330 * scale;
+  return (
+    <View style={{ width, height: 59, overflow: 'hidden' }} accessible={false}>
+      <Image source={sheets.player} contentFit="fill" transition={0}
+        style={{ position: 'absolute', width: width * 5, height: height * 5,
+          left: -(frame % 5) * width, top: 59 - 228 * scale - Math.floor(frame / 5) * height }} />
+    </View>
+  );
+});
