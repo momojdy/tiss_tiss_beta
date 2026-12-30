@@ -3,7 +3,7 @@ import { fonts } from './frenziesFonts';
 
 /** Preserve small labels; reduce only oversized type in the existing screens. */
 export function compactFrenziesSize(size: number): number {
-  return !Number.isFinite(size) || size <= 14 ? size : 14 + (size - 14) * 0.5;
+  return !Number.isFinite(size) || size <= 14 ? size : Math.min(18, 14 + Math.round((size - 14) * 0.6) / 2);
 }
 
 /** Typography only: never changes colors, margins, card sizes, borders or artwork. */
@@ -16,6 +16,10 @@ export function compactFrenziesTypography(style: TextStyle): TextStyle {
     }
   }
   if (style.fontFamily === fonts.bold || style.fontFamily === fonts.semibold) result.fontFamily = fonts.medium;
+  // Let supporting labels recede while keeping actions and headings distinct.
+  if (style.fontFamily === fonts.medium && typeof style.fontSize === 'number' && style.fontSize <= 13) {
+    result.fontFamily = fonts.regular;
+  }
   if (style.fontWeight === 'bold' || Number(style.fontWeight) >= 600) result.fontWeight = '500';
   return result;
 }

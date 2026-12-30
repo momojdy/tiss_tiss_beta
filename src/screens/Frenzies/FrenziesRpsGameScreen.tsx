@@ -347,7 +347,7 @@ const lightStyles = StyleSheet.create({
   resultVs: { fontFamily: fonts.bold, fontSize: 11, color: colors.textSecondary },
   primary: { width: '100%', height: 45, borderRadius: 13, backgroundColor: colors.gameCard.playBg, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
   primaryText: { fontFamily: fonts.bold, fontSize: 12, color: colors.textPrimary },
-  secondary: { width: '100%', height: 45, borderRadius: 13, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginTop: 9, borderWidth: 1, borderColor: '#B8754F' },
+  secondary: { width: '100%', height: 45, borderRadius: 13, backgroundColor: '#F4F6F2', alignItems: 'center', justifyContent: 'center', marginTop: 9 },
   secondaryText: { fontFamily: fonts.bold, fontSize: 12, color: colors.textPrimary },
 });
 

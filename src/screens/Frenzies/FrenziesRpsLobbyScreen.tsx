@@ -1,3 +1,4 @@
+import RpsLobby, { type LobbyActions } from '../../features/frenzies/rps/RpsLobby';
 import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
 import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
@@ -15,13 +16,13 @@ const games = {
   lls: { title: 'Load Lock Ship', duration: '4min', description: 'Race to load your cargo and ship it.' },
   korido: { title: 'Koridò', duration: '7min', description: 'Avoid the barricades and reach the other side.' },
 };
-type Props = { gameId?: keyof typeof games; onLive?: () => void; onTournament?: () => void; onBack?: () => void; onDemoPress?: () => void };
+type Props = { practice: LobbyActions; gameId?: keyof typeof games; onLive?: () => void; onTournament?: () => void; onBack?: () => void; onDemoPress?: () => void };
 
 const tx = (size: number, family: string, color: string = colors.textPrimary) => ({
   fontFamily: family, fontSize: size, lineHeight: size * 1.22, color, includeFontPadding: false,
 });
 
-export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = 'rps', onLive, onTournament }: Props) {
+export default function FrenziesRpsLobbyScreen({ practice, onBack, onDemoPress, gameId = 'rps', onLive, onTournament }: Props) {
   const { tr } = useFrenziesCopy();
   const { colors: theme, dark } = useFrenziesTheme();
   const s = dark ? darkStyles : lightStyles;
@@ -40,6 +41,8 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
     loadPoints();
     return () => { mounted = false; };
   }, []);
+
+  if (gameId === 'rps') return <RpsLobby {...practice} points={points} onBack={onBack} onLive={onLive} onTournament={onTournament} />;
 
   return (
     <View style={s.safe}>

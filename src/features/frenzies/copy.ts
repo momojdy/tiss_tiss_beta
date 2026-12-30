@@ -272,6 +272,16 @@ const copy: Record<string, Row> = {
   "Practice opponent": ["Adversaire d’entraînement", "Advèsè antrènman", "Rival de práctica", "练习对手"],
   "Decrease stake": ["Réduire la mise", "Diminye miz la", "Reducir apuesta", "减少投入"],
   "Increase stake": ["Augmenter la mise", "Ogmante miz la", "Aumentar apuesta", "增加投入"],
+  "Duel": ["Défi", "Defi", "Duelo", "对战"],
+  "Choose a mode": ["Choisissez un mode", "Chwazi yon mòd", "Elige un modo", "选择模式"],
+  "Play against computer": ["Jouer contre l’ordinateur", "Jwe kont òdinatè", "Jugar contra la máquina", "与电脑对战"],
+  "Find a player": ["Trouver un joueur", "Jwenn yon jwè", "Buscar un jugador", "寻找玩家"],
+  "Choose your stake and play": ["Choisissez votre mise et jouez", "Chwazi miz ou epi jwe", "Elige tu apuesta y juega", "选择投入金额并开始"],
+  "Available virtual credits": ["Crédits virtuels disponibles", "Kredi vityèl ki disponib", "Créditos virtuales disponibles", "可用虚拟积分"],
+  "Choose your opponent": ["Choisissez votre adversaire", "Chwazi advèsè w", "Elige a tu rival", "选择对手"],
+  "32 players · 5 rounds": ["32 joueurs · 5 tours", "32 jwè · 5 tou", "32 jugadores · 5 rondas", "32 人 · 5 轮"],
+  "1 vs 1": ["1 contre 1", "1 kont 1", "1 contra 1", "一对一"],
+  "10% fee": ["10 % de frais", "10% frè", "10 % de comisión", "10% 手续费"],
 };
 
 type Values = Record<string, string | number>;

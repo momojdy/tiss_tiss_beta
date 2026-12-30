@@ -27,7 +27,7 @@ test('every Frenzies message has four translations with identical placeholders',
 test('active screens use the feature preference and all literal translation keys exist', () => {
   const {screens} = JSON.parse(read('docs/frenzies/ORIGINAL_DESIGN_RESTORED.json'));
   const files = screens.map(name => 'src/screens/Frenzies/' + name + '.tsx');
-  files.push('src/components/frenzies/HeroBanner.tsx', 'src/components/frenzies/FrenziesHeader.tsx');
+  files.push('src/features/frenzies/rps/RpsLobby.tsx', 'src/components/frenzies/HeroBanner.tsx', 'src/components/frenzies/FrenziesHeader.tsx');
   for (const file of files) {
     const code = read(file);
     assert.match(code, /useFrenziesCopy\(\)/);
