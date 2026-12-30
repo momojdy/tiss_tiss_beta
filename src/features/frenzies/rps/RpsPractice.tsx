@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
-import FrenziesHeader, { FrenziesPage } from '../../../components/frenzies/FrenziesHeader';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MaterialIcons } from '../../../components/frenzies/FrenziesLineIcon';
 import { FrenziesText as Text } from '../../../components/frenzies/FrenziesText';
 import FrenziesRpsGameScreen from '../../../screens/Frenzies/FrenziesRpsGameScreen';
 import { fonts } from '../../../theme/frenziesFonts';
@@ -27,7 +28,8 @@ function Action({ title, press, disabled = false }: { title: string; press: () =
 
 export default function RpsPractice({ credits, onCreditsChange, simulated, onBack }: Props) {
   const { tr, number } = useFrenziesCopy();
-  const { colors } = useFrenziesTheme();
+  const { colors, dark } = useFrenziesTheme();
+  const insets = useSafeAreaInsets();
   const [input, setInput] = useState('');
   const [stake, setStake] = useState(0);
   const settled = useRef(false);
@@ -47,38 +49,20 @@ export default function RpsPractice({ credits, onCreditsChange, simulated, onBac
       </View>)}
   </View>;
 
-  if (!stake) return <View style={{ flex: 1, backgroundColor: colors.pageBg }}>
-    <FrenziesPage header={<FrenziesHeader title="Frenzies" onBack={onBack} demo showPoints={false} />}
-      contentStyle={{ padding: 18, gap: 16, paddingBottom: 100 }}>
-      <Text style={{ ...label, fontFamily: fonts.bold, fontSize: 22 }}>{tr('Choose your stake')}</Text>
-      <Text style={muted}>{tr('Rock Paper Scissors') + ' · ' + opponent}</Text>
-      <View style={{ backgroundColor: colors.flow.surface, borderRadius: 20, padding: 16, gap: 12 }}>
-        <Text style={label}>{tr('Available {amount}', { amount: tr('{n} virtual credits', { n: format(balance) }) })}</Text>
-        <Text style={muted}>{tr('Your stake')}</Text>
-        <TextInput accessibilityLabel={tr('Your stake')} value={input} onChangeText={setInput} keyboardType="decimal-pad"
-          placeholder={format(0)} placeholderTextColor={colors.textSecondary} maxLength={15}
-          style={{ ...label, backgroundColor: colors.pageBg, fontSize: 24, borderRadius: 12, padding: 14 }} />
-        {amount > 0 && terms(amount)}
-        {!!input && !amount && <Text style={label}>{tr('Enter a positive stake with up to two decimal places.')}</Text>}
-        {amount > balance && <Text style={label}>{tr('You need {amount} more.', { amount: format(amount - balance) })}</Text>}
-        {balance < 100000 && <Pressable accessibilityRole="button" style={{ paddingVertical: 8 }}
-          onPress={() => onCreditsChange(Math.min(balance + 1000, 100000) / 100)}>
-          <Text style={{ ...label, fontFamily: fonts.bold }}>{tr('Add practice credits')}</Text>
-        </Pressable>}
-      </View>
-      <Text style={muted}>{tr('Practice credits have no cash value.')}</Text>
-      <Action title={tr('Confirm and play')} press={() => { if (valid) setStake(amount); }} disabled={!valid} />
-      <Pressable accessibilityRole="button" onPress={onBack} style={{ padding: 10 }}>
-        <Text style={{ ...label, textAlign: 'center' }}>{tr('Cancel')}</Text>
-      </Pressable>
-    </FrenziesPage>
-  </View>;
+  const surface = dark ? '#26352B' : '#F4F6F1';
+  const accent = dark ? '#C9F24B' : '#173A12';
+  const ink = dark ? '#173A12' : '#FFFFFF';
+  const error = amount > balance ? tr('You need {amount} more.', { amount: format(amount - balance) })
+    : input && !amount ? tr('Enter a positive stake with up to two decimal places.') : '';
+  const preset = (value: number) => setInput(number(value, value % 1 ? 2 : 0));
 
-  return <FrenziesRpsGameScreen onBack={onBack} practiceCredits={change === null ? (balance - stake) / 100 : credits}
+  return <View style={{ flex: 1 }}>
+    <FrenziesRpsGameScreen key={stake ? 'round' : 'setup'} awaitingStake={!stake}
+      onBack={onBack} practiceCredits={change === null ? (balance - stake) / 100 : credits}
     simulation={{
       computer: !simulated,
       name: simulated ? tr('Practice opponent') : opponent,
-      summary: terms(stake),
+      summary: stake ? terms(stake) : null,
       onResult: outcome => {
         if (settled.current) return;
         settled.current = true;
@@ -92,5 +76,78 @@ export default function RpsPractice({ credits, onCreditsChange, simulated, onBac
         {stake > balance && <Text style={label}>{tr('You need {amount} more.', { amount: format(stake - balance) })}</Text>}
         <Action title={tr('Play again')} press={() => { settled.current = false; setChange(null); setStake(0); }} />
       </View>,
-    }} />;
+    }} />
+    {!stake && <Modal transparent visible animationType="fade" onRequestClose={onBack}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1, backgroundColor: dark ? '#00000066' : '#0A200F4D' }}>
+        <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={onBack} />
+        <View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center',
+          paddingHorizontal: 12, paddingTop: insets.top + 10, paddingBottom: Math.max(14, insets.bottom) }}>
+          <ScrollView testID="stake-popup" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+            style={{ flexGrow: 0, width: '100%', maxWidth: 410, backgroundColor: dark ? '#18231C' : '#FFFFFF', borderRadius: 26 }}
+            contentContainerStyle={{ padding: 20, gap: 14 }}>
+            <View style={styles.row}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={{ ...label, fontFamily: fonts.bold, fontSize: 20 }}>{tr('Choose your stake')}</Text>
+                <Text style={muted}>{tr('Available {amount}', { amount: tr('{n} virtual credits', { n: format(balance) }) })}</Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Cancel')} hitSlop={6} onPress={onBack}
+                style={[styles.circle, { backgroundColor: surface }]}>
+                <MaterialIcons name="close" color={colors.textPrimary} size={19} />
+              </Pressable>
+            </View>
+            <View style={[styles.row, { backgroundColor: surface, borderRadius: 18, padding: 10 }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Decrease stake')} disabled={amount < 100}
+                onPress={() => preset((amount - 100) / 100)} style={[styles.circle, { backgroundColor: colors.pageBg }]}>
+                <MaterialIcons name="remove" color={amount < 100 ? colors.textSecondary : colors.textPrimary} size={22} />
+              </Pressable>
+              <TextInput accessibilityLabel={tr('Your stake')} value={input} onChangeText={setInput} keyboardType="decimal-pad"
+                placeholder={format(0)} placeholderTextColor={colors.textSecondary} maxLength={15} selectTextOnFocus
+                style={{ ...label, flex: 1, minWidth: 0, width: 0, fontFamily: fonts.bold, fontSize: 28, textAlign: 'center', padding: 0 }} />
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Increase stake')}
+                onPress={() => preset((amount + 100) / 100)} style={[styles.circle, { backgroundColor: '#C9F24B' }]}>
+                <Text style={{ fontSize: 23, color: '#173A12', fontFamily: fonts.medium }}>+</Text>
+              </Pressable>
+            </View>
+            <View style={styles.row}>
+              {[1, 2, 5, 10].map(value => {
+                const active = value * 100 === amount;
+                return <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: active }}
+                  onPress={() => preset(value)} style={{ flex: 1, alignItems: 'center', borderRadius: 13, paddingVertical: 11,
+                    backgroundColor: active ? '#C9F24B' : surface }}>
+                  <Text style={{ ...label, color: active ? '#173A12' : colors.textPrimary }}>{number(value)}</Text>
+                </Pressable>;
+              })}
+            </View>
+            <View style={[styles.row, { paddingHorizontal: 4 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={muted}>{tr('Winner gets')}</Text>
+                <Text style={{ ...label, fontFamily: fonts.bold, fontSize: 19 }}>{amount ? format(amount * 2) : '—'}</Text>
+              </View>
+              <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                <Text style={muted}>{tr('Profit')}</Text>
+                <Text style={{ ...label, fontFamily: fonts.bold, color: accent, fontSize: 19 }}>{amount ? '+' + format(amount) : '—'}</Text>
+              </View>
+            </View>
+            {!!error && <Text accessibilityLiveRegion="polite" style={label}>{error}</Text>}
+            {(amount > balance || balance === 0) && balance < 100000 && <Pressable accessibilityRole="button"
+              onPress={() => onCreditsChange(Math.min(balance + 1000, 100000) / 100)}>
+              <Text style={{ ...label, textAlign: 'center', color: accent, fontFamily: fonts.bold }}>{tr('Add practice credits')}</Text>
+            </Pressable>}
+            <Pressable accessibilityRole="button" disabled={!valid} accessibilityState={{ disabled: !valid }}
+              onPress={() => { if (valid) setStake(amount); }}
+              style={{ backgroundColor: accent, borderRadius: 16, padding: 15, opacity: valid ? 1 : .65 }}>
+              <Text style={{ ...label, fontFamily: fonts.semibold, textAlign: 'center', color: ink }}>{tr('Confirm and play')}</Text>
+            </Pressable>
+            <Text style={{ ...muted, fontSize: 11, textAlign: 'center' }}>{tr('Practice credits have no cash value.')}</Text>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>}
+  </View>;
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  circle: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+});

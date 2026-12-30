@@ -35,6 +35,7 @@ const randomMove = (): Move => MOVES[Math.floor(Math.random() * MOVES.length)].i
 type Props = {
   onBack?: () => void;
   practiceCredits?: number;
+  awaitingStake?: boolean;
   simulation?: {
     computer?: boolean;
     name: string;
@@ -44,7 +45,7 @@ type Props = {
   };
 };
 
-export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulation }: Props) {
+export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulation, awaitingStake = false }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors: theme, dark } = useFrenziesTheme();
   const s = dark ? darkStyles : lightStyles;
@@ -52,8 +53,9 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   const { top, bottom } = useSafeAreaInsets();
   const available = height - top - bottom;
   const short = available < 760;
-  const zone = Math.max(96, Math.min(149, (available - (simulation ? 64 : 0) - (short ? 446 : 516)) / 2));
-  const illustratedHeight = Math.min(206, (width - 36) * .57, zone * 1.36);
+  const compactSetup = awaitingStake && available < 770;
+  const zone = awaitingStake ? Math.max(32, Math.min(82, (available - (compactSetup ? 580 : 672)) / 2)) : Math.max(96, Math.min(149, (available - (simulation ? 64 : 0) - (short ? 446 : 516)) / 2));
+  const illustratedHeight = awaitingStake ? Math.min(174, width * .425, zone * 1.4 + 56) : Math.min(206, (width - 36) * .57, zone * 1.36);
   const [animationRound, setAnimationRound] = useState(0);
   const [initialDeadline] = useState(() => Date.now() + 90_000);
   const deadline = useRef(initialDeadline);
@@ -96,11 +98,11 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   }, [clearTimers, pulse, animationRound]);
 
   useEffect(() => {
-    if (phase !== 'choosing') return;
+    if (awaitingStake || phase !== 'choosing') return;
     const tick = () => setSeconds(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
     const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, awaitingStake]);
 
   const finish = useCallback((player: Move | null, cpu: Move, forfeit = false) => {
     if (!mountedRef.current) return;
@@ -163,7 +165,7 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   }, [seconds, phase, startReveal]);
 
   const choose = (move: Move) => {
-    if (phase !== 'choosing' || lockedRef.current) return;
+    if (awaitingStake || phase !== 'choosing' || lockedRef.current) return;
     if (Date.now() >= deadline.current) {
       setSeconds(0);
       return;
@@ -212,23 +214,23 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   const urgent = seconds < 15;
 
   return (
-    <View style={s.safe}>
+    <View style={s.safe} pointerEvents={awaitingStake ? "none" : "auto"} accessibilityElementsHidden={awaitingStake} importantForAccessibility={awaitingStake ? "no-hide-descendants" : "auto"}>
       <FrenziesPage
         header={<FrenziesHeader variant="game" title="Frenzies" onBack={onBack} showPoints={false} demo={!simulation || practiceCredits !== undefined} />}
         contentStyle={[s.content, { flex: undefined, flexGrow: 1, paddingBottom: short ? 6 : 20 }, short && { paddingTop: 5 }]}
       >
         <View style={s.topRow}>
           <FrenziesTitle style={s.gameTitle}>{tr('Rock Paper Scissors')}</FrenziesTitle>
-          <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={theme.textPrimary} /><Text style={s.virtualText}>{simulation && practiceCredits === undefined ? tr('Simulation') : balance}</Text></View>
+          <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={theme.textPrimary} /><Text style={s.virtualText}>{compactSetup ? simulation?.name : simulation && practiceCredits === undefined ? tr('Simulation') : balance}</Text></View>
         </View>
 
         {simulation?.summary}
-        <View style={[s.arena, short && { marginTop: 5, paddingVertical: 6 }]}>
+        <View style={[s.arena,  short && { marginTop: 5, paddingVertical: 6 }]}>
           <ArenaBackground dark={dark} />
-          <View style={s.playerRow}>
+          {!compactSetup && <View style={s.playerRow}>
             <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{simulation?.name ?? tr('Computer')}</Text><Text style={s.sub}>{simulation && !simulation.computer ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
-            <View style={s.timer}><View style={[s.dot, urgent && s.dotUrgent]} /><Text style={[s.timerText, urgent && s.urgentText]}>{phase === 'finished' ? tr('DONE') : timerLabel}</Text></View>
-          </View>
+            {!awaitingStake && <View style={s.timer}><View style={[s.dot, urgent && s.dotUrgent]} /><Text style={[s.timerText, urgent && s.urgentText]}>{phase === 'finished' ? tr('DONE') : timerLabel}</Text></View>}
+          </View>}
 
           <View style={[s.handZone, { height: zone, zIndex: 1 }]}>
             <IllustratedHand side="computer" height={illustratedHeight} move={opponent} step={step} pulse={pulse} />
@@ -241,15 +243,16 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
             <IllustratedHand side="player" height={illustratedHeight} move={selected} step={step} pulse={pulse} />
           </View>
 
-          <View style={s.playerIdentity}>
+          {!compactSetup && <View style={s.playerIdentity}>
             <View style={s.playerLabels}>
               <Text style={s.name}>{tr('You')}</Text>
               <Text style={s.sub}>{selected ? tr('Move locked') : tr('Make your choice')}</Text>
             </View>
             <View style={[s.avatar, s.playerAvatar]}><Text style={s.avatarText}>{tr('You')[0]}</Text></View>
-          </View>
+          </View>}
         </View>
 
+        {!awaitingStake && <>
         <View style={[s.choicesTitle, short && { marginTop: 12 }]}>
           <Text accessibilityLiveRegion="polite" style={s.chooseTitle}>
             {phase === 'thinking' ? simulation ? tr('Move locked') : tr('Waiting for the computer…') : phase === 'revealing' ? tr('Hands are revealing') : tr(message)}
@@ -265,6 +268,7 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
         </View>
 
         <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{simulation ? tr('Simulation only. No real money.') : tr('Free practice. No stake or payout.') + ' ' + tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
+        </>}
       </FrenziesPage>
 
       {showOutcome && (

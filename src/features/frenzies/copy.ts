@@ -270,6 +270,8 @@ const copy: Record<string, Row> = {
   "Enter a positive stake with up to two decimal places.": ["Saisissez une mise positive avec deux décimales maximum.", "Mete yon miz ki pi gran pase zewo ak de chif apre vigil la pou pi plis.", "Introduce una apuesta positiva con dos decimales como máximo.", "请输入大于零的金额，最多两位小数。"],
   "Confirm and play": ["Confirmer et jouer", "Konfime epi jwe", "Confirmar y jugar", "确认并开始"],
   "Practice opponent": ["Adversaire d’entraînement", "Advèsè antrènman", "Rival de práctica", "练习对手"],
+  "Decrease stake": ["Réduire la mise", "Diminye miz la", "Reducir apuesta", "减少投入"],
+  "Increase stake": ["Augmenter la mise", "Ogmante miz la", "Aumentar apuesta", "增加投入"],
 };
 
 type Values = Record<string, string | number>;

@@ -80,7 +80,16 @@ default:throw new Error('Unknown review screen');}return <SafeAreaProvider><View
  assert.equal((await stripe.boundingBox()).y,stripeY-160);
  await page.screenshot({path:path.join(out,'lobby-scrolled.png')});
  await page.setViewportSize({width:390,height:844});await open('home');
- await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-lobby').waitFor();await page.getByText('Start practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();const intro=page.getByText('Practice your game.',{exact:true});assert.equal(await intro.evaluate(e=>getComputedStyle(e).fontSize),'19.5px');await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-stake').waitFor();await page.getByLabel('Your stake').fill('2.50');await page.getByText('Confirm and play').click();assert.ok(await page.getByText('1:30',{exact:true}).count());await page.getByText('Paper',{exact:true}).click();await page.getByText('YOU WIN',{exact:true}).waitFor();await page.screenshot({path:path.join(out,'original-rps-result.png')});await page.getByText('Back to practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();
+ await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-lobby').waitFor();await page.getByText('Start practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();const intro=page.getByText('Practice your game.',{exact:true});assert.equal(await intro.evaluate(e=>getComputedStyle(e).fontSize),'19.5px');await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-stake').waitFor();
+ const popup=page.getByTestId('stake-popup');
+ await popup.waitFor();
+ assert.equal(await page.getByText('1:30',{exact:true}).count(),0);
+ assert.equal(await page.getByTestId('rps-player').count(),1);
+ await popup.getByText('2',{exact:true}).click();
+ await popup.getByText('4.00',{exact:true}).waitFor();
+ await popup.getByLabel('Increase stake').click();
+ assert.equal(await popup.getByLabel('Your stake').inputValue(),'3');
+ await popup.getByLabel('Your stake').fill('2.50');await page.getByText('Confirm and play').click();assert.ok(await page.getByText('1:30',{exact:true}).count());await page.getByText('Paper',{exact:true}).click();await page.getByText('YOU WIN',{exact:true}).waitFor();await page.screenshot({path:path.join(out,'original-rps-result.png')});await page.getByText('Back to practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();
  await open('pair');
  const click = text => page.getByText(text,{exact:true}).click();
  const visible = text => page.getByText(text,{exact:true}).waitFor();
