@@ -1,0 +1,299 @@
+# Wantiss · Frenzies
+
+**Fast PvP. Big fun.** Frenzies gives customers a reason to return between shopping visits. Learn a game quickly, practice, challenge another person, compete for a streak and build a reputation. Players should understand who they are playing, how they won and where every credit went.
+
+**Release status — practice and previews.** Three games have playable computer practice. Two have server-backed practice matchmaking. Paid play, tournament registration, purchases and official rewards must stay closed until their release gates pass. No device or financial certification is implied.
+
+This handoff consolidates the December 29, 2026 master specification, subsequent owner corrections, design reviews, implementation history and a code and database review against [main at 43d7794](https://github.com/momojdy/tiss_tiss_beta/commit/43d7794c1e4c5511e47e1e864ede726faa272c5e). Use the latest explicit owner decision when earlier notes conflict. **Current** describes observed behavior, **target** describes an agreed experience, and **open** requires a decision or evidence. A practice default is never automatic approval for cash play.
+
+[Current experience](#current-experience) · [Design rules](#design-rules) · [Practice](#practice) · [RPS](#rock-paper-scissors) · [Koridò](#koridò) · [Ricochet](#ricochet) · [Load Lock Ship](#load-lock-ship) · [Money](#money-and-live-challenges) · [Tournaments](#tournaments) · [Rewards](#rewards-and-membership) · [Backend](#backend-and-trust) · [Release checklist](#production-checklist) · [History](#history-and-maintenance)
+
+## Current experience
+
+| Customer action | What works today | What remains |
+| --- | --- | --- |
+| Open Frenzies | Restored buyer screens, shared navigation, appearance, translations, stats and ranking reads | Validate every route on devices and verify production data sources |
+| Play Rock Paper Scissors · ~2 min | Game lobby, virtual stake sheet, local computer match, animated reveal, result and replay | Persistent balance, private server moves and actual PvP |
+| Challenge in Load Lock Ship · ~4 min | Artwork, lobby and older demo selector | Cargo game and its full match flow. The older selector only plays RPS |
+| Play Koridò · ~7 min | Computer and equal-stake human practice, timed server turns, draggable walls | Native QA, fairness and reconnect testing |
+| Play Ricochet · ~2 min | Computer and equal-stake human practice, placement, memory, aim, animated impacts and Golden Crystal | Close-finish policy, latency and competitive balance testing |
+| Browse players, inbox and challenge status | Customer screens exist | Complete discovery, delivery, acceptance, expiry and real match handoff |
+| Select Live or Tournament | Mode information, tier estimates and unavailable states | Trusted settlement, registration, scheduling, bracket and compliance |
+| Open Shield or Pass | Offer surfaces and Shield checkout preview | Eligibility, billing, entitlements, consumption and support |
+
+### Navigation contract
+
+- Wantiss Home → Frenzies → Play or Challenge → **that game's lobby**. Never charge, pick an opponent, start a timer or drop the customer into a generic Demo on that first tap.
+- Choose Practice (Demo), Live Challenge or Tournament. Practice is currently preselected. Show relevant information and one reachable action. Mode selection is separate from choosing computer versus human.
+- Target flow after mode selection → opponent or open challenge → stake and confirmation → match → reveal or finish → result and balance → request replay or leave. Show both stakes, pool, fee where applicable, payout, profit and funds available before committing. Keep match amounts visible during play.
+- On results show the opponent, outcome and reason, amount credited or lost and available balance. A human replay needs both players' consent, a new funds check and a fresh commitment. If short, show the shortfall and the correct refill route. Never auto-charge a replay.
+- [App.tsx](../../App.tsx) currently dispatches buyer screens. [Customer screens](../../src/screens/Frenzies) include Home, Demo, RPS lobby and game, online players, challenge inbox/status, rankings and the Shield flow. The `frenziesRpsLobby` route also handles LLS and routes Koridò to its own game. Ricochet has its own entry. [RpsLobby](../../src/features/frenzies/rps/RpsLobby.tsx) supplies the compact shared lobby design.
+- Current carousel order starts RPS, LLS, Koridò, Ricochet. Ricochet filled one duplicate RPS slot. Review the remaining trailing RPS duplicate before launch. Preserve the approved game names, labels and artwork.
+- [Flow preview](FLOW_PREVIEW.md), `FrenziesWorkspace`, standalone/preview entries and [flow fixtures](../../src/features/frenzies/flow) describe an earlier in-memory simulation. Do not substitute that workspace for the buyer journey or count its screens as working services.
+
+## Design rules
+
+**Preserve the Wantiss family resemblance.** Compare changes alongside General, Goodies, Konsoliss and the restored Frenzies home. Show screenshots in light and dark before broad visual changes. Limit edits to the requested surface.
+
+1. Keep the home order. Header with lifetime points → trophy hero → Play now → streak and Shield → rankings → tournaments → Pass → bottom navigation.
+2. The header **scrolls with the page**. Use the shared 100-unit reference (50 + 38 + 12), safe insets and room for larger type. Borderless back chevron, left-aligned title at Inter SemiBold 17/23, 18-unit gutters. Reserve the home menu's 49 units plus 10 clearance so the floating three dots never cover the lightning counter. Keep its overlay outside scrolling content. Preserve the home hairline and 20-unit lime stripe with 15-unit gap. No extra game stripe.
+3. Preserve Home, Contacts, Battle, Wallet, Profile. Keep the distinctive orange animated Battle action. The proposed Games and Tournaments navigation swap was never approved.
+4. Use [the existing theme, fonts and assets](../../src/theme), [shared components](../../src/components/frenzies) and FrenziesText. Inter Regular, Medium, SemiBold and Bold. The wider app loading Manrope ExtraBold does not make it the default here. Use light icons around 1.5 stroke, restrained weights, generous internal spacing and short copy.
+5. Home reference sizes in layout units are hero 100 high, streak 150, rankings 200, game cards 150 × 200 with 13 gap, corner radius 20 and bottom navigation around 90. Aim for two cards and a glimpse of the next. Adapt to the device, safe areas and text scaling. Keep names, PvP badges, times, descriptions and actions legible.
+6. Keep the **original pastel tournament gradients** and peach streak gradient. The owner rejected both flat replacement concepts and excessive 3D treatments. Preserve the flame. The Shield fix is a clean check inside its outline. Do not reopen the whole card redesign.
+7. Keep the approved lobby's softly shaded hero and three mode cards slightly overlapping the artwork. Fan the backgrounds like `\ | /` while labels and icons stay upright. Keep the primary action within reach without routine scrolling. Allow overflow scrolling for small screens and accessibility. Choose stakes in a compact sheet over the idle arena.
+8. Avoid thick outlines, heavy selected borders, shadow stacks, cards inside cards, oversized headings, paragraphs where a line will do, clipped amounts and unnecessary intermediate pages. No random replacement art, unrelated fonts or unsolicited redesign of other features.
+
+| Token group | Values |
+| --- | --- |
+| Action, selection, Pass and personal ring | `#173A12` · `#B3DF4B` · `#C9F24B` |
+| Light canvas, text and secondary copy | `#FFFFFF` · `#15161B` · `#6C7280` |
+| Panel, hairline, flame and points | `#F7F8FA` · `#EEF0F3` · `#EE6B2E` · `#94C10B` |
+| Original gradient pairs | `#F7E9C1–#F3DEA7` · `#FBDEC4–#F6B68C` · `#DBF1CB–#A9DE8C` · `#D6EAFC–#9DC8F0` |
+| Additional pairs | `#FBEACB–#EFC873` · `#E9DDF7–#C1A3E8` · `#FBD9D2–#EE9C87` · `#2C2A22–#15140F` |
+
+Preserve `RPS_thumbnail.jpg`, `LLS_thumbnail.jpg`, `Korido.PNG` and `Trophy.png` from [Wantiss assets](https://github.com/momojdy/tiss_icons_assets). Use theme tokens for dark surfaces. Appearance must follow the customer through menus, checkout, games, modals, empty states and results. Use [copy](../../src/features/frenzies/copy.ts) and [locale selection](../../src/features/frenzies/useFrenziesCopy.ts) for English, French, Haitian Creole, Spanish and Simplified Chinese. Verify native wording, plurals, decimal separators, currencies, timer labels and fallback strings. Preserve the name **Ricochet**.
+
+## Practice
+
+Practice credits have **zero cash value**. They can be staked, won, lost and replenished for free. Never withdraw, transfer, redeem, shop with them, charge a card, join paid tournaments or touch the real Wallet. Clearly label computer opponents. Never present samples, bots or unavailable people as online humans.
+
+| System | Current behavior |
+| --- | --- |
+| RPS | Local session balance starting at 10, free +10, provisional stake and local result. Leaving before settlement releases the provisional stake |
+| Koridò and Ricochet | Separate authenticated server accounts per game, each starting at 10, +10 refill up to 1,000. Practice stake range 0.01–1,000 within available funds, up to two decimal places |
+| Economics | Equal stakes, zero fee. A 2-credit stake per person pays 4 total to the winner, a gain of 2. Loser loses 2. A returned stake earns nothing |
+| Human queues in the two server games | Same stake, wait up to 60 seconds, cancel or expire unmatched for a refund. Resume an active match, resign or acknowledge a result. Playing again starts a fresh search and does not reserve the last rival |
+
+**Open** — decide whether to unify balances, how to migrate them, starting amount, refill, limits, difficulty and challenge expiry. Add real online availability, direct invites, open offers, acceptance and same-opponent replay. Do not inherit the seven-day Live policy. Keep practice out of official streaks, paid rankings and valuable rewards pending explicit eligibility approval.
+
+## Rock Paper Scissors
+
+[Practice controller](../../src/features/frenzies/rps/RpsPractice.tsx) · [Match logic](../../src/features/frenzies/rps/practice.ts) · [Hand renderer](../../src/features/frenzies/rps/IllustratedHand.tsx) · [Motion](../../src/features/frenzies/rps/motion.ts) · [Earlier game screen](../../src/screens/Frenzies/FrenziesRpsGameScreen.tsx)
+
+### Customer sequence
+
+1. Show the arena immediately behind the virtual stake popup. Offer quick amounts, ±1 and custom input. Validate localized decimals and available funds. Show balance, stake, opponent match, total return and profit. Offer Add Demo Funds if insufficient. Repeat confirmation on replay.
+2. After confirmation start at **1:30**. Show identities, avatars, status, timer, three choices and the virtual-only disclosure. One tap locks the move. Highlight the chosen card softly. Keep both arena fists closed. A computer always picks a valid random move and can never forfeit.
+3. Both fists idle visibly, then shake **up and down together exactly three times** on 3, 2, 1. Use one native vertical driver with increasing amplitude. No forward punching, sliding together or premature reveal.
+4. After the third shake, reveal both independently. Rock remains closed. Paper unfolds four fingers with a natural thumb. Scissors extends index and middle into a V while the others stay curled. Hold long enough to read both gestures before overlaying the result.
+5. Show win, loss, tie or forfeit and both choices, using a missing choice for timeout. Show credit impact, Play again and Back to practice. Reset timer, choice lock, result and both fists. Prevent a stale timer or animation from finishing the next round.
+
+| Your choice ↓ / Rival → | Rock | Paper | Scissors |
+| --- | --- | --- | --- |
+| Rock | Tie | Loss | Win |
+| Paper | Win | Tie | Loss |
+| Scissors | Loss | Win | Tie |
+
+Computer practice times out as a player loss at 90 seconds. A tie leaves credits unchanged. A simulated opponent is still practice. Real RPS player matching remains open work.
+
+**Human target** — both select privately within 90 seconds. If exactly one chooses, that player wins by forfeit. If neither chooses, offer a single 60-second retry. If neither chooses again, both lose. If both choose, use the table. The proposed transfer of both forfeited stakes to Wantiss has no legal or settlement approval. Never extend that proposal to practice or tournament pools.
+
+**Open** — rounds per match, scoring, normal tie/rematch treatment, acceptance deadline, one-sided acceptance or refusal, disconnect and reconnect, early exit, tournament advancement and financial treatment of all exceptional outcomes.
+
+### Artwork acceptance criteria
+
+- The latest owner correction makes **Rock the rest pose**. The earlier distinct relaxed Neutral sequence and six transitions through it are historical. Do not bring back open resting hands.
+- Opponent enters from upper left with red band, player from lower right with blue. Use opposite hands large enough to occupy the corners. Keep fingers, knuckles and bands readable and wrists anchored. Avoid cropping gestures or obscuring identities.
+- Preserve matte brown illustrated 2.5D shading, anatomy, naturally short unpolished nails, straight believable thumbs, continuous palms and a fine index–middle finger separation. Inspect the tiny crease on a light background. No fused fingers, wide gaps, dislocated joints, white halos or changing texture.
+- Current [local assets](../../src/features/frenzies/rps) are independent `computer.webp` and `player.webp` sprite sheets. Each 5 × 5 sheet uses frame 0 for the fist, 1–12 for Paper and 13–24 for Scissors, with 30 ms steps. Test loading and animation on physical devices, including replay, reduced motion and slow frames.
+- No green, emoji, primitive SVG or CSS arena hands, still swaps, crossfades, hard cuts, crude morphing, glossy clay, photorealism or full 3D. No combined movie that locks both players into a single pairing. Use the approved art and get visual approval of an interactive preview before replacing it.
+
+**Asset history** — the earlier selected `ecfbdf00-4950-44b5-80a4-a5e12623f602.mp4` was 562 × 512, 121 frames at 30 fps. The conversation records `Frenzies_RPS_hands_transparent` APNG, MOV, WebM and PNG ZIP derivatives. Availability, alpha, independent extraction and all six original transitions remain unverified here. Do not claim these are the shipped sheets. The dark `c30f1db1-99bf-41b9-aa22-43d79695035e.mp4` and CSS-only `frenzies_rps_mockup.html` were rejected. If revisiting that source, inspect frame by frame, report missing transitions and demonstrate all nine pairings interactively before integration.
+
+## Koridò
+
+[Rivaj game and board](../../src/features/frenzies/korido) · [Client service](../../src/services/koridoPractice.ts) · [Server rules](../../supabase/migrations/20261231093000_korido_rivaj_demo.sql)
+
+- Race across a 9 × 9 grid. Each pawn starts in the middle of its own edge. Orient the local player at the bottom and highlight the top goal. Human starter is randomized. First to the other edge wins.
+- Spend one turn moving or placing a two-cell barricade. Each player starts with ten. Move one open orthogonal square. Jump an adjacent rival when clear. When the jump beyond is blocked, use legal diagonals around the rival.
+- Walls cannot overlap, cross, extend outside the board or remove either player's final route. Show valid destinations and soft red invalid previews. Server revalidation is final.
+- Drag from inventory and snap to a junction, or tap Place wall and choose a junction. Drag to adjust, tap preview or Rotate to turn, cancel freely, and confirm with Place. Only accepted placement spends stock. The clock keeps running during preview.
+- **30 seconds per turn**, including time off screen. At 45 seconds the player has already forfeited. No tie. Current practice also assigns a loss on resignation, no legal movement with no walls left, or creating the third occurrence of a position with the same side to move. Review these edge rules before paid use.
+- Mint and Amber by day, Forest and Lime by night. Borrow the Rival atmosphere only. Keep the board readable amid palm, bird, star, moon and ripple details. Animate pawn movement and accepted walls. Respect reduced motion. Optional native ExpoHaptics feedback must degrade gracefully. A mandatory `expo-haptics` import previously broke Metro.
+- Before release verify both orientations, edges, jumps, last-route protection, repetition, empty stock, double submission, server deadlines, animation and drag versus scroll on iOS and Android. Review originality and rights before commercialization. Cosmetic boards, pawns, walls, badges and effects must confer no advantage.
+
+## Ricochet
+
+[Lagoon artwork, arena, controller and physics](../../src/features/frenzies/ricochet) · [Client service](../../src/services/ricochetPractice.ts) · [Server rules](../../supabase/migrations/20261231110000_ricochet_demo.sql)
+
+The customer name is **Ricochet**. Use the first tropical concept with flatter illustrated golden rails, teal water, warm arch, palms and a crystal. Keep depth subtle. Both humans play the same timed phase so neither inherits a first turn advantage. Use memory, aim and rebounds. Avoid distance scoring, elaborate bidding and endless rematches.
+
+### Current practice sequence
+
+| Phase | Customer rule |
+| --- | --- |
+| Setup · 15 s | Each player arranges five crystals within their own 3 × 5 field of 15 slots. Drag and confirm Ready |
+| Memory · 4 s | Study the opposing layout. The opponent's crystals then disappear. Your own remain visible |
+| Aim · 10 s | Drag toward the intended path, farther for more power. Release before the shared deadline. Show a partial guide and visible fractional countdown. Normal shots can hit directly or rebound up to four times. At most one crystal is destroyed per shot |
+| Reveal · 2.8 s | Animate the server-recorded path, impact, fragments and score. Show times to hundredths. A fired miss differs from failing to shoot |
+| Reposition · 5 s | Anyone who lost a crystal can rearrange all survivors. Repeat the memory and shooting phases |
+| Finish | First to three destroyed wins. If both reach three in the same round, compare elapsed time through impact. Faster wins when the difference exceeds 100 ms. Otherwise enter Golden Crystal |
+| Round limit | After seven normal rounds the higher score wins. Equal scores enter Golden Crystal. Missing two consecutive shooting deadlines forfeits. If both do so together, return both practice stakes |
+
+### Golden Crystal
+
+1. Place one target in 5 seconds, memorize for 3 seconds, then race for up to 45 seconds. **Direct hits do not count.** At least one rebound is mandatory. Retry independently after misses.
+2. Every two failed shots give the rival one defensive action. Choose an absorbing corner shield or a reflecting barricade. One active defense per side, replacing the last. Never enclose or cover the crystal. Verify every legal layout remains hittable.
+3. Reveal the target after 15 seconds and clear defenses after 30. The first valid impact wins. Hits within 100 ms of each other return both practice stakes.
+4. On expiry compare cumulative successful normal hit times. Lower wins if separated by more than 100 ms. Otherwise return both stakes. There is no infinite retry loop. These refunds mean a decisive winner is **not guaranteed** in the current practice build.
+
+**Open for competition** — the seven-round cap, expiry comparison, close-finish margin and refunds are provisional. Two minutes is an estimate. Confirm the total duration and an advancement rule for every no-winner case. The server computes flight time and allows at most 200 ms of transit adjustment to the reported release time. Arrival order alone is unfair. Test clock manipulation, unequal latency, polling jitter and simultaneous hits before approving any stake of real value. Verify placement expiry and unsent changes, hidden-coordinate exposure, recorded memory frames, Golden shot visibility, defense reachability and balance across skill levels.
+
+## Load Lock Ship
+
+The concept is a short race to load cargo and ship it. Preserve the approved thumbnail and Challenge action. Define cargo controls, legal moves, timing, scoring, victory, ties, forfeits and balance first. Build a dedicated practice experience using the shared lobby, funds and result conventions. Do not send an LLS customer into an RPS match as a substitute.
+
+## Money and Live Challenges
+
+### Four separate records
+
+| Record | Meaning and invariant |
+| --- | --- |
+| Wantiss Wallet | Real available and locked funds. A hold prevents spending, withdrawal or another commitment |
+| Demo balance | Free, nonconvertible virtual credits isolated from the Wallet |
+| Wantiss Points | Universal eligible spendable rewards from across Wantiss, subject to redemption rules |
+| Lifetime Frenzies Points | Historical Frenzies achievement shown by the header lightning icon. Never decrease on spending or expiration |
+
+A player who earned 1,500 lifetime points and redeemed 500 eligible points still sees 1,500 in Frenzies. Their spendable total depends on the universal ledger. No direct points-to-cash withdrawal.
+
+### Live 1v1 target
+
+1. Find an eligible online opponent for a direct challenge or publish an open challenge. Support any permitted stake above or equal to the game minimum, independent of tournament tiers.
+2. Disclose the full quote before either player commits. Place the creator's stake on hold atomically when an open offer is created. On acceptance verify eligibility and available funds, accept once and lock the same amount for the opponent. Never let two acceptors win the race.
+3. An unaccepted open offer expires after **seven days**. Release the entire hold once. Wantiss earns nothing on expiry.
+4. Provide a match confirmation with game, mode, both identities and avatars, individual stakes, combined pool, fee, winner return, profit and clear confirm/cancel controls. If funds are short, show the deficit and eligible Wallet cash-in path. No Demo refill here.
+5. For a normally completed match Wantiss receives **10% of both stakes combined**. Winner receives 90% including their own stake. Loser receives zero. Two $5 stakes make $10 gross, $1 fee, $9 return and $4 winner profit.
+6. Settle once on the server, show a receipt and update available funds before replay. Build cancellation, refunds, disputes and reconciliation before opening.
+
+**Open** — per-game minimums and maximums, currencies, precision and rounding, direct offer expiry, cancellation before acceptance, exact confirmation cutoff, failed confirmation, draws, no-shows, disconnects, early exits, rematch and special forfeits. Never infer payment rules from the practice engine.
+
+## Tournaments
+
+**32 players is the owner's explicit correction.** Discard both 24-player fallbacks and the older 16-player spec. Five single-elimination rounds with 16 + 8 + 4 + 2 + 1 = 31 matches. Randomly pair remaining participants each round. One champion, no consolation bracket or second chance. Standard fee is **10%**, superseding 20%.
+
+| Entry | Gross displayed | Fee | Winner receives | Availability |
+| ---: | ---: | ---: | ---: | --- |
+| $1 | $32 | $3.20 | $28.80 | Core proposal |
+| $5 | $160 | $16 | $144 | Core proposal |
+| $20 | $640 | $64 | $576 | Core proposal |
+| $50 | $1,600 | $160 | $1,440 | Confirm |
+| $100 | $3,200 | $320 | $2,880 | Confirm |
+| $500 | $16,000 | $1,600 | $14,400 | Confirm Ultimate |
+
+- Show joined/32 and gross pool during filling. **No countdown while filling.** Display the blinking active-match indicator only for real running matches in that tier. Hide zero. Never use registrations, hardcoded activity or fake urgency.
+- Close registration atomically on the 32nd eligible entry. Immediately open another instance of that tier. Multiple instances can coexist. Assign a future start, notify entrants and only then show a countdown. Disclose fee and actual winner payout before entry.
+- Carry the unanimity rule through to the new capacity. If all 32 are online anywhere in Wantiss, offer an early start by push and in-app notifications only. No SMS. Allow five minutes for **32/32 yes**. Start immediately if unanimous. Otherwise keep the schedule. At most two attempts per tournament per day.
+- A scheduled no-show forfeits the tournament. Their entry remains in the pool without refund. Resolve attendance grace, technical exceptions, opponent advancement and double absence before launch.
+- **Open** — supported tiers, scheduling policy, registration cancellation, presence timeout, voting reset timezone, retry handling, pairing audit, game-specific draws, interruptions and prize disputes. Validate the 32-player engine end to end. A 32 default and a payout preview do not establish a working tournament.
+
+## Rewards and membership
+
+### Streaks and rankings
+
+- Five consecutive eligible wins earn **100 Frenzies Points**. Display actual streak, progress, wins remaining and protection status. At four wins show one remaining. Issue exactly once per eligible milestone, including lifetime and applicable spendable entries. Decide whether ten uninterrupted wins earn another award, which modes qualify and how ties, forfeits and refunds affect progress.
+- Scroll rankings vertically. Show rank, photo, name and streak or wins. Pin You only while the real personal row is outside the viewport. Suppress duplicates as soon as it reappears. Only the customer's avatar gets the lime ring. Preserve the empty personal row and “Be the first to climb the leaderboard.”
+- Prefer uploaded photo then generic person icon. Some rows use initials first. Reconcile that difference. Confirm ranking metric, minimum eligibility, tie-breaks, season resets and privacy. No uncapped ranking bounties.
+
+### Streak Shield
+
+Original rule — offer **$0.25 before the fifth match at four wins**. Protect one eligible loss without changing it to a win or refunding the stake. No consecutive use. The next match must be unprotected. The original proposal resets monthly and does not accumulate.
+
+**Conflict requiring owner decision** — historical home copy suggested availability before the first win and use at any time. The restored [offer](../../src/screens/Frenzies/FrenziesGetStreakShieldScreen.tsx) illustrates 1 for $0.25, 5 for $1, 10 for $1.75 and 25 for $4. Selling packs conflicts with non-accumulation. Purchases remain unavailable. Decide single versus bulk, eligibility, when a shield is spent, what happens after a protected win, unused duration, reset boundary and Pass interaction before billing.
+
+### Frenzies Pass
+
+Target **$3.99 monthly** with one free $1 tournament ticket, one larger tournament discount, one Shield and 20 Frenzies Points. Tickets, discounts and Shields reset monthly without stacking. A $5 or $20 tier discount, approximately $0.20 of eligible rewards value and 90-day spendable point validity were discussed. Confirm discount, tiers, validity, renewal, cancellation, restore purchases, refunds, grace period and benefit consumption. Expiration must leave lifetime points intact.
+
+### Business constraints
+
+Revenue can come from completed-match and tournament commissions, Pass, eligible Shield purchases, future cosmetics and special events. No pay-to-win advantages. The historical $7,545 monthly example was illustrative gross revenue ($3,000 Live, $2,400 tournaments, $1,995 subscriptions and $150 Shields). Recalculate using actual participation and 32-player economics. Deduct reward costs, discounts, free tickets, taxes, payment and store fees, infrastructure, fraud, refunds, chargebacks, compliance and support before judging profitability.
+
+## Backend and trust
+
+React Native, Expo and TypeScript handle interaction, navigation and rendering. Supabase handles authentication, persistence and trusted operations. FlutterFlow and Firebase are historical. Preserve the current stack. Do not award money, competitive wins or rewards on client authority.
+
+### Observed at review
+
+| Integration | Evidence and limits |
+| --- | --- |
+| Home | Reads `frenzies_player_stats` including `lifetime_points`, `current_win_streak`, `streak_shield_available`, `streak_shield_owned` and `streak_shield_active`. Verify freshness and policies independently |
+| Reads | `frenzies_get_leaderboard` executable by authenticated users. `frenzies_get_tournaments` executable by anonymous and authenticated users. Review public scope and returned fields. Tournament default capacity 32 |
+| Practice | `korido_demo` and `ricochet_demo` executable by authenticated users, denied to anonymous users. Separate private `rivaj` and `lagoon` state. Deadline jobs `korido_demo_deadlines` every 5 s and `ricochet_demo_deadlines` every 2 s were active. Sweep cadence is separate from the actual turn deadline |
+| Safety gates | Player and anonymous execution disabled for legacy `frenzies_activate_streak_shield` overloads, `frenzies_buy_streak_shield`, `frenzies_offer_streak_shield`, `frenzies_join_tournament`, `frenzies_ensure_open_tournament`, `frenzies_record_match_result` and `frenzies_resolve_match` |
+| Verification boundary | Read-only catalog inspection of defaults, job schedules and grants. This does not prove correct RLS, live job success, safe function bodies, settlement or two-device reliability |
+
+See the [first](../../supabase/migrations/20261229114152_frenzies_32_player_preview_safety_gate.sql) and [second](../../supabase/migrations/20261229115311_frenzies_32_player_preview_safety_gate.sql) safety-gate records. Respect migration history. Do not manually replay migrations or reopen legacy grants to make a button work.
+
+### Required production design
+
+- Authenticate each action, verify participant identity, eligibility, funds, phase, version and server deadline. Reject stale moves, repeated joins and duplicate requests. Use row locks, unique constraints and idempotency keys. Resume from the authoritative match after reconnect. Current practice clients poll and refresh on return. Test missed updates and out-of-order responses.
+- Apply least-privilege grants and row-level security. Keep secrets off devices. Review privileged functions, fixed search paths and private schemas. Keep RPS choices secret until both lock or time expires. Never trust a submitted winner. Avoid leaking hidden targets or moves in logs, responses or notifications.
+- Keep auditable integer minor-unit ledgers. Reserve, release, settle, reverse and reconcile atomically. One terminal outcome per match, one payout per winner, one award per milestone. Preserve the match, accepted terms, fee version and immutable transaction references. Recover safely after crashes and duplicate webhooks.
+- Model player profiles and presence, game configuration, demo accounts and transactions, direct/open challenges, Wallet holds and entries, matches and private moves, tournament tiers/instances/participants/pairings, early attempts and votes, streak history, reward entries and expiry, Shields, subscriptions, benefits, notifications and audit events. This is a responsibility list, not a claim that all tables exist.
+
+## Production checklist
+
+Use the gates in order. A practice release can be assessed independently while paid operations remain disabled. Track the owner, build, migration version, devices, evidence and unresolved failures for each gate.
+
+### 1. Baseline and product decisions
+
+- [x] Restore the original buyer screens and shared components, scrolling header, artwork, theme and localized flow.
+- [x] Add stake-first RPS computer practice, Koridò and Ricochet practice services, and 32-player preview safeguards.
+- [ ] Resolve every **open** rule above and version the customer terms. Prioritize Shield eligibility, balances, PvP timing, rematches, tournament advancement and all cases with no winner.
+- [ ] Remove or clearly gate duplicate cards, stale examples, placeholder challengers and unsupported CTAs. Finish LLS or explicitly exclude it from launch. Confirm artwork rights and availability.
+
+### 2. Practice and real human play
+
+- [ ] Test clean installs, upgrades, logout/account switches, offline, background/resume, reconnect, expiry and app termination. Verify no credits leak between identities, modes or games.
+- [ ] Run two independent authenticated devices through queue, simultaneous acceptance, cancellation, no opponent, refund, turn expiry, resignation, result, replay and insufficient balance. Confirm exactly one debit and terminal settlement per player.
+- [ ] Finish real RPS PvP, challenge lifecycle, privacy and replay. Verify every RPS pairing and both timeout paths, Koridò legality and decisive end states, Ricochet hidden placement, impact timing, misses, Golden defenses and refunds against the server.
+- [ ] Test small and large iPhones and Android devices, slow hardware, safe areas, screen readers, touch targets, contrast, reduced motion, large text and all five languages. Capture light/dark screenshots and actual gameplay recordings. Check animation frame pacing, memory, asset loading and battery use.
+- [ ] Fix or disposition lint warnings. Run standard project checks and release builds from a clean checkout. Verify dependency compatibility, native modules and rollback on the exact shipped runtime.
+
+### 3. Competitive integrity and legal clearance
+
+- [ ] Obtain jurisdiction-specific legal and payment-provider approval before accepting real funds. Assess chance versus skill, especially RPS, licensing, age, identity, location, responsible play, self-exclusion, limits, disclosures, taxes, store rules and the proposed double-forfeit retention.
+- [ ] Review fairness with clock skew, lag, backgrounding, late packets, retries, bots, collusion, multiple accounts, farming, automated play and manipulated clients. Establish detection, review, appeal and privacy/retention policies.
+- [ ] Test access controls as anonymous, participant, unrelated customer and service. Verify no direct balance writes, private move reads or unauthorized settlement. Conduct independent security review.
+
+### 4. Funds, rewards and tournaments
+
+- [ ] Build and reconcile Wallet holds, acceptance, seven-day expiry, refunds, payment failures, insufficient funds, disputes and reversals. Race acceptance against expiry and concurrent spending. Verify gross = payout + fee and zero revenue on unaccepted holds.
+- [ ] Simulate 32 entrants plus competing final registrations, automatic new instances, all 31 matches, simultaneous tiers, no-shows, interruptions and payout. Test 31/32 versus 32/32 votes, five-minute expiry, two attempts, timezone reset, duplicate delivery and no SMS.
+- [ ] Verify ranking visibility, streak resets, repeated milestones, Shield consumption, Pass renewal and expiration. Test duplicate events, expired benefits and historical totals. Reconcile costs and approve unit economics.
+
+### 5. Operations and rollout
+
+- [ ] Load-test matchmaking, polling, presence, votes and settlement. Monitor queue age, deadline job failures, stale matches, abandoned holds, duplicate rewards, credit discrepancies, crashes and latency. Establish alert thresholds and named responders.
+- [ ] Rehearse backup restore, migration rollback, emergency feature disablement, stuck-match recovery and customer support with transaction receipts. Preserve existing balances and settle or refund in-flight commitments.
+- [ ] Release gradually with separate controls for practice, Live, tournaments, rewards and purchases. Review evidence with product, engineering, operations and legal before enabling each money path. Never treat a merged commit, mockup or preview as launch approval.
+
+### Reproducible checks
+
+Run from the application root with the repository's supported environment. See [AGENTS.md](../../AGENTS.md) for the current Expo workflow.
+
+```sh
+node --test tests/frenzies*.test.cjs
+python scripts/frenzies-restore-original.py --check
+npx expo lint
+npx tsc --noEmit
+```
+
+Run [Koridò SQL tests](../../supabase/tests/korido_demo.sql) and [Ricochet SQL tests](../../supabase/tests/ricochet_demo.sql) against an isolated migrated test database. Earlier work recorded rollback SQL checks, mobile web fixture sessions and 512 Koridò wall comparisons. [Restoration manifest](ORIGINAL_DESIGN_RESTORED.json) and [earlier verification](VERIFICATION.json) are scoped historical evidence. The snapshot check protects recovered files only.
+
+At this documentation review, 72 Frenzies tests and the restoration check passed. Scoped ESLint reported 29 warnings and zero errors. A TypeScript native-preview check passed using temporary path mappings with `baseUrl` removed. Standard full-project lint and typecheck, new SQL execution tests, physical devices, live two-account play and payment flows were not reverified in this pass.
+
+## History and maintenance
+
+| Main history | Changes to preserve |
+| --- | --- |
+| `77e991f` → `1d5270f` | Original reference and recovery of eleven customer screens, shared components, animation and 32-player reads |
+| `f17afa9` · `b8ebdc5` · `ed30711` · `51ee49e` | Wantiss header, scrolling and menu clearance, Shield check, appearance and language |
+| `d30b5f1` · `9b2f17c` · `050afbb` · `90381d2` | Independent illustrated hands, closed fists, native shakes, vertical motion and thumb corrections |
+| `aa76713` → `ac4d063` → `e998781` | Texture edit reverted. Preserve the subsequent fine finger-spacing adjustment |
+| `5e1ee13` · `e0c6445` · `f9cae5b` · `c38fd75` | Arena and replay, stake validation, popup and compact overlapping lobby |
+| `b6bac36` · `ad62b0d` · `e912ca8` | Koridò backend, dragging and rotation, optional haptics fix |
+| `43d7794` | Ricochet practice, server physics, hidden crystals and timed finish |
+
+Work directly on **main** in [momojdy/tiss_tiss_beta](https://github.com/momojdy/tiss_tiss_beta). Inspect the current tree and existing customer route before editing. Use no development branches, force pushes or unrelated changes. Follow repository instructions and version-matched Expo documentation. Keep screens modular, preserve working assets and logic, and ask the owner about unresolved business decisions. Update this handoff and the root README with behavior, verification and limitations whenever Frenzies changes.

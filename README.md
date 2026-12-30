@@ -1,3 +1,9 @@
+## Frenzies product and release guide
+
+Read the [Frenzies README](docs/frenzies/README.md) for the latest owner decisions, current practice games, design constraints, financial rules, outstanding decisions and production checklist. Earlier entries below are historical. This documentation update changes no application or database behavior.
+
+The review covered source, read-only Supabase metadata, 72 passing Frenzies tests and the restoration check. Scoped lint found 29 warnings and no errors. Type checking used temporary compatibility settings. Native devices, live two-account sessions and financial settlement remain unverified in this review.
+
 ## Ricochet — Crystal Lagoon practice
 
 The Play Now row uses one former duplicate RPS slot for Ricochet. The lobby offers a computer or an equal-stake player. Choose a virtual stake, arrange five crystals, tap Ready, memorize the other side for four seconds, then drag toward the desired trajectory and release within ten seconds. Drag farther for a stronger shot. The guide shows a partial path. A player who loses a crystal can rearrange the survivors for five seconds. The game supports the five Frenzies locales.
