@@ -1,6 +1,8 @@
 ## Koridò Rivaj — Frenzies practice
 
-Open Koridò from Frenzies and choose computer or same-stake matchmaking. Mint and amber by day and forest and lime by night share the same board. Motion respects the device setting. The highlighted top row is always your goal. Tap a marked square to move or preview, rotate and confirm a wall.
+Open Koridò from Frenzies and choose computer or same-stake matchmaking. Mint and amber by day and forest and lime by night share the same board. Motion respects the device setting. The highlighted top row is always your goal. Tap a marked square to move. Drag from your wall supply or use Place wall and tap a junction. Drag again to adjust, then tap the preview or use Rotate to turn it. Red previews cannot be placed. Only Place submits the move, and the clock continues throughout. Accepted walls give light feedback on supported devices through expo-haptics.
+
+Mobile web touch checks covered dragging from inventory, tap rotation, repositioning, invalid crossings, confirmation and cancellation. The preview matched the migration’s wall validator across 512 local cases. Physical haptics and native gestures still need device verification. Install dependencies and rebuild custom native clients to include expo-haptics.
 
 Supabase migration `20261231093000_korido_rivaj_demo.sql` installs the authenticated `korido_demo` RPC and deadline sweep. The server gives each turn 30 seconds including time away from the app. Timeout, resignation, creating the third occurrence of a position with the same side to move, or being unable to move with no walls left loses the match. A waiting player gets the stake back on cancellation or after 60 seconds without a match. Koridò uses its own virtual credits, with 10 initially and 10 per refill up to 1,000. The winner receives both stakes. No paid play, wallet changes or ranking rewards. A new multiplayer search does not reserve the previous opponent.
 

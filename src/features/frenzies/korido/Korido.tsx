@@ -22,7 +22,11 @@ import RpsLobby from '../rps/RpsLobby';
 import { practiceStake } from '../rps/practice';
 import { useMatch, type Start } from './useMatch';
 import Rivaj, { useReducedMotion } from './Rivaj';
-import Board, { orient } from './Board';
+import Board from './Board';
+import { GestureDetector } from 'react-native-gesture-handler';
+import * as Haptics from 'expo-haptics';
+import { orient, rotate, legalWall } from './walls';
+import { useWallDrag } from './useWallDrag';
 
 type Props = { onBack: () => void; onLive: () => void; onTournament: () => void };
 const reasons = {
@@ -42,7 +46,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
   const [leave, ask] = useState(false);
   const [wall, preview] = useState<number | null>(null);
   const [result, show] = useState(false);
-  const [invalid, warn] = useState(false);
+  const [rejected, warn] = useState(false);
   const { width, height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const { tr, number } = useFrenziesCopy();
@@ -93,6 +97,18 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
       Math.max(280, (height - Math.max(50, top + 4) - Math.max(14, bottom) - 272) * 0.84),
     ),
   );
+  const select = React.useCallback((v: number) => {
+    warn(false);
+    preview(v);
+  }, []);
+  const canPlace = enabled && !!g?.stock[g.side - 1];
+  const drag = useWallDrag(canPlace, wall, select);
+  const candidate = drag.hover ?? wall;
+  const invalid = !!(
+    g &&
+    candidate &&
+    (!legalWall(g.pos, g.walls, orient(candidate, g.side)) || (rejected && drag.hover === null))
+  );
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   const back = () => {
     if (waiting) void send('cancel');
@@ -142,6 +158,23 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
   );
   const player = (self: boolean) => {
     if (!g) return null;
+    const stock = (
+      <>
+        {[1, 2, 3].map((n) => (
+          <View
+            key={n}
+            style={{
+              width: 5,
+              height: 16,
+              borderRadius: 2,
+              backgroundColor: dark ? '#f4d191' : '#ffaf16',
+              transform: [{ skewY: '-15deg' }],
+            }}
+          />
+        ))}
+        <Text style={text(13)}> {g.stock[self ? g.side - 1 : 2 - g.side]}</Text>
+      </>
+    );
     const active = playing && mine === self;
     const color = self ? (dark ? '#bcf34d' : '#ee3748') : dark ? '#ff8053' : '#353a46';
     return (
@@ -157,21 +190,20 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
               : tr(self ? 'Your pawn' : 'Opponent')}
           </Text>
         </View>
-        <View style={[row, { gap: 3 }]}>
-          {[1, 2, 3].map((n) => (
+        {self ? (
+          <GestureDetector gesture={drag.inventory} touchAction={canPlace ? 'none' : 'pan-y'}>
             <View
-              key={n}
-              style={{
-                width: 5,
-                height: 16,
-                borderRadius: 2,
-                backgroundColor: dark ? '#f4d191' : '#ffaf16',
-                transform: [{ skewY: '-15deg' }],
-              }}
-            />
-          ))}
-          <Text style={text(13)}> {g.stock[self ? g.side - 1 : 2 - g.side]}</Text>
-        </View>
+              testID="wall-stock"
+              style={[row, { gap: 3, minWidth: 46, height: 46, justifyContent: 'center' }]}
+            >
+              <View pointerEvents="none" style={[row, { gap: 3 }]}>
+                {stock}
+              </View>
+            </View>
+          </GestureDetector>
+        ) : (
+          <View style={[row, { gap: 3 }]}>{stock}</View>
+        )}
         {active && (
           <View
             style={[
@@ -196,9 +228,20 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
     );
   };
   const move = async (v: number) => {
-    if (!enabled) return;
+    if (!enabled || (v >= 100 && (invalid || !canPlace || drag.hover !== null))) return;
     const next = await send('move', v);
-    if (next && !next.issue) preview(null);
+    if (next && !next.issue) {
+      preview(null);
+      if (
+        v >= 100 &&
+        g &&
+        next.game?.id === g.id &&
+        next.game.walls.includes(v) &&
+        !g.walls.includes(v)
+      ) {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      }
+    }
     warn(next?.issue === 'illegal_wall');
   };
   const replay = async () => {
@@ -267,10 +310,13 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                 dark={dark}
                 reduced={reduced}
                 enabled={enabled}
-                wall={wall}
+                wall={candidate}
+                drag={drag.board}
+                gridRef={drag.gridRef}
+                invalid={invalid}
                 choose={(v) => {
                   warn(false);
-                  if (wall === null) void move(v);
+                  if (v < 100) void move(v);
                   else preview(v);
                 }}
               />
@@ -304,7 +350,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                       'Rotate',
                       () => {
                         warn(false);
-                        preview(wall >= 200 ? wall - 100 : wall + 100);
+                        preview(rotate(wall));
                       },
                       false,
                       !wall,
@@ -314,7 +360,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                       'Place',
                       () => void move(orient(wall, g.side)),
                       true,
-                      !wall || !enabled,
+                      !wall || !canPlace || invalid || drag.hover !== null,
                       'place',
                     )}
                   </>
@@ -325,9 +371,11 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                   invalid
                     ? 'Keep both paths open. Walls cannot cross or overlap.'
                     : wall !== null
-                      ? 'Tap a junction to preview a wall.'
+                      ? 'Drag to adjust. Tap the wall to rotate.'
                       : mine
-                        ? 'Reach the top row to win.'
+                        ? canPlace
+                          ? 'Reach the top row. Drag a wall from your supply.'
+                          : 'Reach the top row to win.'
                         : 'Opponent’s turn',
                 )}
               </Text>

@@ -3,12 +3,8 @@ import { Animated, Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { Game } from './useMatch';
 
-// A 180° rotation maps cells around 80 and the top-left corner of a 2×2 wall around 70.
-export function orient(value: number, side: number) {
-  if (side === 1) return value;
-  if (value < 100) return 80 - value;
-  return value - (value % 100) + 70 - (value % 100);
-}
+import { GestureDetector, type LegacyPanGesture } from 'react-native-gesture-handler';
+import { orient, rotate } from './walls';
 
 function Pawn({
   at,
@@ -138,6 +134,9 @@ type Props = {
   reduced: boolean;
   wall: number | null;
   enabled: boolean;
+  gridRef: React.RefObject<View | null>;
+  drag: LegacyPanGesture;
+  invalid: boolean;
   choose: (v: number) => void;
 };
 export default React.memo(function Board({
@@ -147,6 +146,9 @@ export default React.memo(function Board({
   reduced,
   wall,
   enabled,
+  gridRef,
+  drag,
+  invalid,
   choose,
 }: Props) {
   const s = (size - 12) / 9;
@@ -166,117 +168,121 @@ export default React.memo(function Board({
         elevation: 5,
       }}
     >
-      <View style={{ flex: 1 }}>
-        {Array.from({ length: 81 }, (_, i) => {
-          const v = orient(i, g.side);
-          const legal = wall === null && g.options.includes(v);
-          return (
-            <Pressable
-              key={i}
-              testID={'cell-' + i}
-              accessibilityRole="button"
-              accessibilityLabel={String.fromCharCode(65 + (i % 9)) + (9 - Math.floor(i / 9))}
-              disabled={!enabled || !legal}
-              onPress={() => choose(v)}
-              style={{
-                position: 'absolute',
-                alignItems: 'center',
-                justifyContent: 'center',
-                left: (i % 9) * s + 2,
-                top: Math.floor(i / 9) * s + 2,
-                width: s - 4,
-                height: s - 4,
-                borderRadius: 6,
-                borderBottomWidth: 1,
-                borderBottomColor: dark ? '#182c20' : '#bdcbbd',
-                backgroundColor:
-                  i < 9
-                    ? dark
-                      ? '#476137'
-                      : '#b9dfc7'
-                    : legal
-                      ? dark
-                        ? '#456239'
-                        : '#c6e4d1'
-                      : dark
-                        ? '#304637'
-                        : '#fafbf6',
-              }}
-            >
-              {i < 9 && !legal && (
-                <View
-                  style={{
-                    width: 7,
-                    height: 7,
-                    borderTopWidth: 1,
-                    borderLeftWidth: 1,
-                    borderColor: dark ? '#accc83' : '#66947a',
-                    transform: [{ rotate: '45deg' }],
-                  }}
-                />
-              )}
-              {legal && (
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: accent }} />
-              )}
-            </Pressable>
-          );
-        })}
-        {g.walls.map((v) => (
-          <Rail
-            key={v}
-            s={s}
-            code={orient(v, g.side)}
-            reduced={reduced}
-            color={dark ? '#f4d191' : '#ffaf16'}
-          />
-        ))}
-        {g.pos.map((v, i) => (
-          <Pawn
-            key={i}
-            at={orient(v, g.side)}
-            size={s}
-            reduced={reduced}
-            delay={g.bot && i === 1 ? 300 : 0}
-            color={i + 1 === g.side ? (dark ? '#bcf34d' : '#ee3748') : dark ? '#ff8053' : '#353a46'}
-          />
-        ))}
-        {wall !== null &&
-          Array.from({ length: 64 }, (_, i) => {
-            const x = i % 8,
-              y = Math.floor(i / 8);
+      <GestureDetector gesture={drag} touchAction={wall === null ? 'pan-y' : 'none'}>
+        <View ref={gridRef} collapsable={false} testID="korido-grid" style={{ flex: 1 }}>
+          {Array.from({ length: 81 }, (_, i) => {
+            const v = orient(i, g.side);
+            const legal = wall === null && g.options.includes(v);
             return (
               <Pressable
                 key={i}
-                disabled={!enabled}
-                testID={'anchor-' + i}
+                testID={'cell-' + i}
                 accessibilityRole="button"
-                accessibilityLabel={String.fromCharCode(65 + x) + (8 - y)}
-                onPress={() => choose((wall >= 200 ? 200 : 100) + 9 * y + x)}
+                accessibilityLabel={String.fromCharCode(65 + (i % 9)) + (9 - Math.floor(i / 9))}
+                disabled={!enabled || !legal}
+                onPress={() => choose(v)}
                 style={{
                   position: 'absolute',
-                  left: (x + 0.5) * s,
-                  top: (y + 0.5) * s,
-                  width: s,
-                  height: s,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  left: (i % 9) * s + 2,
+                  top: Math.floor(i / 9) * s + 2,
+                  width: s - 4,
+                  height: s - 4,
+                  borderRadius: 6,
+                  borderBottomWidth: 1,
+                  borderBottomColor: dark ? '#182c20' : '#bdcbbd',
+                  backgroundColor:
+                    i < 9
+                      ? dark
+                        ? '#476137'
+                        : '#b9dfc7'
+                      : legal
+                        ? dark
+                          ? '#456239'
+                          : '#c6e4d1'
+                        : dark
+                          ? '#304637'
+                          : '#fafbf6',
                 }}
               >
-                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: accent }} />
+                {i < 9 && !legal && (
+                  <View
+                    style={{
+                      width: 7,
+                      height: 7,
+                      borderTopWidth: 1,
+                      borderLeftWidth: 1,
+                      borderColor: dark ? '#accc83' : '#66947a',
+                      transform: [{ rotate: '45deg' }],
+                    }}
+                  />
+                )}
+                {legal && (
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: accent }} />
+                )}
               </Pressable>
             );
           })}
-        {wall !== null && wall > 0 && (
-          <Rail
-            key={wall}
-            s={s}
-            code={wall}
-            reduced={reduced}
-            preview
-            color={dark ? '#baff41' : '#1475dc'}
-          />
-        )}
-      </View>
+          {g.walls.map((v) => (
+            <Rail
+              key={v}
+              s={s}
+              code={orient(v, g.side)}
+              reduced={reduced}
+              color={dark ? '#f4d191' : '#ffaf16'}
+            />
+          ))}
+          {g.pos.map((v, i) => (
+            <Pawn
+              key={i}
+              at={orient(v, g.side)}
+              size={s}
+              reduced={reduced}
+              delay={g.bot && i === 1 ? 300 : 0}
+              color={i + 1 === g.side ? (dark ? '#bcf34d' : '#ee3748') : dark ? '#ff8053' : '#353a46'}
+            />
+          ))}
+          {wall !== null &&
+            Array.from({ length: 64 }, (_, i) => {
+              const x = i % 8,
+                y = Math.floor(i / 8);
+              return (
+                <Pressable
+                  key={i}
+                  disabled={!enabled}
+                  testID={'anchor-' + i}
+                  accessibilityRole="button"
+                  accessibilityLabel={String.fromCharCode(65 + x) + (8 - y)}
+                  onPress={() => {
+                    const target = (wall >= 200 ? 200 : 100) + 9 * y + x;
+                    choose(target === wall ? rotate(wall) : target);
+                  }}
+                  style={{
+                    position: 'absolute',
+                    left: (x + 0.5) * s,
+                    top: (y + 0.5) * s,
+                    width: s,
+                    height: s,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: accent }} />
+                </Pressable>
+              );
+            })}
+          {wall !== null && wall > 0 && (
+            <Rail
+              s={s}
+              code={wall}
+              reduced
+              preview
+              color={invalid ? '#ef5b61' : dark ? '#baff41' : '#1475dc'}
+            />
+          )}
+        </View>
+      </GestureDetector>
     </View>
   );
 });
