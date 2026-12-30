@@ -2500,3 +2500,9 @@ Computer practice uses locally bundled transparent WebP sheets in `src/features/
 Each sheet contains 200 × 330 cells in a 5 × 5 grid. Both hands rest as closed fists and pump together three times. Both fists rise and fall together on a shared native Animated value. Their horizontal positions and wrist angles stay fixed throughout the countdown. Each completed shake starts the next, and only the third completion unlocks the finger frames. Rock stays closed. Paper and scissors unfold directly from the fist over 12 frames each. Replay closes both fists before starting a fresh 90-second clock. A timeout leaves the player without a scored move.
 
 Run `node --test tests/frenzies-rps-motion.test.cjs` for timing and frame selection. The isolated Expo web review uses `scripts/frenzies-rps-motion-review.cjs` against the review export on port 8765. Native device performance still needs verification.
+
+### Konsoliss Hub history
+
+Use **Load older records** on Hub lists to expand the signed-in customer's history. The app rebuilds a requested window in pages of 100 with a one-row lookahead and a timestamp plus UUID cursor. Search covers loaded records. Expanded views support manual and foreground refresh. Returning home resets the requested depth. Published sourcing reports and refund reviews are scoped through the owned request, independently of the latest 100 request IDs. Payment history retains its own ledger cursors. Warehouse package summaries, address lists and pending estimates retain their existing limits.
+
+After changing Hub components, run the preview sync script and its --check mode against tiss-admin. Test equal timestamps, failure on a second page and customer switching. The 105-ticket Chromium check uses isolated records, not a production sign-in. Native and live staff-to-customer verification remain outstanding.
