@@ -82,11 +82,15 @@ export const sizes = {
 export function frenziesPalette(dark: boolean) {
   return {
     ...colors,
+    warmSurface: dark ? '#37291F' : '#FBEFE8',
+    goldSurface: dark ? '#332F20' : '#F8F3E7',
+    warmText: dark ? '#F0BFA4' : '#8A6A59',
+    noteText: dark ? '#F0BFA4' : '#765A4B',
     pageBg: dark ? '#111912' : colors.pageBg,
     textPrimary: dark ? '#EFF4EC' : colors.textPrimary,
     textSecondary: dark ? '#ACB9AE' : colors.textSecondary,
     header: {...colors.header, pillBg: dark ? '#28352A' : colors.header.pillBg},
-    rankings: {...colors.rankings, cardBg: dark ? '#19231B' : colors.rankings.cardBg, cardBorder: dark ? '#354338' : colors.rankings.cardBorder, rowBorder: dark ? '#2B382E' : colors.rankings.rowBorder, text: dark ? '#EFF4EC' : colors.rankings.text, avatarBg: dark ? '#2B382E' : colors.rankings.avatarBg},
+    rankings: {...colors.rankings, avatarText: dark ? '#CCD5CE' : colors.rankings.avatarText, cardBg: dark ? '#19231B' : colors.rankings.cardBg, cardBorder: dark ? '#354338' : colors.rankings.cardBorder, rowBorder: dark ? '#2B382E' : colors.rankings.rowBorder, text: dark ? '#EFF4EC' : colors.rankings.text, avatarBg: dark ? '#2B382E' : colors.rankings.avatarBg},
     pass: {...colors.pass, bg: dark ? '#19231B' : colors.pass.bg, border: dark ? '#354338' : colors.pass.border},
     nav: {...colors.nav, bg: dark ? '#19231B' : colors.nav.bg, inactive: dark ? '#ACB9AE' : colors.nav.inactive},
     flow: {surface: dark ? '#19231B' : '#F7F8FA', border: dark ? '#354338' : '#EEF0F3', selected: dark ? '#253B25' : '#F3F9EA', action: dark ? '#B3DF4B' : '#173A12', onAction: dark ? '#173A12' : '#FFFFFF', danger: dark ? '#FFB8A9' : '#A32D26'},

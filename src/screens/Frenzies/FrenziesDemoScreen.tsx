@@ -1,8 +1,10 @@
+import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
+import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React, { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
-import { colors } from '../../theme/frenziesTheme';
+import { colors, frenziesPalette } from '../../theme/frenziesTheme';
 import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 import { fonts } from '../../theme/frenziesFonts';
 import { assets } from '../../theme/frenziesAssets';
@@ -19,90 +21,102 @@ const tx = (size: number, family: string, color: string = colors.textPrimary) =>
 });
 
 function BalanceCard({ balance, onAdd }: { balance: number; onAdd: () => void }) {
+  const { tr, number } = useFrenziesCopy();
+  const s = lightStyles;
   return <View style={s.balanceCard}>
     <View style={s.balanceTop}>
-      <View><Text style={tx(12, fonts.medium, colors.textSecondary)}>Practice balance</Text><Text style={[tx(29, fonts.bold), { marginTop: 5 }]}>{balance.toFixed(2)}</Text></View>
+      <View><Text style={tx(12, fonts.medium, colors.textSecondary)}>{tr('Practice balance')}</Text><Text style={[tx(29, fonts.bold), { marginTop: 5 }]}>{number(balance, 2)}</Text></View>
       <View style={s.demoCoin}><MaterialCommunityIcons name="gamepad-variant-outline" size={23} color={colors.textPrimary} /></View>
     </View>
     <View style={s.balanceBottom}>
-      <Text style={[tx(11, fonts.regular, colors.textSecondary), { flex: 1, paddingRight: 10 }]}>Virtual funds only</Text>
-      <Pressable onPress={onAdd} style={s.addFunds}><Text style={tx(11, fonts.bold)}>Add practice credits</Text></Pressable>
+      <Text style={[tx(11, fonts.regular, colors.textSecondary), { flex: 1, paddingRight: 10 }]}>{tr('Virtual funds only')}</Text>
+      <Pressable onPress={onAdd} style={s.addFunds}><Text style={tx(11, fonts.bold)}>{tr('Add practice credits')}</Text></Pressable>
     </View>
   </View>;
 }
 
 function ModeCard({ icon, title, subtitle, button, onPress, highlighted }: { icon: React.ReactNode; title: string; subtitle: string; button: string; onPress: () => void; highlighted?: boolean }) {
+  const { colors: theme, dark } = useFrenziesTheme();
+  const s = dark ? darkStyles : lightStyles;
   return <View style={[s.modeCard, highlighted && s.modeCardHighlight]}>
     <View style={s.modeTopRow}>
       <View style={s.modeIcon}>{icon}</View>
-      <Text style={[tx(16, fonts.bold), { flex: 1, marginLeft: 10, paddingRight: 8 }]}>{title}</Text>
+      <Text style={[tx(16, fonts.bold, theme.textPrimary), { flex: 1, marginLeft: 10, paddingRight: 8 }]}>{title}</Text>
       <Pressable onPress={onPress} style={[s.modeButton, highlighted && s.modeButtonHighlight]}>
         <Text style={tx(13, fonts.bold, highlighted ? colors.white : colors.textPrimary)}>{button}</Text>
         <MaterialIcons name="chevron-right" size={18} color={highlighted ? colors.white : colors.textPrimary} />
       </Pressable>
     </View>
-    <Text style={[tx(11.5, fonts.regular, colors.textSecondary), { marginTop: 6, lineHeight: 16 }]}>{subtitle}</Text>
+    <Text style={[tx(11.5, fonts.regular, theme.textSecondary), { marginTop: 6, lineHeight: 16 }]}>{subtitle}</Text>
   </View>;
 }
 
 function GameCard({ game, selected, onPress }: { game: DemoGame; selected: boolean; onPress: () => void }) {
+  const { tr } = useFrenziesCopy();
+  const s = lightStyles;
   return <Pressable onPress={onPress} style={[s.gameCard, selected && s.gameCardSelected]}>
     <Image source={game.image} style={s.gameImage} resizeMode={game.id === 'korido' ? 'contain' : 'cover'} />
     <View style={s.gameOverlay} />
-    <View style={s.practiceBadge}><Text style={tx(9, fonts.bold)}>PRACTICE</Text></View>
-    <View style={s.durationBadge}><MaterialCommunityIcons name="timer-outline" size={11} color={colors.textPrimary} /><Text style={[tx(9, fonts.medium), { marginLeft: 3 }]}>{game.duration}</Text></View>
-    <View style={s.gameCopy}><Text numberOfLines={2} style={tx(14, fonts.bold, colors.white)}>{game.title}</Text><Text numberOfLines={1} style={[tx(10.5, fonts.regular, colors.white), { marginTop: 3, opacity: .85 }]}>{game.subtitle}</Text></View>
+    <View style={s.practiceBadge}><Text style={tx(9, fonts.bold)}>{tr('PRACTICE')}</Text></View>
+    <View style={s.durationBadge}><MaterialCommunityIcons name="timer-outline" size={11} color={colors.textPrimary} /><Text style={[tx(9, fonts.medium), { marginLeft: 3 }]}>{tr(game.duration)}</Text></View>
+    <View style={s.gameCopy}><Text numberOfLines={2} style={tx(14, fonts.bold, colors.white)}>{tr(game.title)}</Text><Text numberOfLines={2} style={[tx(10.5, fonts.regular, colors.white), { marginTop: 3, opacity: .85 }]}>{tr(game.subtitle)}</Text></View>
     {selected && <View style={s.selectedCheck}><MaterialIcons name="check" size={15} color={colors.textPrimary} /></View>}
   </Pressable>;
 }
 
 function PlayerRow({ player, onChallenge }: { player: typeof DEMO_PLAYERS[number]; onChallenge: () => void }) {
+  const { tr } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const s = dark ? darkStyles : lightStyles;
   return <View style={s.playerRow}>
-    <View style={s.avatar}><Text style={tx(12, fonts.bold, colors.textSecondary)}>{player.name.slice(0, 1)}</Text></View>
+    <View style={s.avatar}><Text style={tx(12, fonts.bold, theme.textSecondary)}>{player.name.slice(0, 1)}</Text></View>
     <View style={{ flex: 1, marginLeft: 10 }}>
-      <View style={s.playerNameRow}><Text style={tx(13, fonts.semibold)}>{player.name}</Text><View style={s.onlineDot} /><Text style={tx(10, fonts.regular, colors.textSecondary)}>Online</Text></View>
-      <Text style={[tx(10.5, fonts.regular, colors.textSecondary), { marginTop: 3 }]}>{player.game}</Text>
+      <View style={s.playerNameRow}><Text style={tx(13, fonts.semibold, theme.textPrimary)}>{player.name}</Text><View style={s.onlineDot} /><Text style={tx(10, fonts.regular, theme.textSecondary)}>{tr('Online')}</Text></View>
+      <Text style={[tx(10.5, fonts.regular, theme.textSecondary), { marginTop: 3 }]}>{tr(player.game)}</Text>
     </View>
-    <Pressable onPress={onChallenge} style={s.challengeButton}><Text style={tx(11, fonts.bold, colors.white)}>Challenge</Text></Pressable>
+    <Pressable onPress={onChallenge} style={s.challengeButton}><Text style={tx(11, fonts.bold, colors.white)}>{tr('Challenge')}</Text></Pressable>
   </View>;
 }
 
 export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlayRps, gameId = 'rps', credits, onCreditsChange }: { credits?: number; onCreditsChange?: (amount: number) => void; gameId?: string; onBack?: () => void; onViewOnlinePlayers?: () => void; onPlayRps?: () => void }) {
+  const { tr } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const s = dark ? darkStyles : lightStyles;
   const [localCredits, setLocalCredits] = useState(10);
   const balance = credits ?? localCredits;
   const [selectedGame, setSelectedGame] = useState(gameId);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; name?: string; game?: string } | null>(null);
   const selected = useMemo(() => GAMES.find(g => g.id === selectedGame) ?? GAMES[0], [selectedGame]);
   const addFunds = () => {
     (onCreditsChange ?? setLocalCredits)(Math.min(balance + 10, 1000));
-    setNotice(balance >= 1000 ? 'Practice balance is capped at 1000.' : 'Practice credits added.');
+    setNotice({ text: balance >= 1000 ? 'Practice balance is capped at 1000.' : 'Practice credits added.' });
   };
-  const playComputer = () => { if (selectedGame === 'rps') onPlayRps?.(); else setNotice(selected.title + ' practice is not available yet.'); };
-  const challengePlayer = (name: string) => setNotice('Practice challenge selected for ' + name + '.');
+  const playComputer = () => { if (selectedGame === 'rps') onPlayRps?.(); else setNotice({ text: '{game} practice is not available yet.', game: selected.title }); };
+  const challengePlayer = (name: string) => setNotice({ text: 'Practice challenge selected for {name}.', name });
 
   return <View style={s.safe}>
     <FrenziesPage
       header={<FrenziesHeader title="Frenzies" onBack={onBack} demo showPoints={false} />}
       contentStyle={s.content}
     >
-      <View style={s.intro}><Text style={tx(25, fonts.bold)}>Practice your game.</Text><Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 6, lineHeight: 19 }]}>Pick a game and practice with virtual credits.</Text></View>
+      <View style={s.intro}><Text style={tx(25, fonts.bold, theme.textPrimary)}>{tr('Practice your game.')}</Text><Text style={[tx(13, fonts.regular, theme.textSecondary), { marginTop: 6, lineHeight: 19 }]}>{tr('Pick a game and practice with virtual credits.')}</Text></View>
       <BalanceCard balance={balance} onAdd={addFunds} />
-      <Text style={[tx(17, fonts.bold), { marginTop: 22 }]}>How do you want to play?</Text>
+      <Text style={[tx(17, fonts.bold, theme.textPrimary), { marginTop: 22 }]}>{tr('How do you want to play?')}</Text>
       <View style={{ marginTop: 12, gap: 10 }}>
-        <ModeCard highlighted icon={<MaterialCommunityIcons name="robot-outline" size={24} color={colors.textPrimary} />} title="Play Computer" subtitle="Practice solo against the AI. No other player needed." button="Play" onPress={playComputer} />
-        <ModeCard icon={<MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textPrimary} />} title="Practice opponents" subtitle="Online matches are not available yet." button="Find players" onPress={() => onViewOnlinePlayers?.()} />
+        <ModeCard highlighted icon={<MaterialCommunityIcons name="robot-outline" size={24} color={colors.textPrimary} />} title={tr('Play Computer')} subtitle={tr('Practice solo against the AI. No other player needed.')} button={tr('Play')} onPress={playComputer} />
+        <ModeCard icon={<MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textPrimary} />} title={tr('Practice opponents')} subtitle={tr('Online matches are not available yet.')} button={tr('Find players')} onPress={() => onViewOnlinePlayers?.()} />
       </View>
-      <View style={s.sectionHeader}><Text style={tx(17, fonts.bold)}>Choose a game</Text><Text style={tx(11, fonts.regular, colors.textSecondary)}>Selected: {selected.title}</Text></View>
+      <View style={s.sectionHeader}><Text style={tx(17, fonts.bold, theme.textPrimary)}>{tr('Choose a game')}</Text><Text style={[tx(11, fonts.regular, theme.textSecondary), { flexShrink: 1, textAlign: 'right', marginLeft: 8 }]}>{tr('Selected: {game}', { game: tr(selected.title) })}</Text></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 18 }}>{GAMES.map(game => <GameCard key={game.id} game={game} selected={game.id === selectedGame} onPress={() => setSelectedGame(game.id)} />)}</ScrollView>
-      <View style={s.playersHeader}><View><Text style={tx(17, fonts.bold)}>Practice opponents</Text><Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 3 }]}>Challenge someone. Sharpen your skills.</Text></View><Pressable onPress={() => onViewOnlinePlayers?.()} style={s.onlineCount}><View style={s.onlineDot} /><Text style={tx(10, fonts.bold)}>View</Text><MaterialIcons name="chevron-right" size={16} color={colors.textSecondary} /></Pressable></View>
+      <View style={s.playersHeader}><View style={{ flex: 1 }}><Text style={tx(17, fonts.bold, theme.textPrimary)}>{tr('Practice opponents')}</Text><Text style={[tx(11, fonts.regular, theme.textSecondary), { marginTop: 3 }]}>{tr('Challenge someone. Sharpen your skills.')}</Text></View><Pressable onPress={() => onViewOnlinePlayers?.()} style={s.onlineCount}><View style={s.onlineDot} /><Text style={tx(10, fonts.bold, theme.textPrimary)}>{tr('View')}</Text><MaterialIcons name="chevron-right" size={16} color={theme.textSecondary} /></Pressable></View>
       {DEMO_PLAYERS.length > 0 && <ScrollView style={s.playersCard} contentContainerStyle={{ flexGrow: 1 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>{DEMO_PLAYERS.map((player, i) => <React.Fragment key={player.id}><PlayerRow player={player} onChallenge={() => challengePlayer(player.name)} />{i < DEMO_PLAYERS.length - 1 && <View style={s.divider} />}</React.Fragment>)}</ScrollView>}
-      {notice && <Pressable onPress={() => setNotice(null)} style={s.notice}><MaterialCommunityIcons name="information-outline" size={17} color={colors.textPrimary} /><Text style={[tx(11, fonts.medium), { flex: 1, marginLeft: 7 }]}>{notice}</Text><MaterialIcons name="close" size={16} color={colors.textSecondary} /></Pressable>}
-      <View style={s.disclaimer}><MaterialCommunityIcons name="shield-check-outline" size={18} color={colors.textSecondary} /><Text style={[tx(10.5, fonts.regular, colors.textSecondary), { flex: 1, marginLeft: 8, lineHeight: 15 }]}>Practice credits have no cash value.</Text></View>
+      {notice && <Pressable onPress={() => setNotice(null)} style={s.notice}><MaterialCommunityIcons name="information-outline" size={17} color={colors.textPrimary} /><Text style={[tx(11, fonts.medium), { flex: 1, marginLeft: 7 }]}>{tr(notice.text, { game: tr(notice.game ?? ''), name: notice.name ?? '' })}</Text><MaterialIcons name="close" size={16} color={colors.textSecondary} /></Pressable>}
+      <View style={s.disclaimer}><MaterialCommunityIcons name="shield-check-outline" size={18} color={theme.textSecondary} /><Text style={[tx(10.5, fonts.regular, theme.textSecondary), { flex: 1, marginLeft: 8, lineHeight: 15 }]}>{tr('Practice credits have no cash value.')}</Text></View>
     </FrenziesPage>
   </View>;
 }
 
-const s = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
   header: { height: 86, paddingHorizontal: 18, paddingBottom: 10, flexDirection: 'row', alignItems: 'flex-end', backgroundColor: colors.pageBg },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
@@ -143,3 +157,16 @@ const s = StyleSheet.create({
   notice: { marginTop: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: 13, backgroundColor: colors.streak.shieldPill, flexDirection: 'row', alignItems: 'center' },
   disclaimer: { marginTop: 16, padding: 13, borderRadius: 14, backgroundColor: '#F7F8FA', flexDirection: 'row', alignItems: 'flex-start' },
 });
+
+const night = frenziesPalette(true);
+const darkStyles = {
+  ...lightStyles,
+  safe: { ...lightStyles.safe, backgroundColor: night.pageBg },
+  modeCard: { ...lightStyles.modeCard, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  playersCard: { ...lightStyles.playersCard, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  onlineCount: { ...lightStyles.onlineCount, backgroundColor: night.flow.surface },
+  disclaimer: { ...lightStyles.disclaimer, backgroundColor: night.flow.surface },
+  avatar: { ...lightStyles.avatar, backgroundColor: night.rankings.avatarBg },
+  modeCardHighlight: { ...lightStyles.modeCardHighlight, backgroundColor: night.flow.selected, borderColor: night.flow.border },
+  divider: { ...lightStyles.divider, backgroundColor: night.rankings.rowBorder },
+};

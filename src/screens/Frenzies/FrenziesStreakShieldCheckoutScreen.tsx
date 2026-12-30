@@ -1,8 +1,10 @@
+import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
+import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '../../components/frenzies/FrenziesLineIcon';
-import { colors } from '../../theme/frenziesTheme';
+import { colors, frenziesPalette } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
 
@@ -15,9 +17,11 @@ type Method = 'card' | 'wallet' | 'moncash' | 'natcash' | 'apple' | 'google' | '
 function MethodRow({ method, title, subtitle, selected, onPress, logo, compact, logoOnly }: {
   method: Method; title: string; subtitle?: string; selected: boolean; onPress: () => void; logo?: React.ReactNode; compact?: boolean; logoOnly?: boolean;
 }) {
+  const { colors: theme, dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
   if (logoOnly) {
     return (
-      <Pressable onPress={onPress} style={styles.logoOnlyPressable}>
+      <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.logoOnlyPressable}>
         <View style={[styles.walletLogoTile, selected && styles.walletLogoSelected]}>
           {logo}
           {selected && (
@@ -33,8 +37,8 @@ function MethodRow({ method, title, subtitle, selected, onPress, logo, compact, 
   return (
     <Pressable onPress={onPress} style={[styles.methodRow, selected && styles.methodSelected]}>
       <View style={styles.methodCopy}>
-        <Text style={tx(14, fonts.semibold)}>{title}</Text>
-        {!!subtitle && <Text style={[tx(12, fonts.regular, colors.textSecondary), { marginTop: 3 }]}>{subtitle}</Text>}
+        <Text style={tx(14, fonts.semibold, theme.textPrimary)}>{title}</Text>
+        {!!subtitle && <Text style={[tx(12, fonts.regular, theme.textSecondary), { marginTop: 3 }]}>{subtitle}</Text>}
       </View>
       <View style={[styles.radio, selected && styles.radioSelected]}>
         {selected && <View style={styles.radioDot} />}
@@ -46,48 +50,50 @@ function MethodRow({ method, title, subtitle, selected, onPress, logo, compact, 
 export default function FrenziesStreakShieldCheckoutScreen({
   onBack, quantity = 5, total = 1,
 }: { onBack?: () => void; quantity?: number; total?: number }) {
+  const { tr, usd } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
   const [selectedMethod, setSelectedMethod] = useState<Method>('wallet');
 
   return (
     <View style={styles.safe}>
       <FrenziesPage
-        header={<FrenziesHeader title="Checkout" onBack={onBack} showPoints={false} />}
+        header={<FrenziesHeader title={tr('Checkout')} onBack={onBack} showPoints={false} />}
         contentStyle={styles.content}
       >
-        <Text style={tx(24, fonts.bold)}>Review your selection</Text>
-        <Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 7 }]}>
-          Payment methods are shown for reference only.
-        </Text>
+        <Text style={tx(24, fonts.bold, theme.textPrimary)}>{tr('Review your selection')}</Text>
+        <Text style={[tx(13, fonts.regular, theme.textSecondary), { marginTop: 7 }]}>
+          {tr('Payment methods are shown for reference only.')}</Text>
 
         <View style={styles.summary}>
           <View style={styles.icon}><MaterialCommunityIcons name="shield-check" size={25} color={colors.textPrimary} /></View>
           <View style={styles.summaryCopy}>
-            <Text style={tx(17, fonts.bold)}>{quantity} Streak Shields</Text>
-            <Text style={[tx(12, fonts.regular, colors.textSecondary), { marginTop: 4 }]}>Virtual item for your Frenzies streak</Text>
+            <Text style={tx(17, fonts.bold, theme.textPrimary)}>{quantity === 1 ? tr('1 Streak Shield') : tr('{count} Streak Shields', { count: quantity })}</Text>
+            <Text style={[tx(12, fonts.regular, theme.textSecondary), { marginTop: 4 }]}>{tr('Virtual item for your Frenzies streak')}</Text>
           </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={tx(15, fonts.bold)}>Payment method</Text>
+          <Text style={tx(15, fonts.bold, theme.textPrimary)}>{tr('Payment method')}</Text>
 
-          <Text style={[tx(13, fonts.semibold), { marginTop: 12 }]}>Bank card</Text>
+          <Text style={[tx(13, fonts.semibold, theme.textPrimary), { marginTop: 12 }]}>{tr('Bank card')}</Text>
           <View style={[styles.methods, styles.bankCardMethods, styles.flatMethods, { marginTop: 9 }]}>
-            <MethodRow method="card" title="Bank card" selected={selectedMethod === 'card'} onPress={() => setSelectedMethod('card')} compact />
+            <MethodRow method="card" title={tr('Bank card')} selected={selectedMethod === 'card'} onPress={() => setSelectedMethod('card')} compact />
           </View>
 
-          <Text style={[tx(13, fonts.semibold), { marginTop: 20 }]}>Wantiss Wallet</Text>
+          <Text style={[tx(13, fonts.semibold, theme.textPrimary), { marginTop: 20 }]}>{tr('Wantiss Wallet')}</Text>
           <View style={[styles.methods, styles.flatMethods, { marginTop: 9 }]}>
             <MethodRow
               method="wallet"
-              title="Wantiss Wallet"
-              subtitle="Use your available Wallet balance"
+              title={tr('Wantiss Wallet')}
+              subtitle={tr('Use your available Wallet balance')}
               selected={selectedMethod === 'wallet'}
               onPress={() => setSelectedMethod('wallet')}
               compact
             />
           </View>
 
-          <Text style={[tx(13, fonts.semibold), { marginTop: 20 }]}>Digital wallets</Text>
+          <Text style={[tx(13, fonts.semibold, theme.textPrimary), { marginTop: 20 }]}>{tr('Digital wallets')}</Text>
           <View style={{ marginTop: 9 }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalMethods}>
               <MethodRow method="moncash" title="MonCash" selected={selectedMethod === 'moncash'} onPress={() => setSelectedMethod('moncash')} logo={<Text style={styles.walletLogo}>MC</Text>} logoOnly />
@@ -100,26 +106,25 @@ export default function FrenziesStreakShieldCheckoutScreen({
         </View>
 
         <View style={styles.totalCard}>
-          <View style={styles.row}><Text style={tx(13, fonts.regular, colors.textSecondary)}>Streak Shields</Text><Text style={tx(14, fonts.semibold)}>{quantity}</Text></View>
-          <View style={[styles.row, { marginTop: 12 }]}><Text style={tx(13, fonts.regular, colors.textSecondary)}>Total</Text><Text style={tx(21, fonts.bold)}>{'$'}{total.toFixed(2)}</Text></View>
+          <View style={styles.row}><Text style={tx(13, fonts.regular, theme.textSecondary)}>{tr(quantity === 1 ? 'Streak Shield' : 'Streak Shields')}</Text><Text style={tx(14, fonts.semibold, theme.textPrimary)}>{quantity}</Text></View>
+          <View style={[styles.row, { marginTop: 12 }]}><Text style={tx(13, fonts.regular, theme.textSecondary)}>{tr('Total')}</Text><Text style={tx(21, fonts.bold, theme.textPrimary)}>{usd(total, 2)}</Text></View>
         </View>
 
         <View style={styles.notice}>
           <MaterialCommunityIcons name="shield-alert-outline" size={20} color={colors.textPrimary} />
-          <Text style={[tx(12, fonts.regular, colors.textSecondary), { flex: 1, marginLeft: 9 }]}>
-            Purchases are not available yet. No payment will be taken.
-          </Text>
+          <Text style={[tx(12, fonts.regular, theme.textSecondary), { flex: 1, marginLeft: 9 }]}>
+            {tr('Purchases are not available yet. No payment will be taken.')}</Text>
         </View>
 
         <Pressable disabled accessibilityState={{ disabled: true }} style={[styles.pay, { opacity: 0.5 }]}>
-          <Text style={tx(15, fonts.bold)}>Payment unavailable</Text>
+          <Text style={tx(15, fonts.bold)}>{tr('Payment unavailable')}</Text>
         </Pressable>
       </FrenziesPage>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
   content: { paddingHorizontal: 18, paddingBottom: 40, paddingTop: 15 },
   summary: { marginTop: 22, backgroundColor: colors.white, borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rankings.cardBorder },
@@ -152,3 +157,20 @@ const styles = StyleSheet.create({
   notice: { marginTop: 14, padding: 14, borderRadius: 15, backgroundColor: colors.streak.shieldPill, flexDirection: 'row', alignItems: 'flex-start' },
   pay: { height: 50, marginTop: 18, borderRadius: 14, backgroundColor: colors.streak.shieldPill, alignItems: 'center', justifyContent: 'center' },
 });
+
+const night = frenziesPalette(true);
+const darkStyles = {
+  ...lightStyles,
+  safe: { ...lightStyles.safe, backgroundColor: night.pageBg },
+  summary: { ...lightStyles.summary, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  methods: { ...lightStyles.methods, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  totalCard: { ...lightStyles.totalCard, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  walletLogoTile: { ...lightStyles.walletLogoTile, backgroundColor: night.rankings.avatarBg },
+  methodSelected: { ...lightStyles.methodSelected, backgroundColor: night.flow.selected },
+  walletLogoSelected: { ...lightStyles.walletLogoSelected, backgroundColor: night.flow.selected },
+  emptyAction: { ...lightStyles.emptyAction, backgroundColor: night.flow.selected },
+  methodRow: { ...lightStyles.methodRow, borderBottomColor: night.rankings.rowBorder },
+  walletLogo: { ...lightStyles.walletLogo, color: night.textPrimary },
+  radioSelected: { ...lightStyles.radioSelected, borderColor: night.flow.action },
+  radioDot: { ...lightStyles.radioDot, backgroundColor: night.flow.action },
+};

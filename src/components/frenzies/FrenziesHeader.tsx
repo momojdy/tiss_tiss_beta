@@ -1,3 +1,6 @@
+import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
+import { StatusBar } from 'expo-status-bar';
+import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -24,9 +27,10 @@ function headerTop(top: number) {
 
 // Mount only the trigger outside the home scroll view. Its center aligns with the 38-unit row.
 export function FrenziesMenuButton({ onPress }: { onPress: () => void }) {
+  const { tr } = useFrenziesCopy();
   const { top } = useSafeAreaInsets();
   return (
-    <FloatingQuickMenuButton top={headerTop(top) - 2} testID="frenzies-quick-menu"
+    <FloatingQuickMenuButton label={tr('Open quick menu')} top={headerTop(top) - 2} testID="frenzies-quick-menu"
       background={colors.gameCard.playBg} color={colors.pass.cta} onPress={onPress} />
   );
 }
@@ -49,16 +53,19 @@ export default function FrenziesHeader({
   points, onBack, title = 'Frenzies', demo = false, showPoints = true,
   variant = 'detail', theme,
 }: Props) {
+  const { tr, number } = useFrenziesCopy();
   const { top } = useSafeAreaInsets();
-  const palette = theme ?? colors;
+  const { colors: featureColors, dark } = useFrenziesTheme();
+  const palette = theme ?? featureColors;
   const home = variant === 'home';
   // 50 + 38 + 12 = 100. Allow extra space for the notch and wrapped titles.
   const paddingTop = headerTop(top);
   return (
     <View style={{ backgroundColor: palette.pageBg }}>
+      {!home && <StatusBar style={dark ? 'light' : 'dark'} />}
       <View testID="frenzies-header" style={[styles.header, { paddingTop }]}>
         <View style={[styles.row, home && styles.menuSpace]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Go back"
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Go back')}
             onPress={onBack} hitSlop={5} style={styles.back}>
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none"
               stroke={palette.textPrimary} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round">
@@ -68,11 +75,11 @@ export default function FrenziesHeader({
           <FrenziesTitle testID="frenzies-title" style={[styles.title, { color: palette.textPrimary }]}>
             {title}
           </FrenziesTitle>
-          {demo && <View style={styles.demoPill}><View style={styles.demoDot} /><Text style={styles.demoText}>PRACTICE</Text></View>}
+          {demo && <View style={styles.demoPill}><View style={styles.demoDot} /><Text style={styles.demoText}>{tr('PRACTICE')}</Text></View>}
           {showPoints && (
             <View testID="frenzies-points" style={[styles.pointsPill, { backgroundColor: palette.header.pillBg }]}>
               <MaterialCommunityIcons name="lightning-bolt" size={17} color={palette.header.bolt} />
-              <Text style={[styles.points, { color: palette.textPrimary }]}>{(points ?? 0).toLocaleString()}</Text>
+              <Text style={[styles.points, { color: palette.textPrimary }]}>{number(points ?? 0)}</Text>
             </View>
           )}
         </View>

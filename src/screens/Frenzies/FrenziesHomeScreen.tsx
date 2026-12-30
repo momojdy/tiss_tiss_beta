@@ -1,3 +1,4 @@
+import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import { PaletteQuickMenu } from '../../shared/featurePalette/PaletteQuickMenu';
@@ -19,7 +20,7 @@ import {
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
 
-import { colors, sizes, tournamentTiers, TournamentTierKey } from '../../theme/frenziesTheme';
+import { colors, frenziesPalette, sizes, tournamentTiers, TournamentTierKey } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 import { assets, gameImageFit } from '../../theme/frenziesAssets';
 import GradientBox from '../../components/frenzies/GradientBox';
@@ -32,7 +33,7 @@ const STREAK_REWARD_POINTS = 100;
 
 const PASS = {
   name: 'Frenzies Pass',
-  price: '$3.99',
+  price: 3.99,
   period: ' /mo',
   cta: 'Get Frenzies Pass',
   benefits: [
@@ -73,6 +74,7 @@ type ScreenHandlers = {
 };
 
 function SectionHeader({ title, link, onPress }: { title: string; link: string; onPress?: () => void }) {
+  const styles = lightStyles;
   const { colors: palette } = useFrenziesTheme();
   return (
     <View style={styles.sectionRow}>
@@ -186,6 +188,9 @@ const GAMES: GameCfg[] = [
 ];
 
 function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void }) {
+  const { tr } = useFrenziesCopy();
+  const { dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
   return (
     <View style={[styles.gameCard, g.gameKey === 'korido' && styles.koridoGameCard]}>
       <View
@@ -202,28 +207,31 @@ function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void
         <Image source={g.image} style={{ width: '100%', height: '100%' }} resizeMode={g.fit.resizeMode} />
       </View>
       <View style={[styles.badge, { left: g.badgeLeft, backgroundColor: g.badgeBg }]}>
-        <Text style={tx(10, fonts.medium)}>PvP</Text>
+        <Text style={tx(10, fonts.medium)}>{tr('PvP')}</Text>
       </View>
-      <View style={[styles.badge, styles.durBadge, { right: g.durRight, backgroundColor: g.durBg }]}>
+      <View style={[styles.badge, styles.durBadge, { right: g.durRight, backgroundColor: g.durBg, width: 'auto', minWidth: 30, paddingHorizontal: 2 }]}>
         <MaterialCommunityIcons name="timer-outline" size={11} color={colors.textPrimary} />
-        <Text style={[tx(8, fonts.regular), { paddingTop: 2, paddingRight: 2, paddingBottom: 1 }]}>{g.duration}</Text>
+        <Text style={[tx(8, fonts.regular), { paddingTop: 2, paddingRight: 2, paddingBottom: 1 }]}>{tr(g.duration)}</Text>
       </View>
-      <Text style={[tx(15, fonts.bold, g.titleColor), { position: 'absolute', left: 4, top: g.titleTop, opacity: g.textOpacity }]}>{g.title}</Text>
-      <Text style={[tx(11.5, fonts.regular, g.subColor), { position: 'absolute', left: 4, top: g.subTop, opacity: g.textOpacity }]}>{g.subtitle}</Text>
+      <Text style={[tx(15, fonts.bold, g.titleColor), { position: 'absolute', left: 4, top: g.titleTop, opacity: g.textOpacity }]}>{tr(g.title)}</Text>
+      <Text style={[tx(11.5, fonts.regular, g.subColor), { position: 'absolute', left: 4, top: g.subTop, opacity: g.textOpacity }]}>{tr(g.subtitle)}</Text>
       <Pressable onPress={() => onPlay?.(g.gameKey)} style={[styles.gameBtn, { top: g.btnTop, left: g.btnLeft, backgroundColor: g.btnBg }]}>
-        <Text style={tx(16, fonts.semibold, g.btnText)}>{g.btnLabel}</Text>
+        <Text style={tx(16, fonts.semibold, g.btnText)}>{tr(g.btnLabel)}</Text>
       </Pressable>
     </View>
   );
 }
 
 function StreakCard({ currentStreak, shieldAvailable, shieldOwned, shieldActive, onOpenStreakShield }: { currentStreak: number; shieldAvailable: boolean; shieldOwned: boolean; shieldActive: boolean; onOpenStreakShield?: () => void }) {
+  const { tr } = useFrenziesCopy();
+  const styles = lightStyles;
   const streak = Math.max(0, currentStreak);
   const progress = Math.min(streak / STREAK_TARGET, 1);
   const winsNeeded = Math.max(STREAK_TARGET - streak, 0);
   const streakText = streak >= STREAK_TARGET
-    ? `Streak target reached`
-    : `${winsNeeded} more ${winsNeeded === 1 ? 'win' : 'wins'} to earn ${STREAK_REWARD_POINTS} Frenzies Points`;
+    ? tr('Streak target reached')
+    : tr(winsNeeded === 1 ? '1 more win to earn {points} Frenzies Points' : '{count} more wins to earn {points} Frenzies Points',
+      { count: winsNeeded, points: STREAK_REWARD_POINTS });
   const shieldText = shieldActive
     ? 'Streak Shield active — next match protected'
     : shieldOwned
@@ -234,13 +242,13 @@ function StreakCard({ currentStreak, shieldAvailable, shieldOwned, shieldActive,
 
   return (
     <View style={{ paddingHorizontal: 18, paddingTop: 20 }}>
-      <GradientBox gradient={colors.streak.gradient} style={styles.streakCard}>
+      <GradientBox gradient={colors.streak.gradient} style={[styles.streakCard, { height: 'auto', minHeight: sizes.streakHeight, paddingBottom: 12 }]}>
         <View style={styles.streakTop}>
           <View style={styles.flameBadge}>
             <MaterialCommunityIcons name="fire" size={20} color={colors.streak.flameIcon} />
           </View>
           <View style={styles.streakCopy}>
-            <Text style={[tx(16, fonts.bold), { marginLeft: 11, marginTop: 0 }]}>{streak} win streak</Text>
+            <Text style={[tx(16, fonts.bold), { marginLeft: 11, marginTop: 0 }]}>{streak === 1 ? tr('1 win streak') : tr('{count} win streak', { count: streak })}</Text>
             <Text style={[tx(12, fonts.regular, colors.streak.subtext), { marginLeft: 11, marginTop: 3 }]}>
               {streakText}
             </Text>
@@ -255,17 +263,17 @@ function StreakCard({ currentStreak, shieldAvailable, shieldOwned, shieldActive,
             <Text style={[tx(11, fonts.regular, colors.streak.subtext), { marginLeft: 7, flexShrink: 1 }]}>
               {shieldAvailable && !shieldOwned && !shieldActive ? (
                 <>
-                  <Text>Streak Shield available</Text>{'\n'}
-                  <Text>Get and protect your wins</Text>{'\n'}
-                  <Text>Before an eligible match</Text>
+                  <Text>{tr('Streak Shield available')}</Text>{'\n'}
+                  <Text>{tr('Get and protect your wins')}</Text>{'\n'}
+                  <Text>{tr('Before an eligible match')}</Text>
                 </>
               ) : (
-                shieldText
+                tr(shieldText)
               )}
             </Text>
           </View>
           <Pressable onPress={onOpenStreakShield} style={[styles.shieldPill, !shieldAvailable && !shieldOwned && !shieldActive && { opacity: 0.55 }]}>
-            <Text style={tx(10, fonts.bold, colors.textPrimary)}>Streak Shield</Text>
+            <Text style={tx(10, fonts.bold, colors.textPrimary)}>{tr('Streak Shield')}</Text>
           </Pressable>
         </View>
       </GradientBox>
@@ -286,10 +294,12 @@ const RANK_VIEWPORT = RANK_H - 2;
 const r = colors.rankings;
 
 function Avatar({ e }: { e: RankEntry }) {
+  const { colors: theme, dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
   const initials = e.isYou ? null : getInitials(e.name);
   const circle = (
     <View style={styles.avatar}>
-      {e.photoUrl ? <Image source={{ uri: e.photoUrl }} style={{ width: 30, height: 30 }} /> : initials ? <Text style={tx(11, fonts.bold, r.avatarText)}>{initials}</Text> : <MaterialIcons name="person" size={15} color={r.avatarText} />}
+      {e.photoUrl ? <Image source={{ uri: e.photoUrl }} style={{ width: 30, height: 30 }} /> : initials ? <Text style={tx(11, fonts.bold, theme.rankings.avatarText)}>{initials}</Text> : <MaterialIcons name="person" size={15} color={theme.rankings.avatarText} />}
     </View>
   );
   if (!e.isYou) return circle;
@@ -297,19 +307,25 @@ function Avatar({ e }: { e: RankEntry }) {
 }
 
 function RankRowContent({ e }: { e: RankEntry }) {
+  const { tr, number } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
   return (
     <>
-      <View style={{ width: 22 }}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[tx(13, fonts.bold, e.isTop ? r.rankTop : r.rankMuted), { textAlign: 'center' }]}>{e.rank}</Text></View>
+      <View style={{ width: 22 }}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[tx(13, fonts.bold, e.isTop ? theme.rankings.rankTop : theme.rankings.rankMuted), { textAlign: 'center' }]}>{e.rank}</Text></View>
       <View style={{ width: 11 }} />
       <Avatar e={e} />
       <View style={{ width: 11 }} />
-      <Text numberOfLines={1} style={[tx(13, fonts.semibold, r.text), { flex: 1 }]}>{e.name}</Text>
-      <View style={styles.flamePill}><MaterialIcons name="local-fire-department" size={12} color={r.flamePillText} /><Text style={[tx(11.5, fonts.bold, r.flamePillText), { marginLeft: 4 }]}>{e.wins}</Text></View>
+      <Text numberOfLines={1} style={[tx(13, fonts.semibold, theme.rankings.text), { flex: 1 }]}>{e.isYou ? tr('You') : e.name}</Text>
+      <View style={styles.flamePill}><MaterialIcons name="local-fire-department" size={12} color={theme.rankings.flamePillText} /><Text style={[tx(11.5, fonts.bold, theme.rankings.flamePillText), { marginLeft: 4 }]}>{number(e.wins)}</Text></View>
     </>
   );
 }
 
 function RankingsCard({ entries }: { entries: RankEntry[] }) {
+  const { tr } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
   const scrollY = useRef(0);
   const youLayout = useRef<{ y: number; h: number } | null>(null);
   const [showPinned, setShowPinned] = useState(false);
@@ -340,13 +356,13 @@ function RankingsCard({ entries }: { entries: RankEntry[] }) {
     <View style={styles.rankCard}>
       <ScrollView style={{ height: RANK_VIEWPORT }} contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 4 }} onScroll={onScroll} scrollEventThrottle={16} nestedScrollEnabled showsVerticalScrollIndicator={false}>
         {displayEntries.map((e, i) => (
-          <View key={e.rank} onLayout={e.isYou ? (ev) => { youLayout.current = { y: ev.nativeEvent.layout.y, h: ev.nativeEvent.layout.height }; check(); } : undefined} style={[styles.rankRow, e.isYou && { marginHorizontal: -14, paddingHorizontal: 14, backgroundColor: r.youTint }, i !== displayEntries.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: r.rowBorder }]}>
+          <View key={e.rank} onLayout={e.isYou ? (ev) => { youLayout.current = { y: ev.nativeEvent.layout.y, h: ev.nativeEvent.layout.height }; check(); } : undefined} style={[styles.rankRow, e.isYou && { marginHorizontal: -14, paddingHorizontal: 14, backgroundColor: theme.rankings.youTint }, i !== displayEntries.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.rankings.rowBorder }]}>
             <RankRowContent e={e} />
           </View>
         ))}
         {!hasOtherPlayers && (
           <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 26 }}>
-            <Text style={[tx(14, fonts.regular, '#6C7280'), { textAlign: 'center' }]}>Be the first to climb the leaderboard</Text>
+            <Text style={[tx(14, fonts.regular, theme.textSecondary), { textAlign: 'center' }]}>{tr('Be the first to climb the leaderboard')}</Text>
           </View>
         )}
       </ScrollView>
@@ -363,8 +379,8 @@ type TierCfg = {
   key: TournamentTierKey;
   label: string;
   labelSize: number;
-  fee: string;
-  pool: string;
+  fee: number;
+  pool: number;
   active: number;
   joined: number;
   capacity: number;
@@ -372,15 +388,17 @@ type TierCfg = {
 };
 
 const TIERS: TierCfg[] = [
-  { key: 't1', label: 'Entry fee', labelSize: 15, fee: '$1', pool: '$32', active: 0, joined: 0, capacity: 32, width: 150 },
-  { key: 't5', label: 'Entry fee', labelSize: 15, fee: '$5', pool: '$160', active: 0, joined: 0, capacity: 32, width: 150 },
-  { key: 't20', label: 'Entry fee', labelSize: 14, fee: '$20', pool: '$640', active: 0, joined: 0, capacity: 32, width: 150 },
-  { key: 't50', label: 'Entry fee', labelSize: 15, fee: '$50', pool: '$1,600', active: 0, joined: 0, capacity: 32, width: 150 },
-  { key: 't100', label: 'Entry fee', labelSize: 15, fee: '$100', pool: '$3,200', active: 0, joined: 0, capacity: 32, width: 150 },
-  { key: 'ultimate', label: 'ULTIMATE', labelSize: 15, fee: '$500', pool: '$16,000', active: 0, joined: 0, capacity: 32, width: 150 },
+  { key: 't1', label: 'Entry fee', labelSize: 15, fee: 1, pool: 32, active: 0, joined: 0, capacity: 32, width: 150 },
+  { key: 't5', label: 'Entry fee', labelSize: 15, fee: 5, pool: 160, active: 0, joined: 0, capacity: 32, width: 150 },
+  { key: 't20', label: 'Entry fee', labelSize: 14, fee: 20, pool: 640, active: 0, joined: 0, capacity: 32, width: 150 },
+  { key: 't50', label: 'Entry fee', labelSize: 15, fee: 50, pool: 1600, active: 0, joined: 0, capacity: 32, width: 150 },
+  { key: 't100', label: 'Entry fee', labelSize: 15, fee: 100, pool: 3200, active: 0, joined: 0, capacity: 32, width: 150 },
+  { key: 'ultimate', label: 'ULTIMATE', labelSize: 15, fee: 500, pool: 16000, active: 0, joined: 0, capacity: 32, width: 150 },
 ];
 
 function TournamentCard({ t, first, onOpen }: { t: TierCfg; first: boolean; onOpen?: (tier: TournamentTierKey) => void }) {
+  const { tr, usd } = useFrenziesCopy();
+  const styles = lightStyles;
   const th = tournamentTiers[t.key];
   const progress = t.capacity > 0 ? Math.max(0.01, Math.min(t.joined / t.capacity, 1)) : 0;
   const isUlt = t.key === 'ultimate';
@@ -401,21 +419,21 @@ function TournamentCard({ t, first, onOpen }: { t: TierCfg; first: boolean; onOp
           <View pointerEvents="none" style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(255,255,255,0.10)', borderRadius: sizes.tournamentCard.radius }} />
         )}
         <View style={{ paddingLeft: 10, paddingTop: 10, opacity: isUlt ? 0.9 : 1 }}>
-          <Text style={tx(14, isUlt ? fonts.semibold : fonts.medium, th.text)}>{t.label}</Text>
-          <Text style={[tx(16, fonts.bold, th.text), { marginTop: 2 }]}>{t.fee}</Text>
-          <Text style={[tx(14, fonts.medium, th.text), { marginTop: 12 }]}>Prize pool</Text>
-          <Text style={[tx(15, fonts.semibold, th.text), { marginTop: 2 }]}>{t.pool}</Text>
+          <Text style={tx(14, isUlt ? fonts.semibold : fonts.medium, th.text)}>{tr(t.label)}</Text>
+          <Text style={[tx(16, fonts.bold, th.text), { marginTop: 2 }]}>{usd(t.fee)}</Text>
+          <Text style={[tx(14, fonts.medium, th.text), { marginTop: 12 }]}>{tr('Prize pool')}</Text>
+          <Text style={[tx(15, fonts.semibold, th.text), { marginTop: 2 }]}>{usd(t.pool)}</Text>
           <View style={{ height: 15, justifyContent: 'flex-start', marginTop: 8 }}>
             {t.active > 0 && (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={tx(11.5, fonts.regular, th.text)}>{'\u2022'} </Text>
-                <Animated.Text style={[tx(11.5, fonts.regular, th.text), { opacity: matchBlink }]}>
-                  {t.active} {t.active === 1 ? 'match' : 'matches'} in progress
+                <Animated.Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[tx(11.5, fonts.regular, th.text), { opacity: matchBlink, flexShrink: 1 }]}>
+                  {t.active === 1 ? tr('1 match in progress') : tr('{count} matches in progress', { count: t.active })}
                 </Animated.Text>
               </View>
             )}
           </View>
-          <Text style={[tx(11.5, fonts.medium, th.text), { marginTop: 0, paddingTop: 6 }]}>{t.joined}/{t.capacity} joined</Text>
+          <Text style={[tx(11.5, fonts.medium, th.text), { marginTop: 0, paddingTop: 6 }]}>{tr('{joined}/{capacity} joined', { joined: t.joined, capacity: t.capacity })}</Text>
           <View style={[styles.tBarTrack, { backgroundColor: th.track }]}><View style={{ width: `${progress * 100}%`, height: 6, borderRadius: 5, backgroundColor: th.text }} /></View>
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, width: 60, height: 60, borderBottomLeftRadius: 32, backgroundColor: colors.white, opacity: th.shapeOpacity }} />
@@ -425,28 +443,35 @@ function TournamentCard({ t, first, onOpen }: { t: TierCfg; first: boolean; onOp
 }
 
 function PassCard({ onGetPass }: { onGetPass?: () => void }) {
-  const p = colors.pass;
+  const { tr, usd } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
+  const p = theme.pass;
   return (
     <View style={{ paddingHorizontal: 18, paddingTop: 20 }}>
       <View style={[styles.passCard, { backgroundColor: p.bg, borderColor: p.border }]}>
         <View style={styles.passTop}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}><MaterialCommunityIcons name="diamond-outline" size={16} color={colors.textPrimary} /><Text style={[tx(14.5, fonts.bold), { marginLeft: 8 }]}>{PASS.name}</Text></View>
-          <Text style={tx(14, fonts.bold)}>{PASS.price}<Text style={tx(11, fonts.medium, p.muted)}>{PASS.period}</Text></Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}><MaterialCommunityIcons name="diamond-outline" size={16} color={theme.textPrimary} /><Text style={[tx(14.5, fonts.bold, theme.textPrimary), { marginLeft: 8 }]}>{PASS.name}</Text></View>
+          <Text style={tx(14, fonts.bold, theme.textPrimary)}>{usd(PASS.price, 2)}<Text style={tx(11, fonts.medium, p.muted)}>{tr(PASS.period)}</Text></Text>
         </View>
-        <View style={styles.passGrid}>{PASS.benefits.map((b) => <Text key={b} style={[tx(11.5, fonts.regular, colors.textSecondary), styles.passBenefit]}>{b}</Text>)}</View>
-        <Pressable onPress={onGetPass} style={[styles.passCta, { backgroundColor: p.cta }]}><Text style={tx(13, fonts.bold, p.ctaText)}>{PASS.cta}</Text></Pressable>
+        <View style={styles.passGrid}>{PASS.benefits.map((b) => <Text key={b} style={[tx(11.5, fonts.regular, theme.textSecondary), styles.passBenefit]}>{tr(b)}</Text>)}</View>
+        <Pressable onPress={onGetPass} style={[styles.passCta, { backgroundColor: p.cta }]}><Text style={tx(13, fonts.bold, p.ctaText)}>{tr(PASS.cta)}</Text></Pressable>
       </View>
     </View>
   );
 }
 
 function NavItem({ icon, label, height, justify, padBottom = 0, padLeft = 0 }: { icon: React.ReactNode; label: Tab; height: number; justify: 'space-between' | 'center' | 'flex-end'; padBottom?: number; padLeft?: number }) {
+  const { tr } = useFrenziesCopy();
+  const { colors: theme } = useFrenziesTheme();
   const select = React.useContext(TabAction);
-  return <Pressable accessibilityRole="button" onPress={() => select(label)} style={{ width: 70, flexShrink: 1, height, alignItems: 'center', justifyContent: justify, paddingLeft: label === 'Wallet' ? 0 : padLeft }}>{React.isValidElement(icon) && label !== 'Battle' ? React.cloneElement(icon as React.ReactElement<any>, { style: [((icon as React.ReactElement<any>).props as any).style, { marginTop: 5 }] }) : icon}<Text style={[tx(11, fonts.medium), { marginTop: 6, marginBottom: padBottom, paddingTop: 4 }]}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="button" onPress={() => select(label)} style={{ width: 70, flexShrink: 1, height, alignItems: 'center', justifyContent: justify, paddingLeft: label === 'Wallet' ? 0 : padLeft }}>{React.isValidElement(icon) && label !== tr('Battle') ? React.cloneElement(icon as React.ReactElement<any>, { style: [((icon as React.ReactElement<any>).props as any).style, { marginTop: 5 }] }) : icon}<Text style={[tx(11, fonts.medium, theme.textPrimary), { marginTop: 6, marginBottom: padBottom, paddingTop: 4 }]}>{tr(label)}</Text></Pressable>;
 }
 
 function BottomNav() {
-  const inactive = colors.nav.inactive;
+  const { colors: theme, dark } = useFrenziesTheme();
+  const styles = dark ? darkStyles : lightStyles;
+  const inactive = theme.nav.inactive;
   const battleMotion = useRef(new Animated.Value(0)).current;
   const glareMotion = useRef(new Animated.Value(0)).current;
 
@@ -518,6 +543,7 @@ function BottomNav() {
 }
 
 export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, onPlayGame, onOpenTier, onGetPass, onOpenRankings, onOpenStreakShield }: ScreenHandlers) {
+  const { tr } = useFrenziesCopy();
   const [menuOpen, setMenuOpen] = useState(false);
   const { colors: theme, dark, toggle } = useFrenziesTheme();
   const palette = useFeaturePalette('frenzies', dark);
@@ -566,8 +592,8 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
         if (!row || Number(row.capacity) !== 32) return fallback;
         return {
           ...fallback,
-          fee: '$' + Number(row.entry_fee).toLocaleString('en-US', { maximumFractionDigits: 2 }),
-          pool: '$' + Number(row.prize_pool).toLocaleString('en-US', { maximumFractionDigits: 2 }),
+          fee: Number(row.entry_fee),
+          pool: Number(row.prize_pool),
           capacity: row.capacity,
           joined: row.joined,
           active: row.active_matches,
@@ -598,12 +624,12 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
       <ScrollView testID="frenzies-page" ref={page} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
         <FrenziesHeader variant="home" points={points} onBack={onBack} theme={theme} />
         <HeroBanner />
-        <View style={{ paddingTop: 18 }}><SectionHeader title="Play now " link="View all" onPress={() => games.current?.scrollToEnd()} /></View>
+        <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Play now')} link={tr('View all')} onPress={() => games.current?.scrollToEnd()} /></View>
         <ScrollView ref={games} horizontal showsHorizontalScrollIndicator={false}>{GAMES.map((g) => <GameCard key={g.id} g={g} onPlay={onPlayGame} />)}</ScrollView>
         <StreakCard currentStreak={currentStreak} shieldAvailable={shieldAvailable} shieldOwned={shieldOwned} shieldActive={shieldActive} onOpenStreakShield={onOpenStreakShield} />
-        <View style={{ paddingTop: 18 }}><SectionHeader title="Rankings" link="See more" onPress={onOpenRankings} /></View>
+        <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Rankings')} link={tr('See more')} onPress={onOpenRankings} /></View>
         <View style={{ marginHorizontal: 10, marginTop: 13, height: RANK_H }}><RankingsCard entries={rankingEntries} /></View>
-        <View style={{ paddingTop: 18 }}><SectionHeader title="Tournaments" link="Compete" onPress={() => onOpenTier?.(TIERS[0].key)} /></View>
+        <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Tournaments')} link={tr('Compete')} onPress={() => onOpenTier?.(TIERS[0].key)} /></View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>{tournamentData.map((t, i) => <TournamentCard key={t.key} t={t} first={i === 0} onOpen={onOpenTier} />)}</ScrollView>
         <PassCard onGetPass={onGetPass} />
       </ScrollView>
@@ -616,7 +642,7 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
         <BottomNav />
       </TabAction.Provider>
       <FrenziesMenuButton onPress={() => setMenuOpen(true)} />
-      <PaletteQuickMenu
+      <PaletteQuickMenu translate={tr}
         testPrefix="frenzies" visible={menuOpen} close={() => setMenuOpen(false)}
         onAction={action => {
           if (action === 'dark') void toggle();
@@ -643,7 +669,7 @@ export default function App(props: ScreenHandlers) {
   );
 }
 
-const styles = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { marginLeft: 18 },
   sectionLink: { flexDirection: 'row', alignItems: 'center', marginRight: 10 },
@@ -679,3 +705,14 @@ const styles = StyleSheet.create({
   battleIconWrap: { width: 58, height: 55, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   battleGlare: { position: 'absolute', top: -12, left: 0, width: 10, height: 80, backgroundColor: 'rgba(255,255,255,0.55)' },
 });
+
+const night = frenziesPalette(true);
+const darkStyles = {
+  ...lightStyles,
+  gameCard: { ...lightStyles.gameCard, backgroundColor: night.pageBg },
+  koridoGameCard: { ...lightStyles.koridoGameCard, backgroundColor: colors.white, borderColor: night.flow.border },
+  rankCard: { ...lightStyles.rankCard, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  pinned: { ...lightStyles.pinned, backgroundColor: night.flow.surface, borderColor: night.flow.border, borderTopColor: night.flow.border },
+  navBar: { ...lightStyles.navBar, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  avatar: { ...lightStyles.avatar, backgroundColor: night.rankings.avatarBg },
+};

@@ -1,3 +1,5 @@
+import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
+import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -5,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
 import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
-import { colors } from '../../theme/frenziesTheme';
+import { colors, frenziesPalette } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 
 type Move = 'rock' | 'paper' | 'scissors';
@@ -104,6 +106,9 @@ function Hand({ move, uid, top, handH, dist, pulse, approach, shake, pop }: { mo
 }
 
 export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void }) {
+  const { tr } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const s = dark ? darkStyles : lightStyles;
   const { height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const available = height - top - bottom;
@@ -254,52 +259,52 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
         contentStyle={[s.content, { flex: undefined, flexGrow: 1, paddingBottom: short ? 6 : 20 }, short && { paddingTop: 5 }]}
       >
         <View style={s.topRow}>
-          <Text style={[s.demoLabel]}>PRACTICE MATCH</Text>
-          <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={colors.textPrimary} /><Text style={s.virtualText}>Virtual only</Text></View>
+          <Text style={[s.demoLabel]}>{tr('PRACTICE MATCH')}</Text>
+          <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={colors.textPrimary} /><Text style={s.virtualText}>{tr('Virtual only')}</Text></View>
         </View>
 
         <View style={[s.arena, short && { marginTop: 5, paddingVertical: 6 }]}>
           <View style={s.playerRow}>
-            <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>Computer</Text><Text style={s.sub}>Always chooses</Text></View></View>
-            <View style={s.timer}><View style={[s.dot, urgent && s.dotUrgent]} /><Text style={[s.timerText, urgent && s.urgentText]}>{phase === 'finished' ? 'DONE' : timerLabel}</Text></View>
+            <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{tr('Computer')}</Text><Text style={s.sub}>{tr('Always chooses')}</Text></View></View>
+            <View style={s.timer}><View style={[s.dot, urgent && s.dotUrgent]} /><Text style={[s.timerText, urgent && s.urgentText]}>{phase === 'finished' ? tr('DONE') : timerLabel}</Text></View>
           </View>
 
           <View style={[s.handZone, { height: zone }]}><Hand move={revealed ? opponent : null} uid="computer" top handH={handH} dist={dist} pulse={pulse} approach={approach} shake={shake} pop={pop} /></View>
-          <View style={s.vs}><View style={s.rule} /><View style={s.vsCircle}><Text style={s.vsText}>{phase === 'revealing' ? message : 'VS'}</Text></View><View style={s.rule} /></View>
+          <View style={s.vs}><View style={s.rule} /><View style={s.vsCircle}><Text style={s.vsText}>{phase === 'revealing' ? tr(message) : 'VS'}</Text></View><View style={s.rule} /></View>
           <View style={[s.handZone, { height: zone }]}><Hand move={revealed ? selected : null} uid="player" top={false} handH={handH} dist={dist} pulse={pulse} approach={approach} shake={shake} pop={pop} /></View>
 
           <View style={s.playerRow}>
-            <View style={s.identity}><View style={s.avatar}><Text style={s.avatarText}>Y</Text></View><View><Text style={s.name}>You</Text><Text style={s.sub}>{selected ? 'Move locked' : 'Make your choice'}</Text></View></View>
-            <Text style={[s.status, { flexShrink: 1 }]}>{phase === 'revealing' ? 'Reveal' : message}</Text>
+            <View style={s.identity}><View style={s.avatar}><Text style={s.avatarText}>{tr('You')[0]}</Text></View><View><Text style={s.name}>{tr('You')}</Text><Text style={s.sub}>{selected ? tr('Move locked') : tr('Make your choice')}</Text></View></View>
+            <Text style={[s.status, { flexShrink: 1 }]}>{phase === 'revealing' ? tr('Reveal') : tr(message)}</Text>
           </View>
         </View>
 
-        <View style={[s.choicesTitle, short && { marginTop: 5 }]}><Text style={s.chooseTitle}>{phase === 'choosing' ? 'Choose your move' : phase === 'thinking' ? 'Waiting for the computer…' : 'Hands are revealing'}</Text></View>
+        <View style={[s.choicesTitle, short && { marginTop: 5 }]}><Text style={s.chooseTitle}>{phase === 'choosing' ? tr('Choose your move') : phase === 'thinking' ? tr('Waiting for the computer…') : tr('Hands are revealing')}</Text></View>
         <View style={s.choices}>
           {MOVES.map(move => (
             <Pressable key={move.id} disabled={phase !== 'choosing'} onPress={() => choose(move.id)} style={({ pressed }) => [s.choice, selected === move.id && s.choiceSelected, pressed && phase === 'choosing' && s.choicePressed, phase !== 'choosing' && selected !== move.id && s.choiceDisabled]}>
-              <MaterialCommunityIcons name={move.icon} size={27} color={colors.textPrimary} />
-              <Text style={s.choiceText}>{move.label}</Text>
+              <MaterialCommunityIcons name={move.icon} size={27} color={theme.textPrimary} />
+              <Text style={s.choiceText}>{tr(move.label)}</Text>
             </Pressable>
           ))}
         </View>
 
-        <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={colors.textSecondary} /><Text style={s.noteText}>You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.</Text></View>
+        <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
       </FrenziesPage>
 
       {showOutcome && (
         <View style={s.overlay}>
           <View style={s.outcome}>
             <View style={[s.outcomeIcon, result === 'win' ? s.win : result === 'loss' ? s.loss : s.tie]}><MaterialIcons name={result === 'win' ? 'emoji-events' : result === 'loss' ? 'close' : 'remove'} size={29} color={colors.textPrimary} /></View>
-            <Text style={s.outcomeTitle}>{result === 'win' ? 'YOU WIN' : result === 'loss' ? 'YOU LOST' : 'TIE'}</Text>
-            <Text style={s.outcomeSub}>{timedOut ? 'You lost by forfeit.' : result === 'win' ? 'You won the round.' : result === 'loss' ? 'You lost the round.' : 'It was a tie.'}</Text>
+            <Text style={s.outcomeTitle}>{result === 'win' ? tr('YOU WIN') : result === 'loss' ? tr('YOU LOST') : tr('TIE')}</Text>
+            <Text style={s.outcomeSub}>{timedOut ? tr('You lost by forfeit.') : result === 'win' ? tr('You won the round.') : result === 'loss' ? tr('You lost the round.') : tr('It was a tie.')}</Text>
             <View style={s.movesResult}>
-              <View style={s.resultMove}><Text style={s.resultLabel}>YOU</Text>{selected && <HandArt move={selected} width={52} height={62} />}<Text style={s.resultName}>{labelOf(selected)}</Text></View>
+              <View style={s.resultMove}><Text style={s.resultLabel}>{tr('YOU')}</Text>{selected && <HandArt move={selected} width={52} height={62} />}<Text style={s.resultName}>{tr(labelOf(selected))}</Text></View>
               <Text style={s.resultVs}>VS</Text>
-              <View style={s.resultMove}><Text style={s.resultLabel}>COMPUTER</Text>{opponent && <HandArt move={opponent} width={52} height={62} />}<Text style={s.resultName}>{labelOf(opponent)}</Text></View>
+              <View style={s.resultMove}><Text style={s.resultLabel}>{tr('COMPUTER')}</Text>{opponent && <HandArt move={opponent} width={52} height={62} />}<Text style={s.resultName}>{tr(labelOf(opponent))}</Text></View>
             </View>
-            <Pressable onPress={reset} style={s.primary}><Text style={[s.primaryText, { color: colors.white }]}>Play again</Text></Pressable>
-            <Pressable onPress={onBack} style={s.secondary}><Text style={s.secondaryText}>Back to practice</Text></Pressable>
+            <Pressable onPress={reset} style={s.primary}><Text style={[s.primaryText, { color: colors.white }]}>{tr('Play again')}</Text></Pressable>
+            <Pressable onPress={onBack} style={s.secondary}><Text style={s.secondaryText}>{tr('Back to practice')}</Text></Pressable>
           </View>
         </View>
       )}
@@ -307,7 +312,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
   );
 }
 
-const s = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
   content: { flex: 1, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 20 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -360,3 +365,35 @@ const s = StyleSheet.create({
   secondary: { width: '100%', height: 45, borderRadius: 13, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginTop: 9, borderWidth: 1, borderColor: '#B8754F' },
   secondaryText: { fontFamily: fonts.bold, fontSize: 12, color: colors.textPrimary },
 });
+
+const night = frenziesPalette(true);
+const darkStyles = {
+  ...lightStyles,
+  safe: { ...lightStyles.safe, backgroundColor: night.pageBg },
+  arena: { ...lightStyles.arena, backgroundColor: night.flow.surface },
+  choice: { ...lightStyles.choice, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  outcome: { ...lightStyles.outcome, backgroundColor: night.flow.surface },
+  timer: { ...lightStyles.timer, backgroundColor: night.rankings.avatarBg },
+  vsCircle: { ...lightStyles.vsCircle, backgroundColor: night.rankings.avatarBg },
+  movesResult: { ...lightStyles.movesResult, backgroundColor: night.rankings.avatarBg },
+  secondary: { ...lightStyles.secondary, backgroundColor: night.rankings.avatarBg },
+  choicePressed: { ...lightStyles.choicePressed, backgroundColor: night.flow.selected },
+  choiceSelected: { ...lightStyles.choiceSelected, backgroundColor: night.flow.selected, borderColor: night.flow.action },
+  name: { ...lightStyles.name, color: night.textPrimary },
+  timerText: { ...lightStyles.timerText, color: night.textPrimary },
+  chooseTitle: { ...lightStyles.chooseTitle, color: night.textPrimary },
+  choiceText: { ...lightStyles.choiceText, color: night.textPrimary },
+  outcomeTitle: { ...lightStyles.outcomeTitle, color: night.textPrimary },
+  resultName: { ...lightStyles.resultName, color: night.textPrimary },
+  secondaryText: { ...lightStyles.secondaryText, color: night.textPrimary },
+  demoLabel: { ...lightStyles.demoLabel, color: night.textSecondary },
+  sub: { ...lightStyles.sub, color: night.textSecondary },
+  vsText: { ...lightStyles.vsText, color: night.textSecondary },
+  status: { ...lightStyles.status, color: night.textSecondary },
+  noteText: { ...lightStyles.noteText, color: night.textSecondary },
+  outcomeSub: { ...lightStyles.outcomeSub, color: night.textSecondary },
+  resultLabel: { ...lightStyles.resultLabel, color: night.textSecondary },
+  resultVs: { ...lightStyles.resultVs, color: night.textSecondary },
+  urgentText: { ...lightStyles.urgentText, color: night.flow.danger },
+  rule: { ...lightStyles.rule, backgroundColor: night.flow.border },
+};

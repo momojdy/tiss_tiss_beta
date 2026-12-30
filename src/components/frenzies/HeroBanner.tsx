@@ -1,3 +1,4 @@
+import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
 import { FrenziesText as Text, FrenziesTitle } from './FrenziesText';
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
@@ -7,13 +8,14 @@ import { colors, sizes } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 
 export default function HeroBanner() {
+  const { tr } = useFrenziesCopy();
   return (
     <View style={styles.outer}>
       <GradientBox gradient={colors.hero.gradient} style={styles.card}>
         <View style={styles.copy}>
-          <FrenziesTitle style={styles.title}>Fast PvP. Big fun.</FrenziesTitle>
+          <FrenziesTitle numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.title}>{tr('Fast PvP. Big fun.')}</FrenziesTitle>
           <Text style={styles.subtitle}>
-            {'Challenge players. Build your streak.\nEarn Frenzies Points.'}
+            {tr('Challenge players. Build your streak.\nEarn Frenzies Points.')}
           </Text>
         </View>
         <Image source={assets.trophy} style={styles.trophy} resizeMode="contain" />

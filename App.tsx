@@ -1,6 +1,9 @@
 import { forgetLogin, rememberLogin, rememberedMode, sessionId } from './src/auth/rememberedSession';
 import { ManagedAccountCopyProvider } from './src/lib/useManagedAccountCopy';
-import {useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
+import { getFrenziesCopy } from './src/features/frenzies/copy';
+import { useFrenziesCopy } from './src/features/frenzies/useFrenziesCopy';
+import { useFrenziesTheme } from './src/features/frenzies/flow/useTheme';
+import {wantissLanguageStore,useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
 import { signInWithGoogle } from './src/auth/googleSignIn';
 import * as WebBrowser from 'expo-web-browser';
 import { createAuthLinkConsumer } from './src/auth/authLinks';
@@ -139,6 +142,8 @@ function FrenziesChallengeLayer({ children, showChallenge, onPress, onDismiss }:
 }
 
 function ChallengePlaceholder({ count, onPress, onDismiss }: { count: number; onPress: () => void; onDismiss: () => void }) {
+  const { tr } = useFrenziesCopy();
+  const { colors, dark } = useFrenziesTheme();
   const { PanResponder, Animated } = require('react-native');
   const pan = React.useRef(new Animated.ValueXY()).current;
   const responder = React.useMemo(() => PanResponder.create({
@@ -149,7 +154,7 @@ function ChallengePlaceholder({ count, onPress, onDismiss }: { count: number; on
       else Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
     },
   }), [pan, onDismiss]);
-  return <Animated.View testID="frenzies-demo-challenge-banner" {...responder.panHandlers} style={{ position: 'absolute', top: 54, left: 14, right: 14, zIndex: 1000, transform: [{ translateX: pan.x }, { translateY: pan.y }], backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 0, borderColor: 'transparent', borderRadius: 10, padding: 15, height: 94, shadowColor: '#000', shadowOpacity: 0.10, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 8 }}><Pressable onPress={onPress}><Text style={{ fontSize: 14, fontWeight: '700', color: '#1A2517' }}>{count === 1 ? 'New challenge' : count + ' challenges waiting'}</Text><Text style={{ marginTop: 4, fontSize: 12, color: '#6F747A' }}>{count === 1 ? 'Maya challenged you to Rock Paper Scissors.' : 'Tap to view all pending challenges.'}</Text><View style={{ height: 1.5, backgroundColor: '#EE6B2E', borderRadius: 1, marginTop: 16, marginHorizontal: 20 }} /></Pressable></Animated.View>;
+  return <Animated.View testID="frenzies-demo-challenge-banner" {...responder.panHandlers} style={{ position: 'absolute', top: 54, left: 14, right: 14, zIndex: 1000, transform: [{ translateX: pan.x }, { translateY: pan.y }], backgroundColor: dark ? colors.flow.surface : 'rgba(255,255,255,0.92)', borderWidth: 0, borderColor: 'transparent', borderRadius: 10, padding: 15, height: 94, shadowColor: '#000', shadowOpacity: 0.10, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 8 }}><Pressable onPress={onPress}><Text style={{ fontSize: 14, fontWeight: '700', color: dark ? colors.textPrimary : '#1A2517' }}>{count === 1 ? tr('New challenge') : tr('{count} challenges waiting', { count })}</Text><Text style={{ marginTop: 4, fontSize: 12, color: dark ? colors.textSecondary : '#6F747A' }}>{count === 1 ? tr('Maya challenged you to Rock Paper Scissors.') : tr('Tap to view all pending challenges.')}</Text><View style={{ height: 1.5, backgroundColor: '#EE6B2E', borderRadius: 1, marginTop: 16, marginHorizontal: 20 }} /></Pressable></Animated.View>;
 }
 
 function AppContent({ registerChallengePress, registerChallengeDismiss, registerAuthenticated, registerVendorMode, registerBuyerScreen }: { registerChallengePress: (fn: () => void) => void; registerChallengeDismiss: (fn: () => void) => void; registerAuthenticated: (value: boolean) => void; registerVendorMode: (value: boolean) => void; registerBuyerScreen: (value: BuyerScreen) => void }) {
@@ -674,9 +679,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'profilePrivacy') return <ProfilePrivacyScreen onBack={() => setBuyerScreen(privacyReturnScreen)} />;
       if (buyerScreen === 'flyzMoments') return <FlyzMomentsScreen onBack={() => setBuyerScreen('flyz')} onPrivacyPress={() => { setPrivacyReturnScreen('flyzMoments'); setBuyerScreen('profilePrivacy'); }} onHomePress={() => setBuyerScreen('flyz')} onDealsPress={() => setBuyerScreen('flyzDeals')} onWalletPress={() => setBuyerScreen('wallet')} onMorePress={() => setBuyerScreen('me')} />;
       if (buyerScreen === 'flyz') return <FlyzHomeScreen onMomentsPress={() => setBuyerScreen('flyzMoments')} onBack={() => returnFromFootprintsFeature('flyz')} onWalletPress={() => setBuyerScreen('wallet')} onNotificationsPress={() => setBuyerScreen('notifications')} onMyTripsPress={() => setBuyerScreen('flyzMyTrips')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} onDestinationPress={(city, code, price) => { setFlyzDestination({ city, code, price }); setBuyerScreen('flyzDestination'); }} onSearch={(data) => { setFlyzSearch({ ...data, departDate: data.departDate.toLocaleDateString(), returnDate: data.returnDate?.toLocaleDateString() }); setBuyerScreen('flyzResults'); }} />;
-      const frenziesInfo = (title: string, detail: string) => {
-        if (Platform.OS === 'web') window.alert(title + '\n' + detail);
-        else Alert.alert(title, detail);
+      const frenziesInfo = (title: string, detail: string, values?: Record<string, string>) => {
+        const { tr } = getFrenziesCopy(wantissLanguageStore.getSnapshot().locale);
+        if (Platform.OS === 'web') window.alert(tr(title) + '\n' + tr(detail, values));
+        else Alert.alert(tr(title), tr(detail, values));
       };
       if (buyerScreen === 'frenziesRpsLobby') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesRpsLobbyScreen gameId={frenziesGame}
         onLive={() => frenziesInfo('Live Challenge', 'Live challenges are not available yet. No funds have been locked.')}
@@ -745,7 +751,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         onOpenTier={tier => {
           const fee = tier === 'ultimate' ? 500 : Number(tier.slice(1));
           const gross = fee * 32;
-          frenziesInfo('32-player tournament', 'Entry $' + fee + ' · Prize pool $' + gross + '\nWinner receives $' + (gross * 0.9).toFixed(2) + ' after the 10% fee. Registration is not open yet.');
+          const { usd } = getFrenziesCopy(wantissLanguageStore.getSnapshot().locale);
+          frenziesInfo('32-player tournament', 'Entry {fee} · Prize pool {pool}\nWinner receives {net} after the 10% fee. Registration is not open yet.', {
+            fee: usd(fee), pool: usd(gross), net: usd(gross * 0.9, 2),
+          });
         }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       const buyerQrNavigation: Pick<React.ComponentProps<typeof QRIdentityScreen>,
         'onOpenHelpPay' | 'onOpenBuyer' | 'onOpenWallet' | 'onOpenShop' | 'onQuickMenuAction' | 'inbox'> = {

@@ -1,8 +1,10 @@
+import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
+import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
-import { colors } from '../../theme/frenziesTheme';
+import { colors, frenziesPalette } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
 import { assets } from '../../theme/frenziesAssets';
 import FrenziesHeader, { FrenziesPage } from '../../components/frenzies/FrenziesHeader';
@@ -20,6 +22,9 @@ const tx = (size: number, family: string, color: string = colors.textPrimary) =>
 });
 
 export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = 'rps', onLive, onTournament }: Props) {
+  const { tr } = useFrenziesCopy();
+  const { colors: theme, dark } = useFrenziesTheme();
+  const s = dark ? darkStyles : lightStyles;
   const game = games[gameId];
   const [mode, setMode] = useState<'demo' | 'live' | 'tournament'>('demo');
   const [points, setPoints] = useState<number | null>(null);
@@ -39,30 +44,29 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
   return (
     <View style={s.safe}>
       <FrenziesPage
-        header={<FrenziesHeader title={game.title} points={points} onBack={onBack} />}
+        header={<FrenziesHeader title={tr(game.title)} points={points} onBack={onBack} />}
         contentStyle={s.content}
       >
         <View style={s.gameHero}>
           <Image source={assets[gameId]} style={s.heroImage} resizeMode="cover" />
           <View style={s.heroShade} />
-          <View style={s.pvpBadge}><Text style={tx(10, fonts.medium)}>PvP</Text></View>
+          <View style={s.pvpBadge}><Text style={tx(10, fonts.medium)}>{tr('PvP')}</Text></View>
           <View style={s.timeBadge}>
             <MaterialCommunityIcons name="timer-outline" size={12} color={colors.textPrimary} />
-            <Text style={[tx(10, fonts.medium), { marginLeft: 4 }]}>{game.duration}</Text>
+            <Text style={[tx(10, fonts.medium), { marginLeft: 4 }]}>{tr(game.duration)}</Text>
           </View>
           <View style={s.heroBottom}>
-            <Text style={tx(25, fonts.bold, colors.white)}>{game.title}</Text>
+            <Text style={tx(25, fonts.bold, colors.white)}>{tr(game.title)}</Text>
             <Text style={[tx(12, fonts.regular, colors.white), { marginTop: 4, opacity: .86 }]}>
-              {game.description}
+              {tr(game.description)}
             </Text>
           </View>
         </View>
 
         <View style={s.modeTitle}>
-          <Text style={tx(20, fonts.bold)}>How do you want to play?</Text>
-          <Text style={[tx(12, fonts.regular, colors.textSecondary), { marginTop: 5 }]}>
-            Choose a mode before entering the match.
-          </Text>
+          <Text style={tx(20, fonts.bold, theme.textPrimary)}>{tr('How do you want to play?')}</Text>
+          <Text style={[tx(12, fonts.regular, theme.textSecondary), { marginTop: 5 }]}>
+            {tr('Choose a mode before entering the match.')}</Text>
         </View>
 
         <Pressable onPress={() => setMode('demo')} style={[s.modeCard, mode === 'demo' && s.modeSelected]}>
@@ -70,14 +74,13 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
             <MaterialCommunityIcons name="gamepad-variant-outline" size={25} color={colors.textPrimary} />
           </View>
           <View style={s.modeCopy}>
-            <View style={s.modeNameRow}>
-              <Text style={tx(16, fonts.bold)}>Practice</Text>
-              <View style={s.recommended}><Text style={tx(9, fonts.bold)}>PRACTICE</Text></View>
+            <View style={[s.modeNameRow, { flexWrap: 'wrap', rowGap: 4 }]}>
+              <Text style={tx(16, fonts.bold, theme.textPrimary)}>{tr('Practice')}</Text>
+              <View style={s.recommended}><Text style={tx(9, fonts.bold)}>{tr('PRACTICE')}</Text></View>
             </View>
-            <Text style={[tx(11.5, fonts.regular, colors.textSecondary), s.modeDescription]}>
-              Play practice matches with virtual credits.
-            </Text>
-            <Text style={[tx(11, fonts.semibold, colors.textPrimary), { marginTop: 7 }]}>Refill your practice credits anytime.</Text>
+            <Text style={[tx(11.5, fonts.regular, theme.textSecondary), s.modeDescription]}>
+              {tr('Play practice matches with virtual credits.')}</Text>
+            <Text style={[tx(11, fonts.semibold, theme.textPrimary), { marginTop: 7 }]}>{tr('Refill your practice credits anytime.')}</Text>
           </View>
           {mode === 'demo' && <View style={s.check}><MaterialIcons name="check" size={15} color={colors.textPrimary} /></View>}
         </Pressable>
@@ -87,11 +90,10 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
             <MaterialCommunityIcons name="sword-cross" size={24} color={colors.textPrimary} />
           </View>
           <View style={s.modeCopy}>
-            <Text style={tx(16, fonts.bold)}>Live Challenge</Text>
-            <Text style={[tx(11.5, fonts.regular, colors.textSecondary), s.modeDescription]}>
-              Challenge an online player or create an open challenge using real Wallet funds.
-            </Text>
-            <Text style={[tx(11, fonts.semibold, colors.textPrimary), { marginTop: 7 }]}>Minimum stake applies · 10% platform fee</Text>
+            <Text style={tx(16, fonts.bold, theme.textPrimary)}>{tr('Live Challenge')}</Text>
+            <Text style={[tx(11.5, fonts.regular, theme.textSecondary), s.modeDescription]}>
+              {tr('Challenge an online player or create an open challenge using real Wallet funds.')}</Text>
+            <Text style={[tx(11, fonts.semibold, theme.textPrimary), { marginTop: 7 }]}>{tr('Minimum stake applies · 10% platform fee')}</Text>
           </View>
           {mode === 'live' && <View style={s.check}><MaterialIcons name="check" size={15} color={colors.textPrimary} /></View>}
         </Pressable>
@@ -101,11 +103,10 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
             <MaterialCommunityIcons name="trophy-outline" size={25} color={colors.textPrimary} />
           </View>
           <View style={s.modeCopy}>
-            <Text style={tx(16, fonts.bold)}>Tournament</Text>
-            <Text style={[tx(11.5, fonts.regular, colors.textSecondary), s.modeDescription]}>
-              Enter a scheduled 32-player single-elimination Frenzies tournament.
-            </Text>
-            <Text style={[tx(11, fonts.semibold, colors.textPrimary), { marginTop: 7 }]}>Paid entry · 32 players · 10% platform fee</Text>
+            <Text style={tx(16, fonts.bold, theme.textPrimary)}>{tr('Tournament')}</Text>
+            <Text style={[tx(11.5, fonts.regular, theme.textSecondary), s.modeDescription]}>
+              {tr('Enter a scheduled 32-player single-elimination Frenzies tournament.')}</Text>
+            <Text style={[tx(11, fonts.semibold, theme.textPrimary), { marginTop: 7 }]}>{tr('Paid entry · 32 players · 10% platform fee')}</Text>
           </View>
           {mode === 'tournament' && <View style={s.check}><MaterialIcons name="check" size={15} color={colors.textPrimary} /></View>}
         </Pressable>
@@ -114,51 +115,49 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
           <View style={s.demoInfo}>
             <View style={s.infoIcon}><MaterialCommunityIcons name="shield-check-outline" size={19} color={colors.textPrimary} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={tx(13, fonts.bold)}>Practice credits</Text>
-              <Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 4, lineHeight: 16 }]}>
-                Practice credits have no cash value.
-              </Text>
+              <Text style={tx(13, fonts.bold, theme.textPrimary)}>{tr('Practice credits')}</Text>
+              <Text style={[tx(11, fonts.regular, theme.textSecondary), { marginTop: 4, lineHeight: 16 }]}>
+                {tr('Practice credits have no cash value.')}</Text>
             </View>
           </View>
         )}
 
         {mode === 'live' && (
           <View style={s.liveInfo}>
-            <Text style={tx(13, fonts.bold)}>Live Challenge</Text>
-            <Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 5, lineHeight: 16 }]}>
-              Browse online challenges or create your own. Your chosen stake must be at least the platform minimum. Open challenges expire after 7 days and the locked stake is returned if nobody accepts.
-            </Text>
+            <Text style={tx(13, fonts.bold, theme.textPrimary)}>{tr('Live Challenge')}</Text>
+            <Text style={[tx(11, fonts.regular, theme.textSecondary), { marginTop: 5, lineHeight: 16 }]}>
+              {tr('Browse online challenges or create your own. Your chosen stake must be at least the platform minimum. Open challenges expire after 7 days and the locked stake is returned if nobody accepts.')}</Text>
           </View>
         )}
 
         {mode === 'tournament' && (
           <View style={s.tournamentInfo}>
-            <View style={s.tournamentStat}><Text style={tx(11, fonts.regular, colors.textSecondary)}>Format</Text><Text style={[tx(14, fonts.bold), { marginTop: 3 }]}>32 players</Text></View>
-            <View style={s.tournamentStat}><Text style={tx(11, fonts.regular, colors.textSecondary)}>Rounds</Text><Text style={[tx(14, fonts.bold), { marginTop: 3 }]}>5</Text></View>
-            <View style={s.tournamentStat}><Text style={tx(11, fonts.regular, colors.textSecondary)}>Type</Text><Text style={[tx(14, fonts.bold), { marginTop: 3 }]}>Single elimination</Text></View>
+            <View style={s.tournamentStat}><Text style={tx(11, fonts.regular, theme.textSecondary)}>{tr('Format')}</Text><Text style={[tx(14, fonts.bold, theme.textPrimary), { marginTop: 3 }]}>{tr('32 players')}</Text></View>
+            <View style={s.tournamentStat}><Text style={tx(11, fonts.regular, theme.textSecondary)}>{tr('Rounds')}</Text><Text style={[tx(14, fonts.bold, theme.textPrimary), { marginTop: 3 }]}>5</Text></View>
+            <View style={s.tournamentStat}><Text style={tx(11, fonts.regular, theme.textSecondary)}>{tr('Type')}</Text><Text style={[tx(14, fonts.bold, theme.textPrimary), { marginTop: 3 }]}>{tr('Single elimination')}</Text></View>
           </View>
         )}
 
         <Pressable style={s.continueButton} onPress={mode === 'demo' ? onDemoPress : mode === 'live' ? onLive : onTournament}>
           <Text style={tx(15, fonts.bold, colors.white)}>
-            {mode === 'demo' ? 'Start practice' : mode === 'live' ? 'Find a Challenge' : 'View Tournaments'}
+            {mode === 'demo' ? tr('Start practice') : mode === 'live' ? tr('Find a Challenge') : tr('View Tournaments')}
           </Text>
           <MaterialIcons name="arrow-forward" size={19} color={colors.white} />
         </Pressable>
 
         <Text style={s.footerNote}>
           {mode === 'demo'
-            ? 'Choose a game or opponent to start.'
+            ? tr('Choose a game or opponent to start.')
             : mode === 'live'
-              ? 'Real-money play uses your Wantiss Wallet.'
-              : 'Tournament entry is paid and the tournament starts when scheduled.'}
+              ? tr('Real-money play uses your Wantiss Wallet.')
+              : tr('Tournament entry is paid and the tournament starts when scheduled.')}
         </Text>
       </FrenziesPage>
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
   content: { paddingHorizontal: 18, paddingTop: 15, paddingBottom: 38 },
   gameHero: { height: 260, borderRadius: 22, overflow: 'hidden', backgroundColor: '#E7E9ED' },
@@ -184,3 +183,15 @@ const s = StyleSheet.create({
   continueButton: { height: 52, marginTop: 16, borderRadius: 14, backgroundColor: colors.gameCard.playBg, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   footerNote: { marginTop: 11, textAlign: 'center', ...tx(10.5, fonts.regular, colors.textSecondary) },
 });
+
+const night = frenziesPalette(true);
+const darkStyles = {
+  ...lightStyles,
+  safe: { ...lightStyles.safe, backgroundColor: night.pageBg },
+  modeCard: { ...lightStyles.modeCard, backgroundColor: night.flow.surface, borderColor: night.flow.border },
+  modeSelected: { ...lightStyles.modeSelected, backgroundColor: night.flow.selected },
+  demoInfo: { ...lightStyles.demoInfo, backgroundColor: night.flow.selected },
+  footerNote: { ...lightStyles.footerNote, color: night.textSecondary },
+  liveInfo: { ...lightStyles.liveInfo, backgroundColor: night.warmSurface },
+  tournamentInfo: { ...lightStyles.tournamentInfo, backgroundColor: night.goldSurface },
+};

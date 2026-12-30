@@ -2484,3 +2484,11 @@ The browser review checks actual header, points, menu and stripe positions durin
 The two shared shield-check names now use the same checkmark with an absolute SVG start point. This keeps the mark inside the shield after the outline closes. The original outline, stroke, sizing, tournament cards and gameplay are unchanged.
 
 Verification covers the shared asset and isolated Expo web rendering with sample data. Physical devices and a signed-in account were not tested. The dark-mode and language review is separate from this icon fix.
+
+### Frenzies appearance and account language
+
+The 11 customer screens now follow the existing Frenzies appearance preference. Use the home quick menu to switch themes. The header, rankings, practice game, results, challenges, Shield screens and checkout follow that choice. The illustrated cards, tournament gradients and gameplay animations keep their original artwork.
+
+The screens read the Wantiss account language for English, French, Haitian Creole, Spanish and Simplified Chinese. The feature dictionary in `src/features/frenzies/copy.ts` formats messages, counts and USD amounts. Keep player names outside translation lookups. Only Frenzies supplies translations to the optional quick menu translator.
+
+Verification used `node --test tests/frenzies*.test.cjs`, the restoration snapshot check, TypeScript and isolated Expo web screens with fixture data. Browser checks covered both themes in the five languages, the waiting and ready challenge states, all nine RPS move pairs, timeout and replay. This review did not use a signed-in production account, native devices, live payments or independent linguistic review.
