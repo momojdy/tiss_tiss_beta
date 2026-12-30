@@ -1,3 +1,4 @@
+import Lagoon from '../../features/frenzies/ricochet/Lagoon';
 import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
@@ -183,7 +184,8 @@ const GAMES: GameCfg[] = [
     btnBg: colors.gameCard.playBg,
     btnText: colors.gameCard.playText,
   },
-  rps('rps-2', 4, '2min'),
+  { ...rps('ricochet', 6, '2min'), gameKey: 'ricochet', title: 'Ricochet', titleTop: 115,
+    titleColor: colors.white, subtitle: 'Aim from memory', textOpacity: 1 },
   rps('rps-3', 4, '2min'),
 ];
 
@@ -204,7 +206,7 @@ function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void
           overflow: 'hidden',
         }}
       >
-        <Image source={g.image} style={{ width: '100%', height: '100%' }} resizeMode={g.fit.resizeMode} />
+        {g.gameKey === 'ricochet' ? <Lagoon card /> : <Image source={g.image} style={{ width: '100%', height: '100%' }} resizeMode={g.fit.resizeMode} />}
       </View>
       <View style={[styles.badge, { left: g.badgeLeft, backgroundColor: g.badgeBg }]}>
         <Text style={tx(10, fonts.medium)}>{tr('PvP')}</Text>

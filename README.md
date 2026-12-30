@@ -1,3 +1,17 @@
+## Ricochet — Crystal Lagoon practice
+
+The Play Now row uses one former duplicate RPS slot for Ricochet. The lobby offers a computer or an equal-stake player. Choose a virtual stake, arrange five crystals, tap Ready, memorize the other side for four seconds, then drag toward the desired trajectory and release within ten seconds. Drag farther for a stronger shot. The guide shows a partial path. A player who loses a crystal can rearrange the survivors for five seconds. The game supports the five Frenzies locales.
+
+Migration `20261231110000_ricochet_demo.sql` adds an authenticated practice RPC, private tables and a deadline sweep. Players start with 10 separate virtual credits. Unmatched entries are returned after 60 seconds. The winner gets both stakes. No cash play, ranking points or tournament entry. Only the server traces hits, resolves rounds and changes balances. The client polls and renders the recorded path. Two consecutive missed shooting deadlines forfeit the match.
+
+Practice defaults pending timing and balance testing
+
+- First to three or high score after seven rounds. When both reach three, compare elapsed time through impact. Release estimates are bounded by server receipt time with up to 200 ms of transit credit. The 100 ms close-finish margin is provisional. This timing model is unsuitable for paid competition.
+- A tied score after seven or a close third hit starts a 45-second Golden Crystal race. A rebound is required. Every two failed shots grant the rival one corner shield or barrier. Only one defense per side is active. The target becomes visible after 15 seconds, and defenses clear after 30 seconds.
+- At expiry compare cumulative successful normal hit times. If still too close, or both miss two normal deadlines together, return the practice stakes. Simultaneous golden hits within the margin also return stakes.
+
+Verification included the rollback SQL test in `supabase/tests/ricochet_demo.sql`, TypeScript, Frenzies tests and an isolated mobile web build with local PostgreSQL fixtures. Device gesture performance, live account-to-account latency and balance across skill levels remain unverified.
+
 ## Koridò Rivaj — Frenzies practice
 
 Open Koridò from Frenzies and choose computer or same-stake matchmaking. Mint and amber by day and forest and lime by night share the same board. Motion respects the device setting. The highlighted top row is always your goal. Tap a marked square to move. Drag from your wall supply or use Place wall and tap a junction. Drag again to adjust, then tap the preview or use Rotate to turn it. Red previews cannot be placed. Only Place submits the move, and the clock continues throughout. Accepted walls animate in all builds. Light feedback is optional when the native client includes ExpoHaptics. Metro can bundle the game without a separate haptics package.

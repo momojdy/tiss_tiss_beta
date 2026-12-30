@@ -1,3 +1,4 @@
+import Lagoon from '../ricochet/Lagoon';
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +19,7 @@ export type LobbyActions = {
 };
 
 type Props = LobbyActions & {
+  ricochet?:boolean;
   korido?: boolean;
   points: number | null;
   onBack?: () => void;
@@ -25,7 +27,7 @@ type Props = LobbyActions & {
   onTournament?: () => void;
 };
 
-export default function RpsLobby({ korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
+export default function RpsLobby({ ricochet, korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const { top, bottom } = useSafeAreaInsets();
@@ -56,16 +58,16 @@ export default function RpsLobby({ korido, points, credits, onBack, onPlay, onPl
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={title}>{computer ? tr('Play against computer') : tr('Find a player')}</Text>
-        <Text style={detail}>{computer ? tr('Choose your stake and play') : korido ? tr('Match the same stake') : tr('Online matches are not available yet.')}</Text>
+        <Text style={detail}>{computer ? tr('Choose your stake and play') : (korido || ricochet) ? tr('Match the same stake') : tr('Online matches are not available yet.')}</Text>
       </View>
       <MaterialIcons name="chevron-right" size={18} color={colors.textSecondary} />
     </Pressable>
   );
   return <View style={{ flex: 1, backgroundColor: colors.pageBg }}>
-    <FrenziesPage header={<FrenziesHeader variant="game" title={korido ? 'Koridò' : tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
+    <FrenziesPage header={<FrenziesHeader variant="game" title={ricochet ? 'Ricochet' : korido ? 'Koridò' : tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
       contentStyle={{ flexGrow: 1, paddingBottom: Math.max(12, bottom) }}>
       <View style={{ height: hero }}>
-        <Image source={korido ? assets.korido : assets.rps} style={StyleSheet.absoluteFill} resizeMode={korido ? "contain" : "cover"} />
+        {ricochet ? <View style={StyleSheet.absoluteFill}><Lagoon /></View> : <Image source={korido ? assets.korido : assets.rps} style={StyleSheet.absoluteFill} resizeMode={korido ? "contain" : "cover"} />}
         <LinearGradient colors={[colors.pageBg + '00', colors.pageBg]} style={s.fade} />
         <View style={s.badges}>
           <View style={s.badge}><Text style={s.badgeText}>{tr('PvP')}</Text></View>
@@ -95,7 +97,7 @@ export default function RpsLobby({ korido, points, credits, onBack, onPlay, onPl
           </View>
           <View style={[s.row, { marginTop: compact ? 5 : 12, minHeight: 38 }]}>
             <Text style={[title, { flex: 1, fontSize: 16 }]}>{tr('Choose your opponent')}</Text>
-            {!korido && <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
+            {!korido && !ricochet && <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
               <Text style={[detail, { color: accent }]}>{tr('Simulate')}</Text>
             </Pressable>}
           </View>
