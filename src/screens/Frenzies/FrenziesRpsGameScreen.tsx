@@ -249,7 +249,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
 
   return (
     <View style={s.safe}>
-      <FrenziesHeader title="Frenzies" onBack={onBack} showPoints={false} demo />
+      <FrenziesHeader variant="game" title="Frenzies" onBack={onBack} showPoints={false} demo />
       <ScrollView contentContainerStyle={[s.content, { flex: undefined, flexGrow: 1, paddingBottom: short ? 6 : 20 }, short && { paddingTop: 5 }]}>
         <View style={s.topRow}>
           <Text style={[s.demoLabel]}>PRACTICE MATCH</Text>

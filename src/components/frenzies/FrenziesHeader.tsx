@@ -1,10 +1,12 @@
-import { FrenziesText as Text } from './FrenziesText';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { MaterialIcons, MaterialCommunityIcons } from './FrenziesLineIcon';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../theme/frenziesTheme';
+import { FloatingQuickMenuButton } from '../../shared/quickMenu/FloatingQuickMenuButton';
+import { colors, type FrenziesPalette } from '../../theme/frenziesTheme';
 import { fonts } from '../../theme/frenziesFonts';
+import { MaterialCommunityIcons } from './FrenziesLineIcon';
+import { FrenziesText as Text, FrenziesTitle } from './FrenziesText';
 
 type Props = {
   points?: number | null;
@@ -12,94 +14,73 @@ type Props = {
   title?: string;
   demo?: boolean;
   showPoints?: boolean;
+  variant?: 'home' | 'detail' | 'game';
+  onOpenMenu?: () => void;
+  theme?: FrenziesPalette;
 };
 
-export default function FrenziesHeader({ points, onBack, title = 'Frenzies', demo = false, showPoints = true }: Props) {
-  const insets = useSafeAreaInsets();
-
+export default function FrenziesHeader({
+  points, onBack, title = 'Frenzies', demo = false, showPoints = true,
+  variant = 'detail', onOpenMenu, theme,
+}: Props) {
+  const { top } = useSafeAreaInsets();
+  const palette = theme ?? colors;
+  const home = variant === 'home';
+  // 50 + 38 + 12 = 100. Allow extra space for the notch and wrapped titles.
+  const paddingTop = Math.max(50, top + 4);
   return (
-    <View style={[styles.wrapper, { paddingTop: insets.top }]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-        onPress={onBack}
-        style={styles.back}
-      >
-        <MaterialIcons name="arrow-back-ios-new" size={21} color={colors.textPrimary} />
-      </Pressable>
-      <View style={styles.center}>
-        <Text style={styles.title}>{title}</Text>
-        {demo && <View style={styles.demoPill}><View style={styles.demoDot} /><Text style={styles.demoText}>PRACTICE</Text></View>}
+    <View style={{ backgroundColor: palette.pageBg }}>
+      <View testID="frenzies-header" style={[styles.header, { paddingTop }]}>
+        <View style={styles.row}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back"
+            onPress={onBack} hitSlop={5} style={styles.back}>
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none"
+              stroke={palette.textPrimary} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="m15 5-7 7 7 7" />
+            </Svg>
+          </Pressable>
+          <FrenziesTitle testID="frenzies-title" style={[styles.title, { color: palette.textPrimary }]}>
+            {title}
+          </FrenziesTitle>
+          {demo && <View style={styles.demoPill}><View style={styles.demoDot} /><Text style={styles.demoText}>PRACTICE</Text></View>}
+          {showPoints && (
+            <View testID="frenzies-points" style={[styles.pointsPill, { backgroundColor: palette.header.pillBg }]}>
+              <MaterialCommunityIcons name="lightning-bolt" size={17} color={palette.header.bolt} />
+              <Text style={[styles.points, { color: palette.textPrimary }]}>{(points ?? 0).toLocaleString()}</Text>
+            </View>
+          )}
+          {home && onOpenMenu && (
+            <View style={styles.menuSlot}>
+              <FloatingQuickMenuButton top={0} right={0} testID="frenzies-quick-menu"
+                background={colors.gameCard.playBg} color={colors.pass.cta} onPress={onOpenMenu} />
+            </View>
+          )}
+        </View>
+        {home && <View style={[styles.divider, { backgroundColor: palette.rankings.cardBorder }]} />}
       </View>
-      {showPoints && <View style={styles.pointsPill}>
-        <MaterialCommunityIcons name="lightning-bolt" size={17} color={colors.header.bolt} />
-        <Text style={styles.points}>{(points ?? 0).toLocaleString()}</Text>
-      </View>}
+      {variant === 'detail' && <View testID="frenzies-stripe" style={styles.stripe} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    height: 100,
-    paddingHorizontal: 18,
-    paddingBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    backgroundColor: colors.pageBg,
-  },
-  back: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.pageBg,
-    borderWidth: 1,
-    borderColor: colors.textPrimary + '18',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  center: {
-    flex: 1,
-    paddingRight: 20,
-alignItems: 'center',
-    justifyContent: 'center',
-    height: 40,
-  },
-  title: {
-    fontFamily: fonts.bold,
-    fontSize: 20,
-    lineHeight: 24,
-    color: colors.textPrimary,
-    includeFontPadding: false,
-  },
+  header: { paddingHorizontal: 18, paddingBottom: 12 },
+  row: { minHeight: 38, flexDirection: 'row', alignItems: 'center' },
+  back: { width: 38, height: 38, marginRight: 8, alignItems: 'center', justifyContent: 'center' },
+  title: { flex: 1, marginRight: 6 },
+  // Keep the floating 49 × 42 trigger out of the points pill's layout space.
+  menuSlot: { width: 49, height: 42, marginVertical: -2, marginLeft: 10 },
+  divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth },
+  stripe: { height: 20, backgroundColor: colors.streak.shieldPill },
   demoPill: {
-    marginTop: 4,
-    height: 18,
-    paddingHorizontal: 8,
-    borderRadius: 9,
-    backgroundColor: colors.streak.shieldPill,
-    flexDirection: 'row',
-    alignItems: 'center',
+    minHeight: 18, paddingHorizontal: 8, borderRadius: 9,
+    backgroundColor: colors.streak.shieldPill, flexDirection: 'row', alignItems: 'center',
   },
   demoDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.gameCard.playBg, marginRight: 4 },
   demoText: { fontFamily: fonts.bold, fontSize: 9, lineHeight: 11, color: colors.textPrimary, includeFontPadding: false },
   pointsPill: {
-    minWidth: 58,
-    height: 32,
-    marginBottom: 4,
-    paddingHorizontal: 10,
-    borderRadius: 16,
-    backgroundColor: colors.header.pillBg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    minWidth: 58, minHeight: 32, paddingHorizontal: 10, borderRadius: 16,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
   },
-  points: {
-    marginLeft: 3,
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    lineHeight: 16,
-    color: colors.textPrimary,
-    includeFontPadding: false,
-  },
+  points: { marginLeft: 3, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 16, includeFontPadding: false },
 });

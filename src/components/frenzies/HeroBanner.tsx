@@ -1,4 +1,4 @@
-import { FrenziesText as Text } from './FrenziesText';
+import { FrenziesText as Text, FrenziesTitle } from './FrenziesText';
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import GradientBox from './GradientBox';
@@ -11,7 +11,7 @@ export default function HeroBanner() {
     <View style={styles.outer}>
       <GradientBox gradient={colors.hero.gradient} style={styles.card}>
         <View style={styles.copy}>
-          <Text style={styles.title}>Fast PvP. Big fun.</Text>
+          <FrenziesTitle style={styles.title}>Fast PvP. Big fun.</FrenziesTitle>
           <Text style={styles.subtitle}>
             {'Challenge players. Build your streak.\nEarn Frenzies Points.'}
           </Text>
@@ -39,9 +39,6 @@ const styles = StyleSheet.create({
     right: 112,
   },
   title: {
-    fontFamily: fonts.bold,
-    fontSize: 19,
-    lineHeight: 23,
     color: colors.textPrimary,
     includeFontPadding: false,
   },

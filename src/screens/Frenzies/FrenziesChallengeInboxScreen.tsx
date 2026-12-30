@@ -44,7 +44,7 @@ export default function FrenziesChallengeInboxScreen({ onBack, onAccept, onDecli
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.pageBg }, content: { paddingHorizontal: 18, paddingBottom: 40 }, hero: { paddingTop: 14 },
+  safe: { flex: 1, backgroundColor: colors.pageBg }, content: { paddingHorizontal: 18, paddingBottom: 40 }, hero: { paddingTop: 15 },
   card: { marginTop: 18, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.78)', borderWidth: 0.5, borderColor: 'rgba(238,107,46,0.22)', overflow: 'hidden' },
   row: { minHeight: 112, padding: 13, flexDirection: 'row', alignItems: 'center' }, avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#E7E9ED', alignItems: 'center', justifyContent: 'center' },
   actions: { marginLeft: 8, gap: 7 }, decline: { height: 30, paddingHorizontal: 10, borderRadius: 9, backgroundColor: '#EEF0F3', alignItems: 'center', justifyContent: 'center' },

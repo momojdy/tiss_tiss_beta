@@ -159,7 +159,7 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress, gameId = '
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
-  content: { paddingHorizontal: 18, paddingBottom: 38 },
+  content: { paddingHorizontal: 18, paddingTop: 15, paddingBottom: 38 },
   gameHero: { height: 260, borderRadius: 22, overflow: 'hidden', backgroundColor: '#E7E9ED' },
   heroImage: { position: 'absolute', width: '100%', height: '100%' },
   heroShade: { position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,.20)' },
@@ -167,7 +167,7 @@ const s = StyleSheet.create({
   timeBadge: { position: 'absolute', right: 12, top: 12, height: 23, paddingHorizontal: 9, borderRadius: 7, backgroundColor: 'rgba(244,241,234,.72)', flexDirection: 'row', alignItems: 'center' },
   heroBottom: { position: 'absolute', left: 16, right: 16, bottom: 17 },
   modeTitle: { marginTop: 24, marginBottom: 13 },
-  modeCard: { minHeight: 122, marginBottom: 10, padding: 14, borderRadius: 18, backgroundColor: '#F7F8FA', borderWidth: 1, borderColor: '#EEF0F3', flexDirection: 'row', alignItems: 'flex-start' },
+  modeCard: { minHeight: 122, marginBottom: 10, padding: 14, borderRadius: 18, backgroundColor: '#F7F8FA', borderWidth: StyleSheet.hairlineWidth, borderColor: '#EEF0F3', flexDirection: 'row', alignItems: 'flex-start' },
   modeSelected: { borderColor: colors.streak.shieldPill, backgroundColor: '#F8FBF5' },
   modeIcon: { width: 45, height: 45, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   modeCopy: { flex: 1, marginLeft: 12, paddingRight: 23 },

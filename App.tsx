@@ -421,7 +421,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [chatHelp,setChatHelp]=useState<'help'|'feedback'|null>(null);
   const [settingsFeedback,setSettingsFeedback]=useState(false);
   const [directorySupportSubject,setDirectorySupportSubject]=useState<string>();
-  const [settingsDetailReturn,setSettingsDetailReturn]=useState<'settings'|'qrIdentity'|'wallet'|'walletSettings'|'home'>('settings');
+  const [settingsDetailReturn,setSettingsDetailReturn]=useState<'settings'|'qrIdentity'|'wallet'|'walletSettings'|'home'|'frenzies'>('settings');
   const [chatPayReturn,setChatPayReturn]=useState(false);
   const inbox = useUnreadSummary();
   const unreadNotificationsCount = inbox.notifications;
@@ -692,28 +692,13 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'frenziesStreakShield') return <FrenziesStreakShieldScreen onBack={() => setBuyerScreen('frenzies')} onGetShield={() => setBuyerScreen('frenziesGetStreakShield')} />;
       if (buyerScreen === 'frenziesGetStreakShield') return <FrenziesGetStreakShieldScreen onBack={() => setBuyerScreen('frenziesStreakShield')} onCheckout={(quantity, total) => { setShieldCheckout({ quantity, total }); setBuyerScreen('frenziesShieldCheckout'); }} />;
       if (buyerScreen === 'frenziesShieldCheckout') return <FrenziesStreakShieldCheckoutScreen quantity={shieldCheckout.quantity} total={shieldCheckout.total} onBack={() => setBuyerScreen('frenziesGetStreakShield')} />;
-      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { returnFromFootprintsFeature('frenzies',frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={gameId => {
-        setFrenziesGame(gameId === 'lls' || gameId === 'korido' ? gameId : 'rps');
-        setBuyerScreen('frenziesRpsLobby');
-      }}
-        onTab={tab => {
-          if (tab === 'Contacts') { setPlayersOrigin('frenzies'); setBuyerScreen('frenziesOnlinePlayers'); }
-          if (tab === 'Wallet') setBuyerScreen('wallet');
-          if (tab === 'Profile') setBuyerScreen('me');
-        }}
-        onGetPass={() => frenziesInfo('Frenzies Pass', 'Subscriptions are not available yet.')}
-        onOpenTier={tier => {
-          const fee = tier === 'ultimate' ? 500 : Number(tier.slice(1));
-          const gross = fee * 32;
-          frenziesInfo('32-player tournament', 'Entry $' + fee + ' · Prize pool $' + gross + '\nWinner receives $' + (gross * 0.9).toFixed(2) + ' after the 10% fee. Registration is not open yet.');
-        }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'vendorShop') return <VendorShopScreen shopName={publicShop.shopName} vendorId={publicShop.vendorId} onBack={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen(publicProfileReturn)} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;
       const openWalletActivity = (from: 'wallet' | 'walletInsights' | 'walletRewards') => {
         setWalletRecentReturn(from);
         setBuyerScreen('walletRecentActivity');
       };
-      const openSettingsOrQrQuickMenu=(action:Exclude<QuickMenuAction,'dark'>,origin:'settings'|'qrIdentity'|'wallet')=>{
+      const openSettingsOrQrQuickMenu=(action:Exclude<QuickMenuAction,'dark'>,origin:'settings'|'qrIdentity'|'wallet'|'frenzies')=>{
         if(origin==='qrIdentity'){
           setQrKind('buyer_identity');
           setQrLaunchToken(null);
@@ -745,6 +730,23 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         }
         else if(action==='business')void handleOpenBusinessSpace(origin);
       };
+      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen
+        inbox={inbox} onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'frenzies')}
+        onBack={() => { returnFromFootprintsFeature('frenzies',frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={gameId => {
+        setFrenziesGame(gameId === 'lls' || gameId === 'korido' ? gameId : 'rps');
+        setBuyerScreen('frenziesRpsLobby');
+      }}
+        onTab={tab => {
+          if (tab === 'Contacts') { setPlayersOrigin('frenzies'); setBuyerScreen('frenziesOnlinePlayers'); }
+          if (tab === 'Wallet') setBuyerScreen('wallet');
+          if (tab === 'Profile') setBuyerScreen('me');
+        }}
+        onGetPass={() => frenziesInfo('Frenzies Pass', 'Subscriptions are not available yet.')}
+        onOpenTier={tier => {
+          const fee = tier === 'ultimate' ? 500 : Number(tier.slice(1));
+          const gross = fee * 32;
+          frenziesInfo('32-player tournament', 'Entry $' + fee + ' · Prize pool $' + gross + '\nWinner receives $' + (gross * 0.9).toFixed(2) + ' after the 10% fee. Registration is not open yet.');
+        }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       const buyerQrNavigation: Pick<React.ComponentProps<typeof QRIdentityScreen>,
         'onOpenHelpPay' | 'onOpenBuyer' | 'onOpenWallet' | 'onOpenShop' | 'onQuickMenuAction' | 'inbox'> = {
         onQuickMenuAction:action=>openSettingsOrQrQuickMenu(action,'qrIdentity'),
@@ -759,7 +761,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'walletBankCards') return <WalletBankCardsScreen onBack={() => setBuyerScreen('walletPaymentMethods')} onAddCardPress={() => setBuyerScreen('walletAddNewCard')} />;
       if (buyerScreen === 'walletPersonalInfo') return <WalletPersonalInfoScreen onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletPaymentMethods') return <WalletPaymentMethodsScreen onBack={() => setBuyerScreen('walletSettings')} onBankCardPress={() => setBuyerScreen('walletBankCards')} />;
-      if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen((quickMenuReturnScreen === 'settings' || quickMenuReturnScreen === 'qrIdentity' || quickMenuReturnScreen === 'home') ? quickMenuReturnScreen : quickMenuReturnScreen === 'messages' ? 'messages' : quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : quickMenuReturnScreen === 'rideza' ? 'rideza' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
+      if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen((quickMenuReturnScreen === 'frenzies' || quickMenuReturnScreen === 'settings' || quickMenuReturnScreen === 'qrIdentity' || quickMenuReturnScreen === 'home') ? quickMenuReturnScreen : quickMenuReturnScreen === 'messages' ? 'messages' : quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : quickMenuReturnScreen === 'rideza' ? 'rideza' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
       if (buyerScreen === 'walletRecentActivity') return <WalletActivityScreen key="recentWalletActivity" recent initialFilter={walletRecentReturn === 'walletRewards' ? 'points' : 'all'} onBack={() => setBuyerScreen(walletRecentReturn)} />;
       if (buyerScreen === 'walletHistory') return <WalletActivityScreen key="walletHistory" onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletActivityDetail' && walletActivity) return <WalletActivityDetail entry={walletActivity} onBack={() => setBuyerScreen('wallet')} />;

@@ -7,12 +7,12 @@ if(process.argv[2]==='prepare'){
  assert.ok(!fs.existsSync(backup),'A review backup already exists; clean it up first');
  fs.writeFileSync(backup,JSON.stringify({package:fs.readFileSync(path.join(root,'package.json'),'utf8'),supabase:fs.readFileSync(path.join(root,'src/lib/supabase.ts'),'utf8')}));
  const p=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));p.main=entry;fs.writeFileSync(path.join(root,'package.json'),JSON.stringify(p,null,2));
- fs.writeFileSync(path.join(root,'src/lib/supabase.ts'),`const stats={lifetime_points:1500,current_win_streak:4,streak_shield_owned:false,streak_shield_active:false,streak_shield_available:true};
+ fs.writeFileSync(path.join(root,'src/lib/supabase.ts'),`const stats={lifetime_points:Number(new URLSearchParams(window.location.search).get('points')||1500),current_win_streak:4,streak_shield_owned:false,streak_shield_active:false,streak_shield_available:true};
  export const supabase={auth:{getUser:async()=>({data:{user:{id:'review-user'}}})},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:stats,error:null})})})}),rpc:async(name:string)=>({error:null,data:name==='frenzies_get_leaderboard'?Array.from({length:20},(_,i)=>({rank:i+1,name:i===18?'You':'Review player '+(i+1),wins:20-i,lifetime_points:1000-i,avatar_url:null,is_you:i===18})):['t1','t5','t20','t50','t100','ultimate'].map((tier_key,i)=>({tier_key,capacity:32,entry_fee:[1,5,20,50,100,500][i],prize_pool:[1,5,20,50,100,500][i]*32,joined:12,active_matches:0}))})};`);
  let code=`import React,{useState} from 'react';\nimport {View} from 'react-native';\nimport {registerRootComponent} from 'expo';\nimport {useFonts} from 'expo-font';\nimport {SafeAreaProvider} from 'react-native-safe-area-context';\n`;
  for(const [key,name] of Object.entries(names))code+=`import ${key}Screen from './src/screens/Frenzies/${name}';\n`;
  code+=`function Review(){const [screen,setScreen]=useState(()=>new URLSearchParams(window.location.search).get('screen')||'home');const [purchase,setPurchase]=useState({quantity:5,total:1});const [loaded,error]=useFonts({Inter_400Regular:require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'),Inter_500Medium:require('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf'),Inter_600SemiBold:require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'),Inter_700Bold:require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf')});if(error)throw error;if(!loaded)return null;const go=(s:string)=>()=>setScreen(s);let content;switch(screen){
-case 'home':content=React.createElement(homeScreen,{onBack:go('home'),onPlayGame:go('lobby'),onOpenRankings:go('rankings'),onOpenStreakShield:go('shield')});break;
+case 'home':content=React.createElement(homeScreen,{inbox:{messages:0,notifications:0,status:'ready',notificationColor:'#173A12',messageColor:'#173A12',retry:()=>{}},onQuickMenuAction:(action:string)=>document.body.dataset.menuAction=action,onBack:go('home'),onPlayGame:go('lobby'),onOpenRankings:go('rankings'),onOpenStreakShield:go('shield')});break;
 case 'lobby':content=React.createElement(lobbyScreen,{onBack:go('home'),onDemoPress:go('demo')});break;
 case 'demo':content=React.createElement(demoScreen,{onBack:go('lobby'),onPlayRps:go('game'),onViewOnlinePlayers:go('players')});break;
 case 'game':content=React.createElement(gameScreen,{onBack:go('demo')});break;
@@ -33,10 +33,28 @@ default:throw new Error('Unknown review screen');}return <SafeAreaProvider><View
  page.on('pageerror',e=>errors.push(e.message));await context.route('**/*.supabase.co/**',route=>{requests.push(route.request().url());return route.abort();});
  await context.route('https://raw.githubusercontent.com/momojdy/tiss_icons_assets/**',route=>{const file=path.join('/tmp/frenzies-original-web/review-art',new URL(route.request().url()).pathname.split('/').pop());return fs.existsSync(file)?route.fulfill({path:file}):route.abort();});
  await context.addInitScript(()=>{Math.random=()=>0.1;});
- const open=async screen=>{await page.goto('http://127.0.0.1:8765/?screen='+screen);await page.getByTestId('restored-'+screen).waitFor();await page.waitForTimeout(300);visited.push(screen);};
+ const open=async screen=>{await page.goto('http://127.0.0.1:8765/?screen='+screen);await page.getByTestId('restored-'+screen.split('&')[0]).waitFor();await page.waitForTimeout(300);visited.push(screen.split('&')[0]);};
  try{
  for(const screen of [...Object.keys(names),'ready']){await open(screen);assert.equal(await page.getByText('Flow preview - example data only. No real payments or rewards.',{exact:true}).count(),0);await page.screenshot({path:path.join(out,screen+'.png')});}
- await open('home');const heading=page.getByText('Frenzies',{exact:true}).first();const style=await heading.evaluate(e=>({size:getComputedStyle(e).fontSize,family:getComputedStyle(e).fontFamily}));assert.equal(style.size,'17px');assert.match(style.family,/Inter_500Medium/);
+ await open('home');const heading=page.getByText('Frenzies',{exact:true}).first();const style=await heading.evaluate(e=>({size:getComputedStyle(e).fontSize,family:getComputedStyle(e).fontFamily}));assert.equal(style.size,'17px');assert.match(style.family,/Inter_600SemiBold/);
+ const menu=page.getByTestId('frenzies-quick-menu'),box=await menu.boundingBox();
+ assert.deepEqual(box,{x:323,y:48,width:49,height:42});
+ assert.equal((await page.getByTestId('frenzies-title').boundingBox()).x,64);
+ assert.equal((await page.getByTestId('frenzies-header').boundingBox()).height,100);
+ await menu.click();await page.getByRole('button',{name:'Cancel'}).click();
+ await menu.click();await page.getByTestId('frenzies-menu-wallet').click();
+ assert.equal(await page.locator('body').getAttribute('data-menu-action'),'wallet');
+ await page.getByText('Tournaments',{exact:true}).scrollIntoViewIfNeeded();
+ assert.deepEqual(await menu.boundingBox(),box);
+ await page.setViewportSize({width:320,height:640});await open('home&points=1234567');
+ const pill=page.getByTestId('frenzies-points');await pill.getByText('1,234,567',{exact:true}).waitFor();
+ const profile=await page.getByRole('button',{name:'Profile',exact:true}).boundingBox();
+ assert.ok(profile.x+profile.width<=320-14,'Profile must fit inside the small-screen dock');
+ const pointsBox=await pill.boundingBox();assert.equal((await menu.boundingBox()).x-pointsBox.x-pointsBox.width,10);
+ await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-lobby').waitFor();
+ assert.equal((await page.getByTestId('frenzies-stripe').boundingBox()).height,20);
+ assert.equal(await menu.count(),0);
+ await page.setViewportSize({width:390,height:844});await open('home');
  await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-lobby').waitFor();await page.getByText('Start practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();const intro=page.getByText('Practice your game.',{exact:true});assert.equal(await intro.evaluate(e=>getComputedStyle(e).fontSize),'19.5px');await page.getByText('Play',{exact:true}).first().click();await page.getByTestId('restored-game').waitFor();assert.ok(await page.getByText('1:30',{exact:true}).count());await page.getByText('Paper',{exact:true}).click();await page.getByText('YOU WIN',{exact:true}).waitFor();await page.screenshot({path:path.join(out,'original-rps-result.png')});await page.getByText('Back to practice',{exact:true}).click();await page.getByTestId('restored-demo').waitFor();
  await open('shield');await page.getByText('Get Streak Shield',{exact:true}).click();await page.getByTestId('restored-packages').waitFor();await page.getByText('Get 5 Shields',{exact:true}).click();await page.getByTestId('restored-checkout').waitFor();
  assert.equal(errors.length,0,JSON.stringify(errors));assert.equal(requests.length,0,JSON.stringify(requests));const result={passed:true,renderedScreens:[...new Set(visited)],viewport:[390,844],originalLayoutsRestored:true,headingSize:style.size,headingFont:style.family,errors,backendRequests:requests,nativeDeviceVerified:false};fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

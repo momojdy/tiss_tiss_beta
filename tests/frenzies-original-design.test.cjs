@@ -9,7 +9,34 @@ const fonts={regular:'Inter_400Regular',medium:'Inter_500Medium',semibold:'Inter
 vm.runInNewContext(ts.transpileModule(read('src/theme/frenziesTypography.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:exports_,require:()=>({fonts}),Number,Math});
 const plain=v=>JSON.parse(JSON.stringify(v));
 function sheetExpressions(source){const sf=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX),found=[];const walk=n=>{if(ts.isCallExpression(n)&&n.expression.getText(sf)==='StyleSheet.create')found.push(n.arguments[0].getText(sf));ts.forEachChild(n,walk);};walk(sf);return found;}
-for(const file of files)test('original layout styles: '+path.basename(file),()=>assert.deepEqual(sheetExpressions(read(file)),sheetExpressions(original(file))));
+// Only the approved heading, stripe spacing and hairline changes may differ from the original styles.
+function expectedStyles(file) {
+  let baseline = original(file);
+  if (file.endsWith('/FrenziesRpsGameScreen.tsx')) return sheetExpressions(baseline);
+  if (file.endsWith('/HeroBanner.tsx')) {
+    baseline = baseline.replace('    fontFamily: fonts.bold,\n    fontSize: 19,\n    lineHeight: 23,\n', '');
+  } else if (file.endsWith('/FrenziesHomeScreen.tsx')) {
+    baseline = baseline.replace('sectionTitle: { ...tx(17, fonts.bold), marginLeft: 18 }','sectionTitle: { marginLeft: 18 }');
+  } else if (file.endsWith('/FrenziesRpsLobbyScreen.tsx')) {
+    baseline = baseline.replace('content: { paddingHorizontal: 18, paddingBottom: 38', 'content: { paddingHorizontal: 18, paddingTop: 15, paddingBottom: 38');
+  } else {
+    baseline = baseline.replace(/((?:hero|intro|content): \{[^}]*?paddingTop: )(?:14|12|24|16)\b/, (_,prefix)=>prefix+'15');
+  }
+  return sheetExpressions(baseline.replace(/(border(?:Top|Bottom)?Width: )(?:1\.75|1\.5|2|1)\b/g,'$1StyleSheet.hairlineWidth'));
+}
+for(const file of files.filter(f=>!f.endsWith('/FrenziesHeader.tsx'))) {
+  test('preserved layout with Wantiss header refinements: '+path.basename(file),()=>assert.deepEqual(sheetExpressions(read(file)),expectedStyles(file)));
+}
+test('shared header keeps the controls clear of points and reserves the stripe for details',()=>{
+  const source=read('src/components/frenzies/FrenziesHeader.tsx');
+  assert.match(source,/Math.max\(50, top \+ 4\)/);
+  assert.match(source,/menuSlot: \{ width: 49, height: 42, marginVertical: -2, marginLeft: 10/);
+  assert.doesNotMatch(source,/borderWidth/);
+  assert.match(source,/variant === 'detail' && <View testID="frenzies-stripe"/);
+  assert.match(read('src/screens/Frenzies/FrenziesRpsGameScreen.tsx'),/FrenziesHeader variant="game"/);
+  assert.match(read('src/screens/Frenzies/FrenziesHomeScreen.tsx'),/FrenziesHeader variant="home"/);
+  assert.match(read('App.tsx'),/inbox=\{inbox\} onQuickMenuAction=\{action => openSettingsOrQrQuickMenu\(action, 'frenzies'\)/);
+});
 test('eleven original screens render their own layouts, not replacement workspace',()=>{for(const name of names){const source=read('src/screens/Frenzies/'+name+'.tsx');assert.doesNotMatch(source,/FrenziesWorkspace|FrenziesHomeContent|PreviewLabel/);assert.match(source,/FrenziesText as Text/);}});
 test('existing tiny and body text is not shrunk',()=>{for(let n=8;n<=14;n+=.5)assert.equal(exports_.compactFrenziesSize(n),n);});
 test('large text is smaller without modifying layout',()=>{assert.equal(exports_.compactFrenziesSize(20),17);assert.equal(exports_.compactFrenziesSize(25),19.5);assert.equal(exports_.compactFrenziesSize(30),22);});

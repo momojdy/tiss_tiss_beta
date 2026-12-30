@@ -1,4 +1,9 @@
-import { FrenziesText as Text } from '../../components/frenzies/FrenziesText';
+import { useReducedMotion } from 'react-native-reanimated';
+import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
+import { PaletteQuickMenu } from '../../shared/featurePalette/PaletteQuickMenu';
+import { useFeaturePalette } from '../../shared/featurePalette/useFeaturePalette';
+import type { QuickMenuAction, QuickMenuInbox } from '../../shared/quickMenu/menuContract';
+import { FrenziesText as Text, FrenziesTitle } from '../../components/frenzies/FrenziesText';
 import {bottomNavBackground, bottomNavFrame, bottomNavFullWidthAnchor, bottomNavPadding} from '../../shared/ui/bottomNavigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, ImageSourcePropType, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -56,6 +61,8 @@ export function getInitials(name?: string | null): string | null {
 type Tab = 'Home' | 'Contacts' | 'Battle' | 'Wallet' | 'Profile';
 const TabAction = React.createContext<(tab: Tab) => void>(() => {});
 type ScreenHandlers = {
+  inbox: QuickMenuInbox;
+  onQuickMenuAction: (action: Exclude<QuickMenuAction, 'dark'>) => void;
   onTab?: (tab: Tab) => void;
   onBack?: () => void;
   onPlayGame?: (gameId: string) => void;
@@ -66,12 +73,13 @@ type ScreenHandlers = {
 };
 
 function SectionHeader({ title, link, onPress }: { title: string; link: string; onPress?: () => void }) {
+  const { colors: palette } = useFrenziesTheme();
   return (
     <View style={styles.sectionRow}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <FrenziesTitle style={[styles.sectionTitle, { color: palette.textPrimary }]}>{title}</FrenziesTitle>
       <Pressable onPress={onPress} style={styles.sectionLink}>
-        <Text style={styles.sectionLinkText}>{link}</Text>
-        <MaterialIcons name="chevron-right" size={24} color={colors.textSecondary} />
+        <Text style={[styles.sectionLinkText, { color: palette.textSecondary }]}>{link}</Text>
+        <MaterialIcons name="chevron-right" size={24} color={palette.textSecondary} />
       </Pressable>
     </View>
   );
@@ -332,7 +340,7 @@ function RankingsCard({ entries }: { entries: RankEntry[] }) {
     <View style={styles.rankCard}>
       <ScrollView style={{ height: RANK_VIEWPORT }} contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 4 }} onScroll={onScroll} scrollEventThrottle={16} nestedScrollEnabled showsVerticalScrollIndicator={false}>
         {displayEntries.map((e, i) => (
-          <View key={e.rank} onLayout={e.isYou ? (ev) => { youLayout.current = { y: ev.nativeEvent.layout.y, h: ev.nativeEvent.layout.height }; check(); } : undefined} style={[styles.rankRow, e.isYou && { marginHorizontal: -14, paddingHorizontal: 14, backgroundColor: r.youTint }, i !== displayEntries.length - 1 && { borderBottomWidth: 1, borderBottomColor: r.rowBorder }]}>
+          <View key={e.rank} onLayout={e.isYou ? (ev) => { youLayout.current = { y: ev.nativeEvent.layout.y, h: ev.nativeEvent.layout.height }; check(); } : undefined} style={[styles.rankRow, e.isYou && { marginHorizontal: -14, paddingHorizontal: 14, backgroundColor: r.youTint }, i !== displayEntries.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: r.rowBorder }]}>
             <RankRowContent e={e} />
           </View>
         ))}
@@ -434,7 +442,7 @@ function PassCard({ onGetPass }: { onGetPass?: () => void }) {
 
 function NavItem({ icon, label, height, justify, padBottom = 0, padLeft = 0 }: { icon: React.ReactNode; label: Tab; height: number; justify: 'space-between' | 'center' | 'flex-end'; padBottom?: number; padLeft?: number }) {
   const select = React.useContext(TabAction);
-  return <Pressable accessibilityRole="button" onPress={() => select(label)} style={{ width: 70, height, alignItems: 'center', justifyContent: justify, paddingLeft: label === 'Wallet' ? 0 : padLeft }}>{React.isValidElement(icon) && label !== 'Battle' ? React.cloneElement(icon as React.ReactElement<any>, { style: [((icon as React.ReactElement<any>).props as any).style, { marginTop: 5 }] }) : icon}<Text style={[tx(11, fonts.medium), { marginTop: 6, marginBottom: padBottom, paddingTop: 4 }]}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="button" onPress={() => select(label)} style={{ width: 70, flexShrink: 1, height, alignItems: 'center', justifyContent: justify, paddingLeft: label === 'Wallet' ? 0 : padLeft }}>{React.isValidElement(icon) && label !== 'Battle' ? React.cloneElement(icon as React.ReactElement<any>, { style: [((icon as React.ReactElement<any>).props as any).style, { marginTop: 5 }] }) : icon}<Text style={[tx(11, fonts.medium), { marginTop: 6, marginBottom: padBottom, paddingTop: 4 }]}>{label}</Text></Pressable>;
 }
 
 function BottomNav() {
@@ -509,7 +517,11 @@ function BottomNav() {
   );
 }
 
-export function FrenziesHomeScreen({ onBack, onTab, onPlayGame, onOpenTier, onGetPass, onOpenRankings, onOpenStreakShield }: ScreenHandlers) {
+export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, onPlayGame, onOpenTier, onGetPass, onOpenRankings, onOpenStreakShield }: ScreenHandlers) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { colors: theme, dark, toggle } = useFrenziesTheme();
+  const palette = useFeaturePalette('frenzies', dark);
+  const reducedMotion = useReducedMotion();
   const [points, setPoints] = useState<number | null>(null);
   const page = useRef<ScrollView>(null);
   const games = useRef<ScrollView>(null);
@@ -581,9 +593,9 @@ export function FrenziesHomeScreen({ onBack, onTab, onPlayGame, onOpenTier, onGe
     return () => { mounted = false; };
   }, []);
   return (
-    <View style={{ flex: 1, backgroundColor: colors.pageBg }}>
-      <StatusBar style="dark" />
-      <FrenziesHeader points={points} onBack={onBack} />
+    <View style={{ flex: 1, backgroundColor: theme.pageBg }}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <FrenziesHeader variant="home" points={points} onBack={onBack} theme={theme} onOpenMenu={() => setMenuOpen(true)} />
       <ScrollView ref={page} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
         <HeroBanner />
         <View style={{ paddingTop: 18 }}><SectionHeader title="Play now " link="View all" onPress={() => games.current?.scrollToEnd()} /></View>
@@ -603,31 +615,36 @@ export function FrenziesHomeScreen({ onBack, onTab, onPlayGame, onOpenTier, onGe
       }}>
         <BottomNav />
       </TabAction.Provider>
+      <PaletteQuickMenu
+        testPrefix="frenzies" visible={menuOpen} close={() => setMenuOpen(false)}
+        onAction={action => {
+          if (action === 'dark') void toggle();
+          else onQuickMenuAction(action);
+        }}
+        p={{
+          paper: theme.pageBg, ink: theme.textPrimary, teal: theme.flow.action,
+          line: theme.flow.border, muted: theme.textSecondary, plaque: theme.flow.surface,
+          fontFamily: fonts.regular,
+        }}
+        palette={palette} inbox={inbox} dark={dark} reducedMotion={reducedMotion} regularTypography
+      />
     </View>
   );
 }
 
-export default function App({ onBack, onTab, onPlayGame, onOpenTier, onGetPass, onOpenRankings, onOpenStreakShield }: ScreenHandlers) {
+export default function App(props: ScreenHandlers) {
   const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   if (!loaded) return null;
   return (
     <SafeAreaProvider>
-      <FrenziesHomeScreen
-        onBack={onBack}
-        onTab={onTab}
-        onPlayGame={onPlayGame}
-        onOpenTier={onOpenTier}
-        onGetPass={onGetPass}
-        onOpenRankings={onOpenRankings}
-        onOpenStreakShield={onOpenStreakShield}
-      />
+      <FrenziesHomeScreen {...props} />
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { ...tx(17, fonts.bold), marginLeft: 18 },
+  sectionTitle: { marginLeft: 18 },
   sectionLink: { flexDirection: 'row', alignItems: 'center', marginRight: 10 },
   sectionLinkText: tx(14, fonts.regular, colors.textSecondary),
   gameCard: { width: sizes.gameCard.width, height: sizes.gameCard.height, marginLeft: sizes.gameCard.gap, marginTop: 16, backgroundColor: colors.white },
@@ -647,16 +664,16 @@ const styles = StyleSheet.create({
   rankCard: { flex: 1, backgroundColor: r.cardBg, borderRadius: sizes.rankingsRadius, borderWidth: 0.5, borderColor: r.cardBorder, overflow: 'hidden' },
   rankRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   avatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: r.avatarBg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  avatarRing: { width: 37, height: 37, borderRadius: 18.5, borderWidth: 1.75, borderColor: r.youRing, alignItems: 'center', justifyContent: 'center' },
+  avatarRing: { width: 37, height: 37, borderRadius: 18.5, borderWidth: StyleSheet.hairlineWidth, borderColor: r.youRing, alignItems: 'center', justifyContent: 'center' },
   flamePill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: r.flamePillBg },
-  pinned: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: r.cardBg, borderTopWidth: 1, borderTopColor: r.cardBorder, borderBottomLeftRadius: 20, borderBottomRightRadius: 20, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 20, shadowOffset: { width: 0, height: -8 } },
+  pinned: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: r.cardBg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: r.cardBorder, borderBottomLeftRadius: 20, borderBottomRightRadius: 20, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 20, shadowOffset: { width: 0, height: -8 } },
   tBarTrack: { marginTop: 5, marginLeft: 0, marginRight: 6, width: 'auto', height: 6, borderRadius: 5, overflow: 'hidden' },
   passCard: { borderRadius: 20, borderWidth: 0.5, padding: 16 },
   passTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   passGrid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 14 },
   passBenefit: { width: '50%', paddingRight: 10, marginBottom: 8 },
   passCta: { borderRadius: 12, paddingVertical: 11, alignItems: 'center', justifyContent: 'center' },
-  navBar: { width: '100%', ...bottomNavFrame, backgroundColor: bottomNavBackground(), borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
+  navBar: { width: '100%', ...bottomNavFrame, backgroundColor: bottomNavBackground(), borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.55)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
   navOuter: { ...bottomNavFullWidthAnchor, ...bottomNavPadding },
   battleIconWrap: { width: 58, height: 55, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   battleGlare: { position: 'absolute', top: -12, left: 0, width: 10, height: 80, backgroundColor: 'rgba(255,255,255,0.55)' },

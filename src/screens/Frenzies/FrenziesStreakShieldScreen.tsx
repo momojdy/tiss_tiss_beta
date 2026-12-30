@@ -47,10 +47,10 @@ export default function FrenziesStreakShieldScreen({ onBack, onGetShield }: { on
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
   content: { paddingHorizontal: 18, paddingBottom: 40 },
-  hero: { alignItems: 'center', paddingTop: 24, paddingBottom: 22 },
+  hero: { alignItems: 'center', paddingTop: 15, paddingBottom: 22 },
   iconWrap: { width: 76, height: 76, borderRadius: 24, backgroundColor: colors.streak.shieldPill, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   heroText: { textAlign: 'center', marginTop: 8, maxWidth: 320, lineHeight: 20 },
-  card: { backgroundColor: colors.white, borderRadius: 20, borderWidth: 1, borderColor: colors.rankings.cardBorder, padding: 16 },
+  card: { backgroundColor: colors.white, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rankings.cardBorder, padding: 16 },
   cardTop: { flexDirection: 'row', alignItems: 'center' },
   smallIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.streak.shieldPill, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, marginLeft: 12 },

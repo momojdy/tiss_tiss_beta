@@ -55,8 +55,8 @@ export default function FrenziesOnlinePlayersScreen({ onBack, onChallengesPress 
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
-  content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 40 },
-  challengeSummary: { minHeight: 68, padding: 11, borderRadius: 18, backgroundColor: 'rgba(238,107,46,0.22)', borderWidth: 1, borderColor: 'rgba(238,107,46,0.30)', flexDirection: 'row', alignItems: 'center' },
+  content: { paddingHorizontal: 18, paddingTop: 15, paddingBottom: 40 },
+  challengeSummary: { minHeight: 68, padding: 11, borderRadius: 18, backgroundColor: 'rgba(238,107,46,0.22)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(238,107,46,0.30)', flexDirection: 'row', alignItems: 'center' },
   challengeSummaryIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.58)', alignItems: 'center', justifyContent: 'center' },
   viewChallenges: { height: 30, paddingHorizontal: 12, borderRadius: 9, backgroundColor: colors.gameCard.playBg, alignItems: 'center', justifyContent: 'center' },
   card: { marginTop: 18, borderRadius: 18, backgroundColor: colors.white, borderWidth: 0.5, borderColor: '#EEF0F3', overflow: 'hidden' },
