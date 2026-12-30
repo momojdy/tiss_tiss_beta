@@ -2495,7 +2495,7 @@ Verification used `node --test tests/frenzies*.test.cjs`, the restoration snapsh
 
 ### Illustrated RPS hands in Frenzies practice
 
-Computer practice uses locally bundled transparent WebP sheets in `src/features/frenzies/rps`. These are new renders based on the illustrated hand study. The upper-left computer wears red and the lower-right player wears blue. The player sheet is mirrored for opposite handedness.
+Computer practice uses locally bundled transparent WebP sheets in `src/features/frenzies/rps`. The fist has a distinct crease between the index and middle fingers. The folded ring and little fingers stay close together in Rock and Scissors. The thumb poses and skin texture are unchanged. The upper-left computer wears red and the lower-right player wears blue. The player sheet is mirrored for opposite handedness.
 
 Each sheet contains 200 × 330 cells in a 5 × 5 grid. Both hands rest as closed fists and pump together three times. Both fists rise and fall together on a shared native Animated value. Their horizontal positions and wrist angles stay fixed throughout the countdown. Each completed shake starts the next, and only the third completion unlocks the finger frames. Rock stays closed. Paper and scissors unfold directly from the fist over 12 frames each. Replay closes both fists before starting a fresh 90-second clock. A timeout leaves the player without a scored move.
 
