@@ -21,15 +21,15 @@ export default function IllustratedHand({ side, height, move, motion, pulse }: P
   const cellHeight = height * 1.32;
   const sign = top ? 1 : -1;
   const distance = height * (motion?.travel ?? 0);
-  const rotation = (top ? 119 : -61) - (motion?.tilt ?? 0) * .42;
+  const rotation = (top ? 119 : -61) + (motion?.tilt ?? 0);
   const pose = motion ? {
     position: 'absolute' as const,
     ...(top ? { left: -15 - width * .21 } : { right: -15 - width * .21 }),
     transform: [
-      { translateX: sign * distance * .76 },
+      { translateX: sign * distance * .36 },
       { translateY: pulse
         ? pulse.interpolate({ inputRange: [0, 1], outputRange: [-.068 * height * sign, -.028 * height * sign] })
-        : sign * (distance * .45 - .068 * height) },
+        : sign * (distance - .068 * height) },
       { rotate: (rotation + 'deg') as `${number}deg` },
     ],
   } : undefined;
@@ -39,8 +39,8 @@ export default function IllustratedHand({ side, height, move, motion, pulse }: P
       <View style={{ width, height: (motion ? cellHeight : height) - 4, overflow: 'hidden',
         transform: [{ scaleX: top ? 1 : -1 }] }}>
         <Image source={sheets[side]} contentFit="fill" transition={0}
-          style={{ position: 'absolute', width: width * 7, height: cellHeight * 6,
-            left: -(frame % 7) * width, top: -2 - Math.floor(frame / 7) * cellHeight }} />
+          style={{ position: 'absolute', width: width * 5, height: cellHeight * 5,
+            left: -(frame % 5) * width, top: -2 - Math.floor(frame / 5) * cellHeight }} />
       </View>
     </Animated.View>
   );

@@ -1,13 +1,13 @@
 export type Move = 'rock' | 'paper' | 'scissors';
 
-// Both atlases share one neutral frame and three 12-frame paths, seven cells per row.
-const offsets = { rock: 0, paper: 12, scissors: 24 };
+// Frame zero is the closed fist. Only paper and scissors unfold.
+const offsets = { paper: 0, scissors: 12 };
 export function frameFor(move: Move | null, step: number) {
-  return move && step > 0 ? offsets[move] + step : 0;
+  return move && move !== 'rock' && step > 0 ? offsets[move] + step : 0;
 }
 
 const beat = 390;
-const form = 400;
+const form = 300;
 const settle = 160;
 export const revealDuration = beat * 3 + form + settle;
 export const returnDuration = form;
@@ -23,14 +23,14 @@ export function sampleMotion(ms: number, returning = false) {
     const t = (ms % beat) / beat;
     // Draw back, drive toward center, recoil. The last beat is strongest.
     const pump = Math.sin(Math.PI * t) ** 2 * (0.68 + index * 0.16);
-    return { step: 0, count: String(3 - index), travel: pump * .21 - .05 * Math.sin(2 * Math.PI * t), tilt: pump * 9 };
+    return { step: 0, count: String(3 - index), travel: pump * .21 - .065 * Math.sin(2 * Math.PI * t), tilt: pump * 10 - 4 * Math.sin(2 * Math.PI * t) };
   }
   const progress = Math.min(1, (ms - beat * 3) / form);
   const bounce = Math.sin(Math.PI * progress);
   return {
     step: Math.round(progress * 12),
     count: '',
-    travel: .085 * bounce ** 2 - .025 * Math.sin(Math.PI * Math.min(1, Math.max(0, ms - beat * 3 - form) / settle)),
-    tilt: -5 * bounce,
+    travel: .075 * bounce ** 2 - .025 * Math.sin(Math.PI * Math.min(1, Math.max(0, ms - beat * 3 - form) / settle)),
+    tilt: 4 * bounce,
   };
 }

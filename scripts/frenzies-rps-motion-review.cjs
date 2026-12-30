@@ -14,9 +14,9 @@ const out='/tmp/frenzies-original-evidence';
  await context.addInitScript(()=>{window.__rpsRandom=0.1;Math.random=()=>window.__rpsRandom;});
  const hands=()=>page.locator('[data-testid="rps-computer"],[data-testid="rps-player"]');
  const art=()=>hands().locator('[data-expoimage]').evaluateAll(nodes=>nodes.map(({style})=>{
-  const row=Math.round(-parseFloat(style.top)/parseFloat(style.height)*6);
-  const column=Math.round(-parseFloat(style.left)/parseFloat(style.width)*7);
-  return row*7+column;
+  const row=Math.round(-parseFloat(style.top)/parseFloat(style.height)*5);
+  const column=Math.round(-parseFloat(style.left)/parseFloat(style.width)*5);
+  return row*5+column;
  }));
  const sample=()=>hands().evaluateAll(nodes=>nodes.map(e=>getComputedStyle(e).transform));
  async function moving(label){
@@ -42,7 +42,7 @@ const out='/tmp/frenzies-original-evidence';
    await page.waitForTimeout(100);
    assert.deepEqual(await art(),resting,'Selection must not reveal either gesture early');
    await page.getByText(expected[player][opponent],{exact:true}).waitFor();
-   assert.deepEqual(await art(),[12*(opponent+1),12*(player+1)]);
+   assert.deepEqual(await art(),[12*opponent,12*player]);
    const resultChoices=await page.locator('[data-expoimage]').count();
    assert.equal(resultChoices,4,'Result must keep arena hands and display both choices');
    combinations.push({player:moves[player],opponent:moves[opponent],result:expected[player][opponent]});

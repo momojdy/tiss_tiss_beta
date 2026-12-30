@@ -11,7 +11,7 @@ require('node:vm').runInNewContext(ts.transpileModule(fs.readFileSync(folder+'/m
 const {sampleMotion, frameFor, revealDuration, returnDuration} = api;
 const moves = ['rock','paper','scissors'];
 
-test('three distinct pumps keep both hands neutral until reveal', () => {
+test('three distinct pumps keep both hands in fists until reveal', () => {
   let previous = 0;
   for (let beat = 0; beat < 3; beat++) {
     let peak = 0;
@@ -26,11 +26,11 @@ test('three distinct pumps keep both hands neutral until reveal', () => {
   }
 });
 
-test('each move uses all twelve intermediate and final frames and returns to neutral', () => {
+test('rock stays closed while paper and scissors unfold and close again', () => {
   for (const [i,move] of moves.entries()) {
     const frames = (duration, back) => [...new Set(Array.from({length:duration+1},(_,ms) =>
       frameFor(move, sampleMotion(ms,back).step)))];
-    const expected = [0,...Array.from({length:12},(_,j)=>12*i+j+1)];
+    const expected = i === 0 ? [0] : [0,...Array.from({length:12},(_,j)=>12*(i-1)+j+1)];
     assert.deepEqual(frames(revealDuration,false),expected);
     assert.deepEqual(frames(returnDuration,true),expected.reverse());
   }

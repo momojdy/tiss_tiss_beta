@@ -2497,6 +2497,6 @@ Verification used `node --test tests/frenzies*.test.cjs`, the restoration snapsh
 
 Computer practice uses locally bundled transparent WebP sheets in `src/features/frenzies/rps`. These are new renders based on the illustrated hand study. The upper-left computer wears red and the lower-right player wears blue. The player sheet is mirrored for opposite handedness.
 
-Each sheet contains 200 × 330 cells arranged seven across, starting with neutral, followed by 12 frames each for rock, paper and scissors. The two hands share an elapsed-time clock for three beats, gesture formation and settling. Replay reverses the gestures before starting a fresh 90-second clock. On timeout only the computer forms a gesture.
+Each sheet contains 200 × 330 cells in a 5 × 5 grid. Both hands rest as closed fists and pump together three times. Rock stays closed. Paper and scissors unfold directly from the fist over 12 frames each. Replay closes both fists before starting a fresh 90-second clock. A timeout leaves the player without a scored move.
 
 Run `node --test tests/frenzies-rps-motion.test.cjs` for timing and frame selection. The isolated Expo web review uses `scripts/frenzies-rps-motion-review.cjs` against the review export on port 8765. Native device performance still needs verification.
