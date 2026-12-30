@@ -1,126 +1,109 @@
-name: Frenzies flow validation
+name: Frenzies original design validation
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - '.github/workflows/frenzies-flow-validation.yml'
-      - 'scripts/frenzies-finalize-flow.py'
-      - 'src/features/frenzies/**'
+      - 'scripts/frenzies-restore-original.py'
+      - 'scripts/frenzies-original-review.cjs'
       - 'src/screens/Frenzies/**'
       - 'src/components/frenzies/**'
-      - 'src/theme/frenziesTheme.ts'
-      - 'tests/frenzies-flow*'
+      - 'src/theme/frenziesTypography.ts'
+      - 'tests/frenzies-original-design.test.cjs'
 permissions:
   contents: write
 concurrency:
-  group: frenzies-flow-${{ github.ref }}
+  group: frenzies-original-restoration
   cancel-in-progress: true
 defaults:
   run:
     shell: bash
 jobs:
-  verify:
+  restore-and-verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 20
     env:
+      CI: '1'
       EXPO_PUBLIC_SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_preview_not_a_real_key
-      CI: '1'
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
-      - name: Assemble reviewed source without overwriting concurrent feature work
-        run: python3 scripts/frenzies-finalize-flow.py
+      - name: Restore original page sources with typography-only adaptation
+        run: python3 scripts/frenzies-restore-original.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-      - name: Install locked application dependencies
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - name: Flow contracts
-        run: node --test tests/frenzies-flow.test.cjs 2>&1 | tee /tmp/frenzies-tests.log
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Original layout and typography contracts
+        run: node --test tests/frenzies-original-design.test.cjs 2>&1 | tee /tmp/frenzies-original-tests.log
       - name: Full application typecheck
-        run: npx tsc --noEmit 2>&1 | tee /tmp/frenzies-types.log
-      - name: Focused lint
-        run: npx eslint src/features/frenzies src/components/frenzies src/screens/Frenzies 2>&1 | tee /tmp/frenzies-lint.log
-      - name: Export actual isolated Expo preview
+        run: npx tsc --noEmit 2>&1 | tee /tmp/frenzies-original-types.log
+      - name: Lint restored pages
+        run: npx eslint src/screens/Frenzies src/components/frenzies src/theme/frenziesTypography.ts 2>&1 | tee /tmp/frenzies-original-lint.log
+      - name: Render actual original screens with isolated read fixtures
         run: |
-          cp package.json /tmp/frenzies-package-original.json
-          trap 'cp /tmp/frenzies-package-original.json package.json' EXIT
-          node -e "const fs=require('fs');const p=require('./package.json');p.main='src/features/frenzies/FrenziesPreviewEntry.tsx';fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+          node scripts/frenzies-original-review.cjs prepare
+          trap 'node scripts/frenzies-original-review.cjs cleanup' EXIT
           if npx --yes @expo/agent-cli@latest --help > /tmp/frenzies-agent-help.log 2>&1; then
-            npx --yes @expo/agent-cli@latest export --platform web --output-dir /tmp/frenzies-web 2>&1 | tee /tmp/frenzies-export.log
+            npx --yes @expo/agent-cli@latest export --platform web --output-dir /tmp/frenzies-original-web
           else
             cat /tmp/frenzies-agent-help.log
-            npx expo export --platform web --output-dir /tmp/frenzies-web 2>&1 | tee /tmp/frenzies-export.log
+            npx expo export --platform web --output-dir /tmp/frenzies-original-web
           fi
-          mkdir -p /tmp/frenzies-web/review-art
+          mkdir -p /tmp/frenzies-original-web/review-art
           for asset in RPS_thumbnail.jpg LLS_thumbnail.jpg Korido.PNG Trophy.png; do
-            curl --fail --silent --show-error --location "https://raw.githubusercontent.com/momojdy/tiss_icons_assets/main/$asset" -o "/tmp/frenzies-web/review-art/$asset"
+            curl --fail --silent --show-error --location "https://raw.githubusercontent.com/momojdy/tiss_icons_assets/main/$asset" -o "/tmp/frenzies-original-web/review-art/$asset"
           done
-      - name: Install isolated browser test tools
-        run: |
-          npm install --prefix /tmp/frenzies-browser-tools --no-save --no-audit --no-fund playwright@1.57.0
-          node /tmp/frenzies-browser-tools/node_modules/playwright/cli.js install --with-deps chromium
-      - name: Exercise every preview route and check no backend requests
+      - name: Browser review
         env:
           NODE_PATH: /tmp/frenzies-browser-tools/node_modules
         run: |
-          python3 -m http.server 8765 --directory /tmp/frenzies-web >/tmp/frenzies-server.log 2>&1 &
+          npm install --prefix /tmp/frenzies-browser-tools --no-save --no-audit --no-fund playwright@1.57.0
+          node /tmp/frenzies-browser-tools/node_modules/playwright/cli.js install --with-deps chromium
+          python3 -m http.server 8765 --directory /tmp/frenzies-original-web >/tmp/frenzies-original-server.log 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8765 >/dev/null; then break; fi
             sleep 1
           done
-          node tests/frenzies-flow-browser.cjs 2>&1 | tee /tmp/frenzies-browser.log
-      - name: Record successful verification and commit scoped implementation
+          node scripts/frenzies-original-review.cjs 2>&1 | tee /tmp/frenzies-original-browser.log
+      - name: Commit verified restoration only
         env:
           EXPECTED_HEAD: ${{ github.sha }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          mkdir -p docs/frenzies
           node - <<'JS'
           const fs=require('fs');
-          const result=JSON.parse(fs.readFileSync('/tmp/frenzies-evidence/browser-results.json','utf8'));
-          if(!result.passed)throw new Error('Browser acceptance missing');
-          fs.writeFileSync('docs/frenzies/VERIFICATION.json',JSON.stringify({reviewedHead:process.env.EXPECTED_HEAD,run:process.env.RUN_URL,sourceTests:true,fullTypecheck:true,scopedLint:true,webExport:true,browser:result,nativeDeviceVerified:false,productionPaymentsEnabled:false},null,2)+'\n');
+          const result=JSON.parse(fs.readFileSync('/tmp/frenzies-original-evidence/result.json','utf8'));
+          if(!result.passed)throw new Error('Original screen review failed');
+          fs.writeFileSync('docs/frenzies/ORIGINAL_DESIGN_VERIFICATION.json',JSON.stringify({run:process.env.RUN_URL,reviewedHead:process.env.EXPECTED_HEAD,layoutTests:true,fullTypecheck:true,webExport:true,browser:result,connectedFlowVerified:false},null,2)+'\n');
           JS
+          python3 scripts/frenzies-restore-original.py --check
           git diff --check
-          git add src/features/frenzies src/screens/Frenzies src/components/frenzies src/theme/frenziesTheme.ts docs/frenzies README.md supabase/migrations/20261229114152_frenzies_32_player_preview_safety_gate.sql supabase/migrations/20261229115311_frenzies_32_player_preview_safety_gate.sql
+          git add src/screens/Frenzies src/components/frenzies/FrenziesHeader.tsx src/components/frenzies/HeroBanner.tsx src/components/frenzies/GradientBox.tsx src/components/frenzies/FrenziesText.tsx src/components/frenzies/FrenziesLineIcon.tsx src/theme/frenziesTypography.ts App.tsx scripts/frenzies-finalize-flow.py README.md docs/frenzies
           if git diff --cached --quiet; then exit 0; fi
           git fetch origin main
           test "$(git rev-parse origin/main)" = "$EXPECTED_HEAD"
-          git config user.name 'Wantiss verified flow integration'
+          git config user.name 'Wantiss original design restoration'
           git config user.email '59683856+momojdy@users.noreply.github.com'
-          git commit -m 'Connect and verify Frenzies 32-player preview without real financial writes'
+          git commit -m 'Restore original Frenzies pages with smaller typography and preserve 32 players'
           git push origin HEAD:main
-          git rev-parse HEAD > /tmp/frenzies-integrated-sha.txt
-      - name: Preserve generated source for independent inspection
-        if: ${{ !cancelled() }}
-        run: |
-          tar -czf /tmp/frenzies-reviewed-files.tar.gz src/features/frenzies src/screens/Frenzies src/components/frenzies src/theme/frenziesTheme.ts tests/frenzies-flow.test.cjs tests/frenzies-flow-browser.cjs scripts/frenzies-finalize-flow.py
+          git rev-parse HEAD > /tmp/frenzies-restored-sha.txt
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: frenzies-flow-evidence
+          name: frenzies-original-restoration-evidence
           path: |
-            /tmp/frenzies-evidence
-            /tmp/frenzies-tests.log
-            /tmp/frenzies-types.log
-            /tmp/frenzies-lint.log
-            /tmp/frenzies-export.log
-            /tmp/frenzies-browser.log
-            /tmp/frenzies-reviewed-files.tar.gz
-            /tmp/frenzies-integrated-sha.txt
+            /tmp/frenzies-original-evidence
+            /tmp/frenzies-original-tests.log
+            /tmp/frenzies-original-types.log
+            /tmp/frenzies-original-lint.log
+            /tmp/frenzies-original-browser.log
+            /tmp/frenzies-restored-sha.txt
           retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: frenzies-web-internal-review
-          path: /tmp/frenzies-web
-          if-no-files-found: ignore
-          retention-days: 2
