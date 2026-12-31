@@ -50,8 +50,8 @@ export default function Lagoon({ card = false }: { card?: boolean }) {
           <Stop stopColor="#13b7df" />
           <Stop offset=".42" stopColor="#9bf3ec" />
           <Stop offset=".43" stopColor="#006f80" />
-          <Stop offset=".76" stopColor="#0cc1ba" />
-          <Stop offset="1" stopColor="#045b52" />
+          <Stop offset=".58" stopColor={card ? '#075261' : '#0cc1ba'} />
+          <Stop offset="1" stopColor={card ? '#032937' : '#045b52'} />
         </LinearGradient>
       </Defs>
       <Rect width="400" height="330" fill="url(#sea)" />
@@ -70,36 +70,29 @@ export default function Lagoon({ card = false }: { card?: boolean }) {
       <Path
         d="M0 165L95 154L164 160L71 164M400 145L310 151L380 155M201 180L332 174L254 183M400 253Q357 222 226 244Q356 210 400 231M260 280Q316 254 366 264Q313 266 260 280"
         fill="#74f2dc"
+        opacity={card ? 0.16 : 1}
       />
       <Palm x={63} y={12} scale={1.05} />
       <Palm x={388} y={42} scale={-0.79} />
-      <Crystal x={106} y={87} amber r={11} />
-      <Crystal x={120} y={91} amber r={7} />
-      <G transform={card ? 'translate(79 0) scale(.79)' : 'translate(0 0)'}>
-        <Path d="M28 264L-24 148L67 105L149 151L121 228L72 280Z" fill="#ff8700" />
-        <Path d="M-24 148L67 105L29 183M67 105L149 151L110 158Z" fill="#fff6a6" />
-        <Path d="M67 105L110 158L29 183M29 183L110 158L42 266" fill="#ffbf13" />
-        <Path d="M-24 148L29 183L42 266M110 158L149 151L88 235" fill="#eb5407" />
-        <Path d="M111 215L290 110L305 135Z M125 201L255 121L148 194" fill="#fffad5" />
-        <Circle cx="293" cy="122" r="21" fill="#ffe8a5" />
-        <Circle cx="291" cy="119" r="19" fill="#ffffea" />
-        <Path
-          d="M155 161l20-26 3 20M161 203l44 1-13 12M178 230l-24-10 5 14M206 181l16-9 10 7"
-          fill="#ffce28"
-        />
-      </G>
-      <Palm x={417} y={294} scale={-1.1} />
-      {card && (
-        <>
-          <Defs>
-            <LinearGradient id="shadow" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop stopColor="#003932" stopOpacity="0" />
-              <Stop offset=".42" stopColor="#001827" stopOpacity=".68" />
-              <Stop offset="1" stopColor="#001827" stopOpacity=".92" />
-            </LinearGradient>
-          </Defs>
-          <Rect y="120" width="400" height="210" fill="url(#shadow)" />
-        </>
+      {!card && (
+        <G>
+          <Crystal x={106} y={87} amber r={11} />
+          <Crystal x={120} y={91} amber r={7} />
+          <G>
+            <Path d="M28 264L-24 148L67 105L149 151L121 228L72 280Z" fill="#ff8700" />
+            <Path d="M-24 148L67 105L29 183M67 105L149 151L110 158Z" fill="#fff6a6" />
+            <Path d="M67 105L110 158L29 183M29 183L110 158L42 266" fill="#ffbf13" />
+            <Path d="M-24 148L29 183L42 266M110 158L149 151L88 235" fill="#eb5407" />
+            <Path d="M111 215L290 110L305 135Z M125 201L255 121L148 194" fill="#fffad5" />
+            <Circle cx="293" cy="122" r="21" fill="#ffe8a5" />
+            <Circle cx="291" cy="119" r="19" fill="#ffffea" />
+            <Path
+              d="M155 161l20-26 3 20M161 203l44 1-13 12M178 230l-24-10 5 14M206 181l16-9 10 7"
+              fill="#ffce28"
+            />
+          </G>
+          <Palm x={417} y={294} scale={-1.1} />
+        </G>
       )}
     </Svg>
   );

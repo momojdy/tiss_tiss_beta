@@ -32,7 +32,7 @@ begin
  perform public.ricochet_demo('shoot',1,g.id,3,'{"angle":75,"power":10}');
  perform set_config('request.jwt.claim.sub',b::text,true);
  x:=public.ricochet_demo('shoot',1,g.id,3,'{"angle":0,"power":80}');
- assert x#>>'{game,enemy}'='[]' and x#>>'{game,shots,1,hit}'='-1';
+ assert x#>>'{game,enemy}'='[]' and x#>>'{game,shots,1,hit}'='7';
  assert x#>>'{game,shots,0,hit}'='307150';
  assert x#>>'{game,phase}'='reveal' and x#>>'{game,score,0}'='1' and x#>>'{game,score,1}'='1';
  update lagoon.games set deadline=clock_timestamp() where id=g.id;

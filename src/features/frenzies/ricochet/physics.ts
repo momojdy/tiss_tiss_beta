@@ -33,26 +33,59 @@ export function aim(x: number, y: number) {
     power: Math.min(100, Math.round(Math.hypot(dx, dy) / 2.65)),
   };
 }
-// Show a short guide only. Hidden gems never participate in the local trajectory.
+// Ignore small thumb tremors. Release uses the last preview, never a new lift-off sample.
+export function preview(x: number, y: number, last: number[] | null) {
+  if (y >= 374) return null;
+  if (last && Math.hypot(x - last[0], y - last[1]) < 1.5) return last;
+  return [x, y];
+}
+// Follow the server's unit steps through the first bank, without testing hidden targets.
 export function guide(angle: number, power: number, guard: number) {
   let x = 150,
     y = 390,
     dx = Math.sin((angle * Math.PI) / 180),
-    dy = -Math.cos((angle * Math.PI) / 180),
-    line = 'M150 390';
-  for (let n = 0; n < 140 + power * 1.3; n++) {
+    dy = -Math.cos((angle * Math.PI) / 180);
+  let line = 'M150 390',
+    banks = 0;
+  for (let n = 0; n < 460 + power * 5; n++) {
     const a = x + dx,
       b = y + dy;
-    if ((guard === 1 && a < 60 && b < 65) || (guard === 2 && a > 240 && b < 65)) break;
-    let hit = true;
-    if (a <= 5 || a >= 295) dx = -dx;
-    else if (guard === 3 && a >= 105 && a <= 195 && (y - 155) * (b - 155) <= 0) dy = -dy;
-    else if (a >= 50 && a <= 90 && (y - x - 130) * (b - a - 130) <= 0) [dx, dy] = [dy, dx];
-    else if (a >= 210 && a <= 250 && (y + x - 430) * (b + a - 430) <= 0) [dx, dy] = [-dy, -dx];
-    else hit = false;
-    if (hit) line += 'L' + x + ' ' + y;
+    let bounce = false;
+    if (a <= 5 || a >= 295) {
+      dx = -dx;
+      bounce = true;
+    }
+    if (b <= 5 || b >= 395) {
+      dy = -dy;
+      bounce = true;
+    }
+    if ((guard === 1 && a < 60 && b < 65) || (guard === 2 && a > 240 && b < 65)) {
+      x = a;
+      y = b;
+      break;
+    }
+    if (guard === 3 && a >= 105 && a <= 195 && (y - 155) * (b - 155) <= 0) {
+      dy = -dy;
+      bounce = true;
+    }
+    if (a >= 50 && a <= 90 && (y - x - 130) * (b - a - 130) <= 0) {
+      [dx, dy] = [dy, dx];
+      bounce = true;
+    } else if (a >= 210 && a <= 250 && (y + x - 430) * (b + a - 430) <= 0) {
+      [dx, dy] = [-dy, -dx];
+      bounce = true;
+    }
+    if (bounce) {
+      if (banks++ === 1 || y <= 6) break;
+      line += 'L' + Math.round(x) + ' ' + Math.round(y);
+    }
     x += dx;
     y += dy;
   }
-  return line + 'L' + x + ' ' + y;
+  return { line: line + 'L' + Math.round(x) + ' ' + Math.round(y), x, y };
+}
+export function hitPoint(hit: number | null, path: number[][]) {
+  if (hit === null) return null;
+  // Older servers only supply a hit flag and the ball's contact point.
+  return hit === -1 ? path[path.length - 1].slice(0, 2) : opposite(hit);
 }
