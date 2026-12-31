@@ -172,3 +172,9 @@ Keep the two app migrations identical through 20261230055318. Refresh both clien
 Use konsoliss_booking_refund_window only for an owned, verified paid order. Bind each new right to its container before the first entitlement movement. The guard serializes linked positive movements on the container. Reconcile any legacy unlinked rights before activation. The owner review reads movements through the deadline. Preserve the schedule once rights exist. Staff use the revision-checked konsoliss_confirm_no_match for Smart Sourcing. Never use editorial labels as authorization.
 
 Before any future activation require separate owner sign-off, payment provider and ledger reconciliation, tested atomic linkage at purchase, duplicate and interrupted charge/refund recovery, independent staff permission review and device acceptance. Inspect every legacy grant, provider callback and job. Exercise concurrency and refunds in an authorized non-collecting environment. Keep the database money gate closed until every control is reviewed. If discrepancies appear suspend intake, retain audit references and reconcile before retrying.
+
+### Publication and checkout regression coverage
+
+Generate a rollback transaction per locale with `node scripts/konsoliss-editor-rollback.cjs zh-Hans` (also en, fr, ht and es). Keep the empty-content guard. Do not remove published content to run this check. Revision events invalidate the selected language and English fallback. Foreground refresh and periodic reads recover missing events. Verify actual device delivery separately.
+
+The conversation review rollback suite tests customer isolation, 30-minute checkout validity and replacement after expiry. Parallel requests that execute sequentially do not certify concurrent capacity protection. Keep money movement disabled.

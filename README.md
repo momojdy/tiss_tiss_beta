@@ -2556,3 +2556,7 @@ Frenzies uses lighter small labels, a compact heading scale, quieter dark divide
 My Bookings now loads earlier support requests in groups of 50 using creation time and ID. A booking-specific link restricts support history to that booking. Hub can load earlier package actions, returns, address records and paid-space deadlines. It checks for more inventory before inferring missing tracking. Overlapping address and entitlement page boundaries must match. On a detected page conflict, reload the list. Warehouse pagination still follows the deployed offset contract, so refresh after concurrent changes.
 
 The live rollback test in supabase/tests/konsoliss_booking_history_rollback.sql checks customer and staff read contracts and rejects customer access to the staff warehouse list. It creates no orders or financial entries. The customer and staff browser checks used isolated examples. Native certification and full live tests with populated inventory remain open.
+
+### Konsoliss publication verification
+
+Migrations 20261231035732 and 20261231060145 support Simplified Chinese for Konsoliss and publish locale revision signals without exposing draft content. Both repositories track the same migrations. Apply each once on the shared project. Database rollback checks covered all five locales. Live device synchronization still needs confirmation. Payment collection stays disabled.

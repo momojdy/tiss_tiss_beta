@@ -76,7 +76,7 @@ begin
 end $test$;
 do $review$
 declare
- c uuid:=gen_random_uuid(); quote jsonb; p jsonb; d jsonb; draft_id uuid; snap jsonb;
+ c uuid:=gen_random_uuid(); quote jsonb; p jsonb; d jsonb; draft_id uuid; snap jsonb; stranger uuid:=gen_random_uuid(); op text;
 begin
  insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
  values(c,'authenticated','authenticated','ks-rollback-'||c||'@example.invalid',now(),'{}','{}');
@@ -88,10 +88,38 @@ begin
  draft_id:=(d->>'id')::uuid;
  if draft_id is null or public.konsoliss_pending_checkout('start',null,p)->>'id' is distinct from draft_id::text then raise exception 'duplicate draft';end if;
  if (public.konsoliss_pending_checkout('list')#>>'{rows,0,physical_cbm}')::numeric is distinct from 0.5 then raise exception 'volume mismatch';end if;
+ reset role;
+ if not exists(select from private.konsoliss_pending_reviews where customer_id=c and id=draft_id
+  and expires_at-created_at=interval '30 minutes') then raise exception 'Wrong review duration';end if;
+ insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
+ values(stranger,'authenticated','authenticated','ks-rollback-'||stranger||'@example.invalid',now(),'{}','{}');
+ perform set_config('request.jwt.claim.sub',stranger::text,true);
+ set local role authenticated;
+ if public.konsoliss_pending_checkout('list')->'rows' is distinct from '[]'::jsonb then raise exception 'Leaked estimate';end if;
+ foreach op in array array['resume','cancel'] loop
+  begin
+   perform public.konsoliss_pending_checkout(op,draft_id);
+   raise exception 'Cross-account checkout action succeeded';
+  exception when raise_exception then if sqlerrm<>'Checkout unavailable' then raise;end if;end;
+ end loop;
+ perform set_config('request.jwt.claim.sub',c::text,true);
  snap:=public.konsoliss_pending_checkout('resume',draft_id)->'snapshot';
  if snap->>'payment_taken' is distinct from 'false' or snap->>'capacity_reserved' is distinct from 'false' or snap->>'checkout_ready' is distinct from 'false' or snap->>'booking_created' is distinct from 'false' or snap->>'total_cents' is distinct from quote->>'total_cents' then raise exception 'invalid snapshot';end if;
  perform public.konsoliss_pending_checkout('cancel',draft_id);
  if public.konsoliss_pending_checkout('list')->'rows' is distinct from '[]'::jsonb then raise exception 'cancel';end if;
+ draft_id:=(public.konsoliss_pending_checkout('start',null,p)->>'id')::uuid;
+ reset role;
+ -- Advance only the isolated review beyond its TTL, without touching the system clock.
+ update private.konsoliss_pending_reviews set created_at=now()-interval '31 minutes',expires_at=now()-interval '1 minute'
+ where customer_id=c and id=draft_id;
+ if not found then raise exception 'Missing review fixture';end if;
+ set local role authenticated;
+ if public.konsoliss_pending_checkout('list')->'rows' is distinct from '[]'::jsonb then raise exception 'Expired review still visible';end if;
+ begin
+  perform public.konsoliss_pending_checkout('resume',draft_id);
+  raise exception 'Expired checkout resumed';
+ exception when raise_exception then if sqlerrm<>'Checkout unavailable' then raise;end if;end;
+ if (public.konsoliss_pending_checkout('start',null,p)->>'id')::uuid is not distinct from draft_id then raise exception 'Reused expired checkout';end if;
  if (public.konsoliss_booking_preflight('HT-PAP-LCL-PICKUP',0.5,null,null,'battery','damaged',null,null,null,'[]')->>'decision') is distinct from 'unavailable' then raise exception 'battery';end if;
  if (public.konsoliss_booking_preflight('HT-PAP-LCL-PICKUP',0.001,null,null,'general',null,null,null,null,'[]')->>'decision') is distinct from 'needs_information' then raise exception 'volume minimum';end if;
  if exists(
