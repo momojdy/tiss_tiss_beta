@@ -1,3 +1,5 @@
+import RpsLobby from '../rps/RpsLobby';
+import { lifetimePoints } from '../../../services/koridoPractice';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -16,7 +18,7 @@ import { Art, Avatar, Back } from './Art';
 import { useGame, type Game } from './useGame';
 
 const ink = '#22062f',
-  lime = '#ccff40',
+  lime = '#c9f24b',
   purple = '#db92fa',
   gold = '#ffbd12';
 const row = { flexDirection: 'row', alignItems: 'center', gap: 8 } as const;
@@ -39,7 +41,7 @@ function Label({
       style={{
         color,
         fontSize: size,
-        fontFamily: strong ? fonts.bold : fonts.medium,
+        fontFamily: strong ? fonts.medium : fonts.regular,
         textAlign: 'center',
         flexShrink: 1,
       }}
@@ -82,10 +84,8 @@ function Player({ g, self, compact }: { g: Game; self: boolean; compact: boolean
         marginHorizontal: 6,
         paddingHorizontal: 10,
         height: compact ? 40 : 51,
-        backgroundColor: '#391346',
+        backgroundColor: '#ffffff0d',
         borderRadius: 16,
-        borderWidth: 1,
-        borderColor: '#694676',
       }}
     >
       <Avatar self={self} />
@@ -93,7 +93,12 @@ function Player({ g, self, compact }: { g: Game; self: boolean; compact: boolean
         {tr(self ? 'You' : g.bot ? 'Computer' : 'Opponent')}
       </Label>
       <View
-        style={{ borderRadius: 16, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: tint }}
+        style={{
+          borderRadius: 16,
+          paddingHorizontal: 10,
+          paddingVertical: 3,
+          backgroundColor: tint,
+        }}
       >
         <Label strong color={ink} size={12}>
           {tr(index === 0 ? 'ODD' : 'EVEN')}
@@ -104,12 +109,12 @@ function Player({ g, self, compact }: { g: Game; self: boolean; compact: boolean
         <View
           key={i}
           style={{
-            width: 17,
-            height: 17,
+            width: 10,
+            height: 10,
             borderRadius: 10,
-            borderWidth: 1.5,
+            borderWidth: 0,
             borderColor: g.score[index] >= i ? tint : '#baa5c8',
-            backgroundColor: g.score[index] >= i ? tint : 'transparent',
+            backgroundColor: g.score[index] >= i ? tint : '#ffffff30',
           }}
         />
       ))}
@@ -119,7 +124,7 @@ function Player({ g, self, compact }: { g: Game; self: boolean; compact: boolean
 function Court({ g, value }: { g: Game; value: number | null }) {
   const { tr } = useFrenziesCopy();
   const [h, height] = useState(280);
-  const size = Math.min(49, h * 0.16);
+  const size = Math.min(39, h * 0.14);
   const sum = g.other && g.mine ? g.other + g.mine : null;
   return (
     <View style={{ flex: 1, ...center }}>
@@ -170,8 +175,7 @@ function Court({ g, value }: { g: Game; value: number | null }) {
             <View
               style={{
                 backgroundColor: ink,
-                borderColor: 'white',
-                borderWidth: 1,
+
                 paddingHorizontal: 22,
                 borderRadius: 18,
               }}
@@ -205,7 +209,7 @@ function Court({ g, value }: { g: Game; value: number | null }) {
               backgroundColor: ink,
               borderRadius: 60,
               borderColor: lime,
-              borderWidth: 3,
+              borderWidth: 1,
             }}
           >
             <Label strong size={Math.min(23, h * 0.075)}>
@@ -217,7 +221,21 @@ function Court({ g, value }: { g: Game; value: number | null }) {
     </View>
   );
 }
-export default function OddEven({ onBack }: { onBack: () => void }) {
+export default function OddEven({
+  onBack,
+  onLive,
+  onTournament,
+}: {
+  onBack: () => void;
+  onLive: () => void;
+  onTournament: () => void;
+}) {
+  const [points, setPoints] = useState<number | null>(null);
+  useEffect(() => {
+    void lifetimePoints()
+      .then(setPoints)
+      .catch(() => {});
+  }, []);
   const { state, busy, offline, send } = useGame();
   const g = state?.game;
   const { tr } = useFrenziesCopy();
@@ -235,8 +253,7 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
       onBack();
       return;
     }
-    const next = await send(done ? 'ack' : 'leave');
-    if (next && !next.game) onBack();
+    await send(done ? 'ack' : 'leave');
   };
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -260,7 +277,7 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
         opacity: pressed || disabled || busy ? 0.65 : 1,
       })}
     >
-      <Label strong color={secondary ? 'white' : ink} size={16}>
+      <Label strong color={secondary ? 'white' : ink} size={14}>
         {title}
       </Label>
     </Pressable>
@@ -268,6 +285,21 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
   const win = g?.winner === g?.side;
   const roundWin =
     g && (g.other && g.mine ? (g.mine + g.other) % 2 === (g.side === 1 ? 1 : 0) : !!g.mine);
+  if (state && !g && !offline)
+    return (
+      <RpsLobby
+        oddEvenArt={<Art cover />}
+        pending={busy}
+        points={points}
+        credits={0}
+        onAdd={() => {}}
+        onPlay={() => void send('computer')}
+        onPlayers={() => void send('pair')}
+        onBack={onBack}
+        onLive={onLive}
+        onTournament={onTournament}
+      />
+    );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#1e022e' }}>
       <StatusBar style="light" />
@@ -277,7 +309,7 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
           alignSelf: 'center',
           width: '100%',
           maxWidth: 540,
-          paddingHorizontal: 7,
+          paddingHorizontal: 12,
           paddingBottom: 5,
           gap: compact ? 5 : 9,
         }}
@@ -308,53 +340,28 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
             </Label>
           </View>
         </View>
-        {offline && button(tr('Connection failed. Tap to retry.'), () => void send('sync'), false, true)}
+        {offline &&
+          button(tr('Connection failed. Tap to retry.'), () => void send('sync'), false, true)}
         {!state ? (
           <ActivityIndicator color={lime} />
-        ) : !g || g.phase === 'waiting' || g.phase === 'cancelled' ? (
-          <View style={{ flex: 1, ...center, gap: 14, padding: 16 }}>
-            <View
-              style={{
-                width: '65%',
-                maxWidth: 260,
-                aspectRatio: 0.75,
-                overflow: 'hidden',
-                borderRadius: 24,
-              }}
-            >
+        ) : !g ? null : g.phase === 'waiting' || g.phase === 'cancelled' ? (
+          <View style={{ flex: 1, ...center, gap: 18, padding: 18 }}>
+            <View style={{ width: '48%', aspectRatio: 0.75, overflow: 'hidden', borderRadius: 20 }}>
               <Art cover />
             </View>
-            <Label strong size={20}>
-              Odd-even
+            <Label>
+              {g.phase === 'waiting'
+                ? tr('Finding a player') + ' · ' + g.seconds
+                : tr('Time expired')}
             </Label>
-            <View style={{ width: '100%', gap: 10 }}>
-              {!g ? (
-                <>
-                  {button(tr('Find a player'), () => void send('pair'), offline)}
-                  {button(tr('Play against computer'), () => void send('computer'), offline, true)}
-                </>
-              ) : g.phase === 'waiting' ? (
-                <>
-                  <Label>
-                    {tr('Finding a player')} · {g.seconds}
-                  </Label>
-                  {button(tr('Cancel'), () => void exit())}
-                </>
-              ) : (
-                <>
-                  <Label>{tr('Time expired')}</Label>
-                  {button(tr('Go back'), () => void exit())}
-                </>
-              )}
-            </View>
+            {button(tr(g.phase === 'waiting' ? 'Cancel' : 'Go back'), () => void exit())}
           </View>
         ) : (
           <>
             <View
               style={{
                 alignSelf: 'center',
-                borderWidth: 1,
-                borderColor: '#795883',
+
                 borderRadius: 14,
                 paddingHorizontal: 16,
                 paddingVertical: 2,
@@ -383,17 +390,15 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
                         flex: 1,
                         height: '100%',
                         borderRadius: 12,
-                        backgroundColor: '#fff0df',
-                        borderWidth: 3,
-                        borderColor: value === n ? '#cf59ff' : '#ffe9d3',
+                        backgroundColor: value === n ? lime : '#fff6e9',
                         opacity: g.mine && value !== n ? 0.65 : 1,
                       }}
                     >
-                      <Face value={n} size={compact ? 19 : 24} />
+                      <Face value={n} size={compact ? 17 : 20} />
                     </Pressable>
                   ))
                 ) : (
-                  <Label size={16}>
+                  <Label size={14}>
                     {tr(
                       done
                         ? win
@@ -426,7 +431,9 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
               <View style={{ height: 16 }}>
                 {selecting && (
                   <Label size={12}>
-                    {tr(g.side === 1 ? 'You win if the sum is odd.' : 'You win if the sum is even.')}
+                    {tr(
+                      g.side === 1 ? 'You win if the sum is odd.' : 'You win if the sum is even.',
+                    )}
                   </Label>
                 )}
               </View>
@@ -441,7 +448,9 @@ export default function OddEven({ onBack }: { onBack: () => void }) {
         onRequestClose={() => confirm(false)}
       >
         <View style={{ flex: 1, ...center, backgroundColor: '#100218bb' }}>
-          <View style={{ backgroundColor: ink, width: '85%', padding: 22, borderRadius: 20, gap: 16 }}>
+          <View
+            style={{ backgroundColor: ink, width: '85%', padding: 22, borderRadius: 20, gap: 16 }}
+          >
             <Label strong>{tr('Forfeit this match?')}</Label>
             {button(tr('Cancel'), () => confirm(false))}
             {button(

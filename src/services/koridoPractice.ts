@@ -11,7 +11,16 @@ export async function lifetimePoints() {
     .maybeSingle();
   return data?.lifetime_points ?? 0;
 }
+export type Draw = {
+  attempt: number;
+  count: number;
+  mine: number | null;
+  other?: number;
+  mineValue?: number;
+  otherValue?: number;
+};
 export type Game = {
+  draw?: Draw | null;
   id: string;
   phase: 'playing' | 'finished' | 'waiting';
   bot: boolean;
@@ -30,7 +39,7 @@ export type Game = {
 };
 export type Snapshot = { version: number; balance: number; issue?: string; game?: Game };
 export type Start = 'pair' | 'computer';
-export type Command = Start | 'move' | 'sync' | 'ack' | 'refill' | 'cancel' | 'resign';
+export type Command = Start | 'pick' | 'move' | 'sync' | 'ack' | 'refill' | 'cancel' | 'resign';
 
 export async function practiceCommand(
   cmd: Command,
@@ -40,10 +49,10 @@ export async function practiceCommand(
 ) {
   const { data, error } = await supabase
     .rpc('korido_demo', {
-      cmd,
+      cmd: cmd === 'computer' || cmd === 'pair' ? 'draw_' + cmd : cmd,
       token: prev?.version ?? null,
       match_id: prev?.game?.id ?? null,
-      revision: prev?.game?.ply ?? null,
+      revision: prev?.game?.draw ? -1 - prev.game.draw.attempt : prev?.game?.ply ?? null,
       val: val ?? null,
     })
     .abortSignal(signal);

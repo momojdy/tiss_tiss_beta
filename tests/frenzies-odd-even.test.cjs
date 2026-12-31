@@ -9,6 +9,12 @@ const host = ({ children }) => React.createElement('div', null, children);
 let game;
 const modules = {
   react: React,
+  '../rps/RpsLobby': ({oddEvenArt,onPlay,onPlayers})=>{
+    assert.ok(oddEvenArt);
+    assert.equal(typeof onPlay,'function');
+    assert.equal(typeof onPlayers,'function');
+    return 'shared lobby';
+  },
   'react-native': {
     Text: host,
     View: host,
@@ -70,4 +76,11 @@ test('timeouts do not invent a sum', () => {
   const page = screen({ phase: 'show', reason: 'timeout', mine: null });
   assert.match(page, /Time expired/);
   assert.doesNotMatch(page, /WINS/);
+});
+
+test('free practice opens the shared lobby before either match type', () => {
+  game = undefined;
+  const html = renderToStaticMarkup(React.createElement(api.default));
+  assert.match(html,/shared lobby/);
+  assert.doesNotMatch(html,/Move locked|Time expired/);
 });

@@ -19,6 +19,8 @@ export type LobbyActions = {
 };
 
 type Props = LobbyActions & {
+  pending?: boolean;
+  oddEvenArt?: React.ReactNode;
   ricochet?:boolean;
   korido?: boolean;
   points: number | null;
@@ -27,7 +29,7 @@ type Props = LobbyActions & {
   onTournament?: () => void;
 };
 
-export default function RpsLobby({ ricochet, korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
+export default function RpsLobby({ pending, oddEvenArt, ricochet, korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const { top, bottom } = useSafeAreaInsets();
@@ -47,31 +49,31 @@ export default function RpsLobby({ ricochet, korido, points, credits, onBack, on
     { key: 'tournament', label: tr('Tournament'), icon: 'trophy-outline', tint: dark ? '#EFC873' : '#885918', skew: '-11deg' },
   ] as const;
   const tournament = mode === 'tournament';
-  const hint = mode === 'practice' ? tr('Practice credits have no cash value.') :
+  const hint = mode === 'practice' ? oddEvenArt ? tr('Free practice. No stake or payout.') : tr('Practice credits have no cash value.') :
     tournament ? tr('Tournament entry is paid and the tournament starts when scheduled.') : tr('Real-money play uses your Wantiss Wallet.');
   const row = (computer: boolean) => (
-    <Pressable testID={computer ? 'practice-computer' : 'practice-players'} accessibilityRole="button"
+    <Pressable disabled={pending} testID={computer ? 'practice-computer' : 'practice-players'} accessibilityRole="button"
       onPress={computer ? () => onPlay(false) : onPlayers}
-      style={({ pressed }) => [s.row, { minHeight: compact ? 54 : 69, opacity: pressed ? .65 : 1 }]}>
+      style={({ pressed }) => [s.row, { minHeight: compact ? 54 : 69, opacity: pressed || pending ? .65 : 1 }]}>
       <View style={[s.round, { backgroundColor: surface }]}>
         {computer ? <Icon name="robot-outline" size={21} color={accent} /> : <MaterialIcons name="person" size={21} color={accent} />}
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={title}>{computer ? tr('Play against computer') : tr('Find a player')}</Text>
-        <Text style={detail}>{computer ? tr('Choose your stake and play') : (korido || ricochet) ? tr('Match the same stake') : tr('Online matches are not available yet.')}</Text>
+        <Text style={detail}>{oddEvenArt ? tr(computer ? 'First to 3' : 'Online practice') : computer ? tr('Choose your stake and play') : (korido || ricochet) ? tr('Match the same stake') : tr('Online matches are not available yet.')}</Text>
       </View>
       <MaterialIcons name="chevron-right" size={18} color={colors.textSecondary} />
     </Pressable>
   );
   return <View style={{ flex: 1, backgroundColor: colors.pageBg }}>
-    <FrenziesPage header={<FrenziesHeader variant="game" title={ricochet ? 'Ricochet' : korido ? 'Koridò' : tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
+    <FrenziesPage header={<FrenziesHeader variant="game" title={oddEvenArt ? 'Odd-even' : ricochet ? 'Ricochet' : korido ? 'Koridò' : tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
       contentStyle={{ flexGrow: 1, paddingBottom: Math.max(12, bottom) }}>
       <View style={{ height: hero }}>
-        {ricochet ? <View style={StyleSheet.absoluteFill}><Lagoon /></View> : <Image source={korido ? assets.korido : assets.rps} style={StyleSheet.absoluteFill} resizeMode={korido ? "contain" : "cover"} />}
+        {oddEvenArt ? <View style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>{oddEvenArt}</View> : ricochet ? <View style={StyleSheet.absoluteFill}><Lagoon /></View> : <Image source={korido ? assets.korido : assets.rps} style={StyleSheet.absoluteFill} resizeMode={korido ? "contain" : "cover"} />}
         <LinearGradient colors={[colors.pageBg + '00', colors.pageBg]} style={s.fade} />
         <View style={s.badges}>
           <View style={s.badge}><Text style={s.badgeText}>{tr('PvP')}</Text></View>
-          <View style={s.badge}><Icon name="timer-outline" color="#FFFFFF" size={13} /><Text style={s.badgeText}>{korido ? tr('7min') : tr('2min')}</Text></View>
+          <View style={s.badge}><Icon name="timer-outline" color="#FFFFFF" size={13} /><Text style={s.badgeText}>{oddEvenArt ? tr('30s') : korido ? tr('7min') : tr('2min')}</Text></View>
         </View>
       </View>
       <View accessibilityLabel={tr('Choose a mode')} style={[s.tabs, { marginTop: compact ? -26 : -37 }]}>
@@ -89,15 +91,17 @@ export default function RpsLobby({ ricochet, korido, points, credits, onBack, on
       </View>
       <View style={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 18, paddingBottom: compact ? 0 : 14, paddingTop: compact ? 12 : 20 }}>
         {mode === 'practice' ? <>
-          <View style={[s.balance, { backgroundColor: surface }]}>
+          {oddEvenArt ? <View style={[s.balance, { backgroundColor: surface }]}>
+            <Text style={[detail, {flex: 1}]}>{tr('Pick 1–4. The sum decides the round.')}</Text>
+          </View> : <View style={[s.balance, { backgroundColor: surface }]}>
             <Text style={[detail, { flex: 1 }]}>{tr('Available virtual credits')}</Text>
             <Text style={[title, { color: accent }]}>{number(credits, 2)}</Text>
             {credits < 1000 && <Pressable accessibilityRole="button" accessibilityLabel={tr('Add practice credits')} onPress={onAdd}
               hitSlop={9} style={s.plus}><Text style={[title, { color: accent }]}>{'+'}</Text></Pressable>}
-          </View>
+          </View>}
           <View style={[s.row, { marginTop: compact ? 5 : 12, minHeight: 38 }]}>
             <Text style={[title, { flex: 1, fontSize: 16 }]}>{tr('Choose your opponent')}</Text>
-            {!korido && !ricochet && <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
+            {!oddEvenArt && !korido && !ricochet && <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
               <Text style={[detail, { color: accent }]}>{tr('Simulate')}</Text>
             </Pressable>}
           </View>

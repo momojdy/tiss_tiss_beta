@@ -1,3 +1,4 @@
+import OpeningDraw from './OpeningDraw';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -97,7 +98,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
   const amount = practiceStake(input),
     balance = state?.balance ?? 0;
   const valid = amount > 0 && amount <= balance && amount <= 100000;
-  const mine = playing && g.turn === g.side;
+  const mine = playing && !g.draw && g.turn === g.side;
   const enabled = !!mine && !busy && !offline && seconds > 0;
   const size = Math.floor(
     Math.min(
@@ -184,7 +185,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
         <Text style={text(13)}> {g.stock[self ? g.side - 1 : 2 - g.side]}</Text>
       </>
     );
-    const active = playing && mine === self;
+    const active = playing && (g.draw ? self && g.draw.mine == null : mine === self);
     const color = self ? (dark ? '#bcf34d' : '#ee3748') : dark ? '#ff8053' : '#353a46';
     return (
       <View style={[row, { height: 57, paddingHorizontal: 18 }]}>
@@ -194,7 +195,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={text()}>{tr(self ? 'You' : g.bot ? 'Computer' : 'Opponent')}</Text>
           <Text style={small}>
-            {active
+            {g.draw ? tr(self && g.draw.mine == null ? 'Pick a card' : 'Opening draw') : active
               ? '● ' + tr(self ? 'Your turn' : 'Opponent’s turn')
               : tr(self ? 'Your pawn' : 'Opponent')}
           </Text>
@@ -313,7 +314,9 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
               style={{ width: size, height: size * 1.23, alignItems: 'center', paddingTop: size * 0.27 }}
             >
               <Rivaj night={dark} bg={colors.pageBg} reduced={reduced} />
-              <Board
+              {g.draw ? <OpeningDraw key={g.draw.attempt} draw={g.draw} width={size}
+                bot={g.bot} dark={dark} reduced={reduced} disabled={busy || offline || seconds <= 0}
+                choose={slot => void send('pick',slot)} /> : <Board
                 game={g}
                 size={size * 0.91}
                 dark={dark}
@@ -328,10 +331,10 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                   if (v < 100) void move(v);
                   else preview(v);
                 }}
-              />
+              />}
             </View>
             {player(true)}
-            <View style={{ paddingHorizontal: 17, gap: 10 }}>
+            {!g.draw && <View style={{ paddingHorizontal: 17, gap: 10 }}>
               <View style={row}>
                 {wall === null ? (
                   <>
@@ -388,7 +391,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                         : 'Opponent’s turn',
                 )}
               </Text>
-            </View>
+            </View>}
           </View>
         </FrenziesPage>
       )}

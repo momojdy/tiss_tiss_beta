@@ -102,11 +102,25 @@ Computer practice times out as a player loss at 90 seconds. A tie leaves credits
 
 **Asset history** — the earlier selected `ecfbdf00-4950-44b5-80a4-a5e12623f602.mp4` was 562 × 512, 121 frames at 30 fps. The conversation records `Frenzies_RPS_hands_transparent` APNG, MOV, WebM and PNG ZIP derivatives. Availability, alpha, independent extraction and all six original transitions remain unverified here. Do not claim these are the shipped sheets. The dark `c30f1db1-99bf-41b9-aa22-43d79695035e.mp4` and CSS-only `frenzies_rps_mockup.html` were rejected. If revisiting that source, inspect frame by frame, report missing transitions and demonstrate all nine pairings interactively before integration.
 
+## Practice screens
+
+These are isolated mobile web captures with sample data, including a local PostgreSQL practice match for Koridò.
+
+| Opening draw | Simultaneous reveal | Odd-even lobby | Odd-even practice |
+| --- | --- | --- | --- |
+| ![Draw](screens/KoridoDraw.png) | ![Reveal](screens/KoridoFlip.png) | ![Lobby](screens/OddLobby.png) | ![Game](screens/OddGame.png) |
+
+### Odd-even
+
+Keep the illustrated cover, shared angled mode tabs and lighter Inter text. Practice offers computer or human matchmaking without a stake, payout or balance. Duel and Tournament show availability information only. Each player secretly locks 1–4 in eight seconds. The sum awards a point to Odd or Even. First to three wins. A sole pick wins on timeout. Two missing picks cancel the practice game.
+
 ## Koridò
 
 [Rivaj game and board](../../src/features/frenzies/korido) · [Client service](../../src/services/koridoPractice.ts) · [Server rules](../../supabase/migrations/20261231093000_korido_rivaj_demo.sql)
 
-- Race across a 9 × 9 grid. Each pawn starts in the middle of its own edge. Orient the local player at the bottom and highlight the top goal. Human starter is randomized. First to the other edge wins.
+- [Opening draw](../../supabase/migrations/20261231104841_korido_opening_draw.sql) for new computer and human practice games. After pairing, each player privately picks a shared card within 30 seconds. The computer commits before user input. Both choices flip together for four seconds. Higher value starts. A tie reshuffles with 5 → 7 → 9 → 11 → 13 → 14 cards, repeating 14 on further ties. The fourteenth card is a Joker and beats all numbers.
+- One missed draw forfeits. Two missed picks cancel and return both virtual stakes. The board has its own 30-second turn timer. The draw distributes the opening opportunity, while the strategic value of moving first still needs playtesting. Older clients use a separate queue. [Rollback tests](../../supabase/tests/korido_opening_draw.sql) cover privacy, tie escalation, Jokers, timeouts and computer opening.
+- Race across a 9 × 9 grid. Each pawn starts in the middle of its own edge. Orient the local player at the bottom and highlight the top goal. First to the other edge wins.
 - Spend one turn moving or placing a two-cell barricade. Each player starts with ten. Move one open orthogonal square. Jump an adjacent rival when clear. When the jump beyond is blocked, use legal diagonals around the rival.
 - Walls cannot overlap, cross, extend outside the board or remove either player's final route. Show valid destinations and soft red invalid previews. Server revalidation is final.
 - Drag from inventory and snap to a junction, or tap Place wall and choose a junction. Drag to adjust, tap preview or Rotate to turn, cancel freely, and confirm with Place. Only accepted placement spends stock. The clock keeps running during preview.

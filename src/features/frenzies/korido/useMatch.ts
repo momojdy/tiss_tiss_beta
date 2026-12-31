@@ -61,6 +61,12 @@ export function useMatch() {
     const t = setInterval(() => tick(Math.max(0, Math.ceil((end.current - Date.now()) / 1000))), 200);
     return () => clearInterval(t);
   }, [watch]);
+  useEffect(() => {
+    if (!watch || seconds !== 0) return;
+    const timer = setTimeout(() => void send('sync'), 0);
+    return () => clearTimeout(timer);
+  }, [seconds, watch, send]);
+  const drawing = !!game?.draw;
   const poll = offline || (watch && (seconds === 0 || !game.bot));
   useEffect(() => {
     if (!poll) return;
@@ -68,9 +74,9 @@ export function useMatch() {
       () => {
         if (AppState.currentState !== 'background') void send('sync');
       },
-      offline ? 3000 : 1300,
+      offline ? 3000 : drawing ? 550 : 1300,
     );
     return () => clearInterval(t);
-  }, [poll, offline, send]);
+  }, [poll, offline, drawing, send]);
   return { state, game, seconds, busy, send, offline };
 }

@@ -1,3 +1,9 @@
+## Koridò opening draw and Odd-even lobby
+
+New Koridò practice matches open with a private card draw after stake confirmation and pairing. The hosted practice migration is applied. Odd-even now uses the shared Frenzies mode lobby, lighter text and softer number selection. It remains free. [View mobile web screenshots and rules](docs/frenzies/README.md#practice-screens).
+
+Verified with 78 Frenzies tests, isolated Expo web screens, local and rolled-back hosted draw tests and a TypeScript native-preview check with temporary path mappings. Scoped lint had two existing wall gesture warnings. Physical devices and simultaneous live phones remain untested.
+
 ## Frenzies product and release guide
 
 Read the [Frenzies README](docs/frenzies/README.md) for the latest owner decisions, current practice games, design constraints, financial rules, outstanding decisions and production checklist. Earlier entries below are historical. This documentation update changes no application or database behavior.

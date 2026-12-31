@@ -5,6 +5,19 @@ import type { WantissLocale } from '../../lib/locales';
 type Row = readonly [string, string, string, string];
 const index = { fr: 0, ht: 1, es: 2, 'zh-Hans': 3 } as const;
 const copy: Record<string, Row> = {
+  "Pick 1–4. The sum decides the round.": ["Choisissez de 1 à 4. La somme décide du résultat.", "Chwazi 1 rive 4. Total la deside kiyès ki genyen.", "Elige del 1 al 4. La suma decide la ronda.", "选择 1 至 4，点数之和决定本轮胜负。"],
+  "Online practice": ["Entraînement en ligne", "Antrènman sou entènèt", "Práctica en línea", "在线练习"],
+  "30s": ["30 s", "30 s", "30 s", "30秒"],
+  "Opening draw": ["Tirage initial", "Tiraj pou kòmanse", "Sorteo inicial", "开局抽牌"],
+  "Pick a card": ["Choisissez une carte", "Chwazi yon kat", "Elige una carta", "选一张牌"],
+  "Card {n}": ["Carte {n}", "Kat {n}", "Carta {n}", "第 {n} 张牌"],
+  "Joker": ["Joker", "Jokè", "Comodín", "王牌"],
+  "Joker beats every number.": ["Le joker bat tous les numéros.", "Jokè a bat tout nimewo.", "El comodín gana a cualquier número.", "王牌大于所有数字。"],
+  "Who goes first?": ["Qui commence ?", "Kiyès k ap kòmanse?", "¿Quién empieza?", "谁先走？"],
+  "You go first": ["Vous commencez", "Se ou ki kòmanse", "Empiezas tú", "你先走"],
+  "{name} goes first": ["{name} commence", "Se {name} ki kòmanse", "Empieza {name}", "{name}先走"],
+  "Same card. Draw again!": ["Même carte. On recommence !", "Menm kat. Ann tire ankò!", "¡Misma carta! Otra vez.", "抽到同一张牌，再抽一次！"],
+  "Pick a card. Higher number starts.": ["La carte la plus forte commence.", "Pi gwo kat la jwe anvan.", "Elige una carta. Empieza la más alta.", "选一张牌，数字大的一方先走。"],
   "Pick your number": ["Choisis un chiffre", "Chwazi chif ou", "Elige tu número", "选择数字"],
   "Round {n}": ["Manche {n}", "Tou {n}", "Ronda {n}", "第 {n} 轮"],
   "First to 3": ["Premier à 3", "Premye ki rive 3", "Primero en llegar a 3", "先得 3 分"],

@@ -689,7 +689,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         if (Platform.OS === 'web') window.alert(tr(title) + '\n' + tr(detail, values));
         else Alert.alert(tr(title), tr(detail, values));
       };
-      if (buyerScreen === 'oddEven') return <OddEven onBack={() => setBuyerScreen('frenzies')} />;
+      if (buyerScreen === 'oddEven') return <OddEven
+        onBack={() => setBuyerScreen('frenzies')}
+        onLive={() => frenziesInfo('Live Challenge', 'Live challenges are not available yet. No funds have been locked.')}
+        onTournament={() => frenziesInfo('Tournaments', '32 players · 5 rounds · 10% fee. Registration is not open yet.')} />;
       if (buyerScreen === 'ricochet') return <Ricochet
         onBack={() => setBuyerScreen('frenzies')}
         onLive={() => frenziesInfo('Live Challenge', 'Live challenges are not available yet. No funds have been locked.')}
