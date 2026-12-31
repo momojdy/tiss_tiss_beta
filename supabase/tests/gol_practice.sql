@@ -22,7 +22,11 @@ begin
  j:=public.gol_practice('pair',0,null,null,100);
  assert j#>>'{game,id}'=m::text;
  for r in 0..2 loop
-  update golgol.games set deadline=clock_timestamp()+interval '9 seconds' where id=m;
+  -- Two seconds to pair or three to reveal, then 15 seconds for input.
+  assert ceil(extract(epoch from ((j#>>'{game,deadline}')::timestamptz-(j#>>'{game,server}')::timestamptz))) = (case when r=0 then 17 else 18 end);
+  j:=public.gol_practice('pick',1,m,r,5);
+  assert j#>>'{game,mine}' is null;
+  update golgol.games set deadline=clock_timestamp()+interval '14 seconds' where id=m;
   perform set_config('request.jwt.claim.sub',a::text,true);
   j:=public.gol_practice('pick',1,m,r,0);
   j:=public.gol_practice('pick',1,m,r,4);
@@ -39,6 +43,7 @@ begin
  j:=public.gol_practice('ack',1,m);
  j:=public.gol_practice('computer',2,null,null,100);
  m:=(j#>>'{game,id}')::uuid;
+ assert ceil(extract(epoch from ((j#>>'{game,deadline}')::timestamptz-(j#>>'{game,server}')::timestamptz)))=15;
  for r in 1..3 loop
   update golgol.games set deadline=now() where id=m;
   perform golgol.sweep();

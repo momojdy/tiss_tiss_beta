@@ -11,7 +11,7 @@ const copy: Record<string, Row> = {
   "1min": ["1 min", "1 min", "1 min", "1分钟"],
   "Penalty duel": ["Duel de tirs au but", "Diyèl penalite", "Duelo de penaltis", "点球对决"],
   "Round history": ["Historique", "Istwa tou yo", "Historial", "回合记录"],
-  "10s per pick": ["10 s par choix", "10 s pou chwazi", "10 s por elección", "每次选择10秒"],
+  "{n}s per pick": ["{n} s par choix", "{n} s pou chwazi", "{n} s por elección", "每次选择{n}秒"],
   "Zone {n}": ["Zone {n}", "Zòn {n}", "Zona {n}", "区域 {n}"],
   "You are the striker": ["À vous de tirer", "Se ou k ap tire", "Te toca tirar", "你来射门"],
   "You are the goalkeeper": ["À vous de garder le but", "Se ou k ap fè gadyen", "Te toca defender", "你来守门"],

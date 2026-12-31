@@ -21,6 +21,7 @@ import { Stadium, Player } from './Art';
 import { Pitch, coverage } from './Pitch';
 import { useMatch, type Start, type Game } from './useMatch';
 
+const pickSeconds = 15;
 const lime = '#c1f348',
   green = '#061f19',
   panel = '#092c24ed';
@@ -138,7 +139,7 @@ export default function Gol(props: Props) {
     offline ||
     g?.mine != null ||
     seconds <= 0 ||
-    seconds > 10 ||
+    seconds > pickSeconds ||
     ended ||
     round
   );
@@ -335,7 +336,7 @@ export default function Gol(props: Props) {
             </View>
             <View style={{ backgroundColor: panel, padding: 14, borderRadius: 22, gap: 10 }}>
               <Text style={type(14)}>
-                {tr('First to 3')} · {tr('10s per pick')}
+                {tr('First to 3')} · {tr('{n}s per pick', { n: pickSeconds })}
               </Text>
               <Text style={type(12, '#e2ede6')}>
                 {tr(
@@ -444,7 +445,7 @@ export default function Gol(props: Props) {
                         paddingHorizontal: 10,
                       }}
                     >
-                      {seconds > 10 && g.phase === 'playing' ? '…' : seconds}
+                      {seconds > pickSeconds && g.phase === 'playing' ? '…' : seconds}
                     </Text>
                   )}
                   {round && notice === key + '-' + index && (
