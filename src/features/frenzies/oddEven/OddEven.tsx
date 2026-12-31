@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFrenziesCopy } from '../useFrenziesCopy';
 import { fonts } from '../../../theme/frenziesFonts';
-import { Art, Avatar, Back } from './Art';
+import { Art, Avatar, Back, tableRatio } from './Art';
 import { useGame, type Game } from './useGame';
 
 const ink = '#22062f',
@@ -127,12 +127,21 @@ function Court({ g, value }: { g: Game; value: number | null }) {
   const size = Math.min(39, h * 0.14);
   const sum = g.other && g.mine ? g.other + g.mine : null;
   return (
-    <View style={{ flex: 1, ...center }}>
+    <View
+      onLayout={(e) => height(e.nativeEvent.layout.height)}
+      style={{
+        flex: 1,
+        alignSelf: 'center',
+        width: '100%',
+        maxWidth: h * tableRatio,
+        overflow: 'hidden',
+        borderRadius: 22,
+        ...center,
+      }}
+    >
       <View
-        onLayout={(e) => height(e.nativeEvent.layout.height)}
         style={{
-          width: '100%',
-          maxWidth: h * 1.42,
+          width: h * tableRatio,
           height: '100%',
           borderRadius: 24,
           overflow: 'hidden',
@@ -208,8 +217,6 @@ function Court({ g, value }: { g: Game; value: number | null }) {
               height: h * 0.164,
               backgroundColor: ink,
               borderRadius: 60,
-              borderColor: lime,
-              borderWidth: 1,
             }}
           >
             <Label strong size={Math.min(23, h * 0.075)}>
@@ -347,7 +354,7 @@ export default function OddEven({
         ) : !g ? null : g.phase === 'waiting' || g.phase === 'cancelled' ? (
           <View style={{ flex: 1, ...center, gap: 18, padding: 18 }}>
             <View style={{ width: '48%', aspectRatio: 0.75, overflow: 'hidden', borderRadius: 20 }}>
-              <Art cover />
+              <Art cover portrait />
             </View>
             <Label>
               {g.phase === 'waiting'

@@ -1,3 +1,9 @@
+## Odd-even artwork and Koridò reveal
+
+Odd-even uses numbered cards on the home tile and lobby, a Challenge button and softer arena artwork. Koridò identifies each revealed card by name and color. [See practice screenshots](docs/frenzies/README.md#practice-screens).
+
+Verified with 78 passing Frenzies tests, a TypeScript native-preview check with temporary path mappings and isolated Expo web captures using sample data. Scoped lint reported 21 home screen warnings and no errors. Physical devices remain untested.
+
 ## Koridò opening draw and Odd-even lobby
 
 New Koridò practice matches open with a private card draw after stake confirmation and pairing. The hosted practice migration is applied. Odd-even now uses the shared Frenzies mode lobby, lighter text and softer number selection. It remains free. [View mobile web screenshots and rules](docs/frenzies/README.md#practice-screens).

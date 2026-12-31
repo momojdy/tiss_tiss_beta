@@ -16,7 +16,23 @@ type Props = {
   choose: (slot: number) => void;
 };
 
-function Card({ value, reduced }: { value?: number; reduced: boolean }) {
+const playerTint = '#cef478';
+const opponentTint = '#ffbf92';
+const faceInk = '#15362c';
+
+function Card({
+  value,
+  reduced,
+  owner,
+  tint,
+  compact,
+}: {
+  value?: number;
+  reduced: boolean;
+  owner: string;
+  tint: string;
+  compact: boolean;
+}) {
   const [flip] = useState(() => new Animated.Value(0));
   const { tr } = useFrenziesCopy();
   useEffect(() => {
@@ -35,7 +51,7 @@ function Card({ value, reduced }: { value?: number; reduced: boolean }) {
     borderRadius: 7,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    backgroundColor: front ? (value === 14 ? '#ffcf63' : '#fffbed') : '#115444',
+    backgroundColor: front ? tint : '#115444',
     backfaceVisibility: 'hidden' as const,
     transform: [
       { perspective: 630 },
@@ -74,8 +90,20 @@ function Card({ value, reduced }: { value?: number; reduced: boolean }) {
       </Animated.View>
       {value != null && (
         <Animated.View style={face(true)}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{
+              fontFamily: fonts.medium,
+              color: faceInk,
+              fontSize: compact ? Math.min(9, 48 / owner.length) : 11,
+              maxWidth: '94%',
+            }}
+          >
+            {owner}
+          </Text>
           {value === 14 && (
-            <Svg viewBox="0 0 30 22" width={25} height={20}>
+            <Svg viewBox="0 0 30 22" width={compact ? 16 : 25} height={compact ? 12 : 20}>
               <Path fill="#805000" d="M1 2L9 10 15 0 21 10 29 2 25 18H5ZM5 20H25V22H5Z" />
             </Svg>
           )}
@@ -84,7 +112,7 @@ function Card({ value, reduced }: { value?: number; reduced: boolean }) {
             numberOfLines={1}
             style={{
               fontFamily: fonts.semibold,
-              fontSize: value === 14 ? 11 : 23,
+              fontSize: value === 14 ? 11 : compact ? 18 : 23,
               color: '#184337',
             }}
           >
@@ -146,12 +174,18 @@ export default function OpeningDraw({ draw, width, bot, dark, reduced, disabled,
       >
         {Array.from({ length: count }, (_, i) => {
           const selected = i === mine || i === other;
+          const shared = revealed && mine === other;
+          const owner = shared ? tr('Both') : i === mine ? tr('You') : rival;
+          const tint = shared ? '#ffdf83' : i === mine ? playerTint : opponentTint;
+          const value = i === mine ? mineValue : i === other ? otherValue : undefined;
           return (
             <Pressable
               key={i}
               testID={'draw-card-' + i}
               accessibilityRole="button"
-              accessibilityLabel={tr('Card {n}', { n: i + 1 })}
+              accessibilityLabel={
+                value != null ? owner + ', ' + rank(value) : tr('Card {n}', { n: i + 1 })
+              }
               accessibilityState={{ selected: i === mine }}
               disabled={disabled || mine != null}
               onPress={() => choose(i)}
@@ -165,10 +199,7 @@ export default function OpeningDraw({ draw, width, bot, dark, reduced, disabled,
                 ],
               })}
             >
-              <Card
-                value={i === mine ? mineValue : i === other ? otherValue : undefined}
-                reduced={reduced}
-              />
+              <Card value={value} owner={owner} tint={tint} compact={w < 56} reduced={reduced} />
             </Pressable>
           );
         })}
@@ -189,15 +220,33 @@ export default function OpeningDraw({ draw, width, bot, dark, reduced, disabled,
             key={name}
             style={{
               flex: 1,
-              backgroundColor: dark ? '#092c25dd' : '#ffffffc9',
+              backgroundColor: revealed
+                ? mine === other
+                  ? '#ffdf83'
+                  : i
+                    ? opponentTint
+                    : playerTint
+                : dark
+                  ? '#092c25dd'
+                  : '#ffffffc9',
               padding: 9,
               borderRadius: 14,
               alignItems: 'center',
               gap: 4,
             }}
           >
-            <Text style={{ fontFamily: fonts.regular, fontSize: 12, color }}>{name}</Text>
-            <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color }}>
+            <Text
+              style={{ fontFamily: fonts.regular, fontSize: 12, color: revealed ? faceInk : color }}
+            >
+              {name}
+            </Text>
+            <Text
+              style={{
+                fontFamily: fonts.semibold,
+                fontSize: 16,
+                color: revealed ? faceInk : color,
+              }}
+            >
               {rank(i ? otherValue : mineValue)}
             </Text>
           </View>

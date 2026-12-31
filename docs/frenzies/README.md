@@ -104,7 +104,9 @@ Computer practice times out as a player loss at 90 seconds. A tie leaves credits
 
 ## Practice screens
 
-These are isolated mobile web captures with sample data, including a local PostgreSQL practice match for Koridò.
+These isolated mobile web captures use practice fixtures. Odd-even uses numbered cards on the home tile and lobby. The black title and subtitle sit above Challenge. In the Koridò reveal, lime identifies you and peach identifies your rival. A shared pick shows both players on one card.
+
+![Odd-even home thumbnail](screens/OddCard.png)
 
 | Opening draw | Simultaneous reveal | Odd-even lobby | Odd-even practice |
 | --- | --- | --- | --- |

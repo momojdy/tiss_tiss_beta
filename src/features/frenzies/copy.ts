@@ -8,6 +8,7 @@ const copy: Record<string, Row> = {
   "Pick 1–4. The sum decides the round.": ["Choisissez de 1 à 4. La somme décide du résultat.", "Chwazi 1 rive 4. Total la deside kiyès ki genyen.", "Elige del 1 al 4. La suma decide la ronda.", "选择 1 至 4，点数之和决定本轮胜负。"],
   "Online practice": ["Entraînement en ligne", "Antrènman sou entènèt", "Práctica en línea", "在线练习"],
   "30s": ["30 s", "30 s", "30 s", "30秒"],
+  "Both": ["Les deux", "Toude", "Ambos", "双方"],
   "Opening draw": ["Tirage initial", "Tiraj pou kòmanse", "Sorteo inicial", "开局抽牌"],
   "Pick a card": ["Choisissez une carte", "Chwazi yon kat", "Elige una carta", "选一张牌"],
   "Card {n}": ["Carte {n}", "Kat {n}", "Carta {n}", "第 {n} 张牌"],
