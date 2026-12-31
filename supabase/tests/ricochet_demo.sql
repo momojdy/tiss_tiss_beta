@@ -16,10 +16,14 @@ begin
   perform public.ricochet_demo('place',1,g.id,1,'[7,7,7,7,7]');
   raise exception 'accepted duplicates';
  exception when raise_exception then if sqlerrm<>'invalid_layout' then raise;end if;end;
- x:=public.ricochet_demo('place',1,g.id,1,'[0,4,7,11,13]');
+ begin
+  perform public.ricochet_demo('place',1,g.id,1,'[0,4,307150,307151,13]');
+  raise exception 'accepted overlap';
+ exception when raise_exception then assert sqlerrm='invalid_layout';end;
+ x:=public.ricochet_demo('place',1,g.id,1,'[0,4,307150,11,13]');
  perform set_config('request.jwt.claim.sub',a::text,true);
  x:=public.ricochet_demo('place',1,g.id,1,'[1,3,7,12,14]');
- assert x#>>'{game,phase}'='memory' and x#>>'{game,enemy,2}'='7';
+ assert x#>>'{game,phase}'='memory' and x#>>'{game,enemy,2}'='307150';
  update lagoon.games set deadline=clock_timestamp() where id=g.id;
  x:=public.ricochet_demo('sync');
  assert x#>>'{game,phase}'='aim' and x#>>'{game,enemy}'='[]';
@@ -28,6 +32,8 @@ begin
  perform public.ricochet_demo('shoot',1,g.id,3,'{"angle":75,"power":10}');
  perform set_config('request.jwt.claim.sub',b::text,true);
  x:=public.ricochet_demo('shoot',1,g.id,3,'{"angle":0,"power":80}');
+ assert x#>>'{game,enemy}'='[]' and x#>>'{game,shots,1,hit}'='-1';
+ assert x#>>'{game,shots,0,hit}'='307150';
  assert x#>>'{game,phase}'='reveal' and x#>>'{game,score,0}'='1' and x#>>'{game,score,1}'='1';
  update lagoon.games set deadline=clock_timestamp() where id=g.id;
  x:=public.ricochet_demo('sync');

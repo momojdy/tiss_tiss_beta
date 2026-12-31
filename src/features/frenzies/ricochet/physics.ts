@@ -1,10 +1,29 @@
-export const spot = (slot: number) => [30 + (slot % 5) * 60, 274 + Math.floor(slot / 5) * 42];
-export const opposite = (slot: number) => spot(slot).map((v, i) => (i ? 400 : 300) - v);
-export function nearest(x: number, y: number) {
-  return (
-    Math.max(0, Math.min(4, Math.round((x - 30) / 60))) +
-    5 * Math.max(0, Math.min(2, Math.round((y - 274) / 42)))
-  );
+// Preserve existing matches. New placements pack board coordinates as y * 1000 + x.
+export const spot = (id: number) =>
+  id < 15 ? [30 + (id % 5) * 60, 274 + Math.floor(id / 5) * 42] : [id % 1000, Math.floor(id / 1000)];
+export const opposite = (id: number) => spot(id).map((v, i) => (i ? 400 : 300) - v);
+export function placement(x: number, y: number, layout: number[], moving: number) {
+  const a = Math.max(16, Math.min(284, Math.round(x)));
+  const b = Math.max(260, Math.min(382, Math.round(y)));
+  if (Math.abs(a - 150) < 26 && b > 366) return null;
+  for (const [i, id] of layout.entries()) {
+    const [u, v] = spot(id);
+    if (i !== moving && Math.hypot(u - a, v - b) < 22) return null;
+  }
+  return b * 1000 + a;
+}
+export function closest(x: number, y: number, layout: number[]) {
+  let best = 24,
+    index = -1;
+  layout.forEach((id, i) => {
+    const [u, v] = spot(id);
+    const distance = Math.hypot(u - x, v - y);
+    if (distance < best) {
+      best = distance;
+      index = i;
+    }
+  });
+  return index;
 }
 export function aim(x: number, y: number) {
   const dx = x - 150,

@@ -7,7 +7,7 @@ import { fonts } from '../../../theme/frenziesFonts';
 import { useFrenziesCopy } from '../useFrenziesCopy';
 import type { Game, Shot, Payload, Command } from '../../../services/ricochetPractice';
 import { Crystal } from './Lagoon';
-import { aim, guide, nearest, opposite, spot } from './physics';
+import { aim, guide, closest, placement, opposite, spot } from './physics';
 
 type Props = {
   g: Game;
@@ -44,10 +44,10 @@ const Water = React.memo(function Water({ reduced }: { reduced: boolean }) {
     <View style={fill}>
       <Svg width="100%" height="100%" viewBox="0 0 300 400">
         <Defs>
-          <LinearGradient id="lagoon" x2="0" y2="1">
-            <Stop stopColor="#02494c" />
-            <Stop offset=".5" stopColor="#057074" />
-            <Stop offset="1" stopColor="#005052" />
+          <LinearGradient id="lagoon" x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop stopColor="#08203d" />
+            <Stop offset=".5" stopColor="#086879" />
+            <Stop offset="1" stopColor="#06364c" />
           </LinearGradient>
         </Defs>
         <Path d={pool} fill="url(#lagoon)" />
@@ -56,20 +56,20 @@ const Water = React.memo(function Water({ reduced }: { reduced: boolean }) {
         style={[
           fill,
           {
-            opacity: drift.interpolate({ inputRange: [0, 1], outputRange: [0.22, 0.46] }),
+            opacity: drift.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.22] }),
             transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-6, 6] }) }],
           },
         ]}
       >
         <Svg width="100%" height="100%" viewBox="0 0 300 400">
-          {Array.from({ length: 16 }, (_, i) => (
+          {Array.from({ length: 9 }, (_, i) => (
             <Path
               key={i}
               transform={
                 'translate(' +
                 (i % 2 ? 176 - (i % 3) * 24 : 15 + (i % 4) * 12) +
                 ' ' +
-                (32 + i * 22) +
+                (32 + i * 40) +
                 ')'
               }
               d="M0 8Q30 -11 60 -6T108 -10Q83 4 56 -1T0 8"
@@ -201,13 +201,12 @@ function Guard({ id, flip }: { id: number; flip: boolean }) {
 function Clock({ end, phase }: { end: Props['end']; phase: string }) {
   const [ms, set] = useState(0);
   useEffect(() => {
-    let id = 0;
     function tick() {
       set(Math.max(0, end.current - Date.now()));
-      id = requestAnimationFrame(tick);
     }
     tick();
-    return () => cancelAnimationFrame(id);
+    const id = setInterval(tick, 100);
+    return () => clearInterval(id);
   }, [end]);
   return (
     <Text
@@ -223,7 +222,7 @@ function Clock({ end, phase }: { end: Props['end']; phase: string }) {
         borderRadius: 22,
       }}
     >
-      {(Math.ceil(ms / 10) / 100).toFixed(2)}
+      {Math.ceil(ms / 1000) + 's'}
     </Text>
   );
 }
@@ -232,7 +231,7 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
   const me = g.side - 1,
     opp = 1 - me;
   const [layout, setLayout] = useState(g.mine);
-  const [picked, pick] = useState(0);
+  const [picked, pick] = useState(-1);
   const [cursor, point] = useState<number[] | null>(null);
   const [gone, remove] = useState<number[]>([]);
   const setup = g.phase === 'setup',
@@ -246,18 +245,18 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
       const remaining = end.current - Date.now();
       if (!success || remaining <= 0) return;
       if (editing) {
-        const dest = nearest(x * scale, y * scale);
-        const from = index.current < 0 ? picked : index.current;
-        if (y * scale > 250 && !layout.includes(dest))
+        const dest = placement(x * scale, y * scale, layout, index.current);
+        const from = index.current;
+        if (from >= 0 && y * scale >= 250 && dest !== null)
           setLayout(layout.map((v, i) => (i === from ? dest : v)));
       } else if (aiming && y * scale < 374) {
         void send('shoot', {
           ...aim(x * scale, y * scale),
-          elapsed: Math.round((g.gold ? 45000 : 10000) - remaining),
+          elapsed: Math.round((g.gold ? 45000 : 20000) - remaining),
         });
       }
     },
-    [aiming, editing, end, g.gold, layout, picked, scale, send],
+    [aiming, editing, end, g.gold, layout, scale, send],
   );
   const pan = useMemo(() => {
     return Gesture.Pan()
@@ -267,16 +266,20 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
       .enabled(!busy && (editing || aiming))
       .onStart(({ x, y }) => {
         if (editing) {
-          index.current = layout.indexOf(nearest(x * scale, y * scale));
+          index.current = closest(x * scale, y * scale, layout);
           if (index.current >= 0) pick(index.current);
         }
       })
       .onUpdate(({ x, y }) => {
         if (aiming) aimAt(aim(x * scale, y * scale));
-        else point([Math.min(275, Math.max(25, x * scale)), Math.min(358, Math.max(274, y * scale))]);
+        else if (index.current >= 0) {
+          const dest = placement(x * scale, y * scale, layout, index.current);
+          point(dest === null || y * scale < 250 ? null : spot(dest));
+        }
       })
       .onEnd(commit)
       .onFinalize(() => {
+        pick(-1);
         point(null);
         aimAt(null);
       });
@@ -286,19 +289,38 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
       testID={id}
       disabled={busy}
       onPress={onPress}
-      style={{ paddingVertical: 9, paddingHorizontal: 13, borderRadius: 18, backgroundColor: '#cdf64c' }}
+      style={{
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderRadius: 14,
+        backgroundColor: '#cdf64c',
+      }}
     >
       <Text style={{ fontFamily: fonts.medium, color: '#103b20', fontSize: 13 }}>{tr(label)}</Text>
     </Pressable>
   );
+  const replay = g.phase === 'reveal';
+  const incoming = replay && !!g.shots?.[opp];
+  const [second, switchShot] = useState(false);
+  const outgoing = g.shots?.[me]?.travel;
+  useEffect(() => {
+    if (!incoming || !outgoing) return;
+    const t = setTimeout(() => switchShot(true), reduced ? 900 : outgoing + 450);
+    return () => clearTimeout(t);
+  }, [incoming, outgoing, reduced]);
+  const theirTurn = incoming && (!outgoing || second);
   const label = setup
     ? editing
-      ? 'Drag crystals · Tap Ready'
+      ? 'Drag diamonds to position'
       : 'Waiting for opponent'
     : g.phase === 'memory'
       ? 'Memorize the crystals'
       : g.phase === 'reveal'
-        ? 'Shot replay'
+        ? theirTurn
+          ? 'Opponent replay'
+          : outgoing
+            ? 'Your shot'
+            : 'Time expired'
         : g.locked
           ? 'Shot locked'
           : g.gold
@@ -354,36 +376,38 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
           <Water reduced={reduced} />
           <View pointerEvents="none" style={fill}>
             <Svg width="100%" height="100%" viewBox="0 0 300 400">
-              <Path d={pool} fill="none" stroke="#ffbf33" strokeWidth={6} />
+              <Path d={pool} fill="none" stroke="#59cfc8" strokeWidth={3} />
               <Path
                 d="M50 180L90 220M210 220L250 180"
-                stroke="#ffbf33"
+                stroke="#ffbf63"
                 strokeLinecap="round"
-                strokeWidth={9}
+                strokeWidth={6}
               />
               <Path d="M133 5H167L159 24H141Z" fill="#f58359" />
               <Path d="M133 395H167L159 376H141Z" fill="#15ae90" />
               <Guard id={g.defense[me]} flip />
               <Guard id={g.defense[opp]} flip={false} />
-              {editing &&
-                Array.from({ length: 15 }, (_, i) => {
-                  const [x, y] = spot(i);
-                  return <Circle key={i} cx={x} cy={y} r={4} fill="#acfff0" opacity=".6" />;
+              {editing && (
+                <G>
+                  <Path d="M7 250H293V378L278 393H22L7 378Z" fill="#50ffda" opacity=".12" />
+                  <Path d="M8 250H292" stroke="#8bffe4" strokeDasharray="5 5" opacity=".7" />
+                </G>
+              )}
+              {g.phase === 'memory' &&
+                g.enemy.map((i) => {
+                  const [x, y] = opposite(i);
+                  return gone.includes(opp) && g.shots?.[me]?.hit === i ? null : (
+                    <Crystal key={'e' + i} x={x} y={y} r={9} amber />
+                  );
                 })}
-              {g.enemy.map((i) => {
-                const [x, y] = opposite(i);
-                return gone.includes(opp) && g.shots?.[me]?.hit === i ? null : (
-                  <Crystal key={'e' + i} x={x} y={y} amber />
-                );
-              })}
               {(editing ? layout : g.mine).map((v, i) => {
                 const [x, y] = editing && picked === i && cursor ? cursor : spot(v);
                 return gone.includes(me) && g.shots?.[opp]?.hit === v ? null : (
                   <G key={'m' + i}>
                     {editing && picked === i && (
-                      <Circle cx={x} cy={y} r={19} stroke="#dbff89" fill="none" />
+                      <Circle cx={x} cy={y} r={14} stroke="#dbff89" fill="none" />
                     )}
-                    <Crystal x={x} y={y} amber={g.gold} />
+                    <Crystal x={x} y={y} r={9} amber={g.gold} />
                   </G>
                 );
               })}
@@ -397,34 +421,21 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
                   fill="none"
                 />
               )}
-              {!g.locked && <Circle cx={150} cy={390} r={8} fill="#fffce2" />}
+              {aiming && <Circle cx={150} cy={390} r={8} fill="#fffce2" />}
             </Svg>
             {g.shots?.map(
               (shot, i) =>
-                shot && (
+                shot &&
+                (!replay || (theirTurn ? i === opp : i === me)) && (
                   <Flight
                     key={i + '-' + shot.time}
                     shot={shot}
                     flip={i !== me}
                     reduced={reduced}
                     width={width}
-                    delay={
-                      g.gold
-                        ? 0
-                        : Math.min(
-                            350,
-                            Math.max(
-                              0,
-                              shot.time -
-                                shot.travel -
-                                Math.min(
-                                  ...(g.shots ?? []).map((z) => (z ? z.time - z.travel : Infinity)),
-                                ),
-                            ),
-                          )
-                    }
+                    delay={0}
                     onHit={() => {
-                      if (shot.hit !== null) remove((old) => [...old, 1 - i]);
+                      remove((old) => (old.includes(1 - i) ? old : [...old, 1 - i]));
                     }}
                   />
                 ),
@@ -438,22 +449,45 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          minHeight: 38,
+          minHeight: 58,
+          padding: 8,
+          borderRadius: 18,
+          backgroundColor: '#052631',
           gap: 10,
         }}
       >
-        <Text
-          style={{
-            color: '#e1f8ee',
-            fontSize: 13,
-            fontFamily: fonts.medium,
-            textAlign: 'center',
-            flexShrink: 1,
-          }}
-        >
-          {g.gold ? '◆ ' + tr('Golden Crystal') + ' · ' : g.round_no + '/7  ·  '}
-          {tr(label)}
+        <Text style={{ color: '#8debdc', fontFamily: fonts.semibold, paddingHorizontal: 5 }}>
+          {g.gold ? '◆' : g.round_no + ' / 7'}
         </Text>
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text
+            style={{
+              color: '#e1f8ee',
+              fontSize: 13,
+              fontFamily: fonts.medium,
+              textAlign: 'left',
+            }}
+          >
+            {aiming && direction ? tr('Power') + '  ' + direction.power + '%' : tr(label)}
+          </Text>
+          {aiming && (
+            <View
+              accessibilityRole="progressbar"
+              accessibilityLabel={tr('Power')}
+              accessibilityValue={{ min: 0, max: 100, now: direction?.power ?? 0 }}
+              style={{ height: 8, backgroundColor: '#36545d', borderRadius: 5 }}
+            >
+              <View
+                style={{
+                  height: 8,
+                  borderRadius: 5,
+                  width: `${direction?.power ?? 0}%`,
+                  backgroundColor: (direction?.power ?? 0) > 85 ? '#ffbe68' : '#66f2ce',
+                }}
+              />
+            </View>
+          )}
+        </View>
         {editing && pill('Ready', () => void send('place', layout), 'ready')}
       </View>
       {g.gold &&
@@ -462,7 +496,8 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
         Date.parse(g.deadline) - Date.parse(g.server) > 15000 && (
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 5 }}>
             {['Right shield', 'Left shield', 'Barrier'].map((v, i) =>
-              (i === 0 && g.mine[0] === 14) || (i === 1 && g.mine[0] === 10) ? null : (
+              (i === 0 && spot(g.mine[0])[0] > 230 && spot(g.mine[0])[1] > 325) ||
+              (i === 1 && spot(g.mine[0])[0] < 70 && spot(g.mine[0])[1] > 325) ? null : (
                 <React.Fragment key={v}>
                   {pill(v, () => void send('guard', i + 1), 'guard-' + i)}
                 </React.Fragment>

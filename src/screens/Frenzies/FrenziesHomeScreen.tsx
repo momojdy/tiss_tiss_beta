@@ -200,8 +200,8 @@ function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void
           position: 'absolute',
           top: 0,
           left: 0,
-          width: g.fit.width,
-          height: g.fit.height,
+          width: g.gameKey === 'ricochet' ? '100%' : g.fit.width,
+          height: g.gameKey === 'ricochet' ? '100%' : g.fit.height,
           borderRadius: g.fit.radius,
           overflow: 'hidden',
         }}

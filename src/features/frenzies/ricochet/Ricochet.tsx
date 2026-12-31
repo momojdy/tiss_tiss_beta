@@ -89,7 +89,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
     width - 32,
     Math.max(
       235,
-      (height - Math.max(top + 4, 50) - Math.max(bottom, 12) - (g?.gold ? 305 : 265)) * 0.75,
+      (height - Math.max(top + 4, 50) - Math.max(bottom, 12) - (g?.gold ? 325 : 285)) * 0.75,
     ),
   );
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -180,7 +180,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
           onTournament={onTournament}
         />
       ) : (
-        <View style={{ flex: 1, backgroundColor: '#003e3c' }}>
+        <View style={{ flex: 1, backgroundColor: '#071d2a' }}>
           <View
             style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }}
             pointerEvents="none"
@@ -194,7 +194,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
             header={
               <View>
                 <FrenziesHeader
-                  theme={{ ...colors, pageBg: '#003e3c', textPrimary: '#ffffff' }}
+                  theme={{ ...colors, pageBg: '#071d2a', textPrimary: '#ffffff' }}
                   variant="game"
                   title="Ricochet"
                   demo
@@ -212,7 +212,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
             }}
           >
             <View
-              style={[row, { width: size, minHeight: 48, backgroundColor: '#004d49', borderRadius: 16 }]}
+              style={[row, { width: size, minHeight: 48, backgroundColor: '#103443', borderRadius: 16 }]}
             >
               {[
                 ['Your stake', g.stake],

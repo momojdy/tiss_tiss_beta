@@ -46,7 +46,7 @@ export default function Lagoon({ card = false }: { card?: boolean }) {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice">
       <Defs>
-        <LinearGradient id="sea" x2="0" y2="1">
+        <LinearGradient id="sea" x1="0%" y1="0%" x2="0%" y2="100%">
           <Stop stopColor="#13b7df" />
           <Stop offset=".42" stopColor="#9bf3ec" />
           <Stop offset=".43" stopColor="#006f80" />
@@ -75,7 +75,7 @@ export default function Lagoon({ card = false }: { card?: boolean }) {
       <Palm x={388} y={42} scale={-0.79} />
       <Crystal x={106} y={87} amber r={11} />
       <Crystal x={120} y={91} amber r={7} />
-      <G transform={card ? 'translate(47 -12)' : 'translate(0 0)'}>
+      <G transform={card ? 'translate(79 0) scale(.79)' : 'translate(0 0)'}>
         <Path d="M28 264L-24 148L67 105L149 151L121 228L72 280Z" fill="#ff8700" />
         <Path d="M-24 148L67 105L29 183M67 105L149 151L110 158Z" fill="#fff6a6" />
         <Path d="M67 105L110 158L29 183M29 183L110 158L42 266" fill="#ffbf13" />
@@ -92,12 +92,13 @@ export default function Lagoon({ card = false }: { card?: boolean }) {
       {card && (
         <>
           <Defs>
-            <LinearGradient id="shadow" x2="0" y2="1">
+            <LinearGradient id="shadow" x1="0%" y1="0%" x2="0%" y2="100%">
               <Stop stopColor="#003932" stopOpacity="0" />
-              <Stop offset=".65" stopColor="#003932" />
+              <Stop offset=".42" stopColor="#001827" stopOpacity=".68" />
+              <Stop offset="1" stopColor="#001827" stopOpacity=".92" />
             </LinearGradient>
           </Defs>
-          <Rect y="153" width="400" height="180" fill="url(#shadow)" />
+          <Rect y="120" width="400" height="210" fill="url(#shadow)" />
         </>
       )}
     </Svg>
