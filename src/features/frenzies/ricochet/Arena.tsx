@@ -7,7 +7,7 @@ import { fonts } from '../../../theme/frenziesFonts';
 import { useFrenziesCopy } from '../useFrenziesCopy';
 import type { Game, Shot, Payload, Command } from '../../../services/ricochetPractice';
 import { Crystal } from './Lagoon';
-import { aim, guide, preview, hitPoint, closest, placement, opposite, spot } from './physics';
+import { aim, guide, hitPoint, closest, placement, opposite, spot } from './physics';
 
 type Props = {
   g: Game;
@@ -104,6 +104,9 @@ function Flight({
   const inputRange = path.map((p) => p[2]);
   const last = path[path.length - 1];
   const distance = last[2];
+  const target = hitPoint(shot.hit, shot.path);
+  const impact = target ?? last;
+  const radius = 12 * scale;
   const coord = (axis: number, v: number) => scale * (flip ? (axis === 0 ? 300 : 400) - v : v);
   const axis = (i: number) =>
     progress.interpolate({ inputRange, outputRange: path.map((p) => coord(i, p[i])) });
@@ -124,6 +127,7 @@ function Flight({
     const pop = Animated.timing(burst, {
       toValue: 1,
       duration: reduced ? 1 : 440,
+      easing: Easing.linear,
       useNativeDriver: true,
     });
     motion.start(({ finished }) => {
@@ -139,6 +143,29 @@ function Flight({
   }, [burst, progress, distance, delay, reduced, shot.travel]);
   return (
     <View pointerEvents="none" style={fill}>
+      {!flip && target && (
+        <Animated.View
+          style={{
+            position: 'absolute',
+            left: coord(0, target[0]) - radius,
+            top: coord(1, target[1]) - radius,
+            opacity: reduced ? 1 : burst.interpolate({
+              inputRange: [0, 0.65, 1],
+              outputRange: [1, 1, 0],
+            }),
+            transform: [{
+              scale: reduced ? 1 : burst.interpolate({
+                inputRange: [0, 0.35, 0.65, 1],
+                outputRange: [1, 1.45, 1.25, 0],
+              }),
+            }],
+          }}
+        >
+          <Svg width={radius * 2} height={radius * 2} viewBox="0 0 24 24">
+            <Crystal x={12} y={12} amber r={9} />
+          </Svg>
+        </Animated.View>
+      )}
       <Animated.View
         style={{
           position: 'absolute',
@@ -162,8 +189,8 @@ function Flight({
             key={i}
             style={{
               position: 'absolute',
-              left: coord(0, last[0]),
-              top: coord(1, last[1]),
+              left: coord(0, impact[0]) - 3,
+              top: coord(1, impact[1]) - 5,
               width: 6,
               height: 10,
               backgroundColor: i % 2 ? '#fffabc' : flip ? '#67ffdf' : '#ffc32c',
@@ -240,17 +267,6 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
   const [direction, aimAt] = useState<ReturnType<typeof aim> | null>(null);
   const scale = 300 / width;
   const index = useRef(-1);
-  const finger = useRef<number[] | null>(null);
-  const track = React.useCallback(
-    (x: number, y: number) => {
-      const next = preview(x * scale, y * scale, finger.current);
-      if (next === finger.current) return;
-      finger.current = next;
-      aimAt(next ? aim(next[0], next[1]) : null);
-    },
-    [scale],
-  );
-  const trajectory = direction && guide(direction.angle, direction.power, g.defense[opp]);
   const commit = React.useCallback(
     ({ x, y }: { x: number; y: number }, success: boolean) => {
       const remaining = end.current - Date.now();
@@ -260,9 +276,9 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
         const from = index.current;
         if (from >= 0 && y * scale >= 250 && dest !== null)
           setLayout(layout.map((v, i) => (i === from ? dest : v)));
-      } else if (aiming && finger.current && y * scale < 374) {
+      } else if (aiming && y * scale < 374) {
         void send('shoot', {
-          ...aim(finger.current[0], finger.current[1]),
+          ...aim(x * scale, y * scale),
           elapsed: Math.round((g.gold ? 45000 : 20000) - remaining),
         });
       }
@@ -276,14 +292,13 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
       .minDistance(0)
       .enabled(!busy && (editing || aiming))
       .onStart(({ x, y }) => {
-        if (aiming) track(x, y);
         if (editing) {
           index.current = closest(x * scale, y * scale, layout);
           if (index.current >= 0) pick(index.current);
         }
       })
       .onUpdate(({ x, y }) => {
-        if (aiming) track(x, y);
+        if (aiming) aimAt(aim(x * scale, y * scale));
         else if (index.current >= 0) {
           const dest = placement(x * scale, y * scale, layout, index.current);
           point(dest === null || y * scale < 250 ? null : spot(dest));
@@ -291,12 +306,11 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
       })
       .onEnd(commit)
       .onFinalize(() => {
-        finger.current = null;
         pick(-1);
         point(null);
         aimAt(null);
       });
-  }, [aiming, busy, editing, layout, scale, commit, track]);
+  }, [aiming, busy, editing, layout, scale, commit]);
   const pill = (label: string, onPress: () => void, id: string) => (
     <Pressable
       testID={id}
@@ -318,12 +332,10 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
   const outgoing = g.shots?.[me]?.travel;
   useEffect(() => {
     if (!incoming || !outgoing) return;
-    const t = setTimeout(() => switchShot(true), reduced ? 1200 : outgoing + 850);
+    const t = setTimeout(() => switchShot(true), reduced ? 900 : outgoing + 450);
     return () => clearTimeout(t);
   }, [incoming, outgoing, reduced]);
   const theirTurn = incoming && (!outgoing || second);
-  const shot = g.shots?.[me];
-  const target = replay && !theirTurn && shot ? hitPoint(shot.hit, shot.path) : null;
   const label = setup
     ? editing
       ? 'Drag diamonds to position'
@@ -426,35 +438,12 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
                   </G>
                 );
               })}
-              {target && (
-                <G>
-                  <Circle
-                    cx={target[0]}
-                    cy={target[1]}
-                    r={gone.includes(opp) ? 17 : 13}
-                    fill="#ffcb402b"
-                    stroke="#fff4aa"
-                    strokeWidth={1.5}
-                  />
-                  <Crystal x={target[0]} y={target[1]} amber r={gone.includes(opp) ? 12 : 9} />
-                </G>
-              )}
-              {trajectory && (
-                <Circle
-                  cx={trajectory.x}
-                  cy={trajectory.y}
-                  r={5}
-                  stroke="white"
-                  strokeWidth={1.5}
-                  fill="none"
-                />
-              )}
-              {trajectory && (
+              {direction && (
                 <Path
-                  d={trajectory.line}
+                  d={guide(direction.angle, direction.power, g.defense[opp])}
                   stroke="white"
                   strokeWidth={3}
-                  strokeDasharray="1 5"
+                  strokeDasharray="1 7"
                   strokeLinecap="round"
                   fill="none"
                 />

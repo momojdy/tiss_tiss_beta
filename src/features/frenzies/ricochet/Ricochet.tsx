@@ -191,6 +191,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
             </Svg>
           </View>
           <FrenziesPage
+            scrollEnabled={g.phase !== 'aim'}
             header={
               <View>
                 <FrenziesHeader

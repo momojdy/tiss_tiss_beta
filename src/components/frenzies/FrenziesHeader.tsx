@@ -36,13 +36,14 @@ export function FrenziesMenuButton({ onPress }: { onPress: () => void }) {
 }
 
 // Keep the header and stripe in the same scroll view as the body, outside its page padding.
-export function FrenziesPage({ header, contentStyle, children }: {
+export function FrenziesPage({ header, contentStyle, children, scrollEnabled = true }: {
+  scrollEnabled?: boolean;
   header: React.ReactElement;
   contentStyle: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }) {
   return (
-    <ScrollView testID="frenzies-page" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+    <ScrollView testID="frenzies-page" scrollEnabled={scrollEnabled} bounces={scrollEnabled} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
       {header}
       <View style={contentStyle}>{children}</View>
     </ScrollView>
