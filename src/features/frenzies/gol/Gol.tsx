@@ -96,7 +96,7 @@ function Name({ g, side, amber }: { g: Game; side: number; amber: boolean }) {
 }
 export default function Gol(props: Props) {
   const { tr, number } = useFrenziesCopy();
-  const { state, game: g, seconds, busy, offline, send } = useMatch();
+  const { state, game: g, seconds, busy, offline, problem, send } = useMatch();
   const [points, setPoints] = useState<number | null>(null);
   const [start, setup] = useState<Start | null>(null);
   const [amber, kit] = useState(false);
@@ -194,7 +194,14 @@ export default function Gol(props: Props) {
     </View>
   );
   const retry = offline && (
-    <Button label={tr('Connection failed. Tap to retry.')} onPress={() => void send('sync')} />
+    <Button
+      label={tr(
+        problem === 'unavailable'
+          ? 'Practice unavailable. Tap to retry.'
+          : 'Connection failed. Tap to retry.',
+      )}
+      onPress={() => void send('sync')}
+    />
   );
   if (!start && !g)
     return (
@@ -203,7 +210,8 @@ export default function Gol(props: Props) {
           {...props}
           golArt={<Stadium poster />}
           points={points}
-          pending={busy || !state}
+          pending={busy || !state || offline}
+          creditsUnavailable={!state || offline}
           credits={balance / 100}
           onPlay={() => setup('computer')}
           onPlayers={() => setup('pair')}

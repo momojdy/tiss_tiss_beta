@@ -20,6 +20,7 @@ export type LobbyActions = {
 
 type Props = LobbyActions & {
   pending?: boolean;
+  creditsUnavailable?: boolean;
   golArt?: React.ReactNode;
   oddEvenArt?: React.ReactNode;
   ricochet?:boolean;
@@ -30,7 +31,7 @@ type Props = LobbyActions & {
   onTournament?: () => void;
 };
 
-export default function RpsLobby({ pending, golArt, oddEvenArt, ricochet, korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
+export default function RpsLobby({ pending, creditsUnavailable, golArt, oddEvenArt, ricochet, korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const { top, bottom } = useSafeAreaInsets();
@@ -96,8 +97,8 @@ export default function RpsLobby({ pending, golArt, oddEvenArt, ricochet, korido
             <Text style={[detail, {flex: 1}]}>{tr('Pick 1–4. The sum decides the round.')}</Text>
           </View> : <View style={[s.balance, { backgroundColor: surface }]}>
             <Text style={[detail, { flex: 1 }]}>{tr('Available virtual credits')}</Text>
-            <Text style={[title, { color: accent }]}>{number(credits, 2)}</Text>
-            {credits < 1000 && <Pressable accessibilityRole="button" accessibilityLabel={tr('Add practice credits')} onPress={onAdd}
+            <Text style={[title, { color: accent }]}>{creditsUnavailable ? '—' : number(credits, 2)}</Text>
+            {!creditsUnavailable && credits < 1000 && <Pressable accessibilityRole="button" accessibilityLabel={tr('Add practice credits')} onPress={onAdd}
               hitSlop={9} style={s.plus}><Text style={[title, { color: accent }]}>{'+'}</Text></Pressable>}
           </View>}
           <View style={[s.row, { marginTop: compact ? 5 : 12, minHeight: 38 }]}>

@@ -7,18 +7,23 @@ const stadium = require('./stadium.png');
 const sheet = require('./players.png');
 export function Stadium({ poster = false, card = false }: { poster?: boolean; card?: boolean }) {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-      <Image
-        source={stadium}
-        resizeMode="stretch"
-        style={{
-          position: 'absolute',
-          width: '201%',
-          height: poster ? (card ? '150%' : '200%') : '100%',
-          left: poster ? '-100.5%' : '-0.5%',
-          top: poster ? (card ? '-25%' : '-51%') : 0,
-        }}
-      />
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: '#021c17' }]}
+    >
+      {poster ? (
+        <Image
+          source={require('./poster.png')}
+          resizeMode="cover"
+          style={{ width: '100%', height: card ? '75%' : '100%' }}
+        />
+      ) : (
+        <Image
+          source={stadium}
+          resizeMode="stretch"
+          style={{ position: 'absolute', width: '201%', height: '100%', left: '-0.5%' }}
+        />
+      )}
       {card ? (
         <LinearGradient
           colors={['transparent', '#021c17e6', '#011710']}

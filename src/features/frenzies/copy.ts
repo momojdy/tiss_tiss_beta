@@ -7,6 +7,7 @@ const index = { fr: 0, ht: 1, es: 2, 'zh-Hans': 3 } as const;
 const copy: Record<string, Row> = {
   "Pick 1–4. The sum decides the round.": ["Choisissez de 1 à 4. La somme décide du résultat.", "Chwazi 1 rive 4. Total la deside kiyès ki genyen.", "Elige del 1 al 4. La suma decide la ronda.", "选择 1 至 4，点数之和决定本轮胜负。"],
   "Online practice": ["Entraînement en ligne", "Antrènman sou entènèt", "Práctica en línea", "在线练习"],
+  "Practice unavailable. Tap to retry.": ["Entraînement indisponible. Réessayer", "Antrènman pa disponib. Eseye ankò", "Práctica no disponible. Reintentar", "练习暂不可用，点击重试"],
   "1min": ["1 min", "1 min", "1 min", "1分钟"],
   "Penalty duel": ["Duel de tirs au but", "Diyèl penalite", "Duelo de penaltis", "点球对决"],
   "Round history": ["Historique", "Istwa tou yo", "Historial", "回合记录"],

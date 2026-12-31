@@ -5,7 +5,8 @@ export type { Round, Start, Game } from '../../../services/golPractice';
 export function useMatch() {
   const latest = useRef<Snapshot | undefined>(undefined);
   const [state, set] = useState<Snapshot>();
-  const [offline, fail] = useState(false);
+  const [problem, fail] = useState<'connection' | 'unavailable' | null>(null);
+  const offline = problem !== null;
   const [busy, lock] = useState(false);
   const [seconds, tick] = useState(30);
   const end = useRef(0);
@@ -32,10 +33,13 @@ export function useMatch() {
       }
       latest.current = next;
       set(next);
-      fail(false);
+      fail(null);
       return next;
-    } catch {
-      if (pending.current?.controller === controller) fail(true);
+    } catch (error) {
+      if (pending.current?.controller === controller) {
+        const code = (error as { code?: string } | null)?.code;
+        fail(code === 'PGRST202' || code === '42883' ? 'unavailable' : 'connection');
+      }
     } finally {
       clearTimeout(timer);
       if (pending.current?.controller === controller) {
@@ -70,7 +74,7 @@ export function useMatch() {
     return () => clearTimeout(timer);
   }, [seconds, watch, send]);
   const playing = game?.phase === 'playing';
-  const poll = offline || (watch && (seconds === 0 || !game.bot));
+  const poll = problem !== 'unavailable' && (offline || (watch && (seconds === 0 || !game.bot)));
   useEffect(() => {
     if (!poll) return;
     const t = setInterval(
@@ -81,5 +85,5 @@ export function useMatch() {
     );
     return () => clearInterval(t);
   }, [poll, offline, playing, game?.mine, send]);
-  return { state, game, seconds, busy, send, offline };
+  return { state, game, seconds, busy, send, offline, problem };
 }
