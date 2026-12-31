@@ -47,11 +47,11 @@ export default function Lagoon({ card = false }: { card?: boolean }) {
     <Svg width="100%" height="100%" viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice">
       <Defs>
         <LinearGradient id="sea" x1="0%" y1="0%" x2="0%" y2="100%">
-          <Stop stopColor="#13b7df" />
-          <Stop offset=".42" stopColor="#9bf3ec" />
-          <Stop offset=".43" stopColor="#006f80" />
-          <Stop offset=".58" stopColor={card ? '#075261' : '#0cc1ba'} />
-          <Stop offset="1" stopColor={card ? '#032937' : '#045b52'} />
+          <Stop offset="0%" stopColor="#13b7df" />
+          <Stop offset="42%" stopColor="#9bf3ec" />
+          <Stop offset="43%" stopColor="#006f80" />
+          <Stop offset="58%" stopColor={card ? '#075261' : '#0cc1ba'} />
+          <Stop offset="100%" stopColor={card ? '#032937' : '#045b52'} />
         </LinearGradient>
       </Defs>
       <Rect width="400" height="330" fill="url(#sea)" />
@@ -74,26 +74,24 @@ export default function Lagoon({ card = false }: { card?: boolean }) {
       />
       <Palm x={63} y={12} scale={1.05} />
       <Palm x={388} y={42} scale={-0.79} />
-      {!card && (
-        <G>
-          <Crystal x={106} y={87} amber r={11} />
-          <Crystal x={120} y={91} amber r={7} />
-          <G>
-            <Path d="M28 264L-24 148L67 105L149 151L121 228L72 280Z" fill="#ff8700" />
-            <Path d="M-24 148L67 105L29 183M67 105L149 151L110 158Z" fill="#fff6a6" />
-            <Path d="M67 105L110 158L29 183M29 183L110 158L42 266" fill="#ffbf13" />
-            <Path d="M-24 148L29 183L42 266M110 158L149 151L88 235" fill="#eb5407" />
-            <Path d="M111 215L290 110L305 135Z M125 201L255 121L148 194" fill="#fffad5" />
-            <Circle cx="293" cy="122" r="21" fill="#ffe8a5" />
-            <Circle cx="291" cy="119" r="19" fill="#ffffea" />
-            <Path
-              d="M155 161l20-26 3 20M161 203l44 1-13 12M178 230l-24-10 5 14M206 181l16-9 10 7"
-              fill="#ffce28"
-            />
-          </G>
-          <Palm x={417} y={294} scale={-1.1} />
+      <G>
+        <Crystal x={106} y={87} amber r={11} />
+        <Crystal x={120} y={91} amber r={7} />
+        <G transform={card ? 'translate(86 -18) scale(.74)' : undefined}>
+          <Path d="M28 264L-24 148L67 105L149 151L121 228L72 280Z" fill="#ff8700" />
+          <Path d="M-24 148L67 105L29 183M67 105L149 151L110 158Z" fill="#fff6a6" />
+          <Path d="M67 105L110 158L29 183M29 183L110 158L42 266" fill="#ffbf13" />
+          <Path d="M-24 148L29 183L42 266M110 158L149 151L88 235" fill="#eb5407" />
+          <Path d="M111 215L290 110L305 135Z M125 201L255 121L148 194" fill="#fffad5" />
+          <Circle cx="293" cy="122" r="21" fill="#ffe8a5" />
+          <Circle cx="291" cy="119" r="19" fill="#ffffea" />
+          <Path
+            d="M155 161l20-26 3 20M161 203l44 1-13 12M178 230l-24-10 5 14M206 181l16-9 10 7"
+            fill="#ffce28"
+          />
         </G>
-      )}
+        {!card && <Palm x={417} y={294} scale={-1.1} />}
+      </G>
     </Svg>
   );
 }
