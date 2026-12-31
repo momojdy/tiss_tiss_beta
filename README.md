@@ -1,6 +1,6 @@
 ## Frenzies game catalog
 
-View all opens a scrollable grid of all six games. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. Each button opens its game lobby. [Frenzies guide](docs/frenzies/README.md)
+View all opens a scrollable four-column grid of all six games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
 
 ## Gòl Gòl practice
 

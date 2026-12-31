@@ -170,10 +170,28 @@ const GAMES = Object.entries(catalog).map(([gameKey, card]) => ({ ...card, gameK
 
 function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPlay?: (gameId: string) => void; grid?: boolean }) {
   const { tr } = useFrenziesCopy();
-  const { dark } = useFrenziesTheme();
+  const { dark, colors: theme } = useFrenziesTheme();
   const styles = dark ? darkStyles : lightStyles;
+  if (grid) {
+    const title = tr(g.title).replace('\n', ' ').replace('- ', '-');
+    return (
+      <View testID={`game-grid-${g.gameKey}`} style={{ width: '25%', paddingHorizontal: 4 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr(g.btnLabel) + ' · ' + title}
+          accessibilityHint={tr(g.subtitle) + ' · ' + tr(g.duration)} onPress={() => onPlay?.(g.gameKey)}>
+          <View style={{ width: '100%', aspectRatio: 0.75, borderRadius: 13, overflow: 'hidden' }}>
+            {g.artwork()}
+            <View style={{ position: 'absolute', left: 4, right: 4, bottom: 5, borderRadius: 8,
+              backgroundColor: g.btnBg, minHeight: 24, justifyContent: 'center', alignItems: 'center' }}>
+              <Text adjustsFontSizeToFit numberOfLines={1} style={tx(11, fonts.semibold, g.btnText)}>{tr(g.btnLabel)}</Text>
+            </View>
+          </View>
+          <Text style={[tx(12, fonts.medium, theme.textPrimary), { marginTop: 6, textAlign: 'center' }]}>{title}</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
-    <View testID={`game-${grid ? 'grid' : 'row'}-${g.gameKey}`} style={[styles.gameCard, grid && { marginLeft: 0, marginTop: 0 }, g.gameKey === 'korido' && styles.koridoGameCard]}>
+    <View testID={`game-row-${g.gameKey}`} style={[styles.gameCard, g.gameKey === 'korido' && styles.koridoGameCard]}>
       <View
         style={{
           position: 'absolute',
@@ -621,7 +639,7 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
           <ScrollView testID="frenzies-catalog" style={{ backgroundColor: theme.pageBg }}
             contentContainerStyle={{ paddingBottom: bottom + 24 }}>
             <FrenziesHeader title={tr('All games')} points={points} onBack={() => setCatalogOpen(false)} theme={theme} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, paddingTop: 12, paddingHorizontal: 4 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%', maxWidth: 680, alignSelf: 'center', rowGap: 18, paddingTop: 16, paddingHorizontal: 8 }}>
               {GAMES.map(g => (
                 <GameCard key={g.gameKey} grid g={g} onPlay={key => {
                   setCatalogOpen(false);
