@@ -20,6 +20,7 @@ export type LobbyActions = {
 
 type Props = LobbyActions & {
   pending?: boolean;
+  golArt?: React.ReactNode;
   oddEvenArt?: React.ReactNode;
   ricochet?:boolean;
   korido?: boolean;
@@ -29,7 +30,7 @@ type Props = LobbyActions & {
   onTournament?: () => void;
 };
 
-export default function RpsLobby({ pending, oddEvenArt, ricochet, korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
+export default function RpsLobby({ pending, golArt, oddEvenArt, ricochet, korido, points, credits, onBack, onPlay, onPlayers, onAdd, onLive, onTournament }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const { top, bottom } = useSafeAreaInsets();
@@ -60,20 +61,20 @@ export default function RpsLobby({ pending, oddEvenArt, ricochet, korido, points
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={title}>{computer ? tr('Play against computer') : tr('Find a player')}</Text>
-        <Text style={detail}>{oddEvenArt ? tr(computer ? 'First to 3' : 'Online practice') : computer ? tr('Choose your stake and play') : (korido || ricochet) ? tr('Match the same stake') : tr('Online matches are not available yet.')}</Text>
+        <Text style={detail}>{oddEvenArt ? tr(computer ? 'First to 3' : 'Online practice') : computer ? tr('Choose your stake and play') : (golArt || korido || ricochet) ? tr('Match the same stake') : tr('Online matches are not available yet.')}</Text>
       </View>
       <MaterialIcons name="chevron-right" size={18} color={colors.textSecondary} />
     </Pressable>
   );
   return <View style={{ flex: 1, backgroundColor: colors.pageBg }}>
-    <FrenziesPage header={<FrenziesHeader variant="game" title={oddEvenArt ? 'Odd-even' : ricochet ? 'Ricochet' : korido ? 'Koridò' : tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
+    <FrenziesPage header={<FrenziesHeader variant="game" title={golArt ? 'Gòl Gòl' : oddEvenArt ? 'Odd-even' : ricochet ? 'Ricochet' : korido ? 'Koridò' : tr('Rock Paper Scissors')} points={points} onBack={onBack} />}
       contentStyle={{ flexGrow: 1, paddingBottom: Math.max(12, bottom) }}>
       <View style={{ height: hero }}>
-        {oddEvenArt ? <View style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>{oddEvenArt}</View> : ricochet ? <View style={StyleSheet.absoluteFill}><Lagoon /></View> : <Image source={korido ? assets.korido : assets.rps} style={StyleSheet.absoluteFill} resizeMode={korido ? "contain" : "cover"} />}
+        {golArt ?? (oddEvenArt ? <View style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>{oddEvenArt}</View> : ricochet ? <View style={StyleSheet.absoluteFill}><Lagoon /></View> : <Image source={korido ? assets.korido : assets.rps} style={StyleSheet.absoluteFill} resizeMode={korido ? "contain" : "cover"} />)}
         <LinearGradient colors={[colors.pageBg + '00', colors.pageBg]} style={s.fade} />
         <View style={s.badges}>
           <View style={s.badge}><Text style={s.badgeText}>{tr('PvP')}</Text></View>
-          <View style={s.badge}><Icon name="timer-outline" color="#FFFFFF" size={13} /><Text style={s.badgeText}>{oddEvenArt ? tr('30s') : korido ? tr('7min') : tr('2min')}</Text></View>
+          <View style={s.badge}><Icon name="timer-outline" color="#FFFFFF" size={13} /><Text style={s.badgeText}>{golArt ? tr('1min') : oddEvenArt ? tr('30s') : korido ? tr('7min') : tr('2min')}</Text></View>
         </View>
       </View>
       <View accessibilityLabel={tr('Choose a mode')} style={[s.tabs, { marginTop: compact ? -26 : -37 }]}>
@@ -101,7 +102,7 @@ export default function RpsLobby({ pending, oddEvenArt, ricochet, korido, points
           </View>}
           <View style={[s.row, { marginTop: compact ? 5 : 12, minHeight: 38 }]}>
             <Text style={[title, { flex: 1, fontSize: 16 }]}>{tr('Choose your opponent')}</Text>
-            {!oddEvenArt && !korido && !ricochet && <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
+            {!golArt && !oddEvenArt && !korido && !ricochet && <Pressable accessibilityRole="button" onPress={() => onPlay(true)} hitSlop={6} style={{ paddingVertical: 9 }}>
               <Text style={[detail, { color: accent }]}>{tr('Simulate')}</Text>
             </Pressable>}
           </View>

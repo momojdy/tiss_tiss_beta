@@ -2,7 +2,7 @@
 
 **Fast PvP. Big fun.** Frenzies gives customers a reason to return between shopping visits. Learn a game quickly, practice, challenge another person, compete for a streak and build a reputation. Players should understand who they are playing, how they won and where every credit went.
 
-**Release status — practice and previews.** Four games have playable computer practice. Three have server-backed practice matchmaking. Paid play, tournament registration, purchases and official rewards must stay closed until their release gates pass. No device or financial certification is implied.
+**Release status — practice and previews.** Four games have playable computer practice and three have server-backed practice matchmaking. Gòl Gòl adds both when its practice migration is installed. Paid play, tournament registration, purchases and official rewards must stay closed until their release gates pass. No device or financial certification is implied.
 
 This handoff consolidates the December 29, 2026 master specification, subsequent owner corrections, design reviews, implementation history and a code and database review against [main at 43d7794](https://github.com/momojdy/tiss_tiss_beta/commit/43d7794c1e4c5511e47e1e864ede726faa272c5e). Use the latest explicit owner decision when earlier notes conflict. **Current** describes observed behavior, **target** describes an agreed experience, and **open** requires a decision or evidence. A practice default is never automatic approval for cash play.
 
@@ -16,6 +16,7 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 | Play Rock Paper Scissors · ~2 min | Game lobby, virtual stake sheet, local computer match, animated reveal, result and replay | Persistent balance, private server moves and actual PvP |
 | Challenge in Load Lock Ship · ~4 min | Artwork, lobby and older demo selector | Cargo game and its full match flow. The older selector only plays RPS |
 | Play Koridò · ~7 min | Computer and equal-stake human practice, timed server turns, draggable walls | Native QA, fairness and reconnect testing |
+| Play Gòl Gòl · ~1 min | Computer or equal-stake player practice, private simultaneous picks and animated history | Install practice migration and verify on devices |
 | Play Odd-even · ~30 sec | Free computer or human practice, private locked cards, simultaneous reveal and first to three | Device testing and latency checks |
 | Play Ricochet · ~2 min | Computer and equal-stake human practice, placement, memory, aim, animated impacts and Golden Crystal | Close-finish policy, latency and competitive balance testing |
 | Browse players, inbox and challenge status | Customer screens exist | Complete discovery, delivery, acceptance, expiry and real match handoff |
@@ -29,7 +30,7 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 - Target flow after mode selection → opponent or open challenge → stake and confirmation → match → reveal or finish → result and balance → request replay or leave. Show both stakes, pool, fee where applicable, payout, profit and funds available before committing. Keep match amounts visible during play.
 - On results show the opponent, outcome and reason, amount credited or lost and available balance. A human replay needs both players' consent, a new funds check and a fresh commitment. If short, show the shortfall and the correct refill route. Never auto-charge a replay.
 - [App.tsx](../../App.tsx) currently dispatches buyer screens. [Customer screens](../../src/screens/Frenzies) include Home, Demo, RPS lobby and game, online players, challenge inbox/status, rankings and the Shield flow. The `frenziesRpsLobby` route also handles LLS and routes Koridò to its own game. Ricochet has its own entry. [RpsLobby](../../src/features/frenzies/rps/RpsLobby.tsx) supplies the compact shared lobby design.
-- Current carousel order starts RPS, LLS, Koridò, Ricochet, Odd-even. Ricochet filled one duplicate RPS slot. Review the remaining trailing RPS duplicate before launch. Preserve the approved game names, labels and artwork.
+- Current carousel order is RPS, LLS, Koridò, Ricochet, Odd-even and Gòl Gòl. The two duplicate RPS slots now hold Ricochet and Gòl Gòl. Preserve the approved game names, labels and artwork.
 - [Flow preview](FLOW_PREVIEW.md), `FrenziesWorkspace`, standalone/preview entries and [flow fixtures](../../src/features/frenzies/flow) describe an earlier in-memory simulation. Do not substitute that workspace for the buyer journey or count its screens as working services.
 
 ## Design rules
@@ -111,6 +112,24 @@ These isolated mobile web captures use practice fixtures. Odd-even uses numbered
 | Opening draw | Simultaneous reveal | Odd-even lobby | Odd-even practice |
 | --- | --- | --- | --- |
 | ![Draw](screens/KoridoDraw.png) | ![Reveal](screens/KoridoFlip.png) | ![Lobby](screens/OddLobby.png) | ![Game](screens/OddGame.png) |
+
+### Gòl Gòl
+
+[Home card](screens/GolCard.png) · [Lobby](screens/GolLobby.png) · [Kits and stake](screens/GolKits.png) · [Save replay](screens/GolSave.png)
+
+| Striker | Goalkeeper |
+| --- | --- |
+| ![Striker](screens/GolShot.png) | ![Goalkeeper](screens/GolKeeper.png) |
+
+These captures use an isolated Expo web build and two local PostgreSQL practice identities. The stadium is original artwork based on the supplied sunset composition. Kit selection changes the local view. Your rival wears the contrasting kit. There is no country selection or national branding.
+
+- Select computer or player, choose a jersey and confirm a virtual stake. Equal-stake matchmaking expires after 60 seconds. Cancellation while waiting returns the stake. Leaving an active match via Resign awards it to the other side.
+- Read the goal from left to right, top row first. For taps 1 through 6 the keeper protects 124, 123, 236, 145, 456 or 356 respectively. Each covers three zones and each shot is covered by three choices. The same camera is used on both sides.
+- Each side locks one private choice within 10 seconds. A covered shot awards the keeper one point. Otherwise the striker scores. Swap roles after each point. First to three wins in at most five scored rounds. Computer practice preselects a zone. Human outcomes use only the two picks and deadlines.
+- A single missed pick awards the opponent a point. Two missed picks in the same round trigger a five-second retry. A second double miss cancels and returns both stakes. These are practice defaults only. There is a three-second reveal break after each scored round.
+- Tap history during play for a diagram. The clock continues. After the match, tap a round for slow motion. Play again returns to stake confirmation and starts a new search for human practice.
+- [Migration](../../supabase/migrations/20261231140000_gol_practice.sql) requires Supabase Auth, the existing profiles table and pg_cron. Run [rollback tests](../../supabase/tests/gol_practice.sql) on an isolated database. Clients call only gol_practice. Private game rows retain picks. RLS and revoked table access protect them. Practice starts at 10 virtual credits with a 10-credit refill up to 1,000. Credits are separate from the Wallet and other games. The practice winner receives both stakes. Paid modes remain closed.
+- Verify native animation timing, small devices, accessibility, reconnection, concurrency and deployment before releasing. Review profile visibility and game retention before production.
 
 ### Odd-even
 

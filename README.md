@@ -1,3 +1,9 @@
+## Gòl Gòl practice
+
+The final duplicate RPS tile now opens Gòl Gòl. [See the gameplay, screens, rules and setup](docs/frenzies/README.md#gòl-gòl). The game needs the included Supabase practice migration before use. No real funds, paid matches or tournament registration are enabled.
+
+Checked the Expo web build against local PostgreSQL with computer and paired practice, all 36 zone combinations, private picks, scoring, expiry and refunds. Frenzies tests and the TypeScript native-preview check with temporary path mappings passed. Scoped lint had existing warnings in shared files. Hosted deployment, physical phones and real network latency remain unverified.
+
 ## Odd-even artwork and Koridò reveal
 
 Odd-even uses numbered cards on the home tile and lobby, a Challenge button and softer arena artwork. Koridò identifies each revealed card by name and color. [See practice screenshots](docs/frenzies/README.md#practice-screens).

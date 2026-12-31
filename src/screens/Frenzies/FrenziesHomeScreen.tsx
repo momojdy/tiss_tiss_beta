@@ -1,3 +1,4 @@
+import { Stadium } from '../../features/frenzies/gol/Art';
 import { Art as OddArt } from '../../features/frenzies/oddEven/Art';
 import Lagoon from '../../features/frenzies/ricochet/Lagoon';
 import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
@@ -188,7 +189,8 @@ const GAMES: GameCfg[] = [
   { ...rps('ricochet', 6, '2min'), gameKey: 'ricochet', title: 'Ricochet', titleTop: 115,
     titleColor: colors.white, subtitle: 'Aim from memory', textOpacity: 1 },
   { ...rps('oddEven', 6, '30s'), gameKey: 'oddEven', title: 'Odd-even', titleTop: 115, titleColor: '#000000', subtitle: 'Pick your number', subColor: '#000000', btnLabel: 'Challenge', textOpacity: 1 },
-  rps('rps-3', 4, '2min'),
+  { ...rps('gol', 6, '1min'), gameKey: 'gol', title: 'Gòl Gòl', titleTop: 115,
+    titleColor: '#fff', subtitle: 'Penalty duel', textOpacity: 1, btnBg: '#c9f24b', btnText: '#173a12' },
 ];
 
 function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void }) {
@@ -208,7 +210,7 @@ function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void
           overflow: 'hidden',
         }}
       >
-        {g.gameKey === 'oddEven' ? <OddArt cover portrait /> : g.gameKey === 'ricochet' ? <Lagoon card /> : <Image source={g.image} style={{ width: '100%', height: '100%' }} resizeMode={g.fit.resizeMode} />}
+        {g.gameKey === 'gol' ? <Stadium poster card /> : g.gameKey === 'oddEven' ? <OddArt cover portrait /> : g.gameKey === 'ricochet' ? <Lagoon card /> : <Image source={g.image} style={{ width: '100%', height: '100%' }} resizeMode={g.fit.resizeMode} />}
       </View>
       <View style={[styles.badge, { left: g.badgeLeft, backgroundColor: g.badgeBg }]}>
         <Text style={tx(10, fonts.medium)}>{tr('PvP')}</Text>

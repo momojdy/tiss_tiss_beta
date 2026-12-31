@@ -1,0 +1,102 @@
+import React from 'react';
+import { Image, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Path, Circle } from 'react-native-svg';
+
+const stadium = require('./stadium.png');
+const sheet = require('./players.png');
+export function Stadium({ poster = false, card = false }: { poster?: boolean; card?: boolean }) {
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
+      <Image
+        source={stadium}
+        resizeMode="stretch"
+        style={{
+          position: 'absolute',
+          width: '201%',
+          height: poster ? (card ? '150%' : '200%') : '100%',
+          left: poster ? '-100.5%' : '-0.5%',
+          top: poster ? (card ? '-25%' : '-51%') : 0,
+        }}
+      />
+      {card ? (
+        <LinearGradient
+          colors={['transparent', '#021c17e6', '#011710']}
+          style={{ position: 'absolute', bottom: 0, width: '100%', height: '54%' }}
+        />
+      ) : !poster ? (
+        <LinearGradient
+          colors={['#041e23dd', 'transparent', 'transparent', '#06241b']}
+          locations={[0, 0.24, 0.64, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
+    </View>
+  );
+}
+// Frame bounds in the original atlas. The horizontal dive spans two columns.
+export function Player({
+  amber,
+  keeper = false,
+  frame = 0,
+  size,
+  flip = false,
+}: {
+  amber: boolean;
+  keeper?: boolean;
+  frame?: number;
+  size: number;
+  flip?: boolean;
+}) {
+  const [x, width] = keeper
+    ? [
+        [0, 311],
+        [316, 300],
+        [625, 292],
+        [904, 350],
+      ][frame]
+    : [
+        [2, 310],
+        [316, 310],
+        [628, 310],
+        [941, 312],
+      ][frame];
+  const y = (keeper ? 627 : 0) + (amber ? 314 : 0);
+  const scale = size / 313;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        width: width * scale,
+        height: size,
+        overflow: 'hidden',
+        transform: [{ scaleX: flip ? -1 : 1 }],
+      }}
+    >
+      <Image
+        source={sheet}
+        fadeDuration={0}
+        style={{
+          position: 'absolute',
+          width: 1254 * scale,
+          height: 1254 * scale,
+          left: -x * scale,
+          top: -y * scale,
+        }}
+      />
+    </View>
+  );
+}
+export function Ball({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40">
+      <Circle cx={20} cy={20} r={19} fill="#faf6e9" />
+      <Path d="M4 25Q18 45 37 19Q38 36 20 39Q8 39 4 25" fill="#b6b3a6" />
+      <Path
+        d="M19 10L28 16 25 26 14 26 11 16ZM12 3Q19-1 27 3L19 6ZM2 14L7 16 5 25 1 23ZM38 14L33 16 35 25 39 23ZM9 31L16 35 16 38 8 34ZM24 35L31 31 32 34 24 38Z"
+        fill="#17243a"
+      />
+      <Path d="M19 4V12M6 17L13 18M27 18L34 17M15 24L11 33M24 24L28 33" stroke="#17243a" />
+    </Svg>
+  );
+}
