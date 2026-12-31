@@ -4,6 +4,14 @@ Read the [Frenzies README](docs/frenzies/README.md) for the latest owner decisio
 
 The review covered source, read-only Supabase metadata, 72 passing Frenzies tests and the restoration check. Scoped lint found 29 warnings and no errors. Type checking used temporary compatibility settings. Native devices, live two-account sessions and financial settlement remain unverified in this review.
 
+## Odd-even practice
+
+The Play now card opens a free practice lobby. Pick a real opponent through matchmaking or select the labeled computer. The first seat plays Odd, the second Even. Both lock one card from 1–4. The server reveals both numbers together and awards one point for the parity of their sum. First to three wins. Computer picks are committed before player input.
+
+Each round allows eight seconds. A sole submission wins on timeout. Two absent picks cancel the match without a winner. Next round starts when both confirm or after five seconds. Reopening the game syncs the current match. Leaving an active match forfeits it. No funds, rankings or prizes are involved.
+
+Migration `20261231103544_odd_even_practice.sql` is applied to the configured Supabase project. Local SQL checks covered all 16 pairs and stale moves. A rolled-back two-seat check verified hosted pairing, privacy and scoring. TypeScript and the Frenzies suite passed. Native iPhone layout and simultaneous play on two devices remain unverified.
+
 ## Ricochet — Crystal Lagoon practice
 
 The Play Now row uses one former duplicate RPS slot for Ricochet. The lobby offers a computer or an equal-stake player. Choose a virtual stake, freely position five smaller diamonds in the shaded territory within 30 seconds, tap Ready, memorize the other side for six seconds, then drag toward the desired trajectory and release within 20 seconds. Drag farther to fill the power meter. Direct drag aiming uses the original short guide and release position. Page scrolling and bounce are disabled throughout each match, including diamond placement and repositioning. Physical iPhone verification is pending. The struck diamond stays visible during impact, expands, then fades as the fragments scatter. Reduced motion keeps it visible throughout the shot. Drag back to the launcher to cancel. A player who loses a crystal can rearrange the survivors for 20 seconds. The game supports the five Frenzies locales.

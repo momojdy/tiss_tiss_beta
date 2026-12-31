@@ -1,3 +1,4 @@
+import OddEven from './src/features/frenzies/oddEven/OddEven';
 import { forgetLogin, rememberLogin, rememberedMode, sessionId } from './src/auth/rememberedSession';
 import { ManagedAccountCopyProvider } from './src/lib/useManagedAccountCopy';
 import { getFrenziesCopy } from './src/features/frenzies/copy';
@@ -113,7 +114,7 @@ type AppMode = 'buyer' | 'vendor' | 'courier';
 
 type RequestedMode = 'buyer' | 'business';
 
-type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'walletActivityDetail' | 'walletMoneyRequest' | 'walletContacts' | 'walletSend' | 'walletRequest' | 'walletInsights' | 'walletFunding' | 'walletRewards' | 'walletInvitations' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'ricochet' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'gatherzSaved' | 'woulib' | 'stayz' | 'stayzSaved' | 'habita' | 'habitaHelp' | 'habitaFeedback' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';
+type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'walletActivityDetail' | 'walletMoneyRequest' | 'walletContacts' | 'walletSend' | 'walletRequest' | 'walletInsights' | 'walletFunding' | 'walletRewards' | 'walletInvitations' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'oddEven' | 'ricochet' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'gatherzSaved' | 'woulib' | 'stayz' | 'stayzSaved' | 'habita' | 'habitaHelp' | 'habitaFeedback' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';
 
 const AUTH_REQUEST_TIMEOUT_MS = 15000;
 
@@ -688,6 +689,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         if (Platform.OS === 'web') window.alert(tr(title) + '\n' + tr(detail, values));
         else Alert.alert(tr(title), tr(detail, values));
       };
+      if (buyerScreen === 'oddEven') return <OddEven onBack={() => setBuyerScreen('frenzies')} />;
       if (buyerScreen === 'ricochet') return <Ricochet
         onBack={() => setBuyerScreen('frenzies')}
         onLive={() => frenziesInfo('Live Challenge', 'Live challenges are not available yet. No funds have been locked.')}
@@ -757,6 +759,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen
         inbox={inbox} onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'frenzies')}
         onBack={() => { returnFromFootprintsFeature('frenzies',frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={gameId => {
+        if (gameId === 'oddEven') {setBuyerScreen('oddEven');return;}
         if (gameId === 'ricochet') {setBuyerScreen('ricochet');return;}
         setFrenziesGame(gameId === 'lls' || gameId === 'korido' ? gameId : 'rps');
         setBuyerScreen('frenziesRpsLobby');

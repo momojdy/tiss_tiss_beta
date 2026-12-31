@@ -5,6 +5,18 @@ import type { WantissLocale } from '../../lib/locales';
 type Row = readonly [string, string, string, string];
 const index = { fr: 0, ht: 1, es: 2, 'zh-Hans': 3 } as const;
 const copy: Record<string, Row> = {
+  "Pick your number": ["Choisis un chiffre", "Chwazi chif ou", "Elige tu número", "选择数字"],
+  "Round {n}": ["Manche {n}", "Tou {n}", "Ronda {n}", "第 {n} 轮"],
+  "First to 3": ["Premier à 3", "Premye ki rive 3", "Primero en llegar a 3", "先得 3 分"],
+  "ODD": ["IMPAIR", "ENPÈ", "IMPAR", "奇数"],
+  "EVEN": ["PAIR", "PÈ", "PAR", "偶数"],
+  "ODD WINS": ["IMPAIR GAGNE", "ENPÈ GENYEN", "GANA IMPAR", "奇数胜"],
+  "EVEN WINS": ["PAIR GAGNE", "PÈ GENYEN", "GANA PAR", "偶数胜"],
+  "Lock in {n}": ["Valider {n}", "Konfime {n}", "Confirmar {n}", "锁定 {n}"],
+  "Next round": ["Manche suivante", "Pwochen tou", "Siguiente ronda", "下一轮"],
+  "You won this round": ["Manche gagnée", "Ou genyen tou sa a", "Ganaste esta ronda", "你赢了本轮"],
+  "You win if the sum is odd.": ["Tu gagnes si la somme est impaire.", "Ou genyen si total la enpè.", "Ganas si la suma es impar.", "和为奇数则获胜。"],
+  "You win if the sum is even.": ["Tu gagnes si la somme est paire.", "Ou genyen si total la pè.", "Ganas si la suma es par.", "和为偶数则获胜。"],
   "Go back": ["Retour", "Retounen", "Volver", "返回"],
   "Open quick menu": ["Ouvrir le menu rapide", "Louvri meni rapid la", "Abrir menú rápido", "打开快捷菜单"],
   "Close menu": ["Fermer le menu", "Fèmen meni an", "Cerrar menú", "关闭菜单"],
