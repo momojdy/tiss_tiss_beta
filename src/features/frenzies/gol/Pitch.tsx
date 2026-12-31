@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { Player, Ball } from './Art';
+import { Animated, Easing, Pressable, View, Image } from 'react-native';
+
+import { Player, Ball, GroundShadow } from './Art';
 import type { Round } from './useMatch';
 import { useFrenziesCopy } from '../useFrenziesCopy';
 import { useReducedMotion } from '../korido/Rivaj';
@@ -14,9 +14,6 @@ export const coverage = [
   [3, 4, 5],
   [2, 4, 5],
 ];
-const mesh =
-  Array.from({ length: 39 }, (_, i) => 'M' + i * 10 + ' 0v140').join('') +
-  Array.from({ length: 15 }, (_, i) => 'M0 ' + i * 10 + 'h380').join('');
 type Props = {
   w: number;
   h: number;
@@ -82,52 +79,87 @@ export function Pitch({ w, h, shoot, amber, choice, choose, locked, round, slow 
   const marked = defense == null ? [] : coverage[defense];
   const saved = round && round.striker !== round.point;
   const target = shot ?? 1;
-  const dx = ((target % 3) - 1) * w * 0.305;
-  const top = h * 0.29,
-    gh = Math.min(h * 0.255, w * 0.39),
+  // Inner edges in the 1024 x 1536 stadium painting. Grid, glove reach,
+  // net reaction and ball all use this same projection.
+  const left = (w * 54) / 1024,
+    gw = w - 2 * left;
+  const top = (h * 473) / 1536,
+    gh = (h * 374) / 1536,
     foot = top + gh;
+  const dx = (((target % 3) - 1) * gw) / 3;
   const dy = top + gh * (target < 3 ? 0.25 : 0.75) - h * 0.795;
   const dir = saved ? target : (defense ?? 1);
   const across = (dir % 3) - 1;
-  const keeperSize = gh * 0.87,
+  const keeperSize = gh * 0.84,
     strikerSize = Math.min(h * 0.39, w * 0.54);
   const move = (inputRange: number[], outputRange: number[]) =>
     time.interpolate({ inputRange, outputRange });
-  const kx = across * (w * 0.305 - keeperSize * 0.33);
-  const ky = dir < 3 ? -gh * 0.07 : 0;
+  const kx = across * (gw / 3 - keeperSize * (dir < 3 ? 0.32 : 0.45));
+  const ky = dir < 3 ? gh * 0.02 : 0;
+  const keeperX = Animated.add(
+    Animated.multiply(idle, 5),
+    move([0, 0.48, 0.79, 1], [0, 0, kx, kx]),
+  );
   const reach = diving ? (across === 0 ? (dir < 3 ? 1 : 0) : dir < 3 ? 2 : 3) : 0;
   return (
     <>
-      <View
+      {motion && !saved && (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left, top, width: gw, height: gh, overflow: 'hidden' }}
+        >
+          <Animated.View
+            style={{
+              flex: 1,
+              transform: [{ scale: move([0, 0.8, 0.86, 0.93, 1], [1, 1, 1.06, 1.015, 1]) }],
+            }}
+          >
+            <Image
+              source={require('./stadium.png')}
+              resizeMode="stretch"
+              style={{ position: 'absolute', width: w, height: h, left: -left, top: -top }}
+            />
+          </Animated.View>
+        </View>
+      )}
+      {visible && (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top, left, width: gw, height: gh }}
+        >
+          {coverage.map((_, i) => (
+            <View
+              key={i}
+              style={{
+                position: 'absolute',
+                left: ((i % 3) * gw) / 3,
+                top: i < 3 ? 0 : gh / 2,
+                width: gw / 3,
+                height: gh / 2,
+                borderRightWidth: i % 3 === 2 ? 0 : 1,
+                borderBottomWidth: i < 3 ? 1 : 0,
+                borderColor: '#ffffffe0',
+                backgroundColor: marked.includes(i)
+                  ? '#b7f33766'
+                  : shot === i && !round
+                    ? '#beff427a'
+                    : 'transparent',
+              }}
+            />
+          ))}
+        </View>
+      )}
+      <Animated.View
         pointerEvents="none"
-        style={{ position: 'absolute', top: foot, width: w, height: h * 0.15 }}
-      >
-        <Svg width="100%" height="100%" viewBox="0 0 100 20" preserveAspectRatio="none">
-          <Path d="M0 0H100M0 9H100" stroke="#fff9" strokeWidth=".55" />
-        </Svg>
-      </View>
-      <View
         style={{
           position: 'absolute',
-          left: w * 0.04,
-          width: w * 0.92,
-          top,
-          height: gh,
-          backgroundColor: '#07192066',
+          top: foot - keeperSize * 0.083,
+          left: (w - keeperSize) / 2,
+          transform: [{ translateX: keeperX }],
         }}
       >
-        <Animated.View
-          style={{
-            flex: 1,
-            transform: [{ scale: move([0, 0.8, 0.88, 1], [1, 1, saved ? 1 : 1.04, 1]) }],
-          }}
-        >
-          <Svg width="100%" height="100%" viewBox="0 0 380 140" preserveAspectRatio="none">
-            <Path d={mesh} stroke="#ffffff80" strokeWidth=".8" />
-            <Path d="M2 140V2H378V140" stroke="#fffbea" strokeWidth="5" fill="none" />
-          </Svg>
-        </Animated.View>
-      </View>
+        <GroundShadow width={keeperSize} />
+      </Animated.View>
       <Animated.View
         pointerEvents="none"
         style={{
@@ -135,10 +167,9 @@ export function Pitch({ w, h, shoot, amber, choice, choose, locked, round, slow 
           left: (w - keeperSize) / 2,
           width: keeperSize,
           alignItems: 'center',
-          top: foot - keeperSize,
+          top: foot - keeperSize * 0.956,
           transform: [
-            { translateX: Animated.multiply(idle, 6) },
-            { translateX: move([0, 0.48, 0.79, 1], [0, 0, kx, kx]) },
+            { translateX: keeperX },
             {
               translateY: move(
                 [0, 0.48, 0.72, 0.85, 1],
@@ -148,16 +179,6 @@ export function Pitch({ w, h, shoot, amber, choice, choose, locked, round, slow 
           ],
         }}
       >
-        <View
-          style={{
-            position: 'absolute',
-            bottom: -1,
-            width: keeperSize * 0.76,
-            height: 7,
-            borderRadius: 50,
-            backgroundColor: '#00140655',
-          }}
-        />
         <Player
           keeper
           amber={shoot ? !amber : amber}
@@ -185,17 +206,22 @@ export function Pitch({ w, h, shoot, amber, choice, choose, locked, round, slow 
         }}
       >
         <View
-          style={{
-            position: 'absolute',
-            left: '22%',
-            bottom: 0,
-            width: strikerSize * 0.65,
-            height: 10,
-            borderRadius: 50,
-            backgroundColor: '#00140677',
-          }}
-        />
+          style={{ position: 'absolute', bottom: -strikerSize * 0.045, left: strikerSize * 0.1 }}
+        >
+          <GroundShadow width={strikerSize * 0.87} />
+        </View>
         <Player amber={shoot ? amber : !amber} size={strikerSize} frame={frame} />
+      </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: w * 0.45,
+          top: h * 0.795 + w * 0.022,
+          opacity: move([0, 0.47, 0.55, 1], [1, 1, 0, 0]),
+        }}
+      >
+        <GroundShadow width={w * 0.1} />
       </Animated.View>
       <Animated.View
         pointerEvents="none"
@@ -227,8 +253,8 @@ export function Pitch({ w, h, shoot, amber, choice, choose, locked, round, slow 
         style={{
           position: 'absolute',
           top,
-          left: w * 0.04,
-          width: w * 0.92,
+          left,
+          width: gw,
           height: gh,
           flexDirection: 'row',
           flexWrap: 'wrap',
@@ -248,14 +274,6 @@ export function Pitch({ w, h, shoot, amber, choice, choose, locked, round, slow 
               height: '50%',
               alignItems: 'center',
               justifyContent: 'center',
-              borderColor: visible ? '#ffffffce' : 'transparent',
-              borderWidth: 0.75,
-              backgroundColor:
-                visible && marked.includes(i)
-                  ? '#9ed82c8c'
-                  : visible && shot === i && !round
-                    ? '#b9f53699'
-                    : 'transparent',
             }}
           >
             {visible && shot === i && (

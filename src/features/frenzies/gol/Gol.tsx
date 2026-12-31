@@ -56,7 +56,7 @@ function Button({
       style={({ pressed }) => ({
         backgroundColor: quiet ? 'transparent' : lime,
         borderRadius: 24,
-        minHeight: quiet ? 34 : 42,
+        minHeight: quiet ? 34 : 44,
         paddingHorizontal: 12,
         justifyContent: 'center',
         opacity: disabled ? 0.56 : pressed ? 0.75 : 1,
@@ -106,7 +106,7 @@ export default function Gol(props: Props) {
   const [review, watch] = useState<number | null>(null);
   const [leave, ask] = useState(false);
   const [size, measure] = useState({ width: 0, height: 0 });
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const stake = practiceStake(amount);
   const balance = state?.balance ?? 0;
@@ -174,7 +174,15 @@ export default function Gol(props: Props) {
     else ask(true);
   };
   const credits = (n: number) => (
-    <View style={{ ...row, padding: 7, backgroundColor: panel, borderRadius: 14 }}>
+    <View
+      style={{
+        ...row,
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        backgroundColor: g ? green : panel,
+        borderRadius: 14,
+      }}
+    >
       {['Your stake', 'Winner gets', 'Practice credits'].map((label, i) => (
         <View key={label} style={{ flex: 1 }}>
           <Text numberOfLines={1} adjustsFontSizeToFit style={type(11, '#cce0d6')}>
@@ -217,7 +225,16 @@ export default function Gol(props: Props) {
           onPlayers={() => setup('pair')}
           onAdd={() => void send('refill')}
         />
-        {retry}
+        {retry && (
+          <View
+            style={{
+              paddingHorizontal: 16,
+              paddingBottom: Platform.OS === 'android' ? 10 : Math.max(10, bottom + 6),
+            }}
+          >
+            {retry}
+          </View>
+        )}
       </View>
     );
   const again = async () => {
@@ -238,16 +255,20 @@ export default function Gol(props: Props) {
         ? 'Goal!'
         : 'Saved!';
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    // KeyboardAvoidingView writes paddingBottom on iOS. Keep the system inset
+    // outside it. Android already gets this inset in App.tsx.
+    <View
       style={{
         flex: 1,
         paddingTop: Math.max(6, top),
-        paddingBottom: Math.max(4, bottom),
+        paddingBottom: Platform.OS === 'android' ? 10 : Math.max(10, bottom + 6),
         backgroundColor: green,
       }}
     >
-      <View style={{ flex: 1, width: '100%', maxWidth: 550, alignSelf: 'center' }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' && !g ? 'padding' : undefined}
+        style={{ flex: 1, width: '100%', maxWidth: 550, alignSelf: 'center' }}
+      >
         <View style={{ ...row, height: 46, paddingHorizontal: 14 }}>
           <Pressable
             accessibilityRole="button"
@@ -294,10 +315,10 @@ export default function Gol(props: Props) {
                     alignItems: 'center',
                     padding: 8,
                     borderRadius: 18,
-                    backgroundColor: v === amber ? '#031d2477' : 'transparent',
+                    backgroundColor: v === amber ? '#164432ed' : '#051820d9',
                   }}
                 >
-                  <Player amber={v} size={Math.min(141, height * 0.18)} />
+                  <Player amber={v} size={Math.min(141, height * 0.18, (width - 74) / 2)} />
                   <Text
                     style={{
                       ...type(13, v === amber ? green : 'white'),
@@ -379,11 +400,11 @@ export default function Gol(props: Props) {
                   style={{
                     ...row,
                     paddingHorizontal: 12,
-                    margin: 8,
-                    marginBottom: 3,
-                    borderRadius: 17,
-                    height: 40,
-                    backgroundColor: panel,
+                    marginHorizontal: 12,
+                    marginVertical: 5,
+                    borderRadius: 22,
+                    height: 39,
+                    backgroundColor: '#031b23a8',
                   }}
                 >
                   <Name g={g} side={g.side} amber={amber} />
@@ -392,7 +413,18 @@ export default function Gol(props: Props) {
                   </Text>
                   <Name g={g} side={3 - g.side} amber={!amber} />
                 </View>
-                <View style={{ alignItems: 'center', gap: 3 }}>
+                <View
+                  style={{
+                    ...row,
+                    justifyContent: 'center',
+                    alignSelf: 'center',
+                    backgroundColor: '#031b23a8',
+                    paddingLeft: 12,
+                    paddingRight: 4,
+                    borderRadius: 18,
+                    minHeight: 30,
+                  }}
+                >
                   <Text style={type(13)}>
                     {round
                       ? tr('Shot replay')
@@ -443,7 +475,7 @@ export default function Gol(props: Props) {
                   />
                 )}
               </View>
-              <View style={{ paddingHorizontal: 16, gap: 4, paddingTop: 4 }}>
+              <View style={{ paddingHorizontal: 16, gap: 7, paddingTop: 3 }}>
                 {leave && !ended ? (
                   <>
                     <Button
@@ -598,7 +630,7 @@ export default function Gol(props: Props) {
             </>
           )
         )}
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }

@@ -1,8 +1,8 @@
 ## Gòl Gòl practice
 
-The final duplicate RPS tile now opens Gòl Gòl. [See the gameplay, screens, rules and setup](docs/frenzies/README.md#gòl-gòl). The Gòl Gòl practice migration is active on Wantiss. Hosted rollback tests covered signed-in computer practice, paired play, private picks and refunds. The timeout job is running. The lobby uses an aspect-preserving poster and hides unavailable balances and refill controls until sync succeeds. No real funds, paid matches or tournament registration are enabled.
+Gòl Gòl uses a twilight pitch with a recessed goal, player shadows and six tap zones behind the goalkeeper. The iOS home indicator has reserved space outside the keyboard handler. [See the gameplay, screens, rules and setup](docs/frenzies/README.md#gòl-gòl). The Gòl Gòl practice migration is active on Wantiss. Hosted rollback tests covered signed-in computer practice, paired play, private picks and refunds. The timeout job is running. The lobby uses an aspect-preserving poster and hides unavailable balances and refill controls until sync succeeds. No real funds, paid matches or tournament registration are enabled.
 
-Checked the Expo web build against local PostgreSQL with computer and paired practice, all 36 zone combinations, private picks, scoring, expiry and refunds. Frenzies tests and the TypeScript native-preview check with temporary path mappings passed. Scoped lint had existing warnings in shared files. Verified the updated card, lobby and retry on mobile web. Physical phones and real network latency remain unverified.
+Checked the Expo web build against local PostgreSQL with computer and paired practice, all 36 zone combinations, private picks, scoring, expiry and refunds. Frenzies tests and the TypeScript native-preview check with temporary path mappings passed. Scoped lint had existing warnings in shared files. Checked both roles at 320×640, 390×844 and 430×932 on Expo web with a simulated 34-point bottom inset. Both confirmation buttons cleared the bottom edge by 40 points. Physical phones and real network latency remain unverified.
 
 ## Odd-even artwork and Koridò reveal
 

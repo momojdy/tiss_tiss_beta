@@ -121,7 +121,7 @@ These isolated mobile web captures use practice fixtures. Odd-even uses numbered
 | --- | --- |
 | ![Striker](screens/GolShot.png) | ![Goalkeeper](screens/GolKeeper.png) |
 
-These captures use an isolated Expo web build and two local PostgreSQL practice identities. The stadium is original artwork based on the supplied sunset composition. Kit selection changes the local view. Your rival wears the contrasting kit. There is no country selection or national branding.
+These captures use isolated Expo web screens with local practice data and simulated phone insets. The six targets follow the inner edges of the painted goal in stadium.png. Keep the tint and divider lines behind the keeper. Reserve the bottom inset outside the keyboard handler so confirmation and history stay clear of the iPhone home indicator. Kit selection changes the local view. Your rival wears the contrasting kit. There is no country selection or national branding.
 
 - Select computer or player, choose a jersey and confirm a virtual stake. Equal-stake matchmaking expires after 60 seconds. Cancellation while waiting returns the stake. Leaving an active match via Resign awards it to the other side.
 - Read the goal from left to right, top row first. For taps 1 through 6 the keeper protects 124, 123, 236, 145, 456 or 356 respectively. Each covers three zones and each shot is covered by three choices. The same camera is used on both sides.
