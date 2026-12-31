@@ -10,9 +10,9 @@ import type { QuickMenuAction, QuickMenuInbox } from '../../shared/quickMenu/men
 import { FrenziesText as Text, FrenziesTitle } from '../../components/frenzies/FrenziesText';
 import {bottomNavBackground, bottomNavFrame, bottomNavFullWidthAnchor, bottomNavPadding} from '../../shared/ui/bottomNavigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, ImageSourcePropType, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Image, Modal, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
 import {
@@ -91,10 +91,8 @@ function SectionHeader({ title, link, onPress }: { title: string; link: string; 
 }
 
 type GameCfg = {
-  id: string;
-  gameKey: string;
-  image: ImageSourcePropType;
-  fit: { width: number; height: number; resizeMode: 'cover' | 'contain'; radius: number };
+  fit: typeof gameImageFit[keyof typeof gameImageFit];
+  artwork: () => React.ReactNode;
   title: string;
   subtitle: string;
   duration: string;
@@ -114,103 +112,80 @@ type GameCfg = {
   btnText: string;
 };
 
-const rps = (id: string, edge: number, duration: string): GameCfg => ({
-  id,
-  gameKey: 'rps',
-  image: assets.rps,
-  fit: gameImageFit.rps,
-  title: 'Rock Paper\nScissors',
-  subtitle: 'Familiar player',
-  duration,
+const challenge = {
+  btnLabel: 'Challenge',
+  btnBg: colors.gameCard.challengeBg,
+  btnText: colors.gameCard.challengeText,
+};
+
+const cardDefaults = {
   badgeBg: colors.gameCard.badgeRps,
   durBg: colors.gameCard.badgeRpsTime,
-  badgeLeft: edge,
-  durRight: edge,
-  titleTop: 101.85,
-  titleColor: colors.textDark,
-  subTop: 138.05,
-  subColor: colors.white,
-  textOpacity: 0.85,
-  btnLabel: 'Play',
-  btnTop: 159,
-  btnLeft: 12.5,
-  btnBg: colors.gameCard.playBg,
-  btnText: colors.gameCard.playText,
-});
+  badgeLeft: 6, durRight: 6,
+  titleTop: 115, titleColor: colors.white,
+  subTop: 138.05, subColor: colors.white, textOpacity: 1,
+  btnLabel: 'Play', btnTop: 159, btnLeft: 12.5,
+  btnBg: colors.gameCard.playBg, btnText: colors.gameCard.playText,
+};
 
-const GAMES: GameCfg[] = [
-  rps('rps-1', 6, '2min'),
-  {
-    id: 'lls',
-    gameKey: 'lls',
-    image: assets.lls,
-    fit: gameImageFit.lls,
-    title: 'Load Lock Ship',
-    subtitle: 'Race to load your cargo\nand ship it',
-    duration: '4min',
-    badgeBg: colors.gameCard.badgeRps,
-    durBg: colors.gameCard.badgeRpsTime,
-    badgeLeft: 6,
-    durRight: 6,
-    titleTop: 103.4,
-    titleColor: colors.white,
-    subTop: 123.6,
-    subColor: colors.white,
-    textOpacity: 1,
-    btnLabel: 'Challenge',
-    btnTop: 157,
-    btnLeft: 12.375,
-    btnBg: colors.gameCard.challengeBg,
-    btnText: colors.gameCard.challengeText,
-  },
-  {
-    id: 'korido',
-    gameKey: 'korido',
-    image: assets.korido,
-    fit: gameImageFit.korido,
-    title: 'Koridò',
-    subtitle: 'Avoid the barricades',
-    duration: '7min',
-    badgeBg: colors.gameCard.badgeKorido,
-    durBg: colors.gameCard.badgeKoridoTime,
-    badgeLeft: 4,
-    durRight: 4,
-    titleTop: 116.4,
-    titleColor: colors.black,
-    subTop: 135.55,
-    subColor: colors.black,
-    textOpacity: 0.85,
-    btnLabel: 'Play',
-    btnTop: 159,
-    btnLeft: 12.5,
-    btnBg: colors.gameCard.playBg,
-    btnText: colors.gameCard.playText,
-  },
-  { ...rps('ricochet', 6, '2min'), gameKey: 'ricochet', title: 'Ricochet', titleTop: 115,
-    titleColor: colors.white, subtitle: 'Aim from memory', textOpacity: 1 },
-  { ...rps('oddEven', 6, '30s'), gameKey: 'oddEven', title: 'Odd-even', titleTop: 115, titleColor: '#000000', subtitle: 'Pick your number', subColor: '#000000', btnLabel: 'Challenge', textOpacity: 1 },
-  { ...rps('gol', 6, '1min'), gameKey: 'gol', title: 'Gòl Gòl', titleTop: 115,
-    titleColor: '#fff', subtitle: 'Penalty duel', textOpacity: 1, btnBg: '#c9f24b', btnText: '#173a12' },
-];
+const fullCard = { width: sizes.gameCard.width, height: sizes.gameCard.height, radius: 20, resizeMode: 'cover' } as const;
+const thumbnail = (key: keyof typeof gameImageFit) => (
+  <Image source={assets[key]} style={{ width: '100%', height: '100%' }} resizeMode={gameImageFit[key].resizeMode} />
+);
 
-function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void }) {
+// One entry per lobby. The carousel and full catalog share the same ordering and artwork.
+const catalog = {
+  rps: {
+    ...cardDefaults, artwork: () => thumbnail('rps'), fit: gameImageFit.rps,
+    title: 'Rock Paper\nScissors', subtitle: 'Familiar player', duration: '2min',
+    titleTop: 101.85, titleColor: colors.textDark, textOpacity: 0.85,
+  },
+  lls: {
+    ...cardDefaults, ...challenge, artwork: () => thumbnail('lls'), fit: gameImageFit.lls,
+    title: 'Load Lock Ship', subtitle: 'Race to load your cargo\nand ship it', duration: '4min',
+    titleTop: 103.4, subTop: 123.6, btnTop: 157, btnLeft: 12.375,
+  },
+  korido: {
+    ...cardDefaults, artwork: () => thumbnail('korido'), fit: gameImageFit.korido,
+    title: 'Koridò', subtitle: 'Avoid the barricades', duration: '7min',
+    badgeBg: colors.gameCard.badgeKorido, durBg: colors.gameCard.badgeKoridoTime,
+    badgeLeft: 4, durRight: 4, titleTop: 116.4, titleColor: colors.black,
+    subTop: 135.55, subColor: colors.black, textOpacity: 0.85,
+  },
+  ricochet: {
+    ...cardDefaults, ...challenge, artwork: () => <Lagoon card />, fit: fullCard,
+    title: 'Ricochet', subtitle: 'Aim from memory', duration: '2min',
+  },
+  oddEven: {
+    ...cardDefaults, artwork: () => <OddArt cover portrait />, fit: fullCard,
+    title: 'Odd-even', subtitle: 'Pick your number', duration: '30s',
+    titleColor: '#000000', subColor: '#000000', btnLabel: 'Challenge',
+  },
+  gol: {
+    ...cardDefaults, ...challenge, artwork: () => <Stadium poster card />, fit: fullCard,
+    title: 'Gòl Gòl', subtitle: 'Penalty duel', duration: '1min',
+  },
+} satisfies Record<string, GameCfg>;
+const GAMES = Object.entries(catalog).map(([gameKey, card]) => ({ ...card, gameKey }));
+
+function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPlay?: (gameId: string) => void; grid?: boolean }) {
   const { tr } = useFrenziesCopy();
   const { dark } = useFrenziesTheme();
   const styles = dark ? darkStyles : lightStyles;
   return (
-    <View style={[styles.gameCard, g.gameKey === 'korido' && styles.koridoGameCard]}>
+    <View testID={`game-${grid ? 'grid' : 'row'}-${g.gameKey}`} style={[styles.gameCard, grid && { marginLeft: 0, marginTop: 0 }, g.gameKey === 'korido' && styles.koridoGameCard]}>
       <View
         style={{
           position: 'absolute',
           top: 0,
           left: 0,
-          width: g.gameKey === 'ricochet' ? '100%' : g.fit.width,
-          height: g.gameKey === 'ricochet' ? '100%' : g.fit.height,
+          width: g.fit.width,
+          height: g.fit.height,
           borderRadius: g.fit.radius,
           overflow: 'hidden',
         }}
       >
-        {g.gameKey === 'gol' ? <Stadium poster card /> : g.gameKey === 'oddEven' ? <OddArt cover portrait /> : g.gameKey === 'ricochet' ? <Lagoon card /> : <Image source={g.image} style={{ width: '100%', height: '100%' }} resizeMode={g.fit.resizeMode} />}
+        {g.artwork()}
       </View>
       <View style={[styles.badge, { left: g.badgeLeft, backgroundColor: g.badgeBg }]}>
         <Text style={tx(10, fonts.medium)}>{tr('PvP')}</Text>
@@ -221,7 +196,7 @@ function GameCard({ g, onPlay }: { g: GameCfg; onPlay?: (gameId: string) => void
       </View>
       <Text style={[tx(15, fonts.bold, g.titleColor), { position: 'absolute', left: 4, top: g.titleTop, opacity: g.textOpacity }]}>{tr(g.title)}</Text>
       <Text style={[tx(11.5, fonts.regular, g.subColor), { position: 'absolute', left: 4, top: g.subTop, opacity: g.textOpacity }]}>{tr(g.subtitle)}</Text>
-      <Pressable onPress={() => onPlay?.(g.gameKey)} style={[styles.gameBtn, { top: g.btnTop, left: g.btnLeft, backgroundColor: g.btnBg }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr(g.btnLabel) + ' · ' + tr(g.title)} onPress={() => onPlay?.(g.gameKey)} style={[styles.gameBtn, { top: g.btnTop, left: g.btnLeft, backgroundColor: g.btnBg }]}>
         <Text style={tx(16, fonts.semibold, g.btnText)}>{tr(g.btnLabel)}</Text>
       </Pressable>
     </View>
@@ -557,6 +532,8 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
   const [points, setPoints] = useState<number | null>(null);
   const page = useRef<ScrollView>(null);
   const games = useRef<ScrollView>(null);
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const { bottom } = useSafeAreaInsets();
   const [currentStreak, setCurrentStreak] = useState(0);
   const [shieldAvailable, setShieldAvailable] = useState(false);
   const [shieldOwned, setShieldOwned] = useState(false);
@@ -630,8 +607,8 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
       <ScrollView testID="frenzies-page" ref={page} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
         <FrenziesHeader variant="home" points={points} onBack={onBack} theme={theme} />
         <HeroBanner />
-        <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Play now')} link={tr('View all')} onPress={() => games.current?.scrollToEnd()} /></View>
-        <ScrollView ref={games} horizontal showsHorizontalScrollIndicator={false}>{GAMES.map((g) => <GameCard key={g.id} g={g} onPlay={onPlayGame} />)}</ScrollView>
+        <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Play now')} link={tr('View all')} onPress={() => setCatalogOpen(true)} /></View>
+        <ScrollView ref={games} horizontal showsHorizontalScrollIndicator={false}>{GAMES.map((g) => <GameCard key={g.gameKey} g={g} onPlay={onPlayGame} />)}</ScrollView>
         <StreakCard currentStreak={currentStreak} shieldAvailable={shieldAvailable} shieldOwned={shieldOwned} shieldActive={shieldActive} onOpenStreakShield={onOpenStreakShield} />
         <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Rankings')} link={tr('See more')} onPress={onOpenRankings} /></View>
         <View style={{ marginHorizontal: 10, marginTop: 13, height: RANK_H }}><RankingsCard entries={rankingEntries} /></View>
@@ -639,6 +616,22 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>{tournamentData.map((t, i) => <TournamentCard key={t.key} t={t} first={i === 0} onOpen={onOpenTier} />)}</ScrollView>
         <PassCard onGetPass={onGetPass} />
       </ScrollView>
+      {catalogOpen && (
+        <Modal visible animationType={reducedMotion ? 'none' : 'slide'} onRequestClose={() => setCatalogOpen(false)}>
+          <ScrollView testID="frenzies-catalog" style={{ backgroundColor: theme.pageBg }}
+            contentContainerStyle={{ paddingBottom: bottom + 24 }}>
+            <FrenziesHeader title={tr('All games')} points={points} onBack={() => setCatalogOpen(false)} theme={theme} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, paddingTop: 12, paddingHorizontal: 4 }}>
+              {GAMES.map(g => (
+                <GameCard key={g.gameKey} grid g={g} onPlay={key => {
+                  setCatalogOpen(false);
+                  onPlayGame?.(key);
+                }} />
+              ))}
+            </View>
+          </ScrollView>
+        </Modal>
+      )}
       <TabAction.Provider value={tab => {
         if (tab === 'Home' || tab === 'Battle') {
           page.current?.scrollTo({ y: tab === 'Home' ? 0 : 100 });

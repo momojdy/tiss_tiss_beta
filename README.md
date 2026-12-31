@@ -1,3 +1,7 @@
+## Frenzies game catalog
+
+View all opens a scrollable grid of all six games. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. Each button opens its game lobby. [Frenzies guide](docs/frenzies/README.md)
+
 ## Gòl Gòl practice
 
 Strikers and goalkeepers get 15 seconds per choice against the computer and other practice players. The double-timeout retry stays at five seconds. Older clients still gate input at ten seconds and need the updated app.

@@ -75,6 +75,7 @@ const copy: Record<string, Row> = {
   "Fast PvP. Big fun.": ["Duels express !", "Jwe vit, pran plezi!", "Duelos rápidos.", "快速对战，畅享乐趣"],
   "Challenge players. Build your streak.\nEarn Frenzies Points.": ["Enchaînez les victoires en duel et gagnez des points Frenzies.", "Defye jwè yo. Fè seri viktwa pou w touche pwen Frenzies.", "Reta a otros, suma victorias y gana puntos Frenzies.", "挑战对手，连胜赚 Frenzies 积分。"],
   "Play now": ["Jouer", "Jwe kounye a", "Jugar ahora", "立即开玩"],
+  "All games": ["Tous les jeux", "Tout jwèt yo", "Todos los juegos", "全部游戏"],
   "View all": ["Tout voir", "Gade tout", "Ver todo", "查看全部"],
   "PvP": ["JcJ", "PvP", "JcJ", "对战"],
   "2min": ["2 min", "2 min", "2 min", "2分钟"],
