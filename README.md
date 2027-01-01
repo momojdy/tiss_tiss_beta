@@ -1,5 +1,7 @@
 ## Kwòs
 
+The board and jungle background stay mounted between moves. Turn selections and animation timing reset independently. An isolated two-player Expo web test tracked the same 36 tiles across turns. The fix still needs visual confirmation on iOS and Android.
+
 Kwòs joins Frenzies as the eighth game, with computer and matched player practice using virtual credits. See the [crossing rules and verification notes](docs/frenzies/README.md#kwòs). The hosted practice migration is installed. Native device and network testing remain open.
 
 ## Bout Tab range and catalog

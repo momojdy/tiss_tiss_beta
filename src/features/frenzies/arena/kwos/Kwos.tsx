@@ -33,6 +33,14 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
   const [selected, select] = useState(-1),
     [layout, setLayout] = useState<number[]>([]),
     [review, show] = useState(-1);
+  // Clear drafts before painting a new turn without unmounting the measured field.
+  const [revision, setRevision] = useState(g.rev);
+  if (revision !== g.rev) {
+    setRevision(g.rev);
+    select(-1);
+    setLayout([]);
+    show(-1);
+  }
   const compact = useWindowDimensions().height < 710;
   const seat = g.side - 1,
     other = 1 - seat,
@@ -47,12 +55,13 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
   const resolved = done && ['cross', 'lead', 'hits'].includes(g.reason ?? '');
   const event = playing ? (entry.moves ? (entry as Crossing) : null) : showing || resolved ? f.event : null;
   const animating = !!event;
-  const [settled, settle] = useState(!event);
+  const [settledRevision, settle] = useState<number>();
+  const settled = !animating || settledRevision === g.rev;
   useEffect(() => {
     if (!animating) return;
-    const timer = setTimeout(() => settle(true), 1600);
+    const timer = setTimeout(() => settle(g.rev), 1600);
     return () => clearTimeout(timer);
-  }, [animating]);
+  }, [animating, g.rev]);
   const submitted = g.mine !== null,
     can = !locked && !submitted && g.phase === 'pick' && g.seconds > 0;
   const quota = sd ? 2 : 1,
@@ -244,7 +253,7 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
           </View>
         ) : (
           <Field
-            key={review}
+            frame={g.rev + ':' + review}
             label={tr('Tile')}
             seat={seat}
             paths={f.paths}

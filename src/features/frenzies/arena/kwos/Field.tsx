@@ -96,11 +96,13 @@ function Explosion({ t, scale, x, y }: { t: number; scale: number; x: number; y:
   );
 }
 function Actors({
+  frame,
   event,
   paths,
   seat,
   scale,
 }: {
+  frame: string;
   event?: Crossing | null;
   paths: number[][];
   seat: number;
@@ -108,17 +110,19 @@ function Actors({
 }) {
   const animating = !!event;
   const reduced = useReducedMotion();
-  const [time, set] = useState(0);
+  const [tick, set] = useState({ frame, elapsed: 0 });
+  // Reset the clock on a new move or replay step. Polls keep the same frame.
+  const time = tick.frame === frame ? tick.elapsed : 0;
   useEffect(() => {
     if (!animating || reduced) return;
     const start = Date.now(),
       timer = setInterval(() => {
         const elapsed = (Date.now() - start) / 1000;
-        set(elapsed);
+        set({ frame, elapsed });
         if (elapsed >= 1.55) clearInterval(timer);
       }, 32);
     return () => clearInterval(timer);
-  }, [animating, reduced]);
+  }, [animating, reduced, frame]);
   const t = reduced ? 2 : time;
   const points = [seat, 1 - seat].map((i) => {
     const local = i === seat;
@@ -186,6 +190,7 @@ function Actors({
 type Props = {
   seat: number;
   paths: number[][];
+  frame: string;
   event?: Crossing | null;
   own: number[];
   other?: number[];
@@ -196,6 +201,7 @@ type Props = {
   label: string;
 };
 export default function Field({
+  frame,
   seat,
   paths,
   event,
@@ -333,7 +339,7 @@ export default function Field({
               </Pressable>
             );
           })}
-          {!placing && <Actors event={event} paths={paths} seat={seat} scale={scale} />}
+          {!placing && <Actors frame={frame} event={event} paths={paths} seat={seat} scale={scale} />}
         </View>
       )}
     </View>

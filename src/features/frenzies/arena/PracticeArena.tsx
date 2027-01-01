@@ -526,7 +526,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
         </View>
       ) : kind === 'kwos' && g.kw ? (
         <Kwos
-          key={g.id + ':' + g.rev}
+          key={g.id}
           game={g}
           field={g.kw}
           locked={busy || offline}
