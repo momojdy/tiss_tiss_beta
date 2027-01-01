@@ -1,9 +1,32 @@
 import { supabase } from '../lib/supabase';
 import type { Draw } from './koridoPractice';
 
-export type Kind = 'bout' | 'lls' | 'oddEven' | 'rps';
+export type Crossing = {
+  sd: boolean;
+  from: number[][];
+  to: number[][];
+  moves: number[];
+  hit: boolean[];
+  hits: number[];
+  lead: number[];
+  used: number[];
+};
+export type KwosState = {
+  stage: 'place' | 'move' | 'parity';
+  sd: boolean;
+  paths: number[][];
+  own: number[];
+  hits: number[];
+  lead: number[];
+  used: number[];
+  event: Crossing | null;
+  next?: string;
+  log: ({ sd: boolean; layout: number[][] } & Partial<Crossing>)[] | null;
+};
+export type Kind = 'kwos' | 'bout' | 'lls' | 'oddEven' | 'rps';
 export type Board = ([number, number] | null)[];
 export type Match = {
+  kw?: KwosState;
   id: string;
   rev: number;
   stake: number;

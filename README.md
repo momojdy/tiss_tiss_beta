@@ -1,3 +1,7 @@
+## Kwòs
+
+Kwòs joins Frenzies as the eighth game, with computer and matched player practice using virtual credits. See the [crossing rules and verification notes](docs/frenzies/README.md#kwòs). The hosted practice migration is installed. Native device and network testing remain open.
+
 ## Bout Tab range and catalog
 
 The practice server limits clear travel to 37.5% on the opening shot and 55% afterward. The client uses a longer pull, a short direction guide and a green, amber and orange meter. Bout Tab uses the shared Play card with dark left-aligned text. All games has four columns of tappable artwork with names and durations.
@@ -10,13 +14,13 @@ The full-bleed rooftop card, angled lavender board, player rows, aim guide and s
 
 ## Frenzies virtual stakes
 
-All seven catalog games support computer and equal-stake player practice with separate virtual balances. Bout Tab uses the rooftop court and a high-card choice of shooting order. Load Lock Ship is a playable three-lane prototype. RPS and Odd-even use authenticated server matches from the catalog. The older preview flows and their balances are separate. No Wallet transfers, fees, rewards, live stakes or tournament registration.
+All eight catalog games support computer and equal-stake player practice with separate virtual balances. Bout Tab uses the rooftop court and a high-card choice of shooting order. Load Lock Ship is a playable three-lane prototype. RPS and Odd-even use authenticated server matches from the catalog. The older preview flows and their balances are separate. No Wallet transfers, fees, rewards, live stakes or tournament registration.
 
 The January 1 practice migrations for the shared arena, Ricochet clock and Koridò order are installed on Wantiss. Follow the [game rules and verification notes](docs/frenzies/README.md#practice). Hosted SQL tests ran inside rolled-back transactions. Checks included 78 Frenzies tests, TypeScript via native preview with temporary path mappings and isolated Expo web with local PostgreSQL. Lint has warnings. No physical-device or live two-phone test. Simulations still show possible first-shot bias. The checks do not certify bot resistance or fairness for paid competition.
 
 ## Frenzies game catalog
 
-View all opens a scrollable four-column grid of all seven games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
+View all opens a scrollable four-column grid of all eight games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
 
 ## Gòl Gòl practice
 

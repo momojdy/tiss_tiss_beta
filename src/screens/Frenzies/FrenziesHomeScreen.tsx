@@ -171,6 +171,10 @@ const catalog = {
     ...cardDefaults, titleColor: colors.black, subColor: colors.black, artwork: () => <BoutPoster />, fit: fullCard,
     title: 'Bout Tab', subtitle: 'Knock them off', duration: '3min',
   },
+  kwos: {
+    ...cardDefaults, fit: fullCard, title: 'Kwòs', subtitle: 'Cross the minefield', duration: '3min',
+    artwork: () => <Image source={require('../../features/frenzies/arena/kwos/cover.jpg')} style={{ width: '100%', height: '100%' }} resizeMode="cover" />,
+  },
 } satisfies Record<string, GameCfg>;
 const GAMES = Object.entries(catalog).map(([gameKey, card]) => ({ ...card, gameKey }));
 
@@ -212,6 +216,9 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
         }}
       >
         {g.artwork()}
+        {g.gameKey === 'kwos' && (
+          <BoutShade colors={['#00332500', '#003325e8', '#003325']} style={{ position: 'absolute', bottom: 0, width: '100%', height: 112 }} />
+        )}
         {g.gameKey === 'bout' && (
           <BoutShade colors={['#f4dafa00', '#f4dafaee', '#f1d5fa']} locations={[0, 0.38, 1]}
             style={{ position: 'absolute', bottom: 0, width: '100%', height: 117 }} />

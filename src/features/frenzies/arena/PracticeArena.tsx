@@ -25,19 +25,27 @@ import { practiceStake } from '../rps/practice';
 import { Art } from '../oddEven/Art';
 import { Court } from '../oddEven/OddEven';
 import Poster from './Poster';
+import Kwos from './kwos/Kwos';
 import Bout from './Bout';
 import { useArena, type Kind, type Match } from './useArena';
 
 const row = { flexDirection: 'row', alignItems: 'center', gap: 8 } as const;
 const center = { justifyContent: 'center', alignItems: 'center' } as const;
-const names = { bout: 'Bout Tab', lls: 'Load Lock Ship', oddEven: 'Odd-even', rps: 'Rock Paper Scissors' };
+const names = {
+  kwos: 'Kwòs',
+  bout: 'Bout Tab',
+  lls: 'Load Lock Ship',
+  oddEven: 'Odd-even',
+  rps: 'Rock Paper Scissors',
+};
 const rules = {
+  kwos: 'Place bombs in 20s. Cross in 8s steps. Miss a turn and forfeit.',
   bout: 'Shoot every 15s. Both out? Shooter loses. Hold the center on shot 12.',
   lls: 'Load one lane and lock one rival lane. Ship 3 crates first.',
   rps: 'Same move? Replay once, then refund.',
   oddEven: 'Pick 1–4. The sum decides the round.',
 };
-const durations = { bout: '3min', lls: '4min', oddEven: '30s', rps: '2min' };
+const durations = { kwos: '3min', bout: '3min', lls: '4min', oddEven: '30s', rps: '2min' };
 type Props = { kind: Kind; onBack: () => void; onLive: () => void; onTournament: () => void };
 
 function Choices({
@@ -266,15 +274,21 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
             title,
             duration: tr(durations[kind]),
             art: (
-              <View style={StyleSheet.absoluteFill}>
+              <View style={[StyleSheet.absoluteFill, kind === 'kwos' && { overflow: 'hidden' }]}>
                 {kind === 'bout' ? (
                   <Poster />
                 ) : kind === 'oddEven' ? (
                   <Art cover />
                 ) : (
                   <Image
-                    source={kind === 'lls' ? assets.lls : assets.rps}
-                    style={StyleSheet.absoluteFill}
+                    source={
+                      kind === 'kwos' ? require('./kwos/cover.jpg') : kind === 'lls' ? assets.lls : assets.rps
+                    }
+                    style={
+                      kind === 'kwos'
+                        ? { position: 'absolute', width: '100%', aspectRatio: 0.75, top: '-6%' }
+                        : StyleSheet.absoluteFill
+                    }
                     resizeMode="cover"
                   />
                 )}
@@ -382,7 +396,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   const watching = g.replay && played !== flight;
   const concealed = done && (watching || (kind === 'rps' && g.mine && g.other));
   const inPlay = concealed ? balance - (won ? 2 * g.stake : g.winner === null ? g.stake : 0) : balance;
-  const bout = kind === 'bout';
+  const bout = kind === 'bout' || kind === 'kwos';
   const paper = dark ? '#261930' : '#fffaf4',
     ink = dark ? '#fffaf4' : '#301938';
   const Heading = bout ? Label : Text;
@@ -505,6 +519,20 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
           </Text>
           {button(tr('Cancel'), exit)}
         </View>
+      ) : kind === 'kwos' && !g.kw ? (
+        <View style={{ flex: 1, ...center, gap: 12 }}>
+          <Text style={text()}>{tr('Stakes returned')}</Text>
+          {button(tr('Go back'), exit)}
+        </View>
+      ) : kind === 'kwos' && g.kw ? (
+        <Kwos
+          key={g.id + ':' + g.rev}
+          game={g}
+          field={g.kw}
+          locked={busy || offline}
+          pick={(val) => void send('pick', val)}
+          again={again}
+        />
       ) : (
         <>
           {(!bout || !!g.draw) && (

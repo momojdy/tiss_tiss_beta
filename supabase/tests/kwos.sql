@@ -1,0 +1,75 @@
+begin;
+set local plpgsql.check_asserts=on;
+do $$
+declare u uuid:=gen_random_uuid();v uuid:=gen_random_uuid();a jsonb;b jsonb;g practice_arena.matches;
+ f practice_arena.matches;mid uuid;revno int;sd boolean;bad jsonb;
+begin
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ a:=public.frenzies_practice('kwos','pair',0,null,null,'100');
+ mid:=(a#>>'{game,id}')::uuid;
+ assert a#>>'{game,phase}'='waiting';
+ perform set_config('request.jwt.claim.sub',v::text,true);
+ b:=public.frenzies_practice('kwos','pair',0,null,null,'100');
+ assert b#>>'{game,id}'=mid::text and b->>'balance'='900';
+ foreach sd in array array[false,true] loop
+  select * into g from practice_arena.matches where id=mid;
+  assert g.board->>'stage'='place' and (g.board->>'sd')::boolean=sd;
+  perform set_config('request.jwt.claim.sub',u::text,true);
+  foreach bad in array array['[1,1,2,3,20]'::jsonb,'[1,2,3,4,5]','[1,2,3,4,36]'] loop
+   begin
+    perform practice_arena.kw_step(g,1,'pick',bad);assert false;
+   exception when raise_exception then null;end;
+  end loop;
+  a:=public.frenzies_practice('kwos','pick',1,mid,g.rev,case when sd then '[1,2,3,7,8,19,20]'::jsonb else '[1,2,3,7,19]'::jsonb end);
+  perform set_config('request.jwt.claim.sub',v::text,true);
+  b:=public.frenzies_practice('kwos','sync',1,mid,g.rev,null);
+  assert b#>>'{game,other}' is null and b#>>'{game,kw,log}' is null and not (b->'game' ? 'board');
+  b:=public.frenzies_practice('kwos','pick',1,mid,g.rev,case when sd then '[1,2,19,20,21,25,26]'::jsonb else '[1,19,20,21,25]'::jsonb end);
+  assert jsonb_array_length(b#>'{game,kw,own}')=case when sd then 0 else 5 end;
+  assert not (b#>'{game,kw}' ? 'bombs');
+  for i in 0..5 loop
+   revno:=(b#>>'{game,rev}')::int;
+   perform set_config('request.jwt.claim.sub',u::text,true);
+   a:=public.frenzies_practice('kwos','pick',1,mid,revno,to_jsonb(30-6*i));
+   assert public.frenzies_practice('kwos','pick',1,mid,revno,'35')#>>'{game,mine}'=(30-6*i)::text;
+   perform set_config('request.jwt.claim.sub',v::text,true);
+   b:=public.frenzies_practice('kwos','pick',1,mid,revno,to_jsonb(5+6*i));
+   assert b#>>'{game,phase}'='show' and b#>>'{game,kw,log}' is null;
+   update practice_arena.matches set deadline=clock_timestamp() where id=mid;
+   b:=public.frenzies_practice('kwos','sync',1,mid,null,null);
+  end loop;
+ end loop;
+ assert b#>>'{game,kw,stage}'='parity';
+ revno:=(b#>>'{game,rev}')::int;
+ perform public.frenzies_practice('kwos','pick',1,mid,revno,'4');
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ a:=public.frenzies_practice('kwos','pick',1,mid,revno,'3');
+ assert a#>>'{game,winner}'='1' and a->>'balance'='1100' and jsonb_array_length(a#>'{game,kw,log}')=14;
+ assert public.frenzies_practice('kwos','pick',1,mid,revno,'3')->>'balance'='1100';
+ g:=practice_arena.kw_start(g,'move',true);
+ g.board:=g.board||'{"paths":[[-1,32,26,20],[-1,2,8]],"bombs":[[14],[14]]}';
+ f:=practice_arena.kw_step(practice_arena.kw_step(g,1,'pick','14'),2,'pick','14');
+ assert f.board->'paths'='[[-1],[-1]]' and f.board->'bombs'='[[],[]]' and f.board->'hits'='[1,1]';
+ g.board:=g.board||'{"sd":false,"used":[3,0]}';
+ begin perform practice_arena.kw_step(g,1,'pick','21');assert false;exception when raise_exception then null;end;
+ f:=practice_arena.kw_step(practice_arena.kw_step(g,2,'pick','14'),1,'pick','14');
+ assert f.board->'paths'='[[-1,32],[-1]]';
+ g.board:=g.board||'{"bombs":[[14],[]]}';
+ f:=practice_arena.kw_step(practice_arena.kw_step(g,1,'pick','14'),2,'pick','15');
+ assert f.board->'hits'='[0,0]' and f.board->'bombs'='[[14],[]]';
+ g.board:=g.board||'{"paths":[[-1,6],[-1,29]],"sd":true,"lead":[1,3]}';
+ f:=practice_arena.kw_step(practice_arena.kw_step(g,1,'pick','0'),2,'pick','35');
+ assert f.winner=2 and f.reason='lead';
+ g.board:=g.board||'{"hits":[0,1]}';
+ f:=practice_arena.kw_step(practice_arena.kw_step(g,1,'pick','0'),2,'pick','35');
+ assert f.winner=1 and f.reason='hits';
+ g.deadline:=clock_timestamp();
+ assert (practice_arena.kw_step(g,1,'sync',null)).phase='cancelled';
+ g.picks[2]:=0;assert (practice_arena.kw_step(g,1,'sync',null)).winner=2;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ a:=public.frenzies_practice('kwos','computer',0,null,null,'100');
+ mid:=(a#>>'{game,id}')::uuid;
+ a:=public.frenzies_practice('kwos','pick',1,mid,1,'[1,2,3,7,19]');
+ assert a#>>'{game,kw,stage}'='move' and a#>>'{game,other}' is null;
+end $$;
+rollback;
