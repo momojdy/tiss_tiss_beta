@@ -2,7 +2,7 @@
 
 **Fast PvP. Big fun.** Frenzies gives customers a reason to return between shopping visits. Learn a game quickly, practice, challenge another person, compete for a streak and build a reputation. Players should understand who they are playing, how they won and where every credit went.
 
-**Release status — practice and previews.** Five games have playable computer practice and four have server-backed practice matchmaking. Paid play, tournament registration, purchases and official rewards must stay closed until their release gates pass. No device or financial certification is implied.
+**Release status — practice and previews.** All seven games support computer practice and server-backed practice matchmaking with virtual credits. Paid play, tournament registration, purchases and official rewards must stay closed until their release gates pass. No device or financial certification is implied.
 
 This handoff consolidates the December 29, 2026 master specification, subsequent owner corrections, design reviews, implementation history and a code and database review against [main at 43d7794](https://github.com/momojdy/tiss_tiss_beta/commit/43d7794c1e4c5511e47e1e864ede726faa272c5e). Use the latest explicit owner decision when earlier notes conflict. **Current** describes observed behavior, **target** describes an agreed experience, and **open** requires a decision or evidence. A practice default is never automatic approval for cash play.
 
@@ -18,7 +18,7 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 | Bout Tab · ~3 min | High-card opening, alternating shots, server physics, replay and Last Stand | First-shot advantage, long matches, animation and human playtesting |
 | Play Koridò · ~7 min | Computer and equal-stake human practice, timed server turns, draggable walls | Native QA, fairness and reconnect testing |
 | Play Gòl Gòl · ~1 min | Computer or equal-stake player practice, private simultaneous picks and animated history | Verify on physical devices |
-| Play Odd-even · ~30 sec | Free computer or human practice, private locked cards, simultaneous reveal and first to three | Device testing and latency checks |
+| Play Odd-even · ~30 sec | Virtual-stake computer or human practice, private locked cards, simultaneous reveal and first to three | Device testing and latency checks |
 | Play Ricochet · ~2 min | Computer and equal-stake human practice, placement, memory, aim, animated impacts and Golden Crystal | Close-finish policy, latency and competitive balance testing |
 | Browse players, inbox and challenge status | Customer screens exist | Complete discovery, delivery, acceptance, expiry and real match handoff |
 | Select Live or Tournament | Mode information, tier estimates and unavailable states | Trusted settlement, registration, scheduling, bracket and compliance |
@@ -59,6 +59,8 @@ Preserve `RPS_thumbnail.jpg`, `LLS_thumbnail.jpg`, `Korido.PNG` and `Trophy.png`
 
 ## Practice
 
+**Bout Tab calibration.** The high-card winner chooses shooting order. Each turn allows 15 seconds. Resolve elimination after the shot settles, then shrink after shots 3, 6, 9 and 12 if both sides remain. A double elimination costs the shooter the match. Last Stand checks puck centers. In 600 held-out simulations (seed 24491), first shooters won 171 of 300 accurate matches and 167 of 300 casual matches. Only 22 reached Last Stand. Test with human players before judging balance.
+
 Practice credits have **zero cash value**. They can be staked, won, lost and replenished for free. Never withdraw, transfer, redeem, shop with them, charge a card, join paid tournaments or touch the real Wallet. Clearly label computer opponents. Never present samples, bots or unavailable people as online humans.
 
 | System | Current behavior |
@@ -80,7 +82,7 @@ Practice credits have **zero cash value**. They can be staked, won, lost and rep
 2. After confirmation start at **1:30**. Show identities, avatars, status, timer, three choices and the virtual-only disclosure. One tap locks the move. Highlight the chosen card softly. Keep both arena fists closed. A computer always picks a valid random move and can never forfeit.
 3. Both fists idle visibly, then shake **up and down together exactly three times** on 3, 2, 1. Use one native vertical driver with increasing amplitude. No forward punching, sliding together or premature reveal.
 4. After the third shake, reveal both independently. Rock remains closed. Paper unfolds four fingers with a natural thumb. Scissors extends index and middle into a V while the others stay curled. Hold long enough to read both gestures before overlaying the result.
-5. Show win, loss, tie or forfeit and both choices, using a missing choice for timeout. Show credit impact, Play again and Back to practice. Reset timer, choice lock, result and both fists. Prevent a stale timer or animation from finishing the next round.
+5. Show win, loss, replay, cancellation or forfeit and both choices, using a missing choice for timeout. Show credit impact, Play again and Back to practice. Reset timer, choice lock, result and both fists. Prevent a stale timer or animation from finishing the next round.
 
 | Your choice ↓ / Rival → | Rock | Paper | Scissors |
 | --- | --- | --- | --- |
