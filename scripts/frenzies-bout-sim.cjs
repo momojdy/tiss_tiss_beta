@@ -11,6 +11,7 @@ const { PGlite } = require('@electric-sql/pglite'),
       .readFileSync('supabase/migrations/20270101010000_frenzies_practice.sql', 'utf8')
       .split('select cron.schedule')[0],
   );
+  await db.exec(fs.readFileSync('supabase/migrations/20270101010300_bout_power.sql', 'utf8'));
   for (const mode of ['accurate', 'casual']) {
     const totals = { first: 0, second: 0, last: 0, doubles: 0 };
     let seed = Number(process.env.BOUT_SEED || 24491);

@@ -168,7 +168,7 @@ const catalog = {
     title: 'Gòl Gòl', subtitle: 'Penalty duel', duration: '1min',
   },
   bout: {
-    ...cardDefaults, ...challenge, artwork: () => <BoutPoster />, fit: fullCard,
+    ...cardDefaults, titleColor: colors.black, subColor: colors.black, artwork: () => <BoutPoster />, fit: fullCard,
     title: 'Bout Tab', subtitle: 'Knock them off', duration: '3min',
   },
 } satisfies Record<string, GameCfg>;
@@ -184,40 +184,17 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
       <View testID={`game-grid-${g.gameKey}`} style={{ width: '25%', paddingHorizontal: 4 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr(g.btnLabel) + ' · ' + title}
           accessibilityHint={tr(g.subtitle) + ' · ' + tr(g.duration)} onPress={() => onPlay?.(g.gameKey)}>
-          <View style={{ width: '100%', aspectRatio: 0.75, borderRadius: 13, overflow: 'hidden' }}>
-            {g.artwork()}
-            <View style={{ position: 'absolute', left: 4, right: 4, bottom: 5, borderRadius: 8,
-              backgroundColor: g.btnBg, minHeight: 24, justifyContent: 'center', alignItems: 'center' }}>
-              <Text adjustsFontSizeToFit numberOfLines={1} style={tx(11, fonts.semibold, g.btnText)}>{tr(g.btnLabel)}</Text>
-            </View>
+          <View style={{ width: '100%', aspectRatio: 0.9, borderRadius: 16, overflow: 'hidden', backgroundColor: theme.flow.surface }}>
+            {g.gameKey === 'oddEven' ? (
+              <View style={{ position: 'absolute', width: '130%', height: '100%', left: '-15%' }}><OddArt cover /></View>
+            ) : g.artwork()}
           </View>
-          <Text style={[tx(12, fonts.medium, theme.textPrimary), { marginTop: 6, textAlign: 'center' }]}>{title}</Text>
+          <Text style={[tx(12, fonts.medium, theme.textPrimary), { marginTop: 7, minHeight: 29, textAlign: 'center' }]}>{title}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, marginTop: 3 }}>
+            <MaterialCommunityIcons name="timer-outline" size={11} color={theme.textSecondary} />
+            <Text style={tx(10, fonts.regular, theme.textSecondary)}>{tr(g.duration)}</Text>
+          </View>
         </Pressable>
-      </View>
-    );
-  }
-  if (g.gameKey === 'bout') {
-    const plum = '#301938', cream = '#fff9f1';
-    return (
-      <View testID="game-row-bout" style={[styles.gameCard, { borderRadius: 18, overflow: 'hidden', backgroundColor: '#39133f' }]}>
-        {g.artwork()}
-        <BoutShade colors={['#39133f00','#39133fd9','#39133f']} style={{ position:'absolute', bottom:0, width:'100%',height:87 }} />
-        <View style={{ flexDirection: 'row', padding: 8, justifyContent: 'space-between' }}>
-          {(['PvP', g.duration] as const).map((label, i) => (
-            <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: cream, paddingHorizontal: 6, height: 17, borderRadius: 10 }}>
-              <MaterialCommunityIcons name={i ? 'clock-outline' : 'account-multiple'} size={11} color={plum} />
-              <Text style={tx(9, fonts.semibold, plum)}>{tr(label)}</Text>
-            </View>
-          ))}
-        </View>
-        <View style={{ position: 'absolute', bottom: 8, left: 10, right: 10, alignItems: 'center' }}>
-          <Text style={tx(19, fonts.bold, cream)}>{tr(g.title)}</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={tx(10, fonts.medium, cream)}>{tr(g.subtitle)}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={tr(g.btnLabel) + ' · ' + tr(g.title)} onPress={() => onPlay?.(g.gameKey)}
-            style={{ backgroundColor: cream, marginTop: 6, borderRadius: 18, width: '92%', height: 28, justifyContent: 'center', alignItems: 'center' }}>
-            <Text style={tx(12, fonts.semibold, plum)}>{tr(g.btnLabel)}</Text>
-          </Pressable>
-        </View>
       </View>
     );
   }
@@ -235,6 +212,10 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
         }}
       >
         {g.artwork()}
+        {g.gameKey === 'bout' && (
+          <BoutShade colors={['#f4dafa00', '#f4dafaee', '#f1d5fa']} locations={[0, 0.38, 1]}
+            style={{ position: 'absolute', bottom: 0, width: '100%', height: 117 }} />
+        )}
       </View>
       <View style={[styles.badge, { left: g.badgeLeft, backgroundColor: g.badgeBg }]}>
         <Text style={tx(10, fonts.medium)}>{tr('PvP')}</Text>
@@ -670,7 +651,7 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
           <ScrollView testID="frenzies-catalog" style={{ backgroundColor: theme.pageBg }}
             contentContainerStyle={{ paddingBottom: bottom + 24 }}>
             <FrenziesHeader title={tr('All games')} points={points} onBack={() => setCatalogOpen(false)} theme={theme} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%', maxWidth: 680, alignSelf: 'center', rowGap: 18, paddingTop: 16, paddingHorizontal: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%', maxWidth: 680, alignSelf: 'center', rowGap: 22, paddingTop: 20, paddingHorizontal: 10 }}>
               {GAMES.map(g => (
                 <GameCard key={g.gameKey} grid g={g} onPlay={key => {
                   setCatalogOpen(false);

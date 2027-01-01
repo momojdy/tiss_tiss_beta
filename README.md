@@ -1,3 +1,9 @@
+## Bout Tab range and catalog
+
+The practice server limits clear travel to 37.5% on the opening shot and 55% afterward. The client uses a longer pull, a short direction guide and a green, amber and orange meter. Bout Tab uses the shared Play card with dark left-aligned text. All games has four columns of tappable artwork with names and durations.
+
+Hosted rollback checks, 78 Frenzies tests, scoped TypeScript and an isolated Expo web preview passed. Lint reported warnings. First shooters won 314 of 600 simulations, including 173 of 300 with precise aim. Human balance and native touch handling need device trials.
+
 ## Bout Tab artwork and court
 
 The full-bleed rooftop card, angled lavender board, player rows, aim guide and shattered Last Stand finish follow the supplied reference. The avatars are illustrations. The physics, virtual stakes and server rules are unchanged. Checked in isolated Expo web with simulated practice states, including a final-shot replay. Native devices and live paired matches remain unverified.
@@ -10,7 +16,7 @@ The January 1 practice migrations for the shared arena, Ricochet clock and Korid
 
 ## Frenzies game catalog
 
-View all opens a scrollable four-column grid of all seven games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Bout Tab, Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
+View all opens a scrollable four-column grid of all seven games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
 
 ## Gòl Gòl practice
 

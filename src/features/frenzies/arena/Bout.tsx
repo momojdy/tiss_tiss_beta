@@ -15,8 +15,11 @@ import { useReducedMotion } from '../korido/Rivaj';
 import OpeningDraw from '../korido/OpeningDraw';
 import { fonts } from '../../../theme/frenziesFonts';
 import { useFrenziesCopy } from '../useFrenziesCopy';
-import { Puck, PuckDefs, paint } from './Poster';
+import { Puck, PuckDefs } from './Poster';
 import type { Match } from './useArena';
+
+const fullPull = 132;
+const guideLength = 90;
 
 type Aim = { slot: number; dx: number; dy: number };
 export default function Bout({
@@ -124,20 +127,20 @@ export default function Bout({
     if (!a) return;
     const x = (a.x - e.nativeEvent.pageX) / factor,
       y = (a.y - e.nativeEvent.pageY) / factor;
-    const k = (flip * 100) / Math.max(88, Math.hypot(x, y));
+    const k = (flip * 100) / Math.max(fullPull, Math.hypot(x, y));
     const dx = Math.round(x * k),
       dy = Math.round(y * k);
     return { slot: a.slot, dx, dy };
   };
   const pos = aim && pieces[aim.slot];
   const target = pos && project(pos);
-  const power = aim ? Math.min(100, Math.floor(Math.hypot(aim.dx, aim.dy))) : 0;
+  const power = aim ? Math.min(100, Math.round(Math.hypot(aim.dx, aim.dy))) : 0;
   const hint =
     g.phase === 'cancelled'
       ? 'Stakes returned'
       : can
         ? aim
-          ? power >= 10
+          ? Math.hypot(aim.dx, aim.dy) >= 10
             ? 'Release to shoot'
             : 'Pull back to aim'
           : g.round === 12
@@ -280,8 +283,8 @@ export default function Bout({
                     <Line
                       x1={target.x}
                       y1={target.y}
-                      x2={target.x + aim.dx * flip * 2.15}
-                      y2={target.y + aim.dy * flip * 2.15}
+                      x2={target.x + aim.dx * flip * (guideLength / 100)}
+                      y2={target.y + aim.dy * flip * (guideLength / 100)}
                       stroke="#fff9f2"
                       strokeWidth={3}
                       strokeDasharray="2 8"
@@ -290,26 +293,26 @@ export default function Bout({
                     <Path
                       d="M0 0L-13 -6 -10 0 -13 6Z"
                       fill="#fff9f2"
-                      transform={`translate(${target.x + aim.dx * flip * 2.15} ${target.y + aim.dy * flip * 2.15}) rotate(${(Math.atan2(aim.dy * flip, aim.dx * flip) * 180) / Math.PI})`}
+                      transform={`translate(${target.x + aim.dx * flip * (guideLength / 100)} ${target.y + aim.dy * flip * (guideLength / 100)}) rotate(${(Math.atan2(aim.dy * flip, aim.dx * flip) * 180) / Math.PI})`}
                     />
                     <Line
                       x1={target.x}
                       y1={target.y}
-                      x2={target.x - aim.dx * flip * 0.88}
-                      y2={target.y - aim.dy * flip * 0.88}
+                      x2={target.x - aim.dx * flip * (fullPull / 100)}
+                      y2={target.y - aim.dy * flip * (fullPull / 100)}
                       stroke="#fff6de"
                       strokeWidth="3"
                       opacity=".75"
                     />
                     <Circle
-                      cx={target.x - aim.dx * flip * 0.88}
-                      cy={target.y - aim.dy * flip * 0.88 + 4}
+                      cx={target.x - aim.dx * flip * (fullPull / 100)}
+                      cy={target.y - aim.dy * flip * (fullPull / 100) + 4}
                       r={10}
                       fill="#40194488"
                     />
                     <Circle
-                      cx={target.x - aim.dx * flip * 0.88}
-                      cy={target.y - aim.dy * flip * 0.88}
+                      cx={target.x - aim.dx * flip * (fullPull / 100)}
+                      cy={target.y - aim.dy * flip * (fullPull / 100)}
                       r={10}
                       fill="#fff6de"
                     />
@@ -393,7 +396,7 @@ export default function Bout({
             <View
               style={{ flex: 1, height: 11, borderRadius: 8, backgroundColor: dark ? '#715279' : '#f4e5d9' }}
             >
-              <View style={{ height: 11, width: `${power}%`, borderRadius: 8, backgroundColor: paint[0] }} />
+              <View style={{ height: 11, width: `${power}%`, borderRadius: 8, backgroundColor: power < 45 ? '#5aa337' : power < 80 ? '#efa421' : '#ff6517' }} />
             </View>
             <Text style={[style, { color: ink, fontSize: 13 }]}>{power}%</Text>
             <Text

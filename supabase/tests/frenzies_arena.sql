@@ -34,7 +34,22 @@ begin
    perform set_config('request.jwt.claim.sub',case when g.turn=1 then u else v end::text,true);
    c:=public.frenzies_practice(k,'order',1,g.id,g.rev,'2');
    assert (c#>>'{game,turn}')::int=3-g.turn;
-   g.phase:='shoot';g.turn:=1;g.round:=2;g.board:=jsonb_set(g.board,'{1}','[150,260]');
+   -- Both opening seats stop well before contacting the other row.
+   g.phase:='shoot';g.turn:=1;g.round:=1;
+   assert (practice_arena.flick(g,2,0,-100)).board->1='[150,165]'::jsonb;
+   g.turn:=2;
+   assert (practice_arena.flick(g,5,0,100)).board->4='[150,235]'::jsonb;
+   g.turn:=1;g.round:=2;
+   -- Clear lane. Travel 40, 100, 160 and 220 units at each quarter.
+   g.board:='[null,[150,315],null,[65,85],null,null]';
+   assert (practice_arena.flick(g,2,0,-25)).board->1='[150,275]'::jsonb;
+   assert (practice_arena.flick(g,2,0,-50)).board->1='[150,215]'::jsonb;
+   assert (practice_arena.flick(g,2,0,-75)).board->1='[150,155]'::jsonb;
+   assert (practice_arena.flick(g,2,0,-100)).board->1='[150,95]'::jsonb;
+   -- The former easy knockout now leaves the rival on the table.
+   g.board:='[[65,315],[150,260],[235,315],[65,85],[150,85],[235,85]]';
+   assert (practice_arena.flick(g,2,0,-100)).board->4<>'null'::jsonb;
+   g.board:=jsonb_set(g.board,'{1}','[150,230]');
    g:=practice_arena.flick(g,2,0,-100);
    assert g.board->4='null'::jsonb and g.board->1<>'null'::jsonb;
    g.round:=12;g.board:='[null,[150,205],null,[205,145],null,null]';
