@@ -336,7 +336,7 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
     return () => clearTimeout(t);
   }, [incoming, outgoing, reduced]);
   const theirTurn = incoming && (!outgoing || second);
-  const label = setup
+  const label = g.retried && setup ? 'Golden replay' : setup
     ? editing
       ? 'Drag diamonds to position'
       : 'Waiting for opponent'

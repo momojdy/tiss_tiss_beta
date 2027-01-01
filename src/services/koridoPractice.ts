@@ -39,7 +39,7 @@ export type Game = {
 };
 export type Snapshot = { version: number; balance: number; issue?: string; game?: Game };
 export type Start = 'pair' | 'computer';
-export type Command = Start | 'pick' | 'move' | 'sync' | 'ack' | 'refill' | 'cancel' | 'resign';
+export type Command = Start | 'order' | 'pick' | 'move' | 'sync' | 'ack' | 'refill' | 'cancel' | 'resign';
 
 export async function practiceCommand(
   cmd: Command,

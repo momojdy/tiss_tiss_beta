@@ -121,7 +121,7 @@ function Player({ g, self, compact }: { g: Game; self: boolean; compact: boolean
     </View>
   );
 }
-function Court({ g, value }: { g: Game; value: number | null }) {
+export function Court({ g, value }: { g: Game; value: number | null }) {
   const { tr } = useFrenziesCopy();
   const [h, height] = useState(280);
   const size = Math.min(39, h * 0.14);

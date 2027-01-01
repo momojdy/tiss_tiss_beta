@@ -71,4 +71,14 @@ begin
  assert x#>>'{game,reason}'='timeout' and x#>>'{game,winner}'='2';
 end $$;
 select 'Korido opening tests passed' as verified;
+do $$
+declare u uuid:=gen_random_uuid();x jsonb;mid uuid;
+begin
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ x:=public.korido_demo('draw_computer',0,null,null,100);mid:=(x#>>'{game,id}')::uuid;
+ update rivaj.games set opening='{"attempt":0,"count":5,"picks":[null,0],"deck":[1,2,3,4,5]}' where id=mid;
+ perform public.korido_demo('pick',1,mid,-1,4);
+ x:=public.korido_demo('order',1,mid,-1,2);
+ assert x#>>'{game,ply}'='1' and x#>>'{game,turn}'='1';
+end $$;
 rollback;

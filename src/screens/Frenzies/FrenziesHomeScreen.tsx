@@ -1,3 +1,4 @@
+import BoutPoster from '../../features/frenzies/arena/Poster';
 import { Stadium } from '../../features/frenzies/gol/Art';
 import { Art as OddArt } from '../../features/frenzies/oddEven/Art';
 import Lagoon from '../../features/frenzies/ricochet/Lagoon';
@@ -164,6 +165,10 @@ const catalog = {
   gol: {
     ...cardDefaults, ...challenge, artwork: () => <Stadium poster card />, fit: fullCard,
     title: 'Gòl Gòl', subtitle: 'Penalty duel', duration: '1min',
+  },
+  bout: {
+    ...cardDefaults, ...challenge, artwork: () => <BoutPoster />, fit: fullCard,
+    title: 'Bout Tab', subtitle: 'Knock them off', duration: '3min',
   },
 } satisfies Record<string, GameCfg>;
 const GAMES = Object.entries(catalog).map(([gameKey, card]) => ({ ...card, gameKey }));

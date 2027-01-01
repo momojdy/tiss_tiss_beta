@@ -13,8 +13,9 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 | Customer action | What works today | What remains |
 | --- | --- | --- |
 | Open Frenzies | Restored buyer screens, shared navigation, appearance, translations, stats and ranking reads | Validate every route on devices and verify production data sources |
-| Play Rock Paper Scissors · ~2 min | Game lobby, virtual stake sheet, local computer match, animated reveal, result and replay | Persistent balance, private server moves and actual PvP |
-| Challenge in Load Lock Ship · ~4 min | Artwork, lobby and older demo selector | Cargo game and its full match flow. The older selector only plays RPS |
+| Rock Paper Scissors · ~2 min | Server practice, private picks, existing illustrated reveal, one replay on equal moves | Native and paired device tests |
+| Load Lock Ship · ~4 min | Playable virtual-stake lane prototype | Playtest cargo rules and duration |
+| Bout Tab · ~3 min | High-card opening, alternating shots, server physics, replay and Last Stand | First-shot advantage, long matches, animation and human playtesting |
 | Play Koridò · ~7 min | Computer and equal-stake human practice, timed server turns, draggable walls | Native QA, fairness and reconnect testing |
 | Play Gòl Gòl · ~1 min | Computer or equal-stake player practice, private simultaneous picks and animated history | Verify on physical devices |
 | Play Odd-even · ~30 sec | Free computer or human practice, private locked cards, simultaneous reveal and first to three | Device testing and latency checks |
@@ -29,8 +30,8 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 - Choose Practice (Demo), Live Challenge or Tournament. Practice is currently preselected. Show relevant information and one reachable action. Mode selection is separate from choosing computer versus human.
 - Target flow after mode selection → opponent or open challenge → stake and confirmation → match → reveal or finish → result and balance → request replay or leave. Show both stakes, pool, fee where applicable, payout, profit and funds available before committing. Keep match amounts visible during play.
 - On results show the opponent, outcome and reason, amount credited or lost and available balance. A human replay needs both players' consent, a new funds check and a fresh commitment. If short, show the shortfall and the correct refill route. Never auto-charge a replay.
-- [App.tsx](../../App.tsx) currently dispatches buyer screens. [Customer screens](../../src/screens/Frenzies) include Home, Demo, RPS lobby and game, online players, challenge inbox/status, rankings and the Shield flow. The `frenziesRpsLobby` route also handles LLS and routes Koridò to its own game. Ricochet has its own entry. [RpsLobby](../../src/features/frenzies/rps/RpsLobby.tsx) supplies the compact shared lobby design.
-- Current carousel order is RPS, LLS, Koridò, Ricochet, Odd-even and Gòl Gòl. View all opens a scrollable grid with the same six entries and lobby actions. Keep one entry per game in the shared catalog. Load Lock Ship, Ricochet and Gòl Gòl use white Challenge buttons. Preserve the approved game names, labels and artwork.
+- [App.tsx](../../App.tsx) routes the buyer catalog to [PracticeArena](../../src/features/frenzies/arena/PracticeArena.tsx) for Bout Tab, RPS, Odd-even and Load Lock Ship. Koridò, Ricochet and Gòl Gòl retain their existing practice services and lobbies. The old local RPS and free Odd-even demos are legacy preview code.
+- Current carousel order is RPS, LLS, Koridò, Ricochet, Odd-even, Gòl Gòl and Bout Tab. View all opens a scrollable grid with the same seven entries and lobby actions. Keep one entry per game in the shared catalog. Load Lock Ship, Ricochet, Gòl Gòl and Bout Tab use white Challenge buttons. Preserve the approved game names, labels and artwork.
 - [Flow preview](FLOW_PREVIEW.md), `FrenziesWorkspace`, standalone/preview entries and [flow fixtures](../../src/features/frenzies/flow) describe an earlier in-memory simulation. Do not substitute that workspace for the buyer journey or count its screens as working services.
 
 ## Design rules
@@ -62,20 +63,20 @@ Practice credits have **zero cash value**. They can be staked, won, lost and rep
 
 | System | Current behavior |
 | --- | --- |
-| RPS | Local session balance starting at 10, free +10, provisional stake and local result. Leaving before settlement releases the provisional stake |
-| Koridò and Ricochet | Separate authenticated server accounts per game, each starting at 10, +10 refill up to 1,000. Practice stake range 0.01–1,000 within available funds, up to two decimal places |
+| Bout Tab, RPS, Load Lock Ship, Odd-even | [Server practice](../../supabase/migrations/20270101010000_frenzies_practice.sql), one balance per account and game, initially 10, free +10 refill up to 1,000. Stakes from 0.01 to 1,000 in hundredths, limited by balance. The old session balance is separate |
+| Koridò, Ricochet and Gòl Gòl | Separate authenticated server accounts per game, each starting at 10, +10 refill up to 1,000. Practice stake range 0.01–1,000 within available funds, up to two decimal places |
 | Economics | Equal stakes, zero fee. A 2-credit stake per person pays 4 total to the winner, a gain of 2. Loser loses 2. A returned stake earns nothing |
-| Human queues in the two server games | Same stake, wait up to 60 seconds, cancel or expire unmatched for a refund. Resume an active match, resign or acknowledge a result. Playing again starts a fresh search and does not reserve the last rival |
+| Human queues in practice | Same stake, wait up to 60 seconds, cancel or expire unmatched for a refund. Resume an active match, resign or acknowledge a result. Playing again starts a fresh search and does not reserve the last rival |
 
 **Open** — decide whether to unify balances, how to migrate them, starting amount, refill, limits, difficulty and challenge expiry. Add real online availability, direct invites, open offers, acceptance and same-opponent replay. Do not inherit the seven-day Live policy. Keep practice out of official streaks, paid rankings and valuable rewards pending explicit eligibility approval.
 
 ## Rock Paper Scissors
 
-[Practice controller](../../src/features/frenzies/rps/RpsPractice.tsx) · [Match logic](../../src/features/frenzies/rps/practice.ts) · [Hand renderer](../../src/features/frenzies/rps/IllustratedHand.tsx) · [Motion](../../src/features/frenzies/rps/motion.ts) · [Earlier game screen](../../src/screens/Frenzies/FrenziesRpsGameScreen.tsx)
+[Practice controller](../../src/features/frenzies/arena/PracticeArena.tsx) · [Match logic](../../src/features/frenzies/rps/practice.ts) · [Hand renderer](../../src/features/frenzies/rps/IllustratedHand.tsx) · [Motion](../../src/features/frenzies/rps/motion.ts) · [Earlier game screen](../../src/screens/Frenzies/FrenziesRpsGameScreen.tsx)
 
 ### Customer sequence
 
-1. Show the arena immediately behind the virtual stake popup. Offer quick amounts, ±1 and custom input. Validate localized decimals and available funds. Show balance, stake, opponent match, total return and profit. Offer Add Demo Funds if insufficient. Repeat confirmation on replay.
+1. Choose a computer or an equal-stake player. Select a quick amount or type a localized decimal. Confirm the virtual return and profit. Play again always requires a fresh confirmation.
 2. After confirmation start at **1:30**. Show identities, avatars, status, timer, three choices and the virtual-only disclosure. One tap locks the move. Highlight the chosen card softly. Keep both arena fists closed. A computer always picks a valid random move and can never forfeit.
 3. Both fists idle visibly, then shake **up and down together exactly three times** on 3, 2, 1. Use one native vertical driver with increasing amplitude. No forward punching, sliding together or premature reveal.
 4. After the third shake, reveal both independently. Rock remains closed. Paper unfolds four fingers with a natural thumb. Scissors extends index and middle into a V while the others stay curled. Hold long enough to read both gestures before overlaying the result.
@@ -87,9 +88,9 @@ Practice credits have **zero cash value**. They can be staked, won, lost and rep
 | Paper | Win | Tie | Loss |
 | Scissors | Loss | Win | Tie |
 
-Computer practice times out as a player loss at 90 seconds. A tie leaves credits unchanged. A simulated opponent is still practice. Real RPS player matching remains open work.
+The server commits the computer pick before collecting the player choice. Equal moves give a single 60-second replay with the same stake. A second dead heat cancels and returns credits. The first double timeout also uses that retry. A sole submission wins by forfeit. No paid settlement or leaderboard award.
 
-**Human target** — both select privately within 90 seconds. If exactly one chooses, that player wins by forfeit. If neither chooses, offer a single 60-second retry. If neither chooses again, both lose. If both choose, use the table. The proposed transfer of both forfeited stakes to Wantiss has no legal or settlement approval. Never extend that proposal to practice or tournament pools.
+**Unapproved paid proposal** — both select privately within 90 seconds. If exactly one chooses, that player wins by forfeit. If neither chooses, offer a single 60-second retry. If neither chooses again, both lose. If both choose, use the table. The proposed transfer of both forfeited stakes to Wantiss has no legal or settlement approval. Never extend that proposal to practice or tournament pools.
 
 **Open** — rounds per match, scoring, normal tie/rematch treatment, acceptance deadline, one-sided acceptance or refusal, disconnect and reconnect, early exit, tournament advancement and financial treatment of all exceptional outcomes.
 
@@ -133,13 +134,13 @@ These captures use isolated Expo web screens with local practice data and simula
 
 ### Odd-even
 
-Keep the illustrated cover, shared angled mode tabs and lighter Inter text. Practice offers computer or human matchmaking without a stake, payout or balance. Duel and Tournament show availability information only. Each player secretly locks 1–4 in eight seconds. The sum awards a point to Odd or Even. First to three wins. A sole pick wins on timeout. Two missing picks cancel the practice game.
+Keep the illustrated cover, shared angled mode tabs and lighter Inter text. Practice offers computer or human matchmaking with equal virtual stakes and no fee. Duel and Tournament show availability information only. Each player secretly locks 1–4 in eight seconds. The sum awards a point to Odd or Even. First to three wins. A sole pick wins on timeout. Two missing picks cancel the practice game.
 
 ## Koridò
 
 [Rivaj game and board](../../src/features/frenzies/korido) · [Client service](../../src/services/koridoPractice.ts) · [Server rules](../../supabase/migrations/20261231093000_korido_rivaj_demo.sql)
 
-- [Opening draw](../../supabase/migrations/20261231104841_korido_opening_draw.sql) for new computer and human practice games. After pairing, each player privately picks a shared card within 30 seconds. The computer commits before user input. Both choices flip together for four seconds. Higher value starts. A tie reshuffles with 5 → 7 → 9 → 11 → 13 → 14 cards, repeating 14 on further ties. The fourteenth card is a Joker and beats all numbers.
+- [Opening draw](../../supabase/migrations/20261231104841_korido_opening_draw.sql) for new computer and human practice games. After pairing, each player privately picks a shared card within 30 seconds. The computer commits before user input. Both cards flip together. The higher human card can choose to move first or second for 15 seconds. With no choice the higher card starts. A winning computer starts after the reveal. A tie reshuffles with 5 → 7 → 9 → 11 → 13 → 14 cards, repeating 14 on further ties. The fourteenth card is a Joker and beats all numbers.
 - One missed draw forfeits. Two missed picks cancel and return both virtual stakes. The board has its own 30-second turn timer. The draw distributes the opening opportunity, while the strategic value of moving first still needs playtesting. Older clients use a separate queue. [Rollback tests](../../supabase/tests/korido_opening_draw.sql) cover privacy, tie escalation, Jokers, timeouts and computer opening.
 - Race across a 9 × 9 grid. Each pawn starts in the middle of its own edge. Orient the local player at the bottom and highlight the top goal. First to the other edge wins.
 - Spend one turn moving or placing a two-cell barricade. Each player starts with ten. Move one open orthogonal square. Jump an adjacent rival when clear. When the jump beyond is blocked, use legal diagonals around the rival.
@@ -159,26 +160,36 @@ The customer name is **Ricochet**. Use the first tropical concept with flatter i
 
 | Phase | Customer rule |
 | --- | --- |
-| Setup · 15 s | Each player arranges five crystals within their own 3 × 5 field of 15 slots. Drag and confirm Ready |
-| Memory · 4 s | Study the opposing layout. The opponent's crystals then disappear. Your own remain visible |
-| Aim · 10 s | Drag toward the intended path, farther for more power. Release before the shared deadline. Show a partial guide and visible fractional countdown. Normal shots can hit directly or rebound up to four times. At most one crystal is destroyed per shot |
-| Reveal · 2.8 s | Animate the server-recorded path, impact, fragments and score. Show times to hundredths. A fired miss differs from failing to shoot |
-| Reposition · 5 s | Anyone who lost a crystal can rearrange all survivors. Repeat the memory and shooting phases |
+| Setup · 30 s | Drag five crystals anywhere within the legal area and confirm Ready |
+| Memory · 6 s | Study the opposing layout. The opponent's crystals then disappear. Your own remain visible |
+| Aim · 20 s | Drag toward the intended path, farther for more power. Release before the shared deadline. Show a partial guide and visible fractional countdown. Normal shots can hit directly or rebound up to four times. At most one crystal is destroyed per shot |
+| Reveal · 5 s | Animate the server-recorded path, impact, fragments and score. Show times to hundredths. A fired miss differs from failing to shoot |
+| Reposition · 20 s | Anyone who lost a crystal can rearrange all survivors. Repeat the memory and shooting phases |
 | Finish | First to three destroyed wins. If both reach three in the same round, compare elapsed time through impact. Faster wins when the difference exceeds 100 ms. Otherwise enter Golden Crystal |
 | Round limit | After seven normal rounds the higher score wins. Equal scores enter Golden Crystal. Missing two consecutive shooting deadlines forfeits. If both do so together, return both practice stakes |
 
 ### Golden Crystal
 
-1. Place one target in 5 seconds, memorize for 3 seconds, then race for up to 45 seconds. **Direct hits do not count.** At least one rebound is mandatory. Retry independently after misses.
+1. Place one target in 20 seconds, memorize for 6 seconds, then race for up to 45 seconds. **Direct hits do not count.** At least one rebound is mandatory. Retry independently after misses.
 2. Every two failed shots give the rival one defensive action. Choose an absorbing corner shield or a reflecting barricade. One active defense per side, replacing the last. Never enclose or cover the crystal. Verify every legal layout remains hittable.
-3. Reveal the target after 15 seconds and clear defenses after 30. The first valid impact wins. Hits within 100 ms of each other return both practice stakes.
-4. On expiry compare cumulative successful normal hit times. Lower wins if separated by more than 100 ms. Otherwise return both stakes. There is no infinite retry loop. These refunds mean a decisive winner is **not guaranteed** in the current practice build.
+3. Reveal the target after 15 seconds and clear defenses after 30. The first valid impact wins. Hits within 100 ms give one extra Golden attempt under the original stakes. A second unresolved result refunds both.
+4. On expiry compare cumulative normal hit times. Lower wins if separated by more than 100 ms. Otherwise use the same one-retry policy. A simultaneous double timeout refunds both stakes.
 
-**Open for competition** — the seven-round cap, expiry comparison, close-finish margin and refunds are provisional. Two minutes is an estimate. Confirm the total duration and an advancement rule for every no-winner case. The server computes flight time and allows at most 200 ms of transit adjustment to the reported release time. Arrival order alone is unfair. Test clock manipulation, unequal latency, polling jitter and simultaneous hits before approving any stake of real value. Verify placement expiry and unsent changes, hidden-coordinate exposure, recorded memory frames, Golden shot visibility, defense reachability and balance across skill levels.
+**Open for competition** — the seven-round cap, expiry comparison, close-finish margin and refunds are provisional. Two minutes is an estimate. Confirm the total duration and an advancement rule for every no-winner case. The server uses arrival time and simulated flight time. No client backdating. The practice opponent gets one aim without trial shots. Arrival order alone is unfair. Test clock manipulation, unequal latency, polling jitter and simultaneous hits before approving any stake of real value. Verify placement expiry and unsent changes, hidden-coordinate exposure, recorded memory frames, Golden shot visibility, defense reachability and balance across skill levels.
 
 ## Load Lock Ship
 
-The concept is a short race to load cargo and ship it. Preserve the approved thumbnail and Challenge action. Define cargo controls, legal moves, timing, scoring, victory, ties, forfeits and balance first. Build a dedicated practice experience using the shared lobby, funds and result conventions. Do not send an LLS customer into an RPS match as a substitute.
+Practice prototype. Both players secretly choose one of three lanes to load and one rival lane to lock. Confirm both within 15 seconds. An unblocked load ships one crate. A sole pick wins on timeout. Both absent cancels the game. First to three or leader at seven rounds wins. Equal scores at the target or limit get one extra round with the same stake. Still equal returns both stakes.
+
+## Bout Tab
+
+[Client and art](../../src/features/frenzies/arena) · [Rollback tests](../../supabase/tests/frenzies_arena.sql)
+
+- Three disks each. Koridò-style shuffled high-card opening, 30 seconds to pick. Ties expand the shared deck up to 14 and repeat until distinct. A missed pick forfeits, two missing picks void the match. The higher card chooses shooting order within 15 seconds. A missed order choice or shot forfeits. The practice computer chooses first.
+- Pull back at least 10% and release within 15 seconds. The server validates ownership, turn, revision and power. The initial launch uses a lower speed ceiling for either seat. Integrate at 60 Hz, replay at 30 frames per second. Seat two sees a rotated court. Disks leave when the center crosses the edge. The computer aims at a target with the smallest horizontal offset with no search.
+- Resolve the moving disks first. If both colors remain, shrink after shots 3, 6 and 9 to 85%, 68% and 50% of the original dimensions. After shot 12 only centers inside the radius-16 mark survive. Disk radius is 20. The shooter loses simultaneous elimination, including on the collapse. Terminal shot replay is available before returning to the lobby.
+- Fairness is unproven. Run `node scripts/frenzies-bout-sim.cjs` with @electric-sql/pglite 0.6.4 available locally. Each strategy chooses an opposing target uniformly. Accurate shots use full power and casual shots vary aim and power. Seat order alternates. With test seed 24491 and 300 games per style, first shooters won 171 accurate and 167 casual matches. Only 22 matches reached shot 12. These are synthetic strategies with no human latency or learned tactics. Require human trials before competitive approval.
+- Access checks prevent direct account edits, stale moves and opponent pick reads via the arena API. Private action timestamps support review. They cannot distinguish a human from a player using outside assistance. No automatic accusations or sanctions.
 
 ## Money and Live Challenges
 

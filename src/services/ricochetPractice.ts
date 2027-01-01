@@ -18,6 +18,7 @@ export type Game = {
   bot: boolean;
   stake: number;
   gold: boolean;
+  retried?: boolean;
   ready: boolean[];
   score: number[];
   last_times: number[];

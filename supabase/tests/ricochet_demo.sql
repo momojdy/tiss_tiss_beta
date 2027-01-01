@@ -52,7 +52,9 @@ begin
  g.gems[2]:='[10]';g:=lagoon.step(g,2,'guard','2');assert g.charges[2] and g.defense[2]=0;
  g:=lagoon.step(g,2,'guard','3');assert g.defense[2]=3;
  g.deadline:=now()-interval '1s';g.totals:='{0,0}';
- assert (lagoon.step(g,1,'sync',null)).winner=0;
+ g:=lagoon.step(g,1,'sync',null);
+ assert g.retried and g.winner is null and g.phase='setup';
+ g.phase:='aim';g.deadline:=now()-interval '1s';
  g:=lagoon.step(g,1,'sync',null);
  assert g.phase='finished' and g.winner=0;
 end $$;

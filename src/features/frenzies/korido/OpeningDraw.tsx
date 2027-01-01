@@ -7,6 +7,7 @@ import type { Draw } from '../../../services/koridoPractice';
 import { useFrenziesCopy } from '../useFrenziesCopy';
 
 type Props = {
+  chooseOrder?: boolean;
   draw: Draw;
   width: number;
   bot: boolean;
@@ -124,7 +125,7 @@ function Card({
   );
 }
 
-export default function OpeningDraw({ draw, width, bot, dark, reduced, disabled, choose }: Props) {
+export default function OpeningDraw({ chooseOrder, draw, width, bot, dark, reduced, disabled, choose }: Props) {
   const { tr } = useFrenziesCopy();
   const { count, mine, other, mineValue, otherValue } = draw;
   const revealed = otherValue != null && mineValue != null;
@@ -138,8 +139,8 @@ export default function OpeningDraw({ draw, width, bot, dark, reduced, disabled,
     ? mineValue === otherValue
       ? tr('Same card. Draw again!')
       : mineValue > otherValue
-        ? tr('You go first')
-        : tr('{name} goes first', { name: rival })
+        ? tr(chooseOrder ? 'Choose your turn' : 'You go first')
+        : tr(chooseOrder ? '{name} chooses the order' : '{name} goes first', { name: rival })
     : mine != null
       ? tr('Waiting for opponent')
       : tr('Who goes first?');
@@ -159,7 +160,7 @@ export default function OpeningDraw({ draw, width, bot, dark, reduced, disabled,
               ? tr('Move locked')
               : count === 14
                 ? tr('Joker beats every number.')
-                : tr('Pick a card. Higher number starts.')}
+                : tr(chooseOrder ? 'High card chooses the order.' : 'Pick a card. Higher number starts.')}
         </Text>
       </View>
       <View

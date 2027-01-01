@@ -35,6 +35,7 @@ const randomMove = (): Move => MOVES[Math.floor(Math.random() * MOVES.length)].i
 type Props = {
   onBack?: () => void;
   practiceCredits?: number;
+  online?: {seconds:number; mine:number|null; other:number|null; pick:(id:number)=>void; retry:boolean};
   awaitingStake?: boolean;
   simulation?: {
     computer?: boolean;
@@ -45,7 +46,7 @@ type Props = {
   };
 };
 
-export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulation, awaitingStake = false }: Props) {
+export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulation, online, awaitingStake = false }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors: theme, dark } = useFrenziesTheme();
   const s = dark ? darkStyles : lightStyles;
@@ -59,7 +60,8 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   const [animationRound, setAnimationRound] = useState(0);
   const [initialDeadline] = useState(() => Date.now() + 90_000);
   const deadline = useRef(initialDeadline);
-  const [seconds, setSeconds] = useState(90);
+  const [remaining, setSeconds] = useState(90);
+  const seconds=online?.seconds??remaining;
   const [selected, setSelected] = useState<Move | null>(null);
   const [opponent, setOpponent] = useState<Move | null>(null);
   const [phase, setPhase] = useState<Phase>('choosing');
@@ -98,11 +100,11 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   }, [clearTimers, pulse, animationRound]);
 
   useEffect(() => {
-    if (awaitingStake || phase !== 'choosing') return;
+    if (online || awaitingStake || phase !== 'choosing') return;
     const tick = () => setSeconds(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
     const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [phase, awaitingStake]);
+  }, [phase, awaitingStake, online]);
 
   const finish = useCallback((player: Move | null, cpu: Move, forfeit = false) => {
     if (!mountedRef.current) return;
@@ -156,16 +158,30 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   }, [animateHands, finish]);
 
   useEffect(() => {
+    if (online) {
+      if (online.mine && phase==='choosing') {
+        setSelected(MOVES[online.mine-1].id);
+        setPhase('thinking');
+      }
+      if (online.mine && online.other && !lockedRef.current) {
+        lockedRef.current=true;
+        const cpu=MOVES[online.other-1].id;
+        setOpponent(cpu);
+        startReveal(MOVES[online.mine-1].id,cpu);
+      }
+      return;
+    }
     if (seconds !== 0 || phase !== 'choosing' || lockedRef.current) return;
     lockedRef.current = true;
     setTimedOut(true);
     const cpu = randomMove();
     setOpponent(cpu);
     startReveal(null, cpu, true);
-  }, [seconds, phase, startReveal]);
+  }, [seconds, phase, startReveal, online]);
 
   const choose = (move: Move) => {
     if (awaitingStake || phase !== 'choosing' || lockedRef.current) return;
+    if (online) { if(!online.mine && seconds>0)online.pick(MOVES.findIndex(m=>m.id===move)+1);return; }
     if (Date.now() >= deadline.current) {
       setSeconds(0);
       return;
@@ -228,7 +244,7 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
         <View style={[s.arena,  short && { marginTop: 5, paddingVertical: 6 }]}>
           <ArenaBackground dark={dark} />
           {!compactSetup && <View style={s.playerRow}>
-            <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{simulation?.name ?? tr('Computer')}</Text><Text style={s.sub}>{simulation && !simulation.computer ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
+            <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{simulation?.name ?? tr('Computer')}</Text><Text style={s.sub}>{online && !simulation?.computer ? tr('Online practice') : simulation && !simulation.computer ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
             {!awaitingStake && <View style={s.timer}><View style={[s.dot, urgent && s.dotUrgent]} /><Text style={[s.timerText, urgent && s.urgentText]}>{phase === 'finished' ? tr('DONE') : timerLabel}</Text></View>}
           </View>}
 
@@ -267,15 +283,15 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
           ))}
         </View>
 
-        <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{simulation ? tr('Simulation only. No real money.') : tr('Free practice. No stake or payout.') + ' ' + tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
+        <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{online ? tr('Same move? Replay once, then refund.') : simulation ? tr('Simulation only. No real money.') : tr('Free practice. No stake or payout.') + ' ' + tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
         </>}
       </FrenziesPage>
 
-      {showOutcome && (
+      {showOutcome && !online?.retry && (
         <View style={s.overlay}>
           <ScrollView style={{ width: '100%', maxWidth: 360, maxHeight: '100%', flexGrow: 0, borderRadius: 24 }} contentContainerStyle={s.outcome}>
             <View style={[s.outcomeIcon, result === 'win' ? s.win : result === 'loss' ? s.loss : s.tie]}><MaterialIcons name={result === 'win' ? 'emoji-events' : result === 'loss' ? 'close' : 'remove'} size={29} color={colors.textPrimary} /></View>
-            <Text style={s.outcomeTitle}>{result === 'win' ? tr('YOU WIN') : result === 'loss' ? tr('YOU LOST') : tr('TIE')}</Text>
+            <Text style={s.outcomeTitle}>{result === 'win' ? tr('YOU WIN') : result === 'loss' ? tr('YOU LOST') : online ? tr('Stakes returned') : tr('TIE')}</Text>
             <Text style={s.outcomeSub}>{timedOut ? tr('You lost by forfeit.') : result === 'win' ? tr('You won the round.') : result === 'loss' ? tr('You lost the round.') : tr('It was a tie.')}</Text>
             <View style={s.movesResult}>
               <View style={s.resultMove}><Text style={s.resultLabel}>{tr('YOU')}</Text>{selected && <IllustratedHand side="player" height={62} move={selected} />}<Text style={s.resultName}>{tr(labelOf(selected))}</Text></View>

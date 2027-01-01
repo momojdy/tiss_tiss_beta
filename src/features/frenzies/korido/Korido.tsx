@@ -185,7 +185,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
         <Text style={text(13)}> {g.stock[self ? g.side - 1 : 2 - g.side]}</Text>
       </>
     );
-    const active = playing && (g.draw ? self && g.draw.mine == null : mine === self);
+    const active = playing && (g.draw ? (g.draw.mineValue!=null ? self===((g.draw.mineValue??0)>(g.draw.otherValue??0)) : self && g.draw.mine == null) : mine === self);
     const color = self ? (dark ? '#bcf34d' : '#ee3748') : dark ? '#ff8053' : '#353a46';
     return (
       <View style={[row, { height: 57, paddingHorizontal: 18 }]}>
@@ -314,7 +314,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
               style={{ width: size, height: size * 1.23, alignItems: 'center', paddingTop: size * 0.27 }}
             >
               <Rivaj night={dark} bg={colors.pageBg} reduced={reduced} />
-              {g.draw ? <OpeningDraw key={g.draw.attempt} draw={g.draw} width={size}
+              {g.draw ? <OpeningDraw chooseOrder key={g.draw.attempt} draw={g.draw} width={size}
                 bot={g.bot} dark={dark} reduced={reduced} disabled={busy || offline || seconds <= 0}
                 choose={slot => void send('pick',slot)} /> : <Board
                 game={g}
@@ -334,6 +334,10 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
               />}
             </View>
             {player(true)}
+            {g.draw && (g.draw.mineValue??0)>(g.draw.otherValue??0) && <View style={row}>
+              {action('Move first',()=>void send('order',1),true,offline)}
+              {action('Move second',()=>void send('order',2),false,offline)}
+            </View>}
             {!g.draw && <View style={{ paddingHorizontal: 17, gap: 10 }}>
               <View style={row}>
                 {wall === null ? (

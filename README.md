@@ -1,6 +1,12 @@
+## Frenzies virtual stakes
+
+All seven catalog games support computer and equal-stake player practice with separate virtual balances. Bout Tab uses the rooftop court and a high-card choice of shooting order. Load Lock Ship is a playable three-lane prototype. RPS and Odd-even use authenticated server matches from the catalog. The older preview flows and their balances are separate. No Wallet transfers, fees, rewards, live stakes or tournament registration.
+
+The January 1 practice migrations for the shared arena, Ricochet clock and Koridò order are installed on Wantiss. Follow the [game rules and verification notes](docs/frenzies/README.md#practice). Hosted SQL tests ran inside rolled-back transactions. Checks included 78 Frenzies tests, TypeScript via native preview with temporary path mappings and isolated Expo web with local PostgreSQL. Lint has warnings. No physical-device or live two-phone test. Simulations still show possible first-shot bias. The checks do not certify bot resistance or fairness for paid competition.
+
 ## Frenzies game catalog
 
-View all opens a scrollable four-column grid of all six games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
+View all opens a scrollable four-column grid of all seven games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Bout Tab, Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
 
 ## Gòl Gòl practice
 
@@ -30,11 +36,11 @@ The review covered source, read-only Supabase metadata, 72 passing Frenzies test
 
 ## Odd-even practice
 
-The Play now card opens a free practice lobby. Pick a real opponent through matchmaking or select the labeled computer. The first seat plays Odd, the second Even. Both lock one card from 1–4. The server reveals both numbers together and awards one point for the parity of their sum. First to three wins. Computer picks are committed before player input.
+The Play now card opens the virtual-stake practice lobby. Pick a real opponent through matchmaking or select the labeled computer. The first seat plays Odd, the second Even. Both lock one card from 1–4. The server reveals both numbers together and awards one point for the parity of their sum. First to three wins. Computer picks are committed before player input.
 
-Each round allows eight seconds. A sole submission wins on timeout. Two absent picks cancel the match without a winner. Next round starts when both confirm or after five seconds. Reopening the game syncs the current match. Leaving an active match forfeits it. No funds, rankings or prizes are involved.
+Each round allows eight seconds. A sole submission wins on timeout. Two absent picks cancel the match without a winner. The next round starts after the reveal. Reopening the game syncs the current match. Leaving an active match forfeits it. No funds, rankings or prizes are involved.
 
-Migration `20261231103544_odd_even_practice.sql` is applied to the configured Supabase project. Local SQL checks covered all 16 pairs and stale moves. A rolled-back two-seat check verified hosted pairing, privacy and scoring. TypeScript and the Frenzies suite passed. Native iPhone layout and simultaneous play on two devices remain unverified.
+Legacy free-play migration `20261231103544_odd_even_practice.sql` is applied to the configured Supabase project. Local SQL checks covered all 16 pairs and stale moves. A rolled-back two-seat check verified hosted pairing, privacy and scoring. TypeScript and the Frenzies suite passed. Native iPhone layout and simultaneous play on two devices remain unverified.
 
 ## Ricochet — Crystal Lagoon practice
 
@@ -46,9 +52,9 @@ Migration `20261231110000_ricochet_demo.sql` adds an authenticated practice RPC,
 
 Practice defaults pending timing and balance testing
 
-- First to three or high score after seven rounds. When both reach three, compare elapsed time through impact. Release estimates are bounded by server receipt time with up to 200 ms of transit credit. The 100 ms close-finish margin is provisional. This timing model is unsuitable for paid competition.
+- First to three or high score after seven rounds. When both reach three, compare elapsed time through impact. The server timestamps releases on receipt. The 100 ms close-finish margin is provisional. This timing model is unsuitable for paid competition.
 - A tied score after seven or a close third hit starts a 45-second Golden Crystal race. A rebound is required. Every two failed shots grant the rival one corner shield or barrier. Only one defense per side is active. The target stays hidden after memorization and defenses clear after 30 seconds.
-- At expiry compare cumulative successful normal hit times. If still too close, or both miss two normal deadlines together, return the practice stakes. Simultaneous golden hits within the margin also return stakes.
+- At expiry compare cumulative successful normal hit times. A close Golden finish or unresolved expiry gives one more Golden attempt with the same stake. A repeated dead heat or simultaneous double timeout returns both stakes.
 
 Verification included the rollback SQL test in `supabase/tests/ricochet_demo.sql`, TypeScript, Frenzies tests and an isolated mobile web build with local PostgreSQL fixtures. Device gesture performance, live account-to-account latency and balance across skill levels remain unverified.
 
