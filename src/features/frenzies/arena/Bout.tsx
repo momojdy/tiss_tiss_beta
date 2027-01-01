@@ -1,11 +1,21 @@
+import { Player } from './Player';
+import { useFrenziesTheme } from '../flow/useTheme';
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, Pressable, useWindowDimensions, GestureResponderEvent } from 'react-native';
-import Svg, { Rect, Circle, G, Path, Line, Defs, LinearGradient, Stop } from 'react-native-svg';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  Pressable,
+  useWindowDimensions,
+  GestureResponderEvent,
+} from 'react-native';
+import Svg, { Circle, G, Path, Line, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useReducedMotion } from '../korido/Rivaj';
 import OpeningDraw from '../korido/OpeningDraw';
 import { fonts } from '../../../theme/frenziesFonts';
 import { useFrenziesCopy } from '../useFrenziesCopy';
-import { Puck, paint } from './Poster';
+import { Puck, PuckDefs, paint } from './Poster';
 import type { Match } from './useArena';
 
 type Aim = { slot: number; dx: number; dy: number };
@@ -14,17 +24,20 @@ export default function Bout({
   send,
   busy,
   playing,
+  watching,
   finish,
 }: {
   g: Match;
   send: (cmd: 'pick' | 'shoot' | 'order', val: number | number[]) => void;
   busy: boolean;
   playing: number;
+  watching: boolean;
   finish: () => void;
 }) {
   const { tr } = useFrenziesCopy();
   const reduced = useReducedMotion();
-  const { width } = useWindowDimensions();
+  const { dark } = useFrenziesTheme();
+  const { width, height } = useWindowDimensions();
   const [frame, seek] = useState(0),
     [size, measure] = useState({ w: 300, h: 400 });
   const [aim, set] = useState<Aim>();
@@ -91,8 +104,20 @@ export default function Bout({
         ? replay.start
         : replay.frames[Math.min(frame, frames) - 1]
       : g.board;
-  const factor = Math.min(size.w / 350, size.h / 450);
+  const factor = Math.min(size.w / 370, size.h / 470);
   const flip = g.side === 2 ? -1 : 1;
+  const small = height < 740;
+  const done = g.phase === 'finished' || g.phase === 'cancelled';
+  const ink = dark ? '#fff8ef' : '#301938',
+    paper = dark ? '#261930' : '#fffaf4';
+  const last = replay?.after === 0 && shrink > 0;
+  const zoom = last ? 1 + shrink * 0.42 : 1;
+  // Project the server coordinates and use the same projection for hit testing.
+  const project = ([x, y]: number[]) => {
+    const depth = 1 + flip * (y - 200) * 0.00045;
+    return { x: 150 + flip * (x - 150) * depth, y: 200 + flip * (y - 200), zoom: 1.28 * depth };
+  };
+  const remaining = (side: number) => pieces.slice((side - 1) * 3, side * 3).filter(Boolean).length;
   const can = g.phase === 'shoot' && g.side === g.turn && !busy && g.seconds > 0;
   const gesture = (e: GestureResponderEvent) => {
     const a = start.current;
@@ -105,6 +130,7 @@ export default function Bout({
     return { slot: a.slot, dx, dy };
   };
   const pos = aim && pieces[aim.slot];
+  const target = pos && project(pos);
   const power = aim ? Math.min(100, Math.floor(Math.hypot(aim.dx, aim.dy))) : 0;
   const hint =
     g.phase === 'cancelled'
@@ -127,7 +153,19 @@ export default function Bout({
               ? 'Last Stand'
               : 'Shot replay';
   return (
-    <View style={{ flex: 1, backgroundColor: '#38163f' }}>
+    <View style={{ flex: 1, backgroundColor: '#441947' }}>
+      <View style={{ backgroundColor: paper }}>
+        <Player
+          small={small}
+          dark={dark}
+          name={tr(g.bot ? 'Computer' : 'Opponent')}
+          count={remaining(3 - g.side)}
+        >
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[style, { color: ink, fontSize: 16 }]}>
+            {tr('Shot {n}/12', { n: g.round })}
+          </Text>
+        </Player>
+      </View>
       <View
         testID="bout-court"
         style={{ flex: 1 }}
@@ -138,13 +176,13 @@ export default function Bout({
         onStartShouldSetResponder={() => can}
         onResponderGrant={(e) => {
           const { locationX, locationY, pageX, pageY } = e.nativeEvent;
-          const x = 150 + (flip * (locationX - size.w / 2)) / factor,
-            y = 200 + (flip * (locationY - size.h / 2)) / factor;
+          const x = 150 + (locationX - size.w / 2) / factor,
+            y = 210 + (locationY - size.h / 2) / factor;
           let slot = -1,
             best = 34;
           pieces.forEach((p, i) => {
             if (p && Math.floor(i / 3) === g.side - 1) {
-              const d = Math.hypot(x - p[0], y - p[1]);
+              const d = Math.hypot(x - project(p).x, y - project(p).y);
               if (d < best) {
                 slot = i;
                 best = d;
@@ -169,92 +207,205 @@ export default function Bout({
         }}
       >
         <View pointerEvents="none" style={{ flex: 1 }}>
-          <Svg width="100%" height="100%" viewBox="-25 -25 350 450">
-            <Defs>
-              <LinearGradient id="court" x1="0" y1="0" x2="1" y2="1">
-                <Stop stopColor="#e8bcfa" />
-                <Stop offset="1" stopColor="#ad65c7" />
-              </LinearGradient>
-            </Defs>
-            <Path d="M-120 0L44 -54 -23 46 7 23 -80 137ZM440 310L300 454 329 370 295 394Z" fill="#ff7b33" />
-            <Path
-              d="M-100 420L24 321 -37 410 12 390 -74 473ZM430 0L280 -48 355 40 310 20Z"
-              fill="#7c3f89"
+          {last && (
+            <Image
+              source={require('./collapse.jpg')}
+              style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: shrink }]}
+              resizeMode="cover"
             />
-            <G transform={flip < 0 ? 'rotate(180 150 200)' : undefined}>
+          )}
+          <View style={StyleSheet.absoluteFill}>
+            <Svg width="100%" height="100%" viewBox="-35 -25 370 470">
+              <PuckDefs />
+              <Defs>
+                <LinearGradient id="court" x1="0%" y1="0%" x2="85%" y2="100%">
+                  <Stop stopColor="#ebbff3" />
+                  <Stop offset=".52" stopColor="#d69ee6" />
+                  <Stop offset="1" stopColor="#e6b4ed" />
+                </LinearGradient>
+              </Defs>
+              {!last && (
+                <Path
+                  d="M-100 -60L-8 -50 9 4 -45 -19 -2 24 -85 54ZM380 -52L298 20 319 -40ZM392 -8L307 60 382 35Z"
+                  fill="#ff792b"
+                />
+              )}
               {scale > 0 && (
                 <G transform={`translate(150 200) scale(${scale}) translate(-150 -200)`}>
-                  <Rect y={6} width={300} height={400} rx={9} fill="#d68967" />
-                  <Rect
-                    width={300}
-                    height={400}
-                    rx={9}
-                    fill="url(#court)"
-                    stroke="#ffe2bc"
-                    strokeWidth={2}
-                  />
-                  <Path d="M0 75Q150 200 300 75V325Q150 200 0 325Z" fill="#b77bd2" opacity=".45" />
+                  {['#230a2c', '#a25945', '#ecb990', '#c78168', '#ffdbb5', '#d79a7f', 'url(#court)'].map(
+                    (fill, i) => (
+                      <Path
+                        key={fill}
+                        transform={`translate(0 ${[28, 13, 11, 9, 7, 5, 0][i]})`}
+                        d="M34 0H266Q285 0 287 21L313 374Q315 400 289 400H11Q-15 400 -13 374L13 21Q15 0 34 0Z"
+                        fill={fill}
+                        opacity={i === 0 ? 0.65 : 1}
+                        stroke={i === 6 ? '#ffeedb' : 'none'}
+                        strokeWidth="3"
+                      />
+                    ),
+                  )}
+                  <Path d="M6 120L150 200 -4 258ZM294 120L150 200 304 258Z" fill="#863ea3" opacity=".18" />
                   <Path
-                    d="M60 0Q150 126 240 0M60 400Q150 274 240 400"
+                    d="M55 0C88 79 212 79 245 0M36 400C84 302 216 302 264 400"
                     fill="none"
-                    stroke="#fff5db"
-                    strokeWidth={2}
+                    stroke="#fff2dc"
+                    strokeWidth="2.5"
                   />
                 </G>
               )}
-              <Circle
-                cx={150}
-                cy={200}
-                r={16}
-                fill={scale === 0 ? '#ffbe85' : '#ffffff19'}
-                stroke="#fff3de"
-                strokeWidth={1.5}
-              />
-              {shrink > 0 &&
-                shrink < 1 &&
-                replay?.after !== replay?.scale &&
-                Array.from({ length: 12 }, (_, i) => (
-                  <Path
-                    key={i}
-                    d="M-20 0L25 8 0 39Z"
-                    fill={i % 3 ? '#d399ea' : '#ff823a'}
-                    opacity={1 - shrink}
-                    transform={`translate(150 200) rotate(${30 * i}) translate(0 ${scale * 160 + shrink * 80}) rotate(${shrink * 140})`}
-                  />
-                ))}
-              {aim && pos && (
-                <G>
-                  <Line
-                    x1={pos[0]}
-                    y1={pos[1]}
-                    x2={pos[0] + aim.dx * 2}
-                    y2={pos[1] + aim.dy * 2}
-                    stroke="#fff"
-                    strokeWidth={4}
-                    strokeDasharray="4 7"
-                    strokeLinecap="round"
-                  />
-                  <Circle cx={pos[0] - aim.dx * 0.88} cy={pos[1] - aim.dy * 0.88} r={8} fill="#fff6de" />
-                </G>
-              )}
-              {pieces.map(
-                (p, i) =>
-                  p && <Puck key={i} x={p[0]} y={p[1]} side={Math.floor(i / 3) === g.side - 1 ? 0 : 1} />,
-              )}
-            </G>
-          </Svg>
-        </View>
-      </View>
-      <View style={{ paddingHorizontal: 18, paddingVertical: 8, gap: 6 }}>
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <Text style={style}>{tr('Power')}</Text>
-          <View style={{ flex: 1, height: 8, borderRadius: 8, backgroundColor: '#704476' }}>
-            <View style={{ height: 8, width: `${power}%`, borderRadius: 8, backgroundColor: paint[0] }} />
+              <G transform={`translate(150 200) scale(${zoom}) translate(-150 -200)`}>
+                {last && (
+                  <G>
+                    <Path d="M110 200h80v11a40 30 0 1 1 -80 0Z" fill="#99517f" />
+                    <Path
+                      d="M110 200a40 30 0 1 1 80 0a40 30 0 1 1 -80 0Z"
+                      stroke="#ffecd9"
+                      strokeWidth="3"
+                      fill="#da9ae5"
+                    />
+                  </G>
+                )}
+                <Circle
+                  cx={150}
+                  cy={200}
+                  r={16}
+                  fill={last ? '#e3afe9' : '#ffffff13'}
+                  stroke="#fff3de"
+                  strokeWidth={2}
+                />
+                <Circle cx={150} cy={200} r={4} fill="#fff6eb" />
+                {aim && pos && target && (
+                  <G>
+                    <Line
+                      x1={target.x}
+                      y1={target.y}
+                      x2={target.x + aim.dx * flip * 2.15}
+                      y2={target.y + aim.dy * flip * 2.15}
+                      stroke="#fff9f2"
+                      strokeWidth={3}
+                      strokeDasharray="2 8"
+                      strokeLinecap="round"
+                    />
+                    <Path
+                      d="M0 0L-13 -6 -10 0 -13 6Z"
+                      fill="#fff9f2"
+                      transform={`translate(${target.x + aim.dx * flip * 2.15} ${target.y + aim.dy * flip * 2.15}) rotate(${(Math.atan2(aim.dy * flip, aim.dx * flip) * 180) / Math.PI})`}
+                    />
+                    <Line
+                      x1={target.x}
+                      y1={target.y}
+                      x2={target.x - aim.dx * flip * 0.88}
+                      y2={target.y - aim.dy * flip * 0.88}
+                      stroke="#fff6de"
+                      strokeWidth="3"
+                      opacity=".75"
+                    />
+                    <Circle
+                      cx={target.x - aim.dx * flip * 0.88}
+                      cy={target.y - aim.dy * flip * 0.88 + 4}
+                      r={10}
+                      fill="#40194488"
+                    />
+                    <Circle
+                      cx={target.x - aim.dx * flip * 0.88}
+                      cy={target.y - aim.dy * flip * 0.88}
+                      r={10}
+                      fill="#fff6de"
+                    />
+                  </G>
+                )}
+                {pieces.map(
+                  (p, i) =>
+                    p && <Puck key={i} {...project(p)} side={Math.floor(i / 3) === g.side - 1 ? 0 : 1} />,
+                )}
+              </G>
+              {last &&
+                replay &&
+                replay.frames[frames - 1]?.map(
+                  (p, i) =>
+                    p &&
+                    !g.board[i] && (
+                      <G
+                        key={i}
+                        opacity={1 - shrink * 0.25}
+                        transform={`translate(${project(p).x + (project(p).x - 150) * shrink} ${project(p).y + shrink * 110}) rotate(${shrink * 91}) scale(1.34 .82)`}
+                      >
+                        <Puck x={0} y={0} side={Math.floor(i / 3) === g.side - 1 ? 0 : 1} />
+                      </G>
+                    ),
+                )}
+            </Svg>
           </View>
-          <Text style={style}>{power}%</Text>
+          {!last && (
+            <Image
+              source={require('./grain.jpg')}
+              style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: 0.09 }]}
+              resizeMode="stretch"
+            />
+          )}
+          {last && (
+            <Text
+              style={[
+                style,
+                { position: 'absolute', top: '4%', width: '100%', fontSize: 34, fontFamily: fonts.bold },
+              ]}
+            >
+              {tr('Last Stand')}
+            </Text>
+          )}
         </View>
-        <Text style={style}>{tr(hint)}</Text>
       </View>
+      {(!done || watching) && (
+        <View
+          style={{
+            backgroundColor: paper,
+            borderTopLeftRadius: 26,
+            borderTopRightRadius: 26,
+            paddingBottom: small ? 6 : 14,
+          }}
+        >
+          <Player small={small} name={tr('You')} count={remaining(g.side)} local dark={dark}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[
+                style,
+                {
+                  color: '#2b1531',
+                  backgroundColor: '#d3ef46',
+                  paddingHorizontal: 14,
+                  paddingVertical: 5,
+                  borderRadius: 18,
+                  overflow: 'hidden',
+                  fontFamily: fonts.bold,
+                  fontSize: 16,
+                },
+              ]}
+            >
+              {watching || g.phase === 'flight'
+                ? tr('Shot replay')
+                : '0:' + String(g.seconds).padStart(2, '0')}
+            </Text>
+          </Player>
+          <View style={{ flexDirection: 'row', gap: 9, alignItems: 'center', paddingHorizontal: 16 }}>
+            <Text style={[style, { color: ink, fontSize: 13 }]}>{tr('Power')}</Text>
+            <View
+              style={{ flex: 1, height: 11, borderRadius: 8, backgroundColor: dark ? '#715279' : '#f4e5d9' }}
+            >
+              <View style={{ height: 11, width: `${power}%`, borderRadius: 8, backgroundColor: paint[0] }} />
+            </View>
+            <Text style={[style, { color: ink, fontSize: 13 }]}>{power}%</Text>
+            <Text
+              adjustsFontSizeToFit
+              numberOfLines={2}
+              style={[style, { color: ink, fontSize: 12, maxWidth: '40%' }]}
+            >
+              {tr(hint)}
+            </Text>
+          </View>
+        </View>
+      )}
     </View>
   );
 }

@@ -1,3 +1,7 @@
+## Bout Tab artwork and court
+
+The full-bleed rooftop card, angled lavender board, player rows, aim guide and shattered Last Stand finish follow the supplied reference. The avatars are illustrations. The physics, virtual stakes and server rules are unchanged. Checked in isolated Expo web with simulated practice states, including a final-shot replay. Native devices and live paired matches remain unverified.
+
 ## Frenzies virtual stakes
 
 All seven catalog games support computer and equal-stake player practice with separate virtual balances. Bout Tab uses the rooftop court and a high-card choice of shooting order. Load Lock Ship is a playable three-lane prototype. RPS and Odd-even use authenticated server matches from the catalog. The older preview flows and their balances are separate. No Wallet transfers, fees, rewards, live stakes or tournament registration.

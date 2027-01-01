@@ -1,3 +1,4 @@
+import { LinearGradient as BoutShade } from 'expo-linear-gradient';
 import BoutPoster from '../../features/frenzies/arena/Poster';
 import { Stadium } from '../../features/frenzies/gol/Art';
 import { Art as OddArt } from '../../features/frenzies/oddEven/Art';
@@ -192,6 +193,31 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
           </View>
           <Text style={[tx(12, fonts.medium, theme.textPrimary), { marginTop: 6, textAlign: 'center' }]}>{title}</Text>
         </Pressable>
+      </View>
+    );
+  }
+  if (g.gameKey === 'bout') {
+    const plum = '#301938', cream = '#fff9f1';
+    return (
+      <View testID="game-row-bout" style={[styles.gameCard, { borderRadius: 18, overflow: 'hidden', backgroundColor: '#39133f' }]}>
+        {g.artwork()}
+        <BoutShade colors={['#39133f00','#39133fd9','#39133f']} style={{ position:'absolute', bottom:0, width:'100%',height:87 }} />
+        <View style={{ flexDirection: 'row', padding: 8, justifyContent: 'space-between' }}>
+          {(['PvP', g.duration] as const).map((label, i) => (
+            <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: cream, paddingHorizontal: 6, height: 17, borderRadius: 10 }}>
+              <MaterialCommunityIcons name={i ? 'clock-outline' : 'account-multiple'} size={11} color={plum} />
+              <Text style={tx(9, fonts.semibold, plum)}>{tr(label)}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={{ position: 'absolute', bottom: 8, left: 10, right: 10, alignItems: 'center' }}>
+          <Text style={tx(19, fonts.bold, cream)}>{tr(g.title)}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={tx(10, fonts.medium, cream)}>{tr(g.subtitle)}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr(g.btnLabel) + ' · ' + tr(g.title)} onPress={() => onPlay?.(g.gameKey)}
+            style={{ backgroundColor: cream, marginTop: 6, borderRadius: 18, width: '92%', height: 28, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={tx(12, fonts.semibold, plum)}>{tr(g.btnLabel)}</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }

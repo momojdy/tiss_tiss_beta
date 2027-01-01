@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
+  Text as Label,
   Pressable,
   TextInput,
   BackHandler,
@@ -171,8 +172,8 @@ function Choices({
         </Pressable>
       ) : (
         <Text style={text}>
-          {tr(g.reason === 'timeout' ? 'Time expired' : g.phase === 'show' ? 'Round score' : 'Final score')}{' '}
-          · {g.score[own]} – {g.score[enemy]}
+          {tr(g.reason === 'timeout' ? 'Time expired' : g.phase === 'show' ? 'Round score' : 'Final score')} ·{' '}
+          {g.score[own]} – {g.score[enemy]}
         </Text>
       )}
     </View>
@@ -182,7 +183,7 @@ function Choices({
 export default function PracticeArena({ kind, onBack, onLive, onTournament }: Props) {
   const { state, offline, busy, send } = useArena(kind);
   const { tr, number } = useFrenziesCopy();
-  const { colors } = useFrenziesTheme();
+  const { colors, dark } = useFrenziesTheme();
   const [points, setPoints] = useState<number | null>(null);
   const [start, open] = useState<'computer' | 'pair'>();
   const [input, edit] = useState('1');
@@ -332,9 +333,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
               <Text style={text()}>
                 {tr('Winner gets')} {fmt(2 * stake)} · {tr('Profit')} +{fmt(stake)}
               </Text>
-              <Text style={text(12, colors.textSecondary)}>
-                {tr('Practice credits have no cash value.')}
-              </Text>
+              <Text style={text(12, colors.textSecondary)}>{tr('Practice credits have no cash value.')}</Text>
               {error}
               {stake > balance &&
                 balance < 100000 &&
@@ -383,6 +382,10 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   const watching = g.replay && played !== flight;
   const concealed = done && (watching || (kind === 'rps' && g.mine && g.other));
   const inPlay = concealed ? balance - (won ? 2 * g.stake : g.winner === null ? g.stake : 0) : balance;
+  const bout = kind === 'bout';
+  const paper = dark ? '#261930' : '#fffaf4',
+    ink = dark ? '#fffaf4' : '#301938';
+  const Heading = bout ? Label : Text;
   const summary = (
     <View
       style={{
@@ -391,14 +394,26 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
         paddingVertical: 9,
         backgroundColor: colors.flow.surface,
         borderRadius: 16,
+        ...(bout
+          ? { marginHorizontal: 12, backgroundColor: dark ? '#392643' : '#f5ebe3', borderRadius: 11 }
+          : {}),
       }}
     >
       {(['Your stake', 'Winner gets', 'Practice credits'] as const).map((key, i) => (
-        <View style={{ flex: 1 }} key={key}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={text(11, colors.textSecondary)}>
-            {tr(key)}
-          </Text>
-          <Text style={text(15)}>{fmt([g.stake, g.stake * 2, inPlay][i])}</Text>
+        <View
+          style={{
+            flex: 1,
+            borderLeftWidth: bout && i ? 1 : 0,
+            borderLeftColor: dark ? '#ffffff44' : '#31133944',
+          }}
+          key={key}
+        >
+          <Heading numberOfLines={1} adjustsFontSizeToFit style={text(11, colors.textSecondary)}>
+            {tr(bout && i === 2 ? 'Credits' : key)}
+          </Heading>
+          <Heading style={bout ? { ...text(17, ink), fontFamily: fonts.semibold } : text(15)}>
+            {fmt([g.stake, g.stake * 2, inPlay][i])}
+          </Heading>
         </View>
       ))}
     </View>
@@ -454,13 +469,22 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
     level: 'Stakes returned',
   };
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.pageBg }}>
-      <View style={{ ...row, paddingHorizontal: 12, minHeight: 48 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: bout ? paper : colors.pageBg }}>
+      <View style={{ ...row, paddingHorizontal: 12, minHeight: bout ? 52 : 48 }}>
         <Pressable onPress={exit} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Go back')}>
-          <Text style={text(27)}>‹</Text>
+          <Heading style={text(27)}>{bout ? '←' : '‹'}</Heading>
         </Pressable>
-        <Text style={{ ...text(17), flex: 1, textAlign: 'left' }}>{title}</Text>
-        <Text
+        <Heading
+          style={{
+            ...text(17),
+            flex: 1,
+            textAlign: 'left',
+            ...(bout ? { fontFamily: fonts.bold, fontSize: 21, color: ink } : {}),
+          }}
+        >
+          {title}
+        </Heading>
+        <Heading
           style={{
             ...text(11, '#173a12'),
             borderRadius: 14,
@@ -470,7 +494,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
           }}
         >
           {tr('PRACTICE')}
-        </Text>
+        </Heading>
       </View>
       {summary}
       {error}
@@ -483,19 +507,21 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
         </View>
       ) : (
         <>
-          <View style={{ ...row, paddingHorizontal: 14, minHeight: 40 }}>
-            <Text style={{ ...text(13), flex: 1, textAlign: 'left' }}>
-              {tr(g.bot ? 'Computer' : 'Opponent')} ·{' '}
-              {tr(kind === 'bout' && !g.draw ? 'Shot {n}/12' : 'Round {n}', { n: g.round })}
-            </Text>
-            <Text style={text(14)}>
-              {done && !watching
-                ? tr(result)
-                : g.phase === 'flight' || watching
-                  ? tr('Shot replay')
-                  : g.seconds + 's'}
-            </Text>
-          </View>
+          {(!bout || !!g.draw) && (
+            <View style={{ ...row, paddingHorizontal: 14, minHeight: 40 }}>
+              <Text style={{ ...text(13), flex: 1, textAlign: 'left' }}>
+                {tr(g.bot ? 'Computer' : 'Opponent')} ·{' '}
+                {tr(kind === 'bout' && !g.draw ? 'Shot {n}/12' : 'Round {n}', { n: g.round })}
+              </Text>
+              <Text style={text(14)}>
+                {done && !watching
+                  ? tr(result)
+                  : g.phase === 'flight' || watching
+                    ? tr('Shot replay')
+                    : g.seconds + 's'}
+              </Text>
+            </View>
+          )}
           {kind === 'rps' && done && (
             <View style={{ flex: 1, ...center }}>
               <Text style={text(22)}>{tr(result)}</Text>
@@ -511,6 +537,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
           {kind === 'bout' ? (
             <Bout
               key={flight + g.phase}
+              watching={!!watching}
               playing={replay}
               g={g}
               send={send}
@@ -528,7 +555,70 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
               />
             )
           )}
-          {done && !watching && (
+          {bout && done && !watching && (
+            <View style={{ backgroundColor: '#441947' }}>
+              <View
+                style={{
+                  backgroundColor: paper,
+                  borderTopLeftRadius: 24,
+                  borderTopRightRadius: 24,
+                  paddingHorizontal: 17,
+                  paddingVertical: 10,
+                  gap: 7,
+                }}
+              >
+                <View style={row}>
+                  <Label
+                    adjustsFontSizeToFit
+                    numberOfLines={1}
+                    style={{ ...text(29, ink), fontFamily: fonts.bold, flex: 1, textAlign: 'left' }}
+                  >
+                    {tr(result)}
+                  </Label>
+                  {g.replay && (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => watch(replay + 1)}
+                      style={{
+                        borderRadius: 23,
+                        backgroundColor: '#d2f044',
+                        paddingHorizontal: 15,
+                        paddingVertical: 12,
+                        maxWidth: '50%',
+                      }}
+                    >
+                      <Label
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        style={{ ...text(15, '#25172e'), fontFamily: fonts.semibold }}
+                      >
+                        {tr('Watch replay')}
+                      </Label>
+                    </Pressable>
+                  )}
+                </View>
+                <View style={row}>
+                  <Label numberOfLines={2} style={{ ...text(12, ink), flex: 1, textAlign: 'left' }}>
+                    {g.reason && reasons[g.reason] ? tr(reasons[g.reason]) + ' · ' : ''}
+                    {tr('Profit')} {won ? '+' : ''}
+                    {fmt(won ? g.stake : g.winner === null ? 0 : -g.stake)}
+                  </Label>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={busy}
+                    onPress={again}
+                    hitSlop={6}
+                    style={{ paddingVertical: 8 }}
+                  >
+                    <Label style={{ ...text(14, ink), fontFamily: fonts.semibold }}>
+                      {tr(g.bot ? 'Play again' : 'Find a player')} →
+                    </Label>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          )}
+          {!bout && done && !watching && (
             <View style={{ gap: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
               {g.reason && reasons[g.reason] && <Text style={text(13)}>{tr(reasons[g.reason])}</Text>}
               {actions}
