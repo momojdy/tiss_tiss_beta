@@ -68,12 +68,12 @@ export default function Bout({
   const style = { fontFamily: fonts.medium, fontSize: 14, color: '#fff8ea', textAlign: 'center' } as const;
   if (g.draw && g.phase !== 'finished' && g.phase !== 'cancelled')
     return (
-      <View style={{ flex: 1, alignItems: 'center', backgroundColor: '#38163f', paddingVertical: 8 }}>
+      <View style={{ flex: 1, alignItems: 'center', backgroundColor: dark ? '#38163f' : '#fffaf4', paddingVertical: 8 }}>
         <OpeningDraw
           draw={g.draw}
           width={Math.min(width - 8, 420)}
           bot={g.bot}
-          dark
+          dark={dark}
           reduced={reduced}
           disabled={busy || g.phase !== 'draw' || g.draw.mine !== null}
           choose={(i) => send('pick', i + 1)}
@@ -157,7 +157,7 @@ export default function Bout({
               ? 'Last Stand'
               : 'Shot replay';
   return (
-    <View style={{ flex: 1, backgroundColor: '#441947' }}>
+    <View style={{ flex: 1, backgroundColor: dark ? '#26122e' : '#441947' }}>
       <View style={{ backgroundColor: paper }}>
         <Player
           small={small}
@@ -223,9 +223,9 @@ export default function Bout({
               <PuckDefs />
               <Defs>
                 <LinearGradient id="court" x1="0%" y1="0%" x2="85%" y2="100%">
-                  <Stop stopColor="#ebbff3" />
-                  <Stop offset=".52" stopColor="#d69ee6" />
-                  <Stop offset="1" stopColor="#e6b4ed" />
+                  <Stop stopColor={dark ? '#9b74bc' : '#ebbff3'} />
+                  <Stop offset=".52" stopColor={dark ? '#805ca6' : '#d69ee6'} />
+                  <Stop offset="1" stopColor={dark ? '#a079c3' : '#e6b4ed'} />
                 </LinearGradient>
               </Defs>
               {!last && (

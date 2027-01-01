@@ -69,7 +69,9 @@ function Choices({
   const pickable = g.seconds > 0 && g.phase === 'pick' && g.mine === null && !busy;
   const own = g.side - 1,
     enemy = 1 - own;
-  const text = { fontFamily: fonts.medium, color: '#fff', textAlign: 'center', fontSize: 14 } as const;
+  const { dark } = useFrenziesTheme();
+  const backdrop = odd ? (dark ? '#290831' : '#f6edff') : (dark ? '#0b4355' : '#e1f3f8');
+  const text = { fontFamily: fonts.medium, color: dark ? '#fff' : odd ? '#341345' : '#103847', textAlign: 'center', fontSize: 14 } as const;
   const buttons = (n: number, selected: number | undefined, select: (v: number) => void) => (
     <View style={row}>
       {Array.from({ length: n }, (_, i) => i + 1).map((i) => (
@@ -82,7 +84,7 @@ function Choices({
           style={{
             flex: 1,
             borderRadius: 11,
-            backgroundColor: i === selected ? '#ccf45e' : '#fff4e5',
+            backgroundColor: i === selected ? '#ccf45e' : dark ? '#fff4e5' : '#fff',
             height: 46,
             ...center,
           }}
@@ -95,7 +97,7 @@ function Choices({
   const cargo = (n: number) =>
     tr('Load') + ' ' + (1 + Math.floor((n - 1) / 3)) + '   ·   ' + tr('Lock') + ' ' + (1 + ((n - 1) % 3));
   return (
-    <View style={{ backgroundColor: odd ? '#290831' : '#0b4355', flex: 1, padding: 12, gap: 8 }}>
+    <View style={{ backgroundColor: backdrop, flex: 1, padding: 12, gap: 8 }}>
       <Text style={text}>
         {tr(g.bot ? 'Computer' : 'Opponent')} {g.score[enemy]} – {g.score[own]} {tr('You')}
       </Text>
@@ -112,8 +114,8 @@ function Choices({
         />
       ) : (
         <View style={{ flex: 1, borderRadius: 16, overflow: 'hidden', backgroundColor: '#15657a' }}>
-          <Image source={assets.lls} style={StyleSheet.absoluteFill} resizeMode="cover" />
-          <View style={{ marginTop: 'auto', padding: 10, backgroundColor: '#052b3cda', gap: 6 }}>
+          <Image source={assets.lls} style={{ width: '100%', height: '100%', position: 'absolute', opacity: dark ? 0.64 : 1 }} resizeMode="cover"  />
+          <View style={{ marginTop: 'auto', padding: 10, backgroundColor: dark ? '#052b3cec' : '#ffffffed', gap: 6 }}>
             <Text style={text}>
               {tr(
                 (g.score[0] === 3 && g.score[1] === 3) || g.round === 8
@@ -128,7 +130,7 @@ function Choices({
                   style={{
                     width: 44,
                     height: 24,
-                    backgroundColor: i <= g.score[own] ? '#ed783c' : '#ffffff42',
+                    backgroundColor: i <= g.score[own] ? '#ed783c' : dark ? '#ffffff42' : '#cbdfe5',
                     borderRadius: 4,
                   }}
                 />
@@ -591,7 +593,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
             )
           )}
           {bout && done && !watching && (
-            <View style={{ backgroundColor: '#441947' }}>
+            <View style={{ backgroundColor: dark ? '#26122e' : '#441947' }}>
               <View
                 style={{
                   backgroundColor: paper,

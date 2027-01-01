@@ -1,3 +1,9 @@
+## Frenzies game appearance
+
+The Frenzies appearance preference now changes the playfields in Gòl Gòl, Ricochet, Kwòs, Bout Tab, Odd-even and Load Lock Ship. Koridò and Rock Paper Scissors already use that preference. The home carousel and All games grid share a new illustrated Gòl Gòl card. The lobby retains its separate poster. Ricochet no longer draws palm trees behind the controls.
+
+Verified both modes in isolated Expo web practice previews for the six updated games and RPS, plus both catalog layouts. Type checking and 78 Frenzies tests passed. ESLint reported three existing Ricochet gesture ref warnings. Native builds and hosted multiplayer were not tested.
+
 ## Frenzies missed decisions
 
 Seven practice games now warn after a missed decision. Two consecutive misses or three total forfeit the match. Required setup has a 15-second grace period. RPS keeps its existing deadline rules. See [penalties and virtual refunds](docs/frenzies/README.md#missed-decisions).

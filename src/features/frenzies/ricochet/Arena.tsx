@@ -1,3 +1,4 @@
+import { useFrenziesTheme } from '../flow/useTheme';
 import TurnClock from '../TurnClock';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, View, StyleSheet } from 'react-native';
@@ -22,6 +23,7 @@ const fill = StyleSheet.absoluteFill;
 const pool = 'M20 4H280L296 20V380L280 396H20L4 380V20Z';
 
 const Water = React.memo(function Water({ reduced }: { reduced: boolean }) {
+  const { dark } = useFrenziesTheme();
   const [drift] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduced) return;
@@ -46,9 +48,9 @@ const Water = React.memo(function Water({ reduced }: { reduced: boolean }) {
       <Svg width="100%" height="100%" viewBox="0 0 300 400">
         <Defs>
           <LinearGradient id="lagoon" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop stopColor="#08203d" />
-            <Stop offset=".5" stopColor="#086879" />
-            <Stop offset="1" stopColor="#06364c" />
+            <Stop stopColor={dark ? '#08203d' : '#106c88'} />
+            <Stop offset=".5" stopColor={dark ? '#086879' : '#119894'} />
+            <Stop offset="1" stopColor={dark ? '#06364c' : '#086786'} />
           </LinearGradient>
         </Defs>
         <Path d={pool} fill="url(#lagoon)" />
@@ -239,6 +241,8 @@ function Clock({ end, phase }: { end: Props['end']; phase: string }) {
   return <TurnClock seconds={Math.ceil(ms / 1000)} active={phase === 'aim' || phase === 'setup'} testID="ricochet-clock" />;
 }
 export default function Arena({ g, width, end, send, busy, reduced }: Props) {
+  const { dark } = useFrenziesTheme();
+  const ink = dark ? '#fff' : '#113742';
   const { tr } = useFrenziesCopy();
   const me = g.side - 1,
     opp = 1 - me;
@@ -365,10 +369,10 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
           )}
         </Svg>
       </View>
-      <Text style={{ flex: 1, color: 'white', fontFamily: fonts.medium, fontSize: 15 }}>
+      <Text style={{ flex: 1, color: ink, fontFamily: fonts.medium, fontSize: 15 }}>
         {tr(self ? 'You' : g.bot ? 'Computer' : 'Opponent')}
       </Text>
-      <Text style={{ color: '#fff', fontFamily: fonts.medium, fontSize: 14 }}>
+      <Text style={{ color: ink, fontFamily: fonts.medium, fontSize: 14 }}>
         {g.score[self ? me : opp] -
           (g.phase === 'reveal' &&
           g.shots?.[self ? me : opp]?.hit != null &&
@@ -464,17 +468,17 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
           minHeight: 58,
           padding: 8,
           borderRadius: 18,
-          backgroundColor: '#052631',
+          backgroundColor: dark ? '#052631' : '#dcefeb',
           gap: 10,
         }}
       >
-        <Text style={{ color: '#8debdc', fontFamily: fonts.semibold, paddingHorizontal: 5 }}>
+        <Text style={{ color: dark ? '#8debdc' : '#09615b', fontFamily: fonts.semibold, paddingHorizontal: 5 }}>
           {g.gold ? '◆' : g.round_no + ' / 7'}
         </Text>
         <View style={{ flex: 1, gap: 5 }}>
           <Text
             style={{
-              color: '#e1f8ee',
+              color: ink,
               fontSize: 13,
               fontFamily: fonts.medium,
               textAlign: 'left',

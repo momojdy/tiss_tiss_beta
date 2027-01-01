@@ -1,3 +1,4 @@
+import { useFrenziesTheme } from '../flow/useTheme';
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,6 +7,7 @@ import Svg, { Path, Circle, Ellipse, Defs, RadialGradient, Stop } from 'react-na
 const stadium = require('./stadium.png');
 const sheet = require('./players.png');
 export function Stadium({ poster = false, card = false }: { poster?: boolean; card?: boolean }) {
+  const { dark } = useFrenziesTheme();
   return (
     <View
       pointerEvents="none"
@@ -13,9 +15,9 @@ export function Stadium({ poster = false, card = false }: { poster?: boolean; ca
     >
       {poster ? (
         <Image
-          source={require('./poster.png')}
+          source={card ? require('./card.jpg') : require('./poster.png')}
           resizeMode="cover"
-          style={{ width: '100%', height: card ? '75%' : '100%' }}
+          style={{ width: '100%', height: '100%' }}
         />
       ) : (
         <Image
@@ -26,12 +28,14 @@ export function Stadium({ poster = false, card = false }: { poster?: boolean; ca
       )}
       {card ? (
         <LinearGradient
-          colors={['transparent', '#021c17e6', '#011710']}
+          colors={['#021c1700', '#021c17bc', '#011710eb']}
           style={{ position: 'absolute', bottom: 0, width: '100%', height: '54%' }}
         />
       ) : !poster ? (
         <LinearGradient
-          colors={['#061f19e0', 'transparent', 'transparent', '#061f19']}
+          colors={dark
+            ? ['#061f19', '#0e16496b', '#06283545', '#061f19']
+            : ['#f5faf3', '#f5faf300', '#f5faf300', '#f5faf3']}
           locations={[0, 0.2, 0.79, 1]}
           style={StyleSheet.absoluteFill}
         />

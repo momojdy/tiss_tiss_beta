@@ -1,3 +1,4 @@
+import { useFrenziesTheme } from '../flow/useTheme';
 import React from 'react';
 import { Image, View } from 'react-native';
 import Svg, { Path, Rect, Circle, G, Defs, LinearGradient, Stop } from 'react-native-svg';
@@ -64,6 +65,7 @@ function NumberCover({ portrait }: { portrait: boolean }) {
 }
 
 export function Art({ cover = false, portrait = false }: { cover?: boolean; portrait?: boolean }) {
+  const { dark } = useFrenziesTheme();
   if (cover) return <NumberCover portrait={portrait} />;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
@@ -72,6 +74,7 @@ export function Art({ cover = false, portrait = false }: { cover?: boolean; port
         resizeMode="contain"
         style={{ width: `${(1717 / 1020) * 100}%`, height: '100%' }}
       />
+      {dark && <View style={{ position: 'absolute', inset: 0, backgroundColor: '#21033952' }} />}
     </View>
   );
 }

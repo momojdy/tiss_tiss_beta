@@ -25,8 +25,6 @@ import { practiceStake } from '../rps/practice';
 import { useMatch, type Start } from './useMatch';
 import { useReducedMotion } from '../korido/Rivaj';
 import Arena from './Arena';
-import { Palm } from './Lagoon';
-import Svg from 'react-native-svg';
 type Props = { onBack: () => void; onLive: () => void; onTournament: () => void };
 const reasons = {
   gold: 'Golden Crystal',
@@ -73,6 +71,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
     const t = setTimeout(() => show(true), reduced ? 0 : 850);
     return () => clearTimeout(t);
   }, [finished, reduced]);
+  const waterBg = dark ? '#071d2a' : '#f3fbfa';
   const accent = dark ? '#c5f254' : '#173a12',
     surface = dark ? '#1b2a1f' : '#f4f6f2';
   const text = (fontSize = 14, color = colors.textPrimary) => ({
@@ -181,29 +180,20 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
           onTournament={onTournament}
         />
       ) : (
-        <View style={{ flex: 1, backgroundColor: '#071d2a' }}>
-          <View
-            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }}
-            pointerEvents="none"
-          >
-            <Svg width="100%" height="100%" viewBox="0 0 390 140" preserveAspectRatio="none">
-              <Palm x={-8} y={118} scale={0.82} />
-              <Palm x={400} y={110} scale={-0.76} />
-            </Svg>
-          </View>
+        <View style={{ flex: 1, backgroundColor: waterBg }}>
           <FrenziesPage
             scrollEnabled={false}
             header={
               <View>
                 <FrenziesHeader
-                  theme={{ ...colors, pageBg: '#071d2a', textPrimary: '#ffffff' }}
+                  theme={{ ...colors, pageBg: waterBg }}
                   variant="game"
                   title="Ricochet"
                   demo
                   showPoints={false}
                   onBack={back}
                 />
-                <StatusBar style="light" />
+                <StatusBar style={dark ? 'light' : 'dark'} />
               </View>
             }
             contentStyle={{
@@ -214,7 +204,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
             }}
           >
             <View
-              style={[row, { width: size, minHeight: 48, backgroundColor: '#103443', borderRadius: 16 }]}
+              style={[row, { width: size, minHeight: 48, backgroundColor: dark ? '#103443' : '#dcefeb', borderRadius: 16 }]}
             >
               {[
                 ['Your stake', g.stake],
@@ -222,8 +212,8 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
                 ['Practice credits', balance],
               ].map(([key, n]) => (
                 <View key={key} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={[text(11, '#dbf6e8'), { textAlign: 'center' }]}>{tr(String(key))}</Text>
-                  <Text style={text(15, 'white')}>{format(Number(n))}</Text>
+                  <Text style={[text(11, dark ? '#dbf6e8' : '#325651'), { textAlign: 'center' }]}>{tr(String(key))}</Text>
+                  <Text style={text(15, colors.textPrimary)}>{format(Number(n))}</Text>
                 </View>
               ))}
             </View>

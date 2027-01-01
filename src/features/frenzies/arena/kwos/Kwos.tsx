@@ -155,7 +155,7 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
       style={[
         row,
         {
-          backgroundColor: '#07342bea',
+          backgroundColor: dark ? '#07342bf5' : '#fffbedf5',
           paddingHorizontal: 10,
           borderRadius: 22,
           alignSelf: 'flex-start',
@@ -164,8 +164,8 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
       ]}
     >
       <Pawn rival={i !== seat} size={compact ? 26 : 34} />
-      <Text style={text(14, 'white')}>{i === seat ? tr('You') : tr(g.bot ? 'Computer' : 'Opponent')}</Text>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={[text(12, '#fff5d1'), { flexShrink: 1 }]}>
+      <Text style={text(14)}>{i === seat ? tr('You') : tr(g.bot ? 'Computer' : 'Opponent')}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={[text(12, dark ? '#fff5d1' : '#3b5144'), { flexShrink: 1 }]}>
         {stats(i)}
       </Text>
     </View>
@@ -178,6 +178,7 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
         style={{ flex: 1, overflow: 'hidden', paddingVertical: compact ? 3 : 9 }}
         resizeMode="cover"
       >
+        {dark && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#03193298' }]} />}
         {sd && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#491a4670' }]} />}
         <View style={[row, { paddingHorizontal: 10, justifyContent: 'space-between' }]}>
           <View style={{ flex: 1 }}>{portrait(other)}</View>

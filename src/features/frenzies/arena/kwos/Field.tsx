@@ -1,3 +1,4 @@
+import { useFrenziesTheme } from '../../flow/useTheme';
 import React, { useState, useEffect } from 'react';
 import { View, Image, Pressable, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Rect, Ellipse } from 'react-native-svg';
@@ -213,6 +214,7 @@ export default function Field({
   placing,
   label,
 }: Props) {
+  const { dark } = useFrenziesTheme();
   const [scale, measure] = useState(0);
   return (
     <View
@@ -280,8 +282,8 @@ export default function Field({
                       : legal && !placing
                         ? '#bfed638a'
                         : row < 3
-                          ? '#ff925c50'
-                          : '#20ba9980',
+                          ? dark ? '#892e457a' : '#ff925c50'
+                          : dark ? '#064c727a' : '#20ba9980',
                   }}
                 />
                 {(row === 0 || row === 5) && (

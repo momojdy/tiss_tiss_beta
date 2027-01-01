@@ -1,3 +1,4 @@
+import { useFrenziesTheme } from '../flow/useTheme';
 import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import React, { useEffect, useState } from 'react';
@@ -25,15 +26,14 @@ import { useMatch, type Start, type Game } from './useMatch';
 
 const pickSeconds = 15;
 const lime = '#c1f348',
-  green = '#061f19',
-  panel = '#092c24ed';
+  green = '#061f19';
 const row = {
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 6,
 } as const;
-const type = (fontSize = 14, color = '#fff') => ({
+const labelStyle = (fontSize = 14, color = '#fff') => ({
   fontFamily: fonts.medium,
   fontSize,
   color,
@@ -51,6 +51,7 @@ function Button({
   disabled?: boolean;
   quiet?: boolean;
 }) {
+  const { dark } = useFrenziesTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -65,7 +66,7 @@ function Button({
         opacity: disabled ? 0.56 : pressed ? 0.75 : 1,
       })}
     >
-      <Text style={type(15, quiet ? 'white' : green)}>{label}</Text>
+      <Text style={labelStyle(15, quiet && dark ? 'white' : green)}>{label}</Text>
     </Pressable>
   );
 }
@@ -91,13 +92,18 @@ function Name({ g, side, amber }: { g: Game; side: number; amber: boolean }) {
           <Icon name="person" color="#fff" size={16} />
         </View>
       )}
-      <Text numberOfLines={1} style={{ ...type(), flex: 1, textAlign: mine ? 'left' : 'right' }}>
+      <Text numberOfLines={1} style={{ ...labelStyle(), flex: 1, textAlign: mine ? 'left' : 'right' }}>
         {p?.name || tr(mine ? 'You' : g.bot ? 'Computer' : 'Opponent')}
       </Text>
     </View>
   );
 }
 export default function Gol(props: Props) {
+  const { dark } = useFrenziesTheme();
+  const page = dark ? green : '#f5faf3';
+  const panel = dark ? '#092c24f5' : '#fffffff5';
+  const muted = dark ? '#cce0d6' : '#406055';
+  const type = (size = 14, color = dark ? '#fff' : green) => labelStyle(size, color);
   const { tr, number } = useFrenziesCopy();
   const { state, game: g, seconds, busy, offline, problem, send } = useMatch();
   const [points, setPoints] = useState<number | null>(null);
@@ -182,13 +188,13 @@ export default function Gol(props: Props) {
         ...row,
         paddingVertical: 6,
         paddingHorizontal: 10,
-        backgroundColor: g ? green : panel,
+        backgroundColor: g ? page : panel,
         borderRadius: 14,
       }}
     >
       {['Your stake', 'Winner gets', 'Practice credits'].map((label, i) => (
         <View key={label} style={{ flex: 1 }}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={type(11, '#cce0d6')}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={type(11, muted)}>
             {tr(label)}
           </Text>
           <Text style={type(15)}>
@@ -265,7 +271,7 @@ export default function Gol(props: Props) {
         flex: 1,
         paddingTop: Math.max(6, top),
         paddingBottom: Platform.OS === 'android' ? 10 : Math.max(10, bottom + 6),
-        backgroundColor: green,
+        backgroundColor: page,
       }}
     >
       <KeyboardAvoidingView
@@ -279,7 +285,7 @@ export default function Gol(props: Props) {
             hitSlop={12}
             onPress={back}
           >
-            <Icon name="chevron-left" size={26} color="#fff" />
+            <Icon name="chevron-left" size={26} color={dark ? "#fff" : green} />
           </Pressable>
           <Text style={{ ...type(19), flex: 1, textAlign: 'left' }}>Gòl Gòl</Text>
           <Text
@@ -324,7 +330,7 @@ export default function Gol(props: Props) {
                   <Player amber={v} size={Math.min(141, height * 0.18, (width - 74) / 2)} />
                   <Text
                     style={{
-                      ...type(13, v === amber ? green : 'white'),
+                      ...type(13, v === amber ? green : undefined),
                       backgroundColor: v === amber ? lime : panel,
                       paddingHorizontal: 15,
                       paddingVertical: 5,
@@ -340,7 +346,7 @@ export default function Gol(props: Props) {
               <Text style={type(14)}>
                 {tr('First to 3')} · {tr('{n}s per pick', { n: pickSeconds })}
               </Text>
-              <Text style={type(12, '#e2ede6')}>
+              <Text style={type(12, muted)}>
                 {tr(
                   'Miss a pick and your opponent scores. Two double timeouts refund both stakes.',
                 )} {tr(missRule)}
@@ -355,7 +361,7 @@ export default function Gol(props: Props) {
                   maxLength={7}
                   style={{
                     ...type(18),
-                    backgroundColor: '#21463e',
+                    backgroundColor: dark ? '#21463e' : '#e3efe6',
                     borderRadius: 13,
                     width: 96,
                     height: 42,
@@ -363,13 +369,13 @@ export default function Gol(props: Props) {
                 />
                 {[1, 2, 5].map((n) => (
                   <Pressable key={n} onPress={() => input(String(n))} style={{ padding: 9 }}>
-                    <Text style={type(16, lime)}>{n}</Text>
+                    <Text style={type(16, dark ? lime : '#306619')}>{n}</Text>
                   </Pressable>
                 ))}
               </View>
               {credits(stake)}
               {stake > balance && (
-                <Text style={type(13, '#ffcb81')}>{tr('Insufficient practice credits')}</Text>
+                <Text style={type(13, dark ? '#ffcb81' : '#923307')}>{tr('Insufficient practice credits')}</Text>
               )}
               {stake > balance && balance < 100000 && (
                 <Button
@@ -387,7 +393,7 @@ export default function Gol(props: Props) {
                   if (next?.game) setup(null);
                 }}
               />
-              <Text style={type(12, '#cce0d6')}>{tr('Practice credits have no cash value.')}</Text>
+              <Text style={type(12, muted)}>{tr('Practice credits have no cash value.')}</Text>
             </View>
           </ScrollView>
         ) : (
@@ -408,11 +414,11 @@ export default function Gol(props: Props) {
                     marginVertical: 5,
                     borderRadius: 22,
                     height: 39,
-                    backgroundColor: '#031b23a8',
+                    backgroundColor: '#031b23de',
                   }}
                 >
                   <Name g={g} side={g.side} amber={amber} />
-                  <Text style={{ ...type(20), minWidth: 65 }}>
+                  <Text style={{ ...labelStyle(20), minWidth: 65 }}>
                     {score(g.side)} – {score(3 - g.side)}
                   </Text>
                   <Name g={g} side={3 - g.side} amber={!amber} />
@@ -422,14 +428,14 @@ export default function Gol(props: Props) {
                     ...row,
                     justifyContent: 'center',
                     alignSelf: 'center',
-                    backgroundColor: '#031b23a8',
+                    backgroundColor: '#031b23de',
                     paddingLeft: 12,
                     paddingRight: 4,
                     borderRadius: 18,
                     minHeight: 30,
                   }}
                 >
-                  <Text style={type(13)}>
+                  <Text style={labelStyle(13)}>
                     {round
                       ? tr('Shot replay')
                       : ended
@@ -440,7 +446,7 @@ export default function Gol(props: Props) {
                   </Text>
                   {!ended && !round && (
                     seconds > pickSeconds && g.phase === 'playing' ? (
-                      <Text style={type(16)}>…</Text>
+                      <Text style={labelStyle(16)}>…</Text>
                     ) : (
                       <TurnClock seconds={seconds} active={g.phase === 'playing' && g.mine == null} />
                     )
@@ -593,7 +599,7 @@ export default function Gol(props: Props) {
                     <Text
                       numberOfLines={1}
                       adjustsFontSizeToFit
-                      style={{ ...type(12, '#cce0d6'), flexShrink: 1 }}
+                      style={{ ...type(12, muted), flexShrink: 1 }}
                     >
                       {tr('Round history')}
                     </Text>
