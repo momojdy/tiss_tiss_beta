@@ -1,6 +1,14 @@
+## Frenzies Titato and centered results
+
+Frenzies → View all → Titato opens a light or dark 5×5 game for computer and human practice. The home carousel stays at seven. The [game guide](docs/frenzies/README.md#titato) explains simultaneous moves, scoring and Last Line. Hosted Supabase has the practice migration. Stakes are virtual only.
+
+Kwòs, Bout Tab, Gòl Gòl, Odd-even, Load Lock Ship and Titato now show centered outcomes with settlement details. RPS keeps its hand reveal and result dialog. Koridò and Ricochet already center their results.
+
+Checks covered TypeScript, 78 Frenzies tests, 10 isolated SQL suites and the Expo web preview. ESLint reported 71 warnings and no errors on the checked files. Two local sessions played Titato, checked settlement and reviewed moves. Kwòs replay was checked against a local computer opponent. Hosted scoring and function routing were checked separately. Native device testing, a hosted two-player match and a mobile release remain open.
+
 ## Frenzies match presentation and profile identity
 
-All eight practice games share the Wantiss game header, lighter Inter titles, a single-line stake summary and settled balance feedback. Odd-even uses one row for picks and confirmation. The grid abbreviates Rock Paper Scissors as RPS and uses LLS on narrow phones. RPS keeps its illustrated hands and server deadlines.
+All nine practice games share the Wantiss game header, lighter Inter titles, a single-line stake summary and settled balance feedback. Odd-even uses one row for picks and confirmation. The grid abbreviates Rock Paper Scissors as RPS and uses LLS on narrow phones. RPS keeps its illustrated hands and server deadlines.
 
 The match profile lookup returns only nicknames and avatar URLs for the caller's own match. Gòl Gòl already returns those fields. Rankings use profile_nickname instead of full_name. Missing photos fall back to initials, with robot icons reserved for computers. Both profile migrations are installed on the hosted Wantiss project. Real-money play remains disabled.
 
@@ -20,7 +28,7 @@ Checked with rollback SQL fixtures, TypeScript, scoped lint, the Frenzies test s
 
 ## Frenzies clocks and game discovery
 
-Kwòs allows 25 seconds for setup, each move and the deciding pick on the hosted practice server. All eight games use the same decision clock. It pulses red once per second from 10 through 6, then twice per second from 5 through 1 with a 6% scale pulse. The white digits stay fully opaque. Reduced motion uses solid red. The seven-game carousel leaves Bout Tab in View all. Each grid tile carries its duration on the artwork.
+Kwòs allows 25 seconds for setup, each move and the deciding pick on the hosted practice server. All nine games use the same decision clock. It pulses red once per second from 10 through 6, then twice per second from 5 through 1 with a 6% scale pulse. The white digits stay fully opaque. Reduced motion uses solid red. The seven-game carousel leaves Bout Tab in View all. Each grid tile carries its duration on the artwork.
 
 Checked the catalog and Kwòs countdown in isolated Expo web, local SQL matches and hosted deadline calculations. Native device checks remain open.
 
@@ -42,13 +50,13 @@ The full-bleed rooftop card, angled lavender board, player rows, aim guide and s
 
 ## Frenzies virtual stakes
 
-All eight catalog games support computer and equal-stake player practice with separate virtual balances. Bout Tab uses the rooftop court and a high-card choice of shooting order. Load Lock Ship is a playable three-lane prototype. RPS and Odd-even use authenticated server matches from the catalog. The older preview flows and their balances are separate. No Wallet transfers, fees, rewards, live stakes or tournament registration.
+All nine catalog games support computer and equal-stake player practice with separate virtual balances. Bout Tab uses the rooftop court and a high-card choice of shooting order. Load Lock Ship is a playable three-lane prototype. RPS and Odd-even use authenticated server matches from the catalog. The older preview flows and their balances are separate. No Wallet transfers, fees, rewards, live stakes or tournament registration.
 
 The January 1 practice migrations for the shared arena, Ricochet clock and Koridò order are installed on Wantiss. Follow the [game rules and verification notes](docs/frenzies/README.md#practice). Hosted SQL tests ran inside rolled-back transactions. Checks included 78 Frenzies tests, TypeScript via native preview with temporary path mappings and isolated Expo web with local PostgreSQL. Lint has warnings. No physical-device or live two-phone test. Simulations still show possible first-shot bias. The checks do not certify bot resistance or fairness for paid competition.
 
 ## Frenzies game catalog
 
-View all opens a scrollable four-column grid of all eight games. Tap anywhere on a tile to open its lobby. The home row shows seven games. View all includes Bout Tab. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
+View all opens a scrollable four-column grid of all nine games. Tap anywhere on a tile to open its lobby. The home row shows seven games. View all includes Bout Tab and Titato. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
 
 ## Gòl Gòl practice
 

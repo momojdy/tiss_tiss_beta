@@ -441,7 +441,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [practiceOrigin, setPracticeOrigin] = useState<'frenziesRpsLobby' | 'frenziesDemo'>('frenziesRpsLobby');
   const [simulatedPractice, setSimulatedPractice] = useState(false);
   const [practiceCredits, setPracticeCredits] = useState(10);
-  const [arenaKind, setArenaKind] = useState<'kwos' | 'lls' | 'bout' | 'oddEven' | 'rps'>('rps');
+  const [arenaKind, setArenaKind] = useState<'titato' | 'kwos' | 'lls' | 'bout' | 'oddEven' | 'rps'>('rps');
   const [frenziesGame, setFrenziesGame] = useState<'rps' | 'lls' | 'korido'>('rps');
   const [playersOrigin, setPlayersOrigin] = useState<'frenziesDemo' | 'frenziesRpsLobby' | 'frenzies'>('frenziesDemo');
   const [shieldCheckout, setShieldCheckout] = useState({ quantity: 5, total: 1 });
@@ -770,7 +770,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         inbox={inbox} onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'frenzies')}
         onBack={() => { returnFromFootprintsFeature('frenzies',frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={gameId => {
         if (gameId === 'gol') {setBuyerScreen('gol');return;}
-        if (gameId === 'oddEven' || gameId === 'rps' || gameId === 'kwos' || gameId === 'bout' || gameId === 'lls') {
+        if (gameId === 'titato' || gameId === 'oddEven' || gameId === 'rps' || gameId === 'kwos' || gameId === 'bout' || gameId === 'lls') {
           setArenaKind(gameId);
           setBuyerScreen('practiceArena');
           return;

@@ -2,7 +2,7 @@
 
 **Fast PvP. Big fun.** Frenzies gives customers a reason to return between shopping visits. Learn a game quickly, practice, challenge another person, compete for a streak and build a reputation. Players should understand who they are playing, how they won and where every credit went.
 
-**Release status — practice and previews.** All eight games support computer practice and server-backed practice matchmaking with virtual credits. Paid play, tournament registration, purchases and official rewards must stay closed until their release gates pass. No device or financial certification is implied.
+**Release status — practice and previews.** All nine games support computer practice and server-backed practice matchmaking with virtual credits. Paid play, tournament registration, purchases and official rewards must stay closed until their release gates pass. No device or financial certification is implied.
 
 This handoff consolidates the December 29, 2026 master specification, subsequent owner corrections, design reviews, implementation history and a code and database review against [main at 43d7794](https://github.com/momojdy/tiss_tiss_beta/commit/43d7794c1e4c5511e47e1e864ede726faa272c5e). Use the latest explicit owner decision when earlier notes conflict. **Current** describes observed behavior, **target** describes an agreed experience, and **open** requires a decision or evidence. A practice default is never automatic approval for cash play.
 
@@ -15,6 +15,7 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 | Open Frenzies | Restored buyer screens, shared navigation, appearance, translations, stats and ranking reads | Validate every route on devices and verify production data sources |
 | Rock Paper Scissors · ~2 min | Server practice, private picks, existing illustrated reveal, one replay on equal moves | Native and paired device tests |
 | Load Lock Ship · ~4 min | Playable virtual-stake lane prototype | Playtest cargo rules and duration |
+| Titato | Secret simultaneous moves, shared gold starts and turn review | Measure overtime frequency and check native rendering |
 | Kwòs | Simultaneous crossings, hidden bombs and replay | Device, network and balance testing |
 | Bout Tab · ~3 min | High-card opening, alternating shots, server physics, replay and Last Stand | First-shot advantage, long matches, animation and human playtesting |
 | Play Koridò · ~7 min | Computer and equal-stake human practice, timed server turns, draggable walls | Native QA, fairness and reconnect testing |
@@ -31,7 +32,7 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 - Choose Practice (Demo), Live Challenge or Tournament. Practice is currently preselected. Show relevant information and one reachable action. Mode selection is separate from choosing computer versus human.
 - Target flow after mode selection → opponent or open challenge → stake and confirmation → match → reveal or finish → result and balance → request replay or leave. Show both stakes, pool, fee where applicable, payout, profit and funds available before committing. Keep match amounts visible during play.
 - On results show the opponent, outcome and reason, amount credited or lost and available balance. A human replay needs both players' consent, a new funds check and a fresh commitment. If short, show the shortfall and the correct refill route. Never auto-charge a replay.
-- [App.tsx](../../App.tsx) routes the buyer catalog to [PracticeArena](../../src/features/frenzies/arena/PracticeArena.tsx) for Kwòs, Bout Tab, RPS, Odd-even and Load Lock Ship. Koridò, Ricochet and Gòl Gòl retain their existing practice services and lobbies. The old local RPS and free Odd-even demos are legacy preview code.
+- [App.tsx](../../App.tsx) routes the buyer catalog to [PracticeArena](../../src/features/frenzies/arena/PracticeArena.tsx) for Titato, Kwòs, Bout Tab, RPS, Odd-even and Load Lock Ship. Koridò, Ricochet and Gòl Gòl retain their existing practice services and lobbies. The old local RPS and free Odd-even demos are legacy preview code.
 - Current carousel order is RPS, LLS, Koridò, Ricochet, Odd-even, Gòl Gòl and Kwòs. Cap the carousel at seven. View all includes Bout Tab and every additional game in four columns with durations on the artwork. Keep one entry per game in the shared catalog. Load Lock Ship, Ricochet and Gòl Gòl use white Challenge buttons. In All games, tap the art or label to open the lobby. Omit action buttons on these tiles. Preserve the approved game names, labels and artwork.
 - [Flow preview](FLOW_PREVIEW.md), `FrenziesWorkspace`, standalone/preview entries and [flow fixtures](../../src/features/frenzies/flow) describe an earlier in-memory simulation. Do not substitute that workspace for the buyer journey or count its screens as working services.
 
@@ -76,7 +77,7 @@ Practice credits have **zero cash value**. They can be staked, won, lost and rep
 
 | System | Current behavior |
 | --- | --- |
-| Kwòs, Bout Tab, RPS, Load Lock Ship, Odd-even | [Server practice](../../supabase/migrations/20270101010000_frenzies_practice.sql), one balance per account and game, initially 10, free +10 refill up to 1,000. Stakes from 0.01 to 1,000 in hundredths, limited by balance. The old session balance is separate |
+| Titato, Kwòs, Bout Tab, RPS, Load Lock Ship, Odd-even | [Server practice](../../supabase/migrations/20270101010000_frenzies_practice.sql), one balance per account and game, initially 10, free +10 refill up to 1,000. Stakes from 0.01 to 1,000 in hundredths, limited by balance. The old session balance is separate |
 | Koridò, Ricochet and Gòl Gòl | Separate authenticated server accounts per game, each starting at 10, +10 refill up to 1,000. Practice stake range 0.01–1,000 within available funds, up to two decimal places |
 | Economics | Equal stakes, zero fee. A 2-credit stake per person pays 4 total to the winner, a gain of 2. Loser loses 2. A returned stake earns nothing |
 | Human queues in practice | Same stake, wait up to 60 seconds, cancel or expire unmatched for a refund. Resume an active match, resign or acknowledge a result. Playing again starts a fresh search and does not reserve the last rival |
@@ -193,6 +194,16 @@ The customer name is **Ricochet**. Use the first tropical concept with flatter i
 ## Load Lock Ship
 
 Practice prototype. Both players secretly choose one of three lanes to load and one rival lane to lock. Confirm both within 15 seconds. An unblocked load ships one crate. A sole pick wins one crate. A shared miss repeats the round. First to three or leader at seven rounds wins. Equal scores at the target or limit get one extra round with the same stake. Still equal returns both stakes.
+
+## Titato
+
+Open View all and select Titato. Players stake equal practice credits. Each has 15 seconds to confirm an empty tile on the same 5×5 board. The server keeps both picks private until resolution. In computer practice the computer commits first. A missed turn skips the move under the shared strike policy.
+
+Different picks place X and O. Identical picks create one permanent gold tile. Each contiguous triple scores one point, including overlaps. Count right, down, down-left and down-right. Gold can replace only the first symbol along one of those arrows. For example, gold followed by three X marks scores two lines for X.
+
+Compare totals after round eight. If level, play up to four extra rounds, stopping when scores differ. If still level, Last Line asks each player for a hidden horizontal or vertical line. Matching directions award X the win. Different directions award O the win. An incomplete Last Line retries subject to the same strike limit. A double disqualification refunds both stakes. Watch replay steps through revealed moves without entering a new match.
+
+See the [practice migration](../../supabase/migrations/20270101010900_frenzies_titato.sql) and [SQL regression tests](../../supabase/tests/frenzies_titato.sql). Measure seat balance, missed turns and Last Line frequency before considering competitive use.
 
 ## Kwòs
 

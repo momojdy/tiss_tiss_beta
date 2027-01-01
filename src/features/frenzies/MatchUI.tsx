@@ -1,5 +1,6 @@
+import { useReducedMotion } from './korido/Rivaj';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, Text, View, Modal, Pressable, ScrollView } from 'react-native';
 import { MaterialCommunityIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { matchPeople, type MatchPeople } from '../../services/arenaPractice';
 import { fonts } from '../../theme/frenziesFonts';
@@ -95,5 +96,63 @@ export function MatchResultLine({ game, balance }: { game: ResultGame; balance: 
         </Text>
       )}
     </View>
+  );
+}
+
+// Mount only when the game's final animation has settled. Replay unmounts
+// the dialog and returns to the same server result, without another stake.
+export function MatchOutcome({ game, balance, detail, again, back, replay, locked, children }: {
+  game: ResultGame & { bot: boolean };
+  balance: number;
+  detail?: string;
+  again: () => void;
+  back: () => void;
+  replay?: () => void;
+  locked?: boolean;
+  children?: React.ReactNode;
+}) {
+  const { tr } = useFrenziesCopy();
+  const { colors, dark } = useFrenziesTheme();
+  const reduced = useReducedMotion();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), reduced ? 0 : 650);
+    return () => clearTimeout(timer);
+  }, [reduced]);
+  if (!visible) return null;
+  const returned = game.phase === 'cancelled' || !game.winner;
+  const won = game.winner === game.side;
+  const title = tr(returned ? 'Stakes returned' : won ? 'You win' : 'You lost');
+  const soft = dark ? '#29362d' : '#f0f3ef';
+  const action = (label: string, press: () => void, primary = false) => (
+    <Pressable accessibilityRole="button" disabled={!!locked && primary} onPress={press}
+      style={{ width: '100%', backgroundColor: primary ? '#c9f24b' : soft, borderRadius: 16,
+        minHeight: 46, padding: 10, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: primary ? '#173a12' : colors.textPrimary, fontFamily: fonts.medium, fontSize: 14 }}>{tr(label)}</Text>
+    </Pressable>
+  );
+  return (
+    <Modal transparent visible animationType={reduced ? 'none' : 'fade'} onRequestClose={back}>
+      <ScrollView style={{ backgroundColor: '#03110880' }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 26 }}>
+        <View accessibilityViewIsModal testID="match-outcome"
+          style={{ width: '100%', maxWidth: 408, alignItems: 'center', gap: 10, borderRadius: 26,
+            padding: 22, backgroundColor: dark ? colors.flow.surface : colors.pageBg }}>
+          <View style={{ width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: returned ? '#f6e4b1' : won ? '#d5f394' : '#f7c6b4' }}>
+            <MaterialCommunityIcons name={returned ? 'minus' : won ? 'trophy-outline' : 'close'} size={29} color="#1b251b" />
+          </View>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.medium, fontSize: 19, textAlign: 'center',
+            color: colors.textPrimary, textTransform: 'uppercase' }}>{title}</Text>
+          {!!detail && detail !== title && <Text style={{ fontFamily: fonts.regular, fontSize: 14,
+            color: colors.textSecondary, textAlign: 'center' }}>{detail}</Text>}
+          {children}
+          <MatchResultLine game={game} balance={balance} />
+          {action(game.bot ? 'Play again' : 'Find a player', again, true)}
+          {replay && action('Watch replay', replay)}
+          {action('Back to practice', back)}
+        </View>
+      </ScrollView>
+    </Modal>
   );
 }

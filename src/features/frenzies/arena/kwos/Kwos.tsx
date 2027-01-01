@@ -1,4 +1,4 @@
-import { MatchResultLine, Portrait, useMatchPlayers } from '../../MatchUI';
+import { MatchOutcome, Portrait, useMatchPlayers } from '../../MatchUI';
 import TurnClock from '../../TurnClock';
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, ImageBackground, useWindowDimensions, StyleSheet } from 'react-native';
@@ -28,9 +28,10 @@ type Props = {
   field: KwosState;
   locked: boolean;
   pick: (value: number | number[]) => void;
+  back: () => void;
   again: () => void;
 };
-export default function Kwos({ game: g, field: f, balance, locked, pick, again }: Props) {
+export default function Kwos({ game: g, field: f, balance, locked, pick, again, back }: Props) {
   const { tr } = useFrenziesCopy(),
     { dark } = useFrenziesTheme();
   const [selected, select] = useState(-1),
@@ -113,8 +114,6 @@ export default function Kwos({ game: g, field: f, balance, locked, pick, again }
     lead = entry?.lead ?? f.lead;
   const stats = (i: number) =>
     placing ? '' : tr('Hits: {n}', { n: hits[i] }) + (sd ? ' · ' + tr('Lead: {n}', { n: lead[i] }) : '');
-  const outcome =
-    g.phase === 'cancelled' ? tr('Stakes returned') : g.winner === g.side ? tr('You win') : tr('You lost');
   const detail =
     g.reason === 'timeout'
       ? tr('Time expired')
@@ -130,7 +129,7 @@ export default function Kwos({ game: g, field: f, balance, locked, pick, again }
   const hint = playing
     ? tr('Teal dot: yours · Red bomb: rival')
     : done && settled
-      ? outcome + ' · ' + detail
+      ? detail
       : showing || resolved
         ? settled && f.next === 'place'
           ? tr('Sudden Death')
@@ -267,24 +266,24 @@ export default function Kwos({ game: g, field: f, balance, locked, pick, again }
         )}
         <View style={{ paddingHorizontal: 10 }}>{portrait(seat)}</View>
       </ImageBackground>
+      {done && !playing && settled ? (
+        <MatchOutcome game={g} balance={balance} detail={detail} back={back} again={again}
+          locked={locked} replay={log.length ? () => show(0) : undefined}>
+          {!placing && [seat,other].map(i => (
+            <Text key={i} style={text(13)}>{i === seat ? players.self.name : players.other.name} · {stats(i)}</Text>
+          ))}
+        </MatchOutcome>
+      ) : (
       <View style={{ paddingHorizontal: 14, paddingVertical: compact ? 4 : 9, gap: compact ? 3 : 7 }}>
         <Text numberOfLines={2} adjustsFontSizeToFit style={text(14)}>
           {hint}
         </Text>
-        {done && !playing && settled && (
-          <MatchResultLine game={g} balance={balance} />
-        )}
         <View style={row}>
           {playing ? (
             <>
               {action('‹ ' + tr('Back'), () => show(review - 1), false, true)}
               {action(tr('Exit replay'), () => show(-1))}
               {action(tr('Next') + ' ›', () => show(review + 1), review === log.length - 1, true)}
-            </>
-          ) : done && settled ? (
-            <>
-              {log.length > 0 && action(tr('Watch replay'), () => show(0), false, true)}
-              {action(tr(g.bot ? 'Play again' : 'Find a player'), again, locked)}
             </>
           ) : (
             action(
@@ -301,6 +300,7 @@ export default function Kwos({ game: g, field: f, balance, locked, pick, again }
           )}
         </View>
       </View>
+      )}
     </View>
   );
 }

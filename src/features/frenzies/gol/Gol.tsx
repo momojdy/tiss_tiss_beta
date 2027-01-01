@@ -1,5 +1,5 @@
 import FrenziesHeader from '../../../components/frenzies/FrenziesHeader';
-import { MatchResultLine, MatchAmounts, Portrait } from '../MatchUI';
+import { MatchOutcome, MatchAmounts, Portrait } from '../MatchUI';
 import { useFrenziesTheme } from '../flow/useTheme';
 import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
@@ -450,21 +450,25 @@ export default function Gol(props: Props) {
                     )}
                   </Text>
                 ) : ended ? (
-                  <>
-                    <Text style={type(19)}>
-                      {tr(
-                        g.phase === 'cancelled'
-                          ? 'Stakes returned'
-                          : g.winner === g.side
-                            ? 'You win'
-                            : 'You lost',
-                      )}
-                      {g.reason === 'resign' ? ' · ' + tr('Resignation') : g.reason === 'timeout' ? ' · ' + tr('Time expired') : ''}
-                    </Text>
-                    <MatchResultLine game={g} balance={balance} />
-                    <Button disabled={busy} label={tr(g.bot ? 'Play again' : 'Find a player')} onPress={again} />
-                    <Button quiet label={tr('Back to practice')} onPress={back} />
-                  </>
+                  <MatchOutcome game={g} balance={balance} again={again} back={back} locked={busy}
+                    detail={g.reason === 'resign' ? tr('Resignation') : g.reason === 'timeout' ? tr('Time expired') : undefined}>
+                    <Text style={type(18, colors.textPrimary)}>{score(g.side)} – {score(3 - g.side)}</Text>
+                    {!!shownHistory.length && (
+                      <View style={{ alignItems: 'center', gap: 5 }}>
+                        <Text style={type(13, colors.textSecondary)}>{tr('Round history')}</Text>
+                        <View style={{ ...row, flexWrap: 'wrap', justifyContent: 'center' }}>
+                          {shownHistory.map((r, i) => (
+                            <Pressable key={i} accessibilityRole="button"
+                              accessibilityLabel={tr('Watch replay') + ' · ' + tr('Round {n}', { n: i + 1 })}
+                              onPress={() => watch(i)}
+                              style={{width:35,height:35,borderRadius:18,justifyContent:'center',backgroundColor:r.point===g.side?lime:'#ffb777'}}>
+                              <Text style={type(14,green)}>{i+1}</Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      </View>
+                    )}
+                  </MatchOutcome>
                 ) : (
                   <>
                     {past ? (
@@ -535,7 +539,7 @@ export default function Gol(props: Props) {
                     />
                   </>
                 )}
-                {shownHistory.length > 0 && (
+                {!ended && shownHistory.length > 0 && (
                   <View style={{ ...row, justifyContent: 'center', height: 36 }}>
                     <Text
                       numberOfLines={1}

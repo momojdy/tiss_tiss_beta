@@ -23,9 +23,10 @@ export type KwosState = {
   next?: string;
   log: ({ sd: boolean; layout: number[][] } & Partial<Crossing>)[] | null;
 };
-export type Kind = 'kwos' | 'bout' | 'lls' | 'oddEven' | 'rps';
+export type Kind = 'titato' | 'kwos' | 'bout' | 'lls' | 'oddEven' | 'rps';
 export type Board = ([number, number] | null)[];
 export type Match = {
+  tiles?: number[] | null;
   strikes?: number[];
   kw?: KwosState;
   id: string;

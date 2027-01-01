@@ -1,11 +1,10 @@
 import FrenziesHeader from '../../../components/frenzies/FrenziesHeader';
-import { MatchResultLine, MatchAmounts, PlayerProvider, Portrait, useMatchPlayers, usePlayers } from '../MatchUI';
+import { MatchOutcome, MatchResultLine, MatchAmounts, PlayerProvider, Portrait, useMatchPlayers, usePlayers } from '../MatchUI';
 import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text as Label,
   Pressable,
   TextInput,
   BackHandler,
@@ -29,6 +28,8 @@ import { practiceStake } from '../rps/practice';
 import { Art } from '../oddEven/Art';
 import { Court } from '../oddEven/OddEven';
 import Poster from './Poster';
+import { TitatoCover } from './titato/Art';
+import Titato from './titato/Titato';
 import Kwos from './kwos/Kwos';
 import Bout from './Bout';
 import { useArena, type Kind, type Match } from './useArena';
@@ -36,6 +37,7 @@ import { useArena, type Kind, type Match } from './useArena';
 const row = { flexDirection: 'row', alignItems: 'center', gap: 8 } as const;
 const center = { justifyContent: 'center', alignItems: 'center' } as const;
 const names = {
+  titato: 'Titato',
   kwos: 'Kwòs',
   bout: 'Bout Tab',
   lls: 'Load Lock Ship',
@@ -43,13 +45,14 @@ const names = {
   rps: 'Rock Paper Scissors',
 };
 const rules = {
+  titato: 'Connect three. Pick the same tile to turn it gold.',
   kwos: '25s per move. Miss a move and stay put.',
   bout: 'Shoot every 15s. Both out? Shooter loses. Hold the center on shot 12.',
   lls: 'Load one lane and lock one rival lane. Ship 3 crates first.',
   rps: 'Same move? Replay once, then refund.',
   oddEven: 'Pick 1–4. The sum decides the round.',
 };
-const durations = { kwos: '3min', bout: '3min', lls: '4min', oddEven: '30s', rps: '2min' };
+const durations = { titato: '2min', kwos: '3min', bout: '3min', lls: '4min', oddEven: '30s', rps: '2min' };
 type Props = { kind: Kind; onBack: () => void; onLive: () => void; onTournament: () => void };
 
 function Choices({
@@ -293,7 +296,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
             duration: tr(durations[kind]),
             art: (
               <View style={[StyleSheet.absoluteFill, kind === 'kwos' && { overflow: 'hidden' }]}>
-                {kind === 'bout' ? (
+                {kind === 'titato' ? <TitatoCover banner /> : kind === 'bout' ? (
                   <Poster />
                 ) : kind === 'oddEven' ? (
                   <Art cover />
@@ -411,8 +414,8 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   const watching = g.replay && played !== flight;
   const concealed = done && (watching || (kind === 'rps' && g.mine && g.other));
   const inPlay = concealed ? balance - (won ? 2 * g.stake : g.winner === null ? g.stake : 0) : balance;
-  const bout = kind === 'bout' || kind === 'kwos';
-  const paper = dark ? '#261930' : '#fffaf4',
+  const bout = kind === 'titato' || kind === 'bout' || kind === 'kwos';
+  const paper = kind === 'titato' ? (dark ? '#231653' : '#fff3e4') : dark ? '#261930' : '#fffaf4',
     ink = dark ? '#fffaf4' : '#301938';
   const summary = <MatchAmounts stake={g.stake} balance={inPlay} />;
   const leave =
@@ -488,6 +491,9 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
             </Text>
             {button(tr('Cancel'), exit)}
           </View>
+        ) : kind === 'titato' ? (
+          <Titato key={g.id} game={g} balance={balance} locked={busy || offline}
+            pick={(val) => void send('pick', val)} back={exit} again={again} />
         ) : kind === 'kwos' && !g.kw ? (
           <View style={{ flex: 1, ...center, gap: 12 }}>
             <Text style={text()}>{tr('Stakes returned')}</Text>
@@ -501,7 +507,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
             field={g.kw}
             locked={busy || offline}
             pick={(val) => void send('pick', val)}
-            again={again}
+            back={exit} again={again}
           />
         ) : (
           <>
@@ -511,7 +517,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
                   {tr(kind === 'bout' && !g.draw ? 'Shot {n}/12' : 'Round {n}', { n: g.round })}
                 </Text>
                 {done || g.phase === 'flight' || watching ? (
-                  <Text style={text(14)}>{tr(done && !watching ? result : 'Shot replay')}</Text>
+                  <Text style={text(14)}>{done && !watching ? '' : tr('Shot replay')}</Text>
                 ) : (
                   <TurnClock seconds={g.seconds} active={g.phase === 'order' ? g.side === g.turn : g.phase !== 'show' && g.mine === null} />
                 )}
@@ -550,81 +556,14 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
                 />
               )
             )}
-            {bout && done && !watching && (
-              <View style={{ backgroundColor: dark ? '#26122e' : '#441947' }}>
-                <View
-                  style={{
-                    backgroundColor: paper,
-                    borderTopLeftRadius: 24,
-                    borderTopRightRadius: 24,
-                    paddingHorizontal: 17,
-                    paddingVertical: 10,
-                    gap: 7,
-                  }}
-                >
-                  <View style={row}>
-                    <Label
-                      adjustsFontSizeToFit
-                      numberOfLines={1}
-                      style={{ ...text(21, ink), fontFamily: fonts.semibold, flex: 1, textAlign: 'left' }}
-                    >
-                      {tr(result)}
-                    </Label>
-                    {g.replay && (
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => watch(replay + 1)}
-                        style={{
-                          borderRadius: 23,
-                          backgroundColor: '#d2f044',
-                          paddingHorizontal: 15,
-                          paddingVertical: 12,
-                          maxWidth: '50%',
-                        }}
-                      >
-                        <Label
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          style={{ ...text(15, '#25172e'), fontFamily: fonts.semibold }}
-                        >
-                          {tr('Watch replay')}
-                        </Label>
-                      </Pressable>
-                    )}
-                  </View>
-                  <MatchResultLine game={g} balance={balance} />
-                  <View style={row}>
-                    <Label numberOfLines={2} style={{ ...text(12, ink), flex: 1, textAlign: 'left' }}>
-                      {g.reason && reasons[g.reason] ? tr(reasons[g.reason]) : ''}
-                    </Label>
-                    <Pressable
-                      accessibilityRole="button"
-                      disabled={busy}
-                      onPress={again}
-                      hitSlop={6}
-                      style={{ paddingVertical: 8 }}
-                    >
-                      <Label style={{ ...text(14, ink), fontFamily: fonts.semibold }}>
-                        {tr(g.bot ? 'Play again' : 'Find a player')} →
-                      </Label>
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-            )}
-            {!bout && done && !watching && (
-              <View style={{ gap: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
-                {g.reason && reasons[g.reason] && <Text style={text(13)}>{tr(reasons[g.reason])}</Text>}
-                {actions}
-                <View style={row}>
-                  {g.replay && (
-                    <View style={{ flex: 1 }}>
-                      {button(tr('Watch replay'), () => watch(replay + 1), false, true)}
-                    </View>
-                  )}
-                  <View style={{ flex: 1 }}>{button(tr('Go back'), exit, false, true)}</View>
-                </View>
-              </View>
+            {done && !watching && (
+              <MatchOutcome game={g} balance={balance} again={again} back={exit} locked={busy}
+                detail={g.reason && reasons[g.reason] ? tr(reasons[g.reason]) : undefined}
+                replay={g.replay ? () => watch(replay + 1) : undefined}>
+                {(kind === 'oddEven' || kind === 'lls') && (
+                  <Text style={text(16)}>{players.self.name} {g.score[g.side-1]} – {g.score[2-g.side]} {players.other.name}</Text>
+                )}
+              </MatchOutcome>
             )}
           </>
         )}

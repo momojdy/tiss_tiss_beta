@@ -2,6 +2,7 @@ import { ownPracticeProfile } from '../../services/arenaPractice';
 import { LinearGradient as BoutShade } from 'expo-linear-gradient';
 import BoutPoster from '../../features/frenzies/arena/Poster';
 import { Stadium } from '../../features/frenzies/gol/Art';
+import { TitatoCover } from '../../features/frenzies/arena/titato/Art';
 import { Art as OddArt } from '../../features/frenzies/oddEven/Art';
 import Lagoon from '../../features/frenzies/ricochet/Lagoon';
 import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
@@ -175,6 +176,10 @@ const catalog = {
   kwos: {
     ...cardDefaults, fit: fullCard, title: 'Kwòs', subtitle: 'Cross the minefield', duration: '3min',
     artwork: () => <Image source={require('../../features/frenzies/arena/kwos/cover.jpg')} style={{ width: '100%', height: '100%' }} resizeMode="cover" />,
+  },
+  titato: {
+    ...cardDefaults, fit: fullCard, title: 'Titato', subtitle: 'Golden Start', duration: '2min',
+    artwork: () => <TitatoCover />,
   },
 } satisfies Record<string, GameCfg>;
 const GAMES = Object.entries(catalog).map(([gameKey, card]) => ({ ...card, gameKey }));
