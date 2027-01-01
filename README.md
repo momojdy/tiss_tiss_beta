@@ -1,6 +1,6 @@
 ## Frenzies clocks and game discovery
 
-Kwòs allows 25 seconds for setup, each move and the deciding pick on the hosted practice server. The eight games share larger clocks with a red pulse in the last ten seconds of a decision. Reduced motion uses solid red. The seven-game carousel leaves Bout Tab in View all. Each grid tile carries its duration on the artwork.
+Kwòs allows 25 seconds for setup, each move and the deciding pick on the hosted practice server. All eight games use the same decision clock. It pulses red once per second from 10 through 6, then twice per second from 5 through 1 with a 6% scale pulse. The white digits stay fully opaque. Reduced motion uses solid red. The seven-game carousel leaves Bout Tab in View all. Each grid tile carries its duration on the artwork.
 
 Checked the catalog and Kwòs countdown in isolated Expo web, local SQL matches and hosted deadline calculations. Native device checks remain open.
 
