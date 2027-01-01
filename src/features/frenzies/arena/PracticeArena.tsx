@@ -1,3 +1,5 @@
+import FrenziesHeader from '../../../components/frenzies/FrenziesHeader';
+import { MatchResultLine, MatchAmounts, PlayerProvider, Portrait, useMatchPlayers, usePlayers } from '../MatchUI';
 import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import React, { useState, useEffect } from 'react';
@@ -67,13 +69,14 @@ function Choices({
   const encode = load && guard ? (load - 1) * 3 + guard : undefined;
   const value = g.mine ?? (odd ? load : encode);
   const pickable = g.seconds > 0 && g.phase === 'pick' && g.mine === null && !busy;
+  const players = useMatchPlayers()!;
   const own = g.side - 1,
     enemy = 1 - own;
-  const { dark } = useFrenziesTheme();
-  const backdrop = odd ? (dark ? '#290831' : '#f6edff') : (dark ? '#0b4355' : '#e1f3f8');
+  const { dark, colors } = useFrenziesTheme();
+  const backdrop = odd ? colors.pageBg : (dark ? '#0b4355' : '#e1f3f8');
   const text = { fontFamily: fonts.medium, color: dark ? '#fff' : odd ? '#341345' : '#103847', textAlign: 'center', fontSize: 14 } as const;
   const buttons = (n: number, selected: number | undefined, select: (v: number) => void) => (
-    <View style={row}>
+    <View style={[row, odd && { gap: 0 }]}>
       {Array.from({ length: n }, (_, i) => i + 1).map((i) => (
         <Pressable
           accessibilityRole="button"
@@ -81,15 +84,18 @@ function Choices({
           key={i}
           disabled={!pickable}
           onPress={() => select(i)}
-          style={{
-            flex: 1,
-            borderRadius: 11,
+          style={odd ? { width: 44, height: 44, ...center } : {
+            flex: 1, height: 46, borderRadius: 11, ...center,
             backgroundColor: i === selected ? '#ccf45e' : dark ? '#fff4e5' : '#fff',
-            height: 46,
-            ...center,
           }}
         >
-          <Text style={[text, { fontSize: 18, color: '#361737' }]}>{i}</Text>
+          <View style={odd ? {
+            width: 34, height: 34, borderRadius: 17, ...center,
+            backgroundColor: i === selected ? (dark ? '#dbb8ff' : '#7036ad') : 'transparent',
+          } : undefined}>
+            <Text style={[text, { fontSize: odd ? 16 : 18,
+              color: !odd ? '#361737' : i === selected ? (dark ? '#290831' : '#fff') : text.color }]}>{i}</Text>
+          </View>
         </Pressable>
       ))}
     </View>
@@ -97,10 +103,14 @@ function Choices({
   const cargo = (n: number) =>
     tr('Load') + ' ' + (1 + Math.floor((n - 1) / 3)) + '   ·   ' + tr('Lock') + ' ' + (1 + ((n - 1) % 3));
   return (
-    <View style={{ backgroundColor: backdrop, flex: 1, padding: 12, gap: 8 }}>
-      <Text style={text}>
-        {tr(g.bot ? 'Computer' : 'Opponent')} {g.score[enemy]} – {g.score[own]} {tr('You')}
-      </Text>
+    <View style={{ backgroundColor: backdrop, flex: 1, padding: 10, gap: 6 }}>
+      <View style={row}>
+        <Portrait player={players.other} />
+        <Text numberOfLines={1} style={[text, { flex: 1, textAlign: 'left' }]}>{players.other.name}</Text>
+        <Text style={text}>{g.score[enemy]} – {g.score[own]}</Text>
+        <Text numberOfLines={1} style={[text, { flex: 1, textAlign: 'right' }]}>{players.self.name}</Text>
+        <Portrait player={players.self} />
+      </View>
       {odd ? (
         <Court
           g={{
@@ -114,7 +124,7 @@ function Choices({
         />
       ) : (
         <View style={{ flex: 1, borderRadius: 16, overflow: 'hidden', backgroundColor: '#15657a' }}>
-          <Image source={assets.lls} style={{ width: '100%', height: '100%', position: 'absolute', opacity: dark ? 0.64 : 1 }} resizeMode="cover"  />
+          <Image source={assets.lls} style={{ width: '100%', height: '100%', position: 'absolute', opacity: dark ? 0.64 : 1 }} resizeMode="cover" />
           <View style={{ marginTop: 'auto', padding: 10, backgroundColor: dark ? '#052b3cec' : '#ffffffed', gap: 6 }}>
             <Text style={text}>
               {tr(
@@ -141,10 +151,9 @@ function Choices({
       )}
       {odd ? (
         <>
-          <Text style={text}>
+          <Text style={[text, { fontFamily: fonts.regular, fontSize: 13 }]}>
             {tr(g.side === 1 ? 'You win if the sum is odd.' : 'You win if the sum is even.')}
           </Text>
-          {buttons(4, value, pick)}
         </>
       ) : g.phase === 'pick' ? (
         <>
@@ -157,31 +166,35 @@ function Choices({
         <>
           {g.mine && (
             <Text style={text}>
-              {tr('You')} · {cargo(g.mine)}
+              {players.self.name} · {cargo(g.mine)}
             </Text>
           )}
           {g.other && (
             <Text style={text}>
-              {tr(g.bot ? 'Computer' : 'Opponent')} · {cargo(g.other)}
+              {players.other.name} · {cargo(g.other)}
             </Text>
           )}
         </>
       )}
       {g.phase === 'pick' ? (
-        <Pressable
-          accessibilityRole="button"
-          disabled={!value || !pickable}
-          onPress={() => value && choose(value)}
-          style={{
-            backgroundColor: '#c9f24b',
-            borderRadius: 16,
-            opacity: value ? 1 : 0.6,
-            minHeight: 44,
-            ...center,
-          }}
-        >
-          <Text style={[text, { color: '#163718' }]}>{tr(g.mine ? 'Move locked' : 'Confirm')}</Text>
-        </Pressable>
+        <View style={odd ? { ...row, alignSelf: 'center', width: '100%', maxWidth: 354 } : undefined}>
+          {odd && buttons(4, value, pick)}
+          <Pressable
+            accessibilityRole="button"
+            disabled={!value || !pickable}
+            onPress={() => value && choose(value)}
+            style={{
+              flex: odd ? 1 : undefined,
+              backgroundColor: '#c9f24b',
+              borderRadius: odd ? 22 : 16,
+              opacity: value ? 1 : 0.6,
+              minHeight: 44,
+              ...center,
+            }}
+          >
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[text, { color: '#163718' }]}>{tr(g.mine ? 'Move locked' : 'Confirm')}</Text>
+          </Pressable>
+        </View>
       ) : (
         <Text style={text}>
           {tr(g.reason === 'timeout' ? 'Time expired' : g.phase === 'show' ? 'Round score' : 'Final score')} ·{' '}
@@ -211,6 +224,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
     stake = practiceStake(input),
     balance = state?.balance ?? 0;
   const available = !!state && !offline;
+  const players = usePlayers(g);
   const waiting = g?.phase === 'waiting',
     done = g?.phase === 'finished' || g?.phase === 'cancelled';
   const exit = () => {
@@ -389,10 +403,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   };
   const actions = (
     <View style={{ gap: 8 }}>
-      <Text style={text(13)}>
-        {tr('Profit')} {won ? '+' : ''}
-        {fmt(won ? g.stake : g.winner === null ? 0 : -g.stake)} · {tr('Practice credits')} {fmt(balance)}
-      </Text>
+      <MatchResultLine game={g} balance={balance} />
       {button(tr(g.bot ? 'Play again' : 'Find a player'), again)}
     </View>
   );
@@ -403,39 +414,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   const bout = kind === 'bout' || kind === 'kwos';
   const paper = dark ? '#261930' : '#fffaf4',
     ink = dark ? '#fffaf4' : '#301938';
-  const Heading = bout ? Label : Text;
-  const summary = (
-    <View
-      style={{
-        ...row,
-        paddingHorizontal: 10,
-        paddingVertical: 9,
-        backgroundColor: colors.flow.surface,
-        borderRadius: 16,
-        ...(bout
-          ? { marginHorizontal: 12, backgroundColor: dark ? '#392643' : '#f5ebe3', borderRadius: 11 }
-          : {}),
-      }}
-    >
-      {(['Your stake', 'Winner gets', 'Practice credits'] as const).map((key, i) => (
-        <View
-          style={{
-            flex: 1,
-            borderLeftWidth: bout && i ? 1 : 0,
-            borderLeftColor: dark ? '#ffffff44' : '#31133944',
-          }}
-          key={key}
-        >
-          <Heading numberOfLines={1} adjustsFontSizeToFit style={text(11, colors.textSecondary)}>
-            {tr(bout && i === 2 ? 'Credits' : key)}
-          </Heading>
-          <Heading style={bout ? { ...text(17, ink), fontFamily: fonts.semibold } : text(15)}>
-            {fmt([g.stake, g.stake * 2, inPlay][i])}
-          </Heading>
-        </View>
-      ))}
-    </View>
-  );
+  const summary = <MatchAmounts stake={g.stake} balance={inPlay} />;
   const leave =
     confirm &&
     !done &&
@@ -453,25 +432,27 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   if (kind === 'rps' && !waiting && (!done || !!(g.mine && g.other)))
     return (
       <View style={{ flex: 1 }}>
-        <Rps
-          key={g.id + ':' + g.round}
-          onBack={exit}
-          practiceCredits={inPlay / 100}
-          online={{
-            seconds: g.seconds,
-            mine: g.mine,
-            other: g.other,
-            pick: (n) => void send('pick', n),
-            retry: g.phase === 'show',
-          }}
-          simulation={{
-            name: tr(g.bot ? 'Computer' : 'Opponent'),
-            computer: g.bot,
-            summary,
-            replay: actions,
-            onResult: () => {},
-          }}
-        />
+        <PlayerProvider value={players}>
+          <Rps
+            key={g.id + ':' + g.round}
+            onBack={exit}
+            practiceCredits={inPlay / 100}
+            online={{
+              seconds: Math.min(g.seconds, g.round === 1 ? 90 : 60),
+              mine: g.mine,
+              other: g.other,
+              pick: (n) => void send('pick', n),
+              retry: g.phase === 'show',
+            }}
+            simulation={{
+              name: players.other.name,
+              computer: g.bot,
+              summary,
+              replay: actions,
+              onResult: () => {},
+            }}
+          />
+        </PlayerProvider>
         {error}
         {leave}
       </View>
@@ -487,191 +468,168 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
     level: 'Stakes returned',
   };
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: bout ? paper : colors.pageBg }}>
-      <View style={{ ...row, paddingHorizontal: 12, minHeight: bout ? 52 : 48 }}>
-        <Pressable onPress={exit} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Go back')}>
-          <Heading style={text(27)}>{bout ? '←' : '‹'}</Heading>
-        </Pressable>
-        <Heading
-          style={{
-            ...text(17),
-            flex: 1,
-            textAlign: 'left',
-            ...(bout ? { fontFamily: fonts.bold, fontSize: 21, color: ink } : {}),
-          }}
-        >
-          {title}
-        </Heading>
-        <Heading
-          style={{
-            ...text(11, '#173a12'),
-            borderRadius: 14,
-            padding: 6,
-            backgroundColor: '#c9f24b',
-            overflow: 'hidden',
-          }}
-        >
-          {tr('PRACTICE')}
-        </Heading>
-      </View>
-      {summary}
-      {kind !== 'rps' && (
-        <MissWarning
-          game={g}
-          grace={g.phase === 'draw' || g.phase === 'order' || (g.phase === 'pick' && !!g.kw && g.kw.stage !== 'move')}
-          submitted={g.phase !== 'order' && g.phase !== 'shoot' && g.phase !== 'flight' && g.mine != null}
-        />
-      )}
-      {error}
-      {waiting ? (
-        <View style={{ flex: 1, ...center, gap: 16 }}>
-          <Text style={text()}>
-            {tr('Finding a player')} · {g.seconds}
-          </Text>
-          {button(tr('Cancel'), exit)}
-        </View>
-      ) : kind === 'kwos' && !g.kw ? (
-        <View style={{ flex: 1, ...center, gap: 12 }}>
-          <Text style={text()}>{tr('Stakes returned')}</Text>
-          {button(tr('Go back'), exit)}
-        </View>
-      ) : kind === 'kwos' && g.kw ? (
-        <Kwos
-          key={g.id}
-          game={g}
-          field={g.kw}
-          locked={busy || offline}
-          pick={(val) => void send('pick', val)}
-          again={again}
-        />
-      ) : (
-        <>
-          {(!bout || !!g.draw) && (
-            <View style={{ ...row, paddingHorizontal: 14, minHeight: 40 }}>
-              <Text style={{ ...text(13), flex: 1, textAlign: 'left' }}>
-                {tr(g.bot ? 'Computer' : 'Opponent')} ·{' '}
-                {tr(kind === 'bout' && !g.draw ? 'Shot {n}/12' : 'Round {n}', { n: g.round })}
-              </Text>
-              {done || g.phase === 'flight' || watching ? (
-                <Text style={text(14)}>{tr(done && !watching ? result : 'Shot replay')}</Text>
-              ) : (
-                <TurnClock seconds={g.seconds} active={g.phase === 'order' ? g.side === g.turn : g.phase !== 'show' && g.mine === null} />
-              )}
-            </View>
-          )}
-          {kind === 'rps' && done && (
-            <View style={{ flex: 1, ...center }}>
-              <Text style={text(22)}>{tr(result)}</Text>
-              <Text style={text(14)}>
-                {tr(g.bot ? 'Computer' : 'Opponent')} ·{' '}
-                {tr(g.other ? ['Rock', 'Paper', 'Scissors'][g.other - 1] : 'No move')}
-              </Text>
-              <Text style={text(14)}>
-                {tr('You')} · {tr(g.mine ? ['Rock', 'Paper', 'Scissors'][g.mine - 1] : 'No move')}
-              </Text>
-            </View>
-          )}
-          {kind === 'bout' ? (
-            <Bout
-              key={flight + g.phase}
-              watching={!!watching}
-              playing={replay}
-              g={g}
-              send={send}
-              busy={busy || offline}
-              finish={() => finish(flight)}
-            />
-          ) : (
-            kind !== 'rps' && (
-              <Choices
-                key={g.id + ':' + g.round + ':' + g.rev}
+    <PlayerProvider value={players}>
+      <SafeAreaView edges={['left','right','bottom']} style={{ flex: 1, backgroundColor: bout ? paper : colors.pageBg }}>
+        <FrenziesHeader variant="game" title={title} demo showPoints={false} onBack={exit}
+          theme={bout ? { ...colors, pageBg: paper, textPrimary: ink } : colors} />
+        {summary}
+        {kind !== 'rps' && (
+          <MissWarning
+            game={g}
+            grace={g.phase === 'draw' || g.phase === 'order' || (g.phase === 'pick' && !!g.kw && g.kw.stage !== 'move')}
+            submitted={g.phase !== 'order' && g.phase !== 'shoot' && g.phase !== 'flight' && g.mine != null}
+          />
+        )}
+        {error}
+        {waiting ? (
+          <View style={{ flex: 1, ...center, gap: 16 }}>
+            <Text style={text()}>
+              {tr('Finding a player')} · {g.seconds}
+            </Text>
+            {button(tr('Cancel'), exit)}
+          </View>
+        ) : kind === 'kwos' && !g.kw ? (
+          <View style={{ flex: 1, ...center, gap: 12 }}>
+            <Text style={text()}>{tr('Stakes returned')}</Text>
+            {button(tr('Go back'), exit)}
+          </View>
+        ) : kind === 'kwos' && g.kw ? (
+          <Kwos
+            key={g.id}
+            game={g}
+            balance={balance}
+            field={g.kw}
+            locked={busy || offline}
+            pick={(val) => void send('pick', val)}
+            again={again}
+          />
+        ) : (
+          <>
+            {(!bout || !!g.draw) && (
+              <View style={{ ...row, paddingHorizontal: 14, minHeight: 40 }}>
+                <Text style={{ ...text(13), flex: 1, textAlign: 'left' }}>
+                  {tr(kind === 'bout' && !g.draw ? 'Shot {n}/12' : 'Round {n}', { n: g.round })}
+                </Text>
+                {done || g.phase === 'flight' || watching ? (
+                  <Text style={text(14)}>{tr(done && !watching ? result : 'Shot replay')}</Text>
+                ) : (
+                  <TurnClock seconds={g.seconds} active={g.phase === 'order' ? g.side === g.turn : g.phase !== 'show' && g.mine === null} />
+                )}
+              </View>
+            )}
+            {kind === 'rps' && done && (
+              <View style={{ flex: 1, ...center }}>
+                <Text style={text(22)}>{tr(result)}</Text>
+                <Text style={text(14)}>
+                  {players.other.name} ·{' '}
+                  {tr(g.other ? ['Rock', 'Paper', 'Scissors'][g.other - 1] : 'No move')}
+                </Text>
+                <Text style={text(14)}>
+                  {players.self.name} · {tr(g.mine ? ['Rock', 'Paper', 'Scissors'][g.mine - 1] : 'No move')}
+                </Text>
+              </View>
+            )}
+            {kind === 'bout' ? (
+              <Bout
+                key={flight + g.phase}
+                watching={!!watching}
+                playing={replay}
                 g={g}
-                odd={kind === 'oddEven'}
-                choose={(n) => void send('pick', n)}
+                send={send}
                 busy={busy || offline}
+                finish={() => finish(flight)}
               />
-            )
-          )}
-          {bout && done && !watching && (
-            <View style={{ backgroundColor: dark ? '#26122e' : '#441947' }}>
-              <View
-                style={{
-                  backgroundColor: paper,
-                  borderTopLeftRadius: 24,
-                  borderTopRightRadius: 24,
-                  paddingHorizontal: 17,
-                  paddingVertical: 10,
-                  gap: 7,
-                }}
-              >
-                <View style={row}>
-                  <Label
-                    adjustsFontSizeToFit
-                    numberOfLines={1}
-                    style={{ ...text(29, ink), fontFamily: fonts.bold, flex: 1, textAlign: 'left' }}
-                  >
-                    {tr(result)}
-                  </Label>
-                  {g.replay && (
+            ) : (
+              kind !== 'rps' && (
+                <Choices
+                  key={g.id + ':' + g.round + ':' + g.rev}
+                  g={g}
+                  odd={kind === 'oddEven'}
+                  choose={(n) => void send('pick', n)}
+                  busy={busy || offline}
+                />
+              )
+            )}
+            {bout && done && !watching && (
+              <View style={{ backgroundColor: dark ? '#26122e' : '#441947' }}>
+                <View
+                  style={{
+                    backgroundColor: paper,
+                    borderTopLeftRadius: 24,
+                    borderTopRightRadius: 24,
+                    paddingHorizontal: 17,
+                    paddingVertical: 10,
+                    gap: 7,
+                  }}
+                >
+                  <View style={row}>
+                    <Label
+                      adjustsFontSizeToFit
+                      numberOfLines={1}
+                      style={{ ...text(21, ink), fontFamily: fonts.semibold, flex: 1, textAlign: 'left' }}
+                    >
+                      {tr(result)}
+                    </Label>
+                    {g.replay && (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => watch(replay + 1)}
+                        style={{
+                          borderRadius: 23,
+                          backgroundColor: '#d2f044',
+                          paddingHorizontal: 15,
+                          paddingVertical: 12,
+                          maxWidth: '50%',
+                        }}
+                      >
+                        <Label
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          style={{ ...text(15, '#25172e'), fontFamily: fonts.semibold }}
+                        >
+                          {tr('Watch replay')}
+                        </Label>
+                      </Pressable>
+                    )}
+                  </View>
+                  <MatchResultLine game={g} balance={balance} />
+                  <View style={row}>
+                    <Label numberOfLines={2} style={{ ...text(12, ink), flex: 1, textAlign: 'left' }}>
+                      {g.reason && reasons[g.reason] ? tr(reasons[g.reason]) : ''}
+                    </Label>
                     <Pressable
                       accessibilityRole="button"
-                      onPress={() => watch(replay + 1)}
-                      style={{
-                        borderRadius: 23,
-                        backgroundColor: '#d2f044',
-                        paddingHorizontal: 15,
-                        paddingVertical: 12,
-                        maxWidth: '50%',
-                      }}
+                      disabled={busy}
+                      onPress={again}
+                      hitSlop={6}
+                      style={{ paddingVertical: 8 }}
                     >
-                      <Label
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        style={{ ...text(15, '#25172e'), fontFamily: fonts.semibold }}
-                      >
-                        {tr('Watch replay')}
+                      <Label style={{ ...text(14, ink), fontFamily: fonts.semibold }}>
+                        {tr(g.bot ? 'Play again' : 'Find a player')} →
                       </Label>
                     </Pressable>
-                  )}
-                </View>
-                <View style={row}>
-                  <Label numberOfLines={2} style={{ ...text(12, ink), flex: 1, textAlign: 'left' }}>
-                    {g.reason && reasons[g.reason] ? tr(reasons[g.reason]) + ' · ' : ''}
-                    {tr('Profit')} {won ? '+' : ''}
-                    {fmt(won ? g.stake : g.winner === null ? 0 : -g.stake)}
-                  </Label>
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={busy}
-                    onPress={again}
-                    hitSlop={6}
-                    style={{ paddingVertical: 8 }}
-                  >
-                    <Label style={{ ...text(14, ink), fontFamily: fonts.semibold }}>
-                      {tr(g.bot ? 'Play again' : 'Find a player')} →
-                    </Label>
-                  </Pressable>
-                </View>
-              </View>
-            </View>
-          )}
-          {!bout && done && !watching && (
-            <View style={{ gap: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
-              {g.reason && reasons[g.reason] && <Text style={text(13)}>{tr(reasons[g.reason])}</Text>}
-              {actions}
-              <View style={row}>
-                {g.replay && (
-                  <View style={{ flex: 1 }}>
-                    {button(tr('Watch replay'), () => watch(replay + 1), false, true)}
                   </View>
-                )}
-                <View style={{ flex: 1 }}>{button(tr('Go back'), exit, false, true)}</View>
+                </View>
               </View>
-            </View>
-          )}
-        </>
-      )}
-      {leave}
-    </SafeAreaView>
+            )}
+            {!bout && done && !watching && (
+              <View style={{ gap: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
+                {g.reason && reasons[g.reason] && <Text style={text(13)}>{tr(reasons[g.reason])}</Text>}
+                {actions}
+                <View style={row}>
+                  {g.replay && (
+                    <View style={{ flex: 1 }}>
+                      {button(tr('Watch replay'), () => watch(replay + 1), false, true)}
+                    </View>
+                  )}
+                  <View style={{ flex: 1 }}>{button(tr('Go back'), exit, false, true)}</View>
+                </View>
+              </View>
+            )}
+          </>
+        )}
+        {leave}
+      </SafeAreaView>
+    </PlayerProvider>
   );
 }

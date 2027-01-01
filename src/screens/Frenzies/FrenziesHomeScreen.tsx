@@ -1,3 +1,4 @@
+import { ownPracticeProfile } from '../../services/arenaPractice';
 import { LinearGradient as BoutShade } from 'expo-linear-gradient';
 import BoutPoster from '../../features/frenzies/arena/Poster';
 import { Stadium } from '../../features/frenzies/gol/Art';
@@ -12,7 +13,7 @@ import type { QuickMenuAction, QuickMenuInbox } from '../../shared/quickMenu/men
 import { FrenziesText as Text, FrenziesTitle } from '../../components/frenzies/FrenziesText';
 import {bottomNavBackground, bottomNavFrame, bottomNavFullWidthAnchor, bottomNavPadding} from '../../shared/ui/bottomNavigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, Modal, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Image, Modal, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
@@ -139,8 +140,8 @@ const thumbnail = (key: keyof typeof gameImageFit) => (
 const catalog = {
   rps: {
     ...cardDefaults, artwork: () => thumbnail('rps'), fit: gameImageFit.rps,
-    title: 'Rock Paper\nScissors', subtitle: 'Familiar player', duration: '2min',
-    titleTop: 101.85, titleColor: colors.textDark, textOpacity: 0.85,
+    title: 'Rock Paper Scissors', subtitle: 'Familiar player', duration: '2min',
+    titleTop: 115, titleColor: colors.textDark, textOpacity: 0.85,
   },
   lls: {
     ...cardDefaults, ...challenge, artwork: () => thumbnail('lls'), fit: gameImageFit.lls,
@@ -184,7 +185,9 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
   const { tr } = useFrenziesCopy();
   const { dark, colors: theme } = useFrenziesTheme();
   const styles = dark ? darkStyles : lightStyles;
+  const { width: screenWidth } = useWindowDimensions();
   if (grid) {
+    const shortCargo = g.gameKey === 'lls' && screenWidth < 380;
     const title = tr(g.title).replace('\n', ' ').replace('- ', '-');
     return (
       <View testID={`game-grid-${g.gameKey}`} style={{ width: '25%', paddingHorizontal: 4 }}>
@@ -199,7 +202,9 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
               <Text style={tx(10, fonts.medium, '#FFFFFF')}>{tr(g.duration)}</Text>
             </View>
           </View>
-          <Text style={[tx(12, fonts.medium, theme.textPrimary), { marginTop: 6, textAlign: 'center' }]}>{title}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[tx(g.gameKey === 'lls' ? 11 : 12, fonts.regular, theme.textPrimary), { marginTop: 6, textAlign: 'center' }]}>
+            {g.gameKey === 'rps' ? 'RPS' : shortCargo ? 'LLS' : title}
+          </Text>
         </Pressable>
       </View>
     );
@@ -233,7 +238,7 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
         <MaterialCommunityIcons name="timer-outline" size={11} color={colors.textPrimary} />
         <Text style={[tx(8, fonts.regular), { paddingTop: 2, paddingRight: 2, paddingBottom: 1 }]}>{tr(g.duration)}</Text>
       </View>
-      <Text style={[tx(15, fonts.bold, g.titleColor), { position: 'absolute', left: 4, top: g.titleTop, opacity: g.textOpacity }]}>{tr(g.title)}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={[tx(g.gameKey === 'rps' ? 12.5 : 15, fonts.medium, g.titleColor), { position: 'absolute', left: 4, right: 4, top: g.titleTop, opacity: g.textOpacity }]}>{tr(g.title)}</Text>
       <Text style={[tx(11.5, fonts.regular, g.subColor), { position: 'absolute', left: 4, top: g.subTop, opacity: g.textOpacity }]}>{tr(g.subtitle)}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={tr(g.btnLabel) + ' · ' + tr(g.title)} onPress={() => onPlay?.(g.gameKey)} style={[styles.gameBtn, { top: g.btnTop, left: g.btnLeft, backgroundColor: g.btnBg }]}>
         <Text style={tx(16, fonts.semibold, g.btnText)}>{tr(g.btnLabel)}</Text>
@@ -316,7 +321,7 @@ const r = colors.rankings;
 function Avatar({ e }: { e: RankEntry }) {
   const { colors: theme, dark } = useFrenziesTheme();
   const styles = dark ? darkStyles : lightStyles;
-  const initials = e.isYou ? null : getInitials(e.name);
+  const initials = e.name ? getInitials(e.name) : null;
   const circle = (
     <View style={styles.avatar}>
       {e.photoUrl ? <Image source={{ uri: e.photoUrl }} style={{ width: 30, height: 30 }} /> : initials ? <Text style={tx(11, fonts.bold, theme.rankings.avatarText)}>{initials}</Text> : <MaterialIcons name="person" size={15} color={theme.rankings.avatarText} />}
@@ -336,7 +341,7 @@ function RankRowContent({ e }: { e: RankEntry }) {
       <View style={{ width: 11 }} />
       <Avatar e={e} />
       <View style={{ width: 11 }} />
-      <Text numberOfLines={1} style={[tx(13, fonts.semibold, theme.rankings.text), { flex: 1 }]}>{e.isYou ? tr('You') : e.name}</Text>
+      <Text numberOfLines={1} style={[tx(13, fonts.semibold, theme.rankings.text), { flex: 1 }]}>{e.name || tr('You')}</Text>
       <View style={styles.flamePill}><MaterialIcons name="local-fire-department" size={12} color={theme.rankings.flamePillText} /><Text style={[tx(11.5, fonts.bold, theme.rankings.flamePillText), { marginLeft: 4 }]}>{number(e.wins)}</Text></View>
     </>
   );
@@ -369,7 +374,7 @@ function RankingsCard({ entries }: { entries: RankEntry[] }) {
   const currentUser = entries.find((x) => x.isYou);
   const displayEntries = hasClimbedPlayers
     ? entries
-    : [currentUser ? { ...currentUser, rank: 1, name: 'You', wins: 0, isYou: true } : { rank: 1, name: 'You', wins: 0, isYou: true }];
+    : [currentUser ?? { rank: 1, name: '', wins: 0, isYou: true }];
   const you = displayEntries.find((x) => x.isYou);
   const hasOtherPlayers = hasClimbedPlayers;
   return (
@@ -631,8 +636,14 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
       }
       if (!mounted) return;
       const rows = (data ?? []) as Array<{ rank: number; name: string; wins: number; lifetime_points: number; avatar_url: string | null; is_you: boolean }>;
+      if (!rows.length) {
+        const profile = await ownPracticeProfile();
+        if (mounted) setRankingEntries([{ name: profile?.name || '', photoUrl: profile?.avatar ?? undefined,
+          isYou: true, rank: 1, wins: 0 }]);
+        return;
+      }
       const leaderboardRows = rows;
-      setRankingEntries(leaderboardRows.map((row) => ({ rank: row.rank, name: row.is_you ? 'You' : row.name, wins: row.wins ?? 0, photoUrl: row.avatar_url ?? undefined, isYou: row.is_you, isTop: row.rank <= 3 })));
+      setRankingEntries(leaderboardRows.map((row) => ({ rank: row.rank, name: row.name, wins: row.wins ?? 0, photoUrl: row.avatar_url ?? undefined, isYou: row.is_you, isTop: row.rank <= 3 })));
     };
 
     load();

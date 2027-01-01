@@ -1,3 +1,4 @@
+import { MatchResultLine, MatchAmounts, PlayerProvider, usePlayers } from '../MatchUI';
 import MissWarning, { missRule } from '../MissWarning';
 import React, { useEffect, useState } from 'react';
 import {
@@ -49,6 +50,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const reduced = useReducedMotion();
+  const players = usePlayers(g);
   const playing = g && g.phase !== 'finished' && g.phase !== 'waiting',
     waiting = g?.phase === 'waiting',
     finished = g?.phase === 'finished';
@@ -84,14 +86,10 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
   const amount = practiceStake(input),
     balance = state?.balance ?? 0;
   const valid = amount > 0 && amount <= balance && amount <= 100000;
-  const size = Math.min(
-    490,
-    width - 32,
-    Math.max(
-      235,
-      (height - Math.max(top + 4, 50) - Math.max(bottom, 12) - (g?.gold ? 325 : 285)) * 0.75,
-    ),
-  );
+  const warningSpace = g?.strikes?.some(n => n > 0) ? 40 : 0;
+  const freeHeight = height - Math.max(top + 4, 50) - 50 - Math.max(bottom, 15);
+  const size = Math.min(490, width - 32,
+    Math.max(132, Math.floor((freeHeight - 205 - warningSpace - (g?.gold ? 40 : 0)) * 0.75)));
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   const back = () => {
     if (waiting) void send('cancel');
@@ -200,25 +198,14 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
               paddingBottom: Math.max(bottom, 15),
               alignItems: 'center',
               flexGrow: 1,
-              justifyContent: 'center',
+              justifyContent: 'flex-start',
             }}
           >
-            <View
-              style={[row, { width: size, minHeight: 48, backgroundColor: dark ? '#103443' : '#dcefeb', borderRadius: 16 }]}
-            >
-              {[
-                ['Your stake', g.stake],
-                ['Winner gets', 2 * g.stake],
-                ['Practice credits', balance],
-              ].map(([key, n]) => (
-                <View key={key} style={{ flex: 1, alignItems: 'center' }}>
-                  <Text style={[text(11, dark ? '#dbf6e8' : '#325651'), { textAlign: 'center' }]}>{tr(String(key))}</Text>
-                  <Text style={text(15, colors.textPrimary)}>{format(Number(n))}</Text>
-                </View>
-              ))}
-            </View>
+            <MatchAmounts stake={g.stake} balance={balance} />
             <MissWarning game={g} grace={g.phase === 'setup' && (g.round_no === 1 || g.gold)}
               submitted={g.phase === 'setup' ? g.ready[g.side - 1] : g.locked} />
+            <View style={{ flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 510 }}>
+            <PlayerProvider value={players}>
             <Arena
               key={g.id + g.rev}
               g={g}
@@ -228,6 +215,8 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
               reduced={reduced}
               send={send}
             />
+            </PlayerProvider>
+            </View>
           </FrenziesPage>
         </View>
       )}
@@ -340,15 +329,12 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
                         const t = (g.reason === 'limit' ? g.totals : g.last_times)[i];
                         return (
                           <Text key={i} style={text()}>
-                            {tr(i === g.side - 1 ? 'You' : g.bot ? 'Computer' : 'Opponent')} ·{' '}
+                            {i === g.side - 1 ? players.self.name : players.other.name} ·{' '}
                             {t > 45000 || !t ? '—' : number(t / 1000, 3) + ' s'}
                           </Text>
                         );
                       })}
-                    <View style={row}>
-                      {stat('Profit', g.winner === 0 ? 0 : g.winner === g.side ? g.stake : -g.stake)}
-                      {stat('Practice credits', balance)}
-                    </View>
+                    <MatchResultLine game={g} balance={balance} />
                     <View style={row}>
                       {action('Go back', back, false)}
                       {action(g.bot ? 'Play again' : 'Find a player', replay, true, false, 'again')}

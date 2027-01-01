@@ -94,9 +94,9 @@ export default function RpsLobby({ arena,pending, creditsUnavailable, golArt, od
       </View>
       <View style={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 18, paddingBottom: compact ? 0 : 14, paddingTop: compact ? 12 : 20 }}>
         {mode === 'practice' ? <>
-          {oddEvenArt && !arena ? <View style={[s.balance, { backgroundColor: surface }]}>
+          {oddEvenArt && !arena ? <View style={s.balance}>
             <Text style={[detail, {flex: 1}]}>{tr('Pick 1–4. The sum decides the round.')}</Text>
-          </View> : <View style={[s.balance, { backgroundColor: surface }]}>
+          </View> : <View style={s.balance}>
             <Text style={[detail, { flex: 1 }]}>{tr('Available virtual credits')}</Text>
             <Text style={[title, { color: accent }]}>{creditsUnavailable ? '—' : number(credits, 2)}</Text>
             {!creditsUnavailable && credits < 1000 && <Pressable accessibilityRole="button" accessibilityLabel={tr('Add practice credits')} onPress={onAdd}
@@ -136,10 +136,10 @@ const s = StyleSheet.create({
   badgeText: { color: '#FFFFFF', fontSize: 11, fontFamily: fonts.medium },
   tabs: { flexDirection: 'row', gap: 17, paddingHorizontal: 25 },
   tab: { flex: 1, gap: 8, paddingVertical: 8, alignItems: 'center', justifyContent: 'center' },
-  plate: { ...StyleSheet.absoluteFill, borderRadius: 16, boxShadow: '0 5px 13px rgba(10, 22, 13, 0.11)' },
+  plate: { ...StyleSheet.absoluteFill, borderRadius: 16, boxShadow: '0 3px 9px rgba(10, 22, 13, 0.07)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   round: { width: 39, height: 39, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  balance: { flexDirection: 'row', alignItems: 'center', paddingLeft: 13, paddingRight: 6, minHeight: 41, borderRadius: 14, gap: 8 },
+  balance: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 2, minHeight: 41, gap: 8 },
   plus: { width: 30, alignItems: 'center', justifyContent: 'center', height: 30 },
   cost: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 13, gap: 10 },
   action: { alignItems: 'center', padding: 14, borderRadius: 16, marginTop: 8 },

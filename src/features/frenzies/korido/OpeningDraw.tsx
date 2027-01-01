@@ -7,6 +7,7 @@ import type { Draw } from '../../../services/koridoPractice';
 import { useFrenziesCopy } from '../useFrenziesCopy';
 
 type Props = {
+  names?: [string, string];
   chooseOrder?: boolean;
   draw: Draw;
   width: number;
@@ -125,7 +126,7 @@ function Card({
   );
 }
 
-export default function OpeningDraw({ chooseOrder, draw, width, bot, dark, reduced, disabled, choose }: Props) {
+export default function OpeningDraw({ names, chooseOrder, draw, width, bot, dark, reduced, disabled, choose }: Props) {
   const { tr } = useFrenziesCopy();
   const { count, mine, other, mineValue, otherValue } = draw;
   const revealed = otherValue != null && mineValue != null;
@@ -134,7 +135,8 @@ export default function OpeningDraw({ chooseOrder, draw, width, bot, dark, reduc
   const w = Math.floor((width - 30 - gap * (cols - 1)) / cols);
   const color = dark ? '#f0fff0' : '#103e36';
   const rank = (v?: number) => (v === 14 ? tr('Joker') : (v ?? '—'));
-  const rival = tr(bot ? 'Computer' : 'Opponent');
+  const local = names?.[0] ?? tr('You');
+  const rival = names?.[1] ?? tr(bot ? 'Computer' : 'Opponent');
   const heading = revealed
     ? mineValue === otherValue
       ? tr('Same card. Draw again!')
@@ -176,7 +178,7 @@ export default function OpeningDraw({ chooseOrder, draw, width, bot, dark, reduc
         {Array.from({ length: count }, (_, i) => {
           const selected = i === mine || i === other;
           const shared = revealed && mine === other;
-          const owner = shared ? tr('Both') : i === mine ? tr('You') : rival;
+          const owner = shared ? tr('Both') : i === mine ? local : rival;
           const tint = shared ? '#ffdf83' : i === mine ? playerTint : opponentTint;
           const value = i === mine ? mineValue : i === other ? otherValue : undefined;
           return (
@@ -216,9 +218,9 @@ export default function OpeningDraw({ chooseOrder, draw, width, bot, dark, reduc
           paddingHorizontal: 12,
         }}
       >
-        {[tr('You'), rival].map((name, i) => (
+        {[local, rival].map((name, i) => (
           <View
-            key={name}
+            key={i}
             style={{
               flex: 1,
               backgroundColor: revealed
@@ -237,7 +239,7 @@ export default function OpeningDraw({ chooseOrder, draw, width, bot, dark, reduc
             }}
           >
             <Text
-              style={{ fontFamily: fonts.regular, fontSize: 12, color: revealed ? faceInk : color }}
+              numberOfLines={1} style={{ fontFamily: fonts.regular, fontSize: 12, color: revealed ? faceInk : color }}
             >
               {name}
             </Text>

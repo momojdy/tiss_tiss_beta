@@ -220,7 +220,7 @@ export function Court({ g, value }: { g: Game; value: number | null }) {
             }}
           >
             <Label strong size={Math.min(23, h * 0.075)}>
-              {String(g.seconds).padStart(2, '0')}
+              VS
             </Label>
           </View>
         )}

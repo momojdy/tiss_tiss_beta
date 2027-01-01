@@ -1,3 +1,5 @@
+import FrenziesHeader from '../../../components/frenzies/FrenziesHeader';
+import { MatchResultLine, MatchAmounts, Portrait } from '../MatchUI';
 import { useFrenziesTheme } from '../flow/useTheme';
 import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
@@ -6,7 +8,6 @@ import {
   View,
   Pressable,
   TextInput,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,7 +15,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FrenziesText as Text } from '../../../components/frenzies/FrenziesText';
-import { MaterialIcons as Icon } from '../../../components/frenzies/FrenziesLineIcon';
 import { fonts } from '../../../theme/frenziesFonts';
 import { lifetimePoints } from '../../../services/koridoPractice';
 import RpsLobby from '../rps/RpsLobby';
@@ -70,41 +70,28 @@ function Button({
     </Pressable>
   );
 }
-function Name({ g, side, amber }: { g: Game; side: number; amber: boolean }) {
+function Name({ g, side }: { g: Game; side: number }) {
   const { tr } = useFrenziesCopy();
   const p = g.people?.[side];
   const mine = g.side === side;
+  const computer = !mine && g.bot;
+  const name = computer ? tr('Computer') : p?.name || tr(mine ? 'You' : 'Opponent');
   return (
     <View style={{ ...row, flex: 1, flexDirection: mine ? 'row' : 'row-reverse' }}>
-      {p?.avatar ? (
-        <Image source={{ uri: p.avatar }} style={{ width: 25, height: 25, borderRadius: 13 }} />
-      ) : (
-        <View
-          style={{
-            width: 22,
-            height: 22,
-            borderRadius: 11,
-            backgroundColor: amber ? '#ffb230' : '#2157bc',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name="person" color="#fff" size={16} />
-        </View>
-      )}
-      <Text numberOfLines={1} style={{ ...labelStyle(), flex: 1, textAlign: mine ? 'left' : 'right' }}>
-        {p?.name || tr(mine ? 'You' : g.bot ? 'Computer' : 'Opponent')}
+      <Portrait size={30} player={{ name, avatar: p?.avatar, computer }} />
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={{ ...labelStyle(13), flex: 1, textAlign: mine ? 'left' : 'right' }}>
+        {name}
       </Text>
     </View>
   );
 }
 export default function Gol(props: Props) {
-  const { dark } = useFrenziesTheme();
+  const { dark, colors } = useFrenziesTheme();
   const page = dark ? green : '#f5faf3';
   const panel = dark ? '#092c24f5' : '#fffffff5';
   const muted = dark ? '#cce0d6' : '#406055';
   const type = (size = 14, color = dark ? '#fff' : green) => labelStyle(size, color);
-  const { tr, number } = useFrenziesCopy();
+  const { tr } = useFrenziesCopy();
   const { state, game: g, seconds, busy, offline, problem, send } = useMatch();
   const [points, setPoints] = useState<number | null>(null);
   const [start, setup] = useState<Start | null>(null);
@@ -116,10 +103,9 @@ export default function Gol(props: Props) {
   const [leave, ask] = useState(false);
   const [size, measure] = useState({ width: 0, height: 0 });
   const { height, width } = useWindowDimensions();
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const stake = practiceStake(amount);
   const balance = state?.balance ?? 0;
-  const money = (n: number) => number(n / 100, 2);
   const ended = g?.phase === 'finished' || g?.phase === 'cancelled';
   const history = g?.history ?? [];
   const key = (g?.id ?? '') + '-' + g?.ply;
@@ -183,32 +169,7 @@ export default function Gol(props: Props) {
     else ask(true);
   };
   const credits = (n: number) => (
-    <View
-      style={{
-        ...row,
-        paddingVertical: 6,
-        paddingHorizontal: 10,
-        backgroundColor: g ? page : panel,
-        borderRadius: 14,
-      }}
-    >
-      {['Your stake', 'Winner gets', 'Practice credits'].map((label, i) => (
-        <View key={label} style={{ flex: 1 }}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={type(11, muted)}>
-            {tr(label)}
-          </Text>
-          <Text style={type(15)}>
-            {money(
-              [
-                n,
-                n * 2,
-                pendingReplay && ended && g?.winner === g?.side ? balance - 2 * n : balance,
-              ][i],
-            )}
-          </Text>
-        </View>
-      ))}
-    </View>
+    <MatchAmounts stake={n} balance={pendingReplay && ended && g?.winner === g?.side ? balance - 2 * n : balance} />
   );
   const retry = offline && (
     <Button
@@ -269,7 +230,6 @@ export default function Gol(props: Props) {
     <View
       style={{
         flex: 1,
-        paddingTop: Math.max(6, top),
         paddingBottom: Platform.OS === 'android' ? 10 : Math.max(10, bottom + 6),
         backgroundColor: page,
       }}
@@ -278,28 +238,8 @@ export default function Gol(props: Props) {
         behavior={Platform.OS === 'ios' && !g ? 'padding' : undefined}
         style={{ flex: 1, width: '100%', maxWidth: 550, alignSelf: 'center' }}
       >
-        <View style={{ ...row, height: 46, paddingHorizontal: 14 }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr('Back')}
-            hitSlop={12}
-            onPress={back}
-          >
-            <Icon name="chevron-left" size={26} color={dark ? "#fff" : green} />
-          </Pressable>
-          <Text style={{ ...type(19), flex: 1, textAlign: 'left' }}>Gòl Gòl</Text>
-          <Text
-            style={{
-              ...type(11, green),
-              backgroundColor: lime,
-              borderRadius: 16,
-              paddingHorizontal: 10,
-              paddingVertical: 4,
-            }}
-          >
-            {tr('PRACTICE')}
-          </Text>
-        </View>
+        <FrenziesHeader variant="game" title="Gòl Gòl" demo showPoints={false} onBack={back}
+          theme={{ ...colors, pageBg: page }} />
         {retry}
         {!g && start ? (
           <ScrollView
@@ -417,11 +357,11 @@ export default function Gol(props: Props) {
                     backgroundColor: '#031b23de',
                   }}
                 >
-                  <Name g={g} side={g.side} amber={amber} />
+                  <Name g={g} side={g.side} />
                   <Text style={{ ...labelStyle(20), minWidth: 65 }}>
                     {score(g.side)} – {score(3 - g.side)}
                   </Text>
-                  <Name g={g} side={3 - g.side} amber={!amber} />
+                  <Name g={g} side={3 - g.side} />
                 </View>
                 <View
                   style={{
@@ -521,7 +461,8 @@ export default function Gol(props: Props) {
                       )}
                       {g.reason === 'resign' ? ' · ' + tr('Resignation') : g.reason === 'timeout' ? ' · ' + tr('Time expired') : ''}
                     </Text>
-                    <Button disabled={busy} label={tr('Play again')} onPress={again} />
+                    <MatchResultLine game={g} balance={balance} />
+                    <Button disabled={busy} label={tr(g.bot ? 'Play again' : 'Find a player')} onPress={again} />
                     <Button quiet label={tr('Back to practice')} onPress={back} />
                   </>
                 ) : (

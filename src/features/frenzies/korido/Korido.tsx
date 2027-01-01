@@ -1,3 +1,4 @@
+import { MatchResultLine, MatchAmounts, Portrait, usePlayers } from '../MatchUI';
 import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import OpeningDraw from './OpeningDraw';
@@ -64,6 +65,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const reduced = useReducedMotion();
+  const players = usePlayers(g);
   const playing = g?.phase === 'playing',
     waiting = g?.phase === 'waiting',
     finished = g?.phase === 'finished';
@@ -102,13 +104,12 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
   const valid = amount > 0 && amount <= balance && amount <= 100000;
   const mine = playing && !g.draw && g.turn === g.side;
   const enabled = !!mine && !busy && !offline && seconds > 0;
-  const size = Math.floor(
-    Math.min(
-      width,
-      510,
-      Math.max(280, (height - Math.max(50, top + 4) - Math.max(14, bottom) - 272) * 0.84),
-    ),
-  );
+  const compactCourt = height - top - bottom < 680;
+  const warningSpace = g?.strikes?.some(n => n > 0) ? 40 : 0;
+  const freeHeight = height - Math.max(50, top + 4) - 50 - Math.max(14, bottom);
+  const controls = (compactCourt ? 96 : 114) + (g?.draw ? 50 : 94);
+  const size = Math.floor(Math.min(width, 510,
+    Math.max(145, (freeHeight - 48 - controls - warningSpace) / 1.23)));
   const select = React.useCallback((v: number) => {
     warn(false);
     preview(v);
@@ -188,14 +189,12 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
       </>
     );
     const active = playing && (g.draw ? (g.draw.mineValue!=null ? self===((g.draw.mineValue??0)>(g.draw.otherValue??0)) : self && g.draw.mine == null) : mine === self);
-    const color = self ? (dark ? '#bcf34d' : '#ee3748') : dark ? '#ff8053' : '#353a46';
+    const person = self ? players.self : players.other;
     return (
-      <View style={[row, { height: 57, paddingHorizontal: 18 }]}>
-        <View style={{ backgroundColor: color + '20', borderRadius: 20, padding: 8 }}>
-          <Icon name={!self && g.bot ? 'robot-outline' : 'account-outline'} size={20} color={color} />
-        </View>
+      <View style={[row, { height: compactCourt ? 48 : 57, paddingHorizontal: 18 }]}>
+        <Portrait player={person} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={text()}>{tr(self ? 'You' : g.bot ? 'Computer' : 'Opponent')}</Text>
+          <Text numberOfLines={1} style={text()}>{person.name}</Text>
           <Text style={small}>
             {g.draw ? tr(self && g.draw.mine == null ? 'Pick a card' : 'Opening draw') : active
               ? '● ' + tr(self ? 'Your turn' : 'Opponent’s turn')
@@ -278,27 +277,24 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
         />
       ) : (
         <FrenziesPage
+          scrollEnabled={false}
           header={<FrenziesHeader variant="game" title="Koridò" demo showPoints={false} onBack={back} />}
           contentStyle={{
             paddingBottom: Math.max(14, bottom),
             alignItems: 'center',
             flexGrow: 1,
-            justifyContent: 'center',
+            justifyContent: 'flex-start',
           }}
         >
-          <View style={{ width: size }}>
-            <View style={[row, { paddingHorizontal: 10, minHeight: 49 }]}>
-              {stat('Your stake', g.stake)}
-              {stat('Winner gets', 2 * g.stake)}
-              {stat('Practice credits', balance)}
-            </View>
+          <MatchAmounts stake={g.stake} balance={balance} />
+          <View style={{ width: '100%', maxWidth: 510, flexGrow: 1, justifyContent: 'center' }}>
             <MissWarning game={g} grace={!!g.draw} submitted={g.draw?.mine != null && g.draw.mineValue == null} />
             {player(false)}
             <View
-              style={{ width: size, height: size * 1.23, alignItems: 'center', paddingTop: size * 0.27 }}
+              style={{ alignSelf: 'center', width: size, height: size * 1.23, alignItems: 'center', paddingTop: size * 0.27 }}
             >
               <Rivaj night={dark} bg={colors.pageBg} reduced={reduced} />
-              {g.draw ? <OpeningDraw chooseOrder key={g.draw.attempt} draw={g.draw} width={size}
+              {g.draw ? <OpeningDraw names={[players.self.name, players.other.name]} chooseOrder key={g.draw.attempt} draw={g.draw} width={size}
                 bot={g.bot} dark={dark} reduced={reduced} disabled={busy || offline || seconds <= 0}
                 choose={slot => void send('pick',slot)} /> : <Board
                 game={g}
@@ -481,10 +477,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                   <>
                     {title(g.winner === g.side ? 'You win' : 'You lost')}
                     {g.reason && note(reasons[g.reason])}
-                    <View style={row}>
-                      {stat('Profit', g.winner === g.side ? g.stake : -g.stake)}
-                      {stat('Practice credits', balance)}
-                    </View>
+                    <MatchResultLine game={g} balance={balance} />
                     <View style={row}>
                       {action('Go back', back, false)}
                       {action(g.bot ? 'Play again' : 'Find a player', replay, true, false, 'again')}

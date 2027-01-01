@@ -15,5 +15,5 @@ export function FrenziesTitle({ style, ...props }: TextProps) {
 }
 
 const heading = {
-  fontFamily: fonts.semibold, fontSize: 17, lineHeight: 23, includeFontPadding: false,
+  fontFamily: fonts.medium, fontWeight: 'normal' as const, fontSize: 16, lineHeight: 22, includeFontPadding: false,
 };

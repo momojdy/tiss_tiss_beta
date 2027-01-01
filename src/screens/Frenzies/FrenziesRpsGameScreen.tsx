@@ -1,3 +1,4 @@
+import { Portrait, useMatchPlayers } from '../../features/frenzies/MatchUI';
 import TurnClock from '../../features/frenzies/TurnClock';
 import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
 import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
@@ -48,6 +49,7 @@ type Props = {
 };
 
 export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulation, online, awaitingStake = false }: Props) {
+  const players = useMatchPlayers();
   const { tr, number } = useFrenziesCopy();
   const { colors: theme, dark } = useFrenziesTheme();
   const s = dark ? darkStyles : lightStyles;
@@ -55,9 +57,10 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   const { top, bottom } = useSafeAreaInsets();
   const available = height - top - bottom;
   const short = available < 760;
+  const compactMatch = !!online && available < 680;
   const compactSetup = awaitingStake && available < 770;
-  const zone = awaitingStake ? Math.max(32, Math.min(82, (available - (compactSetup ? 580 : 672)) / 2)) : Math.max(96, Math.min(149, (available - (simulation ? 64 : 0) - (short ? 446 : 516)) / 2));
-  const illustratedHeight = awaitingStake ? Math.min(174, width * .425, zone * 1.4 + 56) : Math.min(206, (width - 36) * .57, zone * 1.36);
+  const zone = compactMatch ? Math.max(48, Math.min(104, (available - 452) / 2)) : awaitingStake ? Math.max(32, Math.min(82, (available - (compactSetup ? 580 : 672)) / 2)) : Math.max(96, Math.min(149, (available - (simulation ? 64 : 0) - (short ? 446 : 516)) / 2));
+  const illustratedHeight = compactMatch ? Math.min(142, zone * 1.6) : awaitingStake ? Math.min(174, width * .425, zone * 1.4 + 56) : Math.min(206, (width - 36) * .57, zone * 1.36);
   const [animationRound, setAnimationRound] = useState(0);
   const [initialDeadline] = useState(() => Date.now() + 90_000);
   const deadline = useRef(initialDeadline);
@@ -231,19 +234,24 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
   return (
     <View style={s.safe} pointerEvents={awaitingStake ? "none" : "auto"} accessibilityElementsHidden={awaitingStake} importantForAccessibility={awaitingStake ? "no-hide-descendants" : "auto"}>
       <FrenziesPage
-        header={<FrenziesHeader variant="game" title="Frenzies" onBack={onBack} showPoints={false} demo={!simulation || practiceCredits !== undefined} />}
+        header={<FrenziesHeader variant="game" title={online ? tr('Rock Paper Scissors') : "Frenzies"} onBack={onBack} showPoints={false} demo={!simulation || practiceCredits !== undefined} />}
+        scrollEnabled={!online}
         contentStyle={[s.content, { flex: undefined, flexGrow: 1, paddingBottom: short ? 6 : 20 }, short && { paddingTop: 5 }]}
       >
-        <View style={s.topRow}>
+        {!online && <View style={s.topRow}>
           <FrenziesTitle style={s.gameTitle}>{tr('Rock Paper Scissors')}</FrenziesTitle>
           <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={theme.textPrimary} /><Text style={s.virtualText}>{compactSetup ? simulation?.name : simulation && practiceCredits === undefined ? tr('Simulation') : balance}</Text></View>
-        </View>
+        </View>}
 
         {simulation?.summary}
         <View style={[s.arena,  short && { marginTop: 5, paddingVertical: 6 }]}>
           <ArenaBackground dark={dark} />
           {!compactSetup && <View style={s.playerRow}>
-            <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{simulation?.name ?? tr('Computer')}</Text><Text style={s.sub}>{online && !simulation?.computer ? tr('Online practice') : simulation && !simulation.computer ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
+            <View style={s.identity}>
+              <Portrait player={players?.other ?? { name: simulation?.name ?? tr('Computer'), computer: simulation?.computer ?? !simulation }} />
+              <View style={{ marginLeft: 8, flexShrink: 1 }}>
+                <Text numberOfLines={1} style={s.name}>{players?.other.name ?? simulation?.name ?? tr('Computer')}</Text>
+                <Text style={s.sub}>{online && !simulation?.computer ? tr('Online practice') : simulation && !simulation.computer ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
             {!awaitingStake && (phase === 'finished' ? (
               <View style={s.timer}><Text style={s.timerText}>{tr('DONE')}</Text></View>
             ) : (
@@ -256,7 +264,7 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
           </View>
           <View style={s.vs}>
             <View style={s.halo} />
-            <View style={s.vsCircle}><Text style={s.vsText}>{count || 'VS'}</Text></View>
+            <View style={[s.vsCircle, compactMatch && { width: 34, height: 34 }]}><Text style={s.vsText}>{count || 'VS'}</Text></View>
           </View>
           <View style={[s.handZone, { height: zone, zIndex: 1 }]}>
             <IllustratedHand side="player" height={illustratedHeight} move={selected} step={step} pulse={pulse} />
@@ -264,10 +272,10 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
 
           {!compactSetup && <View style={s.playerIdentity}>
             <View style={s.playerLabels}>
-              <Text style={s.name}>{tr('You')}</Text>
+              <Text numberOfLines={1} style={s.name}>{players?.self.name ?? tr('You')}</Text>
               <Text style={s.sub}>{selected ? tr('Move locked') : tr('Make your choice')}</Text>
             </View>
-            <View style={[s.avatar, s.playerAvatar]}><Text style={s.avatarText}>{tr('You')[0]}</Text></View>
+            <View style={{ marginLeft: 8 }}><Portrait player={players?.self ?? { name: tr('You') }} /></View>
           </View>}
         </View>
 
@@ -277,16 +285,16 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
             {phase === 'thinking' ? simulation ? tr('Move locked') : tr('Waiting for the computer…') : phase === 'revealing' ? tr('Hands are revealing') : tr(message)}
           </Text>
         </View>
-        <View style={s.choices}>
+        <View style={[s.choices, compactMatch && { marginTop: 6 }]}>
           {MOVES.map(move => (
-            <Pressable key={move.id} accessibilityRole="button" accessibilityLabel={tr(move.label)} accessibilityState={{ selected: selected === move.id, disabled: phase !== 'choosing' }} disabled={phase !== 'choosing'} onPress={() => choose(move.id)} style={({ pressed }) => [s.choice, short && { minHeight: 92 }, selected === move.id && s.choiceSelected, pressed && phase === 'choosing' && s.choicePressed, phase !== 'choosing' && selected !== move.id && s.choiceDisabled]}>
+            <Pressable key={move.id} accessibilityRole="button" accessibilityLabel={tr(move.label)} accessibilityState={{ selected: selected === move.id, disabled: phase !== 'choosing' }} disabled={phase !== 'choosing'} onPress={() => choose(move.id)} style={({ pressed }) => [s.choice, short && { minHeight: compactMatch ? 72 : 92 }, selected === move.id && s.choiceSelected, pressed && phase === 'choosing' && s.choicePressed, phase !== 'choosing' && selected !== move.id && s.choiceDisabled]}>
               <MoveIcon move={move.id} />
               <Text style={[s.choiceText, selected === move.id && s.selectedText]}>{tr(move.label)}</Text>
             </Pressable>
           ))}
         </View>
 
-        <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{online ? tr('Same move? Replay once, then refund.') : simulation ? tr('Simulation only. No real money.') : tr('Free practice. No stake or payout.') + ' ' + tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
+        <View style={[s.note, compactMatch && { marginTop: 6 }]}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{online ? tr('Same move? Replay once, then refund.') : simulation ? tr('Simulation only. No real money.') : tr('Free practice. No stake or payout.') + ' ' + tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
         </>}
       </FrenziesPage>
 
@@ -297,9 +305,9 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
             <Text style={s.outcomeTitle}>{result === 'win' ? tr('YOU WIN') : result === 'loss' ? tr('YOU LOST') : online ? tr('Stakes returned') : tr('TIE')}</Text>
             <Text style={s.outcomeSub}>{timedOut ? tr('You lost by forfeit.') : result === 'win' ? tr('You won the round.') : result === 'loss' ? tr('You lost the round.') : tr('It was a tie.')}</Text>
             <View style={s.movesResult}>
-              <View style={s.resultMove}><Text style={s.resultLabel}>{tr('YOU')}</Text>{selected && <IllustratedHand side="player" height={62} move={selected} />}<Text style={s.resultName}>{tr(labelOf(selected))}</Text></View>
+              <View style={s.resultMove}><Text numberOfLines={1} style={s.resultLabel}>{players?.self.name ?? tr('YOU')}</Text>{selected && <IllustratedHand side="player" height={62} move={selected} />}<Text style={s.resultName}>{tr(labelOf(selected))}</Text></View>
               <Text style={s.resultVs}>VS</Text>
-              <View style={s.resultMove}><Text style={s.resultLabel}>{simulation?.name ?? tr('COMPUTER')}</Text>{opponent && <IllustratedHand side="computer" height={62} move={opponent} />}<Text style={s.resultName}>{tr(labelOf(opponent))}</Text></View>
+              <View style={s.resultMove}><Text numberOfLines={1} style={s.resultLabel}>{simulation?.name ?? tr('COMPUTER')}</Text>{opponent && <IllustratedHand side="computer" height={62} move={opponent} />}<Text style={s.resultName}>{tr(labelOf(opponent))}</Text></View>
             </View>
             {simulation ? simulation.replay : <>
             <Text style={s.outcomeSub}>{balance + ' · ' + tr('Free practice. No stake or payout.')}</Text>
@@ -317,7 +325,7 @@ const lightStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.pageBg },
   content: { flex: 1, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 20 },
   topRow: { minHeight: 32, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  gameTitle: { flex: 1, fontFamily: fonts.bold, fontSize: 18, letterSpacing: -.35, color: colors.textPrimary },
+  gameTitle: { flex: 1, fontFamily: fonts.medium, fontSize: 16, letterSpacing: -.35, color: colors.textPrimary },
   virtualPill: { minHeight: 28, paddingHorizontal: 9, borderRadius: 14, backgroundColor: '#F2F6E9', flexDirection: 'row', alignItems: 'center' },
   virtualText: { fontFamily: fonts.medium, fontSize: 10, color: colors.textPrimary, marginLeft: 5 },
   arena: { marginTop: 14, borderRadius: 24, backgroundColor: '#EAF7DB', paddingHorizontal: 15, paddingVertical: 16, overflow: 'hidden' },

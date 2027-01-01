@@ -1,3 +1,11 @@
+## Frenzies match presentation and profile identity
+
+All eight practice games share the Wantiss game header, lighter Inter titles, a single-line stake summary and settled balance feedback. Odd-even uses one row for picks and confirmation. The grid abbreviates Rock Paper Scissors as RPS and uses LLS on narrow phones. RPS keeps its illustrated hands and server deadlines.
+
+The match profile lookup returns only nicknames and avatar URLs for the caller's own match. Gòl Gòl already returns those fields. Rankings use profile_nickname instead of full_name. Missing photos fall back to initials, with robot icons reserved for computers. Both profile migrations are installed on the hosted Wantiss project. Real-money play remains disabled.
+
+Verification covered 78 Frenzies tests, nine isolated SQL suites, TypeScript and an Expo web export with fixtures. ESLint reported 28 warnings and zero errors. Two local sessions tested RPS settlement and player identity. Web previews covered both themes, small screens and five languages for the RPS header. No native build, production multiplayer match or store release was performed.
+
 ## Frenzies game appearance
 
 The Frenzies appearance preference now changes the playfields in Gòl Gòl, Ricochet, Kwòs, Bout Tab, Odd-even and Load Lock Ship. Koridò and Rock Paper Scissors already use that preference. The home carousel and All games grid share a new illustrated Gòl Gòl card. The lobby retains its separate poster. Ricochet no longer draws palm trees behind the controls.

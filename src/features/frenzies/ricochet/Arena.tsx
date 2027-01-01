@@ -1,3 +1,4 @@
+import { Portrait, useMatchPlayers } from '../MatchUI';
 import { useFrenziesTheme } from '../flow/useTheme';
 import TurnClock from '../TurnClock';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -342,35 +343,14 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
           : g.gold
             ? 'Bounce before hitting'
             : 'Drag to aim · Release to shoot';
+  const players = useMatchPlayers()!;
   const player = (self: boolean) => (
     <View
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 48, paddingHorizontal: 6 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: width < 240 ? 40 : 48, paddingHorizontal: 6 }}
     >
-      <View
-        style={{
-          backgroundColor: self ? '#a0f3d3' : '#ff966e',
-          width: 31,
-          height: 31,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 18,
-        }}
-      >
-        <Svg width={20} height={20} viewBox="0 0 24 24">
-          {!self && g.bot ? (
-            <Path
-              stroke="#562c28"
-              strokeWidth={1.6}
-              fill="none"
-              d="M4 7H20V20H4ZM12 7V3M8 12V15M16 12V15M1 11V16M23 11V16"
-            />
-          ) : (
-            <Path d="M12 12a5 5 0 1 0 0-10a5 5 0 1 0 0 10M3 22a9 8 0 0 1 18 0" fill="#185449" />
-          )}
-        </Svg>
-      </View>
-      <Text style={{ flex: 1, color: ink, fontFamily: fonts.medium, fontSize: 15 }}>
-        {tr(self ? 'You' : g.bot ? 'Computer' : 'Opponent')}
+      <Portrait player={self ? players.self : players.other} />
+      <Text numberOfLines={1} style={{ flex: 1, color: ink, fontFamily: fonts.medium, fontSize: 14 }}>
+        {self ? players.self.name : players.other.name}
       </Text>
       <Text style={{ color: ink, fontFamily: fonts.medium, fontSize: 14 }}>
         {g.score[self ? me : opp] -
@@ -385,10 +365,10 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
     </View>
   );
   return (
-    <View style={{ width }}>
+    <View style={{ width: '100%', paddingHorizontal: 12 }}>
       {player(false)}
       <GestureDetector gesture={pan} touchAction="none">
-        <View collapsable={false} testID="ricochet-court" style={{ width, height: (width * 4) / 3 }}>
+        <View collapsable={false} testID="ricochet-court" style={{ width, height: (width * 4) / 3, alignSelf: 'center' }}>
           <Water reduced={reduced} />
           <View pointerEvents="none" style={fill}>
             <Svg width="100%" height="100%" viewBox="0 0 300 400">
@@ -467,8 +447,7 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
           justifyContent: 'center',
           minHeight: 58,
           padding: 8,
-          borderRadius: 18,
-          backgroundColor: dark ? '#052631' : '#dcefeb',
+          paddingHorizontal: 2,
           gap: 10,
         }}
       >

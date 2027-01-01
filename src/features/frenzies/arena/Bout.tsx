@@ -1,3 +1,4 @@
+import { useMatchPlayers } from '../MatchUI';
 import TurnClock from '../TurnClock';
 import { Player } from './Player';
 import { useFrenziesTheme } from '../flow/useTheme';
@@ -38,6 +39,7 @@ export default function Bout({
   watching: boolean;
   finish: () => void;
 }) {
+  const players = useMatchPlayers();
   const { tr } = useFrenziesCopy();
   const reduced = useReducedMotion();
   const { dark } = useFrenziesTheme();
@@ -69,7 +71,7 @@ export default function Bout({
   if (g.draw && g.phase !== 'finished' && g.phase !== 'cancelled')
     return (
       <View style={{ flex: 1, alignItems: 'center', backgroundColor: dark ? '#38163f' : '#fffaf4', paddingVertical: 8 }}>
-        <OpeningDraw
+        <OpeningDraw names={players ? [players.self.name, players.other.name] : undefined}
           draw={g.draw}
           width={Math.min(width - 8, 420)}
           bot={g.bot}
@@ -352,7 +354,7 @@ export default function Bout({
             <Text
               style={[
                 style,
-                { position: 'absolute', top: '4%', width: '100%', fontSize: 34, fontFamily: fonts.bold },
+                { position: 'absolute', top: '4%', width: '100%', fontSize: 21, fontFamily: fonts.semibold },
               ]}
             >
               {tr('Last Stand')}

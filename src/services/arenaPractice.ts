@@ -81,3 +81,21 @@ export async function practiceAction(
   const next = data as Snapshot;
   return next;
 }
+
+type MatchProfile = { name?: string | null; avatar?: string | null };
+export type MatchPeople = { self?: MatchProfile; other?: MatchProfile };
+
+export async function matchPeople(matchId: string, signal: AbortSignal): Promise<MatchPeople | null> {
+  const { data, error } = await supabase.rpc('frenzies_match_people', { match_id: matchId })
+    .abortSignal(signal);
+  return error ? null : data as MatchPeople | null;
+}
+
+// The leaderboard excludes accounts that have not completed a competitive game.
+export async function ownPracticeProfile(): Promise<MatchProfile | null> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data } = await supabase.from('profiles')
+    .select('profile_nickname,avatar_url').eq('id', user.id).maybeSingle();
+  return data ? { name: data.profile_nickname?.trim(), avatar: data.avatar_url } : null;
+}

@@ -26,7 +26,7 @@ function Avatar({ entry }: { entry: Entry }) {
   const initials = entry.name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
   return (
     <View style={[styles.avatar, entry.isYou && styles.youAvatar]}>
-      {entry.photoUrl ? <Image source={{ uri: entry.photoUrl }} style={styles.avatarImage} /> : <Text style={tx(11, fonts.bold, theme.rankings.avatarText)}>{entry.isYou ? tr('You')[0] : initials || '?'}</Text>}
+      {entry.photoUrl ? <Image source={{ uri: entry.photoUrl }} style={styles.avatarImage} /> : <Text style={tx(11, fonts.bold, theme.rankings.avatarText)}>{initials || tr('You')[0]}</Text>}
     </View>
   );
 }
@@ -39,7 +39,7 @@ function RankRow({ entry, showDivider = true }: { entry: Entry; showDivider?: bo
     <View style={[styles.row, entry.isYou && styles.youRow, showDivider && styles.rowDivider]}>
       <View style={styles.rank}><Text style={tx(13, fonts.bold, entry.rank <= 3 ? theme.rankings.rankTop : theme.rankings.rankMuted)}>{entry.rank}</Text></View>
       <Avatar entry={entry} />
-      <Text numberOfLines={1} style={[tx(14, fonts.semibold, theme.rankings.text), { flex: 1, marginLeft: 12 }]}>{entry.isYou ? tr('You') : entry.name}</Text>
+      <Text numberOfLines={1} style={[tx(14, fonts.semibold, theme.rankings.text), { flex: 1, marginLeft: 12 }]}>{entry.name || tr('You')}</Text>
       <View style={styles.wins}><MaterialIcons name="local-fire-department" size={13} color={theme.rankings.flamePillText} /><Text style={[tx(11.5, fonts.bold, theme.rankings.flamePillText), { marginLeft: 4 }]}>{number(entry.wins)}</Text></View>
     </View>
   );
@@ -64,7 +64,7 @@ export default function FrenziesRankingScreen({ onBack }: { onBack?: () => void 
         const rows = (data ?? []) as Array<{ rank: number; name: string; wins: number; avatar_url: string | null; is_you: boolean }>;
         setEntries(rows.map((row) => ({
           rank: row.rank,
-          name: row.is_you ? 'You' : row.name,
+          name: row.name,
           wins: row.wins ?? 0,
           photoUrl: row.avatar_url ?? undefined,
           isYou: row.is_you,

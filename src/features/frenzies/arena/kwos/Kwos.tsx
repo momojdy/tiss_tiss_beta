@@ -1,3 +1,4 @@
+import { MatchResultLine, Portrait, useMatchPlayers } from '../../MatchUI';
 import TurnClock from '../../TurnClock';
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, ImageBackground, useWindowDimensions, StyleSheet } from 'react-native';
@@ -5,7 +6,7 @@ import type { Match, KwosState, Crossing } from '../../../../services/arenaPract
 import { fonts } from '../../../../theme/frenziesFonts';
 import { useFrenziesCopy } from '../../useFrenziesCopy';
 import { useFrenziesTheme } from '../../flow/useTheme';
-import Field, { Pawn, mirror } from './Field';
+import Field, { mirror } from './Field';
 
 const all = Array.from({ length: 36 }, (_, i) => i);
 function choices(state: KwosState, seat: number) {
@@ -23,13 +24,14 @@ const row = { flexDirection: 'row', alignItems: 'center', gap: 7 } as const;
 const lime = '#c9f24b';
 type Props = {
   game: Match;
+  balance: number;
   field: KwosState;
   locked: boolean;
   pick: (value: number | number[]) => void;
   again: () => void;
 };
-export default function Kwos({ game: g, field: f, locked, pick, again }: Props) {
-  const { tr, number } = useFrenziesCopy(),
+export default function Kwos({ game: g, field: f, balance, locked, pick, again }: Props) {
+  const { tr } = useFrenziesCopy(),
     { dark } = useFrenziesTheme();
   const [selected, select] = useState(-1),
     [layout, setLayout] = useState<number[]>([]),
@@ -150,6 +152,7 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
             : parity
               ? tr('Pick 1–4. The sum decides the round.')
               : tr('Sideways left: {n}', { n: 3 - f.used[seat] });
+  const players = useMatchPlayers()!;
   const portrait = (i: number) => (
     <View
       style={[
@@ -163,9 +166,9 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
         },
       ]}
     >
-      <Pawn rival={i !== seat} size={compact ? 26 : 34} />
-      <Text style={text(14)}>{i === seat ? tr('You') : tr(g.bot ? 'Computer' : 'Opponent')}</Text>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={[text(12, dark ? '#fff5d1' : '#3b5144'), { flexShrink: 1 }]}>
+      <Portrait player={i === seat ? players.self : players.other} size={compact ? 26 : 32} />
+      <Text numberOfLines={1} style={[text(14), { flexShrink: 1 }]}>{i === seat ? players.self.name : players.other.name}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={[text(12, dark ? '#fff5d1' : '#3b5144'), { maxWidth: '52%' }]}>
         {stats(i)}
       </Text>
     </View>
@@ -223,7 +226,7 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
             </Text>
             {g.reason === 'parity' ? (
               <Text style={[text(20, 'white'), { backgroundColor: '#07342bec', padding: 12 }]}>
-                {tr('You')} {g.mine} + {tr(g.bot ? 'Computer' : 'Opponent')} {g.other} ={' '}
+                {players.self.name} {g.mine} + {players.other.name} {g.other} ={' '}
                 {(g.mine ?? 0) + (g.other ?? 0)}
               </Text>
             ) : (
@@ -269,10 +272,7 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
           {hint}
         </Text>
         {done && !playing && settled && (
-          <Text style={text(12)}>
-            {tr('Profit')} {g.winner === null ? '' : g.winner === g.side ? '+' : '−'}
-            {number(g.winner === null ? 0 : g.stake / 100, 2)}
-          </Text>
+          <MatchResultLine game={g} balance={balance} />
         )}
         <View style={row}>
           {playing ? (
