@@ -1,3 +1,4 @@
+import TurnClock from '../TurnClock';
 import { Player } from './Player';
 import { useFrenziesTheme } from '../flow/useTheme';
 import React, { useEffect, useState, useRef } from 'react';
@@ -369,27 +370,11 @@ export default function Bout({
           }}
         >
           <Player small={small} name={tr('You')} count={remaining(g.side)} local dark={dark}>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={[
-                style,
-                {
-                  color: '#2b1531',
-                  backgroundColor: '#d3ef46',
-                  paddingHorizontal: 14,
-                  paddingVertical: 5,
-                  borderRadius: 18,
-                  overflow: 'hidden',
-                  fontFamily: fonts.bold,
-                  fontSize: 16,
-                },
-              ]}
-            >
-              {watching || g.phase === 'flight'
-                ? tr('Shot replay')
-                : '0:' + String(g.seconds).padStart(2, '0')}
-            </Text>
+            {watching || g.phase === 'flight' ? (
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[style, { color: ink }]}>{tr('Shot replay')}</Text>
+            ) : (
+              <TurnClock seconds={g.seconds} active={g.turn === g.side} />
+            )}
           </Player>
           <View style={{ flexDirection: 'row', gap: 9, alignItems: 'center', paddingHorizontal: 16 }}>
             <Text style={[style, { color: ink, fontSize: 13 }]}>{tr('Power')}</Text>

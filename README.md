@@ -1,3 +1,9 @@
+## Frenzies clocks and game discovery
+
+Kwòs allows 25 seconds for setup, each move and the deciding pick on the hosted practice server. The eight games share larger clocks with a red pulse in the last ten seconds of a decision. Reduced motion uses solid red. The seven-game carousel leaves Bout Tab in View all. Each grid tile carries its duration on the artwork.
+
+Checked the catalog and Kwòs countdown in isolated Expo web, local SQL matches and hosted deadline calculations. Native device checks remain open.
+
 ## Kwòs
 
 The board and jungle background stay mounted between moves. Turn selections and animation timing reset independently. An isolated two-player Expo web test tracked the same 36 tiles across turns. The fix still needs visual confirmation on iOS and Android.
@@ -22,7 +28,7 @@ The January 1 practice migrations for the shared arena, Ricochet clock and Korid
 
 ## Frenzies game catalog
 
-View all opens a scrollable four-column grid of all eight games. Tap anywhere on a tile to open its lobby. The home row and grid share one entry per game. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
+View all opens a scrollable four-column grid of all eight games. Tap anywhere on a tile to open its lobby. The home row shows seven games. View all includes Bout Tab. Ricochet and Gòl Gòl use the white Challenge button from Load Lock Ship. [Frenzies guide](docs/frenzies/README.md)
 
 ## Gòl Gòl practice
 

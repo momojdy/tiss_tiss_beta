@@ -1,3 +1,4 @@
+import TurnClock from '../TurnClock';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -39,7 +40,7 @@ const names = {
   rps: 'Rock Paper Scissors',
 };
 const rules = {
-  kwos: 'Place bombs in 20s. Cross in 8s steps. Miss a turn and forfeit.',
+  kwos: 'Place bombs in 25s. 25s per move. Miss a turn and forfeit.',
   bout: 'Shoot every 15s. Both out? Shooter loses. Hold the center on shot 12.',
   lls: 'Load one lane and lock one rival lane. Ship 3 crates first.',
   rps: 'Same move? Replay once, then refund.',
@@ -541,13 +542,11 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
                 {tr(g.bot ? 'Computer' : 'Opponent')} ·{' '}
                 {tr(kind === 'bout' && !g.draw ? 'Shot {n}/12' : 'Round {n}', { n: g.round })}
               </Text>
-              <Text style={text(14)}>
-                {done && !watching
-                  ? tr(result)
-                  : g.phase === 'flight' || watching
-                    ? tr('Shot replay')
-                    : g.seconds + 's'}
-              </Text>
+              {done || g.phase === 'flight' || watching ? (
+                <Text style={text(14)}>{tr(done && !watching ? result : 'Shot replay')}</Text>
+              ) : (
+                <TurnClock seconds={g.seconds} active={g.phase === 'order' ? g.side === g.turn : g.phase !== 'show' && g.mine === null} />
+              )}
             </View>
           )}
           {kind === 'rps' && done && (

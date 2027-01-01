@@ -1,7 +1,8 @@
+import TurnClock from '../../features/frenzies/TurnClock';
 import { useFrenziesCopy } from '../../features/frenzies/useFrenziesCopy';
 import { useFrenziesTheme } from '../../features/frenzies/flow/useTheme';
 import { FrenziesText as Text, FrenziesTitle } from '../../components/frenzies/FrenziesText';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons, MaterialIcons } from '../../components/frenzies/FrenziesLineIcon';
@@ -225,9 +226,7 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
     animateHands(true, newRound);
   };
 
-  const timerLabel = useMemo(() => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, [seconds]);
   const balance = practiceCredits === undefined ? tr('Virtual only') : tr('{n} virtual credits', { n: number(practiceCredits, 2) });
-  const urgent = seconds < 15;
 
   return (
     <View style={s.safe} pointerEvents={awaitingStake ? "none" : "auto"} accessibilityElementsHidden={awaitingStake} importantForAccessibility={awaitingStake ? "no-hide-descendants" : "auto"}>
@@ -245,7 +244,11 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
           <ArenaBackground dark={dark} />
           {!compactSetup && <View style={s.playerRow}>
             <View style={s.identity}><View style={s.avatar}><MaterialCommunityIcons name="robot-outline" size={19} color={colors.textPrimary} /></View><View><Text style={s.name}>{simulation?.name ?? tr('Computer')}</Text><Text style={s.sub}>{online && !simulation?.computer ? tr('Online practice') : simulation && !simulation.computer ? tr('Simulated opponent') : tr('Always chooses')}</Text></View></View>
-            {!awaitingStake && <View style={s.timer}><View style={[s.dot, urgent && s.dotUrgent]} /><Text style={[s.timerText, urgent && s.urgentText]}>{phase === 'finished' ? tr('DONE') : timerLabel}</Text></View>}
+            {!awaitingStake && (phase === 'finished' ? (
+              <View style={s.timer}><Text style={s.timerText}>{tr('DONE')}</Text></View>
+            ) : (
+              <TurnClock seconds={seconds} active={phase === 'choosing' && !online?.mine} />
+            ))}
           </View>}
 
           <View style={[s.handZone, { height: zone, zIndex: 1 }]}>
@@ -328,10 +331,7 @@ const lightStyles = StyleSheet.create({
   name: { fontFamily: fonts.bold, fontSize: 14, color: colors.textPrimary },
   sub: { fontFamily: fonts.regular, fontSize: 11, color: '#525749', marginTop: 2 },
   timer: { minHeight: 35, minWidth: 73, paddingHorizontal: 10, borderRadius: 20, backgroundColor: '#FFFFFFDC', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#78936C', marginRight: 6 },
-  dotUrgent: { backgroundColor: '#D96A3C' },
   timerText: { fontFamily: fonts.bold, fontSize: 16, fontVariant: ['tabular-nums'], color: colors.textPrimary },
-  urgentText: { color: '#B44B2E' },
   handZone: { alignItems: 'center', justifyContent: 'center' },
   vs: { alignItems: 'center', justifyContent: 'center', marginVertical: 1 },
   halo: { position: 'absolute', width: 98, height: 98, borderRadius: 49, backgroundColor: '#FFFFFF3A' },
@@ -394,5 +394,4 @@ const darkStyles = {
   outcomeSub: { ...lightStyles.outcomeSub, color: night.textSecondary },
   resultLabel: { ...lightStyles.resultLabel, color: night.textSecondary },
   resultVs: { ...lightStyles.resultVs, color: night.textSecondary },
-  urgentText: { ...lightStyles.urgentText, color: night.flow.danger },
 };

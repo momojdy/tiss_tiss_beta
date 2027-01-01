@@ -1,3 +1,4 @@
+import TurnClock from '../TurnClock';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, View, StyleSheet } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
@@ -235,23 +236,7 @@ function Clock({ end, phase }: { end: Props['end']; phase: string }) {
     const id = setInterval(tick, 100);
     return () => clearInterval(id);
   }, [end]);
-  return (
-    <Text
-      testID="ricochet-clock"
-      style={{
-        fontFamily: fonts.semibold,
-        fontSize: 18,
-        fontVariant: ['tabular-nums'],
-        backgroundColor: phase === 'aim' && ms < 5000 ? (ms < 2000 ? '#ff846f' : '#ffcb63') : '#cbf64a',
-        color: '#123511',
-        paddingHorizontal: 14,
-        paddingVertical: 6,
-        borderRadius: 22,
-      }}
-    >
-      {Math.ceil(ms / 1000) + 's'}
-    </Text>
-  );
+  return <TurnClock seconds={Math.ceil(ms / 1000)} active={phase === 'aim' || phase === 'setup'} testID="ricochet-clock" />;
 }
 export default function Arena({ g, width, end, send, busy, reduced }: Props) {
   const { tr } = useFrenziesCopy();

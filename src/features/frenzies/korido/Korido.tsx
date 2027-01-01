@@ -1,3 +1,4 @@
+import TurnClock from '../TurnClock';
 import OpeningDraw from './OpeningDraw';
 import React, { useEffect, useState } from 'react';
 import {
@@ -214,26 +215,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
         ) : (
           <View style={[row, { gap: 3 }]}>{stock}</View>
         )}
-        {active && (
-          <View
-            style={[
-              row,
-              {
-                backgroundColor: seconds <= 5 ? '#ac2834' : seconds <= 10 ? '#ffbc52' : accent,
-                borderRadius: 22,
-                paddingVertical: 8,
-                paddingHorizontal: 10,
-              },
-            ]}
-          >
-            <Text
-              testID="turn-clock"
-              style={text(14, seconds <= 5 ? 'white' : seconds <= 10 || dark ? '#102114' : 'white')}
-            >
-              ◷ {clock}
-            </Text>
-          </View>
-        )}
+        {active && <TurnClock seconds={seconds} active={self} />}
       </View>
     );
   };

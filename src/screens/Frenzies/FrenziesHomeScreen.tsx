@@ -178,6 +178,8 @@ const catalog = {
 } satisfies Record<string, GameCfg>;
 const GAMES = Object.entries(catalog).map(([gameKey, card]) => ({ ...card, gameKey }));
 
+const HOME_GAMES = GAMES.filter(g => g.gameKey !== 'bout').slice(0, 7);
+
 function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPlay?: (gameId: string) => void; grid?: boolean }) {
   const { tr } = useFrenziesCopy();
   const { dark, colors: theme } = useFrenziesTheme();
@@ -188,16 +190,16 @@ function GameCard({ g, onPlay, grid }: { g: GameCfg & { gameKey: string }; onPla
       <View testID={`game-grid-${g.gameKey}`} style={{ width: '25%', paddingHorizontal: 4 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr(g.btnLabel) + ' · ' + title}
           accessibilityHint={tr(g.subtitle) + ' · ' + tr(g.duration)} onPress={() => onPlay?.(g.gameKey)}>
-          <View style={{ width: '100%', aspectRatio: 0.9, borderRadius: 16, overflow: 'hidden', backgroundColor: theme.flow.surface }}>
+          <View style={{ width: '100%', aspectRatio: 0.88, borderRadius: 16, overflow: 'hidden', backgroundColor: theme.flow.surface }}>
             {g.gameKey === 'oddEven' ? (
               <View style={{ position: 'absolute', width: '130%', height: '100%', left: '-15%' }}><OddArt cover /></View>
             ) : g.artwork()}
+            <View style={{ position: 'absolute', bottom: 5, right: 5, backgroundColor: 'rgba(12,23,17,0.82)',
+              borderRadius: 10, paddingHorizontal: 6, paddingVertical: 2 }}>
+              <Text style={tx(10, fonts.medium, '#FFFFFF')}>{tr(g.duration)}</Text>
+            </View>
           </View>
-          <Text style={[tx(12, fonts.medium, theme.textPrimary), { marginTop: 7, minHeight: 29, textAlign: 'center' }]}>{title}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, marginTop: 3 }}>
-            <MaterialCommunityIcons name="timer-outline" size={11} color={theme.textSecondary} />
-            <Text style={tx(10, fonts.regular, theme.textSecondary)}>{tr(g.duration)}</Text>
-          </View>
+          <Text style={[tx(12, fonts.medium, theme.textPrimary), { marginTop: 6, textAlign: 'center' }]}>{title}</Text>
         </Pressable>
       </View>
     );
@@ -645,7 +647,7 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
         <FrenziesHeader variant="home" points={points} onBack={onBack} theme={theme} />
         <HeroBanner />
         <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Play now')} link={tr('View all')} onPress={() => setCatalogOpen(true)} /></View>
-        <ScrollView ref={games} horizontal showsHorizontalScrollIndicator={false}>{GAMES.map((g) => <GameCard key={g.gameKey} g={g} onPlay={onPlayGame} />)}</ScrollView>
+        <ScrollView ref={games} horizontal showsHorizontalScrollIndicator={false}>{HOME_GAMES.map((g) => <GameCard key={g.gameKey} g={g} onPlay={onPlayGame} />)}</ScrollView>
         <StreakCard currentStreak={currentStreak} shieldAvailable={shieldAvailable} shieldOwned={shieldOwned} shieldActive={shieldActive} onOpenStreakShield={onOpenStreakShield} />
         <View style={{ paddingTop: 18 }}><SectionHeader title={tr('Rankings')} link={tr('See more')} onPress={onOpenRankings} /></View>
         <View style={{ marginHorizontal: 10, marginTop: 13, height: RANK_H }}><RankingsCard entries={rankingEntries} /></View>
@@ -658,7 +660,7 @@ export function FrenziesHomeScreen({ inbox, onQuickMenuAction, onBack, onTab, on
           <ScrollView testID="frenzies-catalog" style={{ backgroundColor: theme.pageBg }}
             contentContainerStyle={{ paddingBottom: bottom + 24 }}>
             <FrenziesHeader title={tr('All games')} points={points} onBack={() => setCatalogOpen(false)} theme={theme} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%', maxWidth: 680, alignSelf: 'center', rowGap: 22, paddingTop: 20, paddingHorizontal: 10 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%', maxWidth: 680, alignSelf: 'center', rowGap: 16, paddingTop: 18, paddingHorizontal: 10 }}>
               {GAMES.map(g => (
                 <GameCard key={g.gameKey} grid g={g} onPlay={key => {
                   setCatalogOpen(false);

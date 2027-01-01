@@ -1,0 +1,39 @@
+import React, { useEffect, useState } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+import { fonts } from '../../theme/frenziesFonts';
+import { formatTime } from './flow/model';
+import { useReducedMotion } from './korido/Rivaj';
+
+type Props = { seconds: number; active?: boolean; testID?: string };
+
+export default function TurnClock({ seconds, active = true, testID = 'turn-clock' }: Props) {
+  const reduced = useReducedMotion();
+  const [pulse] = useState(() => new Animated.Value(0));
+  const urgent = active && seconds <= 10;
+  const blink = urgent && seconds > 0 && !reduced;
+
+  useEffect(() => {
+    if (!blink) return;
+    const fade = (toValue: number) =>
+      Animated.timing(pulse, { toValue, duration: 500, useNativeDriver: true, isInteraction: false });
+    const loop = Animated.loop(Animated.sequence([fade(1), fade(0)]));
+    loop.start();
+    return () => loop.stop();
+  }, [blink, pulse]);
+
+  return (
+    <View style={[styles.pill, { backgroundColor: urgent ? '#c4132c' : '#c9f24b' }]}>
+      {blink && <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#760820', opacity: pulse }]} />}
+      <Text testID={testID} numberOfLines={1} maxFontSizeMultiplier={1.25}
+        style={[styles.digits, { color: urgent ? '#fff' : '#102610' }]}>
+        {formatTime(seconds)}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pill: { minWidth: 76, minHeight: 35, borderRadius: 22, overflow: 'hidden',
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  digits: { fontFamily: fonts.semibold, fontSize: 20, fontVariant: ['tabular-nums'] },
+});

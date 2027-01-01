@@ -1,3 +1,4 @@
+import TurnClock from '../TurnClock';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -436,17 +437,11 @@ export default function Gol(props: Props) {
                           : tr('Round {n}', { n: history.length + 1 })}
                   </Text>
                   {!ended && !round && (
-                    <Text
-                      style={{
-                        ...type(16, green),
-                        backgroundColor: lime,
-                        borderRadius: 18,
-                        paddingVertical: 3,
-                        paddingHorizontal: 10,
-                      }}
-                    >
-                      {seconds > pickSeconds && g.phase === 'playing' ? '…' : seconds}
-                    </Text>
+                    seconds > pickSeconds && g.phase === 'playing' ? (
+                      <Text style={type(16)}>…</Text>
+                    ) : (
+                      <TurnClock seconds={seconds} active={g.phase === 'playing' && g.mine == null} />
+                    )
                   )}
                   {round && notice === key + '-' + index && (
                     <Text

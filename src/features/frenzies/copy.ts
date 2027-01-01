@@ -8,7 +8,7 @@ const copy: Record<string, Row> = {
   "Kwòs": ["Kwòs", "Kwòs", "Kwòs", "Kwòs"],
   "Odd-even": ["Pair ou impair", "Pè oswa enpè", "Par o impar", "单双"],
   "Cross the minefield": ["Traverse le champ de mines", "Travèse chan min nan", "Cruza el campo minado", "穿越雷区"],
-  "Place bombs in 20s. Cross in 8s steps. Miss a turn and forfeit.": ["20 s pour placer les bombes, 8 s par coup. Tout délai dépassé entraîne un forfait.", "20 s pou mete bonm yo, 8 s pou chak mouvman. Si tan w fini, ou pèdi pa fòfè.", "20 s para poner bombas y 8 s por jugada. Si se agota el tiempo, pierdes.", "20 秒内布雷，每步限时 8 秒。超时判负。"],
+  "Place bombs in 25s. 25s per move. Miss a turn and forfeit.": ["25 s pour placer les bombes, 25 s par coup. Tout délai dépassé entraîne un forfait.", "25 s pou mete bonm yo, 25 s pou chak mouvman. Si tan w fini, ou pèdi pa fòfè.", "25 s para poner bombas y 25 s por jugada. Si se agota el tiempo, pierdes.", "25 秒内布雷，每步限时 25 秒。超时判负。"],
   "Place your bombs": ["Place tes bombes", "Mete bonm ou yo", "Coloca tus bombas", "放置炸弹"],
   "Classic": ["Classique", "Klasik", "Clásico", "经典"],
   "Sudden Death": ["Mort subite", "Lanmò sibit", "Muerte súbita", "突然死亡"],

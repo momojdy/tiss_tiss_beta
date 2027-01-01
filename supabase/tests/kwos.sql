@@ -14,6 +14,7 @@ begin
  foreach sd in array array[false,true] loop
   select * into g from practice_arena.matches where id=mid;
   assert g.board->>'stage'='place' and (g.board->>'sd')::boolean=sd;
+  assert (b#>>'{game,seconds}')::int=25;
   perform set_config('request.jwt.claim.sub',u::text,true);
   foreach bad in array array['[1,1,2,3,20]'::jsonb,'[1,2,3,4,5]','[1,2,3,4,36]'] loop
    begin
@@ -28,6 +29,7 @@ begin
   assert jsonb_array_length(b#>'{game,kw,own}')=case when sd then 0 else 5 end;
   assert not (b#>'{game,kw}' ? 'bombs');
   for i in 0..5 loop
+   assert (b#>>'{game,seconds}')::int=25;
    revno:=(b#>>'{game,rev}')::int;
    perform set_config('request.jwt.claim.sub',u::text,true);
    a:=public.frenzies_practice('kwos','pick',1,mid,revno,to_jsonb(30-6*i));
@@ -40,6 +42,7 @@ begin
   end loop;
  end loop;
  assert b#>>'{game,kw,stage}'='parity';
+ assert (b#>>'{game,seconds}')::int=25;
  revno:=(b#>>'{game,rev}')::int;
  perform public.frenzies_practice('kwos','pick',1,mid,revno,'4');
  perform set_config('request.jwt.claim.sub',u::text,true);
