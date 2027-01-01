@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 export type Round = { shot: number | null; defense: number | null; point: number; striker: number };
 export type Game = {
+  strikes?: number[];
   id: string;
   side: number;
   turn: number;

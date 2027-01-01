@@ -60,6 +60,16 @@ Preserve `RPS_thumbnail.jpg`, `LLS_thumbnail.jpg`, `Korido.PNG` and `Trophy.png`
 
 ## Practice
 
+### Missed decisions
+
+[Practice server rules](../../supabase/migrations/20270101010600_frenzies_misses.sql) · [Rollback tests](../../supabase/tests/frenzies_misses.sql)
+
+Except in RPS, two consecutive misses by the same player or three total in the match forfeit the game. Only a valid action resets that player's consecutive count. Opposing turns, reveals, replays and optional actions do not count. Quitting forfeits immediately. Each new match starts at zero.
+
+A shared miss awards no points. Two consecutive shared misses cancel and refund both virtual stakes. If both players reach a forfeit threshold together, refund both. A first miss can still cost the match through normal scoring, crossing, elimination or a scheduled collapse.
+
+For required placements, opening card picks, shooting or movement order choices and the Kwòs final parity pick, keep locked choices secret where applicable and allow one 15-second extension. Missing the extension counts again. Never generate a human move. Optional crystal repositioning can expire without a penalty.
+
 **Bout Tab calibration.** The high-card winner chooses shooting order. Each turn allows 15 seconds. Resolve elimination after the shot settles, then shrink after shots 3, 6, 9 and 12 if both sides remain. A double elimination costs the shooter the match. Last Stand checks puck centers. With the shorter launch (seed 24491), first shooters won 173 of 300 accurate matches and 141 of 300 casual matches. 24 reached Last Stand. Test with human players before judging balance.
 
 Practice credits have **zero cash value**. They can be staked, won, lost and replenished for free. Never withdraw, transfer, redeem, shop with them, charge a card, join paid tournaments or touch the real Wallet. Clearly label computer opponents. Never present samples, bots or unavailable people as online humans.
@@ -130,26 +140,26 @@ These captures use isolated Expo web screens with local practice data and simula
 - Select computer or player, choose a jersey and confirm a virtual stake. Equal-stake matchmaking expires after 60 seconds. Cancellation while waiting returns the stake. Leaving an active match via Resign awards it to the other side.
 - Read the goal from left to right, top row first. For taps 1 through 6 the keeper protects 124, 123, 236, 145, 456 or 356 respectively. Each covers three zones and each shot is covered by three choices. The same camera is used on both sides.
 - Each side locks one private choice within [15 seconds](../../supabase/migrations/20261231150000_gol_pick_window.sql). A covered shot awards the keeper one point. Otherwise the striker scores. Swap roles after each point. First to three wins in at most five scored rounds. Computer practice preselects a zone. Human outcomes use only the two picks and deadlines.
-- A single missed pick awards the opponent a point. Two missed picks in the same round trigger a five-second retry. A second double miss cancels and returns both stakes. These are practice defaults only. There is a three-second reveal break after each scored round.
+- A single missed pick awards the opponent a point. Two missed picks in the same round trigger a 15-second retry. A second double miss cancels and returns both stakes. These are practice defaults only. There is a three-second reveal break after each scored round.
 - Tap history during play for a diagram. The clock continues. After the match, tap a round for slow motion. Play again returns to stake confirmation and starts a new search for human practice.
 - [Migration](../../supabase/migrations/20261231140000_gol_practice.sql) is active on hosted Wantiss and requires Supabase Auth, the existing profiles table and pg_cron. Hosted rollback checks passed for both practice modes. The lobby hides credits and refill controls when the server is unavailable. Run [rollback tests](../../supabase/tests/gol_practice.sql) on an isolated database. Clients call only gol_practice. Private game rows retain picks. RLS and revoked table access protect them. Practice starts at 10 virtual credits with a 10-credit refill up to 1,000. Credits are separate from the Wallet and other games. The practice winner receives both stakes. Paid modes remain closed.
 - Verify native animation timing, small devices, accessibility, reconnection, concurrency and deployment before releasing. Review profile visibility and game retention before production.
 
 ### Odd-even
 
-Keep the illustrated cover, shared angled mode tabs and lighter Inter text. Practice offers computer or human matchmaking with equal virtual stakes and no fee. Duel and Tournament show availability information only. Each player secretly locks 1–4 in eight seconds. The sum awards a point to Odd or Even. First to three wins. A sole pick wins on timeout. Two missing picks cancel the practice game.
+Keep the illustrated cover, shared angled mode tabs and lighter Inter text. Practice offers computer or human matchmaking with equal virtual stakes and no fee. Duel and Tournament show availability information only. Each player secretly locks 1–4 in eight seconds. The sum awards a point to Odd or Even. First to three wins. A single miss awards the opponent one point. A shared miss repeats the round.
 
 ## Koridò
 
 [Rivaj game and board](../../src/features/frenzies/korido) · [Client service](../../src/services/koridoPractice.ts) · [Server rules](../../supabase/migrations/20261231093000_korido_rivaj_demo.sql)
 
-- [Opening draw](../../supabase/migrations/20261231104841_korido_opening_draw.sql) for new computer and human practice games. After pairing, each player privately picks a shared card within 30 seconds. The computer commits before user input. Both cards flip together. The higher human card can choose to move first or second for 15 seconds. With no choice the higher card starts. A winning computer starts after the reveal. A tie reshuffles with 5 → 7 → 9 → 11 → 13 → 14 cards, repeating 14 on further ties. The fourteenth card is a Joker and beats all numbers.
-- One missed draw forfeits. Two missed picks cancel and return both virtual stakes. The board has its own 30-second turn timer. The draw distributes the opening opportunity, while the strategic value of moving first still needs playtesting. Older clients use a separate queue. [Rollback tests](../../supabase/tests/korido_opening_draw.sql) cover privacy, tie escalation, Jokers, timeouts and computer opening.
+- [Opening draw](../../supabase/migrations/20261231104841_korido_opening_draw.sql) for new computer and human practice games. After pairing, each player privately picks a shared card within 30 seconds. The computer commits before user input. Both cards flip together. The higher human card can choose to move first or second for 15 seconds. A missed order choice gets the shared grace period. A winning computer starts after the reveal. A tie reshuffles with 5 → 7 → 9 → 11 → 13 → 14 cards, repeating 14 on further ties. The fourteenth card is a Joker and beats all numbers.
+- Opening picks follow the shared grace rule. The board has its own 30-second turn timer. The draw distributes the opening opportunity, while the strategic value of moving first still needs playtesting. Older clients use a separate queue. [Rollback tests](../../supabase/tests/korido_opening_draw.sql) cover privacy, tie escalation, Jokers, timeouts and computer opening.
 - Race across a 9 × 9 grid. Each pawn starts in the middle of its own edge. Orient the local player at the bottom and highlight the top goal. First to the other edge wins.
 - Spend one turn moving or placing a two-cell barricade. Each player starts with ten. Move one open orthogonal square. Jump an adjacent rival when clear. When the jump beyond is blocked, use legal diagonals around the rival.
 - Walls cannot overlap, cross, extend outside the board or remove either player's final route. Show valid destinations and soft red invalid previews. Server revalidation is final.
 - Drag from inventory and snap to a junction, or tap Place wall and choose a junction. Drag to adjust, tap preview or Rotate to turn, cancel freely, and confirm with Place. Only accepted placement spends stock. The clock keeps running during preview.
-- **30 seconds per turn**, including time off screen. At 45 seconds the player has already forfeited. No tie. Current practice also assigns a loss on resignation, no legal movement with no walls left, or creating the third occurrence of a position with the same side to move. Review these edge rules before paid use.
+- **30 seconds per turn**, including time off screen. The first missed move passes the turn without moving the pawn or spending a wall. No tie. Current practice also assigns a loss on resignation, no legal movement with no walls left, or creating the third occurrence of a position with the same side to move. Review these edge rules before paid use.
 - Mint and Amber by day, Forest and Lime by night. Borrow the Rival atmosphere only. Keep the board readable amid palm, bird, star, moon and ripple details. Animate pawn movement and accepted walls. Respect reduced motion. Optional native ExpoHaptics feedback must degrade gracefully. A mandatory `expo-haptics` import previously broke Metro.
 - Before release verify both orientations, edges, jumps, last-route protection, repetition, empty stock, double submission, server deadlines, animation and drag versus scroll on iOS and Android. Review originality and rights before commercialization. Cosmetic boards, pawns, walls, badges and effects must confer no advantage.
 
@@ -169,26 +179,26 @@ The customer name is **Ricochet**. Use the first tropical concept with flatter i
 | Reveal · 5 s | Animate the server-recorded path, impact, fragments and score. Show times to hundredths. A fired miss differs from failing to shoot |
 | Reposition · 20 s | Anyone who lost a crystal can rearrange all survivors. Repeat the memory and shooting phases |
 | Finish | First to three destroyed wins. If both reach three in the same round, compare elapsed time through impact. Faster wins when the difference exceeds 100 ms. Otherwise enter Golden Crystal |
-| Round limit | After seven normal rounds the higher score wins. Equal scores enter Golden Crystal. Missing two consecutive shooting deadlines forfeits. If both do so together, return both practice stakes |
+| Round limit | After seven normal rounds the higher score wins. Equal scores enter Golden Crystal. A missed shot scores nothing and counts toward the shared forfeit limits |
 
 ### Golden Crystal
 
 1. Place one target in 20 seconds, memorize for 6 seconds, then race for up to 45 seconds. **Direct hits do not count.** At least one rebound is mandatory. Retry independently after misses.
 2. Every two failed shots give the rival one defensive action. Choose an absorbing corner shield or a reflecting barricade. One active defense per side, replacing the last. Never enclose or cover the crystal. Verify every legal layout remains hittable.
 3. Reveal the target after 15 seconds and clear defenses after 30. The first valid impact wins. Hits within 100 ms give one extra Golden attempt under the original stakes. A second unresolved result refunds both.
-4. On expiry compare cumulative normal hit times. Lower wins if separated by more than 100 ms. Otherwise use the same one-retry policy. A simultaneous double timeout refunds both stakes.
+4. On expiry compare cumulative normal hit times. Lower wins if separated by more than 100 ms. Otherwise use the same one-retry policy. If either side never fired, apply the shared miss rule and repeat the aim window if still active.
 
 **Open for competition** — the seven-round cap, expiry comparison, close-finish margin and refunds are provisional. Two minutes is an estimate. Confirm the total duration and an advancement rule for every no-winner case. The server uses arrival time and simulated flight time. No client backdating. The practice opponent gets one aim without trial shots. Arrival order alone is unfair. Test clock manipulation, unequal latency, polling jitter and simultaneous hits before approving any stake of real value. Verify placement expiry and unsent changes, hidden-coordinate exposure, recorded memory frames, Golden shot visibility, defense reachability and balance across skill levels.
 
 ## Load Lock Ship
 
-Practice prototype. Both players secretly choose one of three lanes to load and one rival lane to lock. Confirm both within 15 seconds. An unblocked load ships one crate. A sole pick wins on timeout. Both absent cancels the game. First to three or leader at seven rounds wins. Equal scores at the target or limit get one extra round with the same stake. Still equal returns both stakes.
+Practice prototype. Both players secretly choose one of three lanes to load and one rival lane to lock. Confirm both within 15 seconds. An unblocked load ships one crate. A sole pick wins one crate. A shared miss repeats the round. First to three or leader at seven rounds wins. Equal scores at the target or limit get one extra round with the same stake. Still equal returns both stakes.
 
 ## Kwòs
 
 [Game](../../src/features/frenzies/arena/kwos/) · [Server rules](../../supabase/migrations/20270101010400_kwos.sql) · [Rollback tests](../../supabase/tests/kwos.sql)
 
-- Both players have 25 seconds to lock four bombs on the opposing half and one at home. They have [25 seconds](../../supabase/migrations/20270101010500_kwos_clock.sql) per simultaneous move and for the deciding pick. A missed deadline forfeits. Two misses on the same deadline cancel and refund the match.
+- Both players have 25 seconds to lock four bombs on the opposing half and one at home. They have [25 seconds](../../supabase/migrations/20270101010500_kwos_clock.sql) per simultaneous move and for the deciding pick. A missed move leaves the pawn stationary without retriggering bombs or using a sideways move.
 - Enter anywhere on the nearest row. Move forward, diagonally forward or sideways, with three sideways moves per crossing. Players can share a tile. No hints reveal opposing bombs. Your visible bombs are safe for you in Classic. An opposing bomb disappears on impact and rewinds two successful moves, stopping at the start.
 - First across wins. On a simultaneous finish fewer hits wins. If equal, play Sudden Death for the same stake. Place five away and two at home. All bombs disappear from view after setup and send either player back to the start on impact. Each resolved move awards one lead point to the player farther across, if any.
 - On another simultaneous finish compare hits, then lead points. If still equal, both privately choose 1–4. An odd sum awards seat one the match, an even sum awards seat two. Review the revealed layouts and move history after play.
@@ -198,7 +208,7 @@ Practice prototype. Both players secretly choose one of three lanes to load and 
 
 [Client and art](../../src/features/frenzies/arena) · [Rollback tests](../../supabase/tests/frenzies_arena.sql)
 
-- Three disks each. Koridò-style shuffled high-card opening, 30 seconds to pick. Ties expand the shared deck up to 14 and repeat until distinct. A missed pick forfeits, two missing picks void the match. The higher card chooses shooting order within 15 seconds. A missed order choice or shot forfeits. The practice computer chooses first.
+- Three disks each. Koridò-style shuffled high-card opening, 30 seconds to pick. Ties expand the shared deck up to 14 and repeat until distinct. Required choices use the shared grace period. The higher card chooses shooting order within 15 seconds. A missed shot spends the shot and preserves scheduled collapses. The practice computer chooses first.
 - Pull back at least 10% and release within 15 seconds. The server validates ownership, turn, revision and power. The [power curve](../../supabase/migrations/20270101010300_bout_power.sql) maps 25%, 50%, 75% and 100% power to 10%, 25%, 40% and 55% of original length in an open lane. Shot one scales those distances by 150/220 for either seat, so the groups cannot collide on the opening shot. Integrate at 60 Hz, replay at 30 frames per second. Seat two sees a rotated court. Disks leave when the center crosses the edge. The computer aims at a target with the smallest horizontal offset with no search.
 - Resolve the moving disks first. If both colors remain, shrink after shots 3, 6 and 9 to 85%, 68% and 50% of the original dimensions. After shot 12 only centers inside the radius-16 mark survive. Disk radius is 20. The shooter loses simultaneous elimination, including on the collapse. Terminal shot replay is available before returning to the lobby.
 - Fairness is unproven. Run `node scripts/frenzies-bout-sim.cjs` with @electric-sql/pglite 0.6.4 available locally. Each strategy chooses an opposing target uniformly. Accurate shots use full power and casual shots vary aim and power. Seat order alternates. With test seed 24491 and 300 games per style, first shooters won 173 accurate and 141 casual matches. 24 matches reached shot 12. These are synthetic strategies with no human latency or learned tactics. Require human trials before competitive approval.

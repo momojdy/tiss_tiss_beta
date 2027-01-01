@@ -1,3 +1,4 @@
+import MissWarning, { missRule } from '../MissWarning';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -37,7 +38,7 @@ const reasons = {
   close: 'Too close to call',
 };
 const row = { flexDirection: 'row', alignItems: 'center', gap: 8 } as const;
-const rules = 'Break 3 crystals first. Two missed turns in a row forfeit the match.';
+const rules = 'Break 3 crystals first. A missed turn costs one shot.';
 export default function Ricochet({ onBack, onLive, onTournament }: Props) {
   const { state, game: g, end, seconds, busy, send, offline } = useMatch();
   const [points, setPoints] = useState<number | null>(null);
@@ -226,6 +227,8 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
                 </View>
               ))}
             </View>
+            <MissWarning game={g} grace={g.phase === 'setup' && (g.round_no === 1 || g.gold)}
+              submitted={g.phase === 'setup' ? g.ready[g.side - 1] : g.locked} />
             <Arena
               key={g.id + g.rev}
               g={g}
@@ -305,6 +308,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
                       {stat('Winner gets', valid ? 2 * amount : 0)}
                     </View>
                     {note(rules)}
+                    {note(missRule)}
                     {amount > balance && note('Insufficient practice credits')}
                     <View style={row}>
                       {action('Cancel', () => open(null), false)}
@@ -364,6 +368,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
                   <>
                     {title('Forfeit this match?')}
                     {note(rules)}
+                    {note(missRule)}
                     {title(clock)}
                     <View style={row}>
                       {action('Cancel', () => ask(false), false)}

@@ -1,3 +1,4 @@
+import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import OpeningDraw from './OpeningDraw';
 import React, { useEffect, useState } from 'react';
@@ -48,7 +49,7 @@ const reasons = {
   blocked: 'No legal move',
 };
 const row = { flexDirection: 'row', alignItems: 'center', gap: 8 } as const;
-const rules = '30s per move. Timeout or causing a third repetition loses the match.';
+const rules = '30s per move. A miss skips your turn. A third repetition loses.';
 export default function Korido({ onBack, onLive, onTournament }: Props) {
   const { state, game: g, seconds, busy, send, offline } = useMatch();
   const [points, setPoints] = useState<number | null>(null);
@@ -291,6 +292,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
               {stat('Winner gets', 2 * g.stake)}
               {stat('Practice credits', balance)}
             </View>
+            <MissWarning game={g} grace={!!g.draw} submitted={g.draw?.mine != null && g.draw.mineValue == null} />
             {player(false)}
             <View
               style={{ width: size, height: size * 1.23, alignItems: 'center', paddingTop: size * 0.27 }}
@@ -448,6 +450,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                       {stat('Winner gets', valid ? 2 * amount : 0)}
                     </View>
                     {note(rules)}
+                    {note(missRule)}
                     {amount > balance && note('Insufficient practice credits')}
                     <View style={row}>
                       {action('Cancel', () => open(null), false)}
@@ -491,6 +494,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                   <>
                     {title('Forfeit this match?')}
                     {note(rules)}
+                    {note(missRule)}
                     {title(clock)}
                     <View style={row}>
                       {action('Cancel', () => ask(false), false)}

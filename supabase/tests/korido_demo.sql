@@ -19,6 +19,9 @@ begin
  assert (public.korido_demo('move',1,g.id,0,67)#>>'{game,ply}')::int=2;
  update rivaj.games set deadline=now()-interval '1 second' where id=g.id;
  x:=public.korido_demo('move',1,g.id,2,58);
+ assert x#>>'{game,strikes,0}'='1' and x#>>'{game,phase}'='playing';
+ update rivaj.games set deadline=clock_timestamp() where id=(x#>>'{game,id}')::uuid;
+ x:=public.korido_demo('sync');
  assert x#>>'{game,reason}'='timeout' and x#>>'{game,winner}'='2';
  x:=public.korido_demo('ack',1,g.id);
  x:=public.korido_demo('pair',2,null,null,137);

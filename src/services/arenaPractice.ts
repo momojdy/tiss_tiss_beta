@@ -26,6 +26,7 @@ export type KwosState = {
 export type Kind = 'kwos' | 'bout' | 'lls' | 'oddEven' | 'rps';
 export type Board = ([number, number] | null)[];
 export type Match = {
+  strikes?: number[];
   kw?: KwosState;
   id: string;
   rev: number;
@@ -43,7 +44,7 @@ export type Match = {
   other: number | null;
   draw: Draw | null;
   board: Board;
-  history: [number, number, number[]][] | null;
+  history: [number | null, number | null, number[]][] | null;
   replay: {
     start: Board;
     frames: Board[];

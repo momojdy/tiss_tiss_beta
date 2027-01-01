@@ -39,7 +39,7 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
   if (revision !== g.rev) {
     setRevision(g.rev);
     select(-1);
-    setLayout([]);
+    if (f.stage !== 'place' || !g.strikes?.[g.side - 1]) setLayout([]);
     show(-1);
   }
   const compact = useWindowDimensions().height < 710;
@@ -138,7 +138,11 @@ export default function Kwos({ game: g, field: f, locked, pick, again }: Props) 
               ? sd || event.from[seat].length <= 3
                 ? tr('Back to the start')
                 : tr('Back two moves')
-              : tr('Both players move')
+              : event && event.moves[seat] === event.from[seat][event.from[seat].length - 1]
+                ? tr('You stay put')
+                : g.strikes?.[other]
+                  ? tr('Opponent missed a turn.')
+                  : tr('Both players move')
         : submitted
           ? tr('Move locked')
           : placing

@@ -147,7 +147,7 @@ function Actors({
     return {
       x: a[0] + (b[0] - a[0]) * u,
       y: a[1] + (b[1] - a[1]) * u,
-      lift: lift * Math.sin(Math.PI * u),
+      lift: event && event.moves[i] === last ? 0 : lift * Math.sin(Math.PI * u),
       target,
       hit: event?.hit[i],
     };

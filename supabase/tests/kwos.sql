@@ -67,8 +67,8 @@ begin
  f:=practice_arena.kw_step(practice_arena.kw_step(g,1,'pick','0'),2,'pick','35');
  assert f.winner=1 and f.reason='hits';
  g.deadline:=clock_timestamp();
- assert (practice_arena.kw_step(g,1,'sync',null)).phase='cancelled';
- g.picks[2]:=0;assert (practice_arena.kw_step(g,1,'sync',null)).winner=2;
+ f:=practice_arena.kw_step(g,1,'sync',null);assert f.phase='show' and f.strikes[5]=1;
+ g.picks[2]:=35;f:=practice_arena.kw_step(g,1,'sync',null);assert f.winner=2 and f.reason='cross' and f.board->'paths'->0='[-1,6]';
  perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
  a:=public.frenzies_practice('kwos','computer',0,null,null,'100');
  mid:=(a#>>'{game,id}')::uuid;

@@ -11,6 +11,7 @@ export type Shot = {
   bounces: number;
 };
 export type Game = {
+  strikes?: number[];
   id: string;
   side: number;
   rev: number;

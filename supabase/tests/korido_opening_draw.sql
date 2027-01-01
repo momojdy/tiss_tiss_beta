@@ -37,6 +37,12 @@ begin
   if attempt<6 then assert (y#>>'{game,draw,mineValue}')::int=n;end if;
   update rivaj.games set deadline=clock_timestamp() where id=g.id;
   y:=public.korido_demo('pick',1,g.id,-1-attempt,0);
+  if attempt=6 then
+   assert y#>>'{game,strikes,0}'='1' and y#>>'{game,draw,otherValue}'='14';
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   y:=public.korido_demo('order',1,g.id,-1-attempt,1);
+   perform set_config('request.jwt.claim.sub',b::text,true);
+  end if;
   assert y#>>'{game,draw,mine}' is null;
  end loop;
  assert y#>>'{game,turn}'='1' and y#>>'{game,draw}' is null;
@@ -48,6 +54,9 @@ begin
  perform public.korido_demo('draw_pair',2,null,null,183);
  perform set_config('request.jwt.claim.sub',b::text,true);
  perform public.korido_demo('draw_pair',2,null,null,183);
+ update rivaj.games set deadline=clock_timestamp() where p2=b and phase='playing';
+ x:=public.korido_demo('sync');
+ assert x#>>'{game,strikes,4}'='1';
  update rivaj.games set deadline=clock_timestamp() where p2=b and phase='playing';
  x:=public.korido_demo('sync');
  assert x->>'balance'='817' and x->'game' is null;
@@ -66,6 +75,9 @@ begin
  perform public.korido_demo('resign',5,g.id,1);
  perform public.korido_demo('ack',5,g.id,1);
  x:=public.korido_demo('draw_computer',6,null,null,183);
+ update rivaj.games set deadline=clock_timestamp() where id=(x#>>'{game,id}')::uuid;
+ x:=public.korido_demo('sync');
+ assert x#>>'{game,strikes,0}'='1' and x#>>'{game,phase}'='playing';
  update rivaj.games set deadline=clock_timestamp() where id=(x#>>'{game,id}')::uuid;
  x:=public.korido_demo('sync');
  assert x#>>'{game,reason}'='timeout' and x#>>'{game,winner}'='2';

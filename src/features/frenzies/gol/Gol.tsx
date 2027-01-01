@@ -1,3 +1,4 @@
+import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import React, { useEffect, useState } from 'react';
 import {
@@ -123,7 +124,7 @@ export default function Gol(props: Props) {
     g.phase !== 'cancelled' &&
     history.length > 0 &&
     !g.retry &&
-    g.reason !== 'resign' &&
+    g.reason !== 'resign' && g.reason !== 'timeout' &&
     key !== done;
   const index = auto ? history.length - 1 : review;
   const round = index == null ? undefined : history[index];
@@ -342,7 +343,7 @@ export default function Gol(props: Props) {
               <Text style={type(12, '#e2ede6')}>
                 {tr(
                   'Miss a pick and your opponent scores. Two double timeouts refund both stakes.',
-                )}
+                )} {tr(missRule)}
               </Text>
               <View style={row}>
                 <Text style={type()}>{tr('Your stake')}</Text>
@@ -393,6 +394,7 @@ export default function Gol(props: Props) {
           g && (
             <>
               {credits(g.stake)}
+              <MissWarning game={g} submitted={g.mine != null} />
               <View
                 style={{ flex: 1, overflow: 'hidden' }}
                 onLayout={(e) => measure(e.nativeEvent.layout)}
@@ -511,7 +513,7 @@ export default function Gol(props: Props) {
                             ? 'You win'
                             : 'You lost',
                       )}
-                      {g.reason === 'resign' ? ' · ' + tr('Resignation') : ''}
+                      {g.reason === 'resign' ? ' · ' + tr('Resignation') : g.reason === 'timeout' ? ' · ' + tr('Time expired') : ''}
                     </Text>
                     <Button disabled={busy} label={tr('Play again')} onPress={again} />
                     <Button quiet label={tr('Back to practice')} onPress={back} />

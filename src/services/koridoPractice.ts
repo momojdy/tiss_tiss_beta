@@ -20,6 +20,7 @@ export type Draw = {
   otherValue?: number;
 };
 export type Game = {
+  strikes?: number[];
   draw?: Draw | null;
   id: string;
   phase: 'playing' | 'finished' | 'waiting';

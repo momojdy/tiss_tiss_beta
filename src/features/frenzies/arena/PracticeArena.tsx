@@ -1,3 +1,4 @@
+import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import React, { useState, useEffect } from 'react';
 import {
@@ -40,7 +41,7 @@ const names = {
   rps: 'Rock Paper Scissors',
 };
 const rules = {
-  kwos: 'Place bombs in 25s. 25s per move. Miss a turn and forfeit.',
+  kwos: '25s per move. Miss a move and stay put.',
   bout: 'Shoot every 15s. Both out? Shooter loses. Hold the center on shot 12.',
   lls: 'Load one lane and lock one rival lane. Ship 3 crates first.',
   rps: 'Same move? Replay once, then refund.',
@@ -313,7 +314,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
             <>
               <Text style={text(19)}>{tr('Choose your stake')}</Text>
               <Text style={text(13, colors.textSecondary)}>
-                {tr(start === 'pair' ? 'Find a player' : 'Computer')} · {tr(rules[kind])}
+                {tr(start === 'pair' ? 'Find a player' : 'Computer')} · {tr(rules[kind])} {kind !== 'rps' && tr(missRule)}
               </Text>
               <Text style={text(13)}>
                 {tr('Available virtual credits')} · {fmt(balance)}
@@ -512,6 +513,13 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
         </Heading>
       </View>
       {summary}
+      {kind !== 'rps' && (
+        <MissWarning
+          game={g}
+          grace={g.phase === 'draw' || g.phase === 'order' || (g.phase === 'pick' && !!g.kw && g.kw.stage !== 'move')}
+          submitted={g.phase !== 'order' && g.phase !== 'shoot' && g.phase !== 'flight' && g.mine != null}
+        />
+      )}
       {error}
       {waiting ? (
         <View style={{ flex: 1, ...center, gap: 16 }}>
@@ -574,7 +582,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
           ) : (
             kind !== 'rps' && (
               <Choices
-                key={g.id + g.round}
+                key={g.id + ':' + g.round + ':' + g.rev}
                 g={g}
                 odd={kind === 'oddEven'}
                 choose={(n) => void send('pick', n)}
