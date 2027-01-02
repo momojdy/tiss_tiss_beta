@@ -39,7 +39,7 @@ const reasons = {
 const row = { flexDirection: 'row', alignItems: 'center', gap: 8 } as const;
 const rules = 'Break 3 crystals first. A missed turn costs one shot.';
 export default function Ricochet({ onBack, onLive, onTournament }: Props) {
-  const { state, game: g, end, seconds, busy, send, offline } = useMatch();
+  const { state, game: g, end, seconds, busy, send, offline, problem } = useMatch();
   const [points, setPoints] = useState<number | null>(null);
   const [start, open] = useState<Start | null>(null);
   const [input, setInput] = useState('1');
@@ -153,7 +153,7 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
   );
   const error = offline && (
     <Pressable onPress={() => void send('sync')} style={{ padding: 10, backgroundColor: surface }}>
-      {note('Connection failed. Tap to retry.')}
+      {note(problem === 'unavailable' ? 'Practice unavailable. Tap to retry.' : 'Connection failed. Tap to retry.')}
     </Pressable>
   );
   const modal = !!start || waiting || leave || result;

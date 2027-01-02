@@ -223,8 +223,8 @@ function TimedPractice(props: Props) {
   return <ArenaScreen {...props} session={session} />;
 }
 
-function ArenaScreen({ kind, onBack, onLive, onTournament, session }: Props & { session: ReturnType<typeof useArena> }) {
-  const { state, offline, busy, send } = session;
+function ArenaScreen({ kind, onBack, onLive, onTournament, session }: Props & { session: ReturnType<typeof useArena> & { problem?: ReturnType<typeof useTimedArena>['problem'] } }) {
+  const { state, offline, busy, send, problem } = session;
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const [points, setPoints] = useState<number | null>(null);
@@ -301,7 +301,7 @@ function ArenaScreen({ kind, onBack, onLive, onTournament, session }: Props & { 
     </Modal>
   );
   const title = tr(names[kind]);
-  const error = offline && button(tr('Connection failed. Tap to retry.'), () => void send('sync'));
+  const error = offline && button(tr(problem === 'unavailable' ? 'Practice unavailable. Tap to retry.' : 'Connection failed. Tap to retry.'), () => void send('sync'));
   if (!g)
     return (
       <View style={{ flex: 1 }}>

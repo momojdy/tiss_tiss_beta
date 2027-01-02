@@ -112,3 +112,17 @@ test('leaving a match ignores late responses and prevents further requests', asy
   assert.deepEqual(accepted, [1]);
   assert.deepEqual(failures, []);
 });
+
+test('paused entry surfaces unavailable and retry only reads the current balance', async () => {
+  const { session, requests, failures, accepted } = await setup();
+  const start = session.send('pair', 100);
+  requests[1].reject({ code: 'PFR01' });
+  await start;
+  assert.deepEqual(failures, ['unavailable']);
+  await session.send('pair', 100);
+  const retry = session.send('sync');
+  requests[2].resolve(1);
+  await retry;
+  assert.deepEqual(requests.map(r => r.cmd), ['sync', 'pair', 'sync']);
+  assert.deepEqual(accepted, [1, 1]);
+});

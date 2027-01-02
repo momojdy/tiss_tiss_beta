@@ -8,10 +8,10 @@ import {
 } from '../../../services/ricochetPractice';
 export type { Game, Start } from '../../../services/ricochetPractice';
 export function useMatch() {
-  const { state, end, seconds, busy, send, offline, watch } = usePracticeSession<Snapshot, Command, Payload>(practiceCommand, 'sync');
+  const { state, end, seconds, busy, send, offline, problem, watch } = usePracticeSession<Snapshot, Command, Payload>(practiceCommand, 'sync');
   const game = state?.game;
   const rapid = game?.phase === 'aim' && (game.gold || game.locked);
-  const poll = offline || watch;
+  const poll = problem !== 'unavailable' && (offline || watch);
   const interval = offline
     ? 2800
     : seconds === 0
@@ -28,5 +28,5 @@ export function useMatch() {
     }, interval);
     return () => clearInterval(t);
   }, [poll, interval, send]);
-  return { state, game, end, seconds, busy, send, offline };
+  return { state, game, end, seconds, busy, send, offline, problem };
 }

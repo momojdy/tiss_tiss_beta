@@ -3,10 +3,10 @@ import { usePracticeSession } from '../usePracticeSession';
 import { practiceCommand, type Snapshot, type Command } from '../../../services/koridoPractice';
 export type { Game, Start } from '../../../services/koridoPractice';
 export function useMatch() {
-  const { state, seconds, busy, send, offline, watch } = usePracticeSession<Snapshot, Command, number>(practiceCommand, 'sync');
+  const { state, seconds, busy, send, offline, problem, watch } = usePracticeSession<Snapshot, Command, number>(practiceCommand, 'sync');
   const game = state?.game;
   const drawing = !!game?.draw;
-  const poll = offline || (watch && (seconds === 0 || !game?.bot));
+  const poll = problem !== 'unavailable' && (offline || (watch && (seconds === 0 || !game?.bot)));
   useEffect(() => {
     if (!poll) return;
     const t = setInterval(
@@ -17,5 +17,5 @@ export function useMatch() {
     );
     return () => clearInterval(t);
   }, [poll, offline, drawing, send]);
-  return { state, game, seconds, busy, send, offline };
+  return { state, game, seconds, busy, send, offline, problem };
 }

@@ -56,7 +56,7 @@ export function createSession<S, C extends string, V>(
       if (pending?.controller !== controller) return;
       stale = true;
       const code = (error as { code?: string } | null)?.code;
-      handlers.fail(code === 'PGRST202' || code === '42883' ? 'unavailable' : 'connection');
+      handlers.fail(code === 'PFR01' || code === 'PGRST202' || code === '42883' ? 'unavailable' : 'connection');
     } finally {
       clearTimeout(timer);
       if (pending?.controller === controller) {

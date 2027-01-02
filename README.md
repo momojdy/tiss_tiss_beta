@@ -1,3 +1,9 @@
+## Frenzies phase five — practice operations
+
+The [operations runbook](docs/frenzies/OPERATIONS.md) covers the operator-only admission pause, queue health, recovery and rollback. A new migration protects eight games. Load Lock Ship is excluded. Updated clients recognize a paused entry and use the existing localized retry message.
+
+Verified locally with 88 Frenzies tests, TypeScript, changed-code lint, an isolated Expo web export and PostgreSQL 17. A burst of 256 synthetic players settled 128 matches. A local database copy and restore recovered eight overdue reservations with one refund each. No hosted migration or app release was performed. Production capacity, hosted restore, alert delivery, named responders and native testing remain open.
+
 ## Frenzies phase four — local settlement and tournament verification
 
 The [local PostgreSQL runner](scripts/frenzies-review/run.cjs) tests competing practice requests for eight games and simulates fictional challenge holds and 32-player tournaments. The private flow preview now rejects conflicting hold references, incomplete offers and blank receipt identifiers. Load Lock Ship is excluded from the new scenarios.

@@ -232,19 +232,24 @@ async function run() {
       'start',
     ]);
     started = true;
-    const pool = new Pool({
+    const config = {
       host: dir,
       port: 5449,
       database: 'postgres',
       user: 'review',
       ssl: false,
       statement_timeout: 5000,
-    });
+    };
+    const pool = new Pool(config);
+    const drill = process.argv.includes('--operations') ? require('./operations.cjs') : null;
+    let pending;
     try {
       await verify(pool);
+      if (drill) pending = await drill.operations(pool);
     } finally {
       await pool.end();
     }
+    if (drill) await drill.restore(config, pending);
   } finally {
     if (started) execFileSync('pg_ctl', ['-D', data, '-m', 'fast', '-w', 'stop']);
     fs.rmSync(dir, { recursive: true, force: true });
