@@ -376,7 +376,7 @@ UTC, attendance inputs, pairing and schedule are test fixtures only. Two absent 
 
 ### 5. Operations and rollout
 
-The [practice operations runbook](OPERATIONS.md) covers the eight-game local load test, per-game admission pause, support query, deadline recovery and rollback. The local drill passed. Hosted monitoring, native validation and release approval remain open.
+The [practice operations runbook](OPERATIONS.md) covers the eight-game local load test, per-game admission pause, support query, deadline recovery and rollback. The local drill passed. Hosted database monitoring is active. External alert routing, native device validation and release approval remain open.
 
 - [ ] Load-test matchmaking, polling, presence, votes and settlement. Monitor queue age, deadline job failures, stale matches, abandoned holds, duplicate rewards, credit discrepancies, crashes and latency. Establish alert thresholds and named responders.
 - [ ] Rehearse backup restore, migration rollback, emergency feature disablement, stuck-match recovery and customer support with transaction receipts. Preserve existing balances and settle or refund in-flight commitments.

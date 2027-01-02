@@ -2,6 +2,34 @@
 
 The eight games use virtual credits. Load Lock Ship is excluded. No hosted change, monitoring subscription, notification, paid feature or release is performed by the drill.
 
+## Hosted status and release decision
+
+The Wantiss Supabase project received the operations migration as version `20270102113921` and the monitor as `20270102115817`. These hosted versions map to the SQL files ending in `frenzies_practice_operations.sql` and `frenzies_practice_monitor.sql`. Compare names and contents before replaying migrations with different local timestamps. Eight admission triggers were enabled, no game was paused, and both client roles were denied the operator schema. No production pause or synthetic customer match was performed.
+
+Cron job 36, `frenzies_practice_monitor`, samples every 15 seconds. Three successive hosted samples through 11:59:17 UTC on 2027-01-02 contained eight games with no unhealthy jobs or stale games. This is a point-in-time verification. The job writes seven days of private aggregate history. Database log warnings mark the start of an incident and a log entry marks recovery. A game is stale after two samples more than 30 seconds overdue. A worker is flagged if absent, disabled, missing a successful run for two periods plus two seconds, or reporting two consecutive failed completions. The check reads the latest 1,024 Cron runs. If run logging is disabled or volume grows, review that window.
+
+```sql
+select sampled_at, unhealthy_jobs, stale_games, games
+from frenzies_ops.samples order by sampled_at desc limit 5;
+```
+
+Treat no rows or a latest sample older than 45 seconds as a monitoring failure. Verify independently in Supabase Cron. External notification delivery, an independent heartbeat and mobile crash alerts are unverified. No responder was assigned. To retire monitoring, run [monitor rollback](../../scripts/frenzies-review/rollback-monitor.sql) in one transaction first. Retention stops. Archive or deliberately dispose of the samples under the agreed retention policy before dropping the operations schema.
+
+**Production decision remains on hold.** No new binary, OTA update or store submission was released. The last completed Expo builds found were Android preview `457614d0-57ff-44c1-978a-d0a8fe6e4e9a` and iOS development simulator `37d2b7b0-c1ad-40f7-b560-ff7d8747898e`. Neither provides physical-device evidence for this release.
+
+### Physical acceptance record
+
+Use a signed build containing `a036977` or its verified successor on a physical iPhone and Android phone. Record build ID, hardware, OS, locale, date, tester, observed outcome and redacted evidence for each check. Use authorized test accounts and virtual credits. Keep incident injection and pause drills in staging.
+
+| Check | Acceptance criteria | Status |
+| --- | --- | --- |
+| All eight games, both device families | No clipped timer, controls or results. Verify profile, dark and light mode, final ten seconds and reduced motion. | Pending |
+| Two-account practice | Both human players see one stake deduction each, private moves until reveal and complementary results. The winner receives both virtual stakes once. | Pending |
+| Connection interruption | Background and lock during a turn. Reconnect after a lost start response. Verify one match, server deadline and no duplicate debit. | Pending |
+| Queue expiry and session changes | One refund. Logout and account switch reveal no prior balance or private match. | Pending |
+| Staged pause | New joins show localized unavailability. Existing play, exit and refunds work. Retry never places a stake. | Pending |
+| Release review | Record responsible product and engineering reviewers, incident recipient and approval for the exact practice build. Paid functionality requires separate legal and provider review. | Pending |
+
 ## Reproduce
 
 Use the [local PostgreSQL prerequisites](README.md#phase-four-local-verification). Run `node scripts/frenzies-review/run.cjs --operations` with the same PATH and NODE_PATH as the earlier review. The process initializes a private PostgreSQL 17 cluster on a Unix socket. It loads the practice SQL through phase one, then the [operations migration](../../supabase/migrations/20270101011100_frenzies_practice_operations.sql). It fails on an invariant violation and removes the temporary cluster after shutdown.
@@ -46,4 +74,4 @@ The drill copied a drained local database into a snapshot and restored a second 
 | Any deadline more than 30 seconds overdue on two successive 15-second checks, or two missed job intervals | Operations checks the worker and queue. Pause if the backlog grows. |
 | p95 state read over one second for five minutes, or new crash cluster | Halt rollout and have mobile and backend owners inspect traces by game and build. |
 
-Thresholds are initial proposals. The view supplies database observations only. Assign named responders, connect alerts, exercise them in staging and establish actual traffic baselines before launch. Confirm native background recovery and an independent hosted restore. Start with internal practice users, review one game at a time, and expand only after evidence review. Keep Live, tournament registration, rewards and purchases disabled pending their own approvals. No automatic rollout or paid control is included.
+Thresholds are initial proposals. The view and samples supply database observations only. Assign named responders, connect external alerts, exercise them in staging and establish actual traffic baselines before launch. Confirm native background recovery and an independent hosted restore. Start with internal practice users, review one game at a time, and expand only after evidence review. Keep Live, tournament registration, rewards and purchases disabled pending their own approvals. No automatic rollout or paid control is included.

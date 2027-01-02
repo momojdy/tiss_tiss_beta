@@ -188,6 +188,21 @@ async function operations(pool) {
     assert.ok(Number(row.estimated_queue_age_seconds) >= 120);
     assert.ok(Number(row.oldest_overdue_seconds) >= 60);
   }
+  const monitor = fs.readFileSync(
+    path.join(migrations, '20270101011200_frenzies_practice_monitor.sql'),
+    'utf8',
+  );
+  const fixture = fs.readFileSync(path.join(__dirname, 'monitor-test.sql'), 'utf8');
+  await pool.query(
+    'begin; set local plpgsql.check_asserts=on;\n' +
+      fixture.replace('-- MONITOR FUNCTION', () =>
+        monitor.replace(/^select cron.schedule.*$/m, ''),
+      ) +
+      '\nrollback;',
+  );
+  console.log(
+    'PASS monitor permissions, retention, overdue games, paused jobs, failures and recovery',
+  );
   return pending;
 }
 

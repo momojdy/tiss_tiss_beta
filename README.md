@@ -2,7 +2,7 @@
 
 The [operations runbook](docs/frenzies/OPERATIONS.md) covers the operator-only admission pause, queue health, recovery and rollback. A new migration protects eight games. Load Lock Ship is excluded. Updated clients recognize a paused entry and use the existing localized retry message.
 
-Verified locally with 88 Frenzies tests, TypeScript, changed-code lint, an isolated Expo web export and PostgreSQL 17. A burst of 256 synthetic players settled 128 matches. A local database copy and restore recovered eight overdue reservations with one refund each. No hosted migration or app release was performed. Production capacity, hosted restore, alert delivery, named responders and native testing remain open.
+Verified locally with 88 Frenzies tests, TypeScript, changed-code lint, an isolated Expo web export and PostgreSQL 17. A burst of 256 synthetic players settled 128 matches. A local database copy and restore recovered eight overdue reservations with one refund each. The operations and monitoring migrations were subsequently installed on Wantiss Supabase. Cron job 36 records private practice health every 15 seconds with seven-day retention. Three consecutive samples showed all eight games with no unhealthy workers or stale games. The local monitor drill covered access restrictions, retention, worker failures and recovery. No mobile release was performed. Production capacity, hosted restore, external alerts, named responders, physical-device testing and release sign-off remain open.
 
 ## Frenzies phase four — local settlement and tournament verification
 
