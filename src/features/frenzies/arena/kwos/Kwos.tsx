@@ -1,5 +1,4 @@
 import { MatchOutcome, Portrait, useMatchPlayers } from '../../MatchUI';
-import TurnClock from '../../TurnClock';
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, ImageBackground, useWindowDimensions, StyleSheet } from 'react-native';
 import type { Match, KwosState, Crossing } from '../../../../services/arenaPractice';
@@ -165,7 +164,7 @@ export default function Kwos({ game: g, field: f, balance, locked, pick, again, 
         },
       ]}
     >
-      <Portrait player={i === seat ? players.self : players.other} size={compact ? 26 : 32} />
+      <Portrait player={i === seat ? players.self : players.other} />
       <Text numberOfLines={1} style={[text(14), { flexShrink: 1 }]}>{i === seat ? players.self.name : players.other.name}</Text>
       <Text numberOfLines={1} adjustsFontSizeToFit style={[text(12, dark ? '#fff5d1' : '#3b5144'), { maxWidth: '52%' }]}>
         {stats(i)}
@@ -184,13 +183,11 @@ export default function Kwos({ game: g, field: f, balance, locked, pick, again, 
         {sd && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#491a4670' }]} />}
         <View style={[row, { paddingHorizontal: 10, justifyContent: 'space-between' }]}>
           <View style={{ flex: 1 }}>{portrait(other)}</View>
-          {playing || done || showing ? (
-            <Text style={[text(15, '#152b1b'), { backgroundColor: lime, borderRadius: 20,
+          {playing && (
+            <Text style={[text(14, '#152b1b'), { backgroundColor: lime, borderRadius: 20,
               paddingVertical: 5, paddingHorizontal: 11, overflow: 'hidden' }]}>
-              {playing ? review + 1 + '/' + log.length : '—'}
+              {review + 1 + '/' + log.length}
             </Text>
-          ) : (
-            <TurnClock seconds={g.seconds} active={!submitted} />
           )}
         </View>
         <Text

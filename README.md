@@ -1,3 +1,9 @@
+## Frenzies practice interface, phase two
+
+RPS, Koridò, Ricochet, Odd-even, Gòl Gòl, Bout Tab, Kwòs and Titato share the decision clock beside stake, payout and virtual credits. The final ten seconds turn red for the player who needs to act. Reduced motion keeps the alert steady. Use the shared centered result after each game's reveal and keep the evidence for the decision, including the RPS gestures and Ricochet times. Load Lock Ship retains its previous layout.
+
+Local verification covered 78 Frenzies tests, TypeScript and an isolated Expo web export. Chromium previews covered light and dark at 320 × 568 and 390 × 844 with local practice data. Two RPS sessions replayed three ties and settled the deciding throw. Koridò and Ricochet returned to stake selection after a resignation. Lint reported six warnings in the existing RPS and Ricochet logic. Native devices and hosted matches remain unverified for this interface update. No changes to the database, stakes or game rules.
+
 ## Frenzies practice rules, phase one
 
 The [practice update](supabase/migrations/20270101011000_frenzies_phase_one.sql) is installed on Supabase. RPS keeps the original virtual stake across every tied gesture. The opening timer is 90 seconds and each replay gets 60 seconds. Golden Crystal repeats unresolved finishes with the same entry. Bout Tab uses a shorter opening shot. Koridò marks third repetitions. Odd-even and Kwòs preserve the deciding sum in the result dialog. Gòl Gòl and Titato retain their rules. Load Lock Ship was excluded.

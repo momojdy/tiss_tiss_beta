@@ -1,6 +1,7 @@
+import TurnClock from './TurnClock';
 import { useReducedMotion } from './korido/Rivaj';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Image, Text, View, Modal, Pressable, ScrollView } from 'react-native';
+import { Image, Text, View, Modal, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '../../components/frenzies/FrenziesLineIcon';
 import { matchPeople, type MatchPeople } from '../../services/arenaPractice';
 import { fonts } from '../../theme/frenziesFonts';
@@ -37,11 +38,20 @@ const Players = createContext<{ self: Player; other: Player } | null>(null);
 export const PlayerProvider = Players.Provider;
 export const useMatchPlayers = () => useContext(Players);
 
-export function Portrait({ player, size = 32 }: { player: Player; size?: number }) {
+export const matchText = {
+  name: {fontFamily: fonts.medium, fontSize: 14},
+  score: {fontFamily: fonts.semibold, fontSize: 20},
+  hint: {fontFamily: fonts.regular, fontSize: 13},
+  action: {fontFamily: fonts.medium, fontSize: 15},
+} as const;
+
+export function Portrait({ player, size }: { player: Player; size?: number }) {
+  const {width} = useWindowDimensions();
+  const diameter = size ?? (width < 360 ? 28 : 32);
   const [failed, setFailed] = useState<string>();
   const { dark } = useFrenziesTheme();
   const uri = player.avatar;
-  const shape = { width: size, height: size, borderRadius: size / 2 };
+  const shape = { width: diameter, height: diameter, borderRadius: diameter / 2 };
   if (!player.computer && uri && uri !== failed && /^https:\/\//i.test(uri)) {
     return <Image key={uri} source={{ uri }} style={shape} onError={() => setFailed(uri)} />;
   }
@@ -49,29 +59,47 @@ export function Portrait({ player, size = 32 }: { player: Player; size?: number 
   return (
     <View style={{ ...shape, alignItems: 'center', justifyContent: 'center',
       backgroundColor: dark ? '#314631' : '#e5f0dc' }}>
-      {player.computer ? <MaterialCommunityIcons name="robot-outline" size={size * 0.58} color={ink} />
-        : <Text numberOfLines={1} style={{ color: ink, fontFamily: fonts.medium, fontSize: size * 0.43 }}>
+      {player.computer ? <MaterialCommunityIcons name="robot-outline" size={diameter * 0.58} color={ink} />
+        : <Text numberOfLines={1} style={{ color: ink, fontFamily: fonts.medium, fontSize: diameter * 0.43 }}>
             {Array.from(player.name.trim())[0]?.toUpperCase()}
           </Text>}
     </View>
   );
 }
 
-export function MatchAmounts({ stake, balance }: { stake: number; balance: number }) {
+type DecisionClock = { seconds: number; active: boolean; testID?: string };
+
+// Keep the three amounts in place through reveals. Null reserves the clock
+// space, while an omitted clock retains the original three-column layout.
+export function MatchAmounts({ stake, balance, clock }: {
+  stake: number; balance: number; clock?: DecisionClock | null;
+}) {
+  const { width } = useWindowDimensions();
+  const timed = clock !== undefined;
+  const narrow = width < 360;
   const { tr, number } = useFrenziesCopy();
   const { colors } = useFrenziesTheme();
+  const labels = ['Your stake', 'Winner gets', 'Practice credits'].map(key => tr(key));
+  if (timed) {
+    if (labels[1].length > 12) labels[1] = tr('Payout');
+    if (narrow || labels[2].length > 16) labels[2] = tr('Credits');
+  }
   return (
-    <View style={{ flexDirection: 'row', width: '100%', paddingHorizontal: 10, paddingVertical: 6 }}>
-      {['Your stake', 'Winner gets', 'Practice credits'].map((label, i) => (
-        <View key={label} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+    <View testID="match-amounts" style={{ flexDirection: 'row', width: '100%', alignItems: 'center',
+      paddingLeft: timed ? 4 : 10, paddingRight: timed ? (narrow ? 10 : 16) : 10, paddingVertical: 6 }}>
+      {labels.map((label, i) => (
+        <View key={label} style={{ flex: timed && i === 2 ? 1.24 : 1, minWidth: 0, alignItems: 'center', gap: 2 }}>
           <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.textSecondary,
-            fontFamily: fonts.regular, fontSize: 11 }}>{tr(label)}</Text>
+            fontFamily: fonts.regular, fontSize: timed && !narrow ? 12 : 11, maxWidth: '100%' }}>{label}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.textPrimary,
-            fontFamily: fonts.medium, fontSize: 15, fontVariant: ['tabular-nums'] }}>
+            fontFamily: fonts.medium, fontSize: timed && !narrow ? 16 : 15, fontVariant: ['tabular-nums'] }}>
             {number([stake, stake * 2, balance][i] / 100, 2)}
           </Text>
         </View>
       ))}
+      {timed && <View style={{ width: narrow ? 66 : 76, marginLeft: 4, justifyContent: 'center' }}>
+        {clock && <TurnClock {...clock} compact={narrow}/>}
+      </View>}
     </View>
   );
 }
@@ -86,7 +114,7 @@ export function MatchResultLine({ game, balance }: { game: ResultGame; balance: 
   const sign = returned ? '' : game.winner === game.side ? '+' : '−';
   return (
     <View style={{ alignSelf: 'stretch', gap: 4 }}>
-      <Text style={{ fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', color: colors.textSecondary }}>
+      <Text style={{ ...matchText.hint, textAlign: 'center', color: colors.textSecondary }}>
         {tr('Profit')} {sign}{number(returned ? 0 : game.stake / 100, 2)} · {tr('Practice credits')} {number(balance / 100, 2)}
       </Text>
       {balance < game.stake && (
@@ -101,7 +129,7 @@ export function MatchResultLine({ game, balance }: { game: ResultGame; balance: 
 
 // Mount only when the game's final animation has settled. Replay unmounts
 // the dialog and returns to the same server result, without another stake.
-export function MatchOutcome({ game, balance, detail, again, back, replay, locked, children }: {
+export function MatchOutcome({ game, balance, detail, again, back, replay, locked, children, legacy = false, delay = 650 }: {
   game: ResultGame & { bot: boolean };
   balance: number;
   detail?: string;
@@ -109,16 +137,19 @@ export function MatchOutcome({ game, balance, detail, again, back, replay, locke
   back: () => void;
   replay?: () => void;
   locked?: boolean;
+  legacy?: boolean;
+  delay?: number;
   children?: React.ReactNode;
 }) {
   const { tr } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const reduced = useReducedMotion();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(delay === 0);
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(true), reduced ? 0 : 650);
+    if (!delay) return;
+    const timer = setTimeout(() => setVisible(true), reduced ? 0 : delay);
     return () => clearTimeout(timer);
-  }, [reduced]);
+  }, [reduced, delay]);
   if (!visible) return null;
   const returned = game.phase === 'cancelled' || !game.winner;
   const won = game.winner === game.side;
@@ -128,7 +159,7 @@ export function MatchOutcome({ game, balance, detail, again, back, replay, locke
     <Pressable accessibilityRole="button" disabled={!!locked && primary} onPress={press}
       style={{ width: '100%', backgroundColor: primary ? '#c9f24b' : soft, borderRadius: 16,
         minHeight: 46, padding: 10, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: primary ? '#173a12' : colors.textPrimary, fontFamily: fonts.medium, fontSize: 14 }}>{tr(label)}</Text>
+      <Text style={{ color: primary ? '#173a12' : colors.textPrimary, ...matchText.action, fontSize: legacy ? 14 : matchText.action.fontSize }}>{tr(label)}</Text>
     </Pressable>
   );
   return (
@@ -143,7 +174,7 @@ export function MatchOutcome({ game, balance, detail, again, back, replay, locke
             <MaterialCommunityIcons name={returned ? 'minus' : won ? 'trophy-outline' : 'close'} size={29} color="#1b251b" />
           </View>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.medium, fontSize: 19, textAlign: 'center',
-            color: colors.textPrimary, textTransform: 'uppercase' }}>{title}</Text>
+            color: colors.textPrimary, textTransform: legacy ? 'uppercase' : 'none' }}>{title}</Text>
           {!!detail && detail !== title && <Text style={{ fontFamily: fonts.regular, fontSize: 14,
             color: colors.textSecondary, textAlign: 'center' }}>{detail}</Text>}
           {children}

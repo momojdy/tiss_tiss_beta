@@ -1,5 +1,4 @@
 import { useMatchPlayers } from '../MatchUI';
-import TurnClock from '../TurnClock';
 import { Player } from './Player';
 import { useFrenziesTheme } from '../flow/useTheme';
 import React, { useEffect, useState, useRef } from 'react';
@@ -375,7 +374,7 @@ export default function Bout({
             {watching || g.phase === 'flight' ? (
               <Text numberOfLines={1} adjustsFontSizeToFit style={[style, { color: ink }]}>{tr('Shot replay')}</Text>
             ) : (
-              <TurnClock seconds={g.seconds} active={g.turn === g.side} />
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[style, { color: ink, fontSize: 13 }]}>{tr(g.turn === g.side ? 'Your turn' : 'Opponent’s turn')}</Text>
             )}
           </Player>
           <View style={{ flexDirection: 'row', gap: 9, alignItems: 'center', paddingHorizontal: 16 }}>

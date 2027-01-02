@@ -1,5 +1,5 @@
 import FrenziesHeader from '../../../components/frenzies/FrenziesHeader';
-import { MatchOutcome, MatchResultLine, MatchAmounts, PlayerProvider, Portrait, useMatchPlayers, usePlayers } from '../MatchUI';
+import { matchText, MatchOutcome, MatchAmounts, PlayerProvider, Portrait, useMatchPlayers, usePlayers } from '../MatchUI';
 import MissWarning, { missRule } from '../MissWarning';
 import TurnClock from '../TurnClock';
 import React, { useState, useEffect } from 'react';
@@ -108,11 +108,11 @@ function Choices({
   return (
     <View style={{ backgroundColor: backdrop, flex: 1, padding: 10, gap: 6 }}>
       <View style={row}>
-        <Portrait player={players.other} />
-        <Text numberOfLines={1} style={[text, { flex: 1, textAlign: 'left' }]}>{players.other.name}</Text>
-        <Text style={text}>{g.score[enemy]} – {g.score[own]}</Text>
-        <Text numberOfLines={1} style={[text, { flex: 1, textAlign: 'right' }]}>{players.self.name}</Text>
-        <Portrait player={players.self} />
+        <Portrait size={odd ? undefined : 32} player={players.other} />
+        <Text numberOfLines={1} style={[text, odd && matchText.name, { flex: 1, textAlign: 'left' }]}>{players.other.name}</Text>
+        <Text style={[text, odd && matchText.score]}>{g.score[enemy]} – {g.score[own]}</Text>
+        <Text numberOfLines={1} style={[text, odd && matchText.name, { flex: 1, textAlign: 'right' }]}>{players.self.name}</Text>
+        <Portrait size={odd ? undefined : 32} player={players.self} />
       </View>
       {odd ? (
         <Court
@@ -404,12 +404,6 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
       open(g.bot ? 'computer' : 'pair');
     }
   };
-  const actions = (
-    <View style={{ gap: 8 }}>
-      <MatchResultLine game={g} balance={balance} />
-      {button(tr(g.bot ? 'Play again' : 'Find a player'), again)}
-    </View>
-  );
   const flight = g.id + ':' + g.round + ':' + replay;
   const watching = g.replay && played !== flight;
   const concealed = done && (watching || (kind === 'rps' && g.mine && g.other));
@@ -417,7 +411,12 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   const bout = kind === 'titato' || kind === 'bout' || kind === 'kwos';
   const paper = kind === 'titato' ? (dark ? '#231653' : '#fff3e4') : dark ? '#261930' : '#fffaf4',
     ink = dark ? '#fffaf4' : '#301938';
-  const summary = <MatchAmounts stake={g.stake} balance={inPlay} />;
+  const clock = kind === 'lls' ? undefined : waiting || done || watching || g.phase === 'flight' || g.phase === 'show'
+    ? null : {
+      seconds: kind === 'rps' ? Math.min(g.seconds, g.round === 1 ? 90 : 60) : g.seconds,
+      active: g.phase === 'order' || g.phase === 'shoot' ? g.turn === g.side : g.mine === null,
+    };
+  const summary = <MatchAmounts stake={g.stake} balance={inPlay} clock={clock} />;
   const leave =
     confirm &&
     !done &&
@@ -446,12 +445,17 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
               other: g.other,
               pick: (n) => void send('pick', n),
               retry: g.phase === 'show',
+              outcome: (moves) => (
+                <MatchOutcome game={g} balance={balance} again={again} back={exit} locked={busy} delay={0}>
+                  {moves}
+                </MatchOutcome>
+              ),
             }}
             simulation={{
               name: players.other.name,
               computer: g.bot,
               summary,
-              replay: actions,
+              replay: null,
               onResult: () => {},
             }}
           />
@@ -472,7 +476,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
   };
   return (
     <PlayerProvider value={players}>
-      <SafeAreaView edges={['left','right','bottom']} style={{ flex: 1, backgroundColor: bout ? paper : colors.pageBg }}>
+      <SafeAreaView edges={['left','right','bottom']} style={{ flex: 1, paddingBottom: kind === 'kwos' ? 6 : 0, backgroundColor: bout ? paper : colors.pageBg }}>
         <FrenziesHeader variant="game" title={title} demo showPoints={false} onBack={exit}
           theme={bout ? { ...colors, pageBg: paper, textPrimary: ink } : colors} />
         {summary}
@@ -516,7 +520,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
                 <Text style={{ ...text(13), flex: 1, textAlign: 'left' }}>
                   {tr(kind === 'bout' && !g.draw ? 'Shot {n}/12' : 'Round {n}', { n: g.round })}
                 </Text>
-                {done || g.phase === 'flight' || watching ? (
+                {kind !== 'lls' ? null : done || g.phase === 'flight' || watching ? (
                   <Text style={text(14)}>{done && !watching ? '' : tr('Shot replay')}</Text>
                 ) : (
                   <TurnClock seconds={g.seconds} active={g.phase === 'order' ? g.side === g.turn : g.phase !== 'show' && g.mine === null} />
@@ -558,6 +562,7 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
             )}
             {done && !watching && (
               <MatchOutcome game={g} balance={balance} again={again} back={exit} locked={busy}
+                legacy={kind === 'lls'}
                 detail={g.reason && reasons[g.reason] ? tr(reasons[g.reason]) : undefined}
                 replay={g.replay ? () => watch(replay + 1) : undefined}>
                 {kind === 'oddEven' && g.mine != null && g.other != null && (

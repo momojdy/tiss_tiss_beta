@@ -1,4 +1,4 @@
-import { MatchResultLine, MatchAmounts, PlayerProvider, usePlayers } from '../MatchUI';
+import { MatchOutcome, MatchAmounts, PlayerProvider, usePlayers } from '../MatchUI';
 import MissWarning, { missRule } from '../MissWarning';
 import React, { useEffect, useState } from 'react';
 import {
@@ -201,7 +201,10 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
               justifyContent: 'flex-start',
             }}
           >
-            <MatchAmounts stake={g.stake} balance={balance} />
+            <MatchAmounts stake={g.stake} balance={balance} clock={playing ? {
+              seconds, active: g.phase === 'setup' ? !g.ready[g.side - 1] : g.phase === 'aim' && !g.locked,
+              testID: 'ricochet-clock',
+            } : null} />
             <MissWarning game={g} grace={g.phase === 'setup' && (g.round_no === 1 || g.gold)}
               submitted={g.phase === 'setup' ? g.ready[g.side - 1] : g.locked} />
             <View style={{ flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 510 }}>
@@ -220,7 +223,26 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
           </FrenziesPage>
         </View>
       )}
-      {modal && (
+      {result && finished && g && !start ? (
+        <MatchOutcome game={g} balance={balance} again={replay} back={back} locked={busy}
+          delay={0} detail={g.reason ? tr(reasons[g.reason]) : undefined}>
+          {error}
+          {title(g.score[g.side - 1] + '  –  ' + g.score[2 - g.side])}
+          {(g.reason === 'speed' ||
+            g.reason === 'gold' ||
+            g.reason === 'limit' ||
+            g.reason === 'close') &&
+            [g.side - 1, 2 - g.side].map((i) => {
+              const t = (g.reason === 'limit' ? g.totals : g.last_times)[i];
+              return (
+                <Text key={i} style={text()}>
+                  {i === g.side - 1 ? players.self.name : players.other.name} ·{' '}
+                  {t > 45000 || !t ? '—' : number(t / 1000, 3) + ' s'}
+                </Text>
+              );
+            })}
+        </MatchOutcome>
+      ) : modal && (
         <Modal
           transparent
           animationType={reduced ? 'none' : 'fade'}
@@ -313,32 +335,6 @@ export default function Ricochet({ onBack, onLive, onTournament }: Props) {
                       {stat('Practice credits', balance)}
                     </View>
                     <View style={row}>{action('Cancel', back, false)}</View>
-                  </>
-                ) : finished && g ? (
-                  <>
-                    {title(
-                      g.winner === 0 ? 'Stakes returned' : g.winner === g.side ? 'You win' : 'You lost',
-                    )}
-                    {g.reason && note(reasons[g.reason])}
-                    {title(g.score[g.side - 1] + '  –  ' + g.score[2 - g.side])}
-                    {(g.reason === 'speed' ||
-                      g.reason === 'gold' ||
-                      g.reason === 'limit' ||
-                      g.reason === 'close') &&
-                      [g.side - 1, 2 - g.side].map((i) => {
-                        const t = (g.reason === 'limit' ? g.totals : g.last_times)[i];
-                        return (
-                          <Text key={i} style={text()}>
-                            {i === g.side - 1 ? players.self.name : players.other.name} ·{' '}
-                            {t > 45000 || !t ? '—' : number(t / 1000, 3) + ' s'}
-                          </Text>
-                        );
-                      })}
-                    <MatchResultLine game={g} balance={balance} />
-                    <View style={row}>
-                      {action('Go back', back, false)}
-                      {action(g.bot ? 'Play again' : 'Find a player', replay, true, false, 'again')}
-                    </View>
                   </>
                 ) : (
                   <>

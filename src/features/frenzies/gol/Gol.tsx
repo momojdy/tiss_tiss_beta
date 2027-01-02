@@ -1,8 +1,7 @@
 import FrenziesHeader from '../../../components/frenzies/FrenziesHeader';
-import { MatchOutcome, MatchAmounts, Portrait } from '../MatchUI';
+import { matchText, MatchOutcome, MatchAmounts, Portrait } from '../MatchUI';
 import { useFrenziesTheme } from '../flow/useTheme';
 import MissWarning, { missRule } from '../MissWarning';
-import TurnClock from '../TurnClock';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -78,8 +77,8 @@ function Name({ g, side }: { g: Game; side: number }) {
   const name = computer ? tr('Computer') : p?.name || tr(mine ? 'You' : 'Opponent');
   return (
     <View style={{ ...row, flex: 1, flexDirection: mine ? 'row' : 'row-reverse' }}>
-      <Portrait size={30} player={{ name, avatar: p?.avatar, computer }} />
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={{ ...labelStyle(13), flex: 1, textAlign: mine ? 'left' : 'right' }}>
+      <Portrait player={{ name, avatar: p?.avatar, computer }} />
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={{ ...labelStyle(13), ...matchText.name, flex: 1, textAlign: mine ? 'left' : 'right' }}>
         {name}
       </Text>
     </View>
@@ -169,7 +168,10 @@ export default function Gol(props: Props) {
     else ask(true);
   };
   const credits = (n: number) => (
-    <MatchAmounts stake={n} balance={pendingReplay && ended && g?.winner === g?.side ? balance - 2 * n : balance} />
+    <MatchAmounts stake={n}
+      clock={!g ? undefined : ended || round || g.phase !== 'playing' || seconds > pickSeconds
+        ? null : { seconds, active: g.mine == null }}
+      balance={pendingReplay && ended && g?.winner === g?.side ? balance - 2 * n : balance} />
   );
   const retry = offline && (
     <Button
@@ -349,8 +351,8 @@ export default function Gol(props: Props) {
                 <View
                   style={{
                     ...row,
-                    paddingHorizontal: 12,
-                    marginHorizontal: 12,
+                    paddingHorizontal: width < 360 ? 7 : 12,
+                    marginHorizontal: width < 360 ? 6 : 12,
                     marginVertical: 5,
                     borderRadius: 22,
                     height: 39,
@@ -358,7 +360,7 @@ export default function Gol(props: Props) {
                   }}
                 >
                   <Name g={g} side={g.side} />
-                  <Text style={{ ...labelStyle(20), minWidth: 65 }}>
+                  <Text style={{ ...labelStyle(20), ...matchText.score, minWidth: width < 360 ? 48 : 65 }}>
                     {score(g.side)} – {score(3 - g.side)}
                   </Text>
                   <Name g={g} side={3 - g.side} />
@@ -369,8 +371,7 @@ export default function Gol(props: Props) {
                     justifyContent: 'center',
                     alignSelf: 'center',
                     backgroundColor: '#031b23de',
-                    paddingLeft: 12,
-                    paddingRight: 4,
+                    paddingHorizontal: 12,
                     borderRadius: 18,
                     minHeight: 30,
                   }}
@@ -384,13 +385,7 @@ export default function Gol(props: Props) {
                           ? tr('Finding a player')
                           : tr('Round {n}', { n: history.length + 1 })}
                   </Text>
-                  {!ended && !round && (
-                    seconds > pickSeconds && g.phase === 'playing' ? (
-                      <Text style={labelStyle(16)}>…</Text>
-                    ) : (
-                      <TurnClock seconds={seconds} active={g.phase === 'playing' && g.mine == null} />
-                    )
-                  )}
+                  {g.phase === 'waiting' && <Text style={labelStyle(14)}>{seconds}</Text>}
                   {round && notice === key + '-' + index && (
                     <Text
                       style={{

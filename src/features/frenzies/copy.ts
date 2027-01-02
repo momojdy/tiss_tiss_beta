@@ -217,6 +217,7 @@ const copy: Record<string, Row> = {
   "Tournament": ["Tournoi", "Tounwa", "Torneo", "锦标赛"],
   "Enter a scheduled 32-player single-elimination Frenzies tournament.": ["Participez à un tournoi Frenzies à 32 joueurs, à élimination directe et à heure fixe.", "Patisipe nan yon tounwa Frenzies ki pwograme pou 32 jwè. Yon defèt elimine w.", "Participa en un torneo programado de Frenzies de eliminación directa para 32 jugadores.", "参加定时举行的 32 人 Frenzies 单败淘汰赛。"],
   "Paid entry · 32 players · 10% platform fee": ["Entrée payante · 32 joueurs · 10 % de frais", "Antre peye · 32 jwè · 10% frè", "Entrada de pago · 32 jugadores · 10 % de comisión", "付费报名 · 32 人 · 平台费 10%"],
+  "Payout": ["Gain", "Peman", "Premio", "奖金"],
   "Credits": ["Crédits", "Kredi", "Créditos", "积分"],
   "Practice credits": ["Crédits d’entraînement", "Kredi antrènman", "Créditos de práctica", "练习积分"],
   "Practice credits have no cash value.": ["Les crédits d’entraînement n’ont aucune valeur monétaire.", "Kredi antrènman yo pa gen valè lajan.", "Los créditos de práctica no tienen valor monetario.", "练习积分无现金价值。"],

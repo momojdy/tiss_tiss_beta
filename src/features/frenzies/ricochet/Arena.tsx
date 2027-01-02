@@ -1,6 +1,5 @@
-import { Portrait, useMatchPlayers } from '../MatchUI';
+import { matchText, Portrait, useMatchPlayers } from '../MatchUI';
 import { useFrenziesTheme } from '../flow/useTheme';
-import TurnClock from '../TurnClock';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, View, StyleSheet } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
@@ -229,18 +228,6 @@ function Guard({ id, flip }: { id: number; flip: boolean }) {
     </G>
   );
 }
-function Clock({ end, phase }: { end: Props['end']; phase: string }) {
-  const [ms, set] = useState(0);
-  useEffect(() => {
-    function tick() {
-      set(Math.max(0, end.current - Date.now()));
-    }
-    tick();
-    const id = setInterval(tick, 100);
-    return () => clearInterval(id);
-  }, [end]);
-  return <TurnClock seconds={Math.ceil(ms / 1000)} active={phase === 'aim' || phase === 'setup'} testID="ricochet-clock" />;
-}
 export default function Arena({ g, width, end, send, busy, reduced }: Props) {
   const { dark } = useFrenziesTheme();
   const ink = dark ? '#fff' : '#113742';
@@ -349,7 +336,7 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
       style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: width < 240 ? 40 : 48, paddingHorizontal: 6 }}
     >
       <Portrait player={self ? players.self : players.other} />
-      <Text numberOfLines={1} style={{ flex: 1, color: ink, fontFamily: fonts.medium, fontSize: 14 }}>
+      <Text numberOfLines={1} style={{ flex: 1, color: ink, ...matchText.name }}>
         {self ? players.self.name : players.other.name}
       </Text>
       <Text style={{ color: ink, fontFamily: fonts.medium, fontSize: 14 }}>
@@ -361,7 +348,6 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
             : 0)}{' '}
         / 3
       </Text>
-      {self && <Clock end={end} phase={g.phase} />}
     </View>
   );
   return (

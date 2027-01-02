@@ -4,9 +4,9 @@ import { fonts } from '../../theme/frenziesFonts';
 import { formatTime } from './flow/model';
 import { useReducedMotion } from './korido/Rivaj';
 
-type Props = { seconds: number; active?: boolean; testID?: string };
+type Props = { seconds: number; active?: boolean; compact?: boolean; testID?: string };
 
-export default function TurnClock({ seconds, active = true, testID = 'turn-clock' }: Props) {
+export default function TurnClock({ seconds, active = true, compact = false, testID = 'turn-clock' }: Props) {
   const reduced = useReducedMotion();
   const [pulse] = useState(() => new Animated.Value(0));
   const urgent = active && seconds <= 10;
@@ -32,13 +32,14 @@ export default function TurnClock({ seconds, active = true, testID = 'turn-clock
     <Animated.View
       style={[
         styles.pill,
+        compact && {minWidth: 66, paddingHorizontal: 5},
         { backgroundColor: urgent ? '#c4132c' : '#c9f24b' },
         finalFive && { transform: [{ scale }] },
       ]}
     >
       {blink && <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#760820', opacity: pulse }]} />}
-      <Text testID={testID} numberOfLines={1} maxFontSizeMultiplier={1.25}
-        style={[styles.digits, { color: urgent ? '#fff' : '#102610' }]}>
+      <Text testID={testID} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={compact ? 1.15 : 1.25}
+        style={[styles.digits, compact && {fontSize: 18}, { color: urgent ? '#fff' : '#102610' }]}>
         {formatTime(seconds)}
       </Text>
     </Animated.View>

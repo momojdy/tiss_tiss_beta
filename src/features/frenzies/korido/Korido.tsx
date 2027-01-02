@@ -1,6 +1,5 @@
-import { MatchResultLine, MatchAmounts, Portrait, usePlayers } from '../MatchUI';
+import { MatchOutcome, MatchAmounts, matchText, Portrait, usePlayers } from '../MatchUI';
 import MissWarning, { missRule } from '../MissWarning';
-import TurnClock from '../TurnClock';
 import OpeningDraw from './OpeningDraw';
 import React, { useEffect, useState } from 'react';
 import {
@@ -194,7 +193,7 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
       <View style={[row, { height: compactCourt ? 48 : 57, paddingHorizontal: 18 }]}>
         <Portrait player={person} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} style={text()}>{person.name}</Text>
+          <Text numberOfLines={1} style={[text(), matchText.name]}>{person.name}</Text>
           <Text style={small}>
             {g.draw ? tr(self && g.draw.mine == null ? 'Pick a card' : 'Opening draw') : active
               ? '● ' + tr(self ? 'Your turn' : 'Opponent’s turn')
@@ -215,7 +214,6 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
         ) : (
           <View style={[row, { gap: 3 }]}>{stock}</View>
         )}
-        {active && <TurnClock seconds={seconds} active={self} />}
       </View>
     );
   };
@@ -286,7 +284,10 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
             justifyContent: 'flex-start',
           }}
         >
-          <MatchAmounts stake={g.stake} balance={balance} />
+          <MatchAmounts stake={g.stake} balance={balance} clock={playing ? {
+            seconds,
+            active: g.draw ? (g.draw.mineValue == null ? g.draw.mine == null : g.draw.mineValue > (g.draw.otherValue ?? 0)) : mine,
+          } : null} />
           <View style={{ width: '100%', maxWidth: 510, flexGrow: 1, justifyContent: 'center' }}>
             <MissWarning game={g} grace={!!g.draw} submitted={g.draw?.mine != null && g.draw.mineValue == null} />
             {player(false)}
@@ -381,7 +382,12 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
           </View>
         </FrenziesPage>
       )}
-      {modal && (
+      {result && finished && g && !start ? (
+        <MatchOutcome game={g} balance={balance} again={replay} back={back} locked={busy}
+          delay={0} detail={g.reason ? tr(reasons[g.reason]) : undefined}>
+          {error}
+        </MatchOutcome>
+      ) : modal && (
         <Modal
           transparent
           animationType={reduced ? 'none' : 'fade'}
@@ -474,16 +480,6 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                       {stat('Practice credits', balance)}
                     </View>
                     <View style={row}>{action('Cancel', back, false)}</View>
-                  </>
-                ) : finished && g ? (
-                  <>
-                    {title(g.winner === g.side ? 'You win' : 'You lost')}
-                    {g.reason && note(reasons[g.reason])}
-                    <MatchResultLine game={g} balance={balance} />
-                    <View style={row}>
-                      {action('Go back', back, false)}
-                      {action(g.bot ? 'Play again' : 'Find a player', replay, true, false, 'again')}
-                    </View>
                   </>
                 ) : (
                   <>

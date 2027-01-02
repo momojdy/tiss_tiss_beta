@@ -213,7 +213,7 @@ export default function OpeningDraw({ names, chooseOrder, draw, width, bot, dark
           gap: 12,
           alignItems: 'center',
           justifyContent: 'center',
-          width: '86%',
+          width: width < 260 ? '98%' : '86%',
           maxWidth: 320,
           paddingHorizontal: 12,
         }}
@@ -239,7 +239,7 @@ export default function OpeningDraw({ names, chooseOrder, draw, width, bot, dark
             }}
           >
             <Text
-              numberOfLines={1} style={{ fontFamily: fonts.regular, fontSize: 12, color: revealed ? faceInk : color }}
+              numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.regular, fontSize: 12, color: revealed ? faceInk : color }}
             >
               {name}
             </Text>

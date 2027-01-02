@@ -1,7 +1,6 @@
-import { Portrait, useMatchPlayers } from '../MatchUI';
+import { matchText, Portrait, useMatchPlayers } from '../MatchUI';
 import React from 'react';
 import { View, Text } from 'react-native';
-import { fonts } from '../../../theme/frenziesFonts';
 import { paint } from './Poster';
 
 export function Player({
@@ -28,15 +27,15 @@ export function Player({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        paddingHorizontal: 15,
+        paddingHorizontal: 16,
         paddingVertical: small ? 4 : 9,
       }}
     >
-      <Portrait player={player} size={small ? 30 : 34} />
+      <Portrait player={player} />
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
-        style={{ fontSize: 14, fontFamily: fonts.medium, color: ink, flexShrink: 1 }}
+        style={{ ...matchText.name, color: ink, flexShrink: 1 }}
       >
         {player.name}
       </Text>

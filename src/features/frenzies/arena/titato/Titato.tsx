@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { fonts } from '../../../../theme/frenziesFonts';
 import { useFrenziesTheme } from '../../flow/useTheme';
 import { useReducedMotion } from '../../korido/Rivaj';
-import { MatchOutcome, Portrait, useMatchPlayers } from '../../MatchUI';
-import TurnClock from '../../TurnClock';
+import { matchText, MatchOutcome, Portrait, useMatchPlayers } from '../../MatchUI';
 import { useFrenziesCopy } from '../../useFrenziesCopy';
 import type { Match } from '../useArena';
 import { TileArt, Waves } from './Art';
@@ -31,6 +30,7 @@ function snapshot(history: NonNullable<Match['history']>, round: number) {
 }
 
 export default function Titato({ game: g, balance, locked, pick, again, back }: Props) {
+  const narrow = useWindowDimensions().width < 360;
   const { dark } = useFrenziesTheme();
   const { tr } = useFrenziesCopy();
   const players = useMatchPlayers()!;
@@ -72,12 +72,12 @@ export default function Titato({ game: g, balance, locked, pick, again, back }: 
   function player(seat: number) {
     const person = seat === g.side ? players.self : players.other;
     return (
-      <View style={{ ...row, flex: 1, flexDirection: seat === 1 ? 'row' : 'row-reverse' }}>
-        <Text style={{ fontFamily: fonts.semibold, fontSize: 28, color: seat === 1 ? '#ff5c22' : '#ac52ff' }}>
+      <View style={{ ...row, gap: narrow ? 3 : 6, flex: 1, flexDirection: seat === 1 ? 'row' : 'row-reverse' }}>
+        <Text style={{ fontFamily: fonts.semibold, fontSize: narrow ? 19 : 26, color: seat === 1 ? '#ff5c22' : '#ac52ff' }}>
           {seat === 1 ? '✕' : '○'}
         </Text>
-        {person.avatar && <Portrait player={person} size={24} />}
-        <Text style={[label, { flexShrink: 1 }]} numberOfLines={1}>
+        <Portrait player={person} />
+        <Text adjustsFontSizeToFit style={[label, matchText.name, { flexShrink: 1, fontSize: narrow ? 13 : 14 }]} numberOfLines={1}>
           {person.name}
         </Text>
       </View>
@@ -94,9 +94,9 @@ export default function Titato({ game: g, balance, locked, pick, again, back }: 
   return (
     <View style={{ flex: 1, alignItems: 'center', paddingBottom: 10 }}>
       <Waves dark={dark} />
-      <View style={{ ...row, width: '96%', paddingTop: 8 }}>
+      <View style={{ ...row, gap: narrow ? 3 : 8, width: '96%', paddingTop: 8 }}>
         {player(1)}
-        <Text style={{ ...label, fontSize: 23, fontFamily: fonts.semibold }}>
+        <Text style={{ ...label, ...matchText.score }}>
           {score[0]} – {score[1]}
         </Text>
         {player(2)}
@@ -108,7 +108,6 @@ export default function Titato({ game: g, balance, locked, pick, again, back }: 
           </Pressable>
         )}
         <Text style={label}>{round}</Text>
-        {active && <TurnClock seconds={g.seconds} />}
         {reviewing && history.length > 1 && (
           <Pressable hitSlop={8} accessibilityRole="button" onPress={() => step(1)}>
             <Text style={{ ...label, fontSize: 23 }}>›</Text>
@@ -245,7 +244,7 @@ export default function Titato({ game: g, balance, locked, pick, again, back }: 
             backgroundColor: disabled ? '#def993' : '#c9fa43',
           }}
         >
-          <Text style={{ fontFamily: fonts.medium, fontSize: 17, color: '#261139' }}>
+          <Text style={{ fontFamily: fonts.medium, fontSize: 15, color: '#261139' }}>
             {done
               ? tr('Exit replay')
               : waiting
