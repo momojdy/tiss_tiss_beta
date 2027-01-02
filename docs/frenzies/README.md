@@ -356,6 +356,24 @@ Outstanding checks include native suspension, device clock changes, two-device n
 - [ ] Simulate 32 entrants plus competing final registrations, automatic new instances, all 31 matches, simultaneous tiers, no-shows, interruptions and payout. Test 31/32 versus 32/32 votes, five-minute expiry, two attempts, timezone reset, duplicate delivery and no SMS.
 - [ ] Verify ranking visibility, streak resets, repeated milestones, Shield consumption, Pass renewal and expiration. Test duplicate events, expired benefits and historical totals. Reconcile costs and approve unit economics.
 
+#### Phase four local verification
+
+Run `node scripts/frenzies-review/run.cjs` from the repository with Node 24, the `pg` driver (tested with 8.23.1) available through Node resolution and PostgreSQL 17 tools `initdb`, `postgres` and `pg_ctl` on PATH. Run as a non-root user. The runner creates a disposable private cluster with TCP disabled and a temporary Unix socket. It needs no hosted credentials. Keep the SQL fixture outside migrations. For example, with PostgreSQL installed locally:
+
+```sh
+review_deps=$(mktemp -d)
+npm install --prefix "$review_deps" --no-save pg@8.23.1
+NODE_PATH="$review_deps/node_modules" node scripts/frenzies-review/run.cjs
+node --test tests/frenzies*.test.cjs
+```
+
+The runner checks two independent layers.
+
+- **Repository practice functions.** It loads the local practice migrations through `20270101011000` with synthetic identities and skips scheduling cron jobs. It runs the recovery SQL suite, then makes two PostgreSQL connections compete for a single entry and later a single resignation in each game. It checks actual lock contention, one debit and one winner credit. Repeat the run against newer migrations before relying on it for another release.
+- **Fictional accounting and brackets.** The separate fixture exercises insufficient funds, failed reservation rollback, competing spends, seven-day expiry, acceptance and repeated settlement. Each of eight brackets has a contested final seat, an independent second tier, automatic replacement instance, a scheduled time and unique votes. It checks 31 versus 32 approvals, the five-minute cutoff, two daily attempts, a new day, interrupted rounds, attendance, 31 results, duplicate final delivery and a single payout. The 100-unit entry yields a 3,200-unit pool, 320 fee and 2,880 return. All balances, holds and fees must reconcile. The runner injects results. It does not play matches or establish game fairness.
+
+UTC, attendance inputs, pairing and schedule are test fixtures only. Two absent players leave the fixture unresolved. The preview tests cover duplicate Pass receipts, insufficient funds, a single ticket and Shield, and separate lifetime and available points. Production ranking, repeated streak awards, Shield consumption, subscription renewal, expiration, disputes, reversals, notification delivery and real payment integration remain open. Review all integrity and legal gates before enabling paid operations.
+
 ### 5. Operations and rollout
 
 - [ ] Load-test matchmaking, polling, presence, votes and settlement. Monitor queue age, deadline job failures, stale matches, abandoned holds, duplicate rewards, credit discrepancies, crashes and latency. Establish alert thresholds and named responders.

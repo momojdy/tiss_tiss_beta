@@ -1,3 +1,9 @@
+## Frenzies phase four — local settlement and tournament verification
+
+The [local PostgreSQL runner](scripts/frenzies-review/run.cjs) tests competing practice requests for eight games and simulates fictional challenge holds and 32-player tournaments. The private flow preview now rejects conflicting hold references, incomplete offers and blank receipt identifiers. Load Lock Ship is excluded from the new scenarios.
+
+All 87 Frenzies tests passed, along with TypeScript, changed-code lint and an isolated Expo web export. In PostgreSQL 17, concurrent practice entries and resignations settled once per game. Eight simulated brackets produced 248 results and eight payouts. The simulator has no customer balances or production integrations. [Scope and remaining decisions](docs/frenzies/README.md#phase-four-local-verification). No hosted migration or mobile release.
+
 ## Frenzies phase three — practice recovery and integrity
 
 RPS, Koridò, Ricochet, Odd-even, Gòl Gòl, Bout Tab, Kwòs and Titato now share practice request handling. A move takes priority over polling. After a lost response or return from the background, the app reads the server state before allowing another action. The visible countdown uses elapsed time and the server's remaining time. Load Lock Ship keeps its previous session handling.

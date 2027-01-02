@@ -79,7 +79,7 @@ export type Action =
 const issue = (s:PreviewState,text:string):PreviewState=>({...s,notice:text});
 function hold(s:PreviewState,id:string,amount:number,demo:boolean):PreviewState {
   if(!id||!Number.isSafeInteger(amount)||amount<0)return issue(s,'Invalid preview stake.');
-  if(s.holds[id]) return {...s,notice:null};
+  if(id in s.holds) return issue(s,'This example stake is already reserved.');
   const field=demo?'demo':'available';
   if(s[field]<amount) return issue(s,'Not enough preview funds. Add example funds in Preview Wallet.');
   if(amount===0)return {...s,notice:null};
@@ -98,6 +98,10 @@ export function reduce(s:PreviewState,a:Action):PreviewState {
   if(a.type==='refill') return {...s,[a.wallet?'available':'demo']:s[a.wallet?'available':'demo']+(a.wallet?10000:1000),notice:'Example funds added. No payment was made.'};
   if(a.type==='createChallenge') {
     if(s.challenges.some(c=>c.id===a.challenge.id)) return s;
+    const c=a.challenge;
+    if(!c.outgoing||c.status!=='open'||c.stake<=0||s.matches.some(m=>m.id===c.id)
+      ||(c.mode==='live'&&(!Number.isSafeInteger(c.expiresAt)||c.expiresAt<=0)))
+      return issue(s,'Invalid preview challenge.');
     const next=hold(s,a.challenge.id,a.challenge.stake,a.challenge.mode==='demo');
     if(next.notice) return next;
     return {...next,challenges:[a.challenge,...s.challenges]};
@@ -112,6 +116,9 @@ export function reduce(s:PreviewState,a:Action):PreviewState {
   }
   if(a.type==='begin') {
     if(s.matches.some(m=>m.id===a.match.id)) return s;
+    // A match must never overwrite an unrelated hold, even during a transfer.
+    if(a.match.id in s.holds||s.challenges.some(c=>c.id===a.match.id))
+      return issue(s,'This example reference is already in use.');
     if(!a.match.id||!games.some(g=>g.id===a.match.game)||!Number.isSafeInteger(a.match.stake)||a.match.stake<0)return issue(s,'Invalid preview match.');
     if(a.match.mode==='tournament'){
       const t=s.tournaments.find(t=>t.id===a.match.tournamentId);
@@ -121,7 +128,7 @@ export function reduce(s:PreviewState,a:Action):PreviewState {
     const c=a.match.challengeId?s.challenges.find(c=>c.id===a.match.challengeId):undefined;
     if(a.match.challengeId&&(!c||c.status!=='ready'||c.mode!==a.match.mode||c.stake!==a.match.stake||c.game!==a.match.game))return issue(s,'This example challenge is no longer ready.');
     let next=a.match.mode==='tournament'?{...s,notice:null}:s;
-    if(c?.outgoing){const existing=s.holds[c.id];if(!existing||existing.amount!==a.match.stake)return issue(s,'The example challenge hold is unavailable.');const holds={...s.holds,[a.match.id]:existing};delete holds[c.id];next={...s,holds,notice:null};}
+    if(c?.outgoing){const existing=s.holds[c.id];if(!existing||existing.demo!==(c.mode==='demo')||existing.amount!==a.match.stake)return issue(s,'The example challenge hold is unavailable.');const holds={...s.holds,[a.match.id]:existing};delete holds[c.id];next={...s,holds,notice:null};}
     else if(a.match.mode!=='tournament')next=hold(s,a.match.id,a.match.stake,a.match.mode==='demo');
     if(next.notice) return next;
     return {...next,challenges:c?next.challenges.map(x=>x.id===c.id?{...x,status:'complete'}:x):next.challenges,matches:[a.match,...s.matches],notice:null};
@@ -175,7 +182,7 @@ export function reduce(s:PreviewState,a:Action):PreviewState {
   if(a.type==='startTournament') return {...s,tournaments:s.tournaments.map(t=>t.id===a.id&&t.entered&&t.status==='scheduled'?{...t,status:'playing'}:t)};
   if(a.type==='noShow') return {...s,tournaments:s.tournaments.map(t=>t.id===a.id&&t.entered&&['scheduled','playing'].includes(t.status)?{...t,status:'eliminated'}:t),notice:'Example no-show: disqualified; entry stays in the example pool.'};
   if(a.type==='buy') {
-    if(s.receipts.some(r=>r.id===a.id)||(a.item==='pass'?s.pass:s.shield!=='none')) return s;
+    if(!a.id.trim()||s.receipts.some(r=>r.id===a.id)||(a.item==='pass'?s.pass:s.shield!=='none')) return s;
     const amount=a.item==='shield'?25:399;
     if(s.available<amount) return issue(s,'Not enough preview funds. Add example funds in Preview Wallet.');
     return {...s,available:s.available-amount,...(a.item==='shield'?{shield:'owned' as const}:{pass:true,points:s.points+20,lifetimePoints:s.lifetimePoints+20}),receipts:[{id:a.id,label:a.item==='shield'?'Streak Shield':'Frenzies Pass',amount,detail:'Simulated receipt. No charge or real benefit.'},...s.receipts],notice:null};

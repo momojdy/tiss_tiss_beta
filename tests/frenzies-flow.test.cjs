@@ -69,3 +69,47 @@ test('no fake activity or payment submission in customer screens',()=>{
   a.doesNotMatch(read('src/screens/Frenzies/FrenziesHomeScreen.tsx'),/active: [1-9]|joined: [1-9]/);
   a.match(read('src/screens/Frenzies/FrenziesStreakShieldCheckoutScreen.tsx'),/Pressable disabled/);
 });
+
+test('challenge and match references cannot spend or replace another hold',()=>{
+  let s=m.reduce(initial(),{type:'createChallenge',challenge:challenge()});
+  s=m.reduce(s,{type:'opponentAccept',id:'open',now});
+  const other={...challenge(),id:'other',mode:'demo',stake:100,expiresAt:0};
+  s=m.reduce(s,{type:'createChallenge',challenge:other});
+  for(const candidate of [match('open','demo',100),{...match('other'),challengeId:'open'}]){
+    const n=m.reduce(frozen(s),{type:'begin',match:candidate});
+    a.ok(n.notice);
+    a.equal(n.holds,s.holds);
+    a.equal(n.matches,s.matches);
+    a.equal(n.demo,900);
+    a.equal(n.available,99500);
+  }
+  const next=m.reduce(s,{type:'begin',match:{...match(),challengeId:'open'}});
+  a.equal(next.holds.match.amount,500);
+  a.equal(next.holds.other.amount,100);
+  a.equal(next.holds.open,undefined);
+});
+
+test('expiry wins at the exact deadline and late delivery cannot consume a refund',()=>{
+  const c=challenge(),s=m.reduce(initial(),{type:'createChallenge',challenge:c});
+  const late=m.reduce(s,{type:'opponentAccept',id:c.id,now:c.expiresAt});
+  a.equal(late,s);
+  const refunded=m.reduce(late,{type:'expire',id:c.id,now:c.expiresAt});
+  a.equal(refunded.available,initial().available);
+  a.equal(m.reduce(refunded,{type:'opponentAccept',id:c.id,now}),refunded);
+});
+
+test('a failed or repeated Pass receipt never grants extra credit or benefits',()=>{
+  const buy={type:'buy',item:'pass',id:'period-1'};
+  const failed=m.reduce({...initial(),available:398},buy);
+  a.equal(failed.points,1000);
+  a.equal(failed.lifetimePoints,1500);
+  a.equal(failed.receipts.length,0);
+  const paid=m.reduce(initial(),buy);
+  a.equal(paid.points,1020);
+  a.equal(paid.lifetimePoints,1520);
+  a.equal(paid.available,99601);
+  a.equal(m.reduce(paid,{...buy,item:'shield'}),paid);
+  a.equal(m.reduce(paid,{...buy,id:'duplicate'}),paid);
+  a.equal(m.reduce(paid,{type:'activateShield'}),paid);
+  a.equal(paid.demo,initial().demo);
+});
