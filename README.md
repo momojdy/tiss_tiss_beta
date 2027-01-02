@@ -1,3 +1,9 @@
+## Frenzies phase three — practice recovery and integrity
+
+RPS, Koridò, Ricochet, Odd-even, Gòl Gòl, Bout Tab, Kwòs and Titato now share practice request handling. A move takes priority over polling. After a lost response or return from the background, the app reads the server state before allowing another action. The visible countdown uses elapsed time and the server's remaining time. Load Lock Ship keeps its previous session handling.
+
+Local checks passed for 84 Frenzies tests, 12 isolated SQL suites, TypeScript and an Expo web export. Two browser sessions replayed tied RPS rounds. A dropped start response recovered the match with a single virtual debit. Changed-file lint reported three existing Ricochet gesture warnings. See the [verification limits](docs/frenzies/README.md#practice-recovery-verification). No hosted migration, native release or cash play.
+
 ## Frenzies practice interface, phase two
 
 RPS, Koridò, Ricochet, Odd-even, Gòl Gòl, Bout Tab, Kwòs and Titato share the decision clock beside stake, payout and virtual credits. The final ten seconds turn red for the player who needs to act. Reduced motion keeps the alert steady. Use the shared centered result after each game's reveal and keep the evidence for the decision, including the RPS gestures and Ricochet times. Load Lock Ship retains its previous layout.

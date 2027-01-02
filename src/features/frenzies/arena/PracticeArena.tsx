@@ -32,6 +32,7 @@ import { TitatoCover } from './titato/Art';
 import Titato from './titato/Titato';
 import Kwos from './kwos/Kwos';
 import Bout from './Bout';
+import { useTimedArena } from './useTimedArena';
 import { useArena, type Kind, type Match } from './useArena';
 
 const row = { flexDirection: 'row', alignItems: 'center', gap: 8 } as const;
@@ -208,8 +209,22 @@ function Choices({
   );
 }
 
-export default function PracticeArena({ kind, onBack, onLive, onTournament }: Props) {
-  const { state, offline, busy, send } = useArena(kind);
+export default function PracticeArena(props: Props) {
+  return props.kind === 'lls' ? <CargoPractice {...props} /> : <TimedPractice key={props.kind} {...props} />;
+}
+
+function CargoPractice(props: Props) {
+  const session = useArena('lls');
+  return <ArenaScreen {...props} session={session} />;
+}
+
+function TimedPractice(props: Props) {
+  const session = useTimedArena(props.kind);
+  return <ArenaScreen {...props} session={session} />;
+}
+
+function ArenaScreen({ kind, onBack, onLive, onTournament, session }: Props & { session: ReturnType<typeof useArena> }) {
+  const { state, offline, busy, send } = session;
   const { tr, number } = useFrenziesCopy();
   const { colors, dark } = useFrenziesTheme();
   const [points, setPoints] = useState<number | null>(null);

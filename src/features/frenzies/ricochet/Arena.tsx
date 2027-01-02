@@ -246,7 +246,7 @@ export default function Arena({ g, width, end, send, busy, reduced }: Props) {
   const index = useRef(-1);
   const commit = React.useCallback(
     ({ x, y }: { x: number; y: number }, success: boolean) => {
-      const remaining = end.current - Date.now();
+      const remaining = end.current - performance.now();
       if (!success || remaining <= 0) return;
       if (editing) {
         const dest = placement(x * scale, y * scale, layout, index.current);

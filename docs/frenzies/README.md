@@ -336,6 +336,14 @@ Use the gates in order. A practice release can be assessed independently while p
 - [ ] Test small and large iPhones and Android devices, slow hardware, safe areas, screen readers, touch targets, contrast, reduced motion, large text and all five languages. Capture light/dark screenshots and actual gameplay recordings. Check animation frame pacing, memory, asset loading and battery use.
 - [ ] Fix or disposition lint warnings. Run standard project checks and release builds from a clean checkout. Verify dependency compatibility, native modules and rollback on the exact shipped runtime.
 
+#### Practice recovery verification
+
+Phase three covers the eight active practice games. Load Lock Ship remains outside this pass. The [session tests](../../tests/frenzies-practice-session.test.cjs) simulate delayed reads, duplicate taps, uncertain writes, background and resume, unmount and clock conversion. The [database suite](../../supabase/tests/frenzies_recovery.sql) uses synthetic identities in a disposable database and rolls back. It checks role permissions, duplicate queue entry, spectator isolation, repeated resignation and settlement. The tests run sequentially. They do not establish behavior under concurrent transactions.
+
+To reproduce the RPS recovery check in a local build, start with 10 virtual credits, submit a 1-credit computer match and drop the response after the server accepts it. Let sync recover the board. Expect one start request and a balance of 9. Repeat with two physical devices and real background suspension before release.
+
+Outstanding checks include native suspension, device clock changes, two-device network contention, independent access review, bot and collusion controls, fairness measurements and legal clearance. The client cannot authorize payouts or validate its own timing for paid competitions.
+
 ### 3. Competitive integrity and legal clearance
 
 - [ ] Obtain jurisdiction-specific legal and payment-provider approval before accepting real funds. Assess chance versus skill, especially RPS, licensing, age, identity, location, responsible play, self-exclusion, limits, disclosures, taxes, store rules and the proposed double-forfeit retention.
