@@ -13,7 +13,7 @@ This handoff consolidates the December 29, 2026 master specification, subsequent
 | Customer action | What works today | What remains |
 | --- | --- | --- |
 | Open Frenzies | Restored buyer screens, shared navigation, appearance, translations, stats and ranking reads | Validate every route on devices and verify production data sources |
-| Rock Paper Scissors · ~2 min | Server practice, private picks, existing illustrated reveal, one replay on equal moves | Native and paired device tests |
+| Rock Paper Scissors · ~2 min | Server practice, private picks, existing illustrated reveal, same-stake replays on all equal moves | Native and paired device tests |
 | Load Lock Ship · ~4 min | Playable virtual-stake lane prototype | Playtest cargo rules and duration |
 | Titato | Secret simultaneous moves, shared gold starts and turn review | Measure overtime frequency and check native rendering |
 | Kwòs | Simultaneous crossings, hidden bombs and replay | Device, network and balance testing |
@@ -102,11 +102,11 @@ Practice credits have **zero cash value**. They can be staked, won, lost and rep
 | Paper | Win | Tie | Loss |
 | Scissors | Loss | Win | Tie |
 
-The server commits the computer pick before collecting the player choice. Equal moves give a single 60-second replay with the same stake. A second dead heat cancels and returns credits. The first double timeout also uses that retry. A sole submission wins by forfeit. No paid settlement or leaderboard award.
+The server commits the computer pick before collecting the player choice. Every equal pair of gestures automatically starts another 60-second RPS round with the same held stake after the reveal. There is no limit on gesture ties. No numbers, cards or additional entry. The first double timeout also uses that retry. A sole submission wins by forfeit. No paid settlement or leaderboard award.
 
 **Unapproved paid proposal** — both select privately within 90 seconds. If exactly one chooses, that player wins by forfeit. If neither chooses, offer a single 60-second retry. If neither chooses again, both lose. If both choose, use the table. The proposed transfer of both forfeited stakes to Wantiss has no legal or settlement approval. Never extend that proposal to practice or tournament pools.
 
-**Open** — rounds per match, scoring, normal tie/rematch treatment, acceptance deadline, one-sided acceptance or refusal, disconnect and reconnect, early exit, tournament advancement and financial treatment of all exceptional outcomes.
+**Open** — rounds per match, scoring, post-match rematch treatment, acceptance deadline, one-sided acceptance or refusal, disconnect and reconnect, early exit, tournament advancement and financial treatment of all exceptional outcomes.
 
 ### Artwork acceptance criteria
 
@@ -152,6 +152,8 @@ Keep the illustrated cover, shared angled mode tabs and lighter Inter text. Prac
 
 ## Koridò
 
+A red exclamation point marks a legal destination that immediately loses by third repetition. The server projects only those squares for the active player, keeping the full position history private. Repetition includes both positions and the next player to move. Changing the walls resets the count.
+
 [Rivaj game and board](../../src/features/frenzies/korido) · [Client service](../../src/services/koridoPractice.ts) · [Server rules](../../supabase/migrations/20261231093000_korido_rivaj_demo.sql)
 
 - [Opening draw](../../supabase/migrations/20261231104841_korido_opening_draw.sql) for new computer and human practice games. After pairing, each player privately picks a shared card within 30 seconds. The computer commits before user input. Both cards flip together. The higher human card can choose to move first or second for 15 seconds. A missed order choice gets the shared grace period. A winning computer starts after the reveal. A tie reshuffles with 5 → 7 → 9 → 11 → 13 → 14 cards, repeating 14 on further ties. The fourteenth card is a Joker and beats all numbers.
@@ -186,8 +188,8 @@ The customer name is **Ricochet**. Use the first tropical concept with flatter i
 
 1. Place one target in 20 seconds, memorize for 6 seconds, then race for up to 45 seconds. **Direct hits do not count.** At least one rebound is mandatory. Retry independently after misses.
 2. Every two failed shots give the rival one defensive action. Choose an absorbing corner shield or a reflecting barricade. One active defense per side, replacing the last. Never enclose or cover the crystal. Verify every legal layout remains hittable.
-3. Reveal the target after 15 seconds and clear defenses after 30. The first valid impact wins. Hits within 100 ms give one extra Golden attempt under the original stakes. A second unresolved result refunds both.
-4. On expiry compare cumulative normal hit times. Lower wins if separated by more than 100 ms. Otherwise use the same one-retry policy. If either side never fired, apply the shared miss rule and repeat the aim window if still active.
+3. Reveal the target after 15 seconds and clear defenses after 30. The first valid impact wins. Hits within 100 ms restart Golden Crystal under the original stakes. Repeat until there is a decisive result or an inactivity or resignation outcome.
+4. On expiry compare cumulative normal hit times. Lower wins if separated by more than 100 ms. Otherwise replay Golden Crystal again. If either side never fired, apply the shared miss rule and repeat the aim window if still active.
 
 **Open for competition** — the seven-round cap, expiry comparison, close-finish margin and refunds are provisional. Two minutes is an estimate. Confirm the total duration and an advancement rule for every no-winner case. The server uses arrival time and simulated flight time. No client backdating. The practice opponent gets one aim without trial shots. Arrival order alone is unfair. Test clock manipulation, unequal latency, polling jitter and simultaneous hits before approving any stake of real value. Verify placement expiry and unsent changes, hidden-coordinate exposure, recorded memory frames, Golden shot visibility, defense reachability and balance across skill levels.
 
@@ -196,6 +198,8 @@ The customer name is **Ricochet**. Use the first tropical concept with flatter i
 Practice prototype. Both players secretly choose one of three lanes to load and one rival lane to lock. Confirm both within 15 seconds. An unblocked load ships one crate. A sole pick wins one crate. A shared miss repeats the round. First to three or leader at seven rounds wins. Equal scores at the target or limit get one extra round with the same stake. Still equal returns both stakes.
 
 ## Titato
+
+Server tests cover 48 possible triples in both colors, including all three gold positions, and all four Last Line combinations. In a separate 100,000-game synthetic run across 25 policy pairings, 25,076 reached overtime and 2,572 needed Last Line. Identical move sequences can still force Last Line. These frequencies do not predict human play.
 
 Open View all and select Titato. Players stake equal practice credits. Each has 15 seconds to confirm an empty tile on the same 5×5 board. The server keeps both picks private until resolution. In computer practice the computer commits first. A missed turn skips the move under the shared strike policy.
 
@@ -220,9 +224,9 @@ See the [practice migration](../../supabase/migrations/20270101010900_frenzies_t
 [Client and art](../../src/features/frenzies/arena) · [Rollback tests](../../supabase/tests/frenzies_arena.sql)
 
 - Three disks each. Koridò-style shuffled high-card opening, 30 seconds to pick. Ties expand the shared deck up to 14 and repeat until distinct. Required choices use the shared grace period. The higher card chooses shooting order within 15 seconds. A missed shot spends the shot and preserves scheduled collapses. The practice computer chooses first.
-- Pull back at least 10% and release within 15 seconds. The server validates ownership, turn, revision and power. The [power curve](../../supabase/migrations/20270101010300_bout_power.sql) maps 25%, 50%, 75% and 100% power to 10%, 25%, 40% and 55% of original length in an open lane. Shot one scales those distances by 150/220 for either seat, so the groups cannot collide on the opening shot. Integrate at 60 Hz, replay at 30 frames per second. Seat two sees a rotated court. Disks leave when the center crosses the edge. The computer aims at a target with the smallest horizontal offset with no search.
+- Pull back at least 10% and release within 15 seconds. The server validates ownership, turn, revision and power. The [power curve](../../supabase/migrations/20270101011000_frenzies_phase_one.sql) caps unobstructed travel at 95 units on shot one and 190 units afterward on a 400-unit table, regardless of seat. Integrate at 60 Hz, replay at 30 frames per second. Seat two sees a rotated court. Disks leave when the center crosses the edge. The computer aims at a target with the smallest horizontal offset with no search.
 - Resolve the moving disks first. If both colors remain, shrink after shots 3, 6 and 9 to 85%, 68% and 50% of the original dimensions. After shot 12 only centers inside the radius-16 mark survive. Disk radius is 20. The shooter loses simultaneous elimination, including on the collapse. Terminal shot replay is available before returning to the lobby.
-- Fairness is unproven. Run `node scripts/frenzies-bout-sim.cjs` with @electric-sql/pglite 0.6.4 available locally. Each strategy chooses an opposing target uniformly. Accurate shots use full power and casual shots vary aim and power. Seat order alternates. With test seed 24491 and 300 games per style, first shooters won 173 accurate and 141 casual matches. 24 matches reached shot 12. These are synthetic strategies with no human latency or learned tactics. Require human trials before competitive approval.
+- Run `BOUT_TRIALS=100 node scripts/frenzies-bout-sim.cjs` with @electric-sql/pglite 0.6.4 available locally. Seed 24491 alternates starting seats. The actual SQL physics gave first shooters 49 wins with accurate aim at random targets, 50 with casual aim and 45 aiming at nearest targets per 100 matches. The nearest-target strategy produced 40 double eliminations. The shooter loses those. These are synthetic results. Human strategy, latency and balance still need playtesting.
 - Access checks prevent direct account edits, stale moves and opponent pick reads via the arena API. Private action timestamps support review. They cannot distinguish a human from a player using outside assistance. No automatic accusations or sanctions.
 
 ## Money and Live Challenges

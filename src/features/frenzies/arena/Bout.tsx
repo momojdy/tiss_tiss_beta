@@ -148,7 +148,7 @@ export default function Bout({
             : 'Pull back to aim'
           : g.round === 12
             ? 'Last Stand · Hold the center'
-            : 'Drag a puck to shoot'
+            : g.round === 1 ? 'Opening shot · Half range' : 'Drag a puck to shoot'
         : g.phase === 'finished' && !g.replay
           ? g.reason === 'leave'
             ? 'Resignation'

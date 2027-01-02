@@ -1,3 +1,9 @@
+## Frenzies practice rules, phase one
+
+The [practice update](supabase/migrations/20270101011000_frenzies_phase_one.sql) is installed on Supabase. RPS keeps the original virtual stake across every tied gesture. The opening timer is 90 seconds and each replay gets 60 seconds. Golden Crystal repeats unresolved finishes with the same entry. Bout Tab uses a shorter opening shot. Koridò marks third repetitions. Odd-even and Kwòs preserve the deciding sum in the result dialog. Gòl Gòl and Titato retain their rules. Load Lock Ship was excluded.
+
+Verification covered 11 isolated SQL suites, 78 Frenzies tests, TypeScript and an isolated Expo web export. ESLint reported three warnings in the existing RPS screen and no errors. Two local web sessions replayed three tied rounds followed by a paid-out practice win. Hosted checks used synthetic inputs without player accounts. See the [game guide](docs/frenzies/README.md) for simulation limits. Native devices, real player balance and latency remain unverified. No cash stakes or app release.
+
 ## Frenzies Titato and centered results
 
 Frenzies → View all → Titato opens a light or dark 5×5 game for computer and human practice. The home carousel stays at seven. The [game guide](docs/frenzies/README.md#titato) explains simultaneous moves, scoring and Last Line. Hosted Supabase has the practice migration. Stakes are virtual only.
@@ -104,7 +110,7 @@ Practice defaults pending timing and balance testing
 
 - First to three or high score after seven rounds. When both reach three, compare elapsed time through impact. The server timestamps releases on receipt. The 100 ms close-finish margin is provisional. This timing model is unsuitable for paid competition.
 - A tied score after seven or a close third hit starts a 45-second Golden Crystal race. A rebound is required. Every two failed shots grant the rival one corner shield or barrier. Only one defense per side is active. The target stays hidden after memorization and defenses clear after 30 seconds.
-- At expiry compare cumulative successful normal hit times. A close Golden finish or unresolved expiry gives one more Golden attempt with the same stake. A repeated dead heat or simultaneous double timeout returns both stakes.
+- At expiry compare cumulative successful normal hit times. Every close Golden finish or unresolved comparison repeats Golden Crystal under the same stake. Shared inactivity can still cancel the match.
 
 Verification included the rollback SQL test in `supabase/tests/ricochet_demo.sql`, TypeScript, Frenzies tests and an isolated mobile web build with local PostgreSQL fixtures. Device gesture performance, live account-to-account latency and balance across skill levels remain unverified.
 

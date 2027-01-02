@@ -56,6 +56,19 @@ begin
  assert g.retried and g.winner is null and g.phase='setup';
  g.phase:='aim';g.misses:='{1,1}';g.deadline:=now()-interval '1s';
  g:=lagoon.step(g,1,'sync',null);
- assert g.phase='finished' and g.winner=0;
+ assert g.phase='setup' and g.winner is null and g.retried;
+ -- Repeat a dead heat even after previous Golden attempts. A 100 ms lead
+ -- is inside the margin. A 101 ms lead resolves for either seat.
+ g.bot:=false;
+ for i in 1..2 loop
+  g.phase:='aim';g.deadline:=clock_timestamp()+interval '39s';
+  g.shots:=array['{"time":3000,"hit":0}'::jsonb,'{"time":3100,"hit":0}'::jsonb];
+  g:=lagoon.step(g,1,'sync',null);
+  assert g.phase='setup' and g.winner is null and g.shots[1] is null and g.shots[2] is null;
+  g.phase:='aim';g.deadline:=clock_timestamp()+interval '39s';
+  g.shots[i]:='{"time":3000,"hit":0}';
+  g.shots[3-i]:='{"time":3101,"hit":0}';
+  assert (lagoon.step(g,1,'sync',null)).winner=i;
+ end loop;
 end $$;
 rollback;

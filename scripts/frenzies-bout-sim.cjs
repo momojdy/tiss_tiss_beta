@@ -6,13 +6,18 @@ const { PGlite } = require('@electric-sql/pglite'),
   await db.exec(
     "create role anon; create role authenticated; create schema auth;create function auth.uid() returns uuid language sql as $$select current_setting('request.jwt.claim.sub')::uuid$$;",
   );
-  await db.exec(
-    fs
-      .readFileSync('supabase/migrations/20270101010000_frenzies_practice.sql', 'utf8')
-      .split('select cron.schedule')[0],
-  );
-  await db.exec(fs.readFileSync('supabase/migrations/20270101010300_bout_power.sql', 'utf8'));
-  for (const mode of ['accurate', 'casual']) {
+  await db.exec(`
+    create table public.profiles(id uuid, profile_nickname text, avatar_url text);
+    create table public.frenzies_player_stats(user_id uuid, lifetime_points bigint, total_games_won int, total_games_played int, updated_at timestamptz);
+  `);
+  // Use the same versioned physics as practice, including later rule changes.
+  const dir = 'supabase/migrations/';
+  for (const name of fs.readdirSync(dir).sort()) {
+    if (name < '20261231093000' || !/korido|gol_|ricochet|frenzies_|kwos|bout_power/.test(name)) continue;
+    const sql = fs.readFileSync(dir + name, 'utf8').replace(/^select cron.schedule.*$/gm, '');
+    await db.exec(sql);
+  }
+  for (const mode of ['accurate', 'casual', 'nearest']) {
     const totals = { first: 0, second: 0, last: 0, doubles: 0 };
     let seed = Number(process.env.BOUT_SEED || 24491);
     function random() {
@@ -38,9 +43,14 @@ const { PGlite } = require('@electric-sql/pglite'),
               if (q && Math.floor(j / 3) + 1 !== side) choices.push([i + 1, q[0] - p[0], q[1] - p[1]]);
             });
         });
+        if (mode === 'nearest') {
+          const distance = ([, x, y]) => x * x + y * y;
+          const min = Math.min(...choices.map(distance));
+          choices = choices.filter((shot) => distance(shot) === min);
+        }
         const [p, x, y] = choices[Math.floor(random() * choices.length)],
-          angle = Math.atan2(y, x) + (random() - 0.5) * (mode === 'accurate' ? 0 : 0.32),
-          v = mode === 'accurate' ? 100 : 70 + random() * 30;
+          angle = Math.atan2(y, x) + (random() - 0.5) * (mode === 'accurate' ? 0 : mode === 'nearest' ? 0.12 : 0.32),
+          v = mode === 'accurate' ? 100 : mode === 'nearest' ? 80 + random() * 20 : 70 + random() * 30;
         const res = await db.query(
           "select to_jsonb(practice_arena.flick(jsonb_populate_record(null::practice_arena.matches,$1),$2,$3,$4)) - 'replay' as g",
           [

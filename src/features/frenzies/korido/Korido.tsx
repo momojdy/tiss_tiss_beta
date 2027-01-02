@@ -368,7 +368,9 @@ export default function Korido({ onBack, onLive, onTournament }: Props) {
                     ? 'Keep both paths open. Walls cannot cross or overlap.'
                     : wall !== null
                       ? 'Drag to adjust. Tap the wall to rotate.'
-                      : mine
+                      : mine && g.repeatLoss?.length
+                        ? 'Red marks a third repetition. Moving there loses.'
+                        : mine
                         ? canPlace
                           ? 'Reach the top row. Drag a wall from your supply.'
                           : 'Reach the top row to win.'

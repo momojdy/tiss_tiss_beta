@@ -49,7 +49,7 @@ const rules = {
   kwos: '25s per move. Miss a move and stay put.',
   bout: 'Shoot every 15s. Both out? Shooter loses. Hold the center on shot 12.',
   lls: 'Load one lane and lock one rival lane. Ship 3 crates first.',
-  rps: 'Same move? Replay once, then refund.',
+  rps: 'Same move? Replay for 60s with the same stake.',
   oddEven: 'Pick 1–4. The sum decides the round.',
 };
 const durations = { titato: '2min', kwos: '3min', bout: '3min', lls: '4min', oddEven: '30s', rps: '2min' };
@@ -560,6 +560,11 @@ export default function PracticeArena({ kind, onBack, onLive, onTournament }: Pr
               <MatchOutcome game={g} balance={balance} again={again} back={exit} locked={busy}
                 detail={g.reason && reasons[g.reason] ? tr(reasons[g.reason]) : undefined}
                 replay={g.replay ? () => watch(replay + 1) : undefined}>
+                {kind === 'oddEven' && g.mine != null && g.other != null && (
+                  <Text style={text(15)}>
+                    {g.mine} + {g.other} = {g.mine + g.other} · {tr((g.mine + g.other) % 2 ? 'ODD WINS' : 'EVEN WINS')}
+                  </Text>
+                )}
                 {(kind === 'oddEven' || kind === 'lls') && (
                   <Text style={text(16)}>{players.self.name} {g.score[g.side-1]} – {g.score[2-g.side]} {players.other.name}</Text>
                 )}

@@ -33,6 +33,7 @@ export type Game = {
   side: number;
   ply: number;
   options: number[];
+  repeatLoss?: number[];
   deadline: string;
   server: string;
   winner: number | null;

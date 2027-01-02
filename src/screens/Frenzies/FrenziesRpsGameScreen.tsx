@@ -294,7 +294,7 @@ export default function FrenziesRpsGameScreen({ onBack, practiceCredits, simulat
           ))}
         </View>
 
-        <View style={[s.note, compactMatch && { marginTop: 6 }]}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{online ? tr('Same move? Replay once, then refund.') : simulation ? tr('Simulation only. No real money.') : tr('Free practice. No stake or payout.') + ' ' + tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
+        <View style={[s.note, compactMatch && { marginTop: 6 }]}><MaterialCommunityIcons name="clock-outline" size={16} color={theme.textSecondary} /><Text style={s.noteText}>{online ? tr('Same move? Replay for 60s with the same stake.') : simulation ? tr('Simulation only. No real money.') : tr('Free practice. No stake or payout.') + ' ' + tr('You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.')}</Text></View>
         </>}
       </FrenziesPage>
 

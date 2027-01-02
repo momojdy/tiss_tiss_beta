@@ -218,7 +218,12 @@ export default React.memo(function Board({
                     }}
                   />
                 )}
-                {legal && (
+                {legal && g.repeatLoss?.includes(v) ? (
+                  <Svg width={18} height={18} viewBox="0 0 18 18">
+                    <Circle cx={9} cy={9} r={9} fill="#be2131" />
+                    <Path d="M9 4v6M9 13v.3" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
+                  </Svg>
+                ) : legal && (
                   <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: accent }} />
                 )}
               </Pressable>

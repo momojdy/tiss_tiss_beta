@@ -269,6 +269,12 @@ export default function Kwos({ game: g, field: f, balance, locked, pick, again, 
       {done && !playing && settled ? (
         <MatchOutcome game={g} balance={balance} detail={detail} back={back} again={again}
           locked={locked} replay={log.length ? () => show(0) : undefined}>
+          {g.reason === 'parity' && g.mine != null && g.other != null && (
+            <Text style={text(15)}>
+              {players.self.name} {g.mine} + {players.other.name} {g.other} = {g.mine + g.other}
+              {' · '}{tr((g.mine + g.other) % 2 ? 'ODD WINS' : 'EVEN WINS')}
+            </Text>
+          )}
           {!placing && [seat,other].map(i => (
             <Text key={i} style={text(13)}>{i === seat ? players.self.name : players.other.name} · {stats(i)}</Text>
           ))}
